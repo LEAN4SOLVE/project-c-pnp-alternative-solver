@@ -7,6 +7,7 @@ Outputs (all regenerable, nothing hand-edited):
   preserved/extracted/PvsNP_BeyondTM_Foundations.original.lean   Lean block, byte-for-byte
   preserved/extracted/beyond_tm_bitwave_sat.original.rs          Rust block, byte-for-byte
 [Sonnet] authored 2026-11-24 (UTC), see git history for exact commit time.
+[Fable] 2026-11-24 (UTC): TSV escaping made reversible (backslashes escaped first).
 """
 import hashlib, os, re, sys
 
@@ -23,9 +24,11 @@ for m in pat.finditer(text):
 
 os.makedirs(os.path.join(root, "ledger"), exist_ok=True)
 with open(os.path.join(root, "ledger", "claims_verbatim.tsv"), "w", encoding="utf-8") as f:
-    f.write("id\trepeat_tag\tsheet_line\tverbatim_text(newlines->\\n, tabs->\\t)\n")
+    f.write("id\trepeat_tag\tsheet_line\tverbatim_text(backslash->\\\\, newlines->\\n, tabs->\\t)\n")
     for i, rep, line, body in rows:
-        f.write(f"{i}\t{rep}\t{line}\t{body.replace(chr(10), '\\n').replace(chr(9), '\\t')}\n")
+        # [Fable 2026-11-24] escape backslashes FIRST, so LaTeX like \text, \nabla, \neq survives the round trip
+        esc = body.replace(chr(92), chr(92) * 2).replace(chr(10), chr(92) + 'n').replace(chr(9), chr(92) + 't')
+        f.write(f"{i}\t{rep}\t{line}\t{esc}\n")
 
 ids = sorted({r[0] for r in rows})
 print("claim occurrences:", len(rows), "| distinct ids:", len(ids), "| min/max:", ids[0], ids[-1])

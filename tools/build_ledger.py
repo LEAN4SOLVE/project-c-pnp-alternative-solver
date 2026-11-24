@@ -3,7 +3,7 @@
 
 The Lean file is the single source of truth for status / Lean names / notes; the sheet is the
 single source of truth for claim text.  Usage: python3 -I tools/build_ledger.py <repo_root> <utc_stamp>
-Signed: Sonnet.
+Signed: Sonnet.  Revised by Fable 2026-11-24 (UTC): reversible unescaping, new status vocabulary.
 """
 import collections, os, re, sys
 
@@ -11,10 +11,14 @@ root, stamp = sys.argv[1], sys.argv[2]
 lean = open(os.path.join(root, "lean", "ProjectC.lean"), encoding="utf-8").read()
 tsv = open(os.path.join(root, "ledger", "claims_verbatim.tsv"), encoding="utf-8").read().splitlines()[1:]
 
+def unesc(t):
+    # [Fable 2026-11-24] exact inverse of extract_sheet.py's escaping (\\ -> \, \n -> newline, \t -> tab)
+    return re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t"}.get(m.group(1), m.group(1)), t)
+
 claims = collections.OrderedDict()
 for line in tsv:
     i, rep, ln, body = line.split("\t", 3)
-    claims.setdefault(int(i), []).append((rep, int(ln), body.replace("\\n", "\n").replace("\\t", "\t")))
+    claims.setdefault(int(i), []).append((rep, int(ln), unesc(body)))
 
 body = lean[lean.index("def claimLedger"):lean.index("/-- Ledger ids are pairwise distinct")]
 ent = re.compile(r"⟨(\d+),\s*(\w+),\s*\[(.*?)\],\s*\"((?:[^\"\\]|\\.)*)\"⟩", re.S)
@@ -27,7 +31,7 @@ out = []
 w = out.append
 w("# CLAIMS LEDGER — ASI NP Sheet 001")
 w("")
-w(f"Generated {stamp} by Sonnet from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.")
+w(f"Generated {stamp} by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.")
 w("Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.")
 w("")
 counts = collections.Counter(e[1] for e in entries)
@@ -39,10 +43,12 @@ for k, v in sorted(counts.items(), key=lambda kv: -kv[1]):
     w(f"| {k} | {v} |")
 w(f"| **total entries** | **{len(entries)}** |")
 w("")
-w("Status meanings: `provedInLean` encoded and proved as stated · `provedCorrected` sheet statement false/over-stated, corrected form (and counterexample) proved · "
-  "`definitionOnly` · `conditional` proved only as implication, hypothesis open · `externalLiterature` published result not formalised (verify) · "
-  "`heuristic` · `rhetorical` · `credence` subjective probability · `unsupported` no proof/evidence · `falseAsStated` contradicted by source code or a proved counterexample · "
-  "`empiricalReceipt` checked by compiling/running in this session · `unverifiable` outside this repo/session.")
+w("Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · "
+  "`refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · "
+  "`definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · "
+  "`receipt` an execution record (compile/run), not a Lean proposition.")
+w("")
+w("Rule: nothing is marked against a claim unless a Lean theorem in `lean/ProjectC.lean` proves the counter-statement; the Lean theorem `claimLedger_no_flag_without_lean_proof` checks this at compile time.")
 w("")
 w("## A. The 40 labeled claims (verbatim text from the sheet)")
 for e in section(1, 40):
@@ -61,23 +67,23 @@ for e in section(1, 40):
         w("")
         w("Other occurrences (sheet lines): " + ", ".join(f"{o[1]} ({o[0] or 'plain'})" for o in occ[1:]))
     w("")
-    w("Lean: " + (", ".join(f"`{n}`" for n in names) if names else "— (nothing to prove / not formalised)"))
+    w("Lean: " + (", ".join(f"`{n}`" for n in names) if names else "— (none yet)"))
     w("")
-    w("Assessment: " + note)
+    w("Status note: " + note)
 for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
                       ("C. The twelve sheet theorems", 200, 299),
                       ("D. The Rust deliverable", 300, 399)]:
     w("")
     w(f"## {title}")
     w("")
-    w("| id | status | Lean | assessment |")
+    w("| id | status | Lean | status note |")
     w("|---|---|---|---|")
     for i, st, names, note in section(lo, hi):
         ln = ", ".join(f"`{n}`" for n in names) if names else "—"
         w(f"| {i} | `{st}` | {ln} | {note.replace('|', '/')} |")
 w("")
 w("---")
-w(f"Signed: Sonnet · {stamp}")
+w(f"Signed: Fable · {stamp}  (previous version: Sonnet · 2026-11-24T23:20:09Z)")
 open(os.path.join(root, "ledger", "CLAIMS_LEDGER.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 print("entries:", len(entries), dict(counts))
 print("labeled 1..40 present:", sorted(e[0] for e in section(1, 40)) == list(range(1, 41)))
