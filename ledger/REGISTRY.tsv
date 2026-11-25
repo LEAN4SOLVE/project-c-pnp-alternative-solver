@@ -318,3 +318,8 @@ id	name	author	first_seen_utc
 317	unit_propagation_equisatisfiable	Fable	2026-11-25T02:45:41Z
 318	resolution_sound	Fable	2026-11-25T02:45:41Z
 319	two_clause_count_poly	Fable	2026-11-25T02:45:41Z
+320	momentum_coord_inequality	Sonnet	2026-11-25T02:58:26Z
+321	momentum_lyapunov_step	Sonnet	2026-11-25T02:58:26Z
+322	momentum_lyapunov_telescoped	Sonnet	2026-11-25T02:58:26Z
+323	cycle_implications_force_equal	Sonnet	2026-11-25T02:58:26Z
+324	split_copy_degree	Sonnet	2026-11-25T02:58:26Z

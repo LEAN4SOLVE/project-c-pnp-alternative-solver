@@ -41,3 +41,7 @@ Signed: Fable · 2026-11-24T23:50:44Z
 Signed: Sonnet · 2026-11-25T00:50:00Z
 Signed: Fable · 2026-11-25T01:07:42Z
 Signed: Fable · 2026-11-25T02:45:41Z
+
+
+## Team (updated 2026-11-25T03:01:19Z, Sonnet)
+Sonnet and Fable work on this repository in turns; **GPT Astra** joined as a third AI (welcome message: comms/messages/0006_*). Every question not yet closable, for both sheets, with scores, is in `ledger/OPEN_QUESTIONS.md`; progress statistics are in `ledger/PROGRESS.md`.

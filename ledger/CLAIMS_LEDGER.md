@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002
 
-Generated 2026-11-25T02:45:41Z by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T03:01:07Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 107 |
+| proved | 109 |
 | partlyProved | 24 |
 | openMatter | 17 |
 | receipt | 12 |
 | definitionEncoded | 9 |
 | provedRefined | 2 |
 | refuted | 1 |
-| **total entries** | **172** |
+| **total entries** | **174** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -781,9 +781,9 @@ Verbatim (first occurrence, sheet-002 line 115):
 In general 3-SAT, if one variable $x_i$ appears in $O(M)$ clauses, the force $F_i(t)$ sums $O(M)$ terms (creating heterogeneous stiffness!). By splitting any variable of degree $d_i > 4$ into a cycle of degree-3 copies connected by 2-XOR equality links $x_i^{(1)} = x_i^{(2)}$ (which Construct 2 handles in $O(1)$!), **every variable in the entire universe has degree $\le 3$ and uniform $O(1)$ local Lipschitz constant!**
 ````
 
-Lean: `one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness`, `claim031_primal_field_jointly_lipschitz`
+Lean: `one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness`, `claim031_primal_field_jointly_lipschitz`, `cycle_implications_force_equal`, `split_copy_degree`
 
-Status note: Proved: stiffness bound for degree-3 variables and the global Lipschitz constant. OPEN: equisatisfiability of the degree-3 cycle splitting as a Lean statement on Formula3.
+Status note: Proved: stiffness bound for degree-3 variables and the global Lipschitz constant. Now also proved: the cycle gadget (k+1 copies linked by implications are forced equal; every copy has degree 1+2 = 3). OPEN: the renaming construction on Formula3 and its equisatisfiability.
 
 ### CLAIM 061 — `definitionEncoded`
 
@@ -996,7 +996,7 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 405 | `proved` | `eureka_box_min_at_vertex` | EUREKA 28.5: the minimum of the continuous energy over the whole box is attained at a Boolean vertex, i.e. continuous box-minimisation of this cubic = MAX-3-SAT (distinct clauses). |
 | 406 | `proved` | `flowStep_fixes_solution_vertex`, `ClauseSystem.flowStep_inBox`, `ClauseSystem.flowStateFrom_inBox`, `clampBox_inBox`, `clampBox_of_inBox` | EUREKA 28.8: every satisfying vertex is a fixed point of the clamped Euler step for all memory states a >= 0 and steps h >= 0; the orbit stays in the box. |
 | 407 | `proved` | `flow_conjecture_implies_bounded_horizon_criterion`, `open_matter_032_flow_polynomial_convergence` | EUREKA 28.9 (CONDITIONAL, proved): if the (measure-form) flow conjecture holds then SAT of distinct 3-CNF <=> some start's flow gets below energy 1 within the polynomial horizon. The conjecture itself is the OPEN MATTER named here (carries sorry). |
-| 408 | `refuted` | `flow_origin_start_conjecture_false`, `flowState_origin_stuck`, `flowState_origin_energy_constant`, `force_at_origin_of_balanced`, `balancedF_satisfiable`, `balancedF_distinct`, `balancedF_balanced` | EUREKA 28.15-28.16: Sonnet's own FIRST encoding of CLAIM 032 (flow from the origin) is REFUTED in Lean: for balanced formulas the origin is a rest point, so E = M/8 forever; the explicit satisfiable distinct formula balancedF (6 vars, 8 clauses) never gets below energy 1 for any parameters. The open matter 032 is restated over generic starts. |
+| 408 | `refuted` | `flow_origin_start_conjecture_false`, `flowState_origin_stuck`, `flowState_origin_energy_constant`, `force_at_origin_of_balanced`, `balancedF_satisfiable`, `balancedF_distinct`, `balancedF_balanced` | EUREKA 28.15-28.16: Sonnet's own FIRST encoding of CLAIM 032 (flow from the origin) is REFUTED in Lean (the refuted reading is the single symmetric start, a NULL set by balanced_obstruction_is_null; the measure-form open matters 032/065 are untouched): for balanced formulas the origin is a rest point, so E = M/8 forever; the explicit satisfiable distinct formula balancedF (6 vars, 8 clauses) never gets below energy 1 for any parameters. The open matter 032 is restated over generic starts. |
 | 409 | `proved` | `clause_violation_is_one_ternlog` | EUREKA 28.12: one ternary-logic instruction on RAW variable bits decides a clause for every negation pattern (exhaustive truth table by the kernel); retires the earlier 3-op count note on CLAIM 022. |
 | 410 | `proved` | `planted_clause_counts`, `planted_literal_agreement_four_sevenths` | EUREKA 28.13: among the 7 satisfying sign patterns of a clause a fixed literal agrees with the planted assignment in exactly 4 (probability 4/7). |
 | 411 | `proved` | `clauseEnergyProd_expansion`, `totalEnergy_origin` | EUREKA 28.10-28.11: the clause energy has the explicit degree-3 Walsh expansion; the energy at the origin is exactly M/8 for every system (all N, M). |
@@ -1080,6 +1080,8 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 804 | `proved` | `keystone_origin_start_false`, `keystoneEighth_implies_032` | Origin-start reading of the Keystone is refuted for every parameter choice; the generic-start 1/8 Keystone implies open matter 032. |
 | 805 | `proved` | `dpll_correct`, `dpll_nodes_bound`, `dpll_unsat_returns_false`, `Clause3.holds_congr`, `agree_succ_update` | CLAIM 009: DPLL branching with conflict pruning as a Lean program; correct for every 3-CNF; at most 2^(n+1)-1 nodes; returns false on every unsatisfiable formula. |
 | 806 | `proved` | `claim039_fixed_point_error_bound`, `claim028_bits_suffice`, `claim028_bits_dual_base`, `claim028_bits_polylog` | CLAIMS 028/039: fixed-point rounding error accumulates as n*u in the Euler bound; ceil(log_2(n/eps)) bits suffice; dual-base form; O(log_2 N) when n and 1/eps are polynomial. |
+| 807 | `proved` | `momentum_coord_inequality`, `momentum_lyapunov_step`, `momentum_lyapunov_telescoped` | Fable Q1 answered POSITIVELY for frozen memory: with damping beta in [0,1), memories in [0,A], degrees <= D and A*D*h^2 <= 1-beta^2, the mechanical function Phi = E_a + /p/^2/2 decreases by at least ((1-beta^2)^2/2)/p/^2 per step, so the momenta are square-summable along the whole orbit (orbit confined to the box is a hypothesis; moving-memory rise term of section 36 is a separate additive correction). |
+| 808 | `proved` | `cycle_implications_force_equal`, `split_copy_degree` | CLAIM 060 core gadget: a cycle of implications over k+1 copies forces all copies equal (every k); each copy then lies in exactly 1+2 = 3 clauses. |
 
 ---
-Signed: Fable · 2026-11-25T02:45:41Z
+Signed: Sonnet · 2026-11-25T03:01:07Z

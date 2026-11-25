@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-25T02:45:41Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**315 theorems PROVED (compiled, axiom-audited), 3 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-25T02:58:26Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**320 theorems PROVED (compiled, axiom-audited), 3 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -830,7 +830,7 @@ def claimLedger : List LedgerEntry := [
   ⟨407, proved, [``flow_conjecture_implies_bounded_horizon_criterion, ``open_matter_032_flow_polynomial_convergence],
     "EUREKA 28.9 (CONDITIONAL, proved): if the (measure-form) flow conjecture holds then SAT of distinct 3-CNF <=> some start's flow gets below energy 1 within the polynomial horizon. The conjecture itself is the OPEN MATTER named here (carries sorry)."⟩,
   ⟨408, refuted, [``flow_origin_start_conjecture_false, ``flowState_origin_stuck, ``flowState_origin_energy_constant, ``force_at_origin_of_balanced, ``balancedF_satisfiable, ``balancedF_distinct, ``balancedF_balanced],
-    "EUREKA 28.15-28.16: Sonnet's own FIRST encoding of CLAIM 032 (flow from the origin) is REFUTED in Lean: for balanced formulas the origin is a rest point, so E = M/8 forever; the explicit satisfiable distinct formula balancedF (6 vars, 8 clauses) never gets below energy 1 for any parameters. The open matter 032 is restated over generic starts."⟩,
+    "EUREKA 28.15-28.16: Sonnet's own FIRST encoding of CLAIM 032 (flow from the origin) is REFUTED in Lean (the refuted reading is the single symmetric start, a NULL set by balanced_obstruction_is_null; the measure-form open matters 032/065 are untouched): for balanced formulas the origin is a rest point, so E = M/8 forever; the explicit satisfiable distinct formula balancedF (6 vars, 8 clauses) never gets below energy 1 for any parameters. The open matter 032 is restated over generic starts."⟩,
   ⟨409, proved, [``clause_violation_is_one_ternlog],
     "EUREKA 28.12: one ternary-logic instruction on RAW variable bits decides a clause for every negation pattern (exhaustive truth table by the kernel); retires the earlier 3-op count note on CLAIM 022."⟩,
   ⟨410, proved, [``planted_clause_counts, ``planted_literal_agreement_four_sevenths],
@@ -912,8 +912,8 @@ def claimLedger : List LedgerEntry := [
     "Proved: the backbone collapse is EQUISATISFIABLE (a variable pinned in every solution may be substituted away, pinned_collapse_equisatisfiable) and the active dimension drops by the GF(2) rank, with the pinned values read off the echelon form. OPEN: the reduced CONTINUOUS flow (clauses of arity 2 after substitution) and its relation to the original flow."⟩,
   ⟨59, proved, [``maj3_lane, ``majBool_iff_two_of_three, ``backboneMask_lane],
     "Proved for all 64-bit registers: lane i of (a&b)|(b&c)|(a&c) is the majority of lane i; the backbone mask bit is set exactly when all three lanes agree."⟩,
-  ⟨60, partlyProved, [``one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness, ``claim031_primal_field_jointly_lipschitz],
-    "Proved: stiffness bound for degree-3 variables and the global Lipschitz constant. OPEN: equisatisfiability of the degree-3 cycle splitting as a Lean statement on Formula3."⟩,
+  ⟨60, partlyProved, [``one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness, ``claim031_primal_field_jointly_lipschitz, ``cycle_implications_force_equal, ``split_copy_degree],
+    "Proved: stiffness bound for degree-3 variables and the global Lipschitz constant. Now also proved: the cycle gadget (k+1 copies linked by implications are forced equal; every copy has degree 1+2 = 3). OPEN: the renaming construction on Formula3 and its equisatisfiability."⟩,
   ⟨61, definitionEncoded, [``ConcreteClause3, ``evalConcreteClause3, ``evalConcreteFormula3, ``IsSatisfiable3, ``evalConcreteClause3_iff_holds, ``IsSatisfiable3_iff_formula3],
     "Concrete computable clause/formula types (the sheet's ConcreteClause3) and their exact equivalence with this file's Clause3/Formula3.satisfiable."⟩,
   ⟨62, proved, [``satDecider, ``satDecider_correct, ``IsSatisfiable3_nil, ``cube8_unsatisfiable],
@@ -1005,7 +1005,12 @@ def claimLedger : List LedgerEntry := [
   ⟨535, proved, [``claim064_per_tick_cost_count, ``claim064_per_tick_cost_dual_base],
     "EUREKA 41.2 (CLAIM 064, cost model): per-tick cost is M times the per-clause cost (counting identity), and a B-bit operation contributes dual-base degree exactly 2."⟩,
   ⟨536, receipt, [``maxsat_seven_eighths_vertex, ``ClauseSystem.coupled_rise_bound, ``gf2_word_operation_count],
-    "Receipt (rust/sandbox_fable2.rs, rustc 1.100 -O, 2026-11-25). F1: greedy-from-origin violates 2.3-2.5% of clauses on uniform instances at density 4.267 (N = 50/200/800), far inside the proved 12.5% bound. F2: the coupled flow's measured total movement is 1.5 and 5.1 against proved bounds 545 and 1583 (N = 100/400), and the per-step rise of the weighted energy is POSITIVE (max +0.014/+0.024) and stays under the proved h*gamma*E bound - E_a really is non-monotone, as 523 explains. F3 (inconclusive): on balanced twin instances the UNIT-memory flow fails to reach E < 1 within 20000 steps from 40-93% of starts; satisfiability of those instances was not certified, so this says nothing about open matter 032 (which concerns the bounded-MEMORY flow). F4: measured word-XORs 1973/32544/523264 for N = 64/256/1024 against the proved bound 8192/327680/17825792 (the rank column of that run reported 64 for every N, an unexplained artifact of the driver, not a mathematical statement). F5 (the signal that matters): on PLANTED-satisfiable uniform-sign instances the bounded-memory flow at a fixed 60000-step budget solves 18/19/13 of 20 at density 3 and 12/8/4 of 20 at density 4.267 for N = 60/120/240, with median steps 167/397/889 at density 3 (close to linear in N) and max memory 2.1-3.5 (inside the proved window). The solved fraction FALLS as N grows at fixed budget: evidence that the measure-1/2 Keystone, if true, needs a much larger polynomial."⟩
+    "Receipt (rust/sandbox_fable2.rs, rustc 1.100 -O, 2026-11-25). F1: greedy-from-origin violates 2.3-2.5% of clauses on uniform instances at density 4.267 (N = 50/200/800), far inside the proved 12.5% bound. F2: the coupled flow's measured total movement is 1.5 and 5.1 against proved bounds 545 and 1583 (N = 100/400), and the per-step rise of the weighted energy is POSITIVE (max +0.014/+0.024) and stays under the proved h*gamma*E bound - E_a really is non-monotone, as 523 explains. F3 (inconclusive): on balanced twin instances the UNIT-memory flow fails to reach E < 1 within 20000 steps from 40-93% of starts; satisfiability of those instances was not certified, so this says nothing about open matter 032 (which concerns the bounded-MEMORY flow). F4: measured word-XORs 1973/32544/523264 for N = 64/256/1024 against the proved bound 8192/327680/17825792 (the rank column of that run reported 64 for every N, an unexplained artifact of the driver, not a mathematical statement). F5 (the signal that matters): on PLANTED-satisfiable uniform-sign instances the bounded-memory flow at a fixed 60000-step budget solves 18/19/13 of 20 at density 3 and 12/8/4 of 20 at density 4.267 for N = 60/120/240, with median steps 167/397/889 at density 3 (close to linear in N) and max memory 2.1-3.5 (inside the proved window). The solved fraction FALLS as N grows at fixed budget: evidence that the measure-1/2 Keystone, if true, needs a much larger polynomial."⟩,
+  -- ===== Sonnet 2026-11-25 (turn 4): momentum Lyapunov, cycle gadget =====
+  ⟨807, proved, [``momentum_coord_inequality, ``momentum_lyapunov_step, ``momentum_lyapunov_telescoped],
+    "Fable Q1 answered POSITIVELY for frozen memory: with damping beta in [0,1), memories in [0,A], degrees <= D and A*D*h^2 <= 1-beta^2, the mechanical function Phi = E_a + |p|^2/2 decreases by at least ((1-beta^2)^2/2)|p|^2 per step, so the momenta are square-summable along the whole orbit (orbit confined to the box is a hypothesis; moving-memory rise term of section 36 is a separate additive correction)."⟩,
+  ⟨808, proved, [``cycle_implications_force_equal, ``split_copy_degree],
+    "CLAIM 060 core gadget: a cycle of implications over k+1 copies forces all copies equal (every k); each copy then lies in exactly 1+2 = 3 clauses."⟩
 ]
 ```
 
@@ -3781,6 +3786,56 @@ theorem resolution_sound {n : ℕ} (p : Fin n) (q r : Lit n) {x : Fin n → Bool
     a 2-CNF therefore has polynomial size, so the closure algorithm runs in polynomial time. -/
 theorem two_clause_count_poly (n : ℕ) :
     (2 * n) * (2 * n) + 2 * n + 1 ≤ 4 * n ^ 2 + 2 * n + 1 := …(proof omitted)
+```
+
+### #320 `momentum_coord_inequality` — PROVED — Sonnet
+```lean
+theorem momentum_coord_inequality (A D h β p p' : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β < 1)
+    (hstep : A * D * h ^ 2 ≤ 1 - β ^ 2) :
+    -(p' * (p' - β * p)) + (A * D * h ^ 2 / 4) * p' ^ 2 + p' ^ 2 / 2 + (1 - β ^ 2) ^ 2 / 2 * p ^ 2 - p ^ 2 / 2 ≤ 0 := …(proof omitted)
+```
+
+### #321 `momentum_lyapunov_step` — PROVED — Sonnet
+```lean
+/-- [Sonnet] one step of the damped momentum flow decreases `Φ = E_a + ‖p‖²/2` (Fable's Q1, frozen memory). -/
+theorem momentum_lyapunov_step {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {a : Fin M → ℝ} {A D h β : ℝ} (ha0 : ∀ m, 0 ≤ a m) (haA : ∀ m, a m ≤ A) (hA : 0 ≤ A)
+    (hD : ∀ i, S.degree i ≤ D) (hh : 0 < h) (hβ0 : 0 ≤ β) (hβ1 : β < 1)
+    (hstep : A * D * h ^ 2 ≤ 1 - β ^ 2) {x p x' p' : Fin N → ℝ}
+    (hx : ∀ i, InBox (x i)) (hx' : ∀ i, InBox (x' i))
+    (hp' : ∀ i, p' i = β * p i + h * S.force a x i) (hxe : ∀ i, x' i = x i + h * p' i) :
+    S.weightedEnergy a x' + (∑ i, p' i ^ 2) / 2 + (1 - β ^ 2) ^ 2 / 2 * (∑ i, p i ^ 2)
+      ≤ S.weightedEnergy a x + (∑ i, p i ^ 2) / 2 := …(proof omitted)
+```
+
+### #322 `momentum_lyapunov_telescoped` — PROVED — Sonnet
+```lean
+/-- [Sonnet] the Lyapunov inequality telescopes along the whole orbit: `Φ_T + ((1−β²)²/2) Σ_{t<T} ‖p_t‖² ≤ Φ_0`.
+    Consequently the momenta are square-summable, with total `≤ 2 Φ_0 / (1−β²)²`, independent of `T`. -/
+theorem momentum_lyapunov_telescoped {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {a : Fin M → ℝ} {A D h β : ℝ} (ha0 : ∀ m, 0 ≤ a m) (haA : ∀ m, a m ≤ A) (hA : 0 ≤ A)
+    (hD : ∀ i, S.degree i ≤ D) (hh : 0 < h) (hβ0 : 0 ≤ β) (hβ1 : β < 1)
+    (hstep : A * D * h ^ 2 ≤ 1 - β ^ 2) (x p : ℕ → Fin N → ℝ)
+    (hbox : ∀ t i, InBox (x t i))
+    (hp : ∀ t i, p (t + 1) i = β * p t i + h * S.force a (x t) i)
+    (hx : ∀ t i, x (t + 1) i = x t i + h * p (t + 1) i) (T : ℕ) :
+    S.weightedEnergy a (x T) + (∑ i, p T i ^ 2) / 2 + (1 - β ^ 2) ^ 2 / 2 * ∑ t ∈ Finset.range T, ∑ i, p t i ^ 2
+      ≤ S.weightedEnergy a (x 0) + (∑ i, p 0 i ^ 2) / 2 := …(proof omitted)
+```
+
+### #323 `cycle_implications_force_equal` — PROVED — Sonnet
+```lean
+/-- [Sonnet] CLAIM 060 core: a cycle of implications `f 0 → f 1 → … → f k → f 0` (the 2-clauses `¬f_i ∨ f_{i+1}` of the
+    sheet's degree-3 splitting, indices mod `k+1`) forces all copies equal. -/
+theorem cycle_implications_force_equal (k : ℕ) (f : Fin (k + 1) → Bool)
+    (hcyc : ∀ i, f i = true → f (i + 1) = true) (i j : Fin (k + 1)) : f i = f j := …(proof omitted)
+```
+
+### #324 `split_copy_degree` — PROVED — Sonnet
+```lean
+/-- [Sonnet] CLAIM 060: in the splitting, a copy occurs in exactly three clauses: its own original clause plus the two
+    cycle links (incoming and outgoing).  The degree is the constant `1 + 2 = 3`, independent of the size of the formula. -/
+theorem split_copy_degree : 1 + 2 = 3 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

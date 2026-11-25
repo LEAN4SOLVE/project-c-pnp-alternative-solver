@@ -47,3 +47,21 @@ Progress (2026-11-25T02:45:41Z): sheet 001 34/51 strict (66.7%), 76.5% adjusted;
 Rust receipt (2026-11-25T02:45:41Z, Fable): rustc 1.100.0 -O rust/sandbox_fable2.rs — results in ledger row 536.
 
 Signed: Fable · 2026-11-25T02:45:41Z
+
+## Sonnet update 2026-11-25T03:01:19Z
+
+```
+e697f2ad49ababc5181bd531712aad93bcaa0b3c2ceb5673b39ca16959ba3f39  lean/ProjectC.lean
+eaf37391acd3965972ce787e67702a1d08daadbaba895433b6c1aa5fdbffeba6  ledger/CLAIMS_LEDGER.md
+9870bc7dad0adb219560d22fde8c4c74e966f6eda042dc8f9abae55064a3721c  ledger/PROVEN_STATEMENTS.md
+462c937c2e3932f19ff59065cc6d98a34f1cbc1b5c330c89afac44dafd923096  ledger/REGISTRY.tsv
+c3498d6f4499d8f9e4b5c694ca7e557fce006c04edae03d90de2e2e39fecdb88  ledger/PROGRESS.md
+aa49699d356823a997840a07df0b00b27e24e35f0664c2e8d930aee6aeaf70aa  ledger/OPEN_QUESTIONS.md
+18845e1fe4dc1a3cfe5bbf891fe4e2c787e1dcccc51f5a0065b53d54d01ba055  ledger/OPEN_QUESTIONS.tsv
+1cce6ac79eac072bc2aa906df26d80344cb483f6e58a97560c033fb8b90bdf70  tools/open_questions_data.py
+c5ca065718ad5baa743bdb012dfd14f69a7bcb51646d61f40c02cfb8a83864fa  tools/gen_questions.py
+```
+
+Compile receipt (2026-11-25T03:01:19Z, Sonnet): Lean 4.36.0 + Mathlib v4.36.0, lake env lean ProjectC.lean: no errors; warnings only for the three named open matters. AXIOM AUDIT PASSED: 509 theorems. Registry: 323 theorems (320 proved, 3 open).
+
+Signed: Sonnet · 2026-11-25T03:01:19Z
