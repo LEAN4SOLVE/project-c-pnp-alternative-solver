@@ -84,7 +84,8 @@ for ch in chunks:
         doc = text[:k.start()].strip()
         decl = text[k.start():]
         stmt, proof = stmt_and_proof(decl)
-        au = "Fable" if doc.startswith("/-- [Fable]") else "Sonnet" if doc.startswith("/-- [Sonnet]") else sec_author
+        credit = re.match(r"^/-- \[(Fable|Sonnet|GPT Astra|ASI)\]", doc)
+        au = credit[1] if credit else sec_author
         decls.append((name, doc, stmt, proof, au))
     elif re.match(r"^(?:/--.*?-/\s*)?(?:noncomputable )?(def|abbrev|structure|inductive|instance|class)\b", text, re.S) and "claimLedger" not in text[:200] and "theoremRegistry" not in text[:200]:
         defs.append(text)

@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
 Generated 2026-11-25T18:27:00Z by GPT Astra (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**748 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+**753 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -1332,6 +1332,23 @@ def astra43Radix4 : List ℕ → ℕ
 ```
 
 ```lean
+/-- Product-distribution expectation for an arbitrary Boolean violation counter.
+The list determines the coordinate order. -/
+noncomputable def astra43Expectation : List ℝ → (List Bool → ℕ) → ℝ
+  | [], f => f []
+  | p :: ps, f =>
+    (1-p) * astra43Expectation ps (fun s => f (false :: s)) +
+    p * astra43Expectation ps (fun s => f (true :: s))
+
+noncomputable def astra43Decode : List ℝ → (List Bool → ℕ) → List Bool
+  | [], _ => []
+  | _ :: ps, f =>
+    if astra43Expectation ps (fun s => f (false :: s)) ≤ astra43Expectation ps (fun s => f (true :: s))
+    then false :: astra43Decode ps (fun s => f (false :: s))
+    else true :: astra43Decode ps (fun s => f (true :: s))
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -1982,8 +1999,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-114. Equisatisfiable reduction plus a reached threshold and a sound decoder implies an original solution exists. Efficiency and hitting are separate."⟩,
   ⟨1315, definitionEncoded, [],
     "ASI B-115. A single algorithm and exponent must work uniformly in input length. Bounds expressed in the variable count require control of input representation and clause count."⟩,
-  ⟨1316, provedRefined, [``layer43_thm19_q67_continuous_unit_propagation_constant_force_boundary_arrival, ``astra43_unit_force_cancellation],
-    "ASI B-116. The isolated unit contributes a constant force, but competing clauses can cancel it at the same assignment. The host formula need not realize the isolated arrival time."⟩,
+  ⟨1316, provedRefined, [``layer43_thm19_q67_continuous_unit_propagation_constant_force_boundary_arrival, ``astra43_unit_force_cancellation, ``astra43_dominant_unit_force],
+    "ASI B-116. The isolated unit contributes a constant force, but competing clauses can cancel it at the same assignment. Even strict net dominance supplies no fixed fraction of the isolated speed. The asserted tick bound needs a quantitative margin throughout the motion."⟩,
   ⟨1317, partlyProved, [``soft_twin_gradient_bound_fails, ``bset_softmax_axis_lipschitz],
     "ASI B-117. The all-direction coefficient and claimed step for the split system require its actual global norm, incidence and update hypotheses. The axis result alone is insufficient."⟩,
   ⟨1318, partlyProved, [``bset_decode_correct, ``astraB_doubleParity_flow_never_hits],
@@ -1992,8 +2009,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-119. The three displayed numbers are rational for N positive, with bit lengths logarithmic in N and M. Writing them down does not establish convergence."⟩,
   ⟨1320, partlyProved, [``layer43_thm20_q74_neutral_face_transverse_finite_time_landing, ``astra43_unit_force_cancellation],
     "ASI B-120. Under constant net restoring force the specified distance and travel time multiply correctly. Forces from other occurrences, clipping and discrete rounding require their own hypotheses."⟩,
-  ⟨1321, partlyProved, [``cyclic_binary_links_equal, ``occurrence_split_equisatisfiable, ``layer43_thm21_q75_off_diagonal_degree3_split_transfers_to_equal_copy_solution],
-    "ASI B-121. Zero total Boolean violations forces every cyclic implication link and every original clause to hold. A mixed-width rounding proof is supplied in the accompanying review."⟩,
+  ⟨1321, partlyProved, [``astra43_decode_below_one, ``cyclic_binary_links_equal, ``occurrence_split_equisatisfiable, ``layer43_thm21_q75_off_diagonal_degree3_split_transfers_to_equal_copy_solution],
+    "ASI B-121. Zero total Boolean violations forces every cyclic implication link and every original clause to hold. The general decoder establishes the zero-count implication for the violation counter. The construction of the mixed-width split remains a separate formal step."⟩,
   ⟨1322, partlyProved, [``bset_decode_correct, ``claim035_vertex_energy_counts_violated_clauses],
     "ASI B-122. Rechecking an actual Boolean witness certifies it. A uniform hitting time and certified finite-precision energy comparisons for the Rust implementation remain open."⟩,
   ⟨1323, partlyProved, [``GF2System.unit_row_pins_variable, ``equality_row_models_iff],
@@ -2004,8 +2021,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-125. Three literal slots per clause give at most 3M used variables. Index sorting and relabeling must account for input label bit lengths."⟩,
   ⟨1326, partlyProved, [``clauseEnergy_update_affine, ``bset_decode_list],
     "ASI B-126. Independent rounding factorizes clause expectations for three distinct variables. One pass evaluates M products. Exact operation counts depend on how defects, signs and sums are represented."⟩,
-  ⟨1327, partlyProved, [``bset_pin_step, ``cyclic_binary_links_equal],
-    "ASI B-127. Coordinate interpolation proves the mixed-width pinning argument on paper. The canonical ClauseSystem decoder has exactly three slots per clause."⟩,
+  ⟨1327, proved, [``astra43_decode_arbitrary_counter, ``astra43_decode_below_one, ``astra43_binary_padding, ``astra43_unary_padding, ``bset_pin_step],
+    "ASI B-127. The smaller conditional expectation pins each coordinate without raising an arbitrary nonnegative integer-valued violation counter. Energy below one yields a zero-violation assignment. Width-one and width-two padding identities and the factorization in the review specialize the result to mixed-width clauses on distinct variables."⟩,
   ⟨1328, provedRefined, [``astraB_soft_doubleParity_no_pair_descent, ``wMixed_eq_sum_over_occ],
     "ASI B-128. A zero-diagonal fixed-weight Hessian does not imply sparse descent of the soft-max after adding its covariance term. The canonical satisfiable witness defeats universal two-coordinate descent."⟩,
   ⟨1329, proved, [``astra43_unique_pair_nonzero, ``clauseMixed_closed_form_all_slots, ``wMixed_eq_sum_over_occ],
@@ -8235,10 +8252,44 @@ theorem astra43_unit_force_cancellation :
     forceOnFirst 1 1 1 (-1) 1 (-1) + 4 * forceOnFirst 1 (-1) 1 0 1 0 = 0 := …(proof omitted)
 ```
 
+### #756 `astra43_dominant_unit_force` — PROVED — GPT Astra
+```lean
+/-- The unit weight exceeds the total opposing force by an arbitrarily small margin. -/
+theorem astra43_dominant_unit_force (ε : ℝ) (hε : 0 < ε) :
+    0 < forceOnFirst (1+ε) 1 1 (-1) 1 (-1) + 4 * forceOnFirst 1 (-1) 1 0 1 0 ∧
+    forceOnFirst (1+ε) 1 1 (-1) 1 (-1) + 4 * forceOnFirst 1 (-1) 1 0 1 0 = ε / 2 := …(proof omitted)
+```
+
 ### #750 `astra43_two_disjoint_clause_PL_ratio` — PROVED — GPT Astra
 ```lean
 theorem astra43_two_disjoint_clause_PL_ratio (t : ℝ) :
     6 * (t^2/16)^2 = (3*t/16) * (t^3/8) := …(proof omitted)
+```
+
+### #752 `astra43_decode_arbitrary_counter` — PROVED — GPT Astra
+```lean
+theorem astra43_decode_arbitrary_counter (ps : List ℝ) (f : List Bool → ℕ)
+    (box : ∀ p ∈ ps, 0 ≤ p ∧ p ≤ 1) :
+    (astra43Decode ps f).length = ps.length ∧
+    (f (astra43Decode ps f) : ℝ) ≤ astra43Expectation ps f := …(proof omitted)
+```
+
+### #753 `astra43_decode_below_one` — PROVED — GPT Astra
+```lean
+theorem astra43_decode_below_one (ps : List ℝ) (f : List Bool → ℕ)
+    (box : ∀ p ∈ ps, 0 ≤ p ∧ p ≤ 1) (hit : astra43Expectation ps f < 1) :
+    (astra43Decode ps f).length = ps.length ∧ f (astra43Decode ps f) = 0 := …(proof omitted)
+```
+
+### #754 `astra43_binary_padding` — PROVED — GPT Astra
+```lean
+theorem astra43_binary_padding (C p : ℝ) : C*p + C*(1-p) = C := …(proof omitted)
+```
+
+### #755 `astra43_unary_padding` — PROVED — GPT Astra
+```lean
+theorem astra43_unary_padding (C p q : ℝ) :
+    C*p*q + C*p*(1-q) + C*(1-p)*q + C*(1-p)*(1-q) = C := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
@@ -8276,7 +8327,7 @@ theorem claimLedger_covers_bset :
     ∀ i ∈ List.range' 1001 87, i ∈ claimLedger.map LedgerEntry.id := …(proof omitted)
 ```
 
-### #751 `claimLedger_covers_answer_group_b` — PROVED — Sheet/Sonnet
+### #751 `claimLedger_covers_answer_group_b` — PROVED — GPT Astra
 ```lean
 /-- [GPT Astra] Every new B-claim has a canonical ledger entry. -/
 theorem claimLedger_covers_answer_group_b :

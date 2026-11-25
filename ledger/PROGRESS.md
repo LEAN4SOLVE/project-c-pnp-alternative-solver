@@ -32,9 +32,9 @@ Remaining partial or open claims include B-006 (partlyProved), B-007 (partlyProv
 
 | group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |
 |---|---|---|---|---|---|---|
-| B-088…B-140 | 3 | 50 | 11 | 35 | 4 | 22.0% |
+| B-088…B-140 | 3 | 50 | 12 | 34 | 4 | 24.0% |
 
-Remaining partial or open claims include B-090 (partlyProved), B-091 (partlyProved), B-092 (partlyProved), B-093 (openMatter), B-094 (openMatter), B-095 (openMatter), B-096 (partlyProved), B-097 (partlyProved), B-099 (partlyProved), B-101 (partlyProved), B-102 (partlyProved), B-103 (partlyProved), B-104 (partlyProved), B-105 (partlyProved), B-108 (partlyProved), B-109 (partlyProved), B-113 (partlyProved), B-114 (partlyProved), B-117 (partlyProved), B-118 (partlyProved), B-119 (partlyProved), B-120 (partlyProved), B-121 (partlyProved), B-122 (partlyProved), B-123 (partlyProved), B-124 (partlyProved), B-125 (partlyProved), B-126 (partlyProved), B-127 (partlyProved), B-130 (partlyProved), B-131 (partlyProved), B-133 (partlyProved), B-134 (partlyProved), B-135 (partlyProved), B-136 (partlyProved), B-137 (partlyProved), B-138 (openMatter), B-139 (partlyProved), B-140 (partlyProved).
+Remaining partial or open claims include B-090 (partlyProved), B-091 (partlyProved), B-092 (partlyProved), B-093 (openMatter), B-094 (openMatter), B-095 (openMatter), B-096 (partlyProved), B-097 (partlyProved), B-099 (partlyProved), B-101 (partlyProved), B-102 (partlyProved), B-103 (partlyProved), B-104 (partlyProved), B-105 (partlyProved), B-108 (partlyProved), B-109 (partlyProved), B-113 (partlyProved), B-114 (partlyProved), B-117 (partlyProved), B-118 (partlyProved), B-119 (partlyProved), B-120 (partlyProved), B-121 (partlyProved), B-122 (partlyProved), B-123 (partlyProved), B-124 (partlyProved), B-125 (partlyProved), B-126 (partlyProved), B-130 (partlyProved), B-131 (partlyProved), B-133 (partlyProved), B-134 (partlyProved), B-135 (partlyProved), B-136 (partlyProved), B-137 (partlyProved), B-138 (openMatter), B-139 (partlyProved), B-140 (partlyProved).
 
 
 *Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.

@@ -749,4 +749,9 @@ id	name	author	first_seen_utc
 748	astra43_undamped_clock	GPT Astra	2026-11-25T18:27:00Z
 749	astra43_unit_force_cancellation	GPT Astra	2026-11-25T18:27:00Z
 750	astra43_two_disjoint_clause_PL_ratio	GPT Astra	2026-11-25T18:27:00Z
-751	claimLedger_covers_answer_group_b	Sheet/Sonnet	2026-11-25T18:27:00Z
+751	claimLedger_covers_answer_group_b	GPT Astra	2026-11-25T18:27:00Z
+752	astra43_decode_arbitrary_counter	GPT Astra	2026-11-25T18:27:00Z
+753	astra43_decode_below_one	GPT Astra	2026-11-25T18:27:00Z
+754	astra43_binary_padding	GPT Astra	2026-11-25T18:27:00Z
+755	astra43_unary_padding	GPT Astra	2026-11-25T18:27:00Z
+756	astra43_dominant_unit_force	GPT Astra	2026-11-25T18:27:00Z
