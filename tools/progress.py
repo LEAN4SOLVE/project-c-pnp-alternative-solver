@@ -20,11 +20,12 @@ def tsv(name):
     return {int(r.split("\t")[0]): r.split("\t")[1:] for r in rows if r.strip()}
 EXC, RES = tsv("EXCLUSIONS.tsv"), tsv("RESIDUALS.tsv")
 SHEETS = [("SHEET 001", [("labeled claims 1-40", range(1, 41)), ("unlabeled assertions 101-113", range(101, 114)), ("sheet theorems 201-212", range(201, 213))]),
-          ("SHEET 002", [("labeled claims 41-72", range(41, 73)), ("sheet theorems 601-620", range(601, 621))])]
+          ("SHEET 002", [("labeled claims 41-72", range(41, 73)), ("sheet theorems 601-620", range(601, 621))]),
+          ("SHEET 003", [("new tagged claims 073–101", range(1473, 1502)), ("offered propositions 1–20", range(1601, 1621))])]
 groups = [g for _, gs in SHEETS for g in gs]
 NOT_LEAN = set("HEV")
 out = []; w = out.append
-w("# PROGRESS — ASI NP Sheet 001 (claims and theorems)"); w("")
+w("# PROGRESS — ASI NP Sheets 001–003 and Answer Groups A–B"); w("")
 w(f"Generated {stamp} by {signer} (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.")
 w("Every number below is recomputed from the ledger; nothing here is typed by hand."); w("")
 # Signed GPT Astra · 2026-11-25T05:40:47Z. Report proved negations separately.

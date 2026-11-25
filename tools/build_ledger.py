@@ -37,7 +37,7 @@ def section(lo, hi):
 
 out = []
 w = out.append
-w("# CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002")
+w("# CLAIMS LEDGER — ASI NP Sheets 001–003")
 w("")
 w(f"Generated {stamp} by {signer} (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.")
 w("Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.")
@@ -111,7 +111,9 @@ for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
                       ("J. GPT Astra proofs and verification receipts (rows 931-939 are Sonnet's B-set pass, see §55)", 900, 999),
                       ("K. ASI Answer Group A, B-claims B-001..B-087 (ids 1001..1087; per-claim status in ledger/B_CLAIM_STATUS_SONNET.md), Sonnet", 1000, 1099),
                       ("L. Sonnet follow-ups to the B-claims (ids 1101..1199)", 1100, 1199),
-                      ("M. ASI Answer Group B, B-088..B-140 (ids 1288..1340 = 1200 + B number; per-claim text in ledger/B_CLAIM_STATUS_GROUP_B.md), Sonnet and GPT Astra", 1200, 1399)]:  # GPT Astra · 2026-11-25T03:40:10Z
+                      ("M. ASI Answer Group B, B-088..B-140 (ids 1288..1340 = 1200 + B number; per-claim text in ledger/B_CLAIM_STATUS_GROUP_B.md), Sonnet and GPT Astra", 1200, 1399),
+                      ("N. Sheet 003 tagged claims (1400 + printed number, including repeats)", 1400, 1501),
+                      ("O. Sheet 003 offered Lean propositions", 1601, 1620)]:  # GPT Astra · 2026-11-25T03:40:10Z
     w("")
     w(f"## {title}")
     w("")

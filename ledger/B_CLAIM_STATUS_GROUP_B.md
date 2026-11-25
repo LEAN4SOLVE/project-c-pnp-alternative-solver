@@ -3,7 +3,7 @@
 Source: preserved/ASI_Answer_GroupB.md (verbatim); claim texts: ledger/claims_verbatim_B2.tsv (78 occurrences of 63 distinct ids).
 New ids have `claimLedger` rows 1288…1340 (id = 1200 + B number). Repeated old ids keep their Group A rows (1000 + B number). Nothing is called false without a Lean proof.
 
-Totals (new ids): definitionEncoded 3, openMatter 4, partlyProved 19, proved 20, provedRefined 7
+Totals (new ids): definitionEncoded 3, openMatter 3, partlyProved 18, proved 21, provedRefined 8
 
 Repeated Group A ids in this answer: B-001 (row 1001, x1), B-003 (row 1003, x2), B-013 (row 1013, x1), B-021 (row 1021, x2), B-042 (row 1042, x1), B-043 (row 1043, x1), B-050 (row 1050, x1), B-066 (row 1066, x1), B-081 (row 1081, x2), B-087 (row 1087, x1)
 
@@ -481,29 +481,29 @@ Lean: `astra43_incidence_budget`, `wEnergy_diff_eq_sum_over_touched`, `touched_c
 
 Status note: ASI B-136. At most nine incident clauses are affected at degree three. Scanning active supports is O(M) local evaluations after compaction. Exact arithmetic and preprocessing costs require a bit model. Fable 2026-11-25 (§86): proved in the form that matters. Only the clauses containing a perturbed variable change, so the energy difference is the sum over those clauses alone (wEnergy_diff_eq_sum_over_touched), and under a degree bound D those clauses number at most |T| * D - at most NINE for a 1-, 2- or 3-sparse move at D = 3 (touched_card_le). So one candidate costs O(1) clause evaluations for every N and M; the per-tick total then follows from the candidate count of B-135.
 
-## B-137 — `partlyProved` (ledger row 1337)
+## B-137 — `provedRefined` (ledger row 1337)
 
 > [occurrence 65, source lines 335–335] ⟦CLAIM:B-137⟪On the boundary, any variable $x_i = \pm 1$ whose flip $x_i \mapsto -x_i$ is part of the `{1,2,3}`-sparse tuple simply flips across $[-1, 1]$, while toroidal lifting $x_i = \cos\theta_i$ (`pnp_rh_qudit_thm2`–`3`) makes the space boundaryless!⟫:B-137⟧
 
-Lean: `astra43_guard_three_flip_barrier`, `astra43_guard_endpoints`
+Lean: `np003_phase_flip`, `np003_nine_pinned_barrier`, `np003_guard_face`, `astra43_guard_three_flip_barrier`, `astra43_guard_endpoints`
 
 Status note: ASI B-137. A sign flip is feasible. A satisfiable 31-clause example has a nonsolution corner where no change of three Boolean coordinates lowers energy. Reparameterizing the box by cosines does not change its attainable energies.
 
-## B-138 — `openMatter` (ledger row 1338)
+## B-138 — `proved` (ledger row 1338)
 
 > [occurrence 66, source lines 336–336] ⟦CLAIM:B-138⟪By testing candidate discrete sign assignments modulo $2, 3, 5, \dots, 47$ simultaneously in one `u64` word (`EmpiricalPNPReceipts.lean`, `rust_receipt1`).⟫:B-138⟧
 
-Lean: — (none)
+Lean: `np003_crt_word`, `np003_crt_decode`, `np003_crt_clause`
 
-Status note: ASI B-138. The product of the fifteen primes fits in a 64-bit unsigned word. A representation by residues alone does not implement independent lane tests or certify a speedup.
+Status note: ASI B-138. The explicit CRT selectors encode arbitrary Boolean literal flags in the first fifteen prime residues, fit in a single 64-bit word and evaluate clause violations by modular multiplication. No hardware throughput is inferred.
 
 ## B-139 — `provedRefined` (ledger row 1339)
 
 > [occurrence 67, source lines 337–337] ⟦CLAIM:B-139⟪Since `layer43_thm25` proves that $\min_{|S|\le 3} \Delta_S E_a(x) < 0$ is **strictly negative at every interior point $x \in (-1, 1)^N$** of every satisfiable 3-SAT formula, `Keystone PNP-1` reduces strictly to proving that the step drop $|\Delta_S E_a(x)|$ (including boundary flips / memory weights) is bounded below by $(N + M)^{-k}$ until $E_1(x) < 1$!⟫:B-139⟧
 
-Lean: `layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation`, `astra43_guard_three_flip_barrier`, `astra43_guard_diagonal_above_one`, `astra43_negative_order_to_zero`, `sparse_pigeonhole_drop`, `sparse_descent_exists`, `sparse_candidate_count`
+Lean: `np003_guard_no_uniform_aggregate`, `np003_guard_two_untouched`, `layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation`, `astra43_guard_three_flip_barrier`, `astra43_guard_diagonal_above_one`, `astra43_negative_order_to_zero`, `sparse_pigeonhole_drop`, `sparse_descent_exists`, `sparse_candidate_count`
 
-Status note: ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct. Fable 2026-11-25 (§86): restated so that it is about STEPS, and then proved. The sheet's pigeonhole splits one dense displacement s - x into pieces that are not separately realisable moves, as Sonnet noted. The correct statement is over the drops of the available sparse moves themselves: if K moves have drops summing to at most -E then one of them drops by at least E/K (sparse_pigeonhole_drop, explicit finite index). With §85/§86 the moves exist and are 1-, 2- or 3-sparse; what is still open - and is the Keystone - is that their drops SUM to at most -E, which the dense identity does not give.
+Status note: ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct. Fable 2026-11-25 (§86): restated so that it is about STEPS, and then proved. The sheet's pigeonhole splits one dense displacement s - x into pieces that are not separately realisable moves, as Sonnet noted. The correct statement is over the drops of the available sparse moves themselves: if K moves have drops summing to at most -E then one of them drops by at least E/K (sparse_pigeonhole_drop, explicit finite index). With §85/§86 the moves exist and are 1-, 2- or 3-sparse; Section 92 rules out a total reduction at least E for any fixed finite budget of sparse candidates at arbitrary interior starts. Restricted reachable trajectories remain open.
 
 ## B-140 — `partlyProved` (ledger row 1340)
 
@@ -514,4 +514,4 @@ Lean: `bset_decoder_zero_violations`, `astra_gap_one_threshold_sharp`, `layer43_
 Status note: ASI B-140. A hit below one suffices for deterministic decoding. Restarts and hitting-volume hypotheses cannot be discarded without proving that the chosen start reaches that threshold.
 
 ---
-Signed: Fable · 2026-11-25T19:43:16Z
+Signed: GPT Astra · 2026-11-25T23:00:00Z

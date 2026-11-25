@@ -1,20 +1,20 @@
-# CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002
+# CLAIMS LEDGER — ASI NP Sheets 001–003
 
-Generated 2026-11-25T19:43:16Z by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T23:00:00Z by GPT Astra (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 218 |
-| partlyProved | 54 |
+| proved | 246 |
+| partlyProved | 69 |
+| provedRefined | 30 |
 | openMatter | 29 |
-| provedRefined | 25 |
 | receipt | 21 |
-| definitionEncoded | 15 |
-| refuted | 3 |
-| **total entries** | **365** |
+| definitionEncoded | 16 |
+| refuted | 5 |
+| **total entries** | **416** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1289,10 +1289,71 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 1334 | `proved` | `bset_taylor_dichotomy`, `bset_taylor_vanishing_implies_constant`, `layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence`, `layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat`, `astra43_weighted_taylor`, `astra43_negative_order_to_zero`, `wEnergy_const_of_sparse_vanishing`, `sparse_coefficient_nonzero_of_positive_energy`, `sparse_descent_exists`, `three_sparse_descent`, `wGrad_update_exact`, `wMixed'_update_exact` | ASI B-134. Interior strict descent of the fixed-weight objective is proved in the review. The Lean result computes the true coefficients and gives a negative order toward a zero vertex. Its step size is uncontrolled. Fable 2026-11-25 (§85/§86): the headline is proved in the sparse form the ASI asked for. The mechanism is exactly the one the sheet names - the expansion terminates - but the Lean proof needs none of it: the first difference is affine in every other coordinate with slope the pair coefficient (wGrad_update_exact), the pair coefficient is affine in a third with slope the triple coefficient (wMixed'_update_exact), so vanishing of all three families forces the energy to be constant, which contradicts E(s) = 0 < E(x). |
 | 1335 | `proved` | `layer43_thm27_total_nonzero_one_two_three_sparse_directions_linear_in_M`, `astra43_incidence_budget`, `clauseMixed_eq_zero_of_not_mem`, `wMixed_eq_zero_of_no_shared_clause`, `sharedPairs`, `sharedPairs_card_le`, `sharedTriples`, `sharedTriples_card_le`, `sparse_candidate_count` | ASI B-135. There are at most N+4M distinct supports before duplicate removal. This is O(N+M) in general and O(N) only when M=O(N). Fable 2026-11-25 (§84): both halves proved for all N and M. A pair of variables that share no clause has mixed coefficient identically zero (wMixed_eq_zero_of_no_shared_clause), and the unordered pairs that do share a clause number at most 3M - three per clause - while the triples number at most M (sharedPairs_card_le, sharedTriples_card_le), so the candidate count is at most N + 3M + M exactly as the sheet says. |
 | 1336 | `proved` | `astra43_incidence_budget`, `wEnergy_diff_eq_sum_over_touched`, `touched_card_le`, `ClauseSystem.occ`, `ClauseSystem.mem_occ` | ASI B-136. At most nine incident clauses are affected at degree three. Scanning active supports is O(M) local evaluations after compaction. Exact arithmetic and preprocessing costs require a bit model. Fable 2026-11-25 (§86): proved in the form that matters. Only the clauses containing a perturbed variable change, so the energy difference is the sum over those clauses alone (wEnergy_diff_eq_sum_over_touched), and under a degree bound D those clauses number at most /T/ * D - at most NINE for a 1-, 2- or 3-sparse move at D = 3 (touched_card_le). So one candidate costs O(1) clause evaluations for every N and M; the per-tick total then follows from the candidate count of B-135. |
-| 1337 | `partlyProved` | `astra43_guard_three_flip_barrier`, `astra43_guard_endpoints` | ASI B-137. A sign flip is feasible. A satisfiable 31-clause example has a nonsolution corner where no change of three Boolean coordinates lowers energy. Reparameterizing the box by cosines does not change its attainable energies. |
-| 1338 | `openMatter` | — | ASI B-138. The product of the fifteen primes fits in a 64-bit unsigned word. A representation by residues alone does not implement independent lane tests or certify a speedup. |
-| 1339 | `provedRefined` | `layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation`, `astra43_guard_three_flip_barrier`, `astra43_guard_diagonal_above_one`, `astra43_negative_order_to_zero`, `sparse_pigeonhole_drop`, `sparse_descent_exists`, `sparse_candidate_count` | ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct. Fable 2026-11-25 (§86): restated so that it is about STEPS, and then proved. The sheet's pigeonhole splits one dense displacement s - x into pieces that are not separately realisable moves, as Sonnet noted. The correct statement is over the drops of the available sparse moves themselves: if K moves have drops summing to at most -E then one of them drops by at least E/K (sparse_pigeonhole_drop, explicit finite index). With §85/§86 the moves exist and are 1-, 2- or 3-sparse; what is still open - and is the Keystone - is that their drops SUM to at most -E, which the dense identity does not give. |
+| 1337 | `provedRefined` | `np003_phase_flip`, `np003_nine_pinned_barrier`, `np003_guard_face`, `astra43_guard_three_flip_barrier`, `astra43_guard_endpoints` | ASI B-137. A sign flip is feasible. A satisfiable 31-clause example has a nonsolution corner where no change of three Boolean coordinates lowers energy. Reparameterizing the box by cosines does not change its attainable energies. |
+| 1338 | `proved` | `np003_crt_word`, `np003_crt_decode`, `np003_crt_clause` | ASI B-138. The explicit CRT selectors encode arbitrary Boolean literal flags in the first fifteen prime residues, fit in a single 64-bit word and evaluate clause violations by modular multiplication. No hardware throughput is inferred. |
+| 1339 | `provedRefined` | `np003_guard_no_uniform_aggregate`, `np003_guard_two_untouched`, `layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation`, `astra43_guard_three_flip_barrier`, `astra43_guard_diagonal_above_one`, `astra43_negative_order_to_zero`, `sparse_pigeonhole_drop`, `sparse_descent_exists`, `sparse_candidate_count` | ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct. Fable 2026-11-25 (§86): restated so that it is about STEPS, and then proved. The sheet's pigeonhole splits one dense displacement s - x into pieces that are not separately realisable moves, as Sonnet noted. The correct statement is over the drops of the available sparse moves themselves: if K moves have drops summing to at most -E then one of them drops by at least E/K (sparse_pigeonhole_drop, explicit finite index). With §85/§86 the moves exist and are 1-, 2- or 3-sparse; Section 92 rules out a total reduction at least E for any fixed finite budget of sparse candidates at arbitrary interior starts. Restricted reachable trajectories remain open. |
 | 1340 | `partlyProved` | `bset_decoder_zero_violations`, `astra_gap_one_threshold_sharp`, `layer43_thm30_the_150th_projectC_and_655th_thread_grand_capstone`, `bset_decode_correct`, `shield_keystones_iff`, `astraB_doubleParity_flow_never_hits` | ASI B-140. A hit below one suffices for deterministic decoding. Restarts and hitting-volume hypotheses cannot be discarded without proving that the chosen start reaches that threshold. |
 
+## N. Sheet 003 tagged claims (1400 + printed number, including repeats)
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 1409 | `partlyProved` | `astra43_guard_strict_neighbors`, `np003_guard_face` | NP-003 009. A strict nonsolution corner exists for up to three flips. No characterization of every local-search stall follows. |
+| 1462 | `proved` | `np003_no_constant_decider`, `IsSatisfiable3_iff_formula3` | NP-003 062. The concrete domain admits SAT and UNSAT inputs at the same dimension; every constant answer fails. |
+| 1473 | `partlyProved` | `pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P` | NP-003 073. The discrete P-uniform Boolean circuit characterization is standard. The port proves the numerical simulation budget; the TM/circuit translations are external. |
+| 1474 | `partlyProved` | `pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P`, `one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave` | NP-003 074. Conditional budget only. Uniform construction, finite-bit evaluation, correctness on YES and NO and a worst-case bound must all be supplied. |
+| 1475 | `openMatter` | — | NP-003 075. Examples of proof methods. No quantified existence theorem for SAT is given. |
+| 1476 | `partlyProved` | `pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm`, `np003_no_witness_stop` | NP-003 076. Conditional polynomial witness-search overhead; the printed stopping rule never terminates on the unsatisfiable full cube. |
+| 1477 | `partlyProved` | `pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P` | NP-003 077. A head visits at most one new cell per transition plus the input and initial tape footprint. Formal machine simulation remains external. |
+| 1478 | `partlyProved` | `pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P` | NP-003 078. Polynomial per-tick digital simulation suffices with a uniform blueprint. An arbitrary physical settling model has no such bit-cost guarantee. |
+| 1479 | `provedRefined` | `pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost` | NP-003 079. Explicitly touching every active component costs at least its count. This does not lower-bound all algorithms computing the same function. |
+| 1480 | `proved` | `totalEnergy_origin`, `astraB_doubleParity_balanced`, `np003_flat_satisfiable` | NP-003 080. Each clause is 1/8 at the centroid. Balanced examples have zero force there; two complementary models alone do not imply force cancellation. |
+| 1481 | `proved` | `np003_flat_satisfiable`, `doubleParity_diagonal_escape` | NP-003 081. The satisfiable cubic has zero gradient and Hessian at the origin and a strictly descending triple direction. |
+| 1482 | `partlyProved` | `np003_no_zero_phase_exclusion` | NP-003 082. Contractibility is not a criterion for stationarity. The cosine signal attains zero on the proposed circle. |
+| 1483 | `partlyProved` | `np003_no_zero_phase_exclusion` | NP-003 083. Unit norm of the phase is compatible with a zero spin projection. Prime bias convergence has no stated proof. |
+| 1484 | `proved` | `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `np003_hessian_diag` | NP-003 084. For fixed weights and distinct clause variables every diagonal is zero; subtracting the stated quadratic gives diagonal minus lambda and trace minus N lambda. |
+| 1485 | `proved` | `np003_energy_axis`, `np003_face_laplacian` | NP-003 085. For distinct variables the actual coordinate derivative is constant on its own axis. Any fixed linear combination and every face have zero Laplacian. |
+| 1486 | `partlyProved` | `no_isolated_interior_minimum`, `np003_actual_hessian_not_psd` | NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction. |
+| 1487 | `partlyProved` | `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound` | NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The offered port proves the scalar step under its explicit trace and minimum hypotheses. |
+| 1488 | `partlyProved` | `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease`, `np003_flat_satisfiable` | NP-003 088. Negative curvature of the shifted objective excludes minima, but a critical point may be a strict maximum. No uniform escape time follows. |
+| 1489 | `partlyProved` | `no_isolated_interior_minimum`, `ClauseSystem.greedyRound_vertex_and_energy` | NP-003 089. A vertex attains the minimum. Constant energy, including an empty formula, permits interior minimizers. |
+| 1490 | `partlyProved` | `pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease`, `np003_cubic_antipodal`, `np003_flat_satisfiable`, `two_sparse_antipodal_descent` | NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control. |
+| 1491 | `provedRefined` | `np003_quantifier_negation`, `np003_no_constant_decider` | NP-003 091. Negate failure of the joint correctness-and-clock predicate. A running-time condition by itself is satisfied by constant wrong programs. |
+| 1492 | `partlyProved` | `evalConcreteFormula3_iff_satBy`, `projectC_thm11_self_reducibility_decision_to_witness_construction` | NP-003 092. Three literal inspections per clause with indexed access. The Boolean correctness bridge is proved; cost depends on the input machine model. |
+| 1493 | `definitionEncoded` | `np003_no_witness_stop` | NP-003 093. A dovetail with witness verification accepts verified models. It has no UNSAT halting branch. |
+| 1494 | `partlyProved` | `pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm` | NP-003 094. Ceiling may contribute a factor below two. The exact equality with N^c fails when N^c is not a power of two. Include verification and universal-simulation costs. |
+| 1495 | `refuted` | `np003_flat_satisfiable`, `doubleParity_diagonal_escape` | NP-003 095. At energy one a satisfiable fixed-weight formula has the all-zero Hessian at its balanced origin. |
+| 1496 | `partlyProved` | `np003_hessian_diag`, `np003_face_laplacian`, `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound` | NP-003 096. Harmonicity and shifted trace hold. Non-strict interior minima occur for constant energy. |
+| 1497 | `proved` | `np003_hessian_diag`, `np003_trace`, `np003_frobenius`, `np003_actual_hessian_not_psd` | NP-003 097. Actual coordinate Hessian for all N and M, trace and Frobenius identities, and a two-coordinate witness against PSD. |
+| 1498 | `refuted` | `np003_flat_satisfiable`, `np003_power_wrong_sign` | NP-003 098. The universal negative kick fails. Even a nonzero zero-diagonal Hessian can preserve a positive-curvature eigendirection under unshifted power iteration. |
+| 1499 | `provedRefined` | `np003_pair_curvature`, `np003_trace_zero_not_psd`, `np003_trace_only_pair_counterexample` | NP-003 099. A specified nonzero pair gives minus twice its absolute entry when both diagonals vanish. Trace zero alone is insufficient for that particular vector. |
+| 1500 | `proved` | `np003_face_laplacian`, `np003_energy_axis` | NP-003 100. The free-face sum of pure second partials vanishes for arbitrary fixed outside coordinates. |
+| 1501 | `provedRefined` | `np003_complementary_pair`, `astra43_all_extracted_rows_preserve_solutions` | NP-003 101. Complementary residual binary clauses give exactly XOR. Shared variables alone give no parity equation. Wall assumptions are local to the face. |
+
+## O. Sheet 003 offered Lean propositions
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 1601 | `proved` | `pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P` | NP-003 offered proposition 1. Scope is the Lean statement. |
+| 1602 | `proved` | `pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost` | NP-003 offered proposition 2. Scope is the Lean statement. |
+| 1603 | `proved` | `pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm` | NP-003 offered proposition 3. Scope is the Lean statement. |
+| 1604 | `proved` | `pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero` | NP-003 offered proposition 4. Scope is the Lean statement. |
+| 1605 | `proved` | `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace` | NP-003 offered proposition 5. Scope is the Lean statement. |
+| 1606 | `proved` | `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound` | NP-003 offered proposition 6. Scope is the Lean statement. |
+| 1607 | `proved` | `pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease` | NP-003 offered proposition 7. Scope is the Lean statement. |
+| 1608 | `proved` | `pnp_theory_thm8_energy_descent_telescoping_bounds_total_epochs` | NP-003 offered proposition 8. Scope is the Lean statement. |
+| 1609 | `proved` | `pnp_theory_thm9_zhegalkin_anf_cubic_boolean_polynomial_expansion` | NP-003 offered proposition 9. Scope is the Lean statement. |
+| 1610 | `proved` | `pnp_theory_thm10_degree_three_variable_splitting_linear_size_bound` | NP-003 offered proposition 10. Scope is the Lean statement. |
+| 1611 | `proved` | `pnp_theory_thm11_nullstellensatz_refutation_soundness` | NP-003 offered proposition 11. Scope is the Lean statement. |
+| 1612 | `proved` | `pnp_theory_thm12_mixed_off_diagonal_hessian_entry_nonzero_in_interior` | NP-003 offered proposition 12. Scope is the Lean statement. |
+| 1613 | `proved` | `pnp_theory_thm13_trace_zero_nonzero_frobenius_forces_strict_negative_eigenvalue` | NP-003 offered proposition 13. Scope is the Lean statement. |
+| 1614 | `proved` | `pnp_theory_thm14_centroid_pure_3sat_hessian_curvature_lower_bound` | NP-003 offered proposition 14. Scope is the Lean statement. |
+| 1615 | `proved` | `pnp_theory_thm15_dual_base_log_conductance_vs_polynomial_threshold` | NP-003 offered proposition 15. Scope is the Lean statement. |
+| 1616 | `proved` | `pnp_theory_thm16_five_path_master_decision_router` | NP-003 offered proposition 16. Scope is the Lean statement. |
+| 1617 | `proved` | `pnp_theory_thm17_harmonic_hessian_epoch_bound_to_one_eighth_basin` | NP-003 offered proposition 17. Scope is the Lean statement. |
+| 1618 | `proved` | `pnp_theory_thm18_shared_bsd_and_pnp_linear_algebra_core` | NP-003 offered proposition 18. Scope is the Lean statement. |
+| 1619 | `proved` | `pnp_theory_thm19_weighted_energy_below_one_eighth_forces_unweighted_rounding` | NP-003 offered proposition 19. Scope is the Lean statement. |
+| 1620 | `proved` | `pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone` | NP-003 offered proposition 20. Scope is the Lean statement. |
+
 ---
-Signed: Fable · 2026-11-25T19:43:16Z
+Signed: GPT Astra · 2026-11-25T23:00:00Z

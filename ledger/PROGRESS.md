@@ -1,6 +1,6 @@
-# PROGRESS — ASI NP Sheet 001 (claims and theorems)
+# PROGRESS — ASI NP Sheets 001–003 and Answer Groups A–B
 
-Generated 2026-11-25T19:43:16Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-25T23:00:00Z by GPT Astra (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -20,6 +20,14 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | sheet theorems 601-620 | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | **all** | **2** | **50** | **36** | **10** | **3** | **1** | **72.0%** | **76.0%** | **74.0%** |
 
+## SHEET 003
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| new tagged claims 073–101 | 0 | 29 | 10 | 15 | 2 | 2 | 34.5% | 44.8% | 41.4% |
+| offered propositions 1–20 | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| **all** | **0** | **49** | **30** | **15** | **2** | **2** | **61.2%** | **67.3%** | **65.3%** |
+
 ## ANSWER GROUP A (B-001…B-087, ledger rows 1001…1087)
 
 | group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |
@@ -32,9 +40,9 @@ Remaining partial or open claims include B-006 (partlyProved), B-007 (partlyProv
 
 | group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |
 |---|---|---|---|---|---|---|
-| B-088…B-140 | 3 | 50 | 27 | 19 | 4 | 54.0% |
+| B-088…B-140 | 3 | 50 | 29 | 18 | 3 | 58.0% |
 
-Remaining partial or open claims include B-090 (partlyProved), B-093 (openMatter), B-094 (openMatter), B-095 (openMatter), B-097 (partlyProved), B-101 (partlyProved), B-102 (partlyProved), B-105 (partlyProved), B-113 (partlyProved), B-114 (partlyProved), B-117 (partlyProved), B-118 (partlyProved), B-119 (partlyProved), B-120 (partlyProved), B-121 (partlyProved), B-122 (partlyProved), B-123 (partlyProved), B-124 (partlyProved), B-125 (partlyProved), B-126 (partlyProved), B-137 (partlyProved), B-138 (openMatter), B-140 (partlyProved).
+Remaining partial or open claims include B-090 (partlyProved), B-093 (openMatter), B-094 (openMatter), B-095 (openMatter), B-097 (partlyProved), B-101 (partlyProved), B-102 (partlyProved), B-105 (partlyProved), B-113 (partlyProved), B-114 (partlyProved), B-117 (partlyProved), B-118 (partlyProved), B-119 (partlyProved), B-120 (partlyProved), B-121 (partlyProved), B-122 (partlyProved), B-123 (partlyProved), B-124 (partlyProved), B-125 (partlyProved), B-126 (partlyProved), B-140 (partlyProved).
 
 
 *Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.
@@ -72,8 +80,25 @@ Remaining partial or open claims include B-090 (partlyProved), B-093 (openMatter
 | 064 | partlyProved | F | Instruction-level bit cost and transfer of the mixed-width split to the flow. |
 | 069 | openMatter | Q | explicit circuit/trajectory lower bound (the TM-to-circuit translation is F) |
 | 072 | partlyProved | Q | the polynomial escape (065) |
+| 1473 | partlyProved | F | Fully formal TM and uniform-circuit translations. |
+| 1474 | partlyProved | Q | A correct uniform polynomial-cost decision procedure for every 3-SAT instance. |
+| 1475 | openMatter | V | List of proof methods without a quantified conclusion. |
+| 1476 | partlyProved | F | Costed universal search, verifier and machine simulation. The printed stopping rule has no NO branch. |
+| 1477 | partlyProved | F | Concrete machine tape-visit invariant with an input encoding. |
+| 1478 | partlyProved | H | Digital step semantics or justified physical bit simulation. |
+| 1482 | partlyProved | V | Contractibility is offered as a causal explanation of a critical point. |
+| 1483 | partlyProved | M | Bias dynamics and a proved convergence criterion. |
+| 1486 | partlyProved | F | Full spectral wording of the maximum-principle argument. |
+| 1487 | partlyProved | F | Identify the actual smallest eigenvalue of the shifted matrix with the scalar average argument. |
+| 1488 | partlyProved | M | Quantitative box-feasible dynamics for the modified energy. |
+| 1489 | partlyProved | F | Vertex attainment; literal exclusion of all interior minimizers fails for constant energy. |
+| 1490 | partlyProved | F | Exact computational and clipping guarantees for a selected shifted-Hessian step. |
+| 1492 | partlyProved | F | Formal machine cost of verification with the specified encoding. |
+| 1493 | definitionEncoded | F | Implement and cost universal scheduling and witnessing; the stated halting rule has no NO case. |
+| 1494 | partlyProved | F | Complete costed dovetail, verifier and ceiling estimates. |
+| 1496 | partlyProved | F | Full shifted spectrum statement together with the properly qualified minimum principle. |
 
-Residual classes: E: 1, F: 7, H: 5, M: 1, Q: 12, V: 1.
+Residual classes: E: 1, F: 18, H: 6, M: 3, Q: 13, V: 3.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)
