@@ -20,10 +20,14 @@ def build(lake_dir):
     source = ROOT / 'lean' / 'ProjectC.lean'
     with tempfile.TemporaryDirectory() as temporary:
         work = Path(temporary)
-        # Give the module a stable import name in the Lean search path.
-        (work / 'ProjectC.lean').write_bytes(source.read_bytes())
-        subprocess.run(['lake', 'env', 'lean', '-R', str(work), '-o', str(work / 'ProjectC.olean'),
-                        str(work / 'ProjectC.lean')], cwd=lake_dir, check=True)
+        if (lake_dir / 'ProjectC.lean').resolve() == source.resolve():
+            # Lake's trace checks the source and dependencies before reusing the audited module.
+            subprocess.run(['lake', 'build', 'ProjectC'], cwd=lake_dir, check=True)
+        else:
+            # A caller may provide a separate Mathlib project as the build environment.
+            (work / 'ProjectC.lean').write_bytes(source.read_bytes())
+            subprocess.run(['lake', 'env', 'lean', '-R', str(work), '-o', str(work / 'ProjectC.olean'),
+                            str(work / 'ProjectC.lean')], cwd=lake_dir, check=True)
         edges = work / 'edges.tsv'
         probe = work / 'Inspect.lean'
         probe.write_text(LEAN_PROBE.replace('"OUTPUT_PATH"', json.dumps(str(edges))))
