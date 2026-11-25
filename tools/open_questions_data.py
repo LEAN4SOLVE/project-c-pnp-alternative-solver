@@ -183,3 +183,11 @@ _fable_names(31, "doubleParity_all_pair_coefficients_vanish; doubleParity_diagon
 _fable_names(78, "doubleParity_all_pair_coefficients_vanish; doubleParity_diagonal_escape; keystone_from_average_drop; keystone_epochs_le_M_at_drop_one_eighth")
 _fable_names(69, "astraCube8_energy_identically_one")
 _fable_names(54, "eighth_tube_volume_lower_bound; L1_corner_threshold")
+
+# GPT Astra · 2026-11-25T09:38:04Z UTC. Follow-up questions for the verified local integration.
+Q.extend([
+    ("032,060,064,065", "1+2", "M", "Which concrete symmetry-breaking move does the intended solver take on the 12-variable checker after the same-triple XOR scan returns no equation, and what signed progress can it certify from the prescribed 25 starts?", 2, 2, "checker_all_modes_no_average; unique_support_excludes_block; checker_all_25_starts", "An untouched balanced block keeps total energy at least one under every shared scalar schedule."),
+    ("032,033,065", "1+2", "M", "How does the intended solver identify and leave neighborhoods in which the squared soft gradient is arbitrarily small while the objective gap stays positive, and what polynomial bound pays for those exits?", 2, 2, "checker_soft_gap; checker_PL_fails_near_centroid; soft_projected_step_descent", "Pointwise descent holds. Deleting the centroid alone cannot give the required uniform gradient-gap inequality."),
+    ("007,042", "1+2", "F", "Which uniform encoding of a finite TM2 stack configuration into Boolean cells supplies the initial and accepting boundary constraints and bounds the number of local layers per machine step in the bounded tableau?", 3, 2, "tableau_formula_correct; local_tableau_size", "The finite local rule and transition clauses are checked. The machine compiler and endpoints are missing."),
+    ("1086", "B", "F", "For B-086, which estimate bridges the proposed two-step blocking argument to 4.506 under uniform sampling of signed triples on distinct variables, or which structural typicality estimate should replace that step?", 2, 2, "minimal_satisfier; blocker_joint_upper; blocker_rate_at_4667", "The one-step exponential rate at 4.667 is certified. The transfer to the random model and the separate two-step estimate are open."),
+])
