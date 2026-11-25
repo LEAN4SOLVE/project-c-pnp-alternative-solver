@@ -1,20 +1,20 @@
-# CLAIMS LEDGER — ASI NP Sheet 001
+# CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002
 
-Generated 2026-11-25T01:07:42Z by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T01:54:10Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 48 |
-| partlyProved | 18 |
-| openMatter | 12 |
-| receipt | 9 |
-| definitionEncoded | 6 |
+| proved | 86 |
+| partlyProved | 29 |
+| openMatter | 18 |
+| receipt | 11 |
+| definitionEncoded | 10 |
 | provedRefined | 1 |
 | refuted | 1 |
-| **total entries** | **95** |
+| **total entries** | **156** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -120,7 +120,7 @@ Lean: `claim028_euler_global_error_bound`, `claim030_euler_orbit_bounded_forever
 
 Status note: Proved: a discrete machine can simulate the flow with error at most e^{LT}(e0 + T*tau), keeps the memory bounded at every step, and decodes a verified solution from any trajectory. OPEN: 'better representation' as a formal statement.
 
-### CLAIM 009 — `partlyProved`
+### CLAIM 009 — `proved`
 
 Verbatim (first occurrence, sheet line 38):
 
@@ -128,9 +128,9 @@ Verbatim (first occurrence, sheet line 38):
 In a standard Turing Machine (or standard CDCL SAT solver like MiniSat/CaDiCaL), a bit $x_i \in \{0, 1\}$ is a **dead, static boolean switch**. To check if an assignment works, the CPU guesses $x_1 = 1$, branches down a binary tree of size $2^N$, hits a conflict, and backtracks one dead branch at a time.
 ````
 
-Lean: `claim009_assignment_space_card`, `Cnf.decidableSatisfiable`
+Lean: `claim009_assignment_space_card`, `Cnf.decidableSatisfiable`, `dpll_correct`, `dpll_nodes_bound`, `dpll_unsat_returns_false`
 
-Status note: Proved: the assignment space has exactly 2^N points and satisfiability is decidable by searching it. OPEN: a formal model of DPLL/CDCL branching.
+Status note: Proved: the assignment space has exactly 2^N points; satisfiability is decidable by searching it; and the branching side is now a Lean program (dpll: depth-first search with conflict pruning) proved correct for every 3-CNF (dpll_correct) with at most 2^(n+1) - 1 tree nodes (dpll_nodes_bound). Unit propagation and clause learning only prune this tree and are not separately modelled.
 
 ### CLAIM 010 — `partlyProved`
 
@@ -368,7 +368,7 @@ Lean: `PolyBounded`, `claim031_primal_field_jointly_lipschitz`, `claim031_memory
 
 Status note: Condition C2 encoded as PolyBounded; for this system the Lipschitz constants are proved: 3*M*A (primal), gamma(3/2+delta) (memory).
 
-### CLAIM 028 — `partlyProved`
+### CLAIM 028 — `proved`
 
 Verbatim (first occurrence, sheet line 99):
 
@@ -377,9 +377,9 @@ when $\|DF(y(t))\| \le O(N^{c_2})$ and $T_{\text{conv}}(N) \le O(N^{c_1})$, choo
    $$K_{\text{steps}}(N) = \frac{T_{\text{conv}}(N)}{\Delta t} = O\big(N^{2 c_1 + 2 c_2}\big) \text{ discrete Turing steps, each of bit-cost } O\big(M \cdot \mathcal{L}_{b,c}(N)^2\big) \implies \boxed{T_{\text{TM}}(N) = O\big(N^{2c_1 + 2c_2 + 2}\big) \in P!}$$
 ````
 
-Lean: `claim028_step_exponent`, `claim028_C1_and_C2_give_polynomial_total_cost`, `claim028_discrete_gronwall`, `claim028_euler_global_error_bound`, `claim028_polynomial_amplification_when_LT_logarithmic`, `claim028_precision_bits_not_logarithmic`, `claim028_linear_error_growth_solution`
+Lean: `claim028_step_exponent`, `claim028_euler_global_error_bound`, `claim028_polynomial_amplification_when_LT_logarithmic`, `claim039_fixed_point_error_bound`, `claim028_bits_suffice`, `claim028_bits_dual_base`, `claim028_bits_polylog`, `claim051_register_width_log_bound`
 
-Status note: Proved: step exponent 2c1+2c2+2; C1 & C2 => polynomial total cost; Euler error <= e^{LT}(e0 + T*tau); amplification <= N^c exactly when L*T <= c*log_e(N); for the linear test equation the amplification is e^{LT} (N bits when L*T >= N). OPEN: sufficiency of O(L_{b,c}(N)) bits for this specific system.
+Status note: Proved (conditional form of the sheet: C1 and C2 given): step exponent 2c1+2c2+2; Euler error <= e^{LT}(e0 + T*tau); amplification polynomial when LT <= c*log_e N; fixed-point rounding is a per-step perturbation (claim039_fixed_point_error_bound); ceil(log_2(n/eps)) fractional bits suffice (claim028_bits_suffice), stated in every dual base (claim028_bits_dual_base) and <= ceil((a+b) log_2 N) when n <= N^a and 1/eps <= N^b (claim028_bits_polylog); integer-part range needs O(log_2 N) bits (claim051).
 
 ### CLAIM 029 — `proved`
 
@@ -514,9 +514,9 @@ Verbatim (first occurrence, sheet line 370):
 Implements our exact ODE system from Part II (`projectC_thm2`–`projectC_thm5`) using cache-locked fixed-point integer phase registers (`x_phase[i] ∈ [-4096, +4096]`) and bounded Lagrange clause memory (`a_mem[m] ∈ [256, 16384]`), where time $t$ continuously integrates clause pressure until the sign-bit wave-front locks onto the satisfying assignment!
 ````
 
-Lean: `rustPhaseUpdate`, `rustMemInflate`, `rustMemRelax`, `claim039_phase_register_range`, `claim039_memory_register_invariant`, `claim039_memory_dynamic_range`, `claim030_euler_orbit_bounded_forever`
+Lean: `rustPhaseUpdate`, `rustMemInflate`, `rustMemRelax`, `claim039_phase_register_range`, `claim039_memory_register_invariant`, `claim039_memory_dynamic_range`, `claim030_euler_orbit_bounded_forever`, `claim039_fixed_point_error_bound`, `claim028_bits_polylog`
 
-Status note: Proved on the Lean model of the Rust update rules: phase in [-1024,1024] (inside [-4096,4096]); memory in [256,16384] for every increment and all steps; dynamic range 64 <= N^2 for N >= 8. OPEN: a proved correspondence between the integer scheme and the ODE (discretisation error).
+Status note: Proved on the Lean model of the Rust update rules: phase in [-1024,1024] (inside [-4096,4096]); memory in [256,16384] for every increment and all steps; dynamic range 64 <= N^2 for N >= 8. Now also proved: any per-step rounding perturbation u adds n*u to the Euler error bound (claim039_fixed_point_error_bound) and ceil(log_2(n/eps)) bits make it <= eps. OPEN: instantiating u and the local error for the specific Rust integer scheme.
 
 ### CLAIM 040 — `partlyProved`
 
@@ -529,6 +529,417 @@ $\alpha = M/N = 4.267$, right at the critical phase-transition ridge!
 Lean: `claim040_first_moment_bound`, `claim040_satisfiable_fraction_bound`, `claim040_density_5_2_satisfiable_fraction_decays`, `claim040_planted_formula_satisfiable`, `claim040_planted_sample_space_card`, `Clause3.card_violated`
 
 Status note: Proved for all n, m: #satisfiable <= 2^n (7n^3)^m of (8n^3)^m; at density 5.2 the satisfiable fraction decays like rho^t, rho = 32*7^26/8^26 < 1; planted instances are satisfiable and number (7n^3)^m. OPEN: the threshold value 4.267 itself. Receipt (Sonnet, rustc 1.97, 30 seeds, budget 20k): solved N=16:30/30, 24:28, 32:23, 48:24, 64:19, 96:18, 128:15.
+
+## A2. ASI NP Sheet 002 — the labeled claims 41–72 (verbatim text from preserved/ASI_NP_Sheet_002.md)
+
+### CLAIM 041 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 8):
+
+````
+**any physical bare-silicon circuit, continuous-time bit-wave relaxation, or custom Rust unikernel state-transition architecture that operates with finite energy, finite spatial density, and bounded signal-to-noise precision is 100% simulable in polynomial time by a standard Turing Machine (the Strong Church-Turing-Deutsch Physical Thesis)**!
+````
+
+Other occurrences (sheet-002 lines): 1022 (REPEAT:2)
+
+Lean: `claim028_euler_global_error_bound`, `claim030_euler_orbit_bounded_forever`, `claim051_register_width_log_bound`, `claim050_momentum_cubic_range`, `one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave`
+
+Status note: One-universe principle. Proved: the discrete-simulation ingredients (global Euler error e^{LT}, bounded orbit, registers of width O(log_2 N), momentum range N^3, composition of polynomial tick/step/cost bounds). The physical premise (finite energy/density/SNR) is a statement about hardware, not a Lean proposition; the polynomial-escape premise is OPEN MATTER 065.
+
+### CLAIM 042 — `openMatter`
+
+Verbatim (first occurrence, sheet-002 line 9):
+
+````
+if a standard Turing Machine can simulate that bare-silicon time-evolving bit construct in $O(N^c)$ operations across all worst-case instances as $N \to \infty$ (with $c(N) \le c_{\max} < \infty$), then **Clay $P = NP$ is literally TRUE in our one and only universe!** And if no such polynomial-precision, polynomial-time trajectory exists across worst-case adversarial thresholds, then **Clay $P \neq NP$ is literally TRUE in our one and only universe!**
+````
+
+Lean: `PequalsNP`, `open_matter_033_flow_convergence_implies_PequalsNP`, `keystoneEighth_implies_032`, `open_matter_065_keystone_eighth`
+
+Status note: OPEN MATTER 042 = the conditional 'poly-time TM simulation of the bit construct => P = NP'. Formal counterparts: PequalsNP, open_matter_033 (flow convergence => PequalsNP) and open_matter_065 (the Keystone, which implies open matter 032 by keystoneEighth_implies_032). No proof or disproof yet.
+
+### CLAIM 043 — `definitionEncoded`
+
+Verbatim (first occurrence, sheet-002 line 22):
+
+````
+$$\boxed{\text{Does there exist a fixed finite constant } c_{\max} < \infty \text{ and a deterministic algorithm } \mathcal{A} \text{ such that for EVERY } N \ge 1 \text{ and EVERY 3-SAT instance } \Phi \text{ of size } N, \;\; \mathcal{A}(\Phi) \text{ correctly decides satisfiability in } T(\Phi) \le C \cdot N^{c(N)} \text{ bit operations with } c(N) \le c_{\max}?}$$
+````
+
+Lean: `PequalsNP`, `P_vs_NP_exactly_one_holds`, `one_univ_pnp_thm15_one_universe_excluded_middle_dichotomy`, `satDecider_correct`
+
+Status note: The boxed question is the formal proposition PequalsNP (Turing.TM2 polynomial-time classes); the dichotomy 'uniform exponent exists OR every degree fails' is proved for every worst-case function (thm15); a computable Bool decider agreeing with satisfiability exists (satDecider_correct). The question itself is OPEN.
+
+### CLAIM 044 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 31):
+
+````
+In the naive Boolean search tree $\{0, 1\}^N$, 3-XORSAT has the **exact same shattered 1-RSB solution clusters, the exact same expansion, and the exact same exponential DPLL/CDCL backtracking lower bounds ($2^{\Omega(N)}$)** as 3-SAT! Yet by repurposing bits as elements of the vector space $\mathbb{F}_2^N$ and applying Gaussian elimination, it solves in **$O(N^3) \in P$**!
+````
+
+Lean: `claim007_xorsat_solutions_closed_under_triple_sum`, `claim007_xorsat_solution_count_is_power_of_two`, `xorsatSolutionsEquivKernel`, `xor3Cnf_iff_parity`, `claim054_single_flip_from_solution_violates_exactly_one`
+
+Status note: Proved (all sizes): XOR-SAT solution sets are affine with exactly 2^d solutions; the 4-clause CNF of a parity constraint is exactly parity; single-bit flips from a solution violate exactly one clause. OPEN: the 2^{Omega(N)} DPLL/CDCL lower-bound and 1-RSB cluster statements (literature/proof-complexity).
+
+### CLAIM 045 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 32):
+
+````
+2-SAT & Horn-SAT look like branching trees, yet solve in **$O(N + M) \in P$** via Tarjan’s Strongly Connected Components (directed graph reachability) and unit-propagation wave-fronts!
+````
+
+Lean: `one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound`
+
+Status note: Proved: the arithmetic of the sheet's subspace bound N^2 + N^3 <= 2 N^3. OPEN: Tarjan SCC / unit propagation correctness and O(N+M) time (a literature result; not yet a Lean model).
+
+### CLAIM 046 — `openMatter`
+
+Verbatim (first occurrence, sheet-002 line 33):
+
+````
+Repurposing vertex weights as **Pfaffians of skew-symmetric adjacency matrices ($\text{Pf}(A) = \sqrt{\det A}$, Kasteleyn 1961 / Valiant’s Holographic Algorithms 2008)** collapses an exponential sum of $2^N$ configurations into a single $O(N^3)$ determinant!
+````
+
+Lean: — (none yet)
+
+Status note: Kasteleyn / Valiant Pfaffian collapse: a literature result; no Lean model of Pfaffian counting here yet. Pending, not judged.
+
+### CLAIM 047 — `openMatter`
+
+Verbatim (first occurrence, sheet-002 line 34):
+
+````
+Instead of walking the $2^N$ extreme corners of a Klee-Minty polytope (where the Simplex algorithm takes $2^N$ steps!), Karmarkar moved **through the continuous interior of the polytope WITH TIME** along a projective barrier geodesic, collapsing worst-case $2^N$ corner-hopping to **$O(N^{3.5} L) \in P$**!
+````
+
+Other occurrences (sheet-002 lines): 37 (REPEAT:2)
+
+Lean: — (none yet)
+
+Status note: Karmarkar interior-point vs Klee-Minty: a literature result about linear programming; no Lean model here yet. Pending, not judged.
+
+### CLAIM 048 — `definitionEncoded`
+
+Verbatim (first occurrence, sheet-002 line 41):
+
+````
+we must move **through the interior $[-1, +1]^N$ (coupled with algebraic $\mathbb{F}_2$ parity linearization and symplectic memory) WITH TIME $t$**, and simulate that trajectory on bare silicon in Rust and verify its exact bounds in Lean 4!
+````
+
+Lean: `ClauseSystem`, `ClauseSystem.force`, `Formula3.toSystem`, `keystone_origin_start_false`, `KeystoneEighth`
+
+Status note: Methodology claim (move through the interior of [-1,1]^N with time). Encoded: the interior flow for all N, M; the Keystone as a Lean proposition (generic start); a Lean refutation of the symmetric (origin) start.
+
+### CLAIM 049 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 57):
+
+````
+we repurpose each logical bit $i \in \{1, \dots, N\}$ into a **3-tuple of fixed-point silicon registers** `(x_phase[i], p_mom[i], h_field[i])` evolving with discrete time tick $t = 0, 1, \dots, K_{\max}$ alongside **Projectively Clamped Clause Weights $a_m(t) \in [1, \, N^2]$**:
+
+$$\boxed{\begin{aligned}
+\text{1. Literal Defect Wave:} \quad d_{m, k}(t) &= \max\big(0, \, 1 - q_{m, k} x_{i_{m,k}}(t)\big) \in [0, 2] \\
+\text{2. Primal Symplectic Force:} \quad F_i(t) &= \sum_{m \ni i} a_m(t) \cdot q_{m, i} \prod_{\substack{k \in C_m \\ k \neq i}} \frac{d_{m, k}(t)}{2} \;-\; \lambda_{\text{conf}} \cdot x_i(t)\big(x_i(t)^2 - 1\big) \\
+\text{3. Symplectic Momentum Leapfrog:} \quad p_i(t + \Delta t) &= \beta_{\text{damp}} \cdot p_i(t) + \Delta t \cdot F_i(t), \qquad x_i(t + \Delta t) = \text{clamp}_{[-1, 1]}\big(x_i(t) + \Delta t \cdot p_i(t + \Delta t)\big) \\
+\text{4. Projectively Normalized Memory:} \quad a_m(t + \Delta t) &= \text{clamp}_{[1, \, A_{\max}(N)]}\Big(a_m(t) + \gamma \Delta t \big(\widetilde{\mathcal{C}}_m(x(t)) - \delta_{\text{relax}} (a_m(t) - 1)\big)\Big)
+\end{aligned}}$$
+````
+
+Lean: `clamp_interval_mem`, `claim050_momentum_stays_in_range`, `ClauseSystem.flowStep_inBox`, `memBounded`
+
+Status note: Fixed-point register triple (x, p, h) and clamped memory. Proved: interval clamp stays in [lo, hi]; the damped momentum recursion stays in [-B, B]; the box clamp keeps x in [-1, 1]; memory stays in [1, 1+1/delta]. OPEN: the exact integer rounding semantics of the Rust engine.
+
+### CLAIM 050 — `proved`
+
+Verbatim (first occurrence, sheet-002 line 67):
+
+````
+$x_i(t) \in [-1, 1]$, $p_i(t) \in [-N^3, N^3]$, and $a_m(t) \in [1, A_{\max}(N)]$ with $A_{\max}(N) = N^2$, **every single number in the machine has strictly polynomial dynamic range $O(N^3)$**!
+````
+
+Lean: `claim050_momentum_stays_in_range`, `claim050_momentum_cubic_range`, `clamp_interval_mem`
+
+Status note: Proved for all N: x in [-1,1], momentum in [-N^3, N^3] (under the CFL-type condition dt*Fmax <= (1-beta)*N^3), memory in [1, A_max] by the clamp; every register has range O(N^3).
+
+### CLAIM 051 — `proved`
+
+Verbatim (first occurrence, sheet-002 line 69):
+
+````
+Fixed-point integer registers of width **$B = 32$ bits (`i32`) or $64$ bits (`i64`)** represent the state with **ZERO exponential precision blow-up**!
+````
+
+Lean: `claim051_register_width_log_bound`, `claim051_width_at_most_three_log_two_plus_two`
+
+Status note: Proved for all N: an integer of magnitude <= N^3 fits in floor(log_2 N^3)+1 <= 3 floor(log_2 N)+3 bits, so 32/64-bit words suffice for every N below 2^10 / 2^20 and the width is O(log_2 N).
+
+### CLAIM 052 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 70):
+
+````
+Each time-step $\Delta t = \Theta(N^{-3})$ costs exactly **$O(M) = O(N)$ integer ALU operations**!
+````
+
+Lean: `one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave`, `one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound`, `claim028_step_exponent`
+
+Status note: Cost per tick O(M) and dt = Theta(N^-3): proved is the composition of polynomial bounds (steps x tick cost <= N^{c_max}). OPEN: an explicit instruction-level cost model.
+
+### CLAIM 053 — `proved`
+
+Verbatim (first occurrence, sheet-002 line 71):
+
+````
+any trajectory that reaches the basin $\{x : \forall m, \max_{k \in C_m}(q_{m,k} x_{i_{m,k}}) > 0\}$ in $K(N) \le O(N^c)$ ticks is **immediately rounded by the sign bit (`x_phase[i] >= 0`) to a verified discrete Boolean solution $x^* \in \{-1, +1\}^N$ in total deterministic TM time $O(N^{c+1}) \in P$**!
+````
+
+Lean: `claim066_sign_rounding_satisfies_concrete_formula`, `headline_decoded_assignment_satisfies`, `one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction`
+
+Status note: Proved for all N, M: energy < 1/8 anywhere in the box implies the sign-bit rounding satisfies every clause (for the file's formulas and for the sheet's concrete formulas).
+
+### CLAIM 054 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 78):
+
+````
+an XOR parity constraint $x_1 \oplus x_2 \oplus x_3 = 1$ encoded into 4 CNF clauses has **zero local gradient** (flipping any single bit violates another clause immediately!), creating a topological barrier for continuous relaxation alone!
+````
+
+Lean: `xor3Cnf_iff_parity`, `claim054_single_flip_from_solution_violates_exactly_one`, `claim007_xorsat_solutions_closed_under_triple_sum`
+
+Status note: Proved: the 4-clause encoding is exactly parity and every single flip from a solution violates exactly one clause (discrete zero-gradient structure). OPEN: the 'topological barrier for continuous relaxation' as a statement about the flow.
+
+### CLAIM 055 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 79):
+
+````
+on bare-metal silicon, XOR parity is the NATIVE $O(1)$ hardware instruction (`^` / `XOR` and `.count_ones()` / `POPCNT`)!
+````
+
+Lean: `majBool_iff_two_of_three`, `clause_zhegalkin`, `xor3Cnf_iff_parity`
+
+Status note: Proved: GF(2) parity algebra of clauses (Zhegalkin form). The 'native O(1) hardware instruction' part is a statement about hardware (not a Lean proposition).
+
+### CLAIM 056 — `openMatter`
+
+Verbatim (first occurrence, sheet-002 line 83):
+
+````
+From every pair of clauses sharing 2 literals with opposite signs—or from the top eigenvectors of the frustrated correlation matrix $\langle p_i(t) p_j(t) \rangle$—we extract implied **linear $\mathbb{F}_2$ parity equations** $\bigoplus_{j=1}^N M_{r, j} b_j = rhs_r \pmod 2$.
+````
+
+Lean: — (none yet)
+
+Status note: Extraction of implied linear GF(2) equations from clause pairs / eigenvectors: no formal statement yet; pending, not judged.
+
+### CLAIM 057 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 85):
+
+````
+Packing 64 columns of the $\mathbb{F}_2$ parity matrix into each `u64` word (`row_words[r][w]`), row-reducing an $N \times N$ parity system takes only **$\frac{N^3}{64}$ single-cycle `XOR` instructions** (`< 40 microseconds` for $N = 256$)!
+````
+
+Lean: `one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction`, `claim051_register_width_log_bound`
+
+Status note: Proved: dimension reduction N -> N - rank. OPEN: the N^3/64 word-operation count of bit-sliced elimination (arithmetic and a Lean model of the u64 elimination loop).
+
+### CLAIM 058 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 86):
+
+````
+Every pivot variable $b_{\text{piv}}$ in the $\mathbb{F}_2$ echelon form is **substituted and telescoped out of the continuous bit-wave space**, reducing the active search dimension $N \mapsto N - \text{rank}_{\mathbb{F}_2}(M)$ and collapsing Tseitin/XORSAT adversarial barriers in **$O(N^3 / 64) \in P$**!
+````
+
+Lean: `one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction`, `claim007_xorsat_solution_count_is_power_of_two`
+
+Status note: Proved: dimension reduction and the 2^d solution-count of XOR systems. OPEN: the Tseitin/XORSAT collapse as a statement about the coupled flow.
+
+### CLAIM 059 — `proved`
+
+Verbatim (first occurrence, sheet-002 line 95):
+
+````
+we compute the **Bitwise Majority / Low-Energy Backbone Mask** across the top-performing bit-lanes using hardware full-adder carry chains (`(a & b) | (b & c) | (a & c)` in 64-bit registers!):
+  * Variables where all low-energy lanes agree (`backbone_mask` bit = 1) are **phase-locked** (high capacitive inertia),
+  * Variables where low-energy lanes conflict (`frustrated_mask` bit = 1) receive a **coherent $\pi$-phase instanton tunnel pulse** ($x_i \mapsto -x_i, \, p_i \mapsto -p_i$), tunneling straight through the frustrated ridge!
+````
+
+Lean: `maj3_lane`, `majBool_iff_two_of_three`, `backboneMask_lane`
+
+Status note: Proved for all 64-bit registers: lane i of (a&b)|(b&c)|(a&c) is the majority of lane i; the backbone mask bit is set exactly when all three lanes agree.
+
+### CLAIM 060 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 115):
+
+````
+In general 3-SAT, if one variable $x_i$ appears in $O(M)$ clauses, the force $F_i(t)$ sums $O(M)$ terms (creating heterogeneous stiffness!). By splitting any variable of degree $d_i > 4$ into a cycle of degree-3 copies connected by 2-XOR equality links $x_i^{(1)} = x_i^{(2)}$ (which Construct 2 handles in $O(1)$!), **every variable in the entire universe has degree $\le 3$ and uniform $O(1)$ local Lipschitz constant!**
+````
+
+Lean: `one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness`, `claim031_primal_field_jointly_lipschitz`
+
+Status note: Proved: stiffness bound for degree-3 variables and the global Lipschitz constant. OPEN: equisatisfiability of the degree-3 cycle splitting as a Lean statement on Formula3.
+
+### CLAIM 061 — `definitionEncoded`
+
+Verbatim (first occurrence, sheet-002 line 124):
+
+````
+A `Clause3 N` is a concrete 3-tuple of signed literals `(Fin N × Bool)² × (Fin N × Bool)`.
+* A `SAT3Formula N` is a `List (Clause3 N)`.
+* `evalClause (c : Clause3 N) (x : Fin N → Bool) : Bool` and `evalFormula (Φ : SAT3Formula N) (x : Fin N → Bool) : Bool` are **100% computable Boolean functions (`Decidable`)**!
+* `IsSatisfiable (Φ : SAT3Formula N) : Prop := ∃ x : Fin N → Bool, evalFormula Φ x = true`.
+````
+
+Lean: `ConcreteClause3`, `evalConcreteClause3`, `evalConcreteFormula3`, `IsSatisfiable3`, `evalConcreteClause3_iff_holds`, `IsSatisfiable3_iff_formula3`
+
+Status note: Concrete computable clause/formula types (the sheet's ConcreteClause3) and their exact equivalence with this file's Clause3/Formula3.satisfiable.
+
+### CLAIM 062 — `proved`
+
+Verbatim (first occurrence, sheet-002 line 128):
+
+````
+`evalFormula` is an actual computable `Bool` function on `Fin N → Bool`, any theorem claiming that a solver $\mathcal{A}(\Phi)$ decides `IsSatisfiable Φ` in $\le C \cdot N^c$ steps **must produce a concrete `Bool` that agrees with `∃ x, evalFormula Φ x = true` on EVERY formula $\Phi$**!
+````
+
+Lean: `satDecider`, `satDecider_correct`, `IsSatisfiable3_nil`, `cube8_unsatisfiable`
+
+Status note: Non-vacuity: a computable Bool decider agrees with IsSatisfiable3 on every formula; the empty formula is satisfiable; the 8-clause cube is unsatisfiable.
+
+### CLAIM 063 — `proved`
+
+Verbatim (first occurrence, sheet-002 line 134):
+
+````
+Concrete computable `SAT3Formula N`, `evalClause`, `evalFormula`, and exact equivalence between discrete boolean satisfaction `evalFormula Φ x = true` and zero continuous cubic violation energy $\sum_{m \in \Phi} \widetilde{\mathcal{C}}_m(x) = 0$ on $\{-1, +1\}^N$ (`one_univ_pnp_thm1`–`thm4`).
+````
+
+Lean: `claim063_eval_true_iff_spin_energy_zero`, `one_univ_pnp_thm1_concrete_clause_eval_iff`, `evalConcreteFormula3_iff_satBy`
+
+Status note: Proved for all N and all formulas: evalConcreteFormula3 Phi x = true iff the cubic violation energy of the spin encoding of x is exactly 0.
+
+### CLAIM 064 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 135):
+
+````
+Degree-3 Variable Splitting & Projective Memory Clamping $a_m(t) \in [1, N^2]$, proving that the discrete Euler/Verlet step $\Delta t = \Theta(N^{-3})$ has **strictly polynomial per-step Turing bit-complexity $O(M \cdot (\mathcal{L}_{b,c}(N))^2) \le O(N^2)$** (`one_univ_pnp_thm5`–`thm8`).
+````
+
+Lean: `claim050_momentum_cubic_range`, `claim051_register_width_log_bound`, `one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave`, `clamp_interval_mem`
+
+Status note: Proved: ranges, register widths and composition of polynomial bounds. OPEN: per-step bit complexity O(M (L_{b,c}(N))^2) as an instruction-level statement, and the degree-3 splitting statement.
+
+### CLAIM 065 — `openMatter`
+
+Verbatim (first occurrence, sheet-002 line 137):
+
+````
+Prove that for the coupled `GF(2) Backbone Eliminator + Bounded-Stiffness Symplectic Bit-Wave Flow`, the discrete number of time steps $K(\Phi)$ required for the trajectory energy $E(x(t))$ to drop below the rounding threshold $\varepsilon_{\text{round}} = \frac{1}{8}$ on any satisfiable formula $\Phi$ of size $N$ satisfies:
+     $$\forall N \ge 2, \;\; \forall \Phi : \text{SAT3Formula } N, \;\; \text{IsSatisfiable } \Phi \implies \exists t \le C \cdot N^{c(N)}, \;\; E\big(x(t)\big) < \frac{1}{8} \quad \text{with } c(N) \le c_{\max} < \infty!$$
+````
+
+Lean: `open_matter_065_keystone_eighth`, `keystone_origin_start_false`, `keystoneEighth_implies_032`, `KeystoneEighth`
+
+Status note: OPEN MATTER 065 (the Keystone, as a Lean proposition for generic starts). Proved around it: the symmetric-start reading is false for every parameter choice (keystone_origin_start_false, via the balanced instance), and the 1/8 form implies open matter 032. Proof or disproof of the generic-start form pending.
+
+### CLAIM 066 — `proved`
+
+Verbatim (first occurrence, sheet-002 line 139):
+
+````
+If `E(x(t)) < 1/8` (so every clause has $\widetilde{\mathcal{C}}_m(x(t)) < 1/8 = (1/2)^3$), then **at least one literal in every clause has $1 - q_{m,k} x_{i_{m,k}}(t) < 1 \iff q_{m,k} x_{i_{m,k}}(t) > 0$**, which means **sign-bit rounding $\text{sign}(x_i(t)) \in \{-1, +1\}^N$ is GUARANTEED to satisfy 100% of the clauses of $\Phi$**, closing $3\text{-SAT} \in P \implies P = NP$ by Cook-Levin (`one_univ_pnp_thm16`)!
+````
+
+Other occurrences (sheet-002 lines): 150 (REPEAT:2), 1022 (REPEAT:3)
+
+Lean: `one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction`, `claim066_sign_rounding_satisfies_concrete_formula`, `headline_decoded_assignment_satisfies`
+
+Status note: Proved for all N, M: energy < 1/8 implies sign-bit rounding satisfies every clause.
+
+### CLAIM 067 — `proved`
+
+Verbatim (first occurrence, sheet-002 line 142):
+
+````
+You do **NOT** even need the continuous trajectory $x(t) \in [-1, +1]^N$ to converge all the way to the discrete corner $\{-1, +1\}^N$ ($E(x(t)) = 0$)!
+````
+
+Other occurrences (sheet-002 lines): 153 (REPEAT:2)
+
+Lean: `headline_decoded_assignment_satisfies`, `claim066_sign_rounding_satisfies_concrete_formula`, `headline_satisfiable_iff_energy_below_eighth`
+
+Status note: Proved: no convergence to the corner is needed; a point of energy < 1/8 anywhere in the box already decodes to a solution, and a solution exists iff such a point exists.
+
+### CLAIM 068 — `proved`
+
+Verbatim (first occurrence, sheet-002 line 144):
+
+````
+Suppose the sign-bit rounding $\hat{x}_i := \text{sign}(x_i) \in \{-1, +1\}$ **violated** clause $m$.
+  Then all three literals would have the wrong sign ($q_1 x_1 \le 0, \, q_2 x_2 \le 0, \, q_3 x_3 \le 0$), which means:
+  $$\frac{1 - q_1 x_1}{2} \ge \frac{1}{2}, \qquad \frac{1 - q_2 x_2}{2} \ge \frac{1}{2}, \qquad \text{and} \qquad \frac{1 - q_3 x_3}{2} \ge \frac{1}{2}!$$
+  Multiplying those three inequalities together proves:
+  $$\boxed{\text{If sign-bit rounding } \text{sign}(x) \text{ violates clause } m, \text{ then } \widetilde{\mathcal{C}}_m(x) \ge \left(\frac{1}{2}\right)^3 = \frac{1}{8}!}$$
+````
+
+Lean: `one_univ_pnp_thm5_wrong_sign_clause_forces_energy_at_least_one_eighth`, `claim068_wrong_sign_clause_energy_ge_eighth`
+
+Status note: Proved for raw reals and for the file's clause energy: all three literals wrong-signed forces clause energy >= 1/8.
+
+### CLAIM 069 — `openMatter`
+
+Verbatim (first occurrence, sheet-002 line 157):
+
+````
+any deterministic algorithm $\mathcal{A}$ running in $T(N) \le N^c$ steps corresponds to a Boolean circuit of size $S(N) \le O(N^{2c})$, so proving an exponential circuit/trajectory lower bound $S(\Phi_N) > N^{2c}$ for all $c \in \mathbb{N}$ on an explicit $NP$ family $\{\Phi_N\}$ proves $P \neq NP$!
+````
+
+Lean: `one_univ_pnp_thm17_master_pathB_conductance_barrier_refutes_degree_c`
+
+Status note: TM -> circuit lower-bound path. Proved: the arithmetic implication of thm17. OPEN: the explicit circuit/trajectory lower bound itself and the TM-to-circuit size translation as a Lean statement.
+
+### CLAIM 070 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 602):
+
+````
+Bit-sliced 64-column `u64` Gaussian Elimination over $\mathbb{F}_2$ ($O(N^3 / 64)$ single-cycle `XOR`s) plus 2-SAT / Unit-Propagation cascade before the continuous wave even starts!
+````
+
+Lean: `xor3Cnf_iff_parity`, `clause_zhegalkin`, `one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound`
+
+Status note: Rust engine element: GF(2) elimination + 2-SAT cascade. Proved: the algebraic facts used; OPEN: a Lean model of the u64 elimination.
+
+### CLAIM 071 — `proved`
+
+Verbatim (first occurrence, sheet-002 line 603):
+
+````
+64-universe parallel SWAR evaluation in `u64` registers with hardware 3-input full-adder majority recombination `(a & b) | (b & c) | (a & c)`!
+````
+
+Lean: `maj3_lane`, `backboneMask_lane`, `majBool_iff_two_of_three`
+
+Status note: SWAR full-adder majority on 64 lanes (all lanes), proved lane-wise.
+
+### CLAIM 072 — `partlyProved`
+
+Verbatim (first occurrence, sheet-002 line 604):
+
+````
+Continuous-time fixed-point Symplectic Lagrange-Memory flow using our **`one_univ_pnp_thm6` $E < 1/8$ continuous-to-discrete sign-rounding trigger** and **Dual-Base Logarithm secant slope $c_{\text{eff}}(N_1 \to N_2)$ (`one_univ_pnp_thm19`)** across both critical random 3-SAT ($\alpha = 4.267$) AND adversarial XOR-coupled parity benchmarks!
+````
+
+Lean: `one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction`, `one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree`, `one_univ_pnp_thm20_grand_one_universe_p_vs_np_capstone`
+
+Status note: Engine summary. Proved: the rounding trigger, the dual-base secant slope, and the capstone composition. OPEN: the polynomial escape (065).
 
 ## B. Unlabeled assertions in the sheet
 
@@ -610,5 +1021,49 @@ Status note: Proved for all n, m: #satisfiable <= 2^n (7n^3)^m of (8n^3)^m; at d
 | 512 | `receipt` | `origin_force_free_iff_balanced`, `force_at_origin_eq_signed_degree` | Receipt (same run): unbalanced random formulas leave /x/ < 0.5 in 6-9 steps from any eps (majority-vote drift). On BALANCED twin instances (origin is an exact rest point) the escape time from an eps-perturbation is about 100/200/300/400 steps for eps = 1e-3/1e-6/1e-9/1e-12 at h = 0.05, for every N from 100 to 6400: escape time = ln(1/eps)/(h*lambda) with lambda about 1.4, INDEPENDENT of N. The symmetric rest point is a saddle that any perturbation leaves in logarithmic time. |
 | 513 | `openMatter` | `open_matter_033_flow_convergence_implies_PequalsNP`, `PequalsNP` | OPEN MATTER 033 as a formal statement: FlowPolynomialConvergence -> PequalsNP. Carries sorry; proof or disproof pending (needs a TM simulating the flow at polynomial precision and a derandomised start). |
 
+## G. Sheet 002 theorems 1–20 (ids 601–620)
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 601 | `proved` | `one_univ_pnp_thm1_concrete_clause_eval_iff`, `IsSatisfiable3_nil`, `cube8_unsatisfiable` | Sheet 002 THEOREM 1 ported unchanged; its docstring's non-vacuity promises (empty formula satisfiable, 8-clause cube unsatisfiable) are proved separately. |
+| 602 | `proved` | `one_univ_pnp_thm2_continuous_literal_defect_bounds` | Sheet 002 THEOREM 2 ported unchanged. |
+| 603 | `proved` | `one_univ_pnp_thm3_cubic_clause_energy_unit_interval_bounds` | Sheet 002 THEOREM 3 ported unchanged. |
+| 604 | `proved` | `one_univ_pnp_thm4_zero_energy_iff_boundary_satisfied` | Sheet 002 THEOREM 4 ported unchanged. |
+| 605 | `proved` | `one_univ_pnp_thm5_wrong_sign_clause_forces_energy_at_least_one_eighth` | Sheet 002 THEOREM 5 ported unchanged. |
+| 606 | `proved` | `one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction` | Sheet 002 THEOREM 6 ported unchanged. |
+| 607 | `proved` | `one_univ_pnp_thm7_total_energy_below_one_eighth_forces_every_clause_satisfied` | Sheet 002 THEOREM 7 ported unchanged. |
+| 608 | `proved` | `one_univ_pnp_thm8_stationary_attractor_zero_transverse_force` | Sheet 002 THEOREM 8 ported unchanged. |
+| 609 | `proved` | `one_univ_pnp_thm9_violated_clause_strict_memory_inflation` | Sheet 002 THEOREM 9 ported unchanged. |
+| 610 | `proved` | `one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness` | Sheet 002 THEOREM 10 ported unchanged. |
+| 611 | `proved` | `one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction` | Sheet 002 THEOREM 11 ported unchanged. |
+| 612 | `proved` | `one_univ_pnp_thm12_swar_64_lane_majority_gate_speedup`, `maj3_lane` | Sheet 002 THEOREM 12 ported unchanged; the lane semantics of the register majority is proved separately (maj3_lane). |
+| 613 | `proved` | `one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave` | Sheet 002 THEOREM 13 ported unchanged: composition lemma T*inv_dt*cost <= N^{c_max} from the three polynomial bounds (the bounds are its hypotheses; their instantiation is OPEN MATTER 065). |
+| 614 | `proved` | `one_univ_pnp_thm14_convergent_exponent_uniform_polynomial_bound` | Sheet 002 THEOREM 14, restated with Lbc b c (dual-base log) and proved through Lbc_eq_logb_e. |
+| 615 | `proved` | `one_univ_pnp_thm15_one_universe_excluded_middle_dichotomy` | Sheet 002 THEOREM 15 ported unchanged. |
+| 616 | `proved` | `one_univ_pnp_thm16_master_pathA_constructive_p_eq_np_closure` | Sheet 002 THEOREM 16 ported unchanged: sign-rounding plus composition of polynomial bounds with a polynomial reduction (hypotheses are the OPEN escape/reduction bounds). |
+| 617 | `proved` | `one_univ_pnp_thm17_master_pathB_conductance_barrier_refutes_degree_c` | Sheet 002 THEOREM 17 ported unchanged. |
+| 618 | `proved` | `one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound` | Sheet 002 THEOREM 18 ported unchanged. |
+| 619 | `proved` | `one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree` | Sheet 002 THEOREM 19, restated with Lbc b c and proved through Lbc_eq_logb_e. |
+| 620 | `proved` | `one_univ_pnp_thm20_grand_one_universe_p_vs_np_capstone` | Sheet 002 THEOREM 20 ported unchanged (a conjunction of thm6, thm10, thm11, thm13). |
+
+## H. Sheet 002 Rust engine and receipts (ids 701–703)
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 701 | `receipt` | — | Receipt: preserved/extracted/one_universe_poly_bitwave_engine.original.rs compiles (rustc 1.97) and runs; all printed rows PASS on planted / XOR-pinned instances (2026-11-25, Sonnet). |
+| 702 | `receipt` | — | Receipt: Lean extraction of sheet 002 compiles on Lean 4.36 / Mathlib; 19 of 20 theorems unchanged, thm14 repaired, thm14/thm19 restated with Lbc b c (2026-11-25, Sonnet). |
+| 703 | `definitionEncoded` | `ConcreteClause3`, `evalConcreteFormula3` | The engine's input type (concrete 3-CNF) encoded in Lean (see claim 061). |
+
+## I. Sonnet extensions (§33–§35): QA/QB/QD, Keystone encodings, DPLL model, fixed-point bits
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 801 | `proved` | `exists_vertex_energy_le_origin`, `satisfiable_system_has_vertex_strictly_below_origin` | Fable QB: for every distinct system some vertex has energy <= M/8 (the origin value), and for satisfiable well-formed systems a vertex lies strictly below the origin energy. |
+| 802 | `proved` | `ClauseSystem.greedyStep_spec`, `ClauseSystem.greedyRound_vertex_and_energy` | Fable QA: greedy sign-of-force rounding, N sequential steps, returns a Boolean vertex of energy <= E(x) for every distinct system and every point of the box. |
+| 803 | `proved` | `planted_pattern_signed_sum` | Fable QD (counting form): over the 7 satisfying sign patterns the signed count of any literal is +1 (mean 1/7). |
+| 804 | `proved` | `keystone_origin_start_false`, `keystoneEighth_implies_032` | Origin-start reading of the Keystone is refuted for every parameter choice; the generic-start 1/8 Keystone implies open matter 032. |
+| 805 | `proved` | `dpll_correct`, `dpll_nodes_bound`, `dpll_unsat_returns_false`, `Clause3.holds_congr`, `agree_succ_update` | CLAIM 009: DPLL branching with conflict pruning as a Lean program; correct for every 3-CNF; at most 2^(n+1)-1 nodes; returns false on every unsatisfiable formula. |
+| 806 | `proved` | `claim039_fixed_point_error_bound`, `claim028_bits_suffice`, `claim028_bits_dual_base`, `claim028_bits_polylog` | CLAIMS 028/039: fixed-point rounding error accumulates as n*u in the Euler bound; ceil(log_2(n/eps)) bits suffice; dual-base form; O(log_2 N) when n and 1/eps are polynomial. |
+
 ---
-Signed: Fable · 2026-11-25T01:07:42Z
+Signed: Sonnet · 2026-11-25T01:54:10Z

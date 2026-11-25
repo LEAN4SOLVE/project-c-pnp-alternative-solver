@@ -1,0 +1,39 @@
+id	class	residual (what is not yet proved)
+5	Q	whether B(N), kappa(N) are polynomial or exponential at the transition density (the open core of the sheet)
+6	Q	the four barrier theorems and the two proof paths (the barriers are formalisation-gap F; the paths are P vs NP itself)
+7	F	NP-completeness of 3-SAT / Subset-Sum in Lean (Cook-Levin is not in Mathlib) and optimality of the basis
+8	V	'better representation' is not a formal statement
+10	H	the physical-reality statement
+19	Q	asymptotic stability and convergence from generic data (entails open matter 032)
+22	H	hardware cycle count
+23	H	heap / branch / cache statements
+24	M	converse direction of the reduction (necessity)
+25	F	full Bournez-Graca-Pouly equivalence (literature theorem, not formalised)
+32	Q	polynomial convergence under bounded memory (open matter 032; implied by the Keystone 065)
+33	Q	final link to class P: needs a TM implementing the flow and the YES premise 032
+34	Q	exponential trapping on 1-RSB/expander instances and its link to circuit lower bounds
+39	F	instantiating the rounding unit and local error for the specific Rust integer scheme
+40	E	the threshold value 4.267 itself (empirical / literature constant)
+103	Q	existence or non-existence of a basis change that linearises 3-SAT (would settle P vs NP-level questions)
+104	Q	convergence for generic initial data (= open matter 032)
+105	Q	reaching the solution manifold in polynomial continuous time (= open matter 032)
+107	M	the ONLY-IF direction (polynomial TM cost => polynomial stiffness and convergence time)
+41	Q	the physical premise (H) and the polynomial-escape premise (= open matter 065)
+42	Q	'poly-time TM simulation => P = NP' (formal counterpart open_matter_033 / PequalsNP)
+44	Q	2^{Omega(N)} DPLL/CDCL lower bound and 1-RSB cluster statements for 3-XORSAT (proof-complexity theorems)
+45	F	Tarjan SCC / unit propagation correctness and O(N+M) time (literature algorithms, not modelled in Lean)
+46	F	Kasteleyn / Valiant Pfaffian collapse (literature, not modelled)
+47	F	Karmarkar interior-point vs Klee-Minty (literature, not modelled)
+49	F	exact integer rounding semantics of the Rust engine
+52	H	instruction-level cost per tick
+54	M	'topological barrier for continuous relaxation alone' as a statement about the flow
+55	H	'native O(1) hardware instruction' is a hardware statement
+56	F	extraction of implied GF(2) equations from clause pairs / eigenvectors (no formal statement yet)
+57	F	N^3/64 word-operation count of bit-sliced elimination (Lean model of the u64 loop)
+58	M	Tseitin/XORSAT collapse as a statement about the coupled flow
+60	F	equisatisfiability of the degree-3 cycle splitting on Formula3
+64	F	per-step bit complexity O(M (L_{b,c}(N))^2) at instruction level, and the splitting statement
+65	Q	the Keystone (generic-start polynomial escape to E < 1/8): open matter 065
+69	Q	explicit circuit/trajectory lower bound (the TM-to-circuit translation is F)
+70	F	Lean model of the u64 Gaussian elimination
+72	Q	the polynomial escape (065)

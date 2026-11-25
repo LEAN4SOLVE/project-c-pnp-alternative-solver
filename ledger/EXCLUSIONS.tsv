@@ -1,0 +1,18 @@
+id	category	reason
+3	DEF	Universe I is a definition/setting (the Clay TM model); encoded in Lean as InClassP/InClassNP/PequalsNP
+4	DEF	Universe II is a definition/setting (the continuous-time construct); encoded as ClauseSystem + flow
+11	DEF	Native canonical form is a definition; encoded as ClauseSystem / Formula3
+26	DEF	Condition C1 is a hypothesis/definition (PolyBounded), not a claim
+27	DEF	Condition C2 is a hypothesis/definition (PolyBounded), not a claim
+20	PROSE	empirical remark about how conventional solvers use registers; not a mathematical proposition
+101	CRED	credences of Part I row 1 are probabilities of belief, not propositions
+102	PROSE	rationale text citing barrier theorems; the theorems themselves are claim 006
+106	CRED	row-4 credences are probabilities of belief, not propositions
+108	PROSE	sociological statement about 'all existing attempts'
+109	EXT	refers to repository material outside this repository
+111	CRED	predictive-accuracy figures: empirical data, none in this repository
+112	EXT	refers to material outside this repository
+110	REC	execution receipt (compile/run record)
+43	DEF	the boxed question is encoded as the definition PequalsNP (the question itself is item 042's matter)
+48	DEF	methodology statement ('move through the interior'); encoded as the flow and the Keystone proposition
+61	DEF	concrete types/definitions (ConcreteClause3 etc.); equivalences with the file's types proved

@@ -38,3 +38,28 @@ Registry: 213 theorems (211 proved, 2 open), ids 1–214 stable (ledger/REGISTRY
 Rust receipt (2026-11-25T01:07:42Z, Fable): rustc 1.100.0 -O rust/sandbox_fable.rs — results in ledger rows 510–512.
 
 Signed: Fable · 2026-11-25T01:07:42Z
+
+## Sonnet update 2026-11-25T01:56:38Z
+
+```
+8609d089356ff05ceb963c24a7b84a388fa5679e10fd543dd0f3506ab16adbdb  lean/ProjectC.lean
+86e76b417dc2f7d3cd06f687676f2fa579bf55b66d1de78e32c92062e8c220a4  ledger/CLAIMS_LEDGER.md
+91c165358aea4948a4ac18d6d13f6fc9146aee444ea620b82ef616873d761346  ledger/PROVEN_STATEMENTS.md
+f3497395057bd49e69b8f7c2e33804d359e885106b53763827f2457b520374cd  ledger/REGISTRY.tsv
+7ca1771349176604ef78fb7c250fea630e8893fba65dc6923071a1ae64bd39d9  ledger/PROGRESS.md
+d3ee61c2a035f2c42690f77011aa4b2d0b04ca5960e2d1328b4343017e16a13b  ledger/EXCLUSIONS.tsv
+f2ec3007747bff190914058050f153b9274ccf6f85051511e6722b39977afbb3  ledger/RESIDUALS.tsv
+b4dedf17b955bcac171f47fcb62b0492791ce395108dea36f21e51966f05c87f  ledger/claims_verbatim_002.tsv
+42df1f84f21a9201baf39350994b5774cb73350a3ee13bb2130c45c63010c6ec  preserved/ASI_NP_Sheet_002.md
+3a26c27346eafc3909f2b1d8eea981773207d0f816b8f0e9d4593dd3ffca87e8  preserved/extracted/OneUniverse_PvsNP_BitWave.original.lean
+d23c41c5f9ea3f28af72e31cd979c8914e26c42b817525ccba7777ab9cad7601  preserved/extracted/one_universe_poly_bitwave_engine.original.rs
+b66413fa55784a8b134bb946a50fd4fe7cf5e0d25a2f4151f20fc7f3ebed5b50  tools/progress.py
+69b2730fd5802842fddac66011fd18affe19461f1b9037dda99ca2b18f049840  tools/build_ledger.py
+e4ecd3230d66cc87993007e6297f13d92d0b81256cc92c22c68d732636da2d05  tools/extract_sheet.py
+```
+
+Compile receipt (2026-11-25T01:56:38Z, Sonnet): leanprover/lean4:v4.36.0 + Mathlib v4.36.0, lake env lean ProjectC.lean: no errors; warnings only for the three named open matters (032, 033, 065).
+AXIOM AUDIT PASSED: 429 theorems ... except 3 named open_matter theorem(s). Registry: 274 theorems (271 proved, 3 open). Statements-only variant elaborates (only its audit line fails, as intended).
+Sheet 002 SHA-256 and Rust receipts: ledger rows 701-703. Progress: ledger/PROGRESS.md (sheet 001 strict 32/51; sheet 002 strict 30/49).
+
+Signed: Sonnet · 2026-11-25T01:56:38Z

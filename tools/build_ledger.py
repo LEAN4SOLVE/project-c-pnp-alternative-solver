@@ -20,6 +20,13 @@ claims = collections.OrderedDict()
 for line in tsv:
     i, rep, ln, body = line.split("\t", 3)
     claims.setdefault(int(i), []).append((rep, int(ln), unesc(body)))
+# [Sonnet 2026-11-25] sheet 002 claims (ids 41-72) live in their own TSV; ids do not collide with sheet 001's 1-40
+claims2 = collections.OrderedDict()
+_p2 = os.path.join(root, "ledger", "claims_verbatim_002.tsv")
+if os.path.exists(_p2):
+    for line in open(_p2, encoding="utf-8").read().splitlines()[1:]:
+        i, rep, ln, body = line.split("\t", 3)
+        claims2.setdefault(int(i), []).append((rep, int(ln), unesc(body)))
 
 body = lean[lean.index("def claimLedger"):lean.index("/-- Ledger ids are pairwise distinct")]
 ent = re.compile(r"⟨(\d+),\s*(\w+),\s*\[(.*?)\],\s*\"((?:[^\"\\]|\\.)*)\"⟩", re.S)
@@ -30,7 +37,7 @@ def section(lo, hi):
 
 out = []
 w = out.append
-w("# CLAIMS LEDGER — ASI NP Sheet 001")
+w("# CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002")
 w("")
 w(f"Generated {stamp} by {signer} (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.")
 w("Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.")
@@ -71,11 +78,36 @@ for e in section(1, 40):
     w("Lean: " + (", ".join(f"`{n}`" for n in names) if names else "— (none yet)"))
     w("")
     w("Status note: " + note)
+w("")
+w("## A2. ASI NP Sheet 002 — the labeled claims 41–72 (verbatim text from preserved/ASI_NP_Sheet_002.md)")
+for e in section(41, 72):
+    i, st, names, note = e
+    w("")
+    w(f"### CLAIM {i:03d} — `{st}`")
+    w("")
+    occ = claims2.get(i, [])
+    if occ:
+        first = occ[0]
+        w("Verbatim (first occurrence, sheet-002 line %d):" % first[1])
+        w("")
+        w("````")
+        w(first[2])
+        w("````")
+        if len(occ) > 1:
+            w("")
+            w("Other occurrences (sheet-002 lines): " + ", ".join(f"{o[1]} ({o[0] or 'plain'})" for o in occ[1:]))
+    w("")
+    w("Lean: " + (", ".join(f"`{n}`" for n in names) if names else "— (none yet)"))
+    w("")
+    w("Status note: " + note)
 for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
                       ("C. The twelve sheet theorems", 200, 299),
                       ("D. The Rust deliverable", 300, 399),
                       ("E. Sonnet eureka theorems (§28) and sandbox receipts", 400, 499),
-                      ("F. Fable eureka theorems (§29–§32), formal P/NP, open matter 033, sandbox receipts", 500, 599)]:
+                      ("F. Fable eureka theorems (§29–§32), formal P/NP, open matter 033, sandbox receipts", 500, 599),
+                      ("G. Sheet 002 theorems 1–20 (ids 601–620)", 600, 699),
+                      ("H. Sheet 002 Rust engine and receipts (ids 701–703)", 700, 799),
+                      ("I. Sonnet extensions (§33–§35): QA/QB/QD, Keystone encodings, DPLL model, fixed-point bits", 800, 899)]:
     w("")
     w(f"## {title}")
     w("")

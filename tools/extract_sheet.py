@@ -12,7 +12,9 @@ Outputs (all regenerable, nothing hand-edited):
 import hashlib, os, re, sys
 
 root = sys.argv[1]
-sheet_path = os.path.join(root, "preserved", "ASI_NP_Sheet_001.md")
+SHEET = sys.argv[2] if len(sys.argv) > 2 else "001"   # [Sonnet 2026-11-25] sheet number: 001 (default) or 002
+SUF = "" if SHEET == "001" else "_" + SHEET
+sheet_path = os.path.join(root, "preserved", f"ASI_NP_Sheet_{SHEET}.md")
 raw = open(sheet_path, "rb").read()
 text = raw.decode("utf-8")
 
@@ -23,7 +25,7 @@ for m in pat.finditer(text):
     rows.append((int(m.group(1)), (m.group(2) or "").lstrip("|"), line, m.group(3)))
 
 os.makedirs(os.path.join(root, "ledger"), exist_ok=True)
-with open(os.path.join(root, "ledger", "claims_verbatim.tsv"), "w", encoding="utf-8") as f:
+with open(os.path.join(root, "ledger", f"claims_verbatim{SUF}.tsv"), "w", encoding="utf-8") as f:
     f.write("id\trepeat_tag\tsheet_line\tverbatim_text(backslash->\\\\, newlines->\\n, tabs->\\t)\n")
     for i, rep, line, body in rows:
         # [Fable 2026-11-24] escape backslashes FIRST, so LaTeX like \text, \nabla, \neq survives the round trip
@@ -45,8 +47,10 @@ def block(lang):
 os.makedirs(os.path.join(root, "preserved", "extracted"), exist_ok=True)
 lean = block("lean")
 rust = block("rust")
-open(os.path.join(root, "preserved", "extracted", "PvsNP_BeyondTM_Foundations.original.lean"), "w", encoding="utf-8").write(lean)
-open(os.path.join(root, "preserved", "extracted", "beyond_tm_bitwave_sat.original.rs"), "w", encoding="utf-8").write(rust)
+LN = "PvsNP_BeyondTM_Foundations.original.lean" if SHEET == "001" else "OneUniverse_PvsNP_BitWave.original.lean"
+RN = "beyond_tm_bitwave_sat.original.rs" if SHEET == "001" else "one_universe_poly_bitwave_engine.original.rs"
+open(os.path.join(root, "preserved", "extracted", LN), "w", encoding="utf-8").write(lean)
+open(os.path.join(root, "preserved", "extracted", RN), "w", encoding="utf-8").write(rust)
 print("lean block lines:", lean.count("\n"), "| theorems:", len(re.findall(r"^theorem ", lean, re.M)))
 print("rust block lines:", rust.count("\n"))
 print("sheet sha256:", hashlib.sha256(raw).hexdigest(), "| bytes:", len(raw))
