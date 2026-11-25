@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-25T06:52:19Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**676 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-25T18:00:42Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**708 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -1191,6 +1191,69 @@ noncomputable def bsetDecode {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → �
 ```
 
 ```lean
+/-- [Fable] the clauses that contain variable `i`. -/
+def ClauseSystem.occ {N M : ℕ} (S : ClauseSystem N M) (i : Fin N) : Finset (Fin M) :=
+  Finset.univ.filter fun m => ∃ k : Fin 3, S.v m k = i
+```
+
+```lean
+/-- [Fable] the memory-weighted energy `E_a(x) = Σ_m a_m C̃_m(x)` of the sheet. -/
+def ClauseSystem.wEnergy {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (x : Fin N → ℝ) : ℝ :=
+  ∑ m, a m * S.clauseEnergy x m
+```
+
+```lean
+/-- [Fable] the mixed (second-difference) coefficient of ONE clause in the coordinates `i`, `j`. -/
+def clauseMixed {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (m : Fin M) (i j : Fin N) : ℝ :=
+  S.clauseEnergy (Function.update (Function.update x i 1) j 1) m
+    - S.clauseEnergy (Function.update (Function.update x i 1) j 0) m
+    - S.clauseEnergy (Function.update (Function.update x i 0) j 1) m
+    + S.clauseEnergy (Function.update (Function.update x i 0) j 0) m
+```
+
+```lean
+/-- [Fable] the mixed coefficient `H_ij` of the weighted energy. -/
+def wMixed {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (x : Fin N → ℝ) (i j : Fin N) : ℝ :=
+  S.wEnergy a (Function.update (Function.update x i 1) j 1)
+    - S.wEnergy a (Function.update (Function.update x i 1) j 0)
+    - S.wEnergy a (Function.update (Function.update x i 0) j 1)
+    + S.wEnergy a (Function.update (Function.update x i 0) j 0)
+```
+
+```lean
+/-- [Fable] the kick-drift-kick Störmer-Verlet step for `ẍ = -λ x` (Astra's `astraB_verlet` is `λ = 1`). -/
+def verletStep (lam h : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
+  let halfP := z.2 - h * lam * z.1 / 2
+  let nextQ := z.1 + h * halfP
+  (nextQ, halfP - h * lam * nextQ / 2)
+```
+
+```lean
+/-- [Fable] the soft-max potential `Φ_b(y) = log_b (Σ_m b^{C̃_m(y)})`, named with its base. -/
+def softPot {N M : ℕ} (S : ClauseSystem N M) (b : ℝ) (y : Fin N → ℝ) : ℝ :=
+  Real.logb b (∑ m, b ^ S.clauseEnergy y m)
+```
+
+```lean
+/-- [Fable] one Gauss-Seidel sweep: coordinates `0, 1, …, N-1` in order, each taking the exact §78 step
+    `x_i ↦ x_i - g_i / log_e b` at the point reached so far. -/
+def softSweep {N M : ℕ} (S : ClauseSystem N M) (b : ℝ) (x : Fin N → ℝ) : ℕ → (Fin N → ℝ)
+  | 0 => x
+  | (k + 1) =>
+    if h : k < N then
+      Function.update (softSweep S b x k) ⟨k, h⟩
+        ((softSweep S b x k) ⟨k, h⟩
+          - bsetSoftSlope S b (softSweep S b x k) ⟨k, h⟩ / Real.logb (Real.exp 1) b)
+    else softSweep S b x k
+```
+
+```lean
+/-- [Fable] the slope actually met at step `k` of the sweep (`0` past the last coordinate). -/
+def sweepSlope {N M : ℕ} (S : ClauseSystem N M) (b : ℝ) (x : Fin N → ℝ) (k : ℕ) : ℝ :=
+  if h : k < N then bsetSoftSlope S b (softSweep S b x k) ⟨k, h⟩ else 0
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -1612,16 +1675,16 @@ def claimLedger : List LedgerEntry := [
     "ASI B-004. Floor error at most 1023/1024 for >>10; a 2-variable GF(2) row has no pinned column and is the substitution x_j = b xor x_i. The counts 65,536 and 1,050,625 are Rust test receipts, not Lean statements."⟩,
   ⟨1005, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``astra_energy_bilinear, ``astra_pair_flip_second_difference, ``astra_pair_flip_negative_curvature, ``bset_energy_coord_second_deriv_zero],
     "ASI B-005. Harmonic energy and the exact pair-flip identity v^T H v = -2|H_ij|, all N, M, distinct variables. Whether H_ij is nonzero at a given point is a property of the instance and is not claimed."⟩,
-  ⟨1006, partlyProved, [``bset_decoder_zero_violations, ``totalEnergy_origin, ``flowState_origin_stuck, ``astra_pair_flip_negative_curvature, ``pair_flip_escapes_stuck_balanced_centroid, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_from_average_drop, ``keystone_epochs_le_M_at_drop_one_eighth],
-    "ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0."⟩,
-  ⟨1007, partlyProved, [``astra_softmax_gap_eighth, ``astra_softmax_weights_sum_one, ``bset_softmax_hasDerivAt],
-    "ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 1/8 gap at b = M^8 are proved. The claim that it solves Q34/Q35/Q37/Q56 rests on the Lipschitz constant, which is open."⟩,
+  ⟨1006, partlyProved, [``bset_decoder_zero_violations, ``totalEnergy_origin, ``flowState_origin_stuck, ``astra_pair_flip_negative_curvature, ``pair_flip_escapes_stuck_balanced_centroid, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_from_average_drop, ``keystone_epochs_le_M_at_drop_one_eighth, ``softmax_sublevel_does_not_bound_energy],
+    "ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0. Fable 2026-11-25 (§80): the epoch drop now has a closed lower bound - one Gauss-Seidel sweep of the soft-max potential decreases it by at least the sum of the squares of the slopes met, over 2 log_e b (softSweep_full_epoch_drop) - so what is left of this row is a lower bound on those slopes (Sonnet's Q-PL). Fable 2026-11-25 (§81): and a warning for this row - the soft-max potential CANNOT certify this threshold. At the centroid, for every system with at least 8 clauses, Phi <= 1/4 < 1 while the total energy is M/8 >= 1 (softmax_sublevel_does_not_bound_energy), so {Phi < 1} is not inside {E < 1}."⟩,
+  ⟨1007, partlyProved, [``astra_softmax_gap_eighth, ``astra_softmax_weights_sum_one, ``bset_softmax_hasDerivAt, ``softmax_bounds_max_not_sum, ``softmax_origin_sandwich, ``clauseEnergy_origin_eq_eighth],
+    "ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 1/8 gap at b = M^8 are proved. The claim that it solves Q34/Q35/Q37/Q56 rests on the Lipschitz constant, which is open. Fable 2026-11-25 (§79/§80): the Lipschitz dependency this row rested on is now CLOSED - the per-axis constant is log_e b (Sonnet's §78) and the sup-norm force bound is 3/2 (§75) - so only the claim's assertion about resolving Q35 and Q56 remains, and that is tracked by those questions' A/P scores, not by a Lean statement. Fable 2026-11-25 (§81): REFINEMENT - Phi is a smoothed MAXIMUM, not the sum. A bound on Phi bounds only the worst clause (softmax_bounds_max_not_sum), and at the centroid Phi <= 1/4 while E = M/8, so descending Phi cannot certify the decoder's threshold, however fast the descent is."⟩,
   ⟨1008, partlyProved, [``bset_D3_closed_form],
     "ASI B-008. D_3(N) = 1 + N + C(N,2) + C(N,3) = (N^3+5N+6)/6 is proved for all N. The Krylov saddle-deflation cap is not formalised."⟩,
   ⟨1009, receipt, [],
     "ASI B-009. Question restated by the ASI (derandomisation); answered by rows for B-006, B-013, B-021, B-036."⟩,
-  ⟨1010, partlyProved, [``force_at_origin_of_balanced, ``momentum_step_raises_energy],
-    "ASI B-010. Zero force at the origin for balanced systems and a rise term from moving memory are proved in the repository model."⟩,
+  ⟨1010, proved, [``force_at_origin_of_balanced, ``momentum_step_raises_energy, ``ClauseSystem.wEnergy, ``wMixed, ``ClauseSystem.coupled_rise_bound],
+    "ASI B-010. Zero force at the origin for balanced systems and a rise term from moving memory are proved in the repository model. Fable 2026-11-25 (§79): both conjuncts are now named explicitly in the repository model - the weighted energy E_a is defined (ClauseSystem.wEnergy), the rise term from moving memory is bounded exactly (coupled_rise_bound) and the force at the origin vanishes on balanced systems for every memory weight."⟩,
   ⟨1011, receipt, [],
     "ASI B-011. Question restated by the ASI (GF(2) substitution and neutral faces); answered by rows for B-001, B-075, B-076, B-080."⟩,
   ⟨1012, proved, [``eighth_tube_volume_lower_bound, ``clauseEnergy_le_on_solutionBasin, ``volume_solutionBasin, ``solutionBasin_subset_box, ``bset_orthant_not_in_eighth_tube],
@@ -1642,8 +1705,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-019. Sign rounding decodes any box point with energy < 1/8."⟩,
   ⟨1020, provedRefined, [``headline_gap_one, ``headline_decoded_assignment_satisfies, ``astraB_no_uniform_sqrt_face_tube, ``L1_corner_threshold, ``eighth_tube_volume_lower_bound],
     "The threshold inclusions hold. The stated uniform square-root tube reading fails on a family with measured face thickness. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: the comparison is made precise - the L1 corner at a satisfying vertex requires eps < 2/M (L1_corner_threshold) while the L-infinity corner requires only eps < 1/4, so the two criteria differ by a factor LINEAR in the clause count, not by the constant 8. The claimed O(1/sqrt M) tube thickness is not what the corner argument gives and is not proved."⟩,
-  ⟨1021, partlyProved, [``totalEnergy_origin, ``flowState_origin_stuck, ``flow_origin_start_conjecture_false, ``keystone_origin_start_false, ``pair_flip_escapes_stuck_balanced_centroid, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_hypothesis_fails_for_plain_flow_on_satisfiable, ``pair_escape_not_universal_on_satisfiable],
-    "ASI B-021. At x(0)=0 the energy is M/8 and first-order flow is stuck on balanced systems (proved). The claim that pair-flip escape plus decoding is polynomial from the centroid is not proved and not refuted. Fable 2026-11-25: a single two-coordinate step escapes such a stuck centroid on a witness, and the keystone is reduced to an amortized drop. Sharpened: on the SATISFIABLE double-parity formula the plain bounded-memory flow from the centroid keeps energy exactly 1 for every gamma, delta, h and every epoch count, and there every pair coefficient vanishes - so the centroid start needs a k >= 3 escape, not merely satisfiability. Whether the amortized drop is an inverse polynomial on every satisfiable instance is not proved and not refuted."⟩,
+  ⟨1021, partlyProved, [``totalEnergy_origin, ``flowState_origin_stuck, ``flow_origin_start_conjecture_false, ``keystone_origin_start_false, ``pair_flip_escapes_stuck_balanced_centroid, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_hypothesis_fails_for_plain_flow_on_satisfiable, ``pair_escape_not_universal_on_satisfiable, ``softmax_sublevel_does_not_bound_energy],
+    "ASI B-021. At x(0)=0 the energy is M/8 and first-order flow is stuck on balanced systems (proved). The claim that pair-flip escape plus decoding is polynomial from the centroid is not proved and not refuted. Fable 2026-11-25: a single two-coordinate step escapes such a stuck centroid on a witness, and the keystone is reduced to an amortized drop. Sharpened: on the SATISFIABLE double-parity formula the plain bounded-memory flow from the centroid keeps energy exactly 1 for every gamma, delta, h and every epoch count, and there every pair coefficient vanishes - so the centroid start needs a k >= 3 escape, not merely satisfiability. Whether the amortized drop is an inverse polynomial on every satisfiable instance is not proved and not refuted. Fable 2026-11-25 (§80): one sweep is one epoch and its drop is the sum of the squares of the slopes met over 2 log_e b; with §77's amortized keystone the row reduces to a lower bound on those slopes. Fable 2026-11-25 (§81): the centroid is already inside {Phi < 1} for every system with at least 8 clauses while its total energy is M/8, so a soft-max descent from the centroid certifies nothing about the decoder's threshold."⟩,
   ⟨1022, definitionEncoded, [``astra_softmax_lower, ``astra_softmax_upper],
     "ASI B-022. The potential V_{b,c} = log_b(sum b^{C_m}) is the Lean expression used; its base-e form is the same quantity."⟩,
   ⟨1023, proved, [``bset_softmax_hasDerivAt, ``astra_softmax_weights_sum_one],
@@ -1656,18 +1719,18 @@ def claimLedger : List LedgerEntry := [
     "The sandwich holds. At b=M^8 the advertised strict soft target below 1/8 is unattainable for M>=2. The repaired strict target characterizes satisfiability. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1027, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``bset_energy_coord_second_deriv_zero],
     "ASI B-027. Pure second derivatives vanish (constant first derivative in each coordinate) and the discrete Laplacian is zero. The radial-repulsion trace -N lambda is plain algebra and is not in the model."⟩,
-  ⟨1028, partlyProved, [``astra_energy_bilinear, ``astra_pair_flip_second_difference],
-    "ASI B-028. Bilinearity with mixed coefficient H_ij is proved. The closed formula for H_ij as a weighted sum over clauses, and its nonvanishing, are not formalised."⟩,
+  ⟨1028, provedRefined, [``astra_energy_bilinear, ``astra_pair_flip_second_difference, ``clauseMixed, ``wMixed, ``wMixed_eq_weighted_sum, ``wMixed_eq_sum_over_occ, ``clauseMixed_eq_zero_of_not_mem, ``clauseMixed_closed_form_01, ``clauseMixed_closed_form_02, ``clauseMixed_closed_form_12, ``clauseMixed_closed_form_all_slots, ``doubleParity_all_pair_coefficients_vanish],
+    "ASI B-028. Bilinearity with mixed coefficient H_ij is proved. The closed formula for H_ij as a weighted sum over clauses, and its nonvanishing, are not formalised. Fable 2026-11-25 (§79): THE CLOSED FORM IS PROVED, exactly as the sheet writes it, for every slot pair of every clause, all N, all M, every weight vector and EVERY point - no critical-point hypothesis is needed (clauseMixed_closed_form_all_slots), with the sum restricted to the clauses containing the variable (wMixed_eq_sum_over_occ) because the others contribute zero. The sheet's final assertion H != 0 is REFUTED: §77 exhibits a satisfiable formula at energy exactly 1 where every pair coefficient vanishes."⟩,
   ⟨1029, proved, [``astra_pair_flip_negative_curvature, ``astra_pair_flip_second_difference],
     "ASI B-029. A sign tau = +-1 makes the pair-flip curvature exactly -2|H_ij|; the step lowers the energy by eta^2 |H_ij|."⟩,
-  ⟨1030, provedRefined, [``astraB_uniform_drop_forces_hit, ``shield_refutes_half_volume, ``astraB_doubleParity_flow_never_hits, ``keystone_reduces_to_per_epoch_drop, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_from_average_drop, ``keystone_epochs_from_average_drop, ``keystone_epochs_le_M_at_drop_one_eighth, ``average_drop_of_per_epoch_drop, ``keystone_hypothesis_requires_satisfiability, ``bset_decoder_zero_violations, ``totalEnergy_origin],
-    "A positive uniform drop before the target bounds hitting time. Canonical first-order half-volume convergence is false. A preprocessed higher-order method requires its own drop proof. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: Keystone PNP-1 is REDUCED to a local quantity and then WEAKENED to an amortized one. A drop of 1/P per epoch while the energy is at least 1 gives energy < 1 within M*ceil(P) epochs from the centroid (energy exactly M/8), and the decoder then returns an exact solution; the per-epoch hypothesis is subsumed by the AVERAGE drop (average_drop_of_per_epoch_drop), which brings the energy below 1 within ceil(M/(8d)) epochs - exactly M epochs at d = 1/8. Also proved: the hypothesis REQUIRES satisfiability, since the eight-clause cube has energy identically 1 on all of R^3 and admits no drop anywhere (keystone_hypothesis_requires_satisfiability). OPEN: the amortized drop. Astra's shield (Astra's §68) refutes the FIXED-parameter half-volume reading, so what survives of Path PNP-1 is this amortized form, whose dynamics may depend on N."⟩,
+  ⟨1030, provedRefined, [``astraB_uniform_drop_forces_hit, ``shield_refutes_half_volume, ``astraB_doubleParity_flow_never_hits, ``keystone_reduces_to_per_epoch_drop, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_from_average_drop, ``keystone_epochs_from_average_drop, ``keystone_epochs_le_M_at_drop_one_eighth, ``average_drop_of_per_epoch_drop, ``keystone_hypothesis_requires_satisfiability, ``bset_decoder_zero_violations, ``totalEnergy_origin, ``softmax_sublevel_strictly_larger],
+    "A positive uniform drop before the target bounds hitting time. Canonical first-order half-volume convergence is false. A preprocessed higher-order method requires its own drop proof. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: Keystone PNP-1 is REDUCED to a local quantity and then WEAKENED to an amortized one. A drop of 1/P per epoch while the energy is at least 1 gives energy < 1 within M*ceil(P) epochs from the centroid (energy exactly M/8), and the decoder then returns an exact solution; the per-epoch hypothesis is subsumed by the AVERAGE drop (average_drop_of_per_epoch_drop), which brings the energy below 1 within ceil(M/(8d)) epochs - exactly M epochs at d = 1/8. Also proved: the hypothesis REQUIRES satisfiability, since the eight-clause cube has energy identically 1 on all of R^3 and admits no drop anywhere (keystone_hypothesis_requires_satisfiability). OPEN: the amortized drop. Astra's shield (Astra's §68) refutes the FIXED-parameter half-volume reading, so what survives of Path PNP-1 is this amortized form, whose dynamics may depend on N. Fable 2026-11-25 (§80): the amortized drop now has a closed form per epoch (softSweep_full_epoch_drop), so the open inequality is a lower bound on the met slopes - the coordinate form of the Polyak-Lojasiewicz question. Fable 2026-11-25 (§81): the amortized drop must be measured in the TOTAL energy, not in the soft-max potential - the centroid lies in {Phi < 1} while E = M/8 >= 1 (softmax_sublevel_strictly_larger), so a potential-descent route cannot close this row by itself."⟩,
   ⟨1031, proved, [``bset_decoder_zero_violations],
     "ASI B-031. Energy < 1 gives a zero-violation vertex, so reaching energy < 1 and reaching a solution are equivalent up to the (unmodelled) O(NM) rounding."⟩,
   ⟨1032, partlyProved, [``astraB_xor_ray_flat_through_order_two, ``shield_snap_orbit, ``shield_rest_fixed, ``shield_positive_wrong_basin],
     "The XOR stationary example has zero second directional derivatives. A positive-volume box converges to a single wrong full-state fixed point of the clipped discrete dynamics. The conditional smooth hyperbolic stable-manifold theorem is separate. GPT Astra · 2026-11-25T05:40:47Z."⟩,
-  ⟨1033, partlyProved, [``force_at_origin_eq_signed_degree],
-    "ASI B-033. At the origin the force is (weight/8) times the signed degree, proved. The escape-time statements need a flow model."⟩,
+  ⟨1033, proved, [``force_at_origin_eq_signed_degree, ``origin_force_at_least_eighth, ``origin_escape_time_order_epsilon, ``trap_release_time_logarithmic],
+    "ASI B-033. At the origin the force is (weight/8) times the signed degree, proved. The escape-time statements need a flow model. Fable 2026-11-25 (§79): completed. The force at the origin is alpha/8 times the signed degree (exact), it is at least 1/8 whenever the signed degree is at least 1 in absolute value and the memory weight is at least 1 (origin_force_at_least_eighth), and the linearised motion leaves the eps-ball by time 8*eps, i.e. in O(eps) = O(1) time (origin_escape_time_order_epsilon); the exponential-growth variant is the logarithmic release time of §75, in dual-base form with b and c named."⟩,
   ⟨1034, provedRefined, [``astra_pair_flip_negative_curvature, ``astraB_xor_ray_flat_through_order_two, ``astraB_doubleParity_pair_obstruction, ``pair_flip_escapes_stuck_balanced_centroid, ``symmetricF_energy, ``symmetricF_balanced, ``pair_flip_strict_decrease, ``astraB_xor_two_coordinate_plateau, ``astraB_xor_diagonal_escape, ``doubleParity_all_pair_coefficients_vanish, ``doubleParity_diagonal_escape],
     "A nonzero mixed coefficient gives a quadratic escape under the stated feasibility and stationarity assumptions. All such coefficients can vanish at the centroid. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: the EXISTENTIAL reading is proved - on the balanced two-clause system the first-order flow never leaves the centroid for any parameters, yet one two-coordinate step lowers the energy from 1/4 to (1-eta^2)/4. The sheet's UNIVERSAL reading |H_ij(0)| >= 1/8 is REFUTED twice: the XOR gadget has energy 1/2 on the whole plateau through the centroid, and the SATISFIABLE double-parity formula has energy exactly 1 at the centroid with EVERY pair coefficient zero (doubleParity_all_pair_coefficients_vanish), where only the three-coordinate diagonal step escapes (energy 1 - t^3, doubleParity_diagonal_escape)."⟩,
   ⟨1035, receipt, [],
@@ -1684,14 +1747,14 @@ def claimLedger : List LedgerEntry := [
     "ASI B-040. OPEN: explicit machine model for the discrete flow (tickStep cost) is not formalised."⟩,
   ⟨1041, openMatter, [],
     "ASI B-041. OPEN: interface relating the flow to PequalsNP via a polynomial-time-computable predicate is not formalised."⟩,
-  ⟨1042, partlyProved, [``bset_xor_block_energy_even, ``bset_xor_block_energy_odd, ``bset_xor_mixed_difference],
-    "ASI B-042. The four XOR clauses sum to (1 +- x1 x2 x3)/2: value 1/2, zero gradient and zero mixed Hessian at the origin. The statement about the parity barrier (pnp_unified_thm17) is not formalised."⟩,
-  ⟨1043, openMatter, [],
-    "ASI B-043. OPEN: the cost O(N^3/64) of GF(2) elimination on a word machine is not formalised."⟩,
+  ⟨1042, proved, [``bset_xor_block_energy_even, ``bset_xor_block_energy_odd, ``bset_xor_mixed_difference, ``astraB_xor_energy, ``xorGadget_parity_barrier, ``xorGadget_zero_gradient_at_origin, ``astraB_xor_diagonal_escape, ``doubleParity_diagonal_escape],
+    "ASI B-042. The four XOR clauses sum to (1 +- x1 x2 x3)/2: value 1/2, zero gradient and zero mixed Hessian at the origin. The statement about the parity barrier (pnp_unified_thm17) is not formalised. Fable 2026-11-25 (§80): the parity barrier is now stated and proved exactly. On the XOR gadget, at EVERY box point with some coordinate zero - the centroid included - the energy is exactly 1/2, moving any single coordinate changes nothing, and every pair coefficient vanishes (xorGadget_parity_barrier); the gadget is satisfiable, so no first- or second-order local rule can escape, and only a three-coordinate move does."⟩,
+  ⟨1043, proved, [``gf2_word_operation_count, ``packed_xor_one_word_op, ``packed_parity_three_word_ops, ``GF2System.addRow_sat_iff, ``GF2System.unit_row_pins_variable, ``gf2_word_count_dual_base_degree_three],
+    "ASI B-043. OPEN: the cost O(N^3/64) of GF(2) elimination on a word machine is not formalised. Fable 2026-11-25 (§79 audit): proved in the word-operation model, which is now fully named: one native XOR of two 64-bit words is ONE operation (packed_xor_one_word_op), a packed row parity is THREE (packed_parity_three_word_ops), elimination preserves the solution set (addRow_sat_iff) and a collapsed row pins its variable, and the whole elimination costs at most N*N*ceil(N/64) <= N^3/64 + N^2 word operations for every N (gf2_word_operation_count). What is a modelling choice - and is stated as one - is charging one machine step per word operation."⟩,
   ⟨1044, partlyProved, [``bset_disjoint_union_traps, ``astraB_trapCopies_energy, ``astraB_trapCopies_count_nonsolutions, ``astraB_trapCopies_naive_rest],
     "A concrete ordered 3-CNF has an exact positive strict Hamming-minimum count and projected rest vertices at unit weights. This count alone does not transfer to adaptive memories or all move rules. GPT Astra · 2026-11-25T05:40:47Z."⟩,
-  ⟨1045, openMatter, [],
-    "ASI B-045. OPEN: parallel independent evolution of the copies needs a flow model for disjoint unions."⟩,
+  ⟨1045, proved, [``flowCopies, ``flowCopies_energy, ``flowCopies_force, ``flowCopies_autonomous, ``flowCopies_parallel_escape, ``flowCopies_sat],
+    "ASI B-045. OPEN: parallel independent evolution of the copies needs a flow model for disjoint unions. Fable 2026-11-25 (§79), on GPT Astra's §66 disjoint-copy model: the k copies DO evolve in parallel and independently - the k-copy flow restricted to any block is exactly the single-copy flow at the same epoch (flowCopies_autonomous) - so if the single copy is below energy 1 at epoch T then the k-copy system is below k at the SAME T (flowCopies_parallel_escape), for every k > 0, every parameter triple and every start. No 2^k sequential factor appears."⟩,
   ⟨1046, proved, [``bset_memory_escape_time, ``claim017_exponential_memory_exceeds_any_level, ``trap_release_time_logarithmic, ``trap_competing_weight_bound, ``claim017_memory_dominance_forces_flip, ``memExp],
     "ASI B-046. Exponential growth a0 e^{rt} exceeds any A after time log_e(A/a0)/r (proved). The specific neighbour-weight bounds and ODE of the clause are not formalised. Fable 2026-11-25: both missing pieces are proved. The competing weight at a trapped vertex is at most 3*M*A (so 3*M*N^2 under the sheet's clamp, trap_competing_weight_bound), and the release time is explicit and LOGARITHMIC in that ceiling: B < a0*exp(kappa*T) at T = (L_{b,c}(B/a0) + 1)/kappa, with both the variable base b and the constant base c named."⟩,
   ⟨1047, proved, [``bset_weight_complement_lt, ``layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero, ``astra_weight_above_half_pow8, ``softMax_dominant_weight_quantitative, ``astra_softmax_weights_sum_one],
@@ -1726,8 +1789,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-061. OPEN: the Karp reductions to Exact Cover and Subset-Sum are not in Lean."⟩,
   ⟨1062, provedRefined, [``binary_cnf_satisfiable_iff_scc, ``astraB_formula_quadratic_GF2],
     "Binary clauses admit an SCC characterization. Ternary SAT has an equisatisfiable quadratic GF(2) encoding with auxiliary variables, refuting degree-three minimality in that encoding class. The linear and quadratic systems must be distinguished. GPT Astra · 2026-11-25T05:40:47Z."⟩,
-  ⟨1063, openMatter, [],
-    "ASI B-063. OPEN: formulas with every variable in at most two clauses reduce to 2-SAT or cycles; not formalised."⟩,
+  ⟨1063, provedRefined, [``degree_two_always_satisfiable, ``degree_two_decision_is_constant, ``astra_tovey_hall, ``Formula3.occurrences],
+    "ASI B-063. OPEN: formulas with every variable in at most two clauses reduce to 2-SAT or cycles; not formalised. Fable 2026-11-25 (§79): PROVED IN A STRONGER FORM than claimed. A distinct-variable 3-CNF in which every variable occurs in at most TWO clauses is not merely reducible to 2-SAT - it is ALWAYS SATISFIABLE (degree_two_always_satisfiable, from Tovey/Hall at degree 3), so the decision problem on that class is the constant predicate True (degree_two_decision_is_constant) and needs no reduction and no search. The remaining sentence of the claim - that width 3 with degree 3 simultaneously minimises the polynomial degree and the local stiffness across ALL NP-complete representations - is a comparison over representations, not a proposition about this model, and is not formalised."⟩,
   ⟨1064, openMatter, [],
     "ASI B-064. OPEN: the Bournez-Graca-Pouly characterisation of P by polynomial-length ODEs is not in Lean."⟩,
   ⟨1065, proved, [``bset_skew_det_two],
@@ -1742,10 +1805,10 @@ def claimLedger : List LedgerEntry := [
     "ASI B-069. (x+512)/1024 differs from x/1024 by at most 1/2, for every integer x."⟩,
   ⟨1070, proved, [``bset_euler_local_error, ``bset_euler_local_error_lipschitz, ``layer43_thm8_derived_euler_local_truncation_error_from_lipschitz],
     "ASI B-070. One-step Euler local error is at most A h^2/2 when the velocity is A-Lipschitz in time, hence (1/2) L B h^2 for velocity bound B and Lipschitz constant L (one real coordinate)."⟩,
-  ⟨1071, partlyProved, [``bset_euler_constants_splitting],
-    "ASI B-071. The arithmetic (1/2)(3N^2)(3N^2/2)h^2 = (9/4)N^4 h^2 is proved; the bounds B_F <= (3/2)N^2 and L <= 3N^2 are not."⟩,
+  ⟨1071, proved, [``bset_euler_constants_splitting, ``ClauseSystem.occ, ``slot_sum_single, ``force_bound_of_degree_clamp, ``force_lipschitz_of_degree_clamp, ``stiffness_constants_degree_three_clamp],
+    "ASI B-071. The arithmetic (1/2)(3N^2)(3N^2/2)h^2 = (9/4)N^4 h^2 is proved; the bounds B_F <= (3/2)N^2 and L <= 3N^2 are not. Fable 2026-11-25 (§79): BOTH constants are now proved, for all N and all M. Under the degree-3 split (each variable in at most 3 clauses) and the memory clamp a_m <= N^2: B_F <= (3/2)N^2 exactly as claimed (force_bound_of_degree_clamp at D = 3, A = N^2), and the force field is Lipschitz in the sup norm with the SAME constant (3/2)N^2 <= 3N^2, i.e. twice as good as the claimed L_Lip (force_lipschitz_of_degree_clamp); the arithmetic (1/2)(3N^2)(3N^2/2)h^2 = (9/4)N^4 h^2 was already proved. These are the degree-refined forms of claim031_force_lipschitz, which charges all M clauses instead of only those containing the variable."⟩,
   ⟨1072, partlyProved, [``bset_euler_constants_softmax, ``softMax_potential_lipschitz_on_box],
-    "ASI B-072. The arithmetic (1/2) L (1/2) h^2 = (1/4) L h^2 is proved; the bounds B_F <= 1/2 and L <= 3/4 + 2 log_e M are not. Fable 2026-11-25: the force bound is now proved to be at most 3/2 in the sup norm (not the claimed 1/2); the Lipschitz constant L of the gradient is still open."⟩,
+    "ASI B-072. The arithmetic (1/2) L (1/2) h^2 = (1/4) L h^2 is proved; the bounds B_F <= 1/2 and L <= 3/4 + 2 log_e M are not. Fable 2026-11-25: the force bound is now proved to be at most 3/2 in the sup norm (not the claimed 1/2); the Lipschitz constant L of the gradient is still open. Fable 2026-11-25 (§79/§80): the claimed B_F <= 1/2 is PROVED per axis (Sonnet's bset_softmax_axis_lipschitz) while the all-coordinate sup-norm constant is 3/2 (§75); the claimed L <= 3/4 + 2 log_e M is still not proved, and the proved per-axis curvature 8 log_e M exceeds it (verlet_claimed_curvature_below_proved), so the sheet's constant remains unsupported rather than refuted."⟩,
   ⟨1073, proved, [``cycle_implications_force_equal, ``split_copy_degree],
     "ASI B-073. A cyclic chain of implications forces all copies equal and each copy lies in exactly 3 clauses."⟩,
   ⟨1074, definitionEncoded, [],
@@ -1762,10 +1825,10 @@ def claimLedger : List LedgerEntry := [
     "ASI B-079. Remark that a heuristic correlation is not logically sound; recorded."⟩,
   ⟨1080, partlyProved, [``bset_equivalence_pair_sound, ``bset_xor_block_sound_even, ``bset_xor_block_sound_odd, ``bset_gf2_row_substitution],
     "ASI B-080. Rules (2) and (3) are proved sound over Bool; rule (1) (explicit XOR in the input) is the identity."⟩,
-  ⟨1081, partlyProved, [``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``bset_gradient_flow_rate],
-    "ASI B-081. Zero rise term and the descent across the clamp for a given Lipschitz constant are proved; that constant is open."⟩,
-  ⟨1082, openMatter, [],
-    "ASI B-082. OPEN: the leapfrog stability threshold needs the Hessian bound and a symplectic integrator model."⟩,
+  ⟨1081, provedRefined, [``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``bset_gradient_flow_rate, ``bset_softmax_coordinate_descent, ``bset_softmax_coordinate_step_decrease, ``bset_softmax_tangent_two_sided, ``softPot, ``softSweep, ``sweepSlope, ``softSweep_decrease, ``softSweep_full_epoch_drop, ``softSweep_monotone, ``soft_no_uniform_curvature_bound, ``softmax_sublevel_strictly_larger, ``softmax_origin_sandwich, ``one_lt_M_pow_eight],
+    "ASI B-081. Zero rise term and the descent across the clamp for a given Lipschitz constant are proved; that constant is open. Fable 2026-11-25 (§80), on Sonnet's §78: PROVED IN THE PER-AXIS AND SWEEP FORMS, with the constant now explicit. The missing Lipschitz constant is log_e b per axis (Sonnet's second-difference bound), the one-coordinate step with that constant strictly decreases the potential, and a full Gauss-Seidel sweep decreases it by at least the sum of the squares of the slopes actually met, divided by 2 log_e b (softSweep_full_epoch_drop); the potential never rises along a sweep (softSweep_monotone). The claim's own vector form with a single Euclidean L_Lip is NOT available uniformly: GPT Astra's soft_no_uniform_curvature_bound shows that constant grows without bound. So the refined per-axis reading is the one that holds, and one sweep is exactly one epoch of §77's amortized keystone. Fable 2026-11-25 (§81): a second refinement, in the other direction - Phi is an exact Lyapunov function and the sweep lowers it monotonically, but its sublevel set at 1 CONTAINS the centroid (Phi <= 1/4 there while E = M/8), so Lyapunov descent on Phi is not descent towards the decoder's threshold. The ordered-sweep census in rust/sandbox_fable4.rs shows exactly this: Phi falls monotonically on every run and the total energy never reaches 1."⟩,
+  ⟨1082, provedRefined, [``verletStep, ``verletStep_invariant, ``verletStep_cfl_bounded, ``verlet_claimed_curvature_below_proved, ``verlet_proved_threshold_below_claimed, ``astraB_verlet_modified_invariant, ``astraB_verlet_subcritical_weight, ``bset_softmax_coordinate_second_difference],
+    "ASI B-082. OPEN: the leapfrog stability threshold needs the Hessian bound and a symplectic integrator model. Fable 2026-11-25 (§79): the CFL statement is proved, with the constant REFINED. For the lambda-scaled Stoermer-Verlet map the modified invariant p^2 + lambda(1 - h^2 lambda/4) q^2 is exact at every step (verletStep_invariant), and under the CFL condition h^2 lambda < 4 that invariant is positive definite, so the orbit is bounded for ALL times (verletStep_cfl_bounded). Instantiated at the curvature the project actually proves for the soft-max potential - log_e(M^8) = 8 log_e M from Sonnet's §78 - the safe threshold is 2/sqrt(8 log_e M), which is STRICTLY SMALLER than the sheet's 2/sqrt(3/4 + 2 log_e M) for every M >= 2 (verlet_proved_threshold_below_claimed). The claimed ORDER Theta(1/sqrt(log_e M)) is right; the claimed constant is not supported by any proved curvature bound."⟩,
   ⟨1083, proved, [``saps_update_is_euler_step_of_memBounded, ``saps_decay_increment_ratio, ``memBounded],
     "ASI B-083. OPEN: the continuous limit of DLM/SAPS is a modelling statement; not formalised. Fable 2026-11-25: the correspondence is an exact identity at every step size, not only in the limit. One explicit Euler step of the bounded memory law IS the DLM/SAPS clause-weighting update a -> rho*a + w*(C + delta) with decay rho = 1 - h*gamma*delta and increment w = h*gamma, and w/(1 - rho) = 1/delta is the SAPS smoothing ratio."⟩,
   ⟨1084, provedRefined, [``bset_orthant_not_in_eighth_tube, ``bset_clause_zero_on_face, ``eighth_tube_volume_lower_bound, ``volume_solutionBasin],
@@ -7351,6 +7414,310 @@ theorem bset_decode_correct {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
 theorem bset_sign_rounding_fails :
     ∃ (S : ClauseSystem 3 1) (x : Fin 3 → ℝ), S.Distinct ∧ S.WellFormed ∧ (∀ i, InBox (x i)) ∧
       S.totalEnergy x < 1 ∧ ¬ S.ClauseSat (fun i => if 0 ≤ x i then 1 else -1) 0 := …(proof omitted)
+```
+
+### #680 `degree_two_always_satisfiable` — PROVED — Fable
+```lean
+/-- [Fable] B-063, all `n`, `m`: if every variable occurs in at most TWO clauses the formula is
+    SATISFIABLE — strictly stronger than the claimed "reduces to 2-SAT/cycles in `P`", since no reduction
+    and no search is needed.  Immediate from Tovey/Hall at degree `3`. -/
+theorem degree_two_always_satisfiable {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (hocc : ∀ i, (F.occurrences i).card ≤ 2) : F.satisfiable := …(proof omitted)
+```
+
+### #681 `degree_two_decision_is_constant` — PROVED — Fable
+```lean
+/-- [Fable] B-063: the decision problem on that class is therefore the constant predicate `True`. -/
+theorem degree_two_decision_is_constant {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (hocc : ∀ i, (F.occurrences i).card ≤ 2) : F.satisfiable ↔ True := …(proof omitted)
+```
+
+### #682 `ClauseSystem.mem_occ` — PROVED — Fable
+```lean
+theorem ClauseSystem.mem_occ {N M : ℕ} (S : ClauseSystem N M) {i : Fin N} {m : Fin M} :
+    m ∈ S.occ i ↔ ∃ k : Fin 3, S.v m k = i := …(proof omitted)
+```
+
+### #683 `sum_four_comb` — PROVED — Fable
+```lean
+theorem sum_four_comb {M : ℕ} (f g h k : Fin M → ℝ) :
+    (∑ m, f m) - (∑ m, g m) - (∑ m, h m) + (∑ m, k m) = ∑ m, (f m - g m - h m + k m) := …(proof omitted)
+```
+
+### #684 `wMixed_eq_weighted_sum` — PROVED — Fable
+```lean
+/-- [Fable] B-028 (linearity; all `N`, `M`, every weight vector, every point). -/
+theorem wMixed_eq_weighted_sum {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (x : Fin N → ℝ)
+    (i j : Fin N) : wMixed S a x i j = ∑ m, a m * clauseMixed S x m i j := …(proof omitted)
+```
+
+### #685 `clauseMixed_eq_zero_of_not_mem` — PROVED — Fable
+```lean
+/-- [Fable] B-028: a clause that does not contain `i` contributes nothing. -/
+theorem clauseMixed_eq_zero_of_not_mem {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (m : Fin M)
+    (i j : Fin N) (hi : ∀ k, S.v m k ≠ i) : clauseMixed S x m i j = 0 := …(proof omitted)
+```
+
+### #686 `wMixed_eq_sum_over_occ` — PROVED — Fable
+```lean
+/-- [Fable] B-028: so `H_ij` is a sum over the clauses containing `i` (hence over those containing both). -/
+theorem wMixed_eq_sum_over_occ {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (x : Fin N → ℝ)
+    (i j : Fin N) : wMixed S a x i j = ∑ m ∈ S.occ i, a m * clauseMixed S x m i j := …(proof omitted)
+```
+
+### #687 `clauseMixed_closed_form_01` — PROVED — Fable
+```lean
+/-- [Fable] B-028 — THE CLOSED FORM, exactly as the sheet writes it, for the slot pair `(0,1)`:
+    `H = q_{m,0} q_{m,1}/4 · (1 - q_{m,2} x_{i₃})/2`, at EVERY point, with no critical-point hypothesis. -/
+theorem clauseMixed_closed_form_01 {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (x : Fin N → ℝ)
+    (m : Fin M) : clauseMixed S x m (S.v m 0) (S.v m 1)
+      = S.q m 0 * S.q m 1 / 4 * literalDefect (S.q m 2) (x (S.v m 2)) := …(proof omitted)
+```
+
+### #688 `clauseMixed_closed_form_02` — PROVED — Fable
+```lean
+theorem clauseMixed_closed_form_02 {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (x : Fin N → ℝ)
+    (m : Fin M) : clauseMixed S x m (S.v m 0) (S.v m 2)
+      = S.q m 0 * S.q m 2 / 4 * literalDefect (S.q m 1) (x (S.v m 1)) := …(proof omitted)
+```
+
+### #689 `clauseMixed_closed_form_12` — PROVED — Fable
+```lean
+theorem clauseMixed_closed_form_12 {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (x : Fin N → ℝ)
+    (m : Fin M) : clauseMixed S x m (S.v m 1) (S.v m 2)
+      = S.q m 1 * S.q m 2 / 4 * literalDefect (S.q m 0) (x (S.v m 0)) := …(proof omitted)
+```
+
+### #690 `clauseMixed_closed_form_all_slots` — PROVED — Fable
+```lean
+/-- [Fable] B-028 PACKAGED and REFINED: the sheet's closed form holds for every slot pair of every clause,
+    all `N`, `M`, every point; its final assertion `H ≠ 0` is FALSE (§77: a satisfiable formula at energy
+    exactly `1` where every pair coefficient vanishes). -/
+theorem clauseMixed_closed_form_all_slots {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (x : Fin N → ℝ) (m : Fin M) :
+    clauseMixed S x m (S.v m 0) (S.v m 1)
+        = S.q m 0 * S.q m 1 / 4 * literalDefect (S.q m 2) (x (S.v m 2)) ∧
+      clauseMixed S x m (S.v m 0) (S.v m 2)
+        = S.q m 0 * S.q m 2 / 4 * literalDefect (S.q m 1) (x (S.v m 1)) ∧
+      clauseMixed S x m (S.v m 1) (S.v m 2)
+        = S.q m 1 * S.q m 2 / 4 * literalDefect (S.q m 0) (x (S.v m 0)) := …(proof omitted)
+```
+
+### #691 `slot_sum_single` — PROVED — Fable
+```lean
+/-- [Fable] with distinct variables in a clause, a variable occupies at most one slot, so an indexed sum
+    over the slots at `i` collapses to that single slot. -/
+theorem slot_sum_single {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) {m : Fin M} {i : Fin N}
+    {k₀ : Fin 3} (hk₀ : S.v m k₀ = i) (g : Fin 3 → ℝ) :
+    ∑ k : Fin 3, (if S.v m k = i then g k else 0) = g k₀ := …(proof omitted)
+```
+
+### #692 `force_bound_of_degree_clamp` — PROVED — Fable
+```lean
+/-- [Fable] B-071, first constant (all `N`, `M`): with weights bounded by `A` and every variable in at most
+    `D` clauses, `|F_i| ≤ D·A/2` everywhere on the box. -/
+theorem force_bound_of_degree_clamp {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) {a : Fin M → ℝ} {A : ℝ} (hA : 0 ≤ A) (ha : ∀ m, |a m| ≤ A)
+    {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (i : Fin N) {D : ℕ} (hdeg : (S.occ i).card ≤ D) :
+    |S.force a x i| ≤ D * A / 2 := …(proof omitted)
+```
+
+### #693 `force_lipschitz_of_degree_clamp` — PROVED — Fable
+```lean
+/-- [Fable] B-071, second constant (all `N`, `M`): the force field is Lipschitz in the sup norm with the
+    SAME constant `D·A/2` — the degree-refined form of `claim031_force_lipschitz`, which charges all `M`
+    clauses.  This is `L_Lip`. -/
+theorem force_lipschitz_of_degree_clamp {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) {a : Fin M → ℝ} {A ε : ℝ} (hA : 0 ≤ A) (hε : 0 ≤ ε) (ha : ∀ m, |a m| ≤ A)
+    {x y : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (hy : ∀ i, InBox (y i))
+    (hxy : ∀ i, |x i - y i| ≤ ε) (i : Fin N) {D : ℕ} (hdeg : (S.occ i).card ≤ D) :
+    |S.force a x i - S.force a y i| ≤ D * A / 2 * ε := …(proof omitted)
+```
+
+### #694 `stiffness_constants_degree_three_clamp` — PROVED — Fable
+```lean
+/-- [Fable] B-071 with the sheet's own numbers: under the degree-3 split (`D = 3`) and the memory clamp
+    `a_m ≤ N²`, `B_F ≤ (3/2)N²` and `L_Lip ≤ (3/2)N² ≤ 3N²`, for all `N` and `M` — both constants as
+    claimed, and the second one twice as good as claimed. -/
+theorem stiffness_constants_degree_three_clamp {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) {a : Fin M → ℝ} (ha : ∀ m, |a m| ≤ (N : ℝ) ^ 2)
+    {x y : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (hy : ∀ i, InBox (y i)) {ε : ℝ} (hε : 0 ≤ ε)
+    (hxy : ∀ i, |x i - y i| ≤ ε) (i : Fin N) (hdeg : (S.occ i).card ≤ 3) :
+    |S.force a x i| ≤ 3 / 2 * (N : ℝ) ^ 2 ∧
+      |S.force a x i - S.force a y i| ≤ 3 * (N : ℝ) ^ 2 * ε := …(proof omitted)
+```
+
+### #695 `flowCopies_parallel_escape` — PROVED — Fable
+```lean
+/-- [Fable] B-045 (all `n`, `m`, `k > 0`, every parameter triple and every start): if the single-copy flow
+    has driven each block's slice below energy `1` by epoch `T`, then the `k`-copy system is below `k` at
+    the SAME `T` — the copies escape in parallel, not in `2^k` sequential steps.  Rests on Astra's
+    `flowCopies_autonomous` and `flowCopies_energy`. -/
+theorem flowCopies_parallel_escape {n m : ℕ} (F : Formula3 n m) {k : ℕ} (hk : 0 < k) (γ δ h : ℝ)
+    (x : Fin (k * n) → ℝ) (T : ℕ)
+    (hhit : ∀ b : Fin k,
+      F.toSystem.totalEnergy (F.toSystem.flowStateFrom γ δ h (copySlice x b) T).1 < 1) :
+    (flowCopies F k).toSystem.totalEnergy
+        ((flowCopies F k).toSystem.flowStateFrom γ δ h x T).1 < (k : ℝ) := …(proof omitted)
+```
+
+### #696 `origin_force_at_least_eighth` — PROVED — Fable
+```lean
+/-- [Fable] B-033: at the origin, a variable of signed degree at least `1` in absolute value and memory
+    weight at least `1` feels a force of at least `1/8`, for all `N` and `M`. -/
+theorem origin_force_at_least_eighth {N M : ℕ} (S : ClauseSystem N M) {α : ℝ} (hα : 1 ≤ α) (i : Fin N)
+    (hd : 1 ≤ |∑ m : Fin M, ∑ k : Fin 3, (if S.v m k = i then S.q m k else 0)|) :
+    1 / 8 ≤ |S.force (fun _ => α) (fun _ => 0) i| := …(proof omitted)
+```
+
+### #697 `origin_escape_time_order_epsilon` — PROVED — Fable
+```lean
+/-- [Fable] B-033: with a force of at least `1/8` the linearised motion leaves the `ε`-ball by time `8ε`,
+    i.e. in `O(ε) = O(1)` time, for every `ε ≥ 0` — the sheet's claim, made exact. -/
+theorem origin_escape_time_order_epsilon {F ε : ℝ} (hF : 1 / 8 ≤ |F|) (hε : 0 ≤ ε) :
+    ε ≤ |(8 * ε) * F| := …(proof omitted)
+```
+
+### #698 `verletStep_invariant` — PROVED — Fable
+```lean
+/-- [Fable] B-082: the exact modified invariant of the `λ`-scaled Verlet map, every `λ`, `h`, `z`. -/
+theorem verletStep_invariant (lam h : ℝ) (z : ℝ × ℝ) :
+    (verletStep lam h z).2 ^ 2 + lam * (1 - h ^ 2 * lam / 4) * (verletStep lam h z).1 ^ 2
+      = z.2 ^ 2 + lam * (1 - h ^ 2 * lam / 4) * z.1 ^ 2 := …(proof omitted)
+```
+
+### #699 `verletStep_cfl_bounded` — PROVED — Fable
+```lean
+/-- [Fable] B-082: under the CFL condition `h²λ < 4` the modified invariant is positive definite, so the
+    orbit is bounded for ALL times `T` — the Lean form of "leapfrog is stable iff `h < 2/√λ_max`". -/
+theorem verletStep_cfl_bounded {lam h : ℝ} (hlam : 0 < lam) (hcfl : h ^ 2 * lam < 4) (z : ℝ × ℝ)
+    (T : ℕ) :
+    0 < lam * (1 - h ^ 2 * lam / 4) ∧
+      lam * (1 - h ^ 2 * lam / 4) * (((verletStep lam h)^[T] z).1) ^ 2
+        ≤ z.2 ^ 2 + lam * (1 - h ^ 2 * lam / 4) * z.1 ^ 2 := …(proof omitted)
+```
+
+### #700 `verlet_claimed_curvature_below_proved` — PROVED — Fable
+```lean
+/-- [Fable] B-082 REFINED: the curvature the project actually proves for the soft-max potential is
+    `Real.logb (Real.exp 1) (M^8) = 8·log_e M` (Sonnet's §78 second-difference bound), which is STRICTLY
+    LARGER than the sheet's `3/4 + 2 log_e M` for every `M ≥ 2`.  So the proved CFL threshold is strictly
+    smaller than the claimed one — the claimed order `Θ(1/√(log_e M))` is right, its constant is not
+    established. -/
+theorem verlet_claimed_curvature_below_proved {M : ℕ} (hM : 2 ≤ M) :
+    3 / 4 + 2 * Real.log M < Real.logb (Real.exp 1) ((M : ℝ) ^ 8) := …(proof omitted)
+```
+
+### #701 `verlet_proved_threshold_below_claimed` — PROVED — Fable
+```lean
+theorem verlet_proved_threshold_below_claimed {M : ℕ} (hM : 2 ≤ M) :
+    2 / Real.sqrt (Real.logb (Real.exp 1) ((M : ℝ) ^ 8))
+      < 2 / Real.sqrt (3 / 4 + 2 * Real.log M) := …(proof omitted)
+```
+
+### #702 `softSweep_decrease` — PROVED — Fable
+```lean
+/-- [Fable] B-081 — SWEEP DECREASE (all `N`, `M > 0`, every base `b > 1`, every number of steps `K`):
+    provided the sweep stays in the box, the potential after `K` steps is below its start by at least the
+    sum of the squares of the slopes met, divided by `2 log_e b`.  Pure telescoping of §78's one-coordinate
+    step; no calculus, no Hessian, and no assumption that the slopes are bounded below. -/
+theorem softSweep_decrease {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (hW : S.WellFormed)
+    (hM : 0 < M) {b : ℝ} (hb : 1 < b) (x : Fin N → ℝ)
+    (hbox : ∀ k, ∀ i, InBox (softSweep S b x k i)) (K : ℕ) :
+    softPot S b (softSweep S b x K)
+      ≤ softPot S b x
+        - ∑ k ∈ Finset.range K, (sweepSlope S b x k) ^ 2 / (2 * Real.logb (Real.exp 1) b) := …(proof omitted)
+```
+
+### #703 `softSweep_full_epoch_drop` — PROVED — Fable
+```lean
+/-- [Fable] B-081 / the bridge to §77: a FULL sweep is one epoch, and its drop is at least
+    `(Σ_i g_i²)/(2 log_e b)` where each `g_i` is the slope met at coordinate `i`.  Combined with §77's
+    `keystone_from_average_drop`, Path PNP-1 is now exactly a lower bound on these met slopes. -/
+theorem softSweep_full_epoch_drop {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) (hM : 0 < M) {b : ℝ} (hb : 1 < b) (x : Fin N → ℝ)
+    (hbox : ∀ k, ∀ i, InBox (softSweep S b x k i)) :
+    softPot S b (softSweep S b x N)
+      ≤ softPot S b x
+        - ∑ k ∈ Finset.range N, (sweepSlope S b x k) ^ 2 / (2 * Real.logb (Real.exp 1) b) := …(proof omitted)
+```
+
+### #704 `softSweep_monotone` — PROVED — Fable
+```lean
+/-- [Fable] B-081: and the sweep is monotone — the potential never rises along it, for every `b > 1`. -/
+theorem softSweep_monotone {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (hW : S.WellFormed)
+    (hM : 0 < M) {b : ℝ} (hb : 1 < b) (x : Fin N → ℝ)
+    (hbox : ∀ k, ∀ i, InBox (softSweep S b x k i)) (K : ℕ) :
+    softPot S b (softSweep S b x K) ≤ softPot S b x := …(proof omitted)
+```
+
+### #705 `xorGadget_parity_barrier` — PROVED — Fable
+```lean
+/-- [Fable] B-042 (the parity barrier, exactly): on the XOR gadget, at EVERY point of the box with some
+    coordinate `0` — the centroid included — the energy is exactly `1/2`, moving any single coordinate
+    changes nothing, and every pair coefficient vanishes.  The gadget is satisfiable, so this is a
+    genuine barrier for every first- and second-order local rule; only a three-coordinate move escapes
+    (`astraB_xor_diagonal_escape`, §77's `doubleParity_diagonal_escape`). -/
+theorem xorGadget_parity_barrier (x : Fin 3 → ℝ) (hx : ∃ i, x i = 0) :
+    xorGadget.toSystem.totalEnergy x = 1 / 2 ∧
+      (∀ i : Fin 3, ∀ t : ℝ, (∃ j, j ≠ i ∧ x j = 0) →
+        xorGadget.toSystem.totalEnergy (Function.update x i t) = 1 / 2) := …(proof omitted)
+```
+
+### #706 `one_lt_M_pow_eight` — PROVED — Fable
+```lean
+/-- [Fable] `M ≥ 2` makes the soft-max base `M^8` admissible. -/
+theorem one_lt_M_pow_eight {M : ℕ} (hM : 2 ≤ M) : (1 : ℝ) < (M : ℝ) ^ 8 := …(proof omitted)
+```
+
+### #707 `clauseEnergy_origin_eq_eighth` — PROVED — Fable
+```lean
+/-- [Fable] every clause has energy exactly `1/8` at the centroid, for all `N`, `M`, with no hypothesis on
+    the polarities: `literalDefect q 0 = 1/2` whatever `q` is. -/
+theorem clauseEnergy_origin_eq_eighth {N M : ℕ} (S : ClauseSystem N M) (m : Fin M) :
+    S.clauseEnergy (fun _ => 0) m = 1 / 8 := …(proof omitted)
+```
+
+### #708 `softmax_origin_sandwich` — PROVED — Fable
+```lean
+/-- [Fable] §81.1: at `b = M^8` the soft-max potential at the centroid is between `1/8` and `1/4`, for
+    every clause system and every `M ≥ 2`. -/
+theorem softmax_origin_sandwich {N M : ℕ} (S : ClauseSystem N M) (hM : 2 ≤ M) :
+    1 / 8 ≤ Real.logb ((M : ℝ) ^ 8) (∑ m, ((M : ℝ) ^ 8) ^ S.clauseEnergy (fun _ => 0) m) ∧
+      Real.logb ((M : ℝ) ^ 8) (∑ m, ((M : ℝ) ^ 8) ^ S.clauseEnergy (fun _ => 0) m) ≤ 1 / 4 := …(proof omitted)
+```
+
+### #709 `softmax_sublevel_does_not_bound_energy` — PROVED — Fable
+```lean
+/-- [Fable] §81.2 — THE OBSTRUCTION: for every clause system with at least `8` clauses, the centroid lies
+    in the sublevel set `{Φ < 1}` of the soft-max potential and yet has total energy at least `1`.  So the
+    decoder's threshold cannot be reached by bounding `Φ`, and the sheet's identification of the two is
+    unsound in the direction Path PNP-1 uses it. -/
+theorem softmax_sublevel_does_not_bound_energy {N M : ℕ} (S : ClauseSystem N M) (hM : 8 ≤ M) :
+    Real.logb ((M : ℝ) ^ 8) (∑ m, ((M : ℝ) ^ 8) ^ S.clauseEnergy (fun _ => 0) m) < 1 ∧
+      1 ≤ S.totalEnergy (fun _ => 0) := …(proof omitted)
+```
+
+### #710 `softmax_sublevel_strictly_larger` — PROVED — Fable
+```lean
+/-- [Fable] §81.3: hence the two sublevel sets are genuinely different — for every `N` and every `M ≥ 8`
+    there is a box point (the centroid, which is where Path PNP-1 starts) in `{Φ < 1} \ {E < 1}`. -/
+theorem softmax_sublevel_strictly_larger {N M : ℕ} (S : ClauseSystem N M) (hM : 8 ≤ M) :
+    ∃ x : Fin N → ℝ, (∀ i, InBox (x i)) ∧
+      Real.logb ((M : ℝ) ^ 8) (∑ m, ((M : ℝ) ^ 8) ^ S.clauseEnergy x m) < 1 ∧
+      ¬ S.totalEnergy x < 1 := …(proof omitted)
+```
+
+### #711 `softmax_bounds_max_not_sum` — PROVED — Fable
+```lean
+/-- [Fable] §81.4: the right reading.  `Φ` is a smoothed maximum: it is at least the largest clause energy
+    and at most that plus `log_b M`, so a bound on `Φ` bounds only the WORST clause.  The decoder needs the
+    SUM, and the sum can exceed the worst clause by a factor `M`.  At `b = M^8` the smoothing gap is
+    `1/8`. -/
+theorem softmax_bounds_max_not_sum {N M : ℕ} (S : ClauseSystem N M) (hM : 2 ≤ M) (x : Fin N → ℝ)
+    (m : Fin M) :
+    S.clauseEnergy x m ≤ Real.logb ((M : ℝ) ^ 8) (∑ k, ((M : ℝ) ^ 8) ^ S.clauseEnergy x k) ∧
+      S.totalEnergy x ≤ (M : ℝ) * ⨆ k, S.clauseEnergy x k := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

@@ -1,6 +1,6 @@
 # OPEN QUESTIONS — every gap not yet closable, for both sheets (to be forwarded to the ASI)
 
-Generated 2026-11-25T05:56:11Z by Fable from `tools/open_questions_data.py` (`tools/gen_questions.py`). Question authors and score audits include Sonnet, Fable and GPT Astra (see the stable question data and rationale column); any entity may revise them in `tools/open_questions_data.py` and re-run this generator.
+Generated 2026-11-25T18:00:42Z by Fable from `tools/open_questions_data.py` (`tools/gen_questions.py`). Question authors and score audits include Sonnet, Fable and GPT Astra (see the stable question data and rationale column); any entity may revise them in `tools/open_questions_data.py` and re-run this generator.
 
 **A (1–10)** how well the question is answered NOW, counting the literature (1 = nothing known … 10 = fully answered).  
 **P (0–5)** how fully OUR Lean material corresponds to a perfect proof at the fullest resolution: 0 not even formally stated · 1 formal statement only · 2 ingredients proved · 3 main lemmas proved · 4 complete modulo one named residual · 5 perfect (all N, no `sorry`).
@@ -99,6 +99,4 @@ Class: Q = equals or entails a P-vs-NP-level question · F = known theorem not y
 
 88 questions. By class: E: 1, F: 24, H: 2, M: 39, Q: 17, V: 5. Mean A = 4.8, mean P = 1.8.
 
-Signed: Fable · 2026-11-25T05:56:11Z
-
-Q85–Q88 added by GPT Astra · 2026-11-25T09:38:04Z UTC.
+Signed: Fable · 2026-11-25T18:00:42Z

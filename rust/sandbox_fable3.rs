@@ -9,6 +9,7 @@
 // G1 plain clipped gradient descent on the total energy E
 // G2 clipped gradient descent on the soft-max potential V = log_b( sum_m b^{C_m} ), b = M^8
 // G3 G2 plus bounded memory a_m (the DLM/SAPS law proved exact in §66)
+// G6 signed mean over EXECUTED epochs and the conditional-expectation decoder (GPT Astra 0030)
 // G4 stall census: epochs where the drop falls below 1e-12 while E >= 1  (a stall at E >= 1
 //    REFUTES the per-epoch drop for that dynamic; it does not refute PNP-1 for every dynamic)
 // G5 decoder check: whenever E < 1 is reached, round and verify every clause (checks §39)
@@ -80,7 +81,20 @@ fn violated(inst: &Inst, s: &[f64]) -> usize {
     inst.lits.iter().filter(|cl| !cl.iter().any(|&(i, q)| q * s[i] > 0.0)).count()
 }
 
-struct Run { epochs: usize, min_drop: f64, mean_drop: f64, reached: bool, stalled: bool, e_end: f64, decoded: bool }
+struct Run { epochs: usize, min_drop: f64, mean_drop: f64, signed_mean: f64, reached: bool,
+             stalled: bool, e_end: f64, decoded: bool, ce_decoded: bool }
+
+/// method of conditional expectations (the decoder §39/§78 prove correct): fix coordinates one at a
+/// time to the sign that does not raise the expected number of violated clauses.
+fn ce_decode(inst: &Inst, x: &[f64]) -> Vec<f64> {
+    let mut y = x.to_vec();
+    for i in 0..inst.n {
+        y[i] = 1.0;  let ep = total_energy(inst, &y);
+        y[i] = -1.0; let em = total_energy(inst, &y);
+        y[i] = if ep <= em { 1.0 } else { -1.0 };
+    }
+    y
+}
 
 /// mode 0 = G1 energy, 1 = G2 soft-max, 2 = G3 soft-max + bounded memory
 fn run(inst: &Inst, mode: u8, h: f64, cap: usize) -> Run {
@@ -93,14 +107,17 @@ fn run(inst: &Inst, mode: u8, h: f64, cap: usize) -> Run {
     let (gamma, delta) = (0.3f64, 0.1f64);     // bounded-memory law a <- (1-h g d) a + h g (C + d)
     let mut e = total_energy(inst, &x);
     let (mut min_drop, mut sum_drop, mut cnt) = (f64::INFINITY, 0.0f64, 0usize);
+    let (mut sum_signed, mut n_exec) = (0.0f64, 0usize);
     let mut stalled = false;
     for t in 0..cap {
         if e < 1.0 {
             let s: Vec<f64> = x.iter().map(|&v| if v >= 0.0 { 1.0 } else { -1.0 }).collect();
+            let ce = ce_decode(inst, &x);
             return Run { epochs: t, min_drop: if cnt == 0 { 0.0 } else { min_drop },
                          mean_drop: if cnt == 0 { 0.0 } else { sum_drop / cnt as f64 },
+                         signed_mean: if n_exec == 0 { 0.0 } else { sum_signed / n_exec as f64 },
                          reached: true, stalled: false, e_end: e,
-                         decoded: violated(inst, &s) == 0 };
+                         decoded: violated(inst, &s) == 0, ce_decoded: violated(inst, &ce) == 0 };
         }
         match mode {
             0 => { for v in w.iter_mut() { *v = 1.0; } }
@@ -130,14 +147,19 @@ fn run(inst: &Inst, mode: u8, h: f64, cap: usize) -> Run {
         }
         let e_new = total_energy(inst, &x);
         let drop = e - e_new;
+        sum_signed += drop; n_exec += 1;   // SIGNED mean over EXECUTED epochs (GPT Astra 0030: the
+        // earlier mean counted positive drops only; §77's amortized keystone needs the signed drift)
         if drop > 0.0 { if drop < min_drop { min_drop = drop; } sum_drop += drop; cnt += 1; }
         if drop.abs() < 1e-12 { stalled = true; e = e_new; break; }
         e = e_new;
     }
     let s: Vec<f64> = x.iter().map(|&v| if v >= 0.0 { 1.0 } else { -1.0 }).collect();
+    let ce = ce_decode(inst, &x);
     Run { epochs: cap, min_drop: if cnt == 0 { 0.0 } else { min_drop },
           mean_drop: if cnt == 0 { 0.0 } else { sum_drop / cnt as f64 },
-          reached: false, stalled, e_end: e, decoded: violated(inst, &s) == 0 }
+          signed_mean: if n_exec == 0 { 0.0 } else { sum_signed / n_exec as f64 },
+          reached: false, stalled, e_end: e, decoded: violated(inst, &s) == 0,
+          ce_decoded: violated(inst, &ce) == 0 }
 }
 
 fn main() {
@@ -149,30 +171,32 @@ fn main() {
     for mode in 0u8..3 {
         let name = match mode { 0 => "G1 energy", 1 => "G2 soft-max b=M^8", _ => "G3 soft-max+memory" };
         println!("=== {} ===", name);
-        println!("   r     N     M   h      reach  stall  epochs(med)  minDrop(med)   meanDrop(med)  decoded  E_end(med)");
+        println!("   r     N     M   h      reach  stall  epochs(med)  minDrop(med)  signedMean(med)  sign-dec  CE-dec  E_end(med)");
         for &r in ratios.iter() {
             let mut prev: Option<(f64, f64)> = None;
             for &n in ns.iter() {
                 let m = (r * n as f64).round() as usize;
                 let h = 1.0 / (1.0 + (m as f64).sqrt());   // step size, scale-free in M
                 let mut rng = Rng(0x9E3779B97F4A7C15u64 ^ ((n as u64) << 20) ^ ((r * 100.0) as u64));
-                let (mut reach, mut stall, mut dec) = (0usize, 0usize, 0usize);
+                let (mut reach, mut stall, mut dec, mut ced) = (0usize, 0usize, 0usize, 0usize);
                 let (mut eps, mut mins, mut means, mut ends) = (vec![], vec![], vec![], vec![]);
                 for _ in 0..seeds {
                     let (inst, _hid) = planted(n, m, &mut rng);
                     let rr = run(&inst, mode, h, 4000);
-                    if rr.reached { reach += 1; } if rr.stalled { stall += 1; } if rr.decoded { dec += 1; }
-                    eps.push(rr.epochs as f64); mins.push(rr.min_drop); means.push(rr.mean_drop); ends.push(rr.e_end);
+                    if rr.reached { reach += 1; } if rr.stalled { stall += 1; }
+                    if rr.reached && rr.decoded { dec += 1; }
+                    if rr.reached && rr.ce_decoded { ced += 1; }
+                    eps.push(rr.epochs as f64); mins.push(rr.min_drop); means.push(rr.signed_mean); ends.push(rr.e_end);
                 }
                 let med = |v: &mut Vec<f64>| { v.sort_by(|a, b| a.partial_cmp(b).unwrap()); v[v.len() / 2] };
                 let (me, mmin, mmean, mend) = (med(&mut eps), med(&mut mins), med(&mut means), med(&mut ends));
-                println!("{:5.2} {:5} {:5} {:6.4}  {:2}/{:2}  {:2}/{:2}  {:10.0}  {:12.3e}  {:12.3e}  {:2}/{:2}  {:9.3}",
-                         r, n, m, h, reach, seeds, stall, seeds, me, mmin, mmean, dec, seeds, mend);
-                // fitted exponent of the median mean-drop against N, in dual-base form
+                println!("{:5.2} {:5} {:5} {:6.4}  {:2}/{:2}  {:2}/{:2}  {:10.0}  {:12.3e}  {:13.3e}  {:2}/{:2}  {:2}/{:2}  {:9.3}",
+                         r, n, m, h, reach, seeds, stall, seeds, me, mmin, mmean, dec, reach, ced, reach, mend);
+                // fitted exponent of the median SIGNED mean drop against N, in dual-base form
                 if let Some((n0, d0)) = prev {
                     if d0 > 0.0 && mmean > 0.0 {
                         let k = lbc(10.0, C_CONST, mmean / d0) / lbc(10.0, C_CONST, n as f64 / n0);
-                        println!("        fit: meanDrop ~ N^({:+.3})   [lbc ratio, b=10, c=e]", k);
+                        println!("        fit: signedMean ~ N^({:+.3})   [lbc ratio, b=10, c=e]", k);
                     }
                 }
                 prev = Some((n as f64, mmean));
