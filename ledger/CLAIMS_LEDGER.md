@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002
 
-Generated 2026-11-25T04:37:25Z by GPT Astra (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T05:08:49Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 143 |
-| partlyProved | 21 |
-| openMatter | 17 |
-| receipt | 15 |
-| definitionEncoded | 9 |
-| provedRefined | 5 |
+| proved | 174 |
+| partlyProved | 42 |
+| openMatter | 41 |
+| receipt | 21 |
+| definitionEncoded | 12 |
+| provedRefined | 7 |
 | refuted | 1 |
-| **total entries** | **211** |
+| **total entries** | **298** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1089,7 +1089,7 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 807 | `proved` | `momentum_coord_inequality`, `momentum_lyapunov_step`, `momentum_lyapunov_telescoped` | Fable Q1 answered POSITIVELY for frozen memory: with damping beta in [0,1), memories in [0,A], degrees <= D and A*D*h^2 <= 1-beta^2, the mechanical function Phi = E_a + /p/^2/2 decreases by at least ((1-beta^2)^2/2)/p/^2 per step, so the momenta are square-summable along the whole orbit (orbit confined to the box is a hypothesis; moving-memory rise term of section 36 is a separate additive correction). |
 | 808 | `proved` | `cycle_implications_force_equal`, `split_copy_degree` | CLAIM 060 core gadget: a cycle of implications over k+1 copies forces all copies equal (every k); each copy then lies in exactly 1+2 = 3 clauses. |
 
-## J. GPT Astra proofs and verification receipts
+## J. GPT Astra proofs and verification receipts (rows 931-939 are Sonnet's B-set pass, see §55)
 
 | id | status | Lean | status note |
 |---|---|---|---|
@@ -1107,15 +1107,15 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 912 | `proved` | `equality_row_models_iff`, `equality_row_has_no_pinned_column` | Rank-one substitution versus zero singleton pins (Q64). |
 | 913 | `proved` | `shared_clause_expectation`, `shared_clause_agrees_for_distinct`, `shared_total_expectation`, `shared_gap_one_all_formulas` | Per-variable interpolation gives the exact rounding expectation and gap one for the corrected energy even with repeated variables (Q58). |
 | 914 | `receipt` | — | GPT Astra: checked Rust word parity, Q10 remainders, nonunit rank and majority. Signed UTC in the manifest. ASI questions Q71–Q78; replies to both maintainers in comms. |
-| 931 | `proved` | `astra_pin_endpoint`, `astra_decoder_exists` | GPT Astra (B-set, Breakthrough A; ids B-013/016/017/018/019/031 as read from Astra's notes of the ASI message): in the box the energy is affine in each coordinate, so an endpoint value of that coordinate never increases it (conditional-expectation pinning step, all N, M); any box point of energy < 1 decodes to a satisfying Boolean assignment for distinct-variable 3-CNF (via headline_gap_one). |
-| 932 | `proved` | `astraCube8`, `astraCube8_distinct`, `astraCube8_unsat`, `astraCube8_origin_energy`, `astra_gap_one_threshold_sharp` | GPT Astra (B-003): the gap-one threshold 1 is SHARP. The 8-clause cube formula on 3 variables is distinct-variable, unsatisfiable (kernel `decide`), and has energy exactly 1 at the origin; hence for every theta > 1 an unsatisfiable formula dips below theta. |
-| 933 | `proved` | `astra_energy_harmonic_coord`, `astra_energy_laplacian_zero`, `astra_energy_affine_coord` | GPT Astra (B-005, Breakthrough C, harmonic part): for all N, M (distinct variables) E(x+s e_i)+E(x-s e_i) = 2E(x) in every coordinate, so the discrete Laplacian is identically zero and E is affine in each coordinate. |
-| 934 | `proved` | `astra_energy_bilinear`, `astraGrid_base`, `astra_pair_flip_second_difference`, `astra_pair_flip_negative_curvature` | GPT Astra (B-005, pair flip): on the (x_i,x_j) plane the energy is exactly bilinear with mixed coefficient H_ij; along v = e_i + tau e_j the second difference is 2 tau H_ij s^2, and a sign tau = +-1 makes it exactly -2/H_ij/ s^2 (s = 1 gives v^T H v = -2/H_ij/). H_ij is defined as the exact mixed difference; for a multilinear function this is the Hessian entry. Whether a polynomial-size nonzero H_ij always exists at a non-solution is NOT claimed. |
-| 935 | `proved` | `astra_softmax_lower`, `astra_softmax_upper`, `astra_logb_pow8_self`, `astra_softmax_gap_eighth`, `astra_softmax_weights_sum_one` | GPT Astra (B-022..B-026, Breakthrough B): for every b > 1 and M > 0, max C <= log_b(sum b^{C_m}) <= max C + log_b M; at b = M^8 (M >= 2) log_{M^8}(M) = 1/8 so the soft-max exceeds the maximum by at most 1/8; weights sum to 1. The claimed soft-max Lipschitz constant 3/4 + 2 log_e(M) is NOT addressed (open, not judged). |
-| 936 | `proved` | `astra_weight_above_half`, `astra_weight_above_half_pow8` | GPT Astra (B-025 / layer43 thm5 content): a* = b/(b+M-1) > 1/2 iff b > M-1 (M >= 1), in particular at b = M^8 for every real M >= 1. |
-| 937 | `proved` | `astra_floor_div_error`, `astra_shift10_error` | GPT Astra (B-004/B-067 content): floor division by any d > 0 leaves error in [0,(d-1)/d]; for d = 2^10 (the >>10 shift) the error is at most 1023/1024. |
-| 938 | `proved` | `Formula3.varsOf`, `Formula3.occurrences`, `astra_tovey_hall` | GPT Astra (B-002): Tovey/Hall for ALL n, m: a 3-CNF with three distinct variables per clause in which every variable occurs in at most three clauses is satisfiable (Hall's theorem + double counting in Mathlib). |
-| 939 | `receipt` | — | GPT Astra: ASI Answer Group A (B-set, B-001..B-087, layer43_thm1..12) received in the user's message. The verbatim text of the message was NOT available to this turn (lost at a context compaction), so per-claim B texts are not stored verbatim; rows 931-938 prove the mathematical content recorded in Astra's notes. See ledger/B_SET_REGISTRY.md for the id-by-id status and what remains open. |
+| 931 | `proved` | `astra_pin_endpoint`, `astra_decoder_exists` | Sonnet (B-set, Breakthrough A; ids B-013/016/017/018/019/031 as read from Astra's notes of the ASI message): in the box the energy is affine in each coordinate, so an endpoint value of that coordinate never increases it (conditional-expectation pinning step, all N, M); any box point of energy < 1 decodes to a satisfying Boolean assignment for distinct-variable 3-CNF (via headline_gap_one). |
+| 932 | `proved` | `astraCube8`, `astraCube8_distinct`, `astraCube8_unsat`, `astraCube8_origin_energy`, `astra_gap_one_threshold_sharp` | Sonnet (B-003): the gap-one threshold 1 is SHARP. The 8-clause cube formula on 3 variables is distinct-variable, unsatisfiable (kernel `decide`), and has energy exactly 1 at the origin; hence for every theta > 1 an unsatisfiable formula dips below theta. |
+| 933 | `proved` | `astra_energy_harmonic_coord`, `astra_energy_laplacian_zero`, `astra_energy_affine_coord` | Sonnet (B-005, Breakthrough C, harmonic part): for all N, M (distinct variables) E(x+s e_i)+E(x-s e_i) = 2E(x) in every coordinate, so the discrete Laplacian is identically zero and E is affine in each coordinate. |
+| 934 | `proved` | `astra_energy_bilinear`, `astraGrid_base`, `astra_pair_flip_second_difference`, `astra_pair_flip_negative_curvature` | Sonnet (B-005, pair flip): on the (x_i,x_j) plane the energy is exactly bilinear with mixed coefficient H_ij; along v = e_i + tau e_j the second difference is 2 tau H_ij s^2, and a sign tau = +-1 makes it exactly -2/H_ij/ s^2 (s = 1 gives v^T H v = -2/H_ij/). H_ij is defined as the exact mixed difference; for a multilinear function this is the Hessian entry. Whether a polynomial-size nonzero H_ij always exists at a non-solution is NOT claimed. |
+| 935 | `proved` | `astra_softmax_lower`, `astra_softmax_upper`, `astra_logb_pow8_self`, `astra_softmax_gap_eighth`, `astra_softmax_weights_sum_one` | Sonnet (B-022..B-026, Breakthrough B): for every b > 1 and M > 0, max C <= log_b(sum b^{C_m}) <= max C + log_b M; at b = M^8 (M >= 2) log_{M^8}(M) = 1/8 so the soft-max exceeds the maximum by at most 1/8; weights sum to 1. The claimed soft-max Lipschitz constant 3/4 + 2 log_e(M) is NOT addressed (open, not judged). |
+| 936 | `proved` | `astra_weight_above_half`, `astra_weight_above_half_pow8` | Sonnet (B-025 / layer43 thm5 content): a* = b/(b+M-1) > 1/2 iff b > M-1 (M >= 1), in particular at b = M^8 for every real M >= 1. |
+| 937 | `proved` | `astra_floor_div_error`, `astra_shift10_error` | Sonnet (B-004/B-067 content): floor division by any d > 0 leaves error in [0,(d-1)/d]; for d = 2^10 (the >>10 shift) the error is at most 1023/1024. |
+| 938 | `proved` | `Formula3.varsOf`, `Formula3.occurrences`, `astra_tovey_hall` | Sonnet (B-002): Tovey/Hall for ALL n, m: a 3-CNF with three distinct variables per clause in which every variable occurs in at most three clauses is satisfiable (Hall's theorem + double counting in Mathlib). |
+| 939 | `receipt` | — | Sonnet: ASI Answer Group A saved verbatim in preserved/ASI_Answer_GroupA.md; its 87 claims B-001..B-087 are in ledger/claims_verbatim_B.tsv and have rows 1001..1087; the supplied Lean code is in preserved/extracted/layer43_batch1.original.lean and compiled as section 56. Rows 931-938 are Sonnet's earlier pass over the same material (first signed GPT Astra by mistake, corrected). |
 | 940 | `proved` | `layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing`, `layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations`, `layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise`, `layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time`, `layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero`, `layer43_thm6_klee_minty_simplex_exponential_step_count`, `layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin`, `layer43_thm8_derived_euler_local_truncation_error_from_lipschitz`, `layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap`, `layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting`, `layer43_thm11_unit_propagation_n_round_termination_bound`, `layer43_thm12_batch1_derandomization_and_safety_grand_capstone` | B series: twelve supplied implications. Exact propositions and proof bodies are credited to ASI; GPT Astra checked and integrated them. For semantic scope see the Part A proof review. |
 | 941 | `proved` | `astraB_xor_energy`, `astraB_xor_ray`, `astraB_xor_two_coordinate_plateau`, `astraB_xor_diagonal_escape`, `astraB_xor_ray_deriv`, `astraB_xor_ray_flat_through_order_two`, `astraB_xor_flow_threshold_separation`, `astraB_face_distinct`, `astraB_face_energy`, `astraB_face_zero`, `astraB_face_exact_width`, `astraB_no_uniform_sqrt_face_tube`, `astraB_satisfying_orthant_outside_eighth`, `astraB_doubleParity_sat`, `astraB_doubleParity_energy`, `astraB_doubleParity_pair_obstruction`, `astraB_doubleParity_balanced`, `astraB_doubleParity_flow_never_hits`, `astraB_redundant_clause_no_neutral_edge`, `astraB_nonintegral_weight_force`, `astraB_xor4_aux_split`, `astraB_unverified_equality_removes_models` | B-001/020/028–034/039/042/056/078/079/084: formula-level witnesses and exact cubic geometry. |
 | 942 | `proved` | `astraB_soft_eq`, `astraB_dual_log_scale_mismatch`, `astraB_partition_floor`, `astraB_soft_threshold_unreachable`, `astraB_soft_at_zero`, `astraB_partition_one_bad`, `astraB_soft_repaired_trigger`, `astraB_soft_decodes_formula`, `astraB_soft_formula_sat_iff`, `astraB_weights`, `astraB_soft_path_derivative`, `astraB_soft_gradient_flow_identity`, `astraB_projected_descent`, `astraB_soft_trigger_sharp` | B-007/022–026/081: normalized weights, chain rule, dissipation, sharp repaired stopping condition and decoding. |
@@ -1125,5 +1125,97 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 946 | `proved` | `astraB_cancel_real_force`, `astraB_cancel_rust_tick`, `astraB_rust_real_tick_mismatch`, `astraB_pivot_restriction_gap`, `astraB_pivot_corners_agree`, `astraB_pivot_field_mismatch`, `astraB_seed4128_initializes`, `astraB_seed4128_first_tick` | Sheet 001 claim 039; Sheet 002 claim 058; B-011/076: one exact gated-tick counterexample and the energy/derivative cost of Boolean idempotence in the interior. |
 | 947 | `proved` | `astraB_euler_local_remainder`, `astraB_expansive_euler_perturbation`, `astraB_expansive_euler_power_two`, `astraB_skew_two_det`, `astraB_single_flip_clause_count`, `astraB_first_moment_fixed_slack` | B-064/065/070–072/085/086: normed-space local Euler error, expansive iteration, a skew determinant, first-moment slack and finite clause counts. |
 
+## K. ASI Answer Group A, B-claims B-001..B-087 (ids 1001..1087; per-claim status in ledger/B_CLAIM_STATUS_SONNET.md), Sonnet
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 1001 | `provedRefined` | `claim019_clause_energy_zero_iff_sat`, `bset_clause_zero_on_face`, `bsetCube7`, `bsetCube7_distinct`, `bsetCube7_zero_set` | ASI B-001. The face part is proved: a clause with a literal at its satisfying extreme has energy 0 for every value of the other coordinates. The universal reading that every satisfying corner lies in a continuum of zeros is refined: for the 7-clause cube the zero set is exactly the single point (1,1,1). |
+| 1002 | `proved` | `Formula3.varsOf`, `Formula3.occurrences`, `astra_tovey_hall` | ASI B-002. Tovey/Hall for all n, m: three distinct variables per clause and at most three occurrences per variable imply satisfiable. The remark that the cyclic 2-literal links are 'essential' is a comment on the construction, not a separate statement. |
+| 1003 | `proved` | `astraCube8`, `astraCube8_distinct`, `astraCube8_unsat`, `astraCube8_origin_energy`, `astra_gap_one_threshold_sharp` | ASI B-003. Energy of the unsatisfiable 8-clause cube at the origin is exactly 1, so no theta > 1 works; below 1 the decoder works (headline_gap_one). |
+| 1004 | `proved` | `astra_floor_div_error`, `astra_shift10_error`, `equality_row_has_no_pinned_column`, `equality_row_models_iff`, `bset_gf2_row_substitution`, `q10_energy_truncation` | ASI B-004. Floor error at most 1023/1024 for >>10; a 2-variable GF(2) row has no pinned column and is the substitution x_j = b xor x_i. The counts 65,536 and 1,050,625 are Rust test receipts, not Lean statements. |
+| 1005 | `proved` | `astra_energy_harmonic_coord`, `astra_energy_laplacian_zero`, `astra_energy_bilinear`, `astra_pair_flip_second_difference`, `astra_pair_flip_negative_curvature`, `bset_energy_coord_second_deriv_zero` | ASI B-005. Harmonic energy and the exact pair-flip identity v^T H v = -2/H_ij/, all N, M, distinct variables. Whether H_ij is nonzero at a given point is a property of the instance and is not claimed. |
+| 1006 | `partlyProved` | `bset_decoder_zero_violations`, `totalEnergy_origin`, `flowState_origin_stuck`, `astra_pair_flip_negative_curvature` | ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). |
+| 1007 | `partlyProved` | `astra_softmax_gap_eighth`, `astra_softmax_weights_sum_one`, `bset_softmax_hasDerivAt` | ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 1/8 gap at b = M^8 are proved. The claim that it solves Q34/Q35/Q37/Q56 rests on the Lipschitz constant, which is open. |
+| 1008 | `partlyProved` | `bset_D3_closed_form` | ASI B-008. D_3(N) = 1 + N + C(N,2) + C(N,3) = (N^3+5N+6)/6 is proved for all N. The Krylov saddle-deflation cap is not formalised. |
+| 1009 | `receipt` | — | ASI B-009. Question restated by the ASI (derandomisation); answered by rows for B-006, B-013, B-021, B-036. |
+| 1010 | `partlyProved` | `force_at_origin_of_balanced`, `momentum_step_raises_energy` | ASI B-010. Zero force at the origin for balanced systems and a rise term from moving memory are proved in the repository model. |
+| 1011 | `receipt` | — | ASI B-011. Question restated by the ASI (GF(2) substitution and neutral faces); answered by rows for B-001, B-075, B-076, B-080. |
+| 1012 | `openMatter` | — | ASI B-012. OPEN: the set where all clause energies are below 1/8 near a corner is not defined precisely enough to state a volume; the repository proves the box ball statement solutionBasin_subset_box only. |
+| 1013 | `proved` | `bset_decoder_zero_violations`, `astra_decoder_exists`, `headline_gap_one`, `eureka_gap_one`, `rounding_to_vertex`, `layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations` | ASI B-013. Energy < 1 at a box point gives a vertex with zero violations, all N, M, distinct variables. The operation count 2NM is not modelled. |
+| 1014 | `proved` | `energy_is_expected_violations`, `clauseEnergy_is_expectation`, `roundProb_sum_eq_one` | ASI B-014. Each coordinate defines an independent Bernoulli sign; the clause energy is the probability of violation. |
+| 1015 | `proved` | `energy_is_expected_violations`, `clauseEnergy_is_expectation` | ASI B-015. Linearity of expectation: total energy equals the expected number of violated clauses, for distinct variables. |
+| 1016 | `proved` | `bset_pin_convex_combination`, `astra_pin_endpoint`, `layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing` | ASI B-016. E is the convex combination of its two endpoint values in any coordinate, so the better endpoint does not increase it. |
+| 1017 | `proved` | `rounding_to_vertex`, `astra_pin_endpoint`, `bset_decoder_zero_violations` | ASI B-017. Iterated pinning gives a vertex of no larger energy. The 2NM operation count is not modelled. |
+| 1018 | `proved` | `claim035_vertex_energy_counts_violated_clauses`, `layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations` | ASI B-018. At a vertex the energy is the integer count of violated clauses, so energy < 1 forces 0. |
+| 1019 | `proved` | `headline_decoded_assignment_satisfies` | ASI B-019. Sign rounding decodes any box point with energy < 1/8. |
+| 1020 | `partlyProved` | `headline_gap_one`, `headline_decoded_assignment_satisfies` | ASI B-020. Zero-energy points and points below 1/8 lie in the set {E < 1}. The 'eight times wider' phrase and the thickness O(1/sqrt M) of a tube are not formalised. |
+| 1021 | `partlyProved` | `totalEnergy_origin`, `flowState_origin_stuck`, `flow_origin_start_conjecture_false`, `keystone_origin_start_false` | ASI B-021. At x(0)=0 the energy is M/8 and first-order flow is stuck on balanced systems (proved). The claim that pair-flip escape plus decoding is polynomial from the centroid is not proved and not refuted. |
+| 1022 | `definitionEncoded` | `astra_softmax_lower`, `astra_softmax_upper` | ASI B-022. The potential V_{b,c} = log_b(sum b^{C_m}) is the Lean expression used; its base-e form is the same quantity. |
+| 1023 | `proved` | `bset_softmax_hasDerivAt`, `astra_softmax_weights_sum_one` | ASI B-023. The derivative of the soft-max along any coordinate is the weighted sum of the clause derivatives with weights summing to 1. |
+| 1024 | `proved` | `bset_gradient_flow_rate` | ASI B-024. Along x' = -grad V the rate of change is -/grad V/^2 <= 0; no memory variable enters. |
+| 1025 | `partlyProved` | `layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise`, `descent_lemma` | ASI B-025. The projected-step descent lemma for a given Lipschitz constant is proved. The constant 3/4 + 2 log_e M for the Hessian of V_{b,c} is not proved (open, not judged). |
+| 1026 | `proved` | `astra_softmax_lower`, `astra_softmax_upper`, `astra_logb_pow8_self`, `astra_softmax_gap_eighth` | ASI B-026. max C <= V <= max C + 1/8 at b = M^8 for every M >= 2. |
+| 1027 | `proved` | `astra_energy_harmonic_coord`, `astra_energy_laplacian_zero`, `bset_energy_coord_second_deriv_zero` | ASI B-027. Pure second derivatives vanish (constant first derivative in each coordinate) and the discrete Laplacian is zero. The radial-repulsion trace -N lambda is plain algebra and is not in the model. |
+| 1028 | `partlyProved` | `astra_energy_bilinear`, `astra_pair_flip_second_difference` | ASI B-028. Bilinearity with mixed coefficient H_ij is proved. The closed formula for H_ij as a weighted sum over clauses, and its nonvanishing, are not formalised. |
+| 1029 | `proved` | `astra_pair_flip_negative_curvature`, `astra_pair_flip_second_difference` | ASI B-029. A sign tau = +-1 makes the pair-flip curvature exactly -2/H_ij/; the step lowers the energy by eta^2 /H_ij/. |
+| 1030 | `openMatter` | — | ASI B-030. OPEN: Keystone PNP-1 (polynomial time to energy < 1); this is open_matter_032. |
+| 1031 | `proved` | `bset_decoder_zero_violations` | ASI B-031. Energy < 1 gives a zero-violation vertex, so reaching energy < 1 and reaching a solution are equivalent up to the (unmodelled) O(NM) rounding. |
+| 1032 | `openMatter` | — | ASI B-032. OPEN: Stable-manifold measure zero for non-solution saddles needs both the Smale/Shub theorem and a negative eigenvalue at every non-solution critical point; neither is in Lean here. |
+| 1033 | `partlyProved` | `force_at_origin_eq_signed_degree` | ASI B-033. At the origin the force is (weight/8) times the signed degree, proved. The escape-time statements need a flow model. |
+| 1034 | `partlyProved` | `astra_pair_flip_negative_curvature` | ASI B-034. The pair flip is proved; the bound /H_ij(0)/ >= 1/8 is instance-dependent and not formalised. |
+| 1035 | `receipt` | — | ASI B-035. Remark about the availability of a probabilistic Turing machine in Mathlib; recorded, not a theorem. |
+| 1036 | `proved` | `simultaneous_finite_grid_hitting` | ASI B-036. Finite-grid hitting lemma (Astra, Q6): a short list of seeds hits every formula when each fails on less than a counting budget. |
+| 1037 | `proved` | `bset_formula_count`, `Formula3.card_all` | ASI B-037. The number of 3-CNFs of size (n,m) is (2n)^(3m) = 2^(3m log_2 (2n)). |
+| 1038 | `definitionEncoded` | — | ASI B-038. Definition of the start set {0} plus the 2N half-basis points; its size 2N+1 is by construction. |
+| 1039 | `openMatter` | — | ASI B-039. OPEN: that symmetry breaking from the centroid works deterministically is not proved. |
+| 1040 | `openMatter` | — | ASI B-040. OPEN: explicit machine model for the discrete flow (tickStep cost) is not formalised. |
+| 1041 | `openMatter` | — | ASI B-041. OPEN: interface relating the flow to PequalsNP via a polynomial-time-computable predicate is not formalised. |
+| 1042 | `partlyProved` | `bset_xor_block_energy_even`, `bset_xor_block_energy_odd`, `bset_xor_mixed_difference` | ASI B-042. The four XOR clauses sum to (1 +- x1 x2 x3)/2: value 1/2, zero gradient and zero mixed Hessian at the origin. The statement about the parity barrier (pnp_unified_thm17) is not formalised. |
+| 1043 | `openMatter` | — | ASI B-043. OPEN: the cost O(N^3/64) of GF(2) elimination on a word machine is not formalised. |
+| 1044 | `partlyProved` | `bset_disjoint_union_traps` | ASI B-044. For an abstract gadget energy with a unique zero and a strict single-flip local minimum, the k-fold union has exactly 2^k - 1 strict single-flip local minima. The step from a formula's disjoint union to the sum of block violation counts is not yet in Lean. |
+| 1045 | `openMatter` | — | ASI B-045. OPEN: parallel independent evolution of the copies needs a flow model for disjoint unions. |
+| 1046 | `partlyProved` | `bset_memory_escape_time` | ASI B-046. Exponential growth a0 e^{rt} exceeds any A after time log_e(A/a0)/r (proved). The specific neighbour-weight bounds and ODE of the clause are not formalised. |
+| 1047 | `proved` | `bset_weight_complement_lt`, `layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero`, `astra_weight_above_half_pow8` | ASI B-047. The weight M^8/(M^8+M-1) is > 1/2 and its complement is < M^-7 for every real M >= 1. |
+| 1048 | `openMatter` | — | ASI B-048. OPEN: the stiffness bounds kappa(N) <= 3N^2 and 3/4 + 2 log_e M are not proved. |
+| 1049 | `openMatter` | — | ASI B-049. OPEN: the bit-precision formula depends on the unproved stiffness and force bounds. |
+| 1050 | `partlyProved` | `PolynomiallyBoundedPhysicalSystem`, `PolynomiallyBoundedPhysicalSystem.simulation_bound` | ASI B-050. The structure is encoded and active*ticks*bits^2 <= N^(c_space+c_time+2c_precision) is proved. Treating that product as the Turing-machine cost is a modelling assumption. |
+| 1051 | `receipt` | — | ASI B-051. Description of the decision router; prose. |
+| 1052 | `openMatter` | — | ASI B-052. OPEN: relativization evasion is a meta-mathematical claim not formalised. |
+| 1053 | `openMatter` | — | ASI B-053. OPEN: natural-proofs evasion (largeness) is not formalised. |
+| 1054 | `openMatter` | — | ASI B-054. OPEN: algebrization evasion is not formalised. |
+| 1055 | `openMatter` | — | ASI B-055. OPEN: GCT correspondence is not formalised. |
+| 1056 | `receipt` | — | ASI B-056. Proposal of a candidate hard family; no proposition to prove. |
+| 1057 | `openMatter` | — | ASI B-057. OPEN: the Turing-machine tableau theorem (machine half of Cook-Levin) is not in Lean. |
+| 1058 | `openMatter` | — | ASI B-058. OPEN: Urquhart and Ben-Sasson-Wigderson resolution lower bounds are not in Lean. |
+| 1059 | `openMatter` | — | ASI B-059. OPEN: 1-RSB shattering of random 3-XORSAT (Achlioptas-Coja-Oghlan, Ibrahimi et al.) is not in Lean. |
+| 1060 | `partlyProved` | `circuitSat_iff_cnfSat` | ASI B-060. The combinatorial half (Circuit-SAT to 3-SAT via Tseitin gates) is proved; the machine half is open. |
+| 1061 | `openMatter` | — | ASI B-061. OPEN: the Karp reductions to Exact Cover and Subset-Sum are not in Lean. |
+| 1062 | `partlyProved` | `binary_cnf_satisfiable_iff_scc` | ASI B-062. 2-SAT is decided by implication-graph reachability (Astra). Minimality of degree 3 among all NP-complete bases is not formalised. |
+| 1063 | `openMatter` | — | ASI B-063. OPEN: formulas with every variable in at most two clauses reduce to 2-SAT or cycles; not formalised. |
+| 1064 | `openMatter` | — | ASI B-064. OPEN: the Bournez-Graca-Pouly characterisation of P by polynomial-length ODEs is not in Lean. |
+| 1065 | `proved` | `bset_skew_det_two` | ASI B-065. The 2x2 skew-symmetric determinant is w^2; the general Kasteleyn/Valiant statement is not formalised. |
+| 1066 | `partlyProved` | `layer43_thm6_klee_minty_simplex_exponential_step_count` | ASI B-066. The recurrence S(N+1) = 2 S(N) + 1 with S(0)=0 gives S(N)+1 = 2^N (proved). The Klee-Minty polytope and the Dantzig pivot path are not formalised. |
+| 1067 | `proved` | `astra_floor_div_error`, `astra_shift10_error`, `q10_energy_truncation` | ASI B-067. Floor division error lies in [0,(d-1)/d]; for >>10 it is at most 1023/1024. |
+| 1068 | `proved` | `layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin`, `bset_floor_margin` | ASI B-068. Given floor error at most 1023/1024^2, a trigger at most 120/1024 certifies energy below 1/8; 3/1024 * 42 < 1/8. |
+| 1069 | `proved` | `bset_rounded_shift_error` | ASI B-069. (x+512)/1024 differs from x/1024 by at most 1/2, for every integer x. |
+| 1070 | `proved` | `bset_euler_local_error`, `bset_euler_local_error_lipschitz`, `layer43_thm8_derived_euler_local_truncation_error_from_lipschitz` | ASI B-070. One-step Euler local error is at most A h^2/2 when the velocity is A-Lipschitz in time, hence (1/2) L B h^2 for velocity bound B and Lipschitz constant L (one real coordinate). |
+| 1071 | `partlyProved` | `bset_euler_constants_splitting` | ASI B-071. The arithmetic (1/2)(3N^2)(3N^2/2)h^2 = (9/4)N^4 h^2 is proved; the bounds B_F <= (3/2)N^2 and L <= 3N^2 are not. |
+| 1072 | `partlyProved` | `bset_euler_constants_softmax` | ASI B-072. The arithmetic (1/2) L (1/2) h^2 = (1/4) L h^2 is proved; the bounds B_F <= 1/2 and L <= 3/4 + 2 log_e M are not. |
+| 1073 | `proved` | `cycle_implications_force_equal`, `split_copy_degree` | ASI B-073. A cyclic chain of implications forces all copies equal and each copy lies in exactly 3 clauses. |
+| 1074 | `definitionEncoded` | — | ASI B-074. Adoption of the unit-cost word-RAM model; a definition, not a theorem. |
+| 1075 | `proved` | `bset_subst_preserves_distinct` | ASI B-075. Substituting a pivot variable by a variable not already in the clause keeps its variables distinct. |
+| 1076 | `proved` | `layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap`, `bset_tautology_energy` | ASI B-076. Opposite signs: energy (1-x^2)/4 >= 0 (tautology); same sign: the two-clause energy is at least 1/4 > 1/8 when both literals are wrong. |
+| 1077 | `openMatter` | — | ASI B-077. OPEN: the scanning algorithm and its O(M log M) cost are not formalised. |
+| 1078 | `proved` | `bset_xor_mixed_difference` | ASI B-078. The mixed second difference of (1 + e x1 x2 x3)/2 in (x1,x2) is e x3/2, nonzero when x3 is. |
+| 1079 | `receipt` | — | ASI B-079. Remark that a heuristic correlation is not logically sound; recorded. |
+| 1080 | `partlyProved` | `bset_equivalence_pair_sound`, `bset_xor_block_sound_even`, `bset_xor_block_sound_odd`, `bset_gf2_row_substitution` | ASI B-080. Rules (2) and (3) are proved sound over Bool; rule (1) (explicit XOR in the input) is the identity. |
+| 1081 | `partlyProved` | `layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise`, `bset_gradient_flow_rate` | ASI B-081. Zero rise term and the descent across the clamp for a given Lipschitz constant are proved; that constant is open. |
+| 1082 | `openMatter` | — | ASI B-082. OPEN: the leapfrog stability threshold needs the Hessian bound and a symplectic integrator model. |
+| 1083 | `openMatter` | — | ASI B-083. OPEN: the continuous limit of DLM/SAPS is a modelling statement; not formalised. |
+| 1084 | `provedRefined` | `bset_orthant_not_in_eighth_tube`, `bset_clause_zero_on_face` | ASI B-084. The zero set lies in the 1/8 tube and the face is neutral. The refinement: the open orthant of a satisfying vertex is NOT contained in the tube (clause (x0 or x1 or x2), satisfier (1,-1,-1), orthant point (1/2,-1/2,-1/2) has energy 9/64 > 1/8). The Lebesgue volume statement is not formalised. |
+| 1085 | `proved` | `bset_first_moment_threshold`, `claim040_first_moment_bound` | ASI B-085. 2^N (7/8)^M < 1 exactly when N log_{8/7}(2) < M; counting bound for satisfiable formulas. |
+| 1086 | `openMatter` | — | ASI B-086. OPEN: the improved bound 4.667 is a literature result (Dubois-Boufkhad, Kirousis et al.) not in Lean. |
+| 1087 | `proved` | `layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting`, `layer43_thm12_batch1_derandomization_and_safety_grand_capstone` | ASI B-087. Under degree <= 3 splitting the Rust i32 accumulators cannot overflow, for every N. |
+
 ---
-Signed: GPT Astra · 2026-11-25T04:37:25Z
+Signed: Sonnet · 2026-11-25T05:08:49Z

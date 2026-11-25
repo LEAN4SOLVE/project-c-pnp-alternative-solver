@@ -108,7 +108,8 @@ for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
                       ("G. Sheet 002 theorems 1–20 (ids 601–620)", 600, 699),
                       ("H. Sheet 002 Rust engine and receipts (ids 701–703)", 700, 799),
                       ("I. Sonnet extensions (§33–§35): QA/QB/QD, Keystone encodings, DPLL model, fixed-point bits", 800, 899),
-                      ("J. GPT Astra proofs and verification receipts", 900, 999)]:  # GPT Astra · 2026-11-25T03:40:10Z
+                      ("J. GPT Astra proofs and verification receipts (rows 931-939 are Sonnet's B-set pass, see §55)", 900, 999),
+                      ("K. ASI Answer Group A, B-claims B-001..B-087 (ids 1001..1087; per-claim status in ledger/B_CLAIM_STATUS_SONNET.md), Sonnet", 1000, 1099)]:  # GPT Astra · 2026-11-25T03:40:10Z
     w("")
     w(f"## {title}")
     w("")

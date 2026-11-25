@@ -401,29 +401,29 @@ id	name	author	first_seen_utc
 400	half_failure_grid_budget	GPT Astra	2026-11-25T03:40:10Z
 401	ordered_formula3_count	GPT Astra	2026-11-25T03:40:10Z
 402	formula3_nonuniform_seed_list	GPT Astra	2026-11-25T03:40:10Z
-403	astra_pin_endpoint	GPT Astra	2026-11-25T04:30:30Z
-404	astra_decoder_exists	GPT Astra	2026-11-25T04:30:30Z
-405	astraCube8_distinct	GPT Astra	2026-11-25T04:30:30Z
-406	astraCube8_unsat	GPT Astra	2026-11-25T04:30:30Z
-407	astraCube8_origin_energy	GPT Astra	2026-11-25T04:30:30Z
-408	astra_gap_one_threshold_sharp	GPT Astra	2026-11-25T04:30:30Z
-409	astra_energy_harmonic_coord	GPT Astra	2026-11-25T04:30:30Z
-410	astra_energy_laplacian_zero	GPT Astra	2026-11-25T04:30:30Z
-411	astra_energy_affine_coord	GPT Astra	2026-11-25T04:30:30Z
-412	astra_energy_bilinear	GPT Astra	2026-11-25T04:30:30Z
-413	astraGrid_base	GPT Astra	2026-11-25T04:30:30Z
-414	astra_pair_flip_second_difference	GPT Astra	2026-11-25T04:30:30Z
-415	astra_pair_flip_negative_curvature	GPT Astra	2026-11-25T04:30:30Z
-416	astra_softmax_lower	GPT Astra	2026-11-25T04:30:30Z
-417	astra_softmax_upper	GPT Astra	2026-11-25T04:30:30Z
-418	astra_logb_pow8_self	GPT Astra	2026-11-25T04:30:30Z
-419	astra_softmax_gap_eighth	GPT Astra	2026-11-25T04:30:30Z
-420	astra_softmax_weights_sum_one	GPT Astra	2026-11-25T04:30:30Z
-421	astra_weight_above_half	GPT Astra	2026-11-25T04:30:30Z
-422	astra_weight_above_half_pow8	GPT Astra	2026-11-25T04:30:30Z
-423	astra_floor_div_error	GPT Astra	2026-11-25T04:30:30Z
-424	astra_shift10_error	GPT Astra	2026-11-25T04:30:30Z
-425	astra_tovey_hall	GPT Astra	2026-11-25T04:30:30Z
+403	astra_pin_endpoint	Sonnet	2026-11-25T04:30:30Z
+404	astra_decoder_exists	Sonnet	2026-11-25T04:30:30Z
+405	astraCube8_distinct	Sonnet	2026-11-25T04:30:30Z
+406	astraCube8_unsat	Sonnet	2026-11-25T04:30:30Z
+407	astraCube8_origin_energy	Sonnet	2026-11-25T04:30:30Z
+408	astra_gap_one_threshold_sharp	Sonnet	2026-11-25T04:30:30Z
+409	astra_energy_harmonic_coord	Sonnet	2026-11-25T04:30:30Z
+410	astra_energy_laplacian_zero	Sonnet	2026-11-25T04:30:30Z
+411	astra_energy_affine_coord	Sonnet	2026-11-25T04:30:30Z
+412	astra_energy_bilinear	Sonnet	2026-11-25T04:30:30Z
+413	astraGrid_base	Sonnet	2026-11-25T04:30:30Z
+414	astra_pair_flip_second_difference	Sonnet	2026-11-25T04:30:30Z
+415	astra_pair_flip_negative_curvature	Sonnet	2026-11-25T04:30:30Z
+416	astra_softmax_lower	Sonnet	2026-11-25T04:30:30Z
+417	astra_softmax_upper	Sonnet	2026-11-25T04:30:30Z
+418	astra_logb_pow8_self	Sonnet	2026-11-25T04:30:30Z
+419	astra_softmax_gap_eighth	Sonnet	2026-11-25T04:30:30Z
+420	astra_softmax_weights_sum_one	Sonnet	2026-11-25T04:30:30Z
+421	astra_weight_above_half	Sonnet	2026-11-25T04:30:30Z
+422	astra_weight_above_half_pow8	Sonnet	2026-11-25T04:30:30Z
+423	astra_floor_div_error	Sonnet	2026-11-25T04:30:30Z
+424	astra_shift10_error	Sonnet	2026-11-25T04:30:30Z
+425	astra_tovey_hall	Sonnet	2026-11-25T04:30:30Z
 426	layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing	ASI	2026-11-25T04:37:25Z
 427	layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations	ASI	2026-11-25T04:37:25Z
 428	layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise	ASI	2026-11-25T04:37:25Z
@@ -533,3 +533,38 @@ id	name	author	first_seen_utc
 532	astraB_skew_two_det	GPT Astra	2026-11-25T04:37:25Z
 533	astraB_single_flip_clause_count	GPT Astra	2026-11-25T04:37:25Z
 534	astraB_first_moment_fixed_slack	GPT Astra	2026-11-25T04:37:25Z
+535	bset_pin_convex_combination	Sonnet	2026-11-25T05:08:49Z
+536	bset_decoder_zero_violations	Sonnet	2026-11-25T05:08:49Z
+537	bset_clause_zero_on_face	Sonnet	2026-11-25T05:08:49Z
+538	bsetCube7_distinct	Sonnet	2026-11-25T05:08:49Z
+539	bsetCube7_zero_set	Sonnet	2026-11-25T05:08:49Z
+540	bset_choose_two	Sonnet	2026-11-25T05:08:49Z
+541	bset_choose_three	Sonnet	2026-11-25T05:08:49Z
+542	bset_D3_closed_form	Sonnet	2026-11-25T05:08:49Z
+543	bset_formula_count	Sonnet	2026-11-25T05:08:49Z
+544	bset_xor_block_energy_even	Sonnet	2026-11-25T05:08:49Z
+545	bset_xor_block_energy_odd	Sonnet	2026-11-25T05:08:49Z
+546	bset_xor_mixed_difference	Sonnet	2026-11-25T05:08:49Z
+547	PolynomiallyBoundedPhysicalSystem.simulation_bound	Sonnet	2026-11-25T05:08:49Z
+548	bset_weight_complement_lt	Sonnet	2026-11-25T05:08:49Z
+549	bset_floor_margin	Sonnet	2026-11-25T05:08:49Z
+550	bset_rounded_shift_error	Sonnet	2026-11-25T05:08:49Z
+551	bset_skew_det_two	Sonnet	2026-11-25T05:08:49Z
+552	bset_euler_constants_splitting	Sonnet	2026-11-25T05:08:49Z
+553	bset_euler_constants_softmax	Sonnet	2026-11-25T05:08:49Z
+554	bset_gf2_row_substitution	Sonnet	2026-11-25T05:08:49Z
+555	bset_equivalence_pair_sound	Sonnet	2026-11-25T05:08:49Z
+556	bset_softmax_hasDerivAt	Sonnet	2026-11-25T05:08:49Z
+557	bset_gradient_flow_rate	Sonnet	2026-11-25T05:08:49Z
+558	bset_energy_coord_second_deriv_zero	Sonnet	2026-11-25T05:08:49Z
+559	bset_euler_local_error	Sonnet	2026-11-25T05:08:49Z
+560	bset_euler_local_error_lipschitz	Sonnet	2026-11-25T05:08:49Z
+561	bset_disjoint_union_traps	Sonnet	2026-11-25T05:08:49Z
+562	bset_orthant_not_in_eighth_tube	Sonnet	2026-11-25T05:08:49Z
+563	bset_first_moment_threshold	Sonnet	2026-11-25T05:08:49Z
+564	bset_memory_escape_time	Sonnet	2026-11-25T05:08:49Z
+565	bset_tautology_energy	Sonnet	2026-11-25T05:08:49Z
+566	bset_subst_preserves_distinct	Sonnet	2026-11-25T05:08:49Z
+567	bset_xor_block_sound_even	Sonnet	2026-11-25T05:08:49Z
+568	bset_xor_block_sound_odd	Sonnet	2026-11-25T05:08:49Z
+569	claimLedger_covers_bset	Sonnet	2026-11-25T05:08:49Z

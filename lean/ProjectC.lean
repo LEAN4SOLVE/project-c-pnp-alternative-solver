@@ -5810,11 +5810,11 @@ theorem formula3_nonuniform_seed_list {α : Type*} [Fintype α] {n m : ℕ}
       have hpos : 0 < (2:ℕ)^((n+1)*(3*m)) := by positivity
       omega
 
-/-! # §55 [GPT Astra] ASI Answer Group A (B-set): pinning step, sharp gap-one threshold, harmonic energy and
+/-! # §55 [Sonnet] ASI Answer Group A (B-set): pinning step, sharp gap-one threshold, harmonic energy and
     pair-flip curvature, soft-max sandwich, floor truncation, Tovey/Hall satisfiability.
     Every statement is for ALL `N`, `M` (or all `b`, `d`); no finite instance is a goal except the sharpness witness. -/
 
-/-- [GPT Astra] B-013/B-016 (conditional-expectation pinning step, all `N`, `M`): inside the box, one of the two
+/-- [Sonnet] B-013/B-016 (conditional-expectation pinning step, all `N`, `M`): inside the box, one of the two
     endpoint values of coordinate `i` does not increase the energy. -/
 theorem astra_pin_endpoint {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ) (i : Fin N)
     (hx : InBox (x i)) :
@@ -5828,13 +5828,13 @@ theorem astra_pin_endpoint {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) 
     rw [totalEnergy_update_exact S hS x i (-1)]
     nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ 1 + x i) (by linarith : (0:ℝ) ≤ -S.force (fun _ => 1) x i)]
 
-/-- [GPT Astra] B-013…B-019, B-031 (decoder, all `n`, `m`; distinct variables): any box point of energy `< 1`
+/-- [Sonnet] B-013…B-019, B-031 (decoder, all `n`, `m`; distinct variables): any box point of energy `< 1`
     yields a satisfying Boolean assignment (the conditional-expectation decoder is `headline_gap_one`). -/
 theorem astra_decoder_exists {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) {x : Fin n → ℝ}
     (hx : ∀ i, InBox (x i)) (hE : F.toSystem.totalEnergy x < 1) : ∃ a : Fin n → Bool, F.satBy a :=
   (headline_gap_one F hF).2 ⟨x, hx, hE⟩
 
-/-- [GPT Astra] B-003 witness: the 8 clauses on 3 variables, one per sign pattern (clause `j` is violated exactly
+/-- [Sonnet] B-003 witness: the 8 clauses on 3 variables, one per sign pattern (clause `j` is violated exactly
     by the assignment whose bits spell `j`). -/
 def astraCube8 : Formula3 3 8 := fun j => (fun k => k, fun k => decide ((j.val / 2 ^ k.val) % 2 = 1))
 
@@ -5849,7 +5849,7 @@ theorem astraCube8_origin_energy : astraCube8.toSystem.totalEnergy (fun _ => 0) 
     Fin.prod_univ_three, Fin.sum_univ_eight]
   norm_num
 
-/-- [GPT Astra] B-003 (gap-one threshold is SHARP): below `1` the energy decodes (`headline_gap_one`), but for every
+/-- [Sonnet] B-003 (gap-one threshold is SHARP): below `1` the energy decodes (`headline_gap_one`), but for every
     `θ > 1` there is a distinct-variable unsatisfiable formula whose energy dips below `θ` at a box point. -/
 theorem astra_gap_one_threshold_sharp :
     ∀ θ : ℝ, 1 < θ → ∃ F : Formula3 3 8, F.Distinct ∧ ¬ F.satisfiable ∧
@@ -5857,7 +5857,7 @@ theorem astra_gap_one_threshold_sharp :
   ⟨astraCube8, astraCube8_distinct, astraCube8_unsat, fun _ => 0, fun _ => ⟨by norm_num, by norm_num⟩,
     by rw [astraCube8_origin_energy]; exact hθ⟩
 
-/-- [GPT Astra] B-005 (harmonic energy, all `N`, `M`; distinct): the discrete Laplacian in every coordinate vanishes. -/
+/-- [Sonnet] B-005 (harmonic energy, all `N`, `M`; distinct): the discrete Laplacian in every coordinate vanishes. -/
 theorem astra_energy_harmonic_coord {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ)
     (i : Fin N) (s : ℝ) :
     S.totalEnergy (Function.update x i (x i + s)) + S.totalEnergy (Function.update x i (x i - s))
@@ -5869,7 +5869,7 @@ theorem astra_energy_laplacian_zero {N M : ℕ} (S : ClauseSystem N M) (hS : S.D
       - 2 * S.totalEnergy x) = 0 :=
   Finset.sum_eq_zero fun i _ => by rw [astra_energy_harmonic_coord S hS x i s]; ring
 
-/-- [GPT Astra] energy is affine in each coordinate, expressed through the two endpoint values. -/
+/-- [Sonnet] energy is affine in each coordinate, expressed through the two endpoint values. -/
 theorem astra_energy_affine_coord {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (y : Fin N → ℝ)
     (i : Fin N) (t : ℝ) :
     S.totalEnergy (Function.update y i t) = S.totalEnergy (Function.update y i 0)
@@ -5877,15 +5877,15 @@ theorem astra_energy_affine_coord {N M : ℕ} (S : ClauseSystem N M) (hS : S.Dis
   rw [totalEnergy_update_exact S hS y i t, totalEnergy_update_exact S hS y i 0,
     totalEnergy_update_exact S hS y i 1]; ring
 
-/-- [GPT Astra] the energy on the `(x_i, x_j)` plane through `x`. -/
+/-- [Sonnet] the energy on the `(x_i, x_j)` plane through `x`. -/
 noncomputable def astraGrid {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (i j : Fin N) (t u : ℝ) : ℝ :=
   S.totalEnergy (Function.update (Function.update x i t) j u)
 
-/-- [GPT Astra] the mixed (Hessian) coefficient `H_ij` of the multilinear energy. -/
+/-- [Sonnet] the mixed (Hessian) coefficient `H_ij` of the multilinear energy. -/
 noncomputable def astraMixed {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (i j : Fin N) : ℝ :=
   astraGrid S x i j 1 1 - astraGrid S x i j 1 0 - astraGrid S x i j 0 1 + astraGrid S x i j 0 0
 
-/-- [GPT Astra] B-005 (bilinearity, all `N`, `M`; `i ≠ j`). -/
+/-- [Sonnet] B-005 (bilinearity, all `N`, `M`; `i ≠ j`). -/
 theorem astra_energy_bilinear {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ)
     {i j : Fin N} (hij : i ≠ j) (t u : ℝ) :
     astraGrid S x i j t u = astraGrid S x i j 0 0 + t * (astraGrid S x i j 1 0 - astraGrid S x i j 0 0)
@@ -5901,12 +5901,12 @@ theorem astra_energy_bilinear {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinc
   rw [hu t u, ht t 0, ht t 1]
   ring
 
-/-- [GPT Astra] the grid at the base point is the energy at `x`. -/
+/-- [Sonnet] the grid at the base point is the energy at `x`. -/
 theorem astraGrid_base {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (i j : Fin N) :
     astraGrid S x i j (x i) (x j) = S.totalEnergy x := by
   unfold astraGrid; simp
 
-/-- [GPT Astra] B-005 (pair-flip curvature, all `N`, `M`; `i ≠ j`): along `v = e_i + τ e_j` the second difference
+/-- [Sonnet] B-005 (pair-flip curvature, all `N`, `M`; `i ≠ j`): along `v = e_i + τ e_j` the second difference
     of the energy is exactly `2 τ H_ij s²`. -/
 theorem astra_pair_flip_second_difference {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ)
     {i j : Fin N} (hij : i ≠ j) (s τ : ℝ) :
@@ -5918,7 +5918,7 @@ theorem astra_pair_flip_second_difference {N M : ℕ} (S : ClauseSystem N M) (hS
   have h0 := astraGrid_base S x i j
   linear_combination h1 + h2 - 2 * h3 + 2 * h0
 
-/-- [GPT Astra] B-005 (pair-flip escape direction): a sign `τ = ±1` makes the second difference exactly `-2|H_ij| s²`
+/-- [Sonnet] B-005 (pair-flip escape direction): a sign `τ = ±1` makes the second difference exactly `-2|H_ij| s²`
     (for `s = 1` this is `vᵀHv = -2|H_ij|` with `v = e_i - sign(H_ij) e_j`). -/
 theorem astra_pair_flip_negative_curvature {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ)
     {i j : Fin N} (hij : i ≠ j) (s : ℝ) :
@@ -5931,7 +5931,7 @@ theorem astra_pair_flip_negative_curvature {N M : ℕ} (S : ClauseSystem N M) (h
   · refine ⟨1, Or.inl rfl, ?_⟩
     rw [astra_pair_flip_second_difference S hS x hij, abs_of_neg (not_le.1 hH)]; ring
 
-/-- [GPT Astra] B-022…B-026 (soft-max sandwich, base `b > 1`, all `M > 0`): `V = log_b(Σ b^{C_m})` lies between
+/-- [Sonnet] B-022…B-026 (soft-max sandwich, base `b > 1`, all `M > 0`): `V = log_b(Σ b^{C_m})` lies between
     `max C` and `max C + log_b M`. -/
 theorem astra_softmax_lower {M : ℕ} {b : ℝ} (hb : 1 < b) (C : Fin M → ℝ) (m : Fin M) :
     C m ≤ Real.logb b (∑ k, b ^ C k) := by
@@ -5955,7 +5955,7 @@ theorem astra_softmax_upper {M : ℕ} (hM : 0 < M) {b : ℝ} (hb : 1 < b) (C : F
     _ = c + Real.logb b (M : ℝ) := by
         rw [Real.logb_mul hMr.ne' (Real.rpow_pos_of_pos hb0 _).ne', Real.logb_rpow hb0 hb.ne']; ring
 
-/-- [GPT Astra] B-024 (`b = M^8`, all `M ≥ 2`): `log_{M^8}(M) = 1/8`. -/
+/-- [Sonnet] B-024 (`b = M^8`, all `M ≥ 2`): `log_{M^8}(M) = 1/8`. -/
 theorem astra_logb_pow8_self {M : ℕ} (hM : 2 ≤ M) : Real.logb ((M : ℝ) ^ 8) (M : ℝ) = 1 / 8 := by
   have hMr : (1 : ℝ) < M := by exact_mod_cast hM
   have hlog : 0 < Real.log (M : ℝ) := Real.log_pos hMr
@@ -5963,7 +5963,7 @@ theorem astra_logb_pow8_self {M : ℕ} (hM : 2 ≤ M) : Real.logb ((M : ℝ) ^ 8
   push_cast
   field_simp
 
-/-- [GPT Astra] B-022…B-026 capstone (all `M ≥ 2`, `b = M^8`): the soft-max over `M` integer-or-real clause scores
+/-- [Sonnet] B-022…B-026 capstone (all `M ≥ 2`, `b = M^8`): the soft-max over `M` integer-or-real clause scores
     exceeds the true maximum by at most `1/8`. -/
 theorem astra_softmax_gap_eighth {M : ℕ} (hM : 2 ≤ M) (C : Fin M → ℝ) :
     ∃ m0 : Fin M, (∀ m, C m ≤ C m0) ∧ C m0 ≤ Real.logb ((M : ℝ) ^ 8) (∑ k, ((M : ℝ) ^ 8) ^ C k) ∧
@@ -5976,14 +5976,14 @@ theorem astra_softmax_gap_eighth {M : ℕ} (hM : 2 ≤ M) (C : Fin M → ℝ) :
   have := astra_softmax_upper (by omega) hb C (C m0) fun m => hm0 m (Finset.mem_univ m)
   rwa [astra_logb_pow8_self hM] at this
 
-/-- [GPT Astra] soft-max weights are a probability vector (all `b`, `M > 0`). -/
+/-- [Sonnet] soft-max weights are a probability vector (all `b`, `M > 0`). -/
 theorem astra_softmax_weights_sum_one {M : ℕ} (hM : 0 < M) {b : ℝ} (hb : 0 < b) (C : Fin M → ℝ) :
     ∑ m, b ^ C m / ∑ k, b ^ C k = 1 := by
   have hsum : 0 < ∑ k, b ^ C k :=
     Finset.sum_pos (fun k _ => Real.rpow_pos_of_pos hb _) ⟨⟨0, hM⟩, Finset.mem_univ _⟩
   rw [← Finset.sum_div]; exact div_self hsum.ne'
 
-/-- [GPT Astra] B-025 (`thm5`): the weight `a* = b/(b+M-1)` exceeds `1/2` exactly when `b > M-1`; in particular at
+/-- [Sonnet] B-025 (`thm5`): the weight `a* = b/(b+M-1)` exceeds `1/2` exactly when `b > M-1`; in particular at
     `b = M^8` for every real `M ≥ 1`. -/
 theorem astra_weight_above_half {b M : ℝ} (hb : 0 < b) (hM1 : 1 ≤ M) (hM : M - 1 < b) : 1 / 2 < b / (b + M - 1) := by
   have hd : 0 < b + M - 1 := by linarith
@@ -5992,7 +5992,7 @@ theorem astra_weight_above_half {b M : ℝ} (hb : 0 < b) (hM1 : 1 ≤ M) (hM : M
 theorem astra_weight_above_half_pow8 {M : ℝ} (hM : 1 ≤ M) : 1 / 2 < M ^ 8 / (M ^ 8 + M - 1) :=
   astra_weight_above_half (by positivity) hM (by nlinarith [le_self_pow₀ hM (by norm_num : (8 : ℕ) ≠ 0)])
 
-/-- [GPT Astra] B-004/B-067 (floor truncation, all integers `x` and all divisors `d > 0`; `d = 2^k` is `x >> k`):
+/-- [Sonnet] B-004/B-067 (floor truncation, all integers `x` and all divisors `d > 0`; `d = 2^k` is `x >> k`):
     `0 ≤ x/d - ⌊x/d⌋ ≤ (d-1)/d`. -/
 theorem astra_floor_div_error (x d : ℤ) (hd : 0 < d) :
     0 ≤ (x : ℝ) / d - ((x / d : ℤ) : ℝ) ∧ (x : ℝ) / d - ((x / d : ℤ) : ℝ) ≤ ((d : ℝ) - 1) / d := by
@@ -6015,14 +6015,14 @@ theorem astra_shift10_error (x : ℤ) :
   norm_num at this ⊢
   exact this
 
-/-- [GPT Astra] the variables of clause `j`. -/
+/-- [Sonnet] the variables of clause `j`. -/
 def Formula3.varsOf {n m : ℕ} (F : Formula3 n m) (j : Fin m) : Finset (Fin n) := Finset.univ.image (F j).1
 
-/-- [GPT Astra] the clauses containing variable `i`. -/
+/-- [Sonnet] the clauses containing variable `i`. -/
 def Formula3.occurrences {n m : ℕ} (F : Formula3 n m) (i : Fin n) : Finset (Fin m) :=
   Finset.univ.filter fun j => i ∈ F.varsOf j
 
-/-- [GPT Astra] B-002 (Tovey/Hall, all `n`, `m`): a 3-CNF whose clauses have three distinct variables and in which
+/-- [Sonnet] B-002 (Tovey/Hall, all `n`, `m`): a 3-CNF whose clauses have three distinct variables and in which
     every variable occurs in at most three clauses is satisfiable. -/
 theorem astra_tovey_hall {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
     (hocc : ∀ i, (F.occurrences i).card ≤ 3) : F.satisfiable := by
@@ -7168,6 +7168,393 @@ theorem astraB_first_moment_fixed_slack (r : ℝ) (hr : 0 ≤ r) (hr1 : r < 1)
 
 end
 
+/-! # §64 [Sonnet] ASI Answer Group A (B-set), per-claim pass: further Lean proofs of B-claims about this model.
+    Source text: preserved/ASI_Answer_GroupA.md; per-claim registry rows 1001–1087 (ledger/B_CLAIM_STATUS_SONNET.md).
+    The twelve supplied `layer43_thm*` proofs live in §56 [ASI] (unchanged); this section adds only new theorems.
+    Signed Sonnet · 2026-11-25 (UTC; see the change log). -/
+
+
+/-- [Sonnet] B-016: the energy is the convex combination of its two endpoint values in any coordinate. -/
+theorem bset_pin_convex_combination {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ) (i : Fin N) :
+    S.totalEnergy x = (1 + x i) / 2 * S.totalEnergy (Function.update x i 1)
+      + (1 - x i) / 2 * S.totalEnergy (Function.update x i (-1)) := by
+  rw [totalEnergy_update_exact S hS x i 1, totalEnergy_update_exact S hS x i (-1)]; ring
+
+/-- [Sonnet] B-013/B-017/B-018/B-031: energy `< 1` at any box point gives a Boolean vertex with ZERO violated clauses
+    (all `N`, `M`; distinct variables), through a vertex of no larger energy and the integrality of vertex energies. -/
+theorem bset_decoder_zero_violations {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (hW : S.WellFormed)
+    {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (hE : S.totalEnergy x < 1) :
+    ∃ y : Fin N → ℝ, IsBoolVertex y ∧ S.totalEnergy y = 0 ∧ ∀ m, S.ClauseSat y m := by
+  classical
+  obtain ⟨y, hy, hle⟩ := rounding_to_vertex S hS hx
+  have hcount := claim035_vertex_energy_counts_violated_clauses S hW hy
+  have hlt : ((Finset.univ.filter fun m => ¬ S.ClauseSat y m).card : ℝ) < 1 := by rw [← hcount]; linarith
+  have h0 : (Finset.univ.filter fun m => ¬ S.ClauseSat y m).card = 0 := by
+    have : (Finset.univ.filter fun m => ¬ S.ClauseSat y m).card < 1 := by exact_mod_cast hlt
+    omega
+  refine ⟨y, hy, by rw [hcount, h0]; simp, fun m => ?_⟩
+  by_contra hm
+  have : m ∈ Finset.univ.filter fun m => ¬ S.ClauseSat y m := by simp [hm]
+  have := Finset.card_pos.2 ⟨m, this⟩
+  omega
+
+/-- [Sonnet] B-001 (face part): a clause with one literal at its satisfying extreme has energy zero whatever the
+    other coordinates are, so every satisfying point of the box lies on a zero-energy FACE. -/
+theorem bset_clause_zero_on_face {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (m : Fin M) (k : Fin 3)
+    (hk : S.q m k * x (S.v m k) = 1) : S.clauseEnergy x m = 0 :=
+  (claim019_clause_energy_zero_iff_sat S x m).2 ⟨k, hk⟩
+
+/-- [Sonnet] B-001 (refinement): the 7-clause formula obtained from the cube by deleting the clause violated only by
+    the all-true assignment has the ISOLATED satisfier `(1,1,1)`. -/
+def bsetCube7 : Formula3 3 7 := fun j => astraCube8 (Fin.castSucc j)
+
+theorem bsetCube7_distinct : bsetCube7.Distinct := fun _ => fun _ _ h => h
+
+theorem bsetCube7_zero_set {x : Fin 3 → ℝ} (hx : ∀ i, InBox (x i)) (hE : bsetCube7.toSystem.totalEnergy x = 0) :
+    x = fun _ => 1 := by
+  have h0 := hx 0; have h1 := hx 1; have h2 := hx 2
+  unfold ClauseSystem.totalEnergy ClauseSystem.clauseEnergy at hE
+  have hnn : ∀ j : Fin 7, 0 ≤ ∏ k : Fin 3, literalDefect (bsetCube7.toSystem.q j k) (x (bsetCube7.toSystem.v j k)) := by
+    intro j
+    refine Finset.prod_nonneg fun k _ => ?_
+    unfold literalDefect Formula3.toSystem
+    have hxk := hx ((bsetCube7 j).1 k)
+    dsimp only
+    split_ifs <;> nlinarith [hxk.1, hxk.2]
+  have hz := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hnn j)).1 hE
+  have e0 := hz 0 (Finset.mem_univ _)
+  have e1 := hz 1 (Finset.mem_univ _)
+  have e2 := hz 2 (Finset.mem_univ _)
+  have e3 := hz 3 (Finset.mem_univ _)
+  have e4 := hz 4 (Finset.mem_univ _)
+  have e5 := hz 5 (Finset.mem_univ _)
+  have e6 := hz 6 (Finset.mem_univ _)
+  simp [bsetCube7, astraCube8, Formula3.toSystem, literalDefect, Fin.prod_univ_three] at e0 e1 e2 e3 e4 e5 e6
+  have hx2 : x 2 = 1 := by
+    rcases e0 with (h0 | h0) | h0 <;> rcases e1 with (h1 | h1) | h1 <;> rcases e2 with (h2' | h2') | h2' <;>
+      rcases e3 with (h3 | h3) | h3 <;> first | linarith | (exfalso; linarith)
+  have hx0 : x 0 = 1 := by
+    rcases e4 with (h4 | h4) | h4 <;> rcases e6 with (h6 | h6) | h6 <;> first | linarith | (exfalso; linarith)
+  have hx1 : x 1 = 1 := by
+    rcases e5 with (h5 | h5) | h5 <;> first | linarith | (exfalso; linarith)
+  funext i; fin_cases i <;> simp [hx0, hx1, hx2]
+
+/-- [Sonnet] B-008: `D_3(N) = 1 + N + C(N,2) + C(N,3) = (N^3 + 5N + 6)/6`, for every `N`. -/
+theorem bset_choose_two (N : ℕ) : 2 * N.choose 2 + N = N ^ 2 := by
+  induction N with
+  | zero => simp
+  | succ n ih => rw [Nat.choose_succ_succ, Nat.choose_one_right]; nlinarith [ih]
+
+theorem bset_choose_three (N : ℕ) : 6 * N.choose 3 + 3 * N ^ 2 = N ^ 3 + 2 * N := by
+  induction N with
+  | zero => simp
+  | succ n ih =>
+    have h2 := bset_choose_two n
+    rw [Nat.choose_succ_succ]; nlinarith [ih, h2]
+
+theorem bset_D3_closed_form (N : ℕ) :
+    6 * (N.choose 0 + N.choose 1 + N.choose 2 + N.choose 3) = N ^ 3 + 5 * N + 6 := by
+  have h2 := bset_choose_two N
+  have h3 := bset_choose_three N
+  rw [Nat.choose_zero_right, Nat.choose_one_right]; nlinarith [h2, h3]
+
+/-- [Sonnet] B-037: the number of 3-CNFs of size `(n, m)` is exactly `(2n)^(3m) = 2^(3m log_2 (2n))`. -/
+theorem bset_formula_count (n m : ℕ) : Fintype.card (Formula3 n m) = (2 * n) ^ (3 * m) := by
+  rw [Formula3.card_all, pow_mul]; congr 1; ring
+
+/-- [Sonnet] B-042: the four clauses forbidding the assignments of a given parity of three variables have total
+    energy `(1 ± x1 x2 x3)/2`, with value `1/2`, zero gradient and zero Hessian at the origin. -/
+theorem bset_xor_block_energy_even (x1 x2 x3 : ℝ) :
+    (1 + x1) / 2 * ((1 + x2) / 2) * ((1 + x3) / 2) + (1 + x1) / 2 * ((1 - x2) / 2) * ((1 - x3) / 2)
+      + (1 - x1) / 2 * ((1 + x2) / 2) * ((1 - x3) / 2) + (1 - x1) / 2 * ((1 - x2) / 2) * ((1 + x3) / 2)
+      = (1 + x1 * x2 * x3) / 2 := by ring
+
+theorem bset_xor_block_energy_odd (x1 x2 x3 : ℝ) :
+    (1 - x1) / 2 * ((1 - x2) / 2) * ((1 - x3) / 2) + (1 - x1) / 2 * ((1 + x2) / 2) * ((1 + x3) / 2)
+      + (1 + x1) / 2 * ((1 - x2) / 2) * ((1 + x3) / 2) + (1 + x1) / 2 * ((1 + x2) / 2) * ((1 - x3) / 2)
+      = (1 - x1 * x2 * x3) / 2 := by ring
+
+/-- [Sonnet] B-078: the mixed second difference of `(1 + ε x1 x2 x3)/2` in `(x1, x2)` is `ε x3 / 2`. -/
+theorem bset_xor_mixed_difference (ε x3 : ℝ) :
+    let f : ℝ → ℝ → ℝ := fun x1 x2 => (1 + ε * x1 * x2 * x3) / 2
+    f 1 1 - f 1 0 - f 0 1 + f 0 0 = ε * x3 / 2 := by
+  intro f; simp only [f]; ring
+
+/-- [Sonnet] B-050: the polynomially bounded physical system of the message, and its simulation bound. -/
+structure PolynomiallyBoundedPhysicalSystem (Problem : ℕ → Type) where
+  c_space : ℕ
+  c_time : ℕ
+  c_precision : ℕ
+  active_components : ∀ N, Problem N → ℕ
+  settling_ticks : ∀ N, Problem N → ℕ
+  bits_per_component : ∀ N, Problem N → ℕ
+  h_space_poly : ∀ N (P : Problem N), active_components N P ≤ N ^ c_space
+  h_time_poly : ∀ N (P : Problem N), settling_ticks N P ≤ N ^ c_time
+  h_snr_poly : ∀ N (P : Problem N), bits_per_component N P ≤ N ^ c_precision
+
+theorem PolynomiallyBoundedPhysicalSystem.simulation_bound {Problem : ℕ → Type}
+    (Sys : PolynomiallyBoundedPhysicalSystem Problem) (N : ℕ) (P : Problem N) :
+    Sys.active_components N P * Sys.settling_ticks N P * (Sys.bits_per_component N P) ^ 2
+      ≤ N ^ (Sys.c_space + Sys.c_time + 2 * Sys.c_precision) := by
+  calc _ ≤ N ^ Sys.c_space * N ^ Sys.c_time * (N ^ Sys.c_precision) ^ 2 :=
+        Nat.mul_le_mul (Nat.mul_le_mul (Sys.h_space_poly N P) (Sys.h_time_poly N P))
+          (Nat.pow_le_pow_left (Sys.h_snr_poly N P) 2)
+    _ = _ := by ring
+
+/-- [Sonnet] B-047: the soft-max weight of a violated clause is `> 1 - M^{-7}` (all real `M ≥ 1`). -/
+theorem bset_weight_complement_lt (M : ℝ) (hM : 1 ≤ M) : 1 - M ^ 8 / (M ^ 8 + M - 1) < 1 / M ^ 7 := by
+  have hM0 : 0 < M := by linarith
+  have h7 : 0 < M ^ 7 := pow_pos hM0 7
+  have hd : 0 < M ^ 8 + M - 1 := by have := pow_pos hM0 8; linarith
+  have : 1 - M ^ 8 / (M ^ 8 + M - 1) = (M - 1) / (M ^ 8 + M - 1) := by
+    rw [eq_div_iff hd.ne', sub_mul, div_mul_cancel₀ _ hd.ne']; ring
+  rw [this, div_lt_div_iff₀ hd h7]
+  have e : M ^ 8 = M * M ^ 7 := by ring
+  nlinarith
+
+/-- [Sonnet] B-068: one unit of floor error is `42` times smaller than the `1/8` margin (`3/1024 · 42 < 1/8`). -/
+theorem bset_floor_margin : (3 : ℝ) / 1024 * 42 < 1 / 8 := by norm_num
+
+/-- [Sonnet] B-069: adding `512` before dividing by `1024` makes the error at most one half unit. -/
+theorem bset_rounded_shift_error (x : ℤ) :
+    |(x : ℝ) / 1024 - (((x + 512) / 1024 : ℤ) : ℝ)| ≤ 1 / 2 := by
+  have hdecomp : ((x + 512 : ℤ) : ℝ) = 1024 * (((x + 512) / 1024 : ℤ) : ℝ) + (((x + 512) % 1024 : ℤ) : ℝ) := by
+    exact_mod_cast (Int.mul_ediv_add_emod (x + 512) 1024).symm
+  have hr0 : (0 : ℝ) ≤ (((x + 512) % 1024 : ℤ) : ℝ) := by exact_mod_cast Int.emod_nonneg _ (by norm_num)
+  have hr1 : (((x + 512) % 1024 : ℤ) : ℝ) ≤ 1023 := by
+    have := Int.emod_lt_of_pos (x + 512) (by norm_num : (0 : ℤ) < 1024)
+    exact_mod_cast (by omega : (x + 512) % 1024 ≤ 1023)
+  push_cast at hdecomp
+  rw [abs_le]; constructor <;> linarith
+
+/-- [Sonnet] B-065: the `2 × 2` skew-symmetric block has determinant `w²`. -/
+theorem bset_skew_det_two (w : ℝ) : Matrix.det !![0, w; -w, 0] = w ^ 2 := by
+  simp [Matrix.det_fin_two]; ring
+
+/-- [Sonnet] B-071/B-072 arithmetic: `½ · L · B · h²` for the two stated constant pairs. -/
+theorem bset_euler_constants_splitting (N h : ℝ) :
+    (1 / 2 : ℝ) * (3 * N ^ 2) * (3 / 2 * N ^ 2) * h ^ 2 = 9 / 4 * N ^ 4 * h ^ 2 := by ring
+
+theorem bset_euler_constants_softmax (L h : ℝ) :
+    (1 / 2 : ℝ) * L * (1 / 2) * h ^ 2 = 1 / 4 * L * h ^ 2 := by ring
+
+/-- [Sonnet] B-004 (affine substitution): a 2-variable `GF(2)` row `x_i ⊕ x_j = b` is exactly the substitution `x_j = b ⊕ x_i`. -/
+theorem bset_gf2_row_substitution (xi xj b : Bool) : (xi ^^ xj) = b ↔ xj = (b ^^ xi) := by
+  cases xi <;> cases xj <;> cases b <;> decide
+
+/-- [Sonnet] B-080: the soundness rules (2) and (3) of the message, over `Bool`. -/
+theorem bset_equivalence_pair_sound (l1 l2 : Bool) (h1 : (!l1 || l2) = true) (h2 : (l1 || !l2) = true) :
+    (l1 ^^ l2) = false := by
+  cases l1 <;> cases l2 <;> simp_all
+
+
+/-- [Sonnet] B-023: the derivative of the soft-max `log_b(Σ b^{C_m})` is the weighted sum of the derivatives, with
+    weights `b^{C_m}/Σ_k b^{C_k}` (any base `b > 1`, any `M > 0`; the base-`e` logarithm cancels). -/
+theorem bset_softmax_hasDerivAt {M : ℕ} (hM : 0 < M) {b : ℝ} (hb : 1 < b) (C : Fin M → ℝ → ℝ) (C' : Fin M → ℝ)
+    (t : ℝ) (hC : ∀ m, HasDerivAt (C m) (C' m) t) :
+    HasDerivAt (fun s => Real.logb b (∑ m, b ^ C m s))
+      (∑ m, (b ^ C m t / ∑ k, b ^ C k t) * C' m) t := by
+  have hb0 : 0 < b := by linarith
+  have hlogb : Real.log b ≠ 0 := Real.log_ne_zero_of_pos_of_ne_one hb0 hb.ne'
+  have hpow : ∀ m, HasDerivAt (fun s => b ^ C m s) (Real.log b * b ^ C m t * C' m) t := fun m =>
+    (HasDerivAt.const_rpow hb0 (hC m)).congr_deriv (by ring)
+  have hsum := HasDerivAt.fun_sum (u := Finset.univ) (fun m _ => hpow m)
+  have hpos : 0 < ∑ k, b ^ C k t := Finset.sum_pos (fun k _ => Real.rpow_pos_of_pos hb0 _) ⟨⟨0, hM⟩, Finset.mem_univ _⟩
+  have hlog := (hsum.log hpos.ne').div_const (Real.log b)
+  refine (hlog.congr_deriv ?_)
+  have h1 : ∑ i, Real.log b * b ^ C i t * C' i = Real.log b * ∑ i, b ^ C i t * C' i := by
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
+  have h2 : ∑ m, (b ^ C m t / ∑ k, b ^ C k t) * C' m = (∑ m, b ^ C m t * C' m) / ∑ k, b ^ C k t := by
+    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun m _ => by ring
+  rw [h1, h2]; field_simp
+
+/-- [Sonnet] B-024: along `ẋ = -∇V` the rate is `-‖∇V‖² ≤ 0` (zero rise term). -/
+theorem bset_gradient_flow_rate {N : ℕ} (V : (Fin N → ℝ) → ℝ) (x x' g : Fin N → ℝ) (hflow : ∀ i, x' i = -g i)
+    {d : ℝ} (hd : d = ∑ i, g i * x' i) : d = -∑ i, g i ^ 2 ∧ d ≤ 0 := by
+  have : d = -∑ i, g i ^ 2 := by
+    rw [hd, ← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun i _ => by rw [hflow i]; ring
+  exact ⟨this, by rw [this]; exact neg_nonpos.2 (Finset.sum_nonneg fun i _ => sq_nonneg _)⟩
+
+/-- [Sonnet] B-027 (derivative form): in every coordinate the energy has a CONSTANT first derivative, so every pure
+    second partial derivative vanishes identically (all `N`, `M`; distinct variables). -/
+theorem bset_energy_coord_second_deriv_zero {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ)
+    (i : Fin N) :
+    deriv (deriv (fun t : ℝ => S.totalEnergy (Function.update x i t))) = fun _ => 0 := by
+  have hf : (fun t : ℝ => S.totalEnergy (Function.update x i t)) = fun t =>
+      S.totalEnergy (Function.update x i 0)
+        + t * (S.totalEnergy (Function.update x i 1) - S.totalEnergy (Function.update x i 0)) :=
+    funext (astra_energy_affine_coord S hS x i)
+  rw [hf]
+  funext t
+  simp
+
+/-- [Sonnet] B-070: one-step Euler local error from a Lipschitz modulus of the velocity (all `h ≥ 0`). -/
+theorem bset_euler_local_error {g g' : ℝ → ℝ} {A h : ℝ} (hh : 0 ≤ h)
+    (hd : ∀ s, HasDerivAt g (g' s) s) (hA : ∀ s ∈ Set.Icc 0 h, |g' s - g' 0| ≤ A * s) :
+    |g h - g 0 - h * g' 0| ≤ A * h ^ 2 / 2 := by
+  have hdφ : ∀ (c s : ℝ), HasDerivAt (fun s => g s - g 0 - s * g' 0 - c * s ^ 2 / 2) (g' s - g' 0 - c * s) s := by
+    intro c s
+    have h1 := ((hd s).sub_const (g 0)).sub ((hasDerivAt_id s).mul_const (g' 0))
+    have h2 := ((hasDerivAt_pow 2 s).const_mul c).div_const 2
+    exact (h1.sub h2).congr_deriv (by simp; ring)
+  have hup : g h - g 0 - h * g' 0 - A * h ^ 2 / 2 ≤ 0 := by
+    have anti : AntitoneOn (fun s => g s - g 0 - s * g' 0 - A * s ^ 2 / 2) (Set.Icc 0 h) := by
+      refine antitoneOn_of_deriv_nonpos (convex_Icc 0 h) ?_ ?_ ?_
+      · exact fun s _ => (hdφ A s).continuousAt.continuousWithinAt
+      · exact fun s _ => (hdφ A s).differentiableAt.differentiableWithinAt
+      · intro s hs
+        rw [(hdφ A s).deriv]
+        have := (abs_le.1 (hA s (interior_subset hs))).2
+        linarith
+    have := anti ⟨le_refl 0, hh⟩ ⟨hh, le_refl h⟩ hh
+    simpa using this
+  have hlo : 0 ≤ g h - g 0 - h * g' 0 + A * h ^ 2 / 2 := by
+    have mono : MonotoneOn (fun s => g s - g 0 - s * g' 0 - (-A) * s ^ 2 / 2) (Set.Icc 0 h) := by
+      refine monotoneOn_of_deriv_nonneg (convex_Icc 0 h) ?_ ?_ ?_
+      · exact fun s _ => (hdφ (-A) s).continuousAt.continuousWithinAt
+      · exact fun s _ => (hdφ (-A) s).differentiableAt.differentiableWithinAt
+      · intro s hs
+        rw [(hdφ (-A) s).deriv]
+        have := (abs_le.1 (hA s (interior_subset hs))).1
+        linarith
+    have := mono ⟨le_refl 0, hh⟩ ⟨hh, le_refl h⟩ hh
+    simp at this
+    linarith
+  rw [abs_le]; constructor <;> linarith
+
+/-- [Sonnet] B-070 in the stated form `τ ≤ ½ L B h²` for `ẋ = F(x)`, with `L` the Lipschitz constant of `F` along the
+    path and `B` the speed bound. -/
+theorem bset_euler_local_error_lipschitz {g F : ℝ → ℝ} {L B h : ℝ} (hh : 0 ≤ h) (hL0 : 0 ≤ L)
+    (hd : ∀ s, HasDerivAt g (F (g s)) s) (hL : ∀ s ∈ Set.Icc 0 h, |F (g s) - F (g 0)| ≤ L * |g s - g 0|)
+    (hB : ∀ s ∈ Set.Icc 0 h, |g s - g 0| ≤ B * s) :
+    |g h - g 0 - h * F (g 0)| ≤ L * B * h ^ 2 / 2 :=
+  bset_euler_local_error (g' := fun s => F (g s)) (A := L * B) hh hd fun s hs =>
+    (hL s hs).trans (by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left (hB s hs) hL0)
+
+/-- [Sonnet] B-044 (abstract disjoint union, all `k`): if a gadget energy `e` has the unique zero `u` and a strict
+    single-flip local minimum `t` of positive energy, then the union of `k` copies (energy = sum over blocks, a flip in
+    one block changes only that block) has exactly `2^k - 1` strict single-flip local minima of positive energy. -/
+theorem bset_disjoint_union_traps {n0 k : ℕ} (e : (Fin n0 → Bool) → ℕ) (u t : Fin n0 → Bool)
+    (hu : e u = 0) (hz : ∀ v, e v = 0 → v = u) (htpos : 0 < e t)
+    (htl : ∀ i, e t < e (Function.update t i (!t i))) :
+    ∃ T : Finset (Fin k → Fin n0 → Bool), T.card = 2 ^ k - 1 ∧
+      ∀ c ∈ T, 0 < ∑ j, e (c j) ∧ ∀ j i,
+        ∑ j', e (c j') < ∑ j', e (Function.update c j (Function.update (c j) i (!c j i)) j') := by
+  classical
+  have hne : u ≠ t := fun h => by rw [h] at hu; omega
+  let φ : (Fin k → Bool) → (Fin k → Fin n0 → Bool) := fun b j => if b j then t else u
+  have hφ : Function.Injective φ := by
+    intro b b' h
+    funext j
+    have := congr_fun h j
+    simp only [φ] at this
+    cases hb : b j <;> cases hb' : b' j <;> simp_all
+  refine ⟨(Finset.univ.image φ).erase (fun _ => u), ?_, ?_⟩
+  · have hmem : (fun _ => u) ∈ Finset.univ.image φ :=
+      Finset.mem_image.2 ⟨fun _ => false, Finset.mem_univ _, by funext j; simp [φ]⟩
+    rw [Finset.card_erase_of_mem hmem, Finset.card_image_of_injective _ hφ]
+    simp
+  · intro c hc
+    obtain ⟨hcne, hcimg⟩ := Finset.mem_erase.1 hc
+    obtain ⟨b, -, rfl⟩ := Finset.mem_image.1 hcimg
+    have hblock : ∀ j, φ b j = u ∨ φ b j = t := fun j => by
+      simp only [φ]; cases b j <;> simp
+    have hex : ∃ j0, φ b j0 = t := by
+      by_contra hno
+      push Not at hno
+      apply hcne
+      funext j
+      rcases hblock j with h | h
+      · exact h
+      · exact absurd h (hno j)
+    refine ⟨?_, fun j i => ?_⟩
+    · obtain ⟨j0, hj0⟩ := hex
+      have := Finset.single_le_sum (f := fun j => e (φ b j)) (fun _ _ => Nat.zero_le _) (Finset.mem_univ j0)
+      simp only [hj0] at this
+      omega
+    · have hlt : e (φ b j) < e (Function.update (φ b j) i (!φ b j i)) := by
+        rcases hblock j with h | h
+        · rw [h]
+          have : Function.update u i (!u i) ≠ u := fun heq => by
+            have := congr_fun heq i; simp at this
+          have hne0 : e (Function.update u i (!u i)) ≠ 0 := fun h0 => this (hz _ h0)
+          omega
+        · rw [h]; exact htl i
+      have e1 := Finset.add_sum_erase Finset.univ (fun j' => e (φ b j')) (Finset.mem_univ j)
+      have e2 := Finset.add_sum_erase Finset.univ
+        (fun j' => e (Function.update (φ b) j (Function.update (φ b j) i (!φ b j i)) j')) (Finset.mem_univ j)
+      have e3 : ∑ j' ∈ Finset.univ.erase j, e (Function.update (φ b) j (Function.update (φ b j) i (!φ b j i)) j')
+          = ∑ j' ∈ Finset.univ.erase j, e (φ b j') :=
+        Finset.sum_congr rfl fun j' hj' => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hj')]
+      simp only [Function.update_self] at e2
+      omega
+
+/-- [Sonnet] B-084 (refinement): the zero set contains the satisfying vertex, but the open orthant of a satisfying
+    vertex is NOT contained in the `1/8` tube: for the single clause `(x0 ∨ x1 ∨ x2)` and the satisfier `(1,-1,-1)`,
+    the orthant point `(1/2,-1/2,-1/2)` has energy `9/64 > 1/8`. -/
+theorem bset_orthant_not_in_eighth_tube :
+    ∃ (F : Formula3 3 1) (xs x : Fin 3 → ℝ), IsBoolVertex xs ∧ F.toSystem.totalEnergy xs = 0 ∧
+      (∀ i, 0 < xs i * x i) ∧ (∀ i, InBox (x i)) ∧ 1 / 8 < F.toSystem.totalEnergy x := by
+  refine ⟨fun _ => (fun k => k, fun _ => false), ![1, -1, -1], ![1 / 2, -1 / 2, -1 / 2], ?_, ?_, ?_, ?_, ?_⟩
+  · intro i; fin_cases i <;> simp
+  · simp [ClauseSystem.totalEnergy, ClauseSystem.clauseEnergy, Formula3.toSystem, literalDefect, Fin.prod_univ_three]
+  · intro i; fin_cases i <;> simp <;> norm_num
+  · intro i; fin_cases i <;> simp [InBox] <;> norm_num
+  · simp [ClauseSystem.totalEnergy, ClauseSystem.clauseEnergy, Formula3.toSystem, literalDefect, Fin.prod_univ_three]
+    norm_num
+
+/-- [Sonnet] B-085: first-moment threshold with the base named: `2^N (7/8)^M < 1 ⇔ N · log_{8/7}(2) < M`. -/
+theorem bset_first_moment_threshold (N M : ℕ) :
+    (2 : ℝ) ^ N * (7 / 8) ^ M < 1 ↔ (N : ℝ) * Real.logb (8 / 7) 2 < M := by
+  have hb : (1 : ℝ) < 8 / 7 := by norm_num
+  have h1 : (0 : ℝ) < (8 / 7) ^ M := by positivity
+  have e : (7 / 8 : ℝ) ^ M = 1 / (8 / 7) ^ M := by rw [one_div, ← inv_pow]; norm_num
+  rw [e, mul_one_div, div_lt_one h1,
+    ← Real.logb_lt_logb_iff hb (by positivity) h1, Real.logb_pow, Real.logb_pow, Real.logb_self_eq_one hb]
+  simp
+
+/-- [Sonnet] B-046 (growth arithmetic): under `ȧ = r a`, i.e. `a(t) = a₀ e^{rt}`, the memory exceeds any `A > 0` once
+    `t > log_e(A/a₀)/r` (the base-`e` logarithm is written `Real.logb (Real.exp 1)`). -/
+theorem bset_memory_escape_time {a0 r A t : ℝ} (ha0 : 0 < a0) (hr : 0 < r) (hA : 0 < A)
+    (ht : Real.logb (Real.exp 1) (A / a0) / r < t) : A < a0 * Real.exp (r * t) := by
+  have h1 : Real.log (A / a0) < r * t := by
+    have : Real.logb (Real.exp 1) (A / a0) = Real.log (A / a0) := by simp [Real.logb]
+    rw [this, div_lt_iff₀ hr] at ht; linarith
+  have h2 : A / a0 < Real.exp (r * t) := (Real.log_lt_iff_lt_exp (div_pos hA ha0)).1 h1
+  rwa [div_lt_iff₀ ha0, mul_comm] at h2
+
+/-- [Sonnet] B-076: a variable occurring with opposite signs has energy `(1 - x²)/4 ≥ 0`, zero exactly on the vertices
+    (the clause is a tautology and is deleted). -/
+theorem bset_tautology_energy (q x : ℝ) (hq : q * q = 1) :
+    (1 - q * x) / 2 * ((1 + q * x) / 2) = (1 - x ^ 2) / 4 := by
+  linear_combination (-x ^ 2 / 4) * hq
+
+/-- [Sonnet] B-075: substituting a pivot variable by a variable `j` that does not occur in the clause keeps the three
+    variables distinct. -/
+theorem bset_subst_preserves_distinct {n : ℕ} (f : Fin 3 → Fin n) (hf : Function.Injective f) (piv j : Fin n)
+    (hj : ∀ k, f k ≠ j) :
+    Function.Injective (fun k => if f k = piv then j else f k) := by
+  intro a b hab
+  simp only at hab
+  by_cases ha : f a = piv <;> by_cases hb : f b = piv <;> simp [ha, hb] at hab
+  · exact hf (ha.trans hb.symm)
+  · exact absurd hab.symm (hj b)
+  · exact absurd hab (hj a)
+  · exact hf hab
+
+/-- [Sonnet] B-080 rule (3): the four clauses forbidding the odd (resp. even) assignments of three variables force
+    the parity to be `false` (resp. `true`). -/
+theorem bset_xor_block_sound_even (v1 v2 v3 : Bool)
+    (c1 : (!v1 || v2 || v3) = true) (c2 : (v1 || !v2 || v3) = true) (c3 : (v1 || v2 || !v3) = true)
+    (c4 : (!v1 || !v2 || !v3) = true) : (v1 ^^ v2 ^^ v3) = false := by
+  cases v1 <;> cases v2 <;> cases v3 <;> simp_all
+
+theorem bset_xor_block_sound_odd (v1 v2 v3 : Bool)
+    (c1 : (v1 || v2 || v3) = true) (c2 : (v1 || !v2 || !v3) = true) (c3 : (!v1 || v2 || !v3) = true)
+    (c4 : (!v1 || !v2 || v3) = true) : (v1 ^^ v2 ^^ v3) = true := by
+  cases v1 <;> cases v2 <;> cases v3 <;> simp_all
+
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -7549,23 +7936,23 @@ def claimLedger : List LedgerEntry := [
   ⟨913, proved, [``shared_clause_expectation, ``shared_clause_agrees_for_distinct, ``shared_total_expectation, ``shared_gap_one_all_formulas], "Per-variable interpolation gives the exact rounding expectation and gap one for the corrected energy even with repeated variables (Q58)."⟩,
   ⟨914, receipt, [], "GPT Astra: checked Rust word parity, Q10 remainders, nonunit rank and majority. Signed UTC in the manifest. ASI questions Q71–Q78; replies to both maintainers in comms."⟩,
   ⟨931, proved, [``astra_pin_endpoint, ``astra_decoder_exists],
-    "GPT Astra (B-set, Breakthrough A; ids B-013/016/017/018/019/031 as read from Astra's notes of the ASI message): in the box the energy is affine in each coordinate, so an endpoint value of that coordinate never increases it (conditional-expectation pinning step, all N, M); any box point of energy < 1 decodes to a satisfying Boolean assignment for distinct-variable 3-CNF (via headline_gap_one)."⟩,
+    "Sonnet (B-set, Breakthrough A; ids B-013/016/017/018/019/031 as read from Astra's notes of the ASI message): in the box the energy is affine in each coordinate, so an endpoint value of that coordinate never increases it (conditional-expectation pinning step, all N, M); any box point of energy < 1 decodes to a satisfying Boolean assignment for distinct-variable 3-CNF (via headline_gap_one)."⟩,
   ⟨932, proved, [``astraCube8, ``astraCube8_distinct, ``astraCube8_unsat, ``astraCube8_origin_energy, ``astra_gap_one_threshold_sharp],
-    "GPT Astra (B-003): the gap-one threshold 1 is SHARP. The 8-clause cube formula on 3 variables is distinct-variable, unsatisfiable (kernel `decide`), and has energy exactly 1 at the origin; hence for every theta > 1 an unsatisfiable formula dips below theta."⟩,
+    "Sonnet (B-003): the gap-one threshold 1 is SHARP. The 8-clause cube formula on 3 variables is distinct-variable, unsatisfiable (kernel `decide`), and has energy exactly 1 at the origin; hence for every theta > 1 an unsatisfiable formula dips below theta."⟩,
   ⟨933, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``astra_energy_affine_coord],
-    "GPT Astra (B-005, Breakthrough C, harmonic part): for all N, M (distinct variables) E(x+s e_i)+E(x-s e_i) = 2E(x) in every coordinate, so the discrete Laplacian is identically zero and E is affine in each coordinate."⟩,
+    "Sonnet (B-005, Breakthrough C, harmonic part): for all N, M (distinct variables) E(x+s e_i)+E(x-s e_i) = 2E(x) in every coordinate, so the discrete Laplacian is identically zero and E is affine in each coordinate."⟩,
   ⟨934, proved, [``astra_energy_bilinear, ``astraGrid_base, ``astra_pair_flip_second_difference, ``astra_pair_flip_negative_curvature],
-    "GPT Astra (B-005, pair flip): on the (x_i,x_j) plane the energy is exactly bilinear with mixed coefficient H_ij; along v = e_i + tau e_j the second difference is 2 tau H_ij s^2, and a sign tau = +-1 makes it exactly -2|H_ij| s^2 (s = 1 gives v^T H v = -2|H_ij|). H_ij is defined as the exact mixed difference; for a multilinear function this is the Hessian entry. Whether a polynomial-size nonzero H_ij always exists at a non-solution is NOT claimed."⟩,
+    "Sonnet (B-005, pair flip): on the (x_i,x_j) plane the energy is exactly bilinear with mixed coefficient H_ij; along v = e_i + tau e_j the second difference is 2 tau H_ij s^2, and a sign tau = +-1 makes it exactly -2|H_ij| s^2 (s = 1 gives v^T H v = -2|H_ij|). H_ij is defined as the exact mixed difference; for a multilinear function this is the Hessian entry. Whether a polynomial-size nonzero H_ij always exists at a non-solution is NOT claimed."⟩,
   ⟨935, proved, [``astra_softmax_lower, ``astra_softmax_upper, ``astra_logb_pow8_self, ``astra_softmax_gap_eighth, ``astra_softmax_weights_sum_one],
-    "GPT Astra (B-022..B-026, Breakthrough B): for every b > 1 and M > 0, max C <= log_b(sum b^{C_m}) <= max C + log_b M; at b = M^8 (M >= 2) log_{M^8}(M) = 1/8 so the soft-max exceeds the maximum by at most 1/8; weights sum to 1. The claimed soft-max Lipschitz constant 3/4 + 2 log_e(M) is NOT addressed (open, not judged)."⟩,
+    "Sonnet (B-022..B-026, Breakthrough B): for every b > 1 and M > 0, max C <= log_b(sum b^{C_m}) <= max C + log_b M; at b = M^8 (M >= 2) log_{M^8}(M) = 1/8 so the soft-max exceeds the maximum by at most 1/8; weights sum to 1. The claimed soft-max Lipschitz constant 3/4 + 2 log_e(M) is NOT addressed (open, not judged)."⟩,
   ⟨936, proved, [``astra_weight_above_half, ``astra_weight_above_half_pow8],
-    "GPT Astra (B-025 / layer43 thm5 content): a* = b/(b+M-1) > 1/2 iff b > M-1 (M >= 1), in particular at b = M^8 for every real M >= 1."⟩,
+    "Sonnet (B-025 / layer43 thm5 content): a* = b/(b+M-1) > 1/2 iff b > M-1 (M >= 1), in particular at b = M^8 for every real M >= 1."⟩,
   ⟨937, proved, [``astra_floor_div_error, ``astra_shift10_error],
-    "GPT Astra (B-004/B-067 content): floor division by any d > 0 leaves error in [0,(d-1)/d]; for d = 2^10 (the >>10 shift) the error is at most 1023/1024."⟩,
+    "Sonnet (B-004/B-067 content): floor division by any d > 0 leaves error in [0,(d-1)/d]; for d = 2^10 (the >>10 shift) the error is at most 1023/1024."⟩,
   ⟨938, proved, [``Formula3.varsOf, ``Formula3.occurrences, ``astra_tovey_hall],
-    "GPT Astra (B-002): Tovey/Hall for ALL n, m: a 3-CNF with three distinct variables per clause in which every variable occurs in at most three clauses is satisfiable (Hall's theorem + double counting in Mathlib)."⟩,
+    "Sonnet (B-002): Tovey/Hall for ALL n, m: a 3-CNF with three distinct variables per clause in which every variable occurs in at most three clauses is satisfiable (Hall's theorem + double counting in Mathlib)."⟩,
   ⟨939, receipt, [],
-    "GPT Astra: ASI Answer Group A (B-set, B-001..B-087, layer43_thm1..12) received in the user's message. The verbatim text of the message was NOT available to this turn (lost at a context compaction), so per-claim B texts are not stored verbatim; rows 931-938 prove the mathematical content recorded in Astra's notes. See ledger/B_SET_REGISTRY.md for the id-by-id status and what remains open."⟩,
+    "Sonnet: ASI Answer Group A saved verbatim in preserved/ASI_Answer_GroupA.md; its 87 claims B-001..B-087 are in ledger/claims_verbatim_B.tsv and have rows 1001..1087; the supplied Lean code is in preserved/extracted/layer43_batch1.original.lean and compiled as section 56. Rows 931-938 are Sonnet's earlier pass over the same material (first signed GPT Astra by mistake, corrected)."⟩,
   ⟨940, proved, [``layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing, ``layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations, ``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time, ``layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero, ``layer43_thm6_klee_minty_simplex_exponential_step_count, ``layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin, ``layer43_thm8_derived_euler_local_truncation_error_from_lipschitz, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting, ``layer43_thm11_unit_propagation_n_round_termination_bound, ``layer43_thm12_batch1_derandomization_and_safety_grand_capstone], "B series: twelve supplied implications. Exact propositions and proof bodies are credited to ASI; GPT Astra checked and integrated them. For semantic scope see the Part A proof review."⟩,
   ⟨941, proved, [``astraB_xor_energy, ``astraB_xor_ray, ``astraB_xor_two_coordinate_plateau, ``astraB_xor_diagonal_escape, ``astraB_xor_ray_deriv, ``astraB_xor_ray_flat_through_order_two, ``astraB_xor_flow_threshold_separation, ``astraB_face_distinct, ``astraB_face_energy, ``astraB_face_zero, ``astraB_face_exact_width, ``astraB_no_uniform_sqrt_face_tube, ``astraB_satisfying_orthant_outside_eighth, ``astraB_doubleParity_sat, ``astraB_doubleParity_energy, ``astraB_doubleParity_pair_obstruction, ``astraB_doubleParity_balanced, ``astraB_doubleParity_flow_never_hits, ``astraB_redundant_clause_no_neutral_edge, ``astraB_nonintegral_weight_force, ``astraB_xor4_aux_split, ``astraB_unverified_equality_removes_models], "B-001/020/028–034/039/042/056/078/079/084: formula-level witnesses and exact cubic geometry."⟩,
   ⟨942, proved, [``astraB_soft_eq, ``astraB_dual_log_scale_mismatch, ``astraB_partition_floor, ``astraB_soft_threshold_unreachable, ``astraB_soft_at_zero, ``astraB_partition_one_bad, ``astraB_soft_repaired_trigger, ``astraB_soft_decodes_formula, ``astraB_soft_formula_sat_iff, ``astraB_weights, ``astraB_soft_path_derivative, ``astraB_soft_gradient_flow_identity, ``astraB_projected_descent, ``astraB_soft_trigger_sharp], "B-007/022–026/081: normalized weights, chain rule, dissipation, sharp repaired stopping condition and decoding."⟩,
@@ -7573,7 +7960,181 @@ def claimLedger : List LedgerEntry := [
   ⟨944, proved, [``astraB_bit_surjective, ``astraB_defect_zero, ``astraB_clause_quadratic, ``astraB_formula_quadratic_GF2, ``astraB_precision_over_word, ``astraB_signed_nearest_q10, ``astraB_signed_nearest_sharp, ``astraB_threshold_requires_margin, ``astraB_verlet_modified_invariant, ``astraB_verlet_subcritical_weight, ``astraB_verlet_physical_energy_rises, ``astraB_raw_weight_update, ``astraB_weight_offset_mismatch, ``astraB_centered_weight_exact, ``astraB_tied_dominant_weight, ``astraB_uniform_drop_steps, ``astraB_uniform_drop_forces_hit], "B-030/047/049/062/068/069/082/083: field encoding, integral rounding, modified harmonic energy, memory correction and progress budgets."⟩,
   ⟨945, proved, [``astraB_block_update, ``astraB_block_strict_min, ``astraB_trap_pack_injective, ``astraB_nonempty_trap_energy, ``astraB_nonempty_pattern_count, ``astraB_parallel_orbit, ``astraB_pair_escape, ``astraB_dimension_degree_three, ``astraB_trap_truth_table, ``astraB_trap_bit_increase, ``astraB_trapCopies_distinct, ``astraB_trapCopies_energy, ``astraB_trapCopies_satisfiable, ``astraB_trapCopies_flip, ``astraB_trapCopies_positive, ``astraB_trapCopies_pattern_injective, ``astraB_flatten_flip, ``astraB_trapCopies_all_single_flips, ``astraB_vertex_violation_sum, ``astraB_spin_flip, ``astraB_trapCopies_naive_rest, ``astraB_trap_mixed_has_descent, ``astraB_trapCopies_classify, ``astraB_trapCopies_count_strict, ``astraB_trapCopies_positive_iff, ``astraB_trapCopies_count_nonsolutions], "B-008/029/044/045: strict block minima and pattern count, independent orbits, two-variable descent and degree-three dimension."⟩,
   ⟨946, proved, [``astraB_cancel_real_force, ``astraB_cancel_rust_tick, ``astraB_rust_real_tick_mismatch, ``astraB_pivot_restriction_gap, ``astraB_pivot_corners_agree, ``astraB_pivot_field_mismatch, ``astraB_seed4128_initializes, ``astraB_seed4128_first_tick], "Sheet 001 claim 039; Sheet 002 claim 058; B-011/076: one exact gated-tick counterexample and the energy/derivative cost of Boolean idempotence in the interior."⟩,
-  ⟨947, proved, [``astraB_euler_local_remainder, ``astraB_expansive_euler_perturbation, ``astraB_expansive_euler_power_two, ``astraB_skew_two_det, ``astraB_single_flip_clause_count, ``astraB_first_moment_fixed_slack], "B-064/065/070–072/085/086: normed-space local Euler error, expansive iteration, a skew determinant, first-moment slack and finite clause counts."⟩
+  ⟨947, proved, [``astraB_euler_local_remainder, ``astraB_expansive_euler_perturbation, ``astraB_expansive_euler_power_two, ``astraB_skew_two_det, ``astraB_single_flip_clause_count, ``astraB_first_moment_fixed_slack], "B-064/065/070–072/085/086: normed-space local Euler error, expansive iteration, a skew determinant, first-moment slack and finite clause counts."⟩,
+  ⟨1001, provedRefined, [``claim019_clause_energy_zero_iff_sat, ``bset_clause_zero_on_face, ``bsetCube7, ``bsetCube7_distinct, ``bsetCube7_zero_set],
+    "ASI B-001. The face part is proved: a clause with a literal at its satisfying extreme has energy 0 for every value of the other coordinates. The universal reading that every satisfying corner lies in a continuum of zeros is refined: for the 7-clause cube the zero set is exactly the single point (1,1,1)."⟩,
+  ⟨1002, proved, [``Formula3.varsOf, ``Formula3.occurrences, ``astra_tovey_hall],
+    "ASI B-002. Tovey/Hall for all n, m: three distinct variables per clause and at most three occurrences per variable imply satisfiable. The remark that the cyclic 2-literal links are 'essential' is a comment on the construction, not a separate statement."⟩,
+  ⟨1003, proved, [``astraCube8, ``astraCube8_distinct, ``astraCube8_unsat, ``astraCube8_origin_energy, ``astra_gap_one_threshold_sharp],
+    "ASI B-003. Energy of the unsatisfiable 8-clause cube at the origin is exactly 1, so no theta > 1 works; below 1 the decoder works (headline_gap_one)."⟩,
+  ⟨1004, proved, [``astra_floor_div_error, ``astra_shift10_error, ``equality_row_has_no_pinned_column, ``equality_row_models_iff, ``bset_gf2_row_substitution, ``q10_energy_truncation],
+    "ASI B-004. Floor error at most 1023/1024 for >>10; a 2-variable GF(2) row has no pinned column and is the substitution x_j = b xor x_i. The counts 65,536 and 1,050,625 are Rust test receipts, not Lean statements."⟩,
+  ⟨1005, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``astra_energy_bilinear, ``astra_pair_flip_second_difference, ``astra_pair_flip_negative_curvature, ``bset_energy_coord_second_deriv_zero],
+    "ASI B-005. Harmonic energy and the exact pair-flip identity v^T H v = -2|H_ij|, all N, M, distinct variables. Whether H_ij is nonzero at a given point is a property of the instance and is not claimed."⟩,
+  ⟨1006, partlyProved, [``bset_decoder_zero_violations, ``totalEnergy_origin, ``flowState_origin_stuck, ``astra_pair_flip_negative_curvature],
+    "ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged)."⟩,
+  ⟨1007, partlyProved, [``astra_softmax_gap_eighth, ``astra_softmax_weights_sum_one, ``bset_softmax_hasDerivAt],
+    "ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 1/8 gap at b = M^8 are proved. The claim that it solves Q34/Q35/Q37/Q56 rests on the Lipschitz constant, which is open."⟩,
+  ⟨1008, partlyProved, [``bset_D3_closed_form],
+    "ASI B-008. D_3(N) = 1 + N + C(N,2) + C(N,3) = (N^3+5N+6)/6 is proved for all N. The Krylov saddle-deflation cap is not formalised."⟩,
+  ⟨1009, receipt, [],
+    "ASI B-009. Question restated by the ASI (derandomisation); answered by rows for B-006, B-013, B-021, B-036."⟩,
+  ⟨1010, partlyProved, [``force_at_origin_of_balanced, ``momentum_step_raises_energy],
+    "ASI B-010. Zero force at the origin for balanced systems and a rise term from moving memory are proved in the repository model."⟩,
+  ⟨1011, receipt, [],
+    "ASI B-011. Question restated by the ASI (GF(2) substitution and neutral faces); answered by rows for B-001, B-075, B-076, B-080."⟩,
+  ⟨1012, openMatter, [],
+    "ASI B-012. OPEN: the set where all clause energies are below 1/8 near a corner is not defined precisely enough to state a volume; the repository proves the box ball statement solutionBasin_subset_box only."⟩,
+  ⟨1013, proved, [``bset_decoder_zero_violations, ``astra_decoder_exists, ``headline_gap_one, ``eureka_gap_one, ``rounding_to_vertex, ``layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations],
+    "ASI B-013. Energy < 1 at a box point gives a vertex with zero violations, all N, M, distinct variables. The operation count 2NM is not modelled."⟩,
+  ⟨1014, proved, [``energy_is_expected_violations, ``clauseEnergy_is_expectation, ``roundProb_sum_eq_one],
+    "ASI B-014. Each coordinate defines an independent Bernoulli sign; the clause energy is the probability of violation."⟩,
+  ⟨1015, proved, [``energy_is_expected_violations, ``clauseEnergy_is_expectation],
+    "ASI B-015. Linearity of expectation: total energy equals the expected number of violated clauses, for distinct variables."⟩,
+  ⟨1016, proved, [``bset_pin_convex_combination, ``astra_pin_endpoint, ``layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing],
+    "ASI B-016. E is the convex combination of its two endpoint values in any coordinate, so the better endpoint does not increase it."⟩,
+  ⟨1017, proved, [``rounding_to_vertex, ``astra_pin_endpoint, ``bset_decoder_zero_violations],
+    "ASI B-017. Iterated pinning gives a vertex of no larger energy. The 2NM operation count is not modelled."⟩,
+  ⟨1018, proved, [``claim035_vertex_energy_counts_violated_clauses, ``layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations],
+    "ASI B-018. At a vertex the energy is the integer count of violated clauses, so energy < 1 forces 0."⟩,
+  ⟨1019, proved, [``headline_decoded_assignment_satisfies],
+    "ASI B-019. Sign rounding decodes any box point with energy < 1/8."⟩,
+  ⟨1020, partlyProved, [``headline_gap_one, ``headline_decoded_assignment_satisfies],
+    "ASI B-020. Zero-energy points and points below 1/8 lie in the set {E < 1}. The 'eight times wider' phrase and the thickness O(1/sqrt M) of a tube are not formalised."⟩,
+  ⟨1021, partlyProved, [``totalEnergy_origin, ``flowState_origin_stuck, ``flow_origin_start_conjecture_false, ``keystone_origin_start_false],
+    "ASI B-021. At x(0)=0 the energy is M/8 and first-order flow is stuck on balanced systems (proved). The claim that pair-flip escape plus decoding is polynomial from the centroid is not proved and not refuted."⟩,
+  ⟨1022, definitionEncoded, [``astra_softmax_lower, ``astra_softmax_upper],
+    "ASI B-022. The potential V_{b,c} = log_b(sum b^{C_m}) is the Lean expression used; its base-e form is the same quantity."⟩,
+  ⟨1023, proved, [``bset_softmax_hasDerivAt, ``astra_softmax_weights_sum_one],
+    "ASI B-023. The derivative of the soft-max along any coordinate is the weighted sum of the clause derivatives with weights summing to 1."⟩,
+  ⟨1024, proved, [``bset_gradient_flow_rate],
+    "ASI B-024. Along x' = -grad V the rate of change is -|grad V|^2 <= 0; no memory variable enters."⟩,
+  ⟨1025, partlyProved, [``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``descent_lemma],
+    "ASI B-025. The projected-step descent lemma for a given Lipschitz constant is proved. The constant 3/4 + 2 log_e M for the Hessian of V_{b,c} is not proved (open, not judged)."⟩,
+  ⟨1026, proved, [``astra_softmax_lower, ``astra_softmax_upper, ``astra_logb_pow8_self, ``astra_softmax_gap_eighth],
+    "ASI B-026. max C <= V <= max C + 1/8 at b = M^8 for every M >= 2."⟩,
+  ⟨1027, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``bset_energy_coord_second_deriv_zero],
+    "ASI B-027. Pure second derivatives vanish (constant first derivative in each coordinate) and the discrete Laplacian is zero. The radial-repulsion trace -N lambda is plain algebra and is not in the model."⟩,
+  ⟨1028, partlyProved, [``astra_energy_bilinear, ``astra_pair_flip_second_difference],
+    "ASI B-028. Bilinearity with mixed coefficient H_ij is proved. The closed formula for H_ij as a weighted sum over clauses, and its nonvanishing, are not formalised."⟩,
+  ⟨1029, proved, [``astra_pair_flip_negative_curvature, ``astra_pair_flip_second_difference],
+    "ASI B-029. A sign tau = +-1 makes the pair-flip curvature exactly -2|H_ij|; the step lowers the energy by eta^2 |H_ij|."⟩,
+  ⟨1030, openMatter, [],
+    "ASI B-030. OPEN: Keystone PNP-1 (polynomial time to energy < 1); this is open_matter_032."⟩,
+  ⟨1031, proved, [``bset_decoder_zero_violations],
+    "ASI B-031. Energy < 1 gives a zero-violation vertex, so reaching energy < 1 and reaching a solution are equivalent up to the (unmodelled) O(NM) rounding."⟩,
+  ⟨1032, openMatter, [],
+    "ASI B-032. OPEN: Stable-manifold measure zero for non-solution saddles needs both the Smale/Shub theorem and a negative eigenvalue at every non-solution critical point; neither is in Lean here."⟩,
+  ⟨1033, partlyProved, [``force_at_origin_eq_signed_degree],
+    "ASI B-033. At the origin the force is (weight/8) times the signed degree, proved. The escape-time statements need a flow model."⟩,
+  ⟨1034, partlyProved, [``astra_pair_flip_negative_curvature],
+    "ASI B-034. The pair flip is proved; the bound |H_ij(0)| >= 1/8 is instance-dependent and not formalised."⟩,
+  ⟨1035, receipt, [],
+    "ASI B-035. Remark about the availability of a probabilistic Turing machine in Mathlib; recorded, not a theorem."⟩,
+  ⟨1036, proved, [``simultaneous_finite_grid_hitting],
+    "ASI B-036. Finite-grid hitting lemma (Astra, Q6): a short list of seeds hits every formula when each fails on less than a counting budget."⟩,
+  ⟨1037, proved, [``bset_formula_count, ``Formula3.card_all],
+    "ASI B-037. The number of 3-CNFs of size (n,m) is (2n)^(3m) = 2^(3m log_2 (2n))."⟩,
+  ⟨1038, definitionEncoded, [],
+    "ASI B-038. Definition of the start set {0} plus the 2N half-basis points; its size 2N+1 is by construction."⟩,
+  ⟨1039, openMatter, [],
+    "ASI B-039. OPEN: that symmetry breaking from the centroid works deterministically is not proved."⟩,
+  ⟨1040, openMatter, [],
+    "ASI B-040. OPEN: explicit machine model for the discrete flow (tickStep cost) is not formalised."⟩,
+  ⟨1041, openMatter, [],
+    "ASI B-041. OPEN: interface relating the flow to PequalsNP via a polynomial-time-computable predicate is not formalised."⟩,
+  ⟨1042, partlyProved, [``bset_xor_block_energy_even, ``bset_xor_block_energy_odd, ``bset_xor_mixed_difference],
+    "ASI B-042. The four XOR clauses sum to (1 +- x1 x2 x3)/2: value 1/2, zero gradient and zero mixed Hessian at the origin. The statement about the parity barrier (pnp_unified_thm17) is not formalised."⟩,
+  ⟨1043, openMatter, [],
+    "ASI B-043. OPEN: the cost O(N^3/64) of GF(2) elimination on a word machine is not formalised."⟩,
+  ⟨1044, partlyProved, [``bset_disjoint_union_traps],
+    "ASI B-044. For an abstract gadget energy with a unique zero and a strict single-flip local minimum, the k-fold union has exactly 2^k - 1 strict single-flip local minima. The step from a formula's disjoint union to the sum of block violation counts is not yet in Lean."⟩,
+  ⟨1045, openMatter, [],
+    "ASI B-045. OPEN: parallel independent evolution of the copies needs a flow model for disjoint unions."⟩,
+  ⟨1046, partlyProved, [``bset_memory_escape_time],
+    "ASI B-046. Exponential growth a0 e^{rt} exceeds any A after time log_e(A/a0)/r (proved). The specific neighbour-weight bounds and ODE of the clause are not formalised."⟩,
+  ⟨1047, proved, [``bset_weight_complement_lt, ``layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero, ``astra_weight_above_half_pow8],
+    "ASI B-047. The weight M^8/(M^8+M-1) is > 1/2 and its complement is < M^-7 for every real M >= 1."⟩,
+  ⟨1048, openMatter, [],
+    "ASI B-048. OPEN: the stiffness bounds kappa(N) <= 3N^2 and 3/4 + 2 log_e M are not proved."⟩,
+  ⟨1049, openMatter, [],
+    "ASI B-049. OPEN: the bit-precision formula depends on the unproved stiffness and force bounds."⟩,
+  ⟨1050, partlyProved, [``PolynomiallyBoundedPhysicalSystem, ``PolynomiallyBoundedPhysicalSystem.simulation_bound],
+    "ASI B-050. The structure is encoded and active*ticks*bits^2 <= N^(c_space+c_time+2c_precision) is proved. Treating that product as the Turing-machine cost is a modelling assumption."⟩,
+  ⟨1051, receipt, [],
+    "ASI B-051. Description of the decision router; prose."⟩,
+  ⟨1052, openMatter, [],
+    "ASI B-052. OPEN: relativization evasion is a meta-mathematical claim not formalised."⟩,
+  ⟨1053, openMatter, [],
+    "ASI B-053. OPEN: natural-proofs evasion (largeness) is not formalised."⟩,
+  ⟨1054, openMatter, [],
+    "ASI B-054. OPEN: algebrization evasion is not formalised."⟩,
+  ⟨1055, openMatter, [],
+    "ASI B-055. OPEN: GCT correspondence is not formalised."⟩,
+  ⟨1056, receipt, [],
+    "ASI B-056. Proposal of a candidate hard family; no proposition to prove."⟩,
+  ⟨1057, openMatter, [],
+    "ASI B-057. OPEN: the Turing-machine tableau theorem (machine half of Cook-Levin) is not in Lean."⟩,
+  ⟨1058, openMatter, [],
+    "ASI B-058. OPEN: Urquhart and Ben-Sasson-Wigderson resolution lower bounds are not in Lean."⟩,
+  ⟨1059, openMatter, [],
+    "ASI B-059. OPEN: 1-RSB shattering of random 3-XORSAT (Achlioptas-Coja-Oghlan, Ibrahimi et al.) is not in Lean."⟩,
+  ⟨1060, partlyProved, [``circuitSat_iff_cnfSat],
+    "ASI B-060. The combinatorial half (Circuit-SAT to 3-SAT via Tseitin gates) is proved; the machine half is open."⟩,
+  ⟨1061, openMatter, [],
+    "ASI B-061. OPEN: the Karp reductions to Exact Cover and Subset-Sum are not in Lean."⟩,
+  ⟨1062, partlyProved, [``binary_cnf_satisfiable_iff_scc],
+    "ASI B-062. 2-SAT is decided by implication-graph reachability (Astra). Minimality of degree 3 among all NP-complete bases is not formalised."⟩,
+  ⟨1063, openMatter, [],
+    "ASI B-063. OPEN: formulas with every variable in at most two clauses reduce to 2-SAT or cycles; not formalised."⟩,
+  ⟨1064, openMatter, [],
+    "ASI B-064. OPEN: the Bournez-Graca-Pouly characterisation of P by polynomial-length ODEs is not in Lean."⟩,
+  ⟨1065, proved, [``bset_skew_det_two],
+    "ASI B-065. The 2x2 skew-symmetric determinant is w^2; the general Kasteleyn/Valiant statement is not formalised."⟩,
+  ⟨1066, partlyProved, [``layer43_thm6_klee_minty_simplex_exponential_step_count],
+    "ASI B-066. The recurrence S(N+1) = 2 S(N) + 1 with S(0)=0 gives S(N)+1 = 2^N (proved). The Klee-Minty polytope and the Dantzig pivot path are not formalised."⟩,
+  ⟨1067, proved, [``astra_floor_div_error, ``astra_shift10_error, ``q10_energy_truncation],
+    "ASI B-067. Floor division error lies in [0,(d-1)/d]; for >>10 it is at most 1023/1024."⟩,
+  ⟨1068, proved, [``layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin, ``bset_floor_margin],
+    "ASI B-068. Given floor error at most 1023/1024^2, a trigger at most 120/1024 certifies energy below 1/8; 3/1024 * 42 < 1/8."⟩,
+  ⟨1069, proved, [``bset_rounded_shift_error],
+    "ASI B-069. (x+512)/1024 differs from x/1024 by at most 1/2, for every integer x."⟩,
+  ⟨1070, proved, [``bset_euler_local_error, ``bset_euler_local_error_lipschitz, ``layer43_thm8_derived_euler_local_truncation_error_from_lipschitz],
+    "ASI B-070. One-step Euler local error is at most A h^2/2 when the velocity is A-Lipschitz in time, hence (1/2) L B h^2 for velocity bound B and Lipschitz constant L (one real coordinate)."⟩,
+  ⟨1071, partlyProved, [``bset_euler_constants_splitting],
+    "ASI B-071. The arithmetic (1/2)(3N^2)(3N^2/2)h^2 = (9/4)N^4 h^2 is proved; the bounds B_F <= (3/2)N^2 and L <= 3N^2 are not."⟩,
+  ⟨1072, partlyProved, [``bset_euler_constants_softmax],
+    "ASI B-072. The arithmetic (1/2) L (1/2) h^2 = (1/4) L h^2 is proved; the bounds B_F <= 1/2 and L <= 3/4 + 2 log_e M are not."⟩,
+  ⟨1073, proved, [``cycle_implications_force_equal, ``split_copy_degree],
+    "ASI B-073. A cyclic chain of implications forces all copies equal and each copy lies in exactly 3 clauses."⟩,
+  ⟨1074, definitionEncoded, [],
+    "ASI B-074. Adoption of the unit-cost word-RAM model; a definition, not a theorem."⟩,
+  ⟨1075, proved, [``bset_subst_preserves_distinct],
+    "ASI B-075. Substituting a pivot variable by a variable not already in the clause keeps its variables distinct."⟩,
+  ⟨1076, proved, [``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``bset_tautology_energy],
+    "ASI B-076. Opposite signs: energy (1-x^2)/4 >= 0 (tautology); same sign: the two-clause energy is at least 1/4 > 1/8 when both literals are wrong."⟩,
+  ⟨1077, openMatter, [],
+    "ASI B-077. OPEN: the scanning algorithm and its O(M log M) cost are not formalised."⟩,
+  ⟨1078, proved, [``bset_xor_mixed_difference],
+    "ASI B-078. The mixed second difference of (1 + e x1 x2 x3)/2 in (x1,x2) is e x3/2, nonzero when x3 is."⟩,
+  ⟨1079, receipt, [],
+    "ASI B-079. Remark that a heuristic correlation is not logically sound; recorded."⟩,
+  ⟨1080, partlyProved, [``bset_equivalence_pair_sound, ``bset_xor_block_sound_even, ``bset_xor_block_sound_odd, ``bset_gf2_row_substitution],
+    "ASI B-080. Rules (2) and (3) are proved sound over Bool; rule (1) (explicit XOR in the input) is the identity."⟩,
+  ⟨1081, partlyProved, [``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``bset_gradient_flow_rate],
+    "ASI B-081. Zero rise term and the descent across the clamp for a given Lipschitz constant are proved; that constant is open."⟩,
+  ⟨1082, openMatter, [],
+    "ASI B-082. OPEN: the leapfrog stability threshold needs the Hessian bound and a symplectic integrator model."⟩,
+  ⟨1083, openMatter, [],
+    "ASI B-083. OPEN: the continuous limit of DLM/SAPS is a modelling statement; not formalised."⟩,
+  ⟨1084, provedRefined, [``bset_orthant_not_in_eighth_tube, ``bset_clause_zero_on_face],
+    "ASI B-084. The zero set lies in the 1/8 tube and the face is neutral. The refinement: the open orthant of a satisfying vertex is NOT contained in the tube (clause (x0 or x1 or x2), satisfier (1,-1,-1), orthant point (1/2,-1/2,-1/2) has energy 9/64 > 1/8). The Lebesgue volume statement is not formalised."⟩,
+  ⟨1085, proved, [``bset_first_moment_threshold, ``claim040_first_moment_bound],
+    "ASI B-085. 2^N (7/8)^M < 1 exactly when N log_{8/7}(2) < M; counting bound for satisfiable formulas."⟩,
+  ⟨1086, openMatter, [],
+    "ASI B-086. OPEN: the improved bound 4.667 is a literature result (Dubois-Boufkhad, Kirousis et al.) not in Lean."⟩,
+  ⟨1087, proved, [``layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting, ``layer43_thm12_batch1_derandomization_and_safety_grand_capstone],
+    "ASI B-087. Under degree <= 3 splitting the Rust i32 accumulators cannot overflow, for every N."⟩
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -7592,6 +8153,11 @@ theorem claimLedger_covers_sheet002 :
     (∀ i ∈ List.range' 41 32, i ∈ claimLedger.map LedgerEntry.id) ∧
     (∀ i ∈ List.range' 601 20, i ∈ claimLedger.map LedgerEntry.id) := by
   constructor <;> decide +kernel
+
+/-- [Sonnet] Every ASI B-claim B-001..B-087 (ids 1001..1087) has an entry. -/
+theorem claimLedger_covers_bset :
+    ∀ i ∈ List.range' 1001 87, i ∈ claimLedger.map LedgerEntry.id := by decide +kernel
+
 
 /-- [Fable] No entry is marked `refuted` or `provedRefined` without naming at least one Lean theorem:
     nothing is ever flagged without a Lean proof attached. -/
@@ -8131,10 +8697,45 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (532, ``astraB_skew_two_det),
   (533, ``astraB_single_flip_clause_count),
   (534, ``astraB_first_moment_fixed_slack),
+  (535, ``bset_pin_convex_combination),
+  (536, ``bset_decoder_zero_violations),
+  (537, ``bset_clause_zero_on_face),
+  (538, ``bsetCube7_distinct),
+  (539, ``bsetCube7_zero_set),
+  (540, ``bset_choose_two),
+  (541, ``bset_choose_three),
+  (542, ``bset_D3_closed_form),
+  (543, ``bset_formula_count),
+  (544, ``bset_xor_block_energy_even),
+  (545, ``bset_xor_block_energy_odd),
+  (546, ``bset_xor_mixed_difference),
+  (547, ``PolynomiallyBoundedPhysicalSystem.simulation_bound),
+  (548, ``bset_weight_complement_lt),
+  (549, ``bset_floor_margin),
+  (550, ``bset_rounded_shift_error),
+  (551, ``bset_skew_det_two),
+  (552, ``bset_euler_constants_splitting),
+  (553, ``bset_euler_constants_softmax),
+  (554, ``bset_gf2_row_substitution),
+  (555, ``bset_equivalence_pair_sound),
+  (556, ``bset_softmax_hasDerivAt),
+  (557, ``bset_gradient_flow_rate),
+  (558, ``bset_energy_coord_second_deriv_zero),
+  (559, ``bset_euler_local_error),
+  (560, ``bset_euler_local_error_lipschitz),
+  (561, ``bset_disjoint_union_traps),
+  (562, ``bset_orthant_not_in_eighth_tube),
+  (563, ``bset_first_moment_threshold),
+  (564, ``bset_memory_escape_time),
+  (565, ``bset_tautology_energy),
+  (566, ``bset_subst_preserves_distinct),
+  (567, ``bset_xor_block_sound_even),
+  (568, ``bset_xor_block_sound_odd),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
   (263, ``claimLedger_covers_sheet002),
+  (569, ``claimLedger_covers_bset),
   (168, ``claimLedger_no_flag_without_lean_proof)
 ]
 
@@ -8142,7 +8743,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
 def openMatterRegistry : List Lean.Name := [``open_matter_032_flow_polynomial_convergence, ``open_matter_033_flow_convergence_implies_PequalsNP, ``open_matter_065_keystone_eighth]
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup := by decide +kernel
-theorem theoremRegistry_size : theoremRegistry.length = 533 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 568 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 3 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -8340,7 +8941,8 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
     the three named open matters; audit line recorded in ledger/MANIFEST.md.
 2026-11-25T03:14:03Z  Fable  Committed (this line is part of the committed file; see git log for the hash).
 2026-11-25T03:40:10Z  GPT Astra  Appended sections to the canonical record, registered 61 proved theorems and ledger rows 901–914. Reviewed Q1–Q70; appended Q71–Q78. Hashes, builds and message receipts are in ledger/MANIFEST.md.
-2026-11-25T04:30:30Z  GPT Astra  Added §55 (B-set, ASI Answer Group A): pinning step, decoder, sharp gap-one threshold (cube8), harmonic energy and exact pair-flip curvature, soft-max sandwich with log_{M^8} M = 1/8, floor-division error, and Tovey/Hall satisfiability for all n, m; ledger rows 931-939.
+2026-11-25T04:30:30Z  Sonnet  Added §55 (B-set, ASI Answer Group A): pinning step, decoder, sharp gap-one threshold (cube8), harmonic energy and exact pair-flip curvature, soft-max sandwich with log_{M^8} M = 1/8, floor-division error, and Tovey/Hall satisfiability for all n, m; ledger rows 931-939.
 2026-11-25T04:37:25Z  GPT Astra  Integrated 109 checked Part A theorems, including the 12 supplied ASI proofs. Signed claim reviews, inputs, test receipts and open questions are indexed in the manifest.
+2026-11-25T05:08:49Z  Sonnet  Merged onto 358c2d9 (Astra's concurrent integration): re-signed my §55 and rows 931-939 as Sonnet (Astra's own §48-54, §57-63 and rows 940-947 untouched); layer43_thm1-12 stay in §56 [ASI] as supplied; added §64 [Sonnet] (B-claim theorems bset_*: pin convexity, decoder zero violations, 7-clause cube, D_3 closed form, 3-CNF count, XOR blocks, soft-max weight/derivative/gradient-flow rate, Euler local error, disjoint-union trap count, orthant not in 1/8 tube, first-moment threshold) and ledger rows 1001-1087 (one per B-claim; statuses: proved/provedRefined/partlyProved/openMatter/receipt/definitionEncoded, nothing flagged without a Lean proof). Compiled in container: 0 errors, axiom audit passed.
 ================================================================================
 -/
