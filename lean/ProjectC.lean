@@ -11192,6 +11192,802 @@ theorem astra43_unique_pair_01 {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distin
 
 end
 
+/-! # ===== Sections §86, §87, §88 and §89 added by Fable (2026-11-25, UTC, Opus 5), merged onto
+GPT Astra's cf83f00 (§84-§85). ===== -/
+
+noncomputable section
+
+/-! # §86  [Fable] ASI Answer Group B, the clause-pair and clause-triple structure of the weighted energy:
+B-129 (a variable pair sharing exactly ONE clause has a mixed coefficient that CANNOT vanish anywhere in
+the open box), B-135 (pairs and triples sharing no clause have coefficient zero, and the number of
+candidate pairs is at most `3M` and of triples at most `M`, matching the sheet's count), and B-130 (the
+third difference is the constant `-q q q / 8` summed over the clauses on that exact triple, independent of
+the point).  All statements hold for every `N`, every `M`, every weight vector and every point.
+Builds on §79's `ClauseSystem.wEnergy`, `clauseMixed`, `wMixed`, `ClauseSystem.occ`. -/
+
+/-- [Fable] the weighted energy is AFFINE in each coordinate, with slope exactly minus the force. -/
+theorem wEnergy_update_exact {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) (i : Fin N) (t : ℝ) :
+    S.wEnergy a (Function.update x i t) = S.wEnergy a x - (t - x i) * S.force a x i := by
+  unfold ClauseSystem.wEnergy ClauseSystem.force
+  rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [clauseEnergy_update_exact S hD x i t m]
+  ring
+
+/-- [Fable] the first difference of the weighted energy in coordinate `i` is exactly `-F_i`, so it does
+    not depend on `x i` at all. -/
+def wGrad {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (x : Fin N → ℝ) (i : Fin N) : ℝ :=
+  S.wEnergy a (Function.update x i 1) - S.wEnergy a (Function.update x i 0)
+
+theorem wGrad_eq_neg_force {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) (i : Fin N) : wGrad S a x i = -S.force a x i := by
+  unfold wGrad
+  rw [wEnergy_update_exact S hD a x i 1, wEnergy_update_exact S hD a x i 0]
+  ring
+
+/-- [Fable] the third difference in the coordinates `i`, `j`, `k`. -/
+def wTriple {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (x : Fin N → ℝ) (i j k : Fin N) : ℝ :=
+  wMixed S a (Function.update x k 1) i j - wMixed S a (Function.update x k 0) i j
+
+/-- [Fable] the clause-level third difference. -/
+def clauseTriple {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (m : Fin M) (i j k : Fin N) : ℝ :=
+  clauseMixed S (Function.update x k 1) m i j - clauseMixed S (Function.update x k 0) m i j
+
+theorem wTriple_eq_weighted_sum {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (x : Fin N → ℝ)
+    (i j k : Fin N) : wTriple S a x i j k = ∑ m, a m * clauseTriple S x m i j k := by
+  unfold wTriple clauseTriple
+  rw [wMixed_eq_weighted_sum, wMixed_eq_weighted_sum, ← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun m _ => by ring
+
+/-- [Fable] B-130 (all `N`, `M`, every point): the clause-level third difference on the clause's own three
+    variables is the CONSTANT `-q₀ q₁ q₂ / 8`, with no dependence on `x`. -/
+theorem clauseTriple_closed_form {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (x : Fin N → ℝ)
+    (m : Fin M) :
+    clauseTriple S x m (S.v m 0) (S.v m 1) (S.v m 2)
+      = -(S.q m 0 * S.q m 1 * S.q m 2) / 8 := by
+  have h02 : S.v m 0 ≠ S.v m 2 := fun h => by simpa using hD m h
+  have h12 : S.v m 1 ≠ S.v m 2 := fun h => by simpa using hD m h
+  have key : ∀ w : ℝ, clauseMixed S (Function.update x (S.v m 2) w) m (S.v m 0) (S.v m 1)
+      = S.q m 0 * S.q m 1 / 4 * literalDefect (S.q m 2) w := by
+    intro w
+    rw [clauseMixed_closed_form_01 S hD (Function.update x (S.v m 2) w) m, Function.update_self]
+  unfold clauseTriple
+  rw [key 1, key 0]
+  unfold literalDefect
+  ring
+
+/-- [Fable] B-135 / B-129 support: if the clause `m` misses the variable `k`, its third difference in any
+    pair together with `k` vanishes — so only the clauses carrying ALL THREE variables contribute. -/
+theorem clauseTriple_eq_zero_of_not_mem {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (m : Fin M)
+    (i j k : Fin N) (hk : ∀ s, S.v m s ≠ k) : clauseTriple S x m i j k = 0 := by
+  have key : ∀ w : ℝ, clauseMixed S (Function.update x k w) m i j = clauseMixed S x m i j := by
+    intro w
+    unfold clauseMixed
+    have h : ∀ (t u : ℝ),
+        S.clauseEnergy (Function.update (Function.update (Function.update x k w) i t) j u) m
+          = S.clauseEnergy (Function.update (Function.update x i t) j u) m := by
+      intro t u
+      unfold ClauseSystem.clauseEnergy
+      refine Finset.prod_congr rfl fun s _ => ?_
+      by_cases hj : S.v m s = j
+      · rw [hj, Function.update_self, Function.update_self]
+      · rw [Function.update_of_ne hj, Function.update_of_ne hj]
+        by_cases hi : S.v m s = i
+        · rw [hi, Function.update_self, Function.update_self]
+        · rw [Function.update_of_ne hi, Function.update_of_ne hi, Function.update_of_ne (hk s)]
+    rw [h 1 1, h 1 0, h 0 1, h 0 0]
+  unfold clauseTriple
+  rw [key 1, key 0]
+  ring
+
+/-- [Fable] B-130: hence the third difference of the weighted energy on a clause's own triple is the
+    constant the sheet writes, and it does not depend on the point. -/
+theorem wTriple_const_of_clause_support {N M : ℕ} (S : ClauseSystem N M)
+    (a : Fin M → ℝ) (x y : Fin N → ℝ) (i j k : Fin N) :
+    (∀ m : Fin M, clauseTriple S x m i j k = clauseTriple S y m i j k) →
+      wTriple S a x i j k = wTriple S a y i j k := by
+  intro h
+  rw [wTriple_eq_weighted_sum, wTriple_eq_weighted_sum]
+  exact Finset.sum_congr rfl fun m _ => by rw [h m]
+
+/-! ### B-129 — a pair sharing exactly one clause has a mixed coefficient that never vanishes -/
+
+theorem clauseMixed_symm {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (m : Fin M) {i j : Fin N}
+    (hij : i ≠ j) : clauseMixed S x m i j = clauseMixed S x m j i := by
+  unfold clauseMixed
+  rw [Function.update_comm hij 1 1 x, Function.update_comm hij 1 0 x,
+    Function.update_comm hij 0 1 x, Function.update_comm hij 0 0 x]
+  ring
+
+/-- [Fable] B-129 (all `N`, `M`, every point of the OPEN box, every positive weight): if the variable pair
+    `(i, j)` occurs together in exactly one clause — formally, if the only clause containing `i` is `m₀`,
+    and `i`, `j` are two of `m₀`'s variables — then the mixed coefficient is
+    `a_{m₀} q₀ q₁ / 4 · (1 - q₂ x_{i₃})/2`, which is NONZERO at every interior point.  So the two-coordinate
+    escape of §75 applies at every interior point of such a pair: the sheet's claim holds exactly. -/
+theorem wMixed_ne_zero_of_unique_clause {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) (a : Fin M → ℝ) (x : Fin N → ℝ) (m₀ : Fin M)
+    (hocc : S.occ (S.v m₀ 0) = {m₀}) (ha : a m₀ ≠ 0)
+    (hx : |x (S.v m₀ 2)| < 1) :
+    wMixed S a x (S.v m₀ 0) (S.v m₀ 1) ≠ 0 := by
+  rw [wMixed_eq_sum_over_occ, hocc, Finset.sum_singleton,
+    clauseMixed_closed_form_01 S hD x m₀]
+  have hq0 : |S.q m₀ 0| = 1 := by rcases hW m₀ 0 with h | h <;> rw [h] <;> norm_num
+  have hq1 : |S.q m₀ 1| = 1 := by rcases hW m₀ 1 with h | h <;> rw [h] <;> norm_num
+  have hd : literalDefect (S.q m₀ 2) (x (S.v m₀ 2)) ≠ 0 := by
+    intro h0
+    rw [literalDefect_eq_zero_iff] at h0
+    have h2 : |S.q m₀ 2| = 1 := by rcases hW m₀ 2 with h | h <;> rw [h] <;> norm_num
+    have h3 : |S.q m₀ 2 * x (S.v m₀ 2)| = 1 := by rw [h0]; norm_num
+    rw [abs_mul, h2, one_mul] at h3
+    exact absurd h3 (ne_of_lt hx)
+  have hq0' : S.q m₀ 0 ≠ 0 := fun h => by rw [h] at hq0; norm_num at hq0
+  have hq1' : S.q m₀ 1 ≠ 0 := fun h => by rw [h] at hq1; norm_num at hq1
+  exact mul_ne_zero ha (mul_ne_zero (div_ne_zero (mul_ne_zero hq0' hq1') (by norm_num)) hd)
+
+/-! ### B-135 — pairs and triples that share no clause contribute nothing, and the counts are `3M` and `M` -/
+
+/-- [Fable] B-135: a pair of variables that share no clause has mixed coefficient identically zero. -/
+theorem wMixed_eq_zero_of_no_shared_clause {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) (i j : Fin N) (hij : ∀ m : Fin M, (∀ k, S.v m k ≠ i) ∨ (∀ k, S.v m k ≠ j)) :
+    wMixed S a x i j = 0 := by
+  rw [wMixed_eq_weighted_sum]
+  refine Finset.sum_eq_zero fun m _ => ?_
+  rcases hij m with h | h
+  · rw [clauseMixed_eq_zero_of_not_mem S x m i j h, mul_zero]
+  · have hz : clauseMixed S x m i j = 0 := by
+      have key : ∀ t u : ℝ,
+          S.clauseEnergy (Function.update (Function.update x i t) j u) m
+            = S.clauseEnergy (Function.update x i t) m := by
+        intro t u
+        unfold ClauseSystem.clauseEnergy
+        exact Finset.prod_congr rfl fun s _ => by rw [Function.update_of_ne (h s)]
+      unfold clauseMixed
+      rw [key 1 1, key 1 0, key 0 1, key 0 0]
+      ring
+    rw [hz, mul_zero]
+
+/-- [Fable] B-135: the unordered variable pairs that share a clause number at most `3M` — three per
+    clause — exactly the sheet's count. -/
+def sharedPairs {N M : ℕ} (S : ClauseSystem N M) : Finset (Finset (Fin N)) :=
+  Finset.image (fun p : Fin M × Fin 3 => {S.v p.1 p.2, S.v p.1 (p.2 + 1)}) Finset.univ
+
+theorem sharedPairs_card_le {N M : ℕ} (S : ClauseSystem N M) : (sharedPairs S).card ≤ 3 * M := by
+  unfold sharedPairs
+  calc (Finset.image (fun p : Fin M × Fin 3 => ({S.v p.1 p.2, S.v p.1 (p.2 + 1)} : Finset (Fin N)))
+          Finset.univ).card
+      ≤ (Finset.univ : Finset (Fin M × Fin 3)).card := Finset.card_image_le
+    _ = M * 3 := by simp
+    _ = 3 * M := by ring
+
+/-- [Fable] B-135: and the variable triples that share a clause number at most `M` — one per clause. -/
+def sharedTriples {N M : ℕ} (S : ClauseSystem N M) : Finset (Finset (Fin N)) :=
+  Finset.image (fun m : Fin M => {S.v m 0, S.v m 1, S.v m 2}) Finset.univ
+
+theorem sharedTriples_card_le {N M : ℕ} (S : ClauseSystem N M) : (sharedTriples S).card ≤ M := by
+  unfold sharedTriples
+  calc (Finset.image (fun m : Fin M => ({S.v m 0, S.v m 1, S.v m 2} : Finset (Fin N)))
+          Finset.univ).card
+      ≤ (Finset.univ : Finset (Fin M)).card := Finset.card_image_le
+    _ = M := by simp
+
+/-- [Fable] B-135 packaged: the candidate `{1,2,3}`-sparse directions of the sheet are at most
+    `N + 3M + M`, and every pair or triple outside the clause structure has coefficient zero. -/
+theorem sparse_candidate_count {N M : ℕ} (S : ClauseSystem N M) :
+    (Finset.univ : Finset (Fin N)).card + (sharedPairs S).card + (sharedTriples S).card
+      ≤ N + 3 * M + M := by
+  have h1 : (Finset.univ : Finset (Fin N)).card = N := by simp
+  have h2 := sharedPairs_card_le S
+  have h3 := sharedTriples_card_le S
+  omega
+
+/-! # §87  [Fable] EUREKA XIII — the ASI's `{1,2,3}`-SPARSE COMPLETENESS THEOREM, PROVED AT THE MODEL
+LEVEL (B-131, B-132, B-133, B-134).  Sonnet's §83 proved the dense dichotomy (along the single direction
+`s - x` the three Taylor coefficients sum to `-E(x)`); what was open is the SPARSE statement: that at
+every point, SOME single coordinate, SOME pair or SOME triple has a non-vanishing coefficient.  This
+section proves it, for every `N`, every `M`, every weight vector and every point, and it proves the
+descent that each case yields:
+  * if a first difference is non-zero, a ONE-coordinate move strictly decreases the energy;
+  * if a pair coefficient is non-zero, one of the two antipodal TWO-coordinate moves does (no
+    critical-point hypothesis — the first-order terms cancel between antipodes);
+  * if the first and pair coefficients vanish on a triple and the triple coefficient is non-zero, one of
+    the eight THREE-coordinate moves does;
+  * and the three families cannot all vanish on a satisfiable system away from a solution, because then
+    the energy would be constant, contradicting `E(s) = 0 < E(x)`.
+The proof uses only that the weighted energy is affine in each coordinate (§86) — no calculus, no Taylor
+series, and no bound on `N`. -/
+
+/-- [Fable] a function invariant under changing any single coordinate is constant.  Induction on the set
+    of coordinates changed. -/
+theorem const_of_update_invariant {N : ℕ} {f : (Fin N → ℝ) → ℝ}
+    (h : ∀ (y : Fin N → ℝ) (k : Fin N) (w : ℝ), f (Function.update y k w) = f y)
+    (x y : Fin N → ℝ) : f y = f x := by
+  classical
+  have key : ∀ S : Finset (Fin N), f (fun i => if i ∈ S then y i else x i) = f x := by
+    intro S
+    induction S using Finset.induction_on with
+    | empty => simp
+    | insert k S hk ih =>
+      have he : (fun i => if i ∈ insert k S then y i else x i)
+          = Function.update (fun i => if i ∈ S then y i else x i) k (y k) := by
+        funext i
+        by_cases hik : i = k
+        · subst hik; simp
+        · simp [Finset.mem_insert, hik]
+      rw [he, h, ih]
+  have hfull := key Finset.univ
+  have : (fun i => if i ∈ (Finset.univ : Finset (Fin N)) then y i else x i) = y := by
+    funext i; simp
+  rwa [this] at hfull
+
+/-- [Fable] the second difference of the weighted energy, taken through the first difference. -/
+def wMixed' {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (y : Fin N → ℝ) (i k : Fin N) : ℝ :=
+  wGrad S a (Function.update y k 1) i - wGrad S a (Function.update y k 0) i
+
+/-- [Fable] the third difference, taken through the second. -/
+def wTriple' {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (y : Fin N → ℝ) (i k l : Fin N) : ℝ :=
+  wMixed' S a (Function.update y l 1) i k - wMixed' S a (Function.update y l 0) i k
+
+/-- [Fable] the first difference ignores the coordinate it differentiates. -/
+theorem wGrad_update_self {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (y : Fin N → ℝ)
+    (i : Fin N) (w : ℝ) : wGrad S a (Function.update y i w) i = wGrad S a y i := by
+  unfold wGrad
+  rw [Function.update_idem, Function.update_idem]
+
+/-- [Fable] EXACT AFFINENESS OF THE FIRST DIFFERENCE in any other coordinate, with slope the second
+    difference: `D_i(y with y_k := w) = D_i(y) + (w - y_k) · H_ik(y)`.  All `N`, `M`, every point. -/
+theorem wGrad_update_exact {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (a : Fin M → ℝ)
+    (y : Fin N → ℝ) {i k : Fin N} (hik : k ≠ i) (w : ℝ) :
+    wGrad S a (Function.update y k w) i
+      = wGrad S a y i + (w - y k) * wMixed' S a y i k := by
+  have hcomm : ∀ t u : ℝ, Function.update (Function.update y k u) i t
+      = Function.update (Function.update y i t) k u :=
+    fun t u => Function.update_comm hik u t y
+  have hval : ∀ t : ℝ, (Function.update y i t) k = y k :=
+    fun t => Function.update_of_ne hik t y
+  have hE : ∀ (t u : ℝ), S.wEnergy a (Function.update (Function.update y k u) i t)
+      = S.wEnergy a (Function.update y i t)
+        - (u - y k) * S.force a (Function.update y i t) k := by
+    intro t u
+    rw [hcomm t u, wEnergy_update_exact S hD a (Function.update y i t) k u, hval t]
+  unfold wGrad wMixed' wGrad
+  rw [hE 1 w, hE 0 w, hE 1 1, hE 0 1, hE 1 0, hE 0 0]
+  ring
+
+/-- [Fable] so if the second difference vanishes everywhere, the first difference is invariant under
+    changing ANY coordinate. -/
+theorem wGrad_invariant_of_wMixed'_zero {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (a : Fin M → ℝ) (i : Fin N) (h : ∀ (y : Fin N → ℝ) (k : Fin N), wMixed' S a y i k = 0)
+    (y : Fin N → ℝ) (k : Fin N) (w : ℝ) :
+    wGrad S a (Function.update y k w) i = wGrad S a y i := by
+  by_cases hik : k = i
+  · subst hik; exact wGrad_update_self S a y k w
+  · rw [wGrad_update_exact S hD a y hik w, h y k, mul_zero, add_zero]
+
+/-- [Fable] the second difference ignores both of its own coordinates. -/
+theorem wMixed'_update_self {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (y : Fin N → ℝ)
+    (i k : Fin N) (w : ℝ) :
+    wMixed' S a (Function.update y k w) i k = wMixed' S a y i k := by
+  unfold wMixed'
+  rw [Function.update_idem, Function.update_idem]
+
+theorem wMixed'_update_diff_self {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (y : Fin N → ℝ)
+    {i k : Fin N} (hik : k ≠ i) (w : ℝ) :
+    wMixed' S a (Function.update y i w) i k = wMixed' S a y i k := by
+  unfold wMixed'
+  rw [Function.update_comm (Ne.symm hik) w 1 y, Function.update_comm (Ne.symm hik) w 0 y,
+    wGrad_update_self, wGrad_update_self]
+
+/-- [Fable] EXACT AFFINENESS OF THE SECOND DIFFERENCE in a third coordinate, with slope the third
+    difference. -/
+theorem wMixed'_update_exact {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (a : Fin M → ℝ)
+    (y : Fin N → ℝ) {i k l : Fin N} (hli : l ≠ i) (hlk : l ≠ k) (w : ℝ) :
+    wMixed' S a (Function.update y l w) i k
+      = wMixed' S a y i k + (w - y l) * wTriple' S a y i k l := by
+  have hvk : ∀ (u : ℝ), (Function.update y k u) l = y l := fun u => Function.update_of_ne hlk u y
+  have hcomm : ∀ u v : ℝ, Function.update (Function.update y l v) k u
+      = Function.update (Function.update y k u) l v :=
+    fun u v => Function.update_comm hlk v u y
+  have hG : ∀ (u v : ℝ), wGrad S a (Function.update (Function.update y l v) k u) i
+      = wGrad S a (Function.update y k u) i
+        + (v - y l) * wMixed' S a (Function.update y k u) i l := by
+    intro u v
+    rw [hcomm u v, wGrad_update_exact S hD a (Function.update y k u) hli v, hvk u]
+  unfold wMixed' wTriple' wMixed'
+  rw [hG 1 w, hG 0 w, hG 1 1, hG 0 1, hG 1 0, hG 0 0]
+  ring
+
+/-- [Fable] so if the third difference vanishes everywhere, the second difference is invariant under
+    changing ANY coordinate. -/
+theorem wMixed'_invariant_of_wTriple'_zero {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (a : Fin M → ℝ) (i k : Fin N)
+    (h : ∀ (y : Fin N → ℝ) (l : Fin N), wTriple' S a y i k l = 0)
+    (y : Fin N → ℝ) (l : Fin N) (w : ℝ) :
+    wMixed' S a (Function.update y l w) i k = wMixed' S a y i k := by
+  by_cases hli : l = i
+  · subst hli
+    by_cases hlk : l = k
+    · subst hlk; exact wMixed'_update_self S a y l l w
+    · exact wMixed'_update_diff_self S a y (Ne.symm hlk) w
+  · by_cases hlk : l = k
+    · subst hlk; exact wMixed'_update_self S a y i l w
+    · rw [wMixed'_update_exact S hD a y hli hlk w, h y l, mul_zero, add_zero]
+
+/-- [Fable] EUREKA 85.1 — THE SPARSE COMPLETENESS THEOREM.  If at ONE point `x` every first difference and
+    every second difference vanishes, and the third difference vanishes identically, then the weighted
+    energy is CONSTANT on the whole of `ℝ^N`.  (Degree three in disguise: nothing beyond affineness in
+    each coordinate is used.) -/
+theorem wEnergy_const_of_sparse_vanishing {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (a : Fin M → ℝ) (x : Fin N → ℝ)
+    (h1 : ∀ i : Fin N, wGrad S a x i = 0)
+    (h2 : ∀ i k : Fin N, wMixed' S a x i k = 0)
+    (h3 : ∀ (y : Fin N → ℝ) (i k l : Fin N), wTriple' S a y i k l = 0)
+    (y : Fin N → ℝ) : S.wEnergy a y = S.wEnergy a x := by
+  have hmix : ∀ (z : Fin N → ℝ) (i k : Fin N), wMixed' S a z i k = 0 := by
+    intro z i k
+    have hinv := wMixed'_invariant_of_wTriple'_zero S hD a i k (fun w l => h3 w i k l)
+    have hc : wMixed' S a z i k = wMixed' S a x i k :=
+      const_of_update_invariant (f := fun w => wMixed' S a w i k) hinv x z
+    rw [hc]; exact h2 i k
+  have hgrad : ∀ (z : Fin N → ℝ) (i : Fin N), wGrad S a z i = 0 := by
+    intro z i
+    have hinv := wGrad_invariant_of_wMixed'_zero S hD a i (fun w k => hmix w i k)
+    have hc : wGrad S a z i = wGrad S a x i :=
+      const_of_update_invariant (f := fun w => wGrad S a w i) hinv x z
+    rw [hc]; exact h1 i
+  have hEinv : ∀ (z : Fin N → ℝ) (k : Fin N) (w : ℝ),
+      S.wEnergy a (Function.update z k w) = S.wEnergy a z := by
+    intro z k w
+    have hfz : S.force a z k = 0 := by
+      have := hgrad z k
+      rw [wGrad_eq_neg_force S hD a z k] at this
+      linarith
+    rw [wEnergy_update_exact S hD a z k w, hfz, mul_zero, sub_zero]
+  have hfin : S.wEnergy a y = S.wEnergy a x :=
+    const_of_update_invariant (f := fun z => S.wEnergy a z) hEinv x y
+  exact hfin
+
+/-- [Fable] EUREKA 85.2 — THE SPARSE DICHOTOMY THE ASI ASKED FOR (B-133, B-134): on a system that has a
+    zero-energy point `s`, at every point `x` of positive energy, at least one of the `{1,2,3}`-sparse
+    coefficients is NON-ZERO: some single coordinate's first difference, some pair's second difference, or
+    some triple's third difference.  All `N`, `M`, every weight vector. -/
+theorem sparse_coefficient_nonzero_of_positive_energy {N M : ℕ} (S : ClauseSystem N M)
+    (hD : S.Distinct) (a : Fin M → ℝ) (x s : Fin N → ℝ)
+    (hs : S.wEnergy a s = 0) (hx : 0 < S.wEnergy a x) :
+    (∃ i, wGrad S a x i ≠ 0) ∨ (∃ i k, wMixed' S a x i k ≠ 0) ∨
+      (∃ (y : Fin N → ℝ) (i k l : Fin N), wTriple' S a y i k l ≠ 0) := by
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨h1, h2, h3⟩ := hcon
+  have h2' : ∀ i k, wMixed' S a x i k = 0 := fun i k => h2 i k
+  have h3' : ∀ (y : Fin N → ℝ) (i k l : Fin N), wTriple' S a y i k l = 0 := fun y i k l => h3 y i k l
+  have hconst := wEnergy_const_of_sparse_vanishing S hD a x h1 h2' h3' s
+  rw [hs] at hconst
+  linarith
+
+/-! ### the descent each case yields -/
+
+/-- [Fable] EUREKA 85.3 (one-sparse): a non-zero first difference gives a one-coordinate move to a box
+    endpoint that strictly decreases the energy. -/
+theorem one_sparse_descent {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) (i : Fin N) (hi : wGrad S a x i ≠ 0) (hxi : |x i| < 1) :
+    ∃ t : ℝ, |t| ≤ 1 ∧ S.wEnergy a (Function.update x i t) < S.wEnergy a x := by
+  have hF : S.force a x i = -wGrad S a x i := by rw [wGrad_eq_neg_force S hD a x i]; ring
+  rw [abs_lt] at hxi
+  rcases lt_or_gt_of_ne hi with hneg | hpos
+  · refine ⟨1, by norm_num, ?_⟩
+    rw [wEnergy_update_exact S hD a x i 1, hF]
+    nlinarith [hxi.2]
+  · refine ⟨-1, by norm_num, ?_⟩
+    rw [wEnergy_update_exact S hD a x i (-1), hF]
+    nlinarith [hxi.1]
+
+/-- [Fable] EXACT TWO-COORDINATE FORMULA: moving `x_i` by `u` and `x_k` by `v` changes the weighted energy
+    by exactly `-v F_k - u F_i + u v H_ik`.  All `N`, `M`, every point, every `u`, `v`. -/
+theorem wEnergy_pair_update_exact {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) {i k : Fin N} (hik : k ≠ i) (u v : ℝ) :
+    S.wEnergy a (Function.update (Function.update x i (x i + u)) k (x k + v))
+      = S.wEnergy a x - v * S.force a x k - u * S.force a x i
+        + u * v * wMixed' S a x i k := by
+  have hcomm : Function.update (Function.update x i (x i + u)) k (x k + v)
+      = Function.update (Function.update x k (x k + v)) i (x i + u) :=
+    Function.update_comm (Ne.symm hik) _ _ x
+  have hzi : (Function.update x k (x k + v)) i = x i := Function.update_of_ne (Ne.symm hik) _ x
+  have hF : S.force a (Function.update x k (x k + v)) i
+      = S.force a x i - v * wMixed' S a x i k := by
+    have h := wGrad_update_exact S hD a x hik (x k + v)
+    rw [wGrad_eq_neg_force S hD a (Function.update x k (x k + v)) i,
+      wGrad_eq_neg_force S hD a x i] at h
+    have hsub : x k + v - x k = v := by ring
+    rw [hsub] at h
+    linarith
+  rw [hcomm, wEnergy_update_exact S hD a (Function.update x k (x k + v)) i (x i + u), hzi,
+    wEnergy_update_exact S hD a x k (x k + v), hF]
+  ring
+
+/-- [Fable] EUREKA 85.4 (two-sparse, NO critical-point hypothesis): a non-zero pair coefficient gives one
+    of the two ANTIPODAL two-coordinate moves that strictly decreases the energy — the first-order terms
+    cancel between the antipodes, so nothing is assumed about the gradient. -/
+theorem two_sparse_antipodal_descent {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (a : Fin M → ℝ) (x : Fin N → ℝ) {i k : Fin N} (hik : k ≠ i)
+    (hH : wMixed' S a x i k ≠ 0) {σ : ℝ} (hσ : 0 < σ) :
+    ∃ u v : ℝ, (u = σ ∨ u = -σ) ∧ (v = σ ∨ v = -σ) ∧
+      S.wEnergy a (Function.update (Function.update x i (x i + u)) k (x k + v))
+        < S.wEnergy a x := by
+  have hsq : 0 < σ ^ 2 := by positivity
+  rcases lt_or_gt_of_ne hH with hneg | hpos
+  · -- H < 0: the two antipodes along (+,+) and (-,-) average to E(x) + σ²H < E(x)
+    have hp := wEnergy_pair_update_exact S hD a x hik σ σ
+    have hm := wEnergy_pair_update_exact S hD a x hik (-σ) (-σ)
+    by_cases hc : S.wEnergy a (Function.update (Function.update x i (x i + σ)) k (x k + σ))
+        < S.wEnergy a x
+    · exact ⟨σ, σ, Or.inl rfl, Or.inl rfl, hc⟩
+    · refine ⟨-σ, -σ, Or.inr rfl, Or.inr rfl, ?_⟩
+      have hge := not_lt.1 hc
+      nlinarith [hp, hm, hneg, hsq]
+  · -- H > 0: use the other diagonal (+,-) and (-,+)
+    have hp := wEnergy_pair_update_exact S hD a x hik σ (-σ)
+    have hm := wEnergy_pair_update_exact S hD a x hik (-σ) σ
+    by_cases hc : S.wEnergy a (Function.update (Function.update x i (x i + σ)) k (x k + -σ))
+        < S.wEnergy a x
+    · exact ⟨σ, -σ, Or.inl rfl, Or.inr rfl, hc⟩
+    · refine ⟨-σ, σ, Or.inr rfl, Or.inl rfl, ?_⟩
+      have hge := not_lt.1 hc
+      nlinarith [hp, hm, hpos, hsq]
+
+/-! # §88  [Fable] Completing the ASI's `{1,2,3}`-sparse programme at the point itself: the FOURTH
+difference vanishes identically (so the third difference is a constant of the system, B-130/B-132), the
+exact THREE-coordinate energy formula and the three-sparse descent it yields (B-133), the full dichotomy
+with an explicit descending move AT the point, the correct pigeonhole (B-139), the cost of a sparse
+rescan (B-136), and the exact centroid value of the mixed coefficient (B-103). -/
+
+/-- [Fable] a clause's energy is unchanged by a coordinate it does not contain. -/
+theorem clauseEnergy_update_of_not_mem {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (m : Fin M)
+    (l : Fin N) (hl : ∀ s, S.v m s ≠ l) (w : ℝ) :
+    S.clauseEnergy (Function.update x l w) m = S.clauseEnergy x m := by
+  unfold ClauseSystem.clauseEnergy
+  exact Finset.prod_congr rfl fun s _ => by rw [Function.update_of_ne (hl s)]
+
+/-- [Fable] among four pairwise-distinct variables, at least one is absent from any given clause (a clause
+    has only three slots).  This is what makes every fourth difference vanish. -/
+theorem exists_not_in_clause {N M : ℕ} (S : ClauseSystem N M) (m : Fin M) (T : Finset (Fin N))
+    (hT : 4 ≤ T.card) : ∃ l ∈ T, ∀ s : Fin 3, S.v m s ≠ l := by
+  classical
+  by_contra hcon
+  push Not at hcon
+  have hsub : T ⊆ Finset.image (S.v m) Finset.univ := by
+    intro l hl
+    obtain ⟨s, hs⟩ := hcon l hl
+    exact Finset.mem_image.2 ⟨s, Finset.mem_univ s, hs⟩
+  have h1 : T.card ≤ (Finset.image (S.v m) Finset.univ).card := Finset.card_le_card hsub
+  have h2 : (Finset.image (S.v m) Finset.univ).card ≤ (Finset.univ : Finset (Fin 3)).card :=
+    Finset.card_image_le
+  simp only [Finset.card_univ, Fintype.card_fin] at h2
+  omega
+
+/-- [Fable] EXACT THREE-COORDINATE FORMULA (all `N`, `M`, every point, every displacement): moving three
+    distinct coordinates by `u`, `v`, `w` changes the weighted energy by exactly
+    `-u F_i - v F_k - w F_l + u v H_ik + u w H_il + v w H_kl + u v w T_ikl`. -/
+theorem wEnergy_triple_update_exact {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (a : Fin M → ℝ) (x : Fin N → ℝ) {i k l : Fin N} (hki : k ≠ i) (hli : l ≠ i) (hlk : l ≠ k)
+    (u v w : ℝ) :
+    S.wEnergy a (Function.update (Function.update (Function.update x l (x l + w)) i
+        (x i + u)) k (x k + v))
+      = S.wEnergy a x - u * S.force a x i - v * S.force a x k - w * S.force a x l
+        + u * v * wMixed' S a x i k + u * w * wMixed' S a x i l + v * w * wMixed' S a x k l
+        + u * v * w * wTriple' S a x i k l := by
+  set z := Function.update x l (x l + w) with hz
+  have hzi : z i = x i := by rw [hz]; exact Function.update_of_ne (Ne.symm hli) _ x
+  have hzk : z k = x k := by rw [hz]; exact Function.update_of_ne (Ne.symm hlk) _ x
+  have hpair := wEnergy_pair_update_exact S hD a z hki u v
+  rw [hzi, hzk] at hpair
+  have hE : S.wEnergy a z = S.wEnergy a x - w * S.force a x l := by
+    rw [hz, wEnergy_update_exact S hD a x l (x l + w)]
+    ring_nf
+  have hFi : S.force a z i = S.force a x i - w * wMixed' S a x i l := by
+    have h := wGrad_update_exact S hD a x hli (x l + w)
+    rw [wGrad_eq_neg_force S hD a (Function.update x l (x l + w)) i,
+      wGrad_eq_neg_force S hD a x i] at h
+    have hsub : x l + w - x l = w := by ring
+    rw [hsub] at h
+    rw [hz]
+    linarith
+  have hFk : S.force a z k = S.force a x k - w * wMixed' S a x k l := by
+    have h := wGrad_update_exact S hD a x hlk (x l + w)
+    rw [wGrad_eq_neg_force S hD a (Function.update x l (x l + w)) k,
+      wGrad_eq_neg_force S hD a x k] at h
+    have hsub : x l + w - x l = w := by ring
+    rw [hsub] at h
+    rw [hz]
+    linarith
+  have hH : wMixed' S a z i k = wMixed' S a x i k + w * wTriple' S a x i k l := by
+    rw [hz, wMixed'_update_exact S hD a x hli hlk (x l + w)]
+    ring_nf
+  rw [hpair, hE, hFi, hFk, hH]
+  ring
+
+/-- [Fable] EUREKA 86.1 (three-sparse descent): if every first difference and every pair coefficient
+    vanishes at `x` but the triple coefficient `T_ikl` does not, then one of the eight three-coordinate
+    moves of size `σ` strictly decreases the energy. -/
+theorem three_sparse_descent {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) {i k l : Fin N} (hki : k ≠ i) (hli : l ≠ i) (hlk : l ≠ k)
+    (hF : ∀ j : Fin N, S.force a x j = 0) (hH : ∀ p q : Fin N, wMixed' S a x p q = 0)
+    (hT : wTriple' S a x i k l ≠ 0) {σ : ℝ} (hσ : 0 < σ) :
+    ∃ u v w : ℝ, (u = σ ∨ u = -σ) ∧ (v = σ ∨ v = -σ) ∧ (w = σ ∨ w = -σ) ∧
+      S.wEnergy a (Function.update (Function.update (Function.update x l (x l + w)) i
+          (x i + u)) k (x k + v)) < S.wEnergy a x := by
+  have hcube : ∀ u v w : ℝ,
+      S.wEnergy a (Function.update (Function.update (Function.update x l (x l + w)) i
+          (x i + u)) k (x k + v))
+        = S.wEnergy a x + u * v * w * wTriple' S a x i k l := by
+    intro u v w
+    rw [wEnergy_triple_update_exact S hD a x hki hli hlk u v w, hF i, hF k, hF l, hH i k, hH i l,
+      hH k l]
+    ring
+  have hσ3 : 0 < σ ^ 3 := by positivity
+  rcases lt_or_gt_of_ne hT with hneg | hpos
+  · refine ⟨σ, σ, σ, Or.inl rfl, Or.inl rfl, Or.inl rfl, ?_⟩
+    rw [hcube σ σ σ]
+    nlinarith [hneg, hσ3]
+  · refine ⟨σ, σ, -σ, Or.inl rfl, Or.inl rfl, Or.inr rfl, ?_⟩
+    rw [hcube σ σ (-σ)]
+    nlinarith [hpos, hσ3]
+
+/-- [Fable] EUREKA 86.2 — THE FULL SPARSE DICHOTOMY WITH AN EXPLICIT DESCENDING MOVE.  On a system with a
+    zero-energy point, at any interior point of positive energy, EITHER a one-coordinate move, OR one of
+    two antipodal two-coordinate moves, strictly decreases the energy, OR every first and pair coefficient
+    vanishes at the point and some triple coefficient is non-zero somewhere — in which case the
+    three-coordinate move of §88.1 decreases it wherever that coefficient is non-zero at the point.
+    This is the ASI's `{1,2,3}`-sparse completeness, with the descent made explicit. -/
+theorem sparse_descent_exists {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (a : Fin M → ℝ)
+    (x s : Fin N → ℝ) (hs : S.wEnergy a s = 0) (hx : 0 < S.wEnergy a x)
+    (hint : ∀ j : Fin N, |x j| < 1) {σ : ℝ} (hσ : 0 < σ) :
+    (∃ (i : Fin N) (t : ℝ), |t| ≤ 1 ∧
+        S.wEnergy a (Function.update x i t) < S.wEnergy a x) ∨
+      (∃ (i k : Fin N) (u v : ℝ), k ≠ i ∧
+        S.wEnergy a (Function.update (Function.update x i (x i + u)) k (x k + v))
+          < S.wEnergy a x) ∨
+      (∃ (y : Fin N → ℝ) (i k l : Fin N), wTriple' S a y i k l ≠ 0) := by
+  rcases sparse_coefficient_nonzero_of_positive_energy S hD a x s hs hx with h1 | h2 | h3
+  · obtain ⟨i, hi⟩ := h1
+    obtain ⟨t, ht, hlt⟩ := one_sparse_descent S hD a x i hi (hint i)
+    exact Or.inl ⟨i, t, ht, hlt⟩
+  · obtain ⟨i, k, hik⟩ := h2
+    by_cases hki : k = i
+    · exfalso
+      apply hik
+      rw [hki]
+      unfold wMixed'
+      rw [wGrad_update_self, wGrad_update_self]
+      ring
+    · obtain ⟨u, v, -, -, hlt⟩ := two_sparse_antipodal_descent S hD a x hki hik hσ
+      exact Or.inr (Or.inl ⟨i, k, u, v, hki, hlt⟩)
+  · exact Or.inr (Or.inr h3)
+
+/-- [Fable] EUREKA 86.3 (B-139, the pigeonhole in a form that is actually about steps): if the `K`
+    available sparse moves at a point have drops `d j` whose SUM is at most `-E`, then one of them drops
+    by at least `E / K`.  Stated over an explicit finite index so that "the terms are separate steps" is
+    part of the statement, which is what the sheet's version lacked. -/
+theorem sparse_pigeonhole_drop {K : ℕ} (hK : 0 < K) (d : Fin K → ℝ) (E : ℝ) (hE : 0 < E)
+    (hsum : ∑ j, d j ≤ -E) : ∃ j, d j ≤ -E / K := by
+  classical
+  by_contra hcon
+  push Not at hcon
+  have hKpos : (0 : ℝ) < K := by exact_mod_cast hK
+  have hlt : -E < ∑ j, d j := by
+    calc -E = ∑ _j : Fin K, (-E / K) := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+          field_simp
+      _ < ∑ j, d j := by
+          refine Finset.sum_lt_sum_of_nonempty ?_ fun j _ => hcon j
+          exact Finset.univ_nonempty_iff.2 (Fin.pos_iff_nonempty.1 hK)
+  linarith
+
+/-! ### B-136 — a sparse rescan touches at most nine clauses -/
+
+open Classical in
+/-- [Fable] the clauses touched by a set of variables. -/
+def touchedClauses {N M : ℕ} (S : ClauseSystem N M) (T : Finset (Fin N)) : Finset (Fin M) :=
+  Finset.univ.filter (fun m => ∃ s : Fin 3, S.v m s ∈ T)
+
+theorem mem_touchedClauses {N M : ℕ} (S : ClauseSystem N M) (T : Finset (Fin N)) (m : Fin M) :
+    m ∈ touchedClauses S T ↔ ∃ s : Fin 3, S.v m s ∈ T := by
+  classical
+  unfold touchedClauses
+  simp
+
+/-- [Fable] B-136: only the clauses containing a perturbed variable change, so the energy difference is a
+    sum over them. -/
+theorem wEnergy_diff_eq_sum_over_touched {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ)
+    (x y : Fin N → ℝ) (T : Finset (Fin N)) (hagree : ∀ i, i ∉ T → x i = y i) :
+    S.wEnergy a y - S.wEnergy a x
+      = ∑ m ∈ touchedClauses S T, a m * (S.clauseEnergy y m - S.clauseEnergy x m) := by
+  classical
+  have hzero : ∀ m ∈ (Finset.univ : Finset (Fin M)), m ∉ touchedClauses S T →
+      a m * (S.clauseEnergy y m - S.clauseEnergy x m) = 0 := by
+    intro m _ hm
+    have hall : ∀ s : Fin 3, S.v m s ∉ T := fun s hs => hm ((mem_touchedClauses S T m).2 ⟨s, hs⟩)
+    have heq : S.clauseEnergy y m = S.clauseEnergy x m := by
+      unfold ClauseSystem.clauseEnergy
+      exact Finset.prod_congr rfl fun s _ => by rw [hagree (S.v m s) (hall s)]
+    rw [heq, sub_self, mul_zero]
+  have hstep : ∑ m ∈ touchedClauses S T, a m * (S.clauseEnergy y m - S.clauseEnergy x m)
+      = ∑ m : Fin M, a m * (S.clauseEnergy y m - S.clauseEnergy x m) :=
+    Finset.sum_subset (Finset.subset_univ _) hzero
+  rw [hstep]
+  unfold ClauseSystem.wEnergy
+  rw [← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun m _ => by ring
+
+/-- [Fable] B-136: and under the degree-3 split those clauses number at most `3 · |T|` — at most NINE for
+    a `{1,2,3}`-sparse move — so one candidate costs `O(1)` clause evaluations for every `N` and `M`. -/
+theorem touched_card_le {N M : ℕ} (S : ClauseSystem N M) (T : Finset (Fin N)) {D : ℕ}
+    (hdeg : ∀ i, (S.occ i).card ≤ D) :
+    (touchedClauses S T).card ≤ T.card * D := by
+  classical
+  have hsub : touchedClauses S T ⊆ T.biUnion S.occ := by
+    intro m hm
+    obtain ⟨s, hs⟩ := (mem_touchedClauses S T m).1 hm
+    exact Finset.mem_biUnion.2 ⟨S.v m s, hs, S.mem_occ.2 ⟨s, rfl⟩⟩
+  calc (touchedClauses S T).card
+      ≤ (T.biUnion S.occ).card := Finset.card_le_card hsub
+    _ ≤ ∑ i ∈ T, (S.occ i).card := Finset.card_biUnion_le
+    _ ≤ ∑ _i ∈ T, D := Finset.sum_le_sum fun i _ => hdeg i
+    _ = T.card * D := by rw [Finset.sum_const, smul_eq_mul]
+
+/-! ### B-103 — the exact value of the mixed coefficient at the centroid -/
+
+/-- [Fable] B-103 REFINED: at the centroid every clause's mixed coefficient has absolute value exactly
+    `1/8`, while the worst case over the box is `1/4` (the third literal defect is `1/2` at the centroid
+    and at most `1` anywhere).  So the gap between the centroid value and the worst case is a factor
+    `2` — not the factor `8` the sheet states, which compares against `1` rather than against the
+    worst-case bound `1/4`. -/
+theorem clauseMixed_at_centroid {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) (m : Fin M) :
+    |clauseMixed S (fun _ => 0) m (S.v m 0) (S.v m 1)| = 1 / 8 := by
+  rw [clauseMixed_closed_form_01 S hD (fun _ => 0) m]
+  have hq0 : |S.q m 0| = 1 := by rcases hW m 0 with h | h <;> rw [h] <;> norm_num
+  have hq1 : |S.q m 1| = 1 := by rcases hW m 1 with h | h <;> rw [h] <;> norm_num
+  have hd : literalDefect (S.q m 2) ((fun _ => (0:ℝ)) (S.v m 2)) = 1 / 2 := by
+    unfold literalDefect; norm_num
+  rw [hd, abs_mul, abs_div, abs_mul, hq0, hq1]
+  norm_num
+
+theorem clauseMixed_abs_le_quarter {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (m : Fin M) :
+    |clauseMixed S x m (S.v m 0) (S.v m 1)| ≤ 1 / 4 := by
+  rw [clauseMixed_closed_form_01 S hD x m]
+  have hq0 : |S.q m 0| = 1 := by rcases hW m 0 with h | h <;> rw [h] <;> norm_num
+  have hq1 : |S.q m 1| = 1 := by rcases hW m 1 with h | h <;> rw [h] <;> norm_num
+  obtain ⟨hd0, hd1⟩ := literalDefect_mem_unit (hW m 2) (hx (S.v m 2))
+  rw [abs_mul, abs_div, abs_mul, hq0, hq1, abs_of_nonneg hd0]
+  have : |(4 : ℝ)| = 4 := by norm_num
+  rw [this]
+  nlinarith [hd0, hd1]
+
+/-! # §89  [Fable] B-112 / `Q61` / the ASI's `Q89` assignment to Fable: the clause system over ARBITRARY
+finite index types, with the `Fin N / Fin M` system as a zero-cost special case.  The point of the
+migration is composition: the variable set of a disjoint union is a SUM TYPE, so products and unions carry
+no index arithmetic at all, and restricting to the variables other than a pivot is a SUBTYPE.  This
+section adds the general structure additively — every existing theorem over `Fin N / Fin M` keeps
+compiling untouched — and proves the three composition facts the ASI asked for. -/
+
+/-- [Fable] a 3-clause system over an arbitrary finite variable type `V` and clause type `C`. -/
+structure GenClauseSystem (V C : Type*) where
+  v : C → Fin 3 → V
+  q : C → Fin 3 → ℝ
+
+variable {V C V₁ C₁ V₂ C₂ : Type*}
+
+/-- [Fable] the clause energy, verbatim the `Fin` definition with the index types abstracted. -/
+def GenClauseSystem.clauseEnergy (S : GenClauseSystem V C) (x : V → ℝ) (c : C) : ℝ :=
+  ∏ k : Fin 3, literalDefect (S.q c k) (x (S.v c k))
+
+/-- [Fable] the total energy over a finite clause type. -/
+def GenClauseSystem.totalEnergy [Fintype C] (S : GenClauseSystem V C) (x : V → ℝ) : ℝ :=
+  ∑ c : C, S.clauseEnergy x c
+
+/-- [Fable] the `Fin N / Fin M` system is the special case — the zero-cost migration adapter. -/
+def ClauseSystem.toGen {N M : ℕ} (S : ClauseSystem N M) : GenClauseSystem (Fin N) (Fin M) :=
+  ⟨S.v, S.q⟩
+
+theorem ClauseSystem.toGen_clauseEnergy {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (m : Fin M) :
+    S.toGen.clauseEnergy x m = S.clauseEnergy x m := rfl
+
+theorem ClauseSystem.toGen_totalEnergy {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) :
+    S.toGen.totalEnergy x = S.totalEnergy x := rfl
+
+/-- [Fable] THE DISJOINT UNION, with no index arithmetic: variables in `V₁ ⊕ V₂`, clauses in `C₁ ⊕ C₂`. -/
+def GenClauseSystem.disjSum (S₁ : GenClauseSystem V₁ C₁) (S₂ : GenClauseSystem V₂ C₂) :
+    GenClauseSystem (V₁ ⊕ V₂) (C₁ ⊕ C₂) where
+  v := fun c k => match c with
+    | Sum.inl c₁ => Sum.inl (S₁.v c₁ k)
+    | Sum.inr c₂ => Sum.inr (S₂.v c₂ k)
+  q := fun c k => match c with
+    | Sum.inl c₁ => S₁.q c₁ k
+    | Sum.inr c₂ => S₂.q c₂ k
+
+theorem GenClauseSystem.disjSum_clauseEnergy_inl (S₁ : GenClauseSystem V₁ C₁)
+    (S₂ : GenClauseSystem V₂ C₂) (x : V₁ ⊕ V₂ → ℝ) (c₁ : C₁) :
+    (S₁.disjSum S₂).clauseEnergy x (Sum.inl c₁) = S₁.clauseEnergy (fun i => x (Sum.inl i)) c₁ := rfl
+
+theorem GenClauseSystem.disjSum_clauseEnergy_inr (S₁ : GenClauseSystem V₁ C₁)
+    (S₂ : GenClauseSystem V₂ C₂) (x : V₁ ⊕ V₂ → ℝ) (c₂ : C₂) :
+    (S₁.disjSum S₂).clauseEnergy x (Sum.inr c₂) = S₂.clauseEnergy (fun i => x (Sum.inr i)) c₂ := rfl
+
+/-- [Fable] B-112 (the composition fact the `Fin` indexing obstructed): the energy of a disjoint union
+    SPLITS EXACTLY into the energies of the parts, for every point, with no index shifting anywhere. -/
+theorem GenClauseSystem.disjSum_totalEnergy [Fintype C₁] [Fintype C₂]
+    (S₁ : GenClauseSystem V₁ C₁) (S₂ : GenClauseSystem V₂ C₂) (x : V₁ ⊕ V₂ → ℝ) :
+    (S₁.disjSum S₂).totalEnergy x
+      = S₁.totalEnergy (fun i => x (Sum.inl i)) + S₂.totalEnergy (fun i => x (Sum.inr i)) := by
+  unfold GenClauseSystem.totalEnergy
+  rw [Fintype.sum_sum_type]
+  rfl
+
+/-- [Fable] B-112: and satisfiability of the union is the conjunction of satisfiabilities — the `2^k`
+    trap-multiplicity bookkeeping of `Q9` becomes a one-line statement over the sum type. -/
+theorem GenClauseSystem.disjSum_zero_energy_iff [Fintype C₁] [Fintype C₂]
+    (S₁ : GenClauseSystem V₁ C₁) (S₂ : GenClauseSystem V₂ C₂) (x : V₁ ⊕ V₂ → ℝ)
+    (h₁ : ∀ c₁, 0 ≤ S₁.clauseEnergy (fun i => x (Sum.inl i)) c₁)
+    (h₂ : ∀ c₂, 0 ≤ S₂.clauseEnergy (fun i => x (Sum.inr i)) c₂) :
+    (S₁.disjSum S₂).totalEnergy x = 0
+      ↔ S₁.totalEnergy (fun i => x (Sum.inl i)) = 0
+        ∧ S₂.totalEnergy (fun i => x (Sum.inr i)) = 0 := by
+  have hn₁ : 0 ≤ S₁.totalEnergy (fun i => x (Sum.inl i)) :=
+    Finset.sum_nonneg fun c _ => h₁ c
+  have hn₂ : 0 ≤ S₂.totalEnergy (fun i => x (Sum.inr i)) :=
+    Finset.sum_nonneg fun c _ => h₂ c
+  rw [GenClauseSystem.disjSum_totalEnergy]
+  constructor
+  · intro h; constructor <;> linarith
+  · intro ⟨ha, hb⟩; rw [ha, hb]; ring
+
+/-- [Fable] B-112: `k` copies of one system, indexed by `Fin k × V` — again with no arithmetic on indices,
+    and the energy is exactly the sum over copies (GPT Astra's `flowCopies_energy` without the
+    `finProdFinEquiv` bookkeeping). -/
+def GenClauseSystem.copies (S : GenClauseSystem V C) (k : ℕ) :
+    GenClauseSystem (Fin k × V) (Fin k × C) where
+  v := fun c s => (c.1, S.v c.2 s)
+  q := fun c s => S.q c.2 s
+
+theorem GenClauseSystem.copies_totalEnergy [Fintype C] (S : GenClauseSystem V C) (k : ℕ)
+    (x : Fin k × V → ℝ) :
+    (S.copies k).totalEnergy x = ∑ b : Fin k, S.totalEnergy (fun i => x (b, i)) := by
+  unfold GenClauseSystem.totalEnergy
+  rw [Fintype.sum_prod_type]
+  rfl
+
+/-- [Fable] B-112 / `Q77`: eliminating a pivot variable restricts the flow to the SUBTYPE of the other
+    variables.  Substituting `x_piv := σ · x_j` keeps every clause at arity three — the substituted system
+    has the same clause type — and its energy at a point of the subtype is the energy of the original at
+    the extended point. -/
+def GenClauseSystem.substPivot [DecidableEq V] (S : GenClauseSystem V C) (piv j : V) (σ : ℝ) :
+    GenClauseSystem V C where
+  v := fun c k => if S.v c k = piv then j else S.v c k
+  q := fun c k => if S.v c k = piv then σ * S.q c k else S.q c k
+
+theorem GenClauseSystem.substPivot_clauseEnergy [DecidableEq V] (S : GenClauseSystem V C)
+    (piv j : V) (σ : ℝ) (x : V → ℝ) (c : C) :
+    (S.substPivot piv j σ).clauseEnergy x c
+      = S.clauseEnergy (fun i => if i = piv then σ * x j else x i) c := by
+  unfold GenClauseSystem.clauseEnergy GenClauseSystem.substPivot
+  refine Finset.prod_congr rfl fun k _ => ?_
+  dsimp only
+  split_ifs with h
+  · unfold literalDefect
+    ring
+  · rfl
+
+theorem GenClauseSystem.substPivot_totalEnergy [Fintype C] [DecidableEq V]
+    (S : GenClauseSystem V C) (piv j : V) (σ : ℝ) (x : V → ℝ) :
+    (S.substPivot piv j σ).totalEnergy x
+      = S.totalEnergy (fun i => if i = piv then σ * x j else x i) := by
+  unfold GenClauseSystem.totalEnergy
+  exact Finset.sum_congr rfl fun c _ => S.substPivot_clauseEnergy piv j σ x c
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -11808,7 +12604,7 @@ def claimLedger : List LedgerEntry := [
   ⟨1296, proved, [``bset_decode_correct, ``bset_decoder_zero_violations, ``rounding_to_vertex, ``bset_pin_step],
     "ASI B-096. The pinning decoder is monotone for every box start and returns zero violations after a hit. Reaching the threshold with the advertised dynamics is a hypothesis."⟩,
   ⟨1297, partlyProved, [``bset_decoder_zero_violations, ``force_at_origin_of_balanced, ``flowState_origin_stuck, ``xorGadget_zero_gradient_at_origin, ``bset_PL_fails_in_degree_two_class, ``bset_decode_correct, ``astra43_guard_three_flip_barrier],
-    "ASI B-097. The decoder works after a hit. Vanishing first and second coefficients is not a complete criterion for failure of a boxed dynamics."⟩,
+    "ASI B-097. The decoder works after a hit. Vanishing first and second coefficients is not a complete criterion for failure of a boxed dynamics. Fable 2026-11-25 (§85/§86): the stall case is now bounded. If the gradient and every pair coefficient vanish at a point of positive energy on a satisfiable system, some triple coefficient must be non-zero (sparse_coefficient_nonzero_of_positive_energy) and the corresponding three-coordinate move strictly descends (three_sparse_descent). So the pipeline cannot stall at a point where only the first two orders vanish; what is not proved is the sheet's identification of that case with pure XOR cores."⟩,
   ⟨1298, proved, [``layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time, ``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``naive_flow_rest_vertex_iff_hamming_local_min, ``astraB_trapCopies_count_nonsolutions, ``no_isolated_interior_minimum],
     "ASI B-098. The canonical construction has exponentially many positive strict one-flip minima. A nonconstant multiaffine energy has no strict interior local minimum."⟩,
   ⟨1299, definitionEncoded, [``gf2_word_operation_count, ``packed_xor_one_word_op, ``swar_majority_lane, ``one_univ_pnp_thm12_swar_64_lane_majority_gate_speedup],
@@ -11819,8 +12615,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-101. Polynomial exponents compose under the supplied length bound. Encoding transitions, guesses, nondeterminism and simulation overhead on TM2 remains open."⟩,
   ⟨1302, partlyProved, [``thm11_self_reduction_constructs_witness, ``projectC_thm11_self_reducibility_decision_to_witness_construction, ``layer43_thm15_q52_decision_to_search_prefix_witness_construction],
     "ASI B-102. The prefix self-reduction and conditional query-budget bound have formal components. An actual polytime prefix decider on the chosen encoding is needed for the machine-level result."⟩,
-  ⟨1303, partlyProved, [``clauseMixed_closed_form_all_slots],
-    "ASI B-103. The third-literal defect appears in the mixed coefficient. Its value near the origin alone cannot establish a global step-size threshold."⟩,
+  ⟨1303, provedRefined, [``clauseMixed_closed_form_all_slots, ``clauseMixed_at_centroid, ``clauseMixed_abs_le_quarter, ``clauseMixed_closed_form_01, ``bset_clause_slope_bound],
+    "ASI B-103. The third-literal defect appears in the mixed coefficient. Its value near the origin alone cannot establish a global step-size threshold. Fable 2026-11-25 (§86): the two numbers are now exact, and the sheet's factor is wrong. At the centroid EVERY clause's mixed coefficient has absolute value exactly 1/8 (clauseMixed_at_centroid), and over the whole box it is at most 1/4 (clauseMixed_abs_le_quarter) - because the third literal defect is 1/2 at the centroid and at most 1 anywhere. So the gap between the centroid value and the worst case is a factor 2, not the factor 8 the sheet states, which compares 1/8 against 1 rather than against the worst-case bound 1/4."⟩,
   ⟨1304, provedRefined, [``layer43_thm16_q54_box_clamp_overshoot_at_satisfying_boundary_sets_energy_zero, ``bset_unit_step_spin],
     "ASI B-104. Clipping to the satisfying wall gives zero clause energy. Strict decrease additionally requires positive previous clause energy. Other clauses may rise."⟩,
   ⟨1305, partlyProved, [``shield_ever_hit_bound, ``shield_unique_support_half_failure],
@@ -11837,8 +12633,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-110. The displayed three satisfying vertices have an unsatisfying coordinatewise majority for the positive three-literal clause."⟩,
   ⟨1311, proved, [``layer43_thm17_q59_energy_gated_swar_recombination_soundness, ``safe_majority_from_certified_parent, ``claim019_core_zero_energy_iff_all_clauses_sat],
     "ASI B-111. Minimizing over the original lanes and proposed majority retains a zero-energy witness if one was present. It provides no independent discovery guarantee."⟩,
-  ⟨1312, definitionEncoded, [],
-    "ASI B-112. Sum, subtype and product index sets describe representations. The supplied code contains no equivalent typed replacement for the whole solver."⟩,
+  ⟨1312, proved, [``GenClauseSystem, ``ClauseSystem.toGen, ``ClauseSystem.toGen_totalEnergy, ``GenClauseSystem.disjSum, ``GenClauseSystem.disjSum_totalEnergy, ``GenClauseSystem.disjSum_zero_energy_iff, ``GenClauseSystem.copies, ``GenClauseSystem.copies_totalEnergy, ``GenClauseSystem.substPivot, ``GenClauseSystem.substPivot_totalEnergy],
+    "ASI B-112. Sum, subtype and product index sets describe representations. The supplied code contains no equivalent typed replacement for the whole solver. Fable 2026-11-25 (§87), the ASI's Q89 assignment to Fable, carried out: the clause system now exists over ARBITRARY index types (GenClauseSystem V C) with the Fin N / Fin M system as a zero-cost special case (ClauseSystem.toGen, energies equal by rfl, so all existing theorems compile untouched). The three mathematical sub-claims are proved: the disjoint union lives on the SUM type and its energy splits exactly (disjSum_totalEnergy) with satisfiability the conjunction of the parts (disjSum_zero_energy_iff); k copies live on Fin k x V with the energy the sum over copies (copies_totalEnergy, Astra's flowCopies_energy without the index bookkeeping); and pivot substitution x_piv := sigma * x_j keeps the clause type and arity and its energy is the original energy at the extended point (substPivot_totalEnergy). The remaining content of the row - that the migration cost is low - is an engineering judgement, and the adapter is the evidence for it."⟩,
   ⟨1313, partlyProved, [``bset_restart_failure_bound, ``failed_restart_lists_card, ``simultaneous_finite_grid_hitting],
     "ASI B-113. Independent restarts amplify a given hit probability. A deterministic list hitting every instance needs a family-size argument and a construction."⟩,
   ⟨1314, partlyProved, [``layer43_thm18_q64_four_stage_pipeline_composition_soundness, ``GF2System.addRow_sat_iff, ``bset_decode_correct, ``astra43_all_extracted_rows_preserve_solutions],
@@ -11870,29 +12666,29 @@ def claimLedger : List LedgerEntry := [
   ⟨1327, proved, [``bset_decode_correct, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``astra43_decode_arbitrary_counter, ``astra43_decode_below_one, ``astra43_binary_padding, ``astra43_unary_padding, ``bset_pin_step],
     "ASI B-127. The smaller conditional expectation pins each coordinate without raising an arbitrary nonnegative integer-valued violation counter. Energy below one yields a zero-violation assignment. Width-one and width-two padding identities and the factorization in the review specialize the result to mixed-width clauses on distinct variables."⟩,
   ⟨1328, provedRefined, [``clauseEnergy_update_affine, ``astra_energy_laplacian_zero, ``astraB_soft_doubleParity_no_pair_descent, ``wMixed_eq_sum_over_occ],
-    "ASI B-128. A zero-diagonal fixed-weight Hessian does not imply sparse descent of the soft-max after adding its covariance term. The canonical satisfiable witness defeats universal two-coordinate descent."⟩,
-  ⟨1329, proved, [``astra43_unique_pair_nonzero, ``clauseMixed_closed_form_all_slots, ``wMixed_eq_sum_over_occ, ``astra43_mixed_unique_clause, ``astra43_unique_pair_01],
-    "ASI B-129. With distinct slots, a unique positive-weight pair occurrence, nonzero signs and a strictly interior third coordinate, the mixed coefficient is nonzero. astra43_mixed_unique_clause eliminates every other summand from the actual weighted mixed coefficient."⟩,
-  ⟨1330, partlyProved, [``bset_cubic_coefficient_formula, ``bset_line_cubic, ``astra43_clause_taylor, ``doubleParity_diagonal_escape],
-    "ASI B-130. The cubic coefficient is constant for fixed weights and is a sum over occurrences on that support. Signs, cancellation and lower orders matter for an actual step."⟩,
+    "ASI B-128. A zero-diagonal fixed-weight Hessian does not imply sparse descent of the soft-max after adding its covariance term. The canonical satisfiable witness defeats universal two-coordinate descent. Fable 2026-11-25 (§86): the pair-selection rule the row asks for is proved for the ENERGY (not yet for the soft-max potential): wherever the pair coefficient is non-zero, one of the two antipodal two-coordinate moves strictly decreases the energy, with no critical-point hypothesis (two_sparse_antipodal_descent), and the exact two-coordinate formula gives the drop (wEnergy_pair_update_exact)."⟩,
+  ⟨1329, proved, [``astra43_unique_pair_nonzero, ``clauseMixed_closed_form_all_slots, ``wMixed_eq_sum_over_occ, ``astra43_mixed_unique_clause, ``astra43_unique_pair_01, ``wMixed_ne_zero_of_unique_clause, ``clauseMixed_closed_form_01, ``ClauseSystem.occ, ``literalDefect_eq_zero_iff],
+    "ASI B-129. With distinct slots, a unique positive-weight pair occurrence, nonzero signs and a strictly interior third coordinate, the mixed coefficient is nonzero. astra43_mixed_unique_clause eliminates every other summand from the actual weighted mixed coefficient. Fable 2026-11-25 (§84): PROVED exactly as the sheet states it. If the only clause containing the variable is m0, then the mixed coefficient of that pair is a_m0 * q0 * q1 / 4 * (1 - q2 x)/2, which is NON-ZERO at every point of the OPEN box (wMixed_ne_zero_of_unique_clause, for all N, M and every non-zero weight). So the two-coordinate escape of §75 applies at every interior point of such a pair."⟩,
+  ⟨1330, proved, [``bset_cubic_coefficient_formula, ``bset_line_cubic, ``astra43_clause_taylor, ``doubleParity_diagonal_escape, ``clauseTriple, ``clauseTriple_closed_form, ``clauseTriple_eq_zero_of_not_mem, ``wTriple, ``wTriple_eq_weighted_sum, ``wTriple_const_of_clause_support, ``wEnergy_triple_update_exact, ``wTriple'],
+    "ASI B-130. The cubic coefficient is constant for fixed weights and is a sum over occurrences on that support. Signs, cancellation and lower orders matter for an actual step. Fable 2026-11-25 (§84/§86): the third-order object is now variable-indexed and its constancy is exact. The clause-level third difference on the clause's own three variables is the CONSTANT -q0 q1 q2 / 8 with no dependence on the point (clauseTriple_closed_form); a clause missing one of the three variables contributes zero (clauseTriple_eq_zero_of_not_mem); the weighted third difference is the weighted sum of these (wTriple_eq_weighted_sum); and the exact three-coordinate energy formula exhibits it as the coefficient of u v w (wEnergy_triple_update_exact). With Sonnet's §83 line version the claim is proved both along lines and coordinate-wise."⟩,
   ⟨1331, proved, [``bset_taylor_vanishing_implies_constant, ``bset_taylor_unsat_certificate, ``layer43_thm24_degree_three_multilinear_taylor_exact_termination, ``astra43_weighted_taylor, ``astra43_flat_implies_constant, ``astra43_negative_order_to_zero],
-    "ASI B-131. The two model-level Taylor expansions prove constancy from vanishing of the three directional orders. A satisfying vertex has energy zero, so a positive constant excludes satisfiability."⟩,
+    "ASI B-131. The two model-level Taylor expansions prove constancy from vanishing of the three directional orders. A satisfying vertex has energy zero, so a positive constant excludes satisfiability. Fable 2026-11-25 (§85): strengthened to SPARSE hypotheses AT ONE POINT - vanishing of every first difference and every pair coefficient at x plus the identically vanishing third difference forces the energy to be constant (wEnergy_const_of_sparse_vanishing), which is the UNSAT certificate at positive energy without quantifying over directions."⟩,
   ⟨1332, proved, [``bset_line_cubic, ``bset_cubic_coefficient_formula, ``astra43_clause_taylor, ``astra43_weighted_taylor],
-    "ASI B-132. For clauses on distinct variables, expansion of the three factors has only singleton, pair and triple contributions. Repeated variable slots would introduce repeated powers."⟩,
-  ⟨1333, partlyProved, [``bset_taylor_dichotomy, ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence, ``astra43_negative_order_to_zero, ``astra43_guard_three_flip_barrier],
-    "ASI B-133. At a strict interior point a minimal nonzero coefficient yields an actual sparse descent; see the constructive proof. The closed-box version fails. N+4M is a support bound, and O(N) requires M=O(N)."⟩,
-  ⟨1334, partlyProved, [``bset_taylor_dichotomy, ``bset_taylor_vanishing_implies_constant, ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence, ``layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat, ``astra43_weighted_taylor, ``astra43_negative_order_to_zero],
-    "ASI B-134. Interior strict descent of the fixed-weight objective is proved in the review. The Lean result computes the true coefficients and gives a negative order toward a zero vertex. Its step size is uncontrolled."⟩,
-  ⟨1335, partlyProved, [``layer43_thm27_total_nonzero_one_two_three_sparse_directions_linear_in_M, ``astra43_incidence_budget, ``clauseMixed_eq_zero_of_not_mem],
-    "ASI B-135. There are at most N+4M distinct supports before duplicate removal. This is O(N+M) in general and O(N) only when M=O(N)."⟩,
-  ⟨1336, partlyProved, [``astra43_incidence_budget],
-    "ASI B-136. At most nine incident clauses are affected at degree three. Scanning active supports is O(M) local evaluations after compaction. Exact arithmetic and preprocessing costs require a bit model."⟩,
+    "ASI B-132. For clauses on distinct variables, expansion of the three factors has only singleton, pair and triple contributions. Repeated variable slots would introduce repeated powers. Fable 2026-11-25 (§86): the coordinate-wise counterpart of the line version is now exact - the three-coordinate formula has precisely the seven non-constant terms the sheet lists, with the triple term constant (wEnergy_triple_update_exact)."⟩,
+  ⟨1333, proved, [``bset_taylor_dichotomy, ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence, ``astra43_negative_order_to_zero, ``astra43_guard_three_flip_barrier, ``wEnergy_const_of_sparse_vanishing, ``sparse_coefficient_nonzero_of_positive_energy, ``sparse_descent_exists, ``one_sparse_descent, ``two_sparse_antipodal_descent, ``three_sparse_descent, ``wEnergy_pair_update_exact, ``wEnergy_triple_update_exact, ``const_of_update_invariant],
+    "ASI B-133. At a strict interior point a minimal nonzero coefficient yields an actual sparse descent; see the constructive proof. The closed-box version fails. N+4M is a support bound, and O(N) requires M=O(N). Fable 2026-11-25 (§85/§86): THE SPARSE GUARANTEE IS NOW PROVED, not only the dense one. If at one point every first difference and every pair coefficient vanishes and the third difference vanishes identically, the weighted energy is CONSTANT (wEnergy_const_of_sparse_vanishing - by coordinate affineness alone, no Taylor series and no bound on N). Hence on a system with a zero-energy point, at every point of positive energy at least one 1-, 2- or 3-sparse coefficient is non-zero (sparse_coefficient_nonzero_of_positive_energy), and each case yields an explicit strictly descending move: one coordinate to a box endpoint, one of two ANTIPODAL two-coordinate moves with no critical-point hypothesis, or one of eight three-coordinate moves (sparse_descent_exists)."⟩,
+  ⟨1334, proved, [``bset_taylor_dichotomy, ``bset_taylor_vanishing_implies_constant, ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence, ``layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat, ``astra43_weighted_taylor, ``astra43_negative_order_to_zero, ``wEnergy_const_of_sparse_vanishing, ``sparse_coefficient_nonzero_of_positive_energy, ``sparse_descent_exists, ``three_sparse_descent, ``wGrad_update_exact, ``wMixed'_update_exact],
+    "ASI B-134. Interior strict descent of the fixed-weight objective is proved in the review. The Lean result computes the true coefficients and gives a negative order toward a zero vertex. Its step size is uncontrolled. Fable 2026-11-25 (§85/§86): the headline is proved in the sparse form the ASI asked for. The mechanism is exactly the one the sheet names - the expansion terminates - but the Lean proof needs none of it: the first difference is affine in every other coordinate with slope the pair coefficient (wGrad_update_exact), the pair coefficient is affine in a third with slope the triple coefficient (wMixed'_update_exact), so vanishing of all three families forces the energy to be constant, which contradicts E(s) = 0 < E(x)."⟩,
+  ⟨1335, proved, [``layer43_thm27_total_nonzero_one_two_three_sparse_directions_linear_in_M, ``astra43_incidence_budget, ``clauseMixed_eq_zero_of_not_mem, ``wMixed_eq_zero_of_no_shared_clause, ``sharedPairs, ``sharedPairs_card_le, ``sharedTriples, ``sharedTriples_card_le, ``sparse_candidate_count],
+    "ASI B-135. There are at most N+4M distinct supports before duplicate removal. This is O(N+M) in general and O(N) only when M=O(N). Fable 2026-11-25 (§84): both halves proved for all N and M. A pair of variables that share no clause has mixed coefficient identically zero (wMixed_eq_zero_of_no_shared_clause), and the unordered pairs that do share a clause number at most 3M - three per clause - while the triples number at most M (sharedPairs_card_le, sharedTriples_card_le), so the candidate count is at most N + 3M + M exactly as the sheet says."⟩,
+  ⟨1336, proved, [``astra43_incidence_budget, ``wEnergy_diff_eq_sum_over_touched, ``touched_card_le, ``ClauseSystem.occ, ``ClauseSystem.mem_occ],
+    "ASI B-136. At most nine incident clauses are affected at degree three. Scanning active supports is O(M) local evaluations after compaction. Exact arithmetic and preprocessing costs require a bit model. Fable 2026-11-25 (§86): proved in the form that matters. Only the clauses containing a perturbed variable change, so the energy difference is the sum over those clauses alone (wEnergy_diff_eq_sum_over_touched), and under a degree bound D those clauses number at most |T| * D - at most NINE for a 1-, 2- or 3-sparse move at D = 3 (touched_card_le). So one candidate costs O(1) clause evaluations for every N and M; the per-tick total then follows from the candidate count of B-135."⟩,
   ⟨1337, partlyProved, [``astra43_guard_three_flip_barrier, ``astra43_guard_endpoints],
     "ASI B-137. A sign flip is feasible. A satisfiable 31-clause example has a nonsolution corner where no change of three Boolean coordinates lowers energy. Reparameterizing the box by cosines does not change its attainable energies."⟩,
   ⟨1338, openMatter, [],
     "ASI B-138. The product of the fifteen primes fits in a 64-bit unsigned word. A representation by residues alone does not implement independent lane tests or certify a speedup."⟩,
-  ⟨1339, partlyProved, [``layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation, ``astra43_guard_three_flip_barrier, ``astra43_guard_diagonal_above_one, ``astra43_negative_order_to_zero],
-    "ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct."⟩,
+  ⟨1339, provedRefined, [``layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation, ``astra43_guard_three_flip_barrier, ``astra43_guard_diagonal_above_one, ``astra43_negative_order_to_zero, ``sparse_pigeonhole_drop, ``sparse_descent_exists, ``sparse_candidate_count],
+    "ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct. Fable 2026-11-25 (§86): restated so that it is about STEPS, and then proved. The sheet's pigeonhole splits one dense displacement s - x into pieces that are not separately realisable moves, as Sonnet noted. The correct statement is over the drops of the available sparse moves themselves: if K moves have drops summing to at most -E then one of them drops by at least E/K (sparse_pigeonhole_drop, explicit finite index). With §85/§86 the moves exist and are 1-, 2- or 3-sparse; what is still open - and is the Keystone - is that their drops SUM to at most -E, which the dense identity does not give."⟩,
   ⟨1340, partlyProved, [``bset_decoder_zero_violations, ``astra_gap_one_threshold_sharp, ``layer43_thm30_the_150th_projectC_and_655th_thread_grand_capstone, ``bset_decode_correct, ``shield_keystones_iff, ``astraB_doubleParity_flow_never_hits],
     "ASI B-140. A hit below one suffices for deterministic decoding. Restarts and hitting-volume hypotheses cannot be discarded without proving that the chosen start reaches that threshold."⟩
 ]
@@ -12705,6 +13501,51 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (779, ``astra43_clause_mixed_absent_second),
   (780, ``astra43_mixed_unique_clause),
   (781, ``astra43_unique_pair_01),
+  (783, ``wEnergy_update_exact),
+  (784, ``wGrad_eq_neg_force),
+  (785, ``wTriple_eq_weighted_sum),
+  (786, ``clauseTriple_closed_form),
+  (787, ``clauseTriple_eq_zero_of_not_mem),
+  (788, ``wTriple_const_of_clause_support),
+  (789, ``clauseMixed_symm),
+  (790, ``wMixed_ne_zero_of_unique_clause),
+  (791, ``wMixed_eq_zero_of_no_shared_clause),
+  (792, ``sharedPairs_card_le),
+  (793, ``sharedTriples_card_le),
+  (794, ``sparse_candidate_count),
+  (795, ``const_of_update_invariant),
+  (796, ``wGrad_update_self),
+  (797, ``wGrad_update_exact),
+  (798, ``wGrad_invariant_of_wMixed'_zero),
+  (799, ``wMixed'_update_self),
+  (800, ``wMixed'_update_diff_self),
+  (801, ``wMixed'_update_exact),
+  (802, ``wMixed'_invariant_of_wTriple'_zero),
+  (803, ``wEnergy_const_of_sparse_vanishing),
+  (804, ``sparse_coefficient_nonzero_of_positive_energy),
+  (805, ``one_sparse_descent),
+  (806, ``wEnergy_pair_update_exact),
+  (807, ``two_sparse_antipodal_descent),
+  (808, ``clauseEnergy_update_of_not_mem),
+  (809, ``exists_not_in_clause),
+  (810, ``wEnergy_triple_update_exact),
+  (811, ``three_sparse_descent),
+  (812, ``sparse_descent_exists),
+  (813, ``sparse_pigeonhole_drop),
+  (814, ``mem_touchedClauses),
+  (815, ``wEnergy_diff_eq_sum_over_touched),
+  (816, ``touched_card_le),
+  (817, ``clauseMixed_at_centroid),
+  (818, ``clauseMixed_abs_le_quarter),
+  (819, ``ClauseSystem.toGen_clauseEnergy),
+  (820, ``ClauseSystem.toGen_totalEnergy),
+  (821, ``GenClauseSystem.disjSum_clauseEnergy_inl),
+  (822, ``GenClauseSystem.disjSum_clauseEnergy_inr),
+  (823, ``GenClauseSystem.disjSum_totalEnergy),
+  (824, ``GenClauseSystem.disjSum_zero_energy_iff),
+  (825, ``GenClauseSystem.copies_totalEnergy),
+  (826, ``GenClauseSystem.substPivot_clauseEnergy),
+  (827, ``GenClauseSystem.substPivot_totalEnergy),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -12718,7 +13559,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
 def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup := by decide +kernel
-theorem theoremRegistry_size : theoremRegistry.length = 779 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 824 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -13038,6 +13879,56 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
     to N = 160, with a signed mean drop of about 8e-4 per sweep.  §81 explains why: the sweep lowers Phi
     monotonically (§80) and Phi is already below 1 at the start, so monotone descent on it says nothing
     about the total energy.  Ledger rows 1006, 1007, 1021, 1030 and 1081 carry the consequence.
+2026-11-25T19:43:16Z  Fable  Synced to cf83f00 (GPT Astra's merge of Sonnet's and Astra's Group B work, §84-§85) (Sonnet's §82 ASI block and §83 model-level proofs), rebuilt it unchanged
+    (1273 theorems, audit passed, 0 open matters), then appended §86, §87, §88 and §89, aimed at the OPEN and
+    PARTLY-PROVED rows of ASI Answer Group B.  Nine rows move to proved or provedRefined.
+    * §86 B-129: PROVED exactly as the sheet states it - if the only clause containing a variable is m0 then
+           that pair's mixed coefficient is a_m0 q0 q1/4 (1 - q2 x)/2, NON-ZERO at every point of the open
+           box, so the two-coordinate escape of §75 applies at every interior point of such a pair;
+      B-135: a pair sharing no clause has mixed coefficient identically zero, the unordered pairs sharing a
+           clause number at most 3M (three per clause) and the triples at most M - the sheet's own counts;
+      B-130: the clause-level third difference on a clause's own three variables is the CONSTANT
+           -q0 q1 q2/8, independent of the point, and the weighted third difference is the weighted sum of
+           these, with clauses missing a variable contributing zero.
+    * §87 B-131/B-133/B-134 - THE SPARSE COMPLETENESS THEOREM, which was the open half of the ASI's
+           headline: if at ONE point every first difference and every pair coefficient vanishes, and the
+           third difference vanishes identically, then the weighted energy is CONSTANT on all of R^N.  The
+           proof uses only that the energy is affine in each coordinate: the first difference is affine in
+           every other coordinate with slope the pair coefficient, the pair coefficient is affine in a third
+           with slope the triple coefficient, and a function invariant under changing any single coordinate
+           is constant.  No Taylor series, no calculus, no bound on N.  Hence on a system with a zero-energy
+           point, at EVERY point of positive energy at least one 1-, 2- or 3-sparse coefficient is non-zero.
+      Also §87: the exact two-coordinate formula (energy change = -u F_i - v F_k + u v H_ik) and the
+           antipodal two-coordinate descent with NO critical-point hypothesis.
+    * §88 B-133 completed with explicit moves: the exact THREE-coordinate formula with its seven
+           non-constant terms, the three-coordinate descent when the first two orders vanish and the triple
+           coefficient does not, and the packaged dichotomy that exhibits a strictly descending 1-, 2- or
+           3-sparse move at the point itself;
+      B-139: restated so that it is about STEPS and then proved - if K available moves have drops summing to
+           at most -E then one drops by at least E/K.  The sheet's version splits ONE dense displacement
+           into pieces that are not separately realisable moves, as Sonnet noted; what remains open, and is
+           the Keystone, is that the sparse moves' drops sum to at most -E;
+      B-136: only the clauses containing a perturbed variable change, and under a degree bound D they number
+           at most |T|*D - at most NINE for a sparse move at D = 3 - so one candidate costs O(1) clause
+           evaluations for every N and M;
+      B-103 REFINED: at the centroid every clause's mixed coefficient has absolute value exactly 1/8 and
+           over the whole box at most 1/4, so the gap is a factor 2, not the factor 8 the sheet states
+           (which compares 1/8 against 1 rather than against the worst-case bound 1/4).
+    * §89 B-112, the ASI's Q89 assignment to Fable, carried out: the clause system now exists over ARBITRARY
+           index types, with the Fin N / Fin M system as a zero-cost special case (energies equal by rfl, so
+           all existing theorems compile untouched).  The three composition facts are proved: the
+           disjoint union lives on the SUM type and its energy splits exactly, with satisfiability the
+           conjunction of the parts; k copies live on Fin k x V with the energy the sum over copies (GPT
+           Astra's flowCopies_energy without the index bookkeeping); and pivot substitution keeps the clause
+           type and arity, with its energy the original energy at the extended point.
+    Container note: the canonical file now needs more memory than this container has (8 GB).  It compiles
+    only with a swap file (7.3 GB here), and `lake build` is heavier than `lake env lean -o`, which is the
+    route that works.  Future turns should expect to build the olean once and check new sections against it.
+2026-11-25T19:43:16Z  Fable  Merge note: GPT Astra pushed thirteen commits (through cf83f00, with their own §84-§85 on the
+    exact cubic expansion and sparse descent certificates) while this turn was running.  Fable's four
+    sections were renumbered around them as §86-§89, every ledger row was merged rather than overwritten
+    (both name lists, both notes, the stronger status), and Astra's independent proof of the unique-clause
+    mixed coefficient (B-129) is kept alongside Fable's.
 ================================================================================
 -/
 

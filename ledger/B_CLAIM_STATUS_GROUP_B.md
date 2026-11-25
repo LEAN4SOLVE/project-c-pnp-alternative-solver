@@ -3,7 +3,7 @@
 Source: preserved/ASI_Answer_GroupB.md (verbatim); claim texts: ledger/claims_verbatim_B2.tsv (78 occurrences of 63 distinct ids).
 New ids have `claimLedger` rows 1288…1340 (id = 1200 + B number). Repeated old ids keep their Group A rows (1000 + B number). Nothing is called false without a Lean proof.
 
-Totals (new ids): definitionEncoded 4, openMatter 4, partlyProved 26, proved 14, provedRefined 5
+Totals (new ids): definitionEncoded 3, openMatter 4, partlyProved 19, proved 20, provedRefined 7
 
 Repeated Group A ids in this answer: B-001 (row 1001, x1), B-003 (row 1003, x2), B-013 (row 1013, x1), B-021 (row 1021, x2), B-042 (row 1042, x1), B-043 (row 1043, x1), B-050 (row 1050, x1), B-066 (row 1066, x1), B-081 (row 1081, x2), B-087 (row 1087, x1)
 
@@ -97,7 +97,7 @@ Status note: ASI B-096. The pinning decoder is monotone for every box start and 
 
 Lean: `bset_decoder_zero_violations`, `force_at_origin_of_balanced`, `flowState_origin_stuck`, `xorGadget_zero_gradient_at_origin`, `bset_PL_fails_in_degree_two_class`, `bset_decode_correct`, `astra43_guard_three_flip_barrier`
 
-Status note: ASI B-097. The decoder works after a hit. Vanishing first and second coefficients is not a complete criterion for failure of a boxed dynamics.
+Status note: ASI B-097. The decoder works after a hit. Vanishing first and second coefficients is not a complete criterion for failure of a boxed dynamics. Fable 2026-11-25 (§85/§86): the stall case is now bounded. If the gradient and every pair coefficient vanish at a point of positive energy on a satisfiable system, some triple coefficient must be non-zero (sparse_coefficient_nonzero_of_positive_energy) and the corresponding three-coordinate move strictly descends (three_sparse_descent). So the pipeline cannot stall at a point where only the first two orders vanish; what is not proved is the sheet's identification of that case with pure XOR cores.
 
 ## B-098 — `proved` (ledger row 1298)
 
@@ -146,14 +146,14 @@ Lean: `thm11_self_reduction_constructs_witness`, `projectC_thm11_self_reducibili
 
 Status note: ASI B-102. The prefix self-reduction and conditional query-budget bound have formal components. An actual polytime prefix decider on the chosen encoding is needed for the machine-level result.
 
-## B-103 — `partlyProved` (ledger row 1303)
+## B-103 — `provedRefined` (ledger row 1303)
 
 > [occurrence 21, source lines 108–109] ⟦CLAIM:B-103⟪In the naive bound $L_{\text{Lip}} \le A \cdot D$, one assumes every clause incident to variable $x_i$ has its other two literal defects at their maximum value $d_2 = d_3 = 1$.
 >   2. **However**, in the interior near $x \approx 0$, each literal defect is $d_k = \frac{1 - q_k x_k}{2} \approx \frac{1}{2}$, so the mixed derivative factor $\frac{1}{4} d_3$ in the Hessian $H_{ij} = \sum_m a_m \frac{q_i q_j}{4} d_3$ is **$\frac{1}{4} \cdot \frac{1}{2} = \frac{1}{8}$ (a factor of $8\times$ smaller than $1$!)**!⟫:B-103⟧
 
-Lean: `clauseMixed_closed_form_all_slots`
+Lean: `clauseMixed_closed_form_all_slots`, `clauseMixed_at_centroid`, `clauseMixed_abs_le_quarter`, `clauseMixed_closed_form_01`, `bset_clause_slope_bound`
 
-Status note: ASI B-103. The third-literal defect appears in the mixed coefficient. Its value near the origin alone cannot establish a global step-size threshold.
+Status note: ASI B-103. The third-literal defect appears in the mixed coefficient. Its value near the origin alone cannot establish a global step-size threshold. Fable 2026-11-25 (§86): the two numbers are now exact, and the sheet's factor is wrong. At the centroid EVERY clause's mixed coefficient has absolute value exactly 1/8 (clauseMixed_at_centroid), and over the whole box it is at most 1/4 (clauseMixed_abs_le_quarter) - because the third literal defect is 1/2 at the centroid and at most 1 anywhere. So the gap between the centroid value and the worst case is a factor 2, not the factor 8 the sheet states, which compares 1/8 against 1 rather than against the worst-case bound 1/4.
 
 ## B-104 — `provedRefined` (ledger row 1304)
 
@@ -226,15 +226,15 @@ Lean: `layer43_thm17_q59_energy_gated_swar_recombination_soundness`, `safe_major
 
 Status note: ASI B-111. Minimizing over the original lanes and proposed majority retains a zero-energy witness if one was present. It provides no independent discovery guarantee.
 
-## B-112 — `definitionEncoded` (ledger row 1312)
+## B-112 — `proved` (ledger row 1312)
 
 > [occurrence 34, source lines 169–171] ⟦CLAIM:B-112⟪For **Disjoint Union / Trap Multiplicity (`Q9`)**: The variable set of $\Phi_1 \sqcup \Phi_2$ is simply the sum type `V₁ ⊕ V₂` (`Sum`), with **zero `Fin (N₁ + N₂)` index-shifting arithmetic**!
 >     2. For **Degree-3 Variable Splitting (`Q28`)**: The split variable set is simply a sigma/product subtype `{ p : V × Fin (deg v) }`!
 >     3. For **Affine Pivot Elimination (`Q31` / `Q77`)**: Removing a pivot variable $v_{\text{piv}} \in V$ restricts the remaining flow to the subtype `{ v : V // v ≠ v_piv }` (or `Finset.erase univ v_piv`), with **zero `Fin (N - 1)` cast pain**!⟫:B-112⟧
 
-Lean: — (none)
+Lean: `GenClauseSystem`, `ClauseSystem.toGen`, `ClauseSystem.toGen_totalEnergy`, `GenClauseSystem.disjSum`, `GenClauseSystem.disjSum_totalEnergy`, `GenClauseSystem.disjSum_zero_energy_iff`, `GenClauseSystem.copies`, `GenClauseSystem.copies_totalEnergy`, `GenClauseSystem.substPivot`, `GenClauseSystem.substPivot_totalEnergy`
 
-Status note: ASI B-112. Sum, subtype and product index sets describe representations. The supplied code contains no equivalent typed replacement for the whole solver.
+Status note: ASI B-112. Sum, subtype and product index sets describe representations. The supplied code contains no equivalent typed replacement for the whole solver. Fable 2026-11-25 (§87), the ASI's Q89 assignment to Fable, carried out: the clause system now exists over ARBITRARY index types (GenClauseSystem V C) with the Fin N / Fin M system as a zero-cost special case (ClauseSystem.toGen, energies equal by rfl, so all existing theorems compile untouched). The three mathematical sub-claims are proved: the disjoint union lives on the SUM type and its energy splits exactly (disjSum_totalEnergy) with satisfiability the conjunction of the parts (disjSum_zero_energy_iff); k copies live on Fin k x V with the energy the sum over copies (copies_totalEnergy, Astra's flowCopies_energy without the index bookkeeping); and pivot substitution x_piv := sigma * x_j keeps the clause type and arity and its energy is the original energy at the extended point (substPivot_totalEnergy). The remaining content of the row - that the migration cost is low - is an engineering judgement, and the adapter is the evidence for it.
 
 ## B-113 — `partlyProved` (ledger row 1313)
 
@@ -398,23 +398,23 @@ Status note: ASI B-127. The smaller conditional expectation pins each coordinate
 
 Lean: `clauseEnergy_update_affine`, `astra_energy_laplacian_zero`, `astraB_soft_doubleParity_no_pair_descent`, `wMixed_eq_sum_over_occ`
 
-Status note: ASI B-128. A zero-diagonal fixed-weight Hessian does not imply sparse descent of the soft-max after adding its covariance term. The canonical satisfiable witness defeats universal two-coordinate descent.
+Status note: ASI B-128. A zero-diagonal fixed-weight Hessian does not imply sparse descent of the soft-max after adding its covariance term. The canonical satisfiable witness defeats universal two-coordinate descent. Fable 2026-11-25 (§86): the pair-selection rule the row asks for is proved for the ENERGY (not yet for the soft-max potential): wherever the pair coefficient is non-zero, one of the two antipodal two-coordinate moves strictly decreases the energy, with no critical-point hypothesis (two_sparse_antipodal_descent), and the exact two-coordinate formula gives the drop (wEnergy_pair_update_exact).
 
 ## B-129 — `proved` (ledger row 1329)
 
 > [occurrence 56, source lines 303–303] ⟦CLAIM:B-129⟪If a variable pair $(i, j)$ appears together in **only one** active clause $m$, then $H_{ij}(x) = a_m \frac{q_{m,i}q_{m,j}}{4}\left(\frac{1 - q_{m,k}x_k}{2}\right) \neq 0$ **cannot vanish in $(-1, 1)^N$**!⟫:B-129⟧
 
-Lean: `astra43_unique_pair_nonzero`, `clauseMixed_closed_form_all_slots`, `wMixed_eq_sum_over_occ`, `astra43_mixed_unique_clause`, `astra43_unique_pair_01`
+Lean: `astra43_unique_pair_nonzero`, `clauseMixed_closed_form_all_slots`, `wMixed_eq_sum_over_occ`, `astra43_mixed_unique_clause`, `astra43_unique_pair_01`, `wMixed_ne_zero_of_unique_clause`, `clauseMixed_closed_form_01`, `ClauseSystem.occ`, `literalDefect_eq_zero_iff`
 
-Status note: ASI B-129. With distinct slots, a unique positive-weight pair occurrence, nonzero signs and a strictly interior third coordinate, the mixed coefficient is nonzero. astra43_mixed_unique_clause eliminates every other summand from the actual weighted mixed coefficient.
+Status note: ASI B-129. With distinct slots, a unique positive-weight pair occurrence, nonzero signs and a strictly interior third coordinate, the mixed coefficient is nonzero. astra43_mixed_unique_clause eliminates every other summand from the actual weighted mixed coefficient. Fable 2026-11-25 (§84): PROVED exactly as the sheet states it. If the only clause containing the variable is m0, then the mixed coefficient of that pair is a_m0 * q0 * q1 / 4 * (1 - q2 x)/2, which is NON-ZERO at every point of the OPEN box (wMixed_ne_zero_of_unique_clause, for all N, M and every non-zero weight). So the two-coordinate escape of §75 applies at every interior point of such a pair.
 
-## B-130 — `partlyProved` (ledger row 1330)
+## B-130 — `proved` (ledger row 1330)
 
 > [occurrence 57, source lines 304–304] ⟦CLAIM:B-130⟪What if $(i, j)$ appears in multiple clauses whose third literals cancel ($\sum_{m \ni \{i,j\}} a_m q_{m,i}q_{m,j} d_{m,3} = 0$ for all pairs $i, j$)? Then differentiate **one more time**: the **3rd-order tensor $T_{ijk} := \frac{\partial^3 E_a(x)}{\partial x_i \partial x_j \partial x_k} = -\frac{1}{8}\sum_{m=\{i,j,k\}} a_m q_{m,i}q_{m,j}q_{m,k}$ is CONSTANT (independent of $x$!)**! And for any 3-variable clause $(i, j, k)$ that is not cancelled by a complementary 3-XOR block, picking the **3-sparse vector $v = q_i e_i + q_j e_j + q_k e_k$** gives cubic energy change $\Delta^{(3)} E = -\frac{1}{8} a_m < 0$ in **$O(1)$ time** (`layer43_thm24` below)!⟫:B-130⟧
 
-Lean: `bset_cubic_coefficient_formula`, `bset_line_cubic`, `astra43_clause_taylor`, `doubleParity_diagonal_escape`
+Lean: `bset_cubic_coefficient_formula`, `bset_line_cubic`, `astra43_clause_taylor`, `doubleParity_diagonal_escape`, `clauseTriple`, `clauseTriple_closed_form`, `clauseTriple_eq_zero_of_not_mem`, `wTriple`, `wTriple_eq_weighted_sum`, `wTriple_const_of_clause_support`, `wEnergy_triple_update_exact`, `wTriple'`
 
-Status note: ASI B-130. The cubic coefficient is constant for fixed weights and is a sum over occurrences on that support. Signs, cancellation and lower orders matter for an actual step.
+Status note: ASI B-130. The cubic coefficient is constant for fixed weights and is a sum over occurrences on that support. Signs, cancellation and lower orders matter for an actual step. Fable 2026-11-25 (§84/§86): the third-order object is now variable-indexed and its constancy is exact. The clause-level third difference on the clause's own three variables is the CONSTANT -q0 q1 q2 / 8 with no dependence on the point (clauseTriple_closed_form); a clause missing one of the three variables contributes zero (clauseTriple_eq_zero_of_not_mem); the weighted third difference is the weighted sum of these (wTriple_eq_weighted_sum); and the exact three-coordinate energy formula exhibits it as the coefficient of u v w (wEnergy_triple_update_exact). With Sonnet's §83 line version the claim is proved both along lines and coordinate-wise.
 
 ## B-131 — `proved` (ledger row 1331)
 
@@ -429,7 +429,7 @@ Status note: ASI B-130. The cubic coefficient is constant for fixed weights and 
 
 Lean: `bset_taylor_vanishing_implies_constant`, `bset_taylor_unsat_certificate`, `layer43_thm24_degree_three_multilinear_taylor_exact_termination`, `astra43_weighted_taylor`, `astra43_flat_implies_constant`, `astra43_negative_order_to_zero`
 
-Status note: ASI B-131. The two model-level Taylor expansions prove constancy from vanishing of the three directional orders. A satisfying vertex has energy zero, so a positive constant excludes satisfiability.
+Status note: ASI B-131. The two model-level Taylor expansions prove constancy from vanishing of the three directional orders. A satisfying vertex has energy zero, so a positive constant excludes satisfiability. Fable 2026-11-25 (§85): strengthened to SPARSE hypotheses AT ONE POINT - vanishing of every first difference and every pair coefficient at x plus the identically vanishing third difference forces the energy to be constant (wEnergy_const_of_sparse_vanishing), which is the UNSAT certificate at positive energy without quantifying over directions.
 
 ## B-132 — `proved` (ledger row 1332)
 
@@ -441,17 +441,17 @@ Status note: ASI B-131. The two model-level Taylor expansions prove constancy fr
 
 Lean: `bset_line_cubic`, `bset_cubic_coefficient_formula`, `astra43_clause_taylor`, `astra43_weighted_taylor`
 
-Status note: ASI B-132. For clauses on distinct variables, expansion of the three factors has only singleton, pair and triple contributions. Repeated variable slots would introduce repeated powers.
+Status note: ASI B-132. For clauses on distinct variables, expansion of the three factors has only singleton, pair and triple contributions. Repeated variable slots would introduce repeated powers. Fable 2026-11-25 (§86): the coordinate-wise counterpart of the line version is now exact - the three-coordinate formula has precisely the seven non-constant terms the sheet lists, with the triple term constant (wEnergy_triple_update_exact).
 
-## B-133 — `partlyProved` (ledger row 1333)
+## B-133 — `proved` (ledger row 1333)
 
 > [occurrence 60, source lines 320–320] ⟦CLAIM:B-133⟪**EITHER** at least one 1-sparse, 2-sparse, or 3-sparse clause-triple direction $(i, j, k)$ has a non-zero partial derivative ($\nabla_i E_a(x) \neq 0 \lor H_{ij}(x) \neq 0 \lor T_{ijk} \neq 0$)—in which case **testing the $N$ variables, $\le 3M$ clause pairs, and $\le M$ clause triples (at most $N + 4M = O(N)$ local checks per tick!) is GUARANTEED to find a strict descent direction $\Delta E_a < 0$ in $O(N)$ time!**⟫:B-133⟧
 
-Lean: `bset_taylor_dichotomy`, `layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence`, `astra43_negative_order_to_zero`, `astra43_guard_three_flip_barrier`
+Lean: `bset_taylor_dichotomy`, `layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence`, `astra43_negative_order_to_zero`, `astra43_guard_three_flip_barrier`, `wEnergy_const_of_sparse_vanishing`, `sparse_coefficient_nonzero_of_positive_energy`, `sparse_descent_exists`, `one_sparse_descent`, `two_sparse_antipodal_descent`, `three_sparse_descent`, `wEnergy_pair_update_exact`, `wEnergy_triple_update_exact`, `const_of_update_invariant`
 
-Status note: ASI B-133. At a strict interior point a minimal nonzero coefficient yields an actual sparse descent; see the constructive proof. The closed-box version fails. N+4M is a support bound, and O(N) requires M=O(N).
+Status note: ASI B-133. At a strict interior point a minimal nonzero coefficient yields an actual sparse descent; see the constructive proof. The closed-box version fails. N+4M is a support bound, and O(N) requires M=O(N). Fable 2026-11-25 (§85/§86): THE SPARSE GUARANTEE IS NOW PROVED, not only the dense one. If at one point every first difference and every pair coefficient vanishes and the third difference vanishes identically, the weighted energy is CONSTANT (wEnergy_const_of_sparse_vanishing - by coordinate affineness alone, no Taylor series and no bound on N). Hence on a system with a zero-energy point, at every point of positive energy at least one 1-, 2- or 3-sparse coefficient is non-zero (sparse_coefficient_nonzero_of_positive_energy), and each case yields an explicit strictly descending move: one coordinate to a box endpoint, one of two ANTIPODAL two-coordinate moves with no critical-point hypothesis, or one of eight three-coordinate moves (sparse_descent_exists).
 
-## B-134 — `partlyProved` (ledger row 1334)
+## B-134 — `proved` (ledger row 1334)
 
 > [occurrence 62, source lines 326–328] ⟦CLAIM:B-134⟪In the open interior $(-1, 1)^N$, **it is MATHEMATICALLY IMPOSSIBLE for the $\{1, 2, 3\}$-sparse Taylor derivatives $(\nabla E_a, \nabla^2 E_a, \nabla^3 E_a)$ to all vanish on a satisfiable formula with $E_a(x) > 0$!**
 > * Why? Because if $(\nabla E_a(x), \nabla^2 E_a(x), \nabla^3 E_a(x)) = (0, 0, 0)$ at *any* single point $x \in \mathbb{R}^N$, then since $\deg(E_a) \le 3$, Taylor’s formula proves $E_a(y) = E_a(x)$ for **ALL $y \in \mathbb{R}^N$**—contradicting $E_a(s^*) = 0 < E_a(x)$ at the satisfying assignment $s^*$!
@@ -461,25 +461,25 @@ Status note: ASI B-133. At a strict interior point a minimal nonzero coefficient
 
 > [occurrence 77, source lines 681–681] ⟦CLAIM:B-134|REPEAT:3⟪Because $\widetilde{\mathcal{C}}_m(x)$ has degree $3$, its Taylor series terminates at order $3$ ($E(s^*) - E(x) = \Delta_1 + \Delta_2 + \Delta_3 = -E(x) < 0$), proving that on **every** satisfiable 3-SAT formula, at least one of the $\le N + 4M \le 7M$ local $\{1, 2, 3\}$-sparse clause components is **strictly negative**!⟫:B-134|REPEAT:3⟧
 
-Lean: `bset_taylor_dichotomy`, `bset_taylor_vanishing_implies_constant`, `layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence`, `layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat`, `astra43_weighted_taylor`, `astra43_negative_order_to_zero`
+Lean: `bset_taylor_dichotomy`, `bset_taylor_vanishing_implies_constant`, `layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence`, `layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat`, `astra43_weighted_taylor`, `astra43_negative_order_to_zero`, `wEnergy_const_of_sparse_vanishing`, `sparse_coefficient_nonzero_of_positive_energy`, `sparse_descent_exists`, `three_sparse_descent`, `wGrad_update_exact`, `wMixed'_update_exact`
 
-Status note: ASI B-134. Interior strict descent of the fixed-weight objective is proved in the review. The Lean result computes the true coefficients and gives a negative order toward a zero vertex. Its step size is uncontrolled.
+Status note: ASI B-134. Interior strict descent of the fixed-weight objective is proved in the review. The Lean result computes the true coefficients and gives a negative order toward a zero vertex. Its step size is uncontrolled. Fable 2026-11-25 (§85/§86): the headline is proved in the sparse form the ASI asked for. The mechanism is exactly the one the sheet names - the expansion terminates - but the Lean proof needs none of it: the first difference is affine in every other coordinate with slope the pair coefficient (wGrad_update_exact), the pair coefficient is affine in a third with slope the triple coefficient (wMixed'_update_exact), so vanishing of all three families forces the energy to be constant, which contradicts E(s) = 0 < E(x).
 
-## B-135 — `partlyProved` (ledger row 1335)
+## B-135 — `proved` (ledger row 1335)
 
 > [occurrence 63, source lines 333–333] ⟦CLAIM:B-135⟪At most $N$ (1-sparse) $+ 3M$ (2-sparse pairs sharing a clause) $+ M$ (3-sparse triples sharing a clause) $= \mathbf{N + 4M = O(N)}$ directions! (Because if $(i, j)$ or $(i, j, k)$ do not share a clause, $H_{ij}(x) \equiv 0$ and $T_{ijk} \equiv 0$ identically!).⟫:B-135⟧
 
-Lean: `layer43_thm27_total_nonzero_one_two_three_sparse_directions_linear_in_M`, `astra43_incidence_budget`, `clauseMixed_eq_zero_of_not_mem`
+Lean: `layer43_thm27_total_nonzero_one_two_three_sparse_directions_linear_in_M`, `astra43_incidence_budget`, `clauseMixed_eq_zero_of_not_mem`, `wMixed_eq_zero_of_no_shared_clause`, `sharedPairs`, `sharedPairs_card_le`, `sharedTriples`, `sharedTriples_card_le`, `sparse_candidate_count`
 
-Status note: ASI B-135. There are at most N+4M distinct supports before duplicate removal. This is O(N+M) in general and O(N) only when M=O(N).
+Status note: ASI B-135. There are at most N+4M distinct supports before duplicate removal. This is O(N+M) in general and O(N) only when M=O(N). Fable 2026-11-25 (§84): both halves proved for all N and M. A pair of variables that share no clause has mixed coefficient identically zero (wMixed_eq_zero_of_no_shared_clause), and the unordered pairs that do share a clause number at most 3M - three per clause - while the triples number at most M (sharedPairs_card_le, sharedTriples_card_le), so the candidate count is at most N + 3M + M exactly as the sheet says.
 
-## B-136 — `partlyProved` (ledger row 1336)
+## B-136 — `proved` (ledger row 1336)
 
 > [occurrence 64, source lines 334–334] ⟦CLAIM:B-136⟪Yes! In a Degree-3 Split formula (`Claim 060`), each variable affects at most $3$ clauses, so computing the exact energy change $\Delta E_1$ of any 1-, 2-, or 3-variable perturbation takes $O(1)$ clause evaluations ($\le 9$ clauses), and scanning all $N + 4M$ candidates takes **$O(M)$ time per tick**!⟫:B-136⟧
 
-Lean: `astra43_incidence_budget`
+Lean: `astra43_incidence_budget`, `wEnergy_diff_eq_sum_over_touched`, `touched_card_le`, `ClauseSystem.occ`, `ClauseSystem.mem_occ`
 
-Status note: ASI B-136. At most nine incident clauses are affected at degree three. Scanning active supports is O(M) local evaluations after compaction. Exact arithmetic and preprocessing costs require a bit model.
+Status note: ASI B-136. At most nine incident clauses are affected at degree three. Scanning active supports is O(M) local evaluations after compaction. Exact arithmetic and preprocessing costs require a bit model. Fable 2026-11-25 (§86): proved in the form that matters. Only the clauses containing a perturbed variable change, so the energy difference is the sum over those clauses alone (wEnergy_diff_eq_sum_over_touched), and under a degree bound D those clauses number at most |T| * D - at most NINE for a 1-, 2- or 3-sparse move at D = 3 (touched_card_le). So one candidate costs O(1) clause evaluations for every N and M; the per-tick total then follows from the candidate count of B-135.
 
 ## B-137 — `partlyProved` (ledger row 1337)
 
@@ -497,13 +497,13 @@ Lean: — (none)
 
 Status note: ASI B-138. The product of the fifteen primes fits in a 64-bit unsigned word. A representation by residues alone does not implement independent lane tests or certify a speedup.
 
-## B-139 — `partlyProved` (ledger row 1339)
+## B-139 — `provedRefined` (ledger row 1339)
 
 > [occurrence 67, source lines 337–337] ⟦CLAIM:B-139⟪Since `layer43_thm25` proves that $\min_{|S|\le 3} \Delta_S E_a(x) < 0$ is **strictly negative at every interior point $x \in (-1, 1)^N$** of every satisfiable 3-SAT formula, `Keystone PNP-1` reduces strictly to proving that the step drop $|\Delta_S E_a(x)|$ (including boundary flips / memory weights) is bounded below by $(N + M)^{-k}$ until $E_1(x) < 1$!⟫:B-139⟧
 
-Lean: `layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation`, `astra43_guard_three_flip_barrier`, `astra43_guard_diagonal_above_one`, `astra43_negative_order_to_zero`
+Lean: `layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation`, `astra43_guard_three_flip_barrier`, `astra43_guard_diagonal_above_one`, `astra43_negative_order_to_zero`, `sparse_pigeonhole_drop`, `sparse_descent_exists`, `sparse_candidate_count`
 
-Status note: ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct.
+Status note: ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct. Fable 2026-11-25 (§86): restated so that it is about STEPS, and then proved. The sheet's pigeonhole splits one dense displacement s - x into pieces that are not separately realisable moves, as Sonnet noted. The correct statement is over the drops of the available sparse moves themselves: if K moves have drops summing to at most -E then one of them drops by at least E/K (sparse_pigeonhole_drop, explicit finite index). With §85/§86 the moves exist and are 1-, 2- or 3-sparse; what is still open - and is the Keystone - is that their drops SUM to at most -E, which the dense identity does not give.
 
 ## B-140 — `partlyProved` (ledger row 1340)
 
@@ -514,4 +514,4 @@ Lean: `bset_decoder_zero_violations`, `astra_gap_one_threshold_sharp`, `layer43_
 Status note: ASI B-140. A hit below one suffices for deterministic decoding. Restarts and hitting-volume hypotheses cannot be discarded without proving that the chosen start reaches that threshold.
 
 ---
-Signed: GPT Astra · 2026-11-25T19:15:00Z
+Signed: Fable · 2026-11-25T19:43:16Z

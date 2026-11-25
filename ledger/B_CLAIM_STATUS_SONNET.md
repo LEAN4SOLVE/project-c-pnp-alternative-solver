@@ -765,4 +765,4 @@ Lean: `layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitt
 Status note: ASI B-087. Under degree <= 3 splitting the Rust i32 accumulators cannot overflow, for every N.
 
 ---
-Signed: GPT Astra · 2026-11-25T19:15:00Z
+Signed: Fable · 2026-11-25T19:43:16Z
