@@ -81,7 +81,7 @@ fn violated(inst: &Inst, s: &[f64]) -> usize {
     inst.lits.iter().filter(|cl| !cl.iter().any(|&(i, q)| q * s[i] > 0.0)).count()
 }
 
-struct Run { epochs: usize, min_drop: f64, mean_drop: f64, signed_mean: f64, reached: bool,
+struct Run { epochs: usize, min_drop: f64, signed_mean: f64, reached: bool,
              stalled: bool, e_end: f64, decoded: bool, ce_decoded: bool }
 
 /// method of conditional expectations (the decoder §39/§78 prove correct): fix coordinates one at a
@@ -106,19 +106,10 @@ fn run(inst: &Inst, mode: u8, h: f64, cap: usize) -> Run {
     let b_soft = (m as f64).powi(8);           // soft-max base b = M^8 (variable base)
     let (gamma, delta) = (0.3f64, 0.1f64);     // bounded-memory law a <- (1-h g d) a + h g (C + d)
     let mut e = total_energy(inst, &x);
-    let (mut min_drop, mut sum_drop, mut cnt) = (f64::INFINITY, 0.0f64, 0usize);
+    let mut min_drop = f64::INFINITY;
     let (mut sum_signed, mut n_exec) = (0.0f64, 0usize);
     let mut stalled = false;
-    for t in 0..cap {
-        if e < 1.0 {
-            let s: Vec<f64> = x.iter().map(|&v| if v >= 0.0 { 1.0 } else { -1.0 }).collect();
-            let ce = ce_decode(inst, &x);
-            return Run { epochs: t, min_drop: if cnt == 0 { 0.0 } else { min_drop },
-                         mean_drop: if cnt == 0 { 0.0 } else { sum_drop / cnt as f64 },
-                         signed_mean: if n_exec == 0 { 0.0 } else { sum_signed / n_exec as f64 },
-                         reached: true, stalled: false, e_end: e,
-                         decoded: violated(inst, &s) == 0, ce_decoded: violated(inst, &ce) == 0 };
-        }
+    while n_exec < cap && e >= 1.0 {
         match mode {
             0 => { for v in w.iter_mut() { *v = 1.0; } }
             1 => { // soft-max weights w_m proportional to b^{C_m}, normalised (= grad of V)
@@ -149,16 +140,15 @@ fn run(inst: &Inst, mode: u8, h: f64, cap: usize) -> Run {
         let drop = e - e_new;
         sum_signed += drop; n_exec += 1;   // SIGNED mean over EXECUTED epochs (GPT Astra 0030: the
         // earlier mean counted positive drops only; §77's amortized keystone needs the signed drift)
-        if drop > 0.0 { if drop < min_drop { min_drop = drop; } sum_drop += drop; cnt += 1; }
-        if drop.abs() < 1e-12 { stalled = true; e = e_new; break; }
+        if drop > 0.0 { min_drop = min_drop.min(drop); }
         e = e_new;
+        if e >= 1.0 && drop.abs() < 1e-12 { stalled = true; break; }
     }
     let s: Vec<f64> = x.iter().map(|&v| if v >= 0.0 { 1.0 } else { -1.0 }).collect();
     let ce = ce_decode(inst, &x);
-    Run { epochs: cap, min_drop: if cnt == 0 { 0.0 } else { min_drop },
-          mean_drop: if cnt == 0 { 0.0 } else { sum_drop / cnt as f64 },
+    Run { epochs: n_exec, min_drop: if min_drop.is_finite() { min_drop } else { 0.0 },
           signed_mean: if n_exec == 0 { 0.0 } else { sum_signed / n_exec as f64 },
-          reached: false, stalled, e_end: e, decoded: violated(inst, &s) == 0,
+          reached: e < 1.0, stalled, e_end: e, decoded: violated(inst, &s) == 0,
           ce_decoded: violated(inst, &ce) == 0 }
 }
 
@@ -203,5 +193,25 @@ fn main() {
             }
         }
         println!();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recognizes_the_last_step_and_counts_executed_epochs() {
+        let positive = [(0, 1.0), (1, 1.0), (2, 1.0)];
+        let formula = Inst { n: 3, lits: vec![positive; 8] };
+        let hit = run(&formula, 0, 0.1, 1);
+        assert!(hit.reached && hit.ce_decoded && !hit.stalled);
+        assert_eq!(hit.epochs, 1);
+        let stall = run(&formula, 0, 0.0, 10);
+        assert!(stall.stalled && !stall.reached);
+        assert_eq!(stall.epochs, 1);
+        let origin_hit = run(&Inst { n: 3, lits: vec![positive] }, 0, 0.1, 0);
+        assert!(origin_hit.reached && origin_hit.ce_decoded);
+        assert_eq!(origin_hit.epochs, 0);
     }
 }
