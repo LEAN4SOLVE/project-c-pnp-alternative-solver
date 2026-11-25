@@ -1,16 +1,16 @@
 # PROGRESS — ASI NP Sheet 001 (claims and theorems)
 
-Generated 2026-11-25T04:30:30Z by GPT Astra (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-25T04:37:25Z by GPT Astra (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
 
 | group | excluded | scored | proved (strict) | partly proved | open | strict % | adjusted % |
 |---|---|---|---|---|---|---|---|
-| labeled claims 1-40 | 6 | 34 | 21 | 10 | 3 | 61.8% | 76.5% |
+| labeled claims 1-40 | 6 | 34 | 22 | 9 | 3 | 64.7% | 79.4% |
 | unlabeled assertions 101-113 | 8 | 5 | 2 | 3 | 0 | 40.0% | 40.0% |
 | sheet theorems 201-212 | 0 | 12 | 12 | 0 | 0 | 100.0% | 100.0% |
-| **all** | **14** | **51** | **35** | **13** | **3** | **68.6%** | **78.4%** |
+| **all** | **14** | **51** | **36** | **12** | **3** | **70.6%** | **80.4%** |
 
 ## SHEET 002
 
@@ -38,7 +38,6 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | 032 | openMatter | Q | polynomial convergence under bounded memory (open matter 032; implied by the Keystone 065) |
 | 033 | partlyProved | Q | final link to class P: needs a TM implementing the flow and the YES premise 032 |
 | 034 | openMatter | Q | exponential trapping on 1-RSB/expander instances and its link to circuit lower bounds |
-| 039 | partlyProved | F | instantiating the rounding unit and local error for the specific Rust integer scheme |
 | 040 | partlyProved | E | the threshold value 4.267 itself (empirical / literature constant) |
 | 103 | partlyProved | Q | existence or non-existence of a basis change that linearises 3-SAT (would settle P vs NP-level questions) |
 | 104 | partlyProved | Q | convergence for generic initial data (= open matter 032) |
@@ -52,13 +51,13 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | 049 | partlyProved | F | Whole Rust tick refinement, including velocity, clipping, kicks, and accumulated error. |
 | 052 | partlyProved | H | instruction-level cost per tick |
 | 055 | partlyProved | H | Platform-level contract or timing claim beyond the certified single-word ISA model. |
-| 058 | partlyProved | M | the reduced CONTINUOUS flow after substitution (clauses of arity 2) and its relation to the original flow; the equisatisfiability of the collapse is proved |
+| 058 | partlyProved | M | general reduced continuous dynamics and solver runtime after substitution; a strict discrepancy of fields on the raw diagonal and Boolean-idempotent reduction is proved |
 | 064 | partlyProved | F | Instruction-level bit cost and transfer of the mixed-width split to the flow. |
 | 065 | openMatter | Q | the Keystone (generic-start polynomial escape to E < 1/8): open matter 065 |
 | 069 | openMatter | Q | explicit circuit/trajectory lower bound (the TM-to-circuit translation is F) |
 | 072 | partlyProved | Q | the polynomial escape (065) |
 
-Residual classes: E: 1, F: 8, H: 5, M: 1, Q: 14, V: 1.
+Residual classes: E: 1, F: 7, H: 5, M: 1, Q: 14, V: 1.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)

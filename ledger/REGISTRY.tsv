@@ -424,3 +424,112 @@ id	name	author	first_seen_utc
 423	astra_floor_div_error	GPT Astra	2026-11-25T04:30:30Z
 424	astra_shift10_error	GPT Astra	2026-11-25T04:30:30Z
 425	astra_tovey_hall	GPT Astra	2026-11-25T04:30:30Z
+426	layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing	ASI	2026-11-25T04:37:25Z
+427	layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations	ASI	2026-11-25T04:37:25Z
+428	layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise	ASI	2026-11-25T04:37:25Z
+429	layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time	ASI	2026-11-25T04:37:25Z
+430	layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero	ASI	2026-11-25T04:37:25Z
+431	layer43_thm6_klee_minty_simplex_exponential_step_count	ASI	2026-11-25T04:37:25Z
+432	layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin	ASI	2026-11-25T04:37:25Z
+433	layer43_thm8_derived_euler_local_truncation_error_from_lipschitz	ASI	2026-11-25T04:37:25Z
+434	layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap	ASI	2026-11-25T04:37:25Z
+435	layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting	ASI	2026-11-25T04:37:25Z
+436	layer43_thm11_unit_propagation_n_round_termination_bound	ASI	2026-11-25T04:37:25Z
+437	layer43_thm12_batch1_derandomization_and_safety_grand_capstone	ASI	2026-11-25T04:37:25Z
+438	astraB_xor_energy	GPT Astra	2026-11-25T04:37:25Z
+439	astraB_xor_ray	GPT Astra	2026-11-25T04:37:25Z
+440	astraB_xor_two_coordinate_plateau	GPT Astra	2026-11-25T04:37:25Z
+441	astraB_xor_diagonal_escape	GPT Astra	2026-11-25T04:37:25Z
+442	astraB_xor_ray_deriv	GPT Astra	2026-11-25T04:37:25Z
+443	astraB_xor_ray_flat_through_order_two	GPT Astra	2026-11-25T04:37:25Z
+444	astraB_xor_flow_threshold_separation	GPT Astra	2026-11-25T04:37:25Z
+445	astraB_face_distinct	GPT Astra	2026-11-25T04:37:25Z
+446	astraB_face_energy	GPT Astra	2026-11-25T04:37:25Z
+447	astraB_face_zero	GPT Astra	2026-11-25T04:37:25Z
+448	astraB_face_exact_width	GPT Astra	2026-11-25T04:37:25Z
+449	astraB_no_uniform_sqrt_face_tube	GPT Astra	2026-11-25T04:37:25Z
+450	astraB_satisfying_orthant_outside_eighth	GPT Astra	2026-11-25T04:37:25Z
+451	astraB_doubleParity_sat	GPT Astra	2026-11-25T04:37:25Z
+452	astraB_doubleParity_energy	GPT Astra	2026-11-25T04:37:25Z
+453	astraB_doubleParity_pair_obstruction	GPT Astra	2026-11-25T04:37:25Z
+454	astraB_doubleParity_balanced	GPT Astra	2026-11-25T04:37:25Z
+455	astraB_doubleParity_flow_never_hits	GPT Astra	2026-11-25T04:37:25Z
+456	astraB_redundant_clause_no_neutral_edge	GPT Astra	2026-11-25T04:37:25Z
+457	astraB_nonintegral_weight_force	GPT Astra	2026-11-25T04:37:25Z
+458	astraB_xor4_aux_split	GPT Astra	2026-11-25T04:37:25Z
+459	astraB_unverified_equality_removes_models	GPT Astra	2026-11-25T04:37:25Z
+460	astraB_soft_eq	GPT Astra	2026-11-25T04:37:25Z
+461	astraB_dual_log_scale_mismatch	GPT Astra	2026-11-25T04:37:25Z
+462	astraB_partition_floor	GPT Astra	2026-11-25T04:37:25Z
+463	astraB_soft_threshold_unreachable	GPT Astra	2026-11-25T04:37:25Z
+464	astraB_soft_at_zero	GPT Astra	2026-11-25T04:37:25Z
+465	astraB_partition_one_bad	GPT Astra	2026-11-25T04:37:25Z
+466	astraB_soft_repaired_trigger	GPT Astra	2026-11-25T04:37:25Z
+467	astraB_soft_decodes_formula	GPT Astra	2026-11-25T04:37:25Z
+468	astraB_soft_formula_sat_iff	GPT Astra	2026-11-25T04:37:25Z
+469	astraB_weights	GPT Astra	2026-11-25T04:37:25Z
+470	astraB_soft_path_derivative	GPT Astra	2026-11-25T04:37:25Z
+471	astraB_soft_gradient_flow_identity	GPT Astra	2026-11-25T04:37:25Z
+472	astraB_projected_descent	GPT Astra	2026-11-25T04:37:25Z
+473	astraB_soft_trigger_sharp	GPT Astra	2026-11-25T04:37:25Z
+474	astraB_power_support	GPT Astra	2026-11-25T04:37:25Z
+475	astraB_soft_mean_lower	GPT Astra	2026-11-25T04:37:25Z
+476	astraB_soft_doubleParity_origin	GPT Astra	2026-11-25T04:37:25Z
+477	astraB_soft_doubleParity_no_pair_descent	GPT Astra	2026-11-25T04:37:25Z
+478	astraB_bit_surjective	GPT Astra	2026-11-25T04:37:25Z
+479	astraB_defect_zero	GPT Astra	2026-11-25T04:37:25Z
+480	astraB_clause_quadratic	GPT Astra	2026-11-25T04:37:25Z
+481	astraB_formula_quadratic_GF2	GPT Astra	2026-11-25T04:37:25Z
+482	astraB_precision_over_word	GPT Astra	2026-11-25T04:37:25Z
+483	astraB_signed_nearest_q10	GPT Astra	2026-11-25T04:37:25Z
+484	astraB_signed_nearest_sharp	GPT Astra	2026-11-25T04:37:25Z
+485	astraB_threshold_requires_margin	GPT Astra	2026-11-25T04:37:25Z
+486	astraB_verlet_modified_invariant	GPT Astra	2026-11-25T04:37:25Z
+487	astraB_verlet_subcritical_weight	GPT Astra	2026-11-25T04:37:25Z
+488	astraB_verlet_physical_energy_rises	GPT Astra	2026-11-25T04:37:25Z
+489	astraB_raw_weight_update	GPT Astra	2026-11-25T04:37:25Z
+490	astraB_weight_offset_mismatch	GPT Astra	2026-11-25T04:37:25Z
+491	astraB_centered_weight_exact	GPT Astra	2026-11-25T04:37:25Z
+492	astraB_tied_dominant_weight	GPT Astra	2026-11-25T04:37:25Z
+493	astraB_uniform_drop_steps	GPT Astra	2026-11-25T04:37:25Z
+494	astraB_uniform_drop_forces_hit	GPT Astra	2026-11-25T04:37:25Z
+495	astraB_block_update	GPT Astra	2026-11-25T04:37:25Z
+496	astraB_block_strict_min	GPT Astra	2026-11-25T04:37:25Z
+497	astraB_trap_pack_injective	GPT Astra	2026-11-25T04:37:25Z
+498	astraB_nonempty_trap_energy	GPT Astra	2026-11-25T04:37:25Z
+499	astraB_nonempty_pattern_count	GPT Astra	2026-11-25T04:37:25Z
+500	astraB_parallel_orbit	GPT Astra	2026-11-25T04:37:25Z
+501	astraB_pair_escape	GPT Astra	2026-11-25T04:37:25Z
+502	astraB_dimension_degree_three	GPT Astra	2026-11-25T04:37:25Z
+503	astraB_trap_truth_table	GPT Astra	2026-11-25T04:37:25Z
+504	astraB_trap_bit_increase	GPT Astra	2026-11-25T04:37:25Z
+505	astraB_trapCopies_distinct	GPT Astra	2026-11-25T04:37:25Z
+506	astraB_trapCopies_energy	GPT Astra	2026-11-25T04:37:25Z
+507	astraB_trapCopies_satisfiable	GPT Astra	2026-11-25T04:37:25Z
+508	astraB_trapCopies_flip	GPT Astra	2026-11-25T04:37:25Z
+509	astraB_trapCopies_positive	GPT Astra	2026-11-25T04:37:25Z
+510	astraB_trapCopies_pattern_injective	GPT Astra	2026-11-25T04:37:25Z
+511	astraB_flatten_flip	GPT Astra	2026-11-25T04:37:25Z
+512	astraB_trapCopies_all_single_flips	GPT Astra	2026-11-25T04:37:25Z
+513	astraB_vertex_violation_sum	GPT Astra	2026-11-25T04:37:25Z
+514	astraB_spin_flip	GPT Astra	2026-11-25T04:37:25Z
+515	astraB_trapCopies_naive_rest	GPT Astra	2026-11-25T04:37:25Z
+516	astraB_trap_mixed_has_descent	GPT Astra	2026-11-25T04:37:25Z
+517	astraB_trapCopies_classify	GPT Astra	2026-11-25T04:37:25Z
+518	astraB_trapCopies_count_strict	GPT Astra	2026-11-25T04:37:25Z
+519	astraB_trapCopies_positive_iff	GPT Astra	2026-11-25T04:37:25Z
+520	astraB_trapCopies_count_nonsolutions	GPT Astra	2026-11-25T04:37:25Z
+521	astraB_cancel_real_force	GPT Astra	2026-11-25T04:37:25Z
+522	astraB_cancel_rust_tick	GPT Astra	2026-11-25T04:37:25Z
+523	astraB_rust_real_tick_mismatch	GPT Astra	2026-11-25T04:37:25Z
+524	astraB_pivot_restriction_gap	GPT Astra	2026-11-25T04:37:25Z
+525	astraB_pivot_corners_agree	GPT Astra	2026-11-25T04:37:25Z
+526	astraB_pivot_field_mismatch	GPT Astra	2026-11-25T04:37:25Z
+527	astraB_seed4128_initializes	GPT Astra	2026-11-25T04:37:25Z
+528	astraB_seed4128_first_tick	GPT Astra	2026-11-25T04:37:25Z
+529	astraB_euler_local_remainder	GPT Astra	2026-11-25T04:37:25Z
+530	astraB_expansive_euler_perturbation	GPT Astra	2026-11-25T04:37:25Z
+531	astraB_expansive_euler_power_two	GPT Astra	2026-11-25T04:37:25Z
+532	astraB_skew_two_det	GPT Astra	2026-11-25T04:37:25Z
+533	astraB_single_flip_clause_count	GPT Astra	2026-11-25T04:37:25Z
+534	astraB_first_moment_fixed_slack	GPT Astra	2026-11-25T04:37:25Z

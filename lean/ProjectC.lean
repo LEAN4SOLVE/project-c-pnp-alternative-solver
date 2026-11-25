@@ -6060,6 +6060,1114 @@ theorem astra_tovey_hall {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
   simp only [dif_pos hex]
   rw [hch]
 
+noncomputable section
+
+/-! # §56  [ASI] ASI Part A, supplied Layer 43 statements (proofs as supplied)
+Signed GPT Astra · 2026-11-25T04:37:25Z. -/
+
+theorem layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing
+    (x_i E_plus E_minus : ℝ)
+    (hx_low : -1 ≤ x_i) (hx_high : x_i ≤ 1) :
+    let p_plus := (1 + x_i) / 2
+    let p_minus := (1 - x_i) / 2
+    let E_curr := p_plus * E_plus + p_minus * E_minus
+    p_plus + p_minus = 1 ∧
+    0 ≤ p_plus ∧ 0 ≤ p_minus ∧
+    min E_plus E_minus ≤ E_curr := by
+  intro p_plus p_minus E_curr
+  have h_sum : p_plus + p_minus = 1 := by dsimp [p_plus, p_minus]; ring
+  have hp_pos : 0 ≤ p_plus := by dsimp [p_plus]; linarith
+  have hm_pos : 0 ≤ p_minus := by dsimp [p_minus]; linarith
+  refine ⟨h_sum, hp_pos, hm_pos, ?_⟩
+  have h_le_p : min E_plus E_minus ≤ E_plus := min_le_left E_plus E_minus
+  have h_le_m : min E_plus E_minus ≤ E_minus := min_le_right E_plus E_minus
+  calc min E_plus E_minus
+    _ = (p_plus + p_minus) * min E_plus E_minus := by rw [h_sum, one_mul]
+    _ = p_plus * min E_plus E_minus + p_minus * min E_plus E_minus := by ring
+    _ ≤ p_plus * E_plus + p_minus * E_minus :=
+        add_le_add (mul_le_mul_of_nonneg_left h_le_p hp_pos)
+                   (mul_le_mul_of_nonneg_left h_le_m hm_pos)
+
+
+theorem layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations
+    (E_interior : ℝ) (violated_clause_count : ℕ)
+    (h_threshold_one : E_interior < 1)
+    (h_greedy_pinning_chain : (violated_clause_count : ℝ) ≤ E_interior) :
+    violated_clause_count = 0 := by
+  have h_lt_one : (violated_clause_count : ℝ) < (1 : ℝ) :=
+    lt_of_le_of_lt h_greedy_pinning_chain h_threshold_one
+  have h_nat_lt : violated_clause_count < 1 := by exact_mod_cast h_lt_one
+  omega
+
+
+theorem layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise
+    (V_t V_next grad_dot_step step_norm_sq h L_Lip : ℝ)
+    (hh_pos : 0 < h) (h_step_nonneg : 0 ≤ step_norm_sq)
+    (h_cfl : L_Lip ≤ 1 / h)
+    (h_taylor_upper : V_next - V_t ≤ grad_dot_step + (L_Lip / 2) * step_norm_sq)
+    (h_box_projection_acute : grad_dot_step ≤ -(1 / h) * step_norm_sq) :
+    V_next - V_t ≤ -((1 / (2 * h)) * step_norm_sq) ∧ V_next ≤ V_t := by
+  have h_lip_term : (L_Lip / 2) * step_norm_sq ≤ ((1 / h) / 2) * step_norm_sq := by
+    apply mul_le_mul_of_nonneg_right _ h_step_nonneg
+    linarith
+  have h_comb : V_next - V_t ≤ -((1 / (2 * h)) * step_norm_sq) := by
+    calc V_next - V_t
+      _ ≤ grad_dot_step + (L_Lip / 2) * step_norm_sq := h_taylor_upper
+      _ ≤ -(1 / h) * step_norm_sq + ((1 / h) / 2) * step_norm_sq :=
+          add_le_add h_box_projection_acute h_lip_term
+      _ = -((1 / (2 * h)) * step_norm_sq) := by ring
+  have h_nonneg_rhs : 0 ≤ (1 / (2 * h)) * step_norm_sq :=
+    mul_nonneg (by positivity) h_step_nonneg
+  exact ⟨h_comb, by linarith⟩
+
+
+theorem layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time
+    (k T_single : ℕ) (hk : 1 ≤ k) :
+    let total_corners_in_subspace := 2 ^ k
+    let global_solutions := 1
+    let non_solution_traps := total_corners_in_subspace - global_solutions
+    let parallel_escape_ticks := max T_single T_single
+    1 ≤ non_solution_traps ∧ parallel_escape_ticks = T_single := by
+  intro total_corners_in_subspace global_solutions non_solution_traps parallel_escape_ticks
+  have h_pow : 2 ≤ 2 ^ k := by
+    calc 2 = 2 ^ 1 := by ring
+      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) hk
+  exact ⟨by dsimp [non_solution_traps, total_corners_in_subspace, global_solutions]; omega,
+         max_self T_single⟩
+
+
+theorem layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero
+    (b M_minus_1 : ℝ) (hM : 0 ≤ M_minus_1) (hb_gt : M_minus_1 < b) :
+    let a_m_star := b / (b + M_minus_1)
+    1 / 2 < a_m_star ∧ a_m_star ≤ 1 := by
+  intro a_m_star
+  have h_den_pos : 0 < b + M_minus_1 := by linarith
+  refine ⟨?_, ?_⟩
+  · dsimp [a_m_star]
+    rw [div_lt_div_iff₀ (by norm_num) h_den_pos]
+    linarith
+  · dsimp [a_m_star]
+    rw [div_le_iff₀ h_den_pos]
+    linarith
+
+
+theorem layer43_thm6_klee_minty_simplex_exponential_step_count
+    (N : ℕ) (S : ℕ → ℕ)
+    (h0 : S 0 = 0)
+    (h_rec : ∀ k : ℕ, S (k + 1) = 2 * S k + 1) :
+    S N + 1 = 2 ^ N := by
+  induction' N with k ih
+  · rw [h0]; rfl
+  · rw [h_rec k, pow_succ']
+    omega
+
+
+theorem layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin
+    (C_exact C_q10_floor : ℝ)
+    (h_floor_err : C_exact - C_q10_floor ≤ 1023 / (1024 * 1024))
+    (h_q10_trigger : C_q10_floor ≤ 120 / 1024) :
+    C_exact < 1 / 8 := by
+  linarith
+
+
+theorem layer43_thm8_derived_euler_local_truncation_error_from_lipschitz
+    (B_F L_Lip h accel_norm : ℝ)
+    (hB : 0 ≤ B_F) (hL : 0 ≤ L_Lip) (hh : 0 ≤ h)
+    (h_chain_rule_accel : accel_norm ≤ L_Lip * B_F) :
+    (1 / 2 : ℝ) * accel_norm * (h ^ 2) ≤ (1 / 2 : ℝ) * L_Lip * B_F * (h ^ 2) := by
+  have h_sq : 0 ≤ h ^ 2 := sq_nonneg h
+  nlinarith
+
+
+theorem layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap
+    (q_j x_j q_k x_k : ℝ)
+    (h_wrong_j : q_j * x_j ≤ 0) (h_wrong_k : q_k * x_k ≤ 0) :
+    let d_j := (1 - q_j * x_j) / 2
+    let d_k := (1 - q_k * x_k) / 2
+    let C_2clause := d_j * d_k
+    (1 / 4 : ℝ) ≤ C_2clause ∧ (1 / 8 : ℝ) < C_2clause := by
+  intro d_j d_k C_2clause
+  have hdj : 1 / 2 ≤ d_j := by dsimp [d_j]; linarith
+  have hdk : 1 / 2 ≤ d_k := by dsimp [d_k]; linarith
+  have h_prod : (1 / 4 : ℝ) ≤ C_2clause := by
+    dsimp [C_2clause]
+    calc (1 / 4 : ℝ) = (1 / 2) * (1 / 2) := by norm_num
+      _ ≤ d_j * d_k := mul_le_mul hdj hdk (by norm_num) (by linarith)
+  exact ⟨h_prod, by linarith⟩
+
+
+theorem layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting
+    (d₁ d₂ a_m deg_i : ℕ)
+    (hd1 : d₁ ≤ 2048) (hd2 : d₂ ≤ 2048)
+    (ham : a_m ≤ 65536) (hdeg : deg_i ≤ 3) :
+    let p12 := (d₁ * d₂) / 1024
+    let term_prod := a_m * p12
+    let grad_accum := deg_i * (term_prod / 512)
+    let i32_max := 2147483647
+    p12 ≤ 4096 ∧
+    term_prod ≤ 268435456 ∧
+    term_prod < i32_max ∧
+    grad_accum ≤ 1572864 ∧
+    grad_accum < i32_max := by
+  intro p12 term_prod grad_accum i32_max
+  have hp12 : p12 ≤ 4096 := by
+    dsimp [p12]
+    have : d₁ * d₂ ≤ 2048 * 2048 := Nat.mul_le_mul hd1 hd2
+    omega
+  have hterm : term_prod ≤ 268435456 := by
+    dsimp [term_prod]
+    calc a_m * p12 ≤ 65536 * 4096 := Nat.mul_le_mul ham hp12
+      _ = 268435456 := by norm_num
+  have hgrad : grad_accum ≤ 1572864 := by
+    dsimp [grad_accum]
+    have : term_prod / 512 ≤ 524288 := by omega
+    calc deg_i * (term_prod / 512) ≤ 3 * 524288 := Nat.mul_le_mul hdeg this
+      _ = 1572864 := by norm_num
+  dsimp [i32_max]
+  refine ⟨hp12, hterm, by omega, hgrad, by omega⟩
+
+
+theorem layer43_thm11_unit_propagation_n_round_termination_bound
+    (N k_rounds unpinned_after_k : ℕ)
+    (h_progress : unpinned_after_k + k_rounds ≤ N) :
+    k_rounds ≤ N := by
+  omega
+
+
+theorem layer43_thm12_batch1_derandomization_and_safety_grand_capstone
+    (E_interior : ℝ) (violated_count : ℕ)
+    (h_lt1 : E_interior < 1) (h_pin : (violated_count : ℝ) ≤ E_interior)
+    (d₁ d₂ a_m deg_i : ℕ)
+    (hd1 : d₁ ≤ 2048) (hd2 : d₂ ≤ 2048) (ham : a_m ≤ 65536) (hdeg : deg_i ≤ 3) :
+    violated_count = 0 ∧
+    (a_m * ((d₁ * d₂) / 1024) < 2147483647) ∧
+    (deg_i * ((a_m * ((d₁ * d₂) / 1024)) / 512) < 2147483647) := by
+  have h_zero := layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations
+    E_interior violated_count h_lt1 h_pin
+  have h_safe := layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting
+    d₁ d₂ a_m deg_i hd1 hd2 ham hdeg
+  exact ⟨h_zero, h_safe.2.2.1, h_safe.2.2.2.2⟩
+
+/-! # §57  [GPT Astra] Ternary parity, satisfying faces and flow counterexamples
+Signed GPT Astra · 2026-11-25T04:37:25Z. -/
+
+/-- The actual four-clause energy is a pure cubic perturbation of its central value. -/
+theorem astraB_xor_energy (x : Fin 3 → ℝ) :
+    xorGadget.toSystem.totalEnergy x = (1 - x 0 * x 1 * x 2) / 2 := by
+  simp [ClauseSystem.totalEnergy, ClauseSystem.clauseEnergy, Formula3.toSystem,
+    xorGadget, Fin.sum_univ_succ, Fin.prod_univ_succ, literalDefect]
+  <;> ring
+
+theorem astraB_xor_ray (v : Fin 3 → ℝ) (t : ℝ) :
+    xorGadget.toSystem.totalEnergy (fun i => t * v i) =
+    1/2 - (v 0 * v 1 * v 2 / 2) * t^3 := by rw [astraB_xor_energy]; ring
+
+theorem astraB_xor_two_coordinate_plateau (x : Fin 3 → ℝ)
+    (hx : ∃ i, x i = 0) : xorGadget.toSystem.totalEnergy x = 1/2 := by
+  obtain ⟨i, hi⟩ := hx
+  rw [astraB_xor_energy]
+  fin_cases i <;> simp_all
+
+theorem astraB_xor_diagonal_escape (t : ℝ) (ht : 0 < t) :
+    xorGadget.toSystem.totalEnergy (fun _ => t) < xorGadget.toSystem.totalEnergy (fun _ => 0) := by
+  rw [astraB_xor_energy, xorGadget_origin_energy]
+  nlinarith [mul_pos (mul_pos ht ht) ht]
+
+theorem astraB_xor_ray_deriv (v : Fin 3 → ℝ) (t : ℝ) :
+    deriv (fun s => xorGadget.toSystem.totalEnergy (fun i => s * v i)) t =
+    -(v 0 * v 1 * v 2 / 2) * (3*t^2) := by
+  simp_rw [astraB_xor_ray]
+  have hh := (hasDerivAt_pow 3 t).const_mul (v 0 * v 1 * v 2 / 2)
+  convert ((hasDerivAt_const t (1/2 : ℝ)).sub hh).deriv using 1 <;> ring
+
+theorem astraB_xor_ray_flat_through_order_two (v : Fin 3 → ℝ) :
+    let f := fun s : ℝ => xorGadget.toSystem.totalEnergy (fun i => s * v i)
+    deriv f 0 = 0 ∧ deriv (deriv f) 0 = 0 := by
+  dsimp only
+  constructor
+  · rw [astraB_xor_ray_deriv]; ring
+  · change deriv (fun t => deriv _ t) 0 = 0
+    simp_rw [astraB_xor_ray_deriv]
+    have hh := ((hasDerivAt_pow 2 (0:ℝ)).const_mul 3).const_mul (-(v 0 * v 1 * v 2 / 2))
+    convert hh.deriv using 1 <;> norm_num
+
+theorem astraB_xor_flow_threshold_separation (γ δ h : ℝ) (T : ℕ) :
+    let E := xorGadget.toSystem.totalEnergy (xorGadget.toSystem.flowState γ δ h T).1
+    E < 1 ∧ ¬ E < 1/8 := by
+  dsimp only
+  rw [flowState_origin_energy_constant _ xorGadget_balanced]; norm_num
+
+/-- Ordered formulas permit repeated clauses with three distinct variable slots. -/
+def astraB_faceFormula (m : ℕ) : Formula3 3 m :=
+  fun _ => (id, fun _ => false)
+
+theorem astraB_face_distinct (m : ℕ) : (astraB_faceFormula m).Distinct := fun _ => Function.injective_id
+
+theorem astraB_face_energy (m : ℕ) (d : ℝ) :
+    (astraB_faceFormula m).toSystem.totalEnergy ![1-d, -1, -1] = (m:ℝ)*d/2 := by
+  simp [astraB_faceFormula, ClauseSystem.totalEnergy, Formula3.toSystem,
+    ClauseSystem.clauseEnergy, Fin.prod_univ_succ, literalDefect]
+  <;> ring
+
+theorem astraB_face_zero (m : ℕ) :
+    (astraB_faceFormula m).toSystem.totalEnergy ![1, -1, -1] = 0 := by
+  simpa using astraB_face_energy m 0
+
+theorem astraB_face_exact_width (m : ℕ) (hm : 0 < m) (d : ℝ) :
+    (astraB_faceFormula m).toSystem.totalEnergy ![1-d, -1, -1] < 1 ↔ d < 2/(m:ℝ) := by
+  rw [astraB_face_energy, lt_div_iff₀ (by exact_mod_cast hm : (0:ℝ) < m)]
+  constructor <;> intro h <;> nlinarith
+
+theorem astraB_no_uniform_sqrt_face_tube (c : ℝ) (hc : 0 < c) :
+    ∃ m : ℕ, 0 < m ∧ ∃ d : ℝ, 0 < d ∧ d ≤ 2 ∧ d < c / Real.sqrt m ∧
+      (astraB_faceFormula m).toSystem.totalEnergy ![1-d, -1, -1] = 1 := by
+  obtain ⟨k,hk⟩ := exists_nat_gt (max (2/c) 1)
+  have hk1 : (1:ℝ) < k := lt_of_le_of_lt (le_max_right _ _) hk
+  have hk2 : 2/c < (k:ℝ) := lt_of_le_of_lt (le_max_left _ _) hk
+  have hp : (0:ℝ) < k := by linarith
+  have hpN : 0 < k := by exact_mod_cast hp
+  have hkC := (div_lt_iff₀ hc).mp hk2
+  refine ⟨k^2, pow_pos hpN 2, 2/(k:ℝ)^2, by positivity, ?_, ?_, ?_⟩
+  · apply (div_le_iff₀ (sq_pos_of_pos hp)).2
+    nlinarith [sq_nonneg ((k:ℝ)-1)]
+  · push_cast
+    rw [Real.sqrt_sq hp.le, div_lt_div_iff₀ (sq_pos_of_pos hp) hp]
+    nlinarith [mul_lt_mul_of_pos_right hkC hp]
+  · rw [astraB_face_energy]
+    push_cast
+    field_simp
+
+/-- A point strictly in a satisfying sign orthant can violate the 1/8 clause-energy cut. -/
+theorem astraB_satisfying_orthant_outside_eighth :
+    let a : Fin 3 → Bool := ![true, false, false]
+    let x : Fin 3 → ℝ := ![1/4, -3/4, -3/4]
+    (astraB_faceFormula 1).satBy a ∧ (∀ i, 0 < spinOf a i * x i ∧ |x i| < 1) ∧
+      (1:ℝ)/8 < (astraB_faceFormula 1).toSystem.clauseEnergy x 0 := by
+  dsimp only
+  refine ⟨fun _ => ⟨0, rfl⟩, ?_, ?_⟩
+  · intro i; fin_cases i <;> norm_num [spinOf]
+  · norm_num [astraB_faceFormula, Formula3.toSystem, ClauseSystem.clauseEnergy, Fin.prod_univ_succ, literalDefect]
+
+def astraB_doubleParity : Formula3 3 8 :=
+  ![xorGadget 0,xorGadget 1,xorGadget 2,xorGadget 3,xorGadget 0,xorGadget 1,xorGadget 2,xorGadget 3]
+
+theorem astraB_doubleParity_sat : astraB_doubleParity.satisfiable := by decide
+
+theorem astraB_doubleParity_energy (x : Fin 3 → ℝ) :
+    astraB_doubleParity.toSystem.totalEnergy x = 1-x 0*x 1*x 2 := by
+  simp [astraB_doubleParity, ClauseSystem.totalEnergy, Formula3.toSystem,
+    ClauseSystem.clauseEnergy, Fin.sum_univ_succ, Fin.prod_univ_succ, xorGadget, literalDefect]
+  <;> ring
+
+theorem astraB_doubleParity_pair_obstruction (x : Fin 3 → ℝ) (hx : ∃ i, x i = 0) :
+    astraB_doubleParity.toSystem.totalEnergy x = 1 := by
+  obtain ⟨i,hi⟩ := hx
+  rw [astraB_doubleParity_energy]
+  fin_cases i <;> simp_all
+
+theorem astraB_doubleParity_balanced : astraB_doubleParity.toSystem.Balanced := by
+  intro i
+  fin_cases i <;> simp [Formula3.toSystem, astraB_doubleParity, xorGadget, Fin.sum_univ_succ]
+
+theorem astraB_doubleParity_flow_never_hits (γ δ h : ℝ) (T : ℕ) :
+    ¬ astraB_doubleParity.toSystem.totalEnergy (astraB_doubleParity.toSystem.flowState γ δ h T).1 < 1 := by
+  rw [flowState_origin_energy_constant _ astraB_doubleParity_balanced]; norm_num
+
+theorem astraB_redundant_clause_no_neutral_edge (i : Fin 3) (u : ℝ) (hu : u < 1) :
+    xorGadget.satBy (fun _ => true) ∧
+    (∀ k, (true:Bool) = !((xorGadget 0).2 k)) ∧
+    0 < xorGadget.toSystem.totalEnergy (Function.update (fun _ => 1) i u) := by
+  refine ⟨by decide, by decide, ?_⟩
+  rw [astraB_xor_energy]
+  fin_cases i <;> simp [Function.update] <;> linarith
+
+theorem astraB_nonintegral_weight_force :
+    let F : Formula3 3 2 := ![(id, fun _ => false), (id, fun _ => true)]
+    let a : Fin 2 → ℝ := ![3/2, 1]
+    (∀ i, 1 ≤ a i) ∧ F.toSystem.force a (fun _ => 0) 0 = 1/16 ∧ (1:ℝ)/16 < 1/8 := by
+  dsimp only
+  refine ⟨?_,?_,by norm_num⟩
+  · intro i; fin_cases i <;> norm_num
+  · norm_num [ClauseSystem.force,ClauseSystem.slotCofactor,Formula3.toSystem,Fin.sum_univ_succ,literalDefect]
+
+/-- Four-bit odd parity via two three-bit parity gadgets (four CNF clauses apiece). -/
+theorem astraB_xor4_aux_split : ∀ a b c d : Bool,
+    xor (xor (xor a b) c) d = true ↔ ∃ z : Bool,
+      xor3Cnf a b z = true ∧ xor3Cnf z c (!d) = true := by decide
+
+theorem astraB_unverified_equality_removes_models :
+    let F : Formula3 2 2 := ![(fun _ => 0, fun _ => false), (fun _ => 1, fun _ => true)]
+    F.satisfiable ∧ ¬ ∃ a, F.satBy a ∧ a 0 = a 1 := by decide
+
+/-! # §58  [GPT Astra] Normalized weights, potential thresholds and the actual projected step
+Signed GPT Astra · 2026-11-25T04:37:25Z. -/
+
+/-- Normalizing the project's dual-base expression gives the base-b potential used in B-022. -/
+def astraB_soft {m : ℕ} (b c : ℝ) (E : Fin m → ℝ) : ℝ :=
+  Lbc b c (∑ i, b ^ E i) / Lbc b c b
+
+theorem astraB_soft_eq {m : ℕ} {b c : ℝ} (hb : 1 < b) (hc : 1 < c) (E : Fin m → ℝ) :
+    astraB_soft b c E = Real.logb b (∑ i, b ^ E i) := by
+  simp [astraB_soft, Lbc_eq_logb_e (by linarith : 0 < b) hb.ne' (by linarith : 0 < c) hc.ne', Real.logb]
+
+theorem astraB_dual_log_scale_mismatch :
+    Lbc (Real.exp 2) (Real.exp 1) (Real.exp 2) = 2 ∧
+    Real.logb (Real.exp 2) (Real.exp 2) = 1 := by
+  have hb : 1 < Real.exp 2 := Real.one_lt_exp_iff.mpr (by norm_num)
+  have hc : 1 < Real.exp 1 := Real.one_lt_exp_iff.mpr (by norm_num)
+  rw [Lbc_eq_logb_e (Real.exp_pos _) hb.ne' (Real.exp_pos _) hc.ne']
+  norm_num [Real.logb]
+
+theorem astraB_partition_floor {m : ℕ} {b : ℝ} (hb : 1 ≤ b) (E : Fin m → ℝ)
+    (hE : ∀ i, 0 ≤ E i) : (m:ℝ) ≤ ∑ i, b ^ E i := by
+  simpa using Finset.sum_le_sum (s := Finset.univ) (fun (i : Fin m) _ => Real.one_le_rpow hb (hE i))
+
+theorem astraB_soft_threshold_unreachable {m : ℕ} (hm : 1 < m) {c : ℝ} (hc : 1 < c)
+    (E : Fin m → ℝ) (hE : ∀ i, 0 ≤ E i) : ¬ astraB_soft ((m:ℝ)^8) c E < 1/8 := by
+  have hp : (1:ℝ) < m := by exact_mod_cast hm
+  have hb : (1:ℝ) < (m:ℝ)^8 := one_lt_pow₀ hp (by decide)
+  rw [astraB_soft_eq hb hc, ← astra_logb_pow8_self hm, not_lt]
+  exact Real.logb_le_logb_of_le hb (by linarith) (astraB_partition_floor hb.le E hE)
+
+theorem astraB_soft_at_zero {m : ℕ} (hm : 1 < m) {c : ℝ} (hc : 1 < c) :
+    astraB_soft ((m:ℝ)^8) c (fun _ : Fin m => 0) = 1/8 := by
+  have hp : (1:ℝ) < m := by exact_mod_cast hm
+  rw [astraB_soft_eq (one_lt_pow₀ hp (by decide)) hc]
+  simpa using astra_logb_pow8_self hm
+
+theorem astraB_partition_one_bad {m : ℕ} {b : ℝ} (hb : 1 < b) (E : Fin m → ℝ)
+    (hE : ∀ i, 0 ≤ E i) (j : Fin m) :
+    (m:ℝ) - 1 + b ^ E j ≤ ∑ i, b ^ E i := by
+  classical
+  have h := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin m)).erase j)
+    (fun (i : Fin m) _ => Real.one_le_rpow hb.le (hE i))
+  have hcard : (((Finset.univ : Finset (Fin m)).erase j).card : ℝ) = (m:ℝ)-1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin, Nat.cast_sub (by have := j.isLt; omega)]; simp
+  simp only [Finset.sum_const, nsmul_eq_mul, mul_one, hcard] at h
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ j)]
+  linarith
+
+theorem astraB_soft_repaired_trigger {m : ℕ} (hm : 1 < m) {c : ℝ} (hc : 1 < c)
+    (E : Fin m → ℝ) (hE : ∀ i, 0 ≤ E i)
+    (hV : astraB_soft ((m:ℝ)^8) c E < Real.logb ((m:ℝ)^8) (2*(m:ℝ)-1)) :
+    ∀ i, E i < 1/8 := by
+  have hp : (1:ℝ) < m := by exact_mod_cast hm
+  let b := (m:ℝ)^8
+  have hb : 1 < b := one_lt_pow₀ hp (by decide)
+  have hb0 : 0 < b := by linarith
+  change astraB_soft b c E < Real.logb b (2*(m:ℝ)-1) at hV
+  rw [astraB_soft_eq hb hc] at hV
+  have hfloor := astraB_partition_floor hb.le E hE
+  have hsum := (Real.logb_lt_logb_iff hb (by linarith : 0 < ∑ i, b ^ E i) (by linarith)).1 hV
+  intro i
+  by_contra! hbad
+  have hlog : Real.logb b m ≤ E i := by rw [astra_logb_pow8_self hm]; exact hbad
+  have hi := Real.rpow_le_rpow_of_exponent_le hb.le hlog
+  rw [Real.rpow_logb hb0 hb.ne' (by linarith)] at hi
+  linarith [astraB_partition_one_bad hb E hE i]
+
+theorem astraB_soft_decodes_formula (F : Formula3 n m) (hm : 1 < m) {c : ℝ} (hc : 1 < c)
+    (x : Fin n → ℝ) (hx : ∀ i, InBox (x i))
+    (hV : astraB_soft ((m:ℝ)^8) c (F.toSystem.clauseEnergy x) < Real.logb ((m:ℝ)^8) (2*(m:ℝ)-1)) :
+    F.satBy (fun i => decide (0 < x i)) := by
+  have h := astraB_soft_repaired_trigger hm hc _ (F.toSystem.clauseEnergy_nonneg_of_inBox F.toSystem_wellFormed hx) hV
+  obtain ⟨j,_,hj⟩ := Finset.exists_max_image Finset.univ (F.toSystem.clauseEnergy x)
+    ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
+  have hs := claim019_low_energy_point_decodes_to_solution F.toSystem F.toSystem_wellFormed x (h j)
+    (fun i => hj i (Finset.mem_univ _))
+  have he : signVertex x = spinOf (fun i => decide (0 < x i)) := by ext i; simp [signVertex,spinOf]
+  intro i
+  exact (F.clauseSat_spinOf_iff _ i).1 (he ▸ hs i)
+
+theorem astraB_soft_formula_sat_iff (F : Formula3 n m) (hm : 1 < m) {c : ℝ} (hc : 1 < c) :
+    F.satisfiable ↔ ∃ x, (∀ i, InBox (x i)) ∧
+      astraB_soft ((m:ℝ)^8) c (F.toSystem.clauseEnergy x) < Real.logb ((m:ℝ)^8) (2*(m:ℝ)-1) := by
+  have hp : (1:ℝ) < m := by exact_mod_cast hm
+  have hb := one_lt_pow₀ hp (by decide : (8:ℕ) ≠ 0)
+  constructor
+  · rintro ⟨a, ha⟩
+    have hz : F.toSystem.clauseEnergy (spinOf a) = fun _ => 0 := by
+      ext j
+      exact (claim019_clause_energy_zero_iff_sat _ _ _).mpr ((F.clauseSat_spinOf_iff a j).2 (ha j))
+    refine ⟨spinOf a, ?_, ?_⟩
+    · intro i; unfold spinOf InBox; split_ifs <;> norm_num
+    · rw [hz, astraB_soft_at_zero hm hc, ← astra_logb_pow8_self hm]
+      exact Real.logb_lt_logb hb (by linarith) (by linarith)
+  · rintro ⟨x,hx,hV⟩
+    exact ⟨_,astraB_soft_decodes_formula F hm hc x hx hV⟩
+
+def astraB_weight {m : ℕ} (b : ℝ) (E : Fin m → ℝ) (i : Fin m) :=
+  b ^ E i / ∑ j, b ^ E j
+
+theorem astraB_weights {m : ℕ} (hm : 0 < m) {b : ℝ} (hb : 0 < b) (E : Fin m → ℝ) :
+    (∀ i, 0 < astraB_weight b E i) ∧ ∑ i, astraB_weight b E i = 1 := by
+  haveI : Nonempty (Fin m) := ⟨⟨0,hm⟩⟩
+  have hp := Finset.sum_pos (s := Finset.univ) (fun (i : Fin m) _ => Real.rpow_pos_of_pos hb (E i)) Finset.univ_nonempty
+  constructor
+  · intro i; exact div_pos (Real.rpow_pos_of_pos hb _) hp
+  · exact astra_softmax_weights_sum_one hm hb E
+
+theorem astraB_soft_path_derivative {m : ℕ} (hm : 0 < m) {b c t : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (F : Fin m → ℝ → ℝ) (v : Fin m → ℝ) (hF : ∀ i, HasDerivAt (F i) (v i) t) :
+    HasDerivAt (fun s => astraB_soft b c (fun i => F i s))
+      (∑ i, astraB_weight b (fun j => F j t) i * v i) t := by
+  have hb0 : 0 < b := by linarith
+  haveI : Nonempty (Fin m) := ⟨⟨0,hm⟩⟩
+  have hz := Finset.sum_pos (s := Finset.univ) (fun (i : Fin m) _ => Real.rpow_pos_of_pos hb0 (F i t)) Finset.univ_nonempty
+  have hd := HasDerivAt.fun_sum (u := Finset.univ) (fun (i : Fin m) _ => (hF i).const_rpow hb0)
+  simp_rw [astraB_soft_eq hb hc, Real.logb]
+  convert (hd.log hz.ne').div_const (Real.log b) using 1
+  unfold astraB_weight
+  simp_rw [div_mul_eq_mul_div]
+  rw [← Finset.sum_div]
+  have hs : (∑ i, Real.log b * v i * b ^ F i t) =
+      Real.log b * ∑ i, b ^ F i t * v i := by
+    rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro i _; ring
+  rw [hs]
+  field_simp [(Real.log_pos hb).ne', hz.ne']
+
+theorem astraB_soft_gradient_flow_identity {m n : ℕ} (hm : 0 < m) {b c t : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (F : Fin m → ℝ → ℝ) (G : Fin m → Fin n → ℝ) (v : Fin n → ℝ)
+    (hF : ∀ i, HasDerivAt (F i) (∑ j, G i j*v j) t)
+    (hv : ∀ j, v j = -(∑ i, astraB_weight b (fun k => F k t) i*G i j)) :
+    HasDerivAt (fun s => astraB_soft b c (fun i => F i s)) (-(∑ j, (v j)^2)) t := by
+  convert astraB_soft_path_derivative hm hb hc F _ hF using 1
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+  apply Finset.sum_congr rfl; intro j _
+  simp only [← mul_assoc, ← Finset.sum_mul]
+  rw [hv j]; ring
+
+theorem astraB_projected_descent {n : ℕ} (V : (Fin n → ℝ) → ℝ) (x g : Fin n → ℝ)
+    (hx : ∀ i, InBox (x i)) {h L : ℝ} (hh : 0 < h) (hstep : L*h ≤ 1)
+    (y : Fin n → ℝ) (hy : ∀ i, y i = clampBox (x i+h*(-g i)))
+    (hsmooth : V y-V x ≤ (∑ i, g i*(y i-x i)) + L/2*(∑ i, (y i-x i)^2)) :
+    V y-V x ≤ -(∑ i, (y i-x i)^2)/(2*h) := by
+  let D := ∑ i, (y i-x i)^2
+  have hd : 0 ≤ D := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hc : ∀ i, (y i-x i)^2 ≤ -h*(g i*(y i-x i)) := by
+    intro i
+    have hc := clamp_step_inequality (h := h) (F := -g i) (hx i)
+    rw [← hy i] at hc; linarith
+  have hs := Finset.sum_le_sum (s := Finset.univ) (fun i _ => hc i)
+  rw [← Finset.mul_sum] at hs
+  change D ≤ _ at hs
+  change V y - V x ≤ _ + L/2*D at hsmooth
+  apply (le_div_iff₀ (by positivity : 0 < 2*h)).2
+  change _ ≤ -D
+  nlinarith [mul_le_mul_of_nonneg_right hsmooth hh.le, mul_le_mul_of_nonneg_right hstep hd]
+
+theorem astraB_soft_trigger_sharp (m : ℕ) (hm : 1 < m) (c : ℝ) (hc : 1 < c) (j : Fin m) :
+    astraB_soft ((m:ℝ)^8) c (fun i => if i = j then 1/8 else 0) =
+    Real.logb ((m:ℝ)^8) (2*(m:ℝ)-1) := by
+  have hp : (1:ℝ) < m := by exact_mod_cast hm
+  have hb := one_lt_pow₀ hp (by decide : (8:ℕ) ≠ 0)
+  rw [astraB_soft_eq hb hc]
+  congr 1
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ j)]
+  have hx : ((m:ℝ)^8)^((1:ℝ)/8) = m := by
+    rw [← astra_logb_pow8_self hm]
+    exact Real.rpow_logb (by positivity) hb.ne' (by linarith)
+  rw [if_pos rfl, hx]
+  have he : (∑ i ∈ Finset.univ.erase j, ((m:ℝ)^8)^(if i=j then (1:ℝ)/8 else 0)) =
+    ∑ _i ∈ (Finset.univ : Finset (Fin m)).erase j, (1:ℝ) := by
+    apply Finset.sum_congr rfl; intro i hi; simp [Finset.ne_of_mem_erase hi]
+  rw [he]
+  simp [Finset.card_erase_of_mem, Nat.cast_sub (by omega : 1 ≤ m)]
+  <;> ring
+
+/-! # §59  [GPT Astra] Parity under the soft objective
+Signed GPT Astra · 2026-11-25T04:37:25Z. -/
+
+/-- The tangent-line inequality for base-b exponentiation gives a quantitative Jensen bound. -/
+theorem astraB_power_support {b : ℝ} (hb : 0 < b) (a u : ℝ) :
+    b^u*(1+Real.logb (Real.exp 1) b*(a-u)) ≤ b^a := by
+  simp only [Real.logb, Real.log_exp, div_one, Real.rpow_def_of_pos hb]
+  have h := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (Real.log b*(a-u))) (Real.exp_pos (Real.log b*u)).le
+  rw [← Real.exp_add] at h
+  convert h using 1 <;> congr 1 <;> ring
+
+theorem astraB_soft_mean_lower {m : ℕ} (hm : 0 < m) {b c u : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (E : Fin m → ℝ) (hmean : ∑ i, E i = (m:ℝ)*u) :
+    Real.logb b m + u ≤ astraB_soft b c E := by
+  have hb0 : 0 < b := by linarith
+  have hm' : (0:ℝ) < m := by exact_mod_cast hm
+  have hs := Finset.sum_le_sum (s := Finset.univ) (fun (i : Fin m) _ => astraB_power_support hb0 (E i) u)
+  rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib, hmean] at hs
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, sub_self, mul_zero, add_zero] at hs
+  have h := Real.logb_le_logb_of_le hb (mul_pos (Real.rpow_pos_of_pos hb0 u) hm') hs
+  rw [Real.logb_mul (Real.rpow_pos_of_pos hb0 u).ne' hm'.ne', Real.logb_rpow hb0 hb.ne'] at h
+  rw [astraB_soft_eq hb hc]; linarith
+
+theorem astraB_soft_doubleParity_origin {c : ℝ} (hc : 1 < c) :
+    astraB_soft ((8:ℝ)^8) c (astraB_doubleParity.toSystem.clauseEnergy (fun _ => 0)) = 1/4 := by
+  have hb : (1:ℝ) < (8:ℝ)^8 := by norm_num
+  rw [astraB_soft_eq hb hc]
+  have he : (astraB_doubleParity.toSystem.clauseEnergy (fun _ => 0)) = fun _ => (1:ℝ)/8 := by
+    ext j; simp [ClauseSystem.clauseEnergy, literalDefect]
+    <;> norm_num
+  rw [he]
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
+  rw [Real.logb_mul (by norm_num) (Real.rpow_pos_of_pos (by norm_num) _).ne', Real.logb_rpow (by norm_num) (by norm_num)]
+  have hh := astra_logb_pow8_self (M:=8) (by decide); norm_num at hh ⊢; linarith
+
+theorem astraB_soft_doubleParity_no_pair_descent {c : ℝ} (hc : 1 < c) (x : Fin 3 → ℝ) (hx : ∃ i, x i = 0) :
+    astraB_soft ((8:ℝ)^8) c (astraB_doubleParity.toSystem.clauseEnergy (fun _ => 0)) ≤
+    astraB_soft ((8:ℝ)^8) c (astraB_doubleParity.toSystem.clauseEnergy x) := by
+  rw [astraB_soft_doubleParity_origin hc]
+  have he := astraB_doubleParity_pair_obstruction x hx
+  have hh := astraB_soft_mean_lower (m := 8) (by decide) (b := (8:ℝ)^8) (u := 1/8)
+    (by norm_num) hc (astraB_doubleParity.toSystem.clauseEnergy x) (by simpa [ClauseSystem.totalEnergy] using he)
+  have hl := astra_logb_pow8_self (M:=8) (by decide)
+  norm_num at hl hh; linarith
+
+/-! # §60  [GPT Astra] Quadratic GF(2), precision, memory recurrences and hitting budgets
+Signed GPT Astra · 2026-11-25T04:37:25Z. -/
+
+/-- An affine false-literal indicator on GF(2); 1 encodes Boolean true. -/
+def astraB_bit (b : Bool) : ZMod 2 := if b then 1 else 0
+
+def astraB_defect (negated : Bool) (x : ZMod 2) : ZMod 2 := if negated then x else 1-x
+
+theorem astraB_bit_surjective : Function.Surjective astraB_bit := by decide
+
+theorem astraB_defect_zero (n a : Bool) :
+    astraB_defect n (astraB_bit a) = 0 ↔ a = !n := by revert n a; decide
+
+theorem astraB_clause_quadratic (c : Clause3 n) (a : Fin n → Bool) :
+    let d := fun i => astraB_defect (c.2 i) (astraB_bit (a (c.1 i)))
+    c.holds a ↔ ∃ z : ZMod 2, z = d 0 * d 1 ∧ z * d 2 = 0 := by
+  dsimp only
+  constructor
+  · rintro ⟨i, hi⟩
+    refine ⟨_, rfl, ?_⟩
+    simp only [mul_eq_zero, astraB_defect_zero]
+    fin_cases i
+    · exact Or.inl (Or.inl hi)
+    · exact Or.inl (Or.inr hi)
+    · exact Or.inr hi
+  · rintro ⟨z, rfl, h⟩
+    simp only [mul_eq_zero, astraB_defect_zero] at h
+    rcases h with ((h|h)|h)
+    · exact ⟨0,h⟩
+    · exact ⟨1,h⟩
+    · exact ⟨2,h⟩
+
+/-- Two quadratic equations per clause, with one auxiliary field element per clause. -/
+def astraB_quadSystem (F : Formula3 n m) (x : Fin n → ZMod 2) (z : Fin m → ZMod 2) : Prop :=
+  ∀ j, let d := fun i => astraB_defect ((F j).2 i) (x ((F j).1 i))
+       z j = d 0 * d 1 ∧ z j * d 2 = 0
+
+theorem astraB_formula_quadratic_GF2 (F : Formula3 n m) :
+    F.satisfiable ↔ ∃ x z, astraB_quadSystem F x z := by
+  classical
+  constructor
+  · rintro ⟨a, ha⟩
+    have hs := fun j => (astraB_clause_quadratic (F j) a).mp (ha j)
+    exact ⟨fun i => astraB_bit (a i), fun j => (hs j).choose, fun j => (hs j).choose_spec⟩
+  · rintro ⟨x,z,h⟩
+    choose a ha using fun i => astraB_bit_surjective (x i)
+    refine ⟨a,fun j => (astraB_clause_quadratic (F j) a).mpr ⟨z j, ?_⟩⟩
+    simpa only [ha] using h j
+
+theorem astraB_precision_over_word :
+    let n := 2^19
+    n ≤ 1000000 ∧ (1+3)*(Nat.log2 n)+4 = 80 ∧ 64 < (1+3)*(Nat.log2 n)+4 := by decide
+
+theorem astraB_signed_nearest_q10 (z : ℤ) :
+    |z - 1024 * ((z + 512) / 1024)| ≤ 512 := by
+  rw [abs_le]; constructor <;> omega
+
+theorem astraB_signed_nearest_sharp :
+    |(512:ℤ) - 1024 * ((512+512)/1024)| = 512 := by decide
+
+theorem astraB_threshold_requires_margin (ε : ℝ) (hε : 0 < ε) :
+    ∃ (approx exactV : ℝ), |exactV-approx| < ε ∧ approx < 1/8 ∧ 1/8 < exactV := by
+  refine ⟨1/8-ε/4,1/8+ε/4, ?_,by linarith, by linarith⟩
+  rw [abs_lt]; constructor <;> linarith
+
+/-- Ordinary Störmer-Verlet for V(q)=q²/2. -/
+def astraB_verlet (h q p : ℝ) : ℝ × ℝ :=
+  let halfP := p-h*q/2
+  let nextQ := q+h*halfP
+  (nextQ, halfP-h*nextQ/2)
+
+theorem astraB_verlet_modified_invariant (h q p : ℝ) :
+    let next := astraB_verlet h q p
+    next.2^2+(1-h^2/4)*next.1^2 = p^2+(1-h^2/4)*q^2 := by
+  dsimp [astraB_verlet]; ring
+
+theorem astraB_verlet_subcritical_weight {h : ℝ} (hh : |h| < 2) : 0 < 1-h^2/4 := by
+  rw [abs_lt] at hh
+  nlinarith [mul_pos (by linarith [hh.1] : 0 < 2+h) (by linarith [hh.2] : 0 < 2-h)]
+
+theorem astraB_verlet_physical_energy_rises :
+    let next := astraB_verlet 1 0 1
+    (1:ℝ) < 2 ∧ (next.2^2+next.1^2)/2 = 5/8 ∧ (1:ℝ)/2 < 5/8 := by norm_num [astraB_verlet]
+
+theorem astraB_raw_weight_update (ρ γ δ C a h : ℝ) (hρ : ρ = 1-h*γ*δ) :
+    ρ*a+h*γ*C-a = h*(memBounded γ δ C a-γ*δ) := by subst ρ; unfold memBounded; ring
+
+theorem astraB_weight_offset_mismatch :
+    (1-(1:ℝ)/2)*1+(1:ℝ)/2*0-1 = -1/2 ∧ (1:ℝ)/2*memBounded 1 1 0 1 = 0 := by norm_num [memBounded]
+
+theorem astraB_centered_weight_exact (γ δ C a h : ℝ) :
+    1+(1-h*γ*δ)*(a-1)+h*γ*C = a+h*memBounded γ δ C a := by unfold memBounded; ring
+
+theorem astraB_tied_dominant_weight (b r : ℝ) (hb : 0 < b) (hr : 0 ≤ r) :
+    b/(2*b+r) ≤ 1/2 := by
+  apply (div_le_iff₀ (by linarith : 0 < 2*b+r)).2; linarith
+
+theorem astraB_uniform_drop_steps (E : ℕ → ℝ) (d : ℝ) (T : ℕ)
+    (h : ∀ t < T, E (t+1) ≤ E t - d) : E T ≤ E 0 - T*d := by
+  induction T with
+  | zero => simp
+  | succ t ih =>
+    have hi := ih (fun s hs => h s (by omega))
+    have hn := h t (by omega)
+    push_cast; linarith
+
+theorem astraB_uniform_drop_forces_hit (E : ℕ → ℝ) (d : ℝ) (T : ℕ)
+    (h : ∀ t < T, 1 ≤ E t → E (t+1) ≤ E t - d) (budget : E 0 - T*d < 1) :
+    ∃ t ≤ T, E t < 1 := by
+  by_contra! hn
+  have hT := astraB_uniform_drop_steps E d T (fun t ht => h t ht (hn t ht.le))
+  linarith [hn T le_rfl]
+
+/-! # §61  [GPT Astra] Products, independent trajectories and the cubic monomial count
+Signed GPT Astra · 2026-11-25T04:37:25Z. -/
+
+/-- A disjoint system adds its independent block energies. -/
+def astraB_blockEnergy {k : ℕ} {α : Type} (E : α → ℕ) (x : Fin k → α) := ∑ i, E (x i)
+
+theorem astraB_block_update {k : ℕ} {α : Type} (E : α → ℕ) (x : Fin k → α)
+    (i : Fin k) (v : α) :
+    astraB_blockEnergy E (Function.update x i v) =
+    (∑ j ∈ Finset.univ.erase i, E (x j)) + E v := by
+  unfold astraB_blockEnergy
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i), Function.update_self]
+  apply congrArg (· + E v)
+  exact Finset.sum_congr rfl (fun j hj => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)])
+
+theorem astraB_block_strict_min {k : ℕ} {α : Type} (E : α → ℕ) (neighbor : α → α → Prop)
+    (s t : α) (hs : ∀ y, neighbor s y → E s < E y) (ht : ∀ y, neighbor t y → E t < E y)
+    (p : Fin k → Bool) (i : Fin k) (y : α) (hy : neighbor (if p i then t else s) y) :
+    let x := fun j => if p j then t else s
+    astraB_blockEnergy E x < astraB_blockEnergy E (Function.update x i y) := by
+  dsimp only
+  rw [astraB_block_update]
+  unfold astraB_blockEnergy
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i)]
+  apply Nat.add_lt_add_left
+  cases hi : p i <;> simp_all
+
+theorem astraB_trap_pack_injective {k : ℕ} {α : Type} {s t : α} (hne : s ≠ t) :
+    Function.Injective (fun p : Fin k → Bool => fun j => if p j then t else s) := by
+  intro p q h; funext i
+  have he := congrFun h i
+  cases hp : p i <;> cases hq : q i <;> simp_all
+
+theorem astraB_nonempty_trap_energy {k : ℕ} {α : Type} (E : α → ℕ)
+    (s t : α) (ht : 0 < E t) (p : Fin k → Bool) (i : Fin k) (hi : p i = true) :
+    0 < astraB_blockEnergy E (fun j => if p j then t else s) := by
+  have h := Finset.single_le_sum (f := fun j => E (if p j then t else s))
+    (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
+  unfold astraB_blockEnergy
+  simp only [hi, ite_true] at h
+  exact ht.trans_le h
+
+theorem astraB_nonempty_pattern_count (k : ℕ) :
+    ((Finset.univ : Finset (Fin k → Bool)).erase (fun _ => false)).card = 2^k-1 := by
+  simp [Finset.card_erase_of_mem]
+
+theorem astraB_parallel_orbit {k : ℕ} {α : Type} (step : α → α) (x : Fin k → α) (T : ℕ) :
+    (fun y : Fin k → α => fun i => step (y i))^[T] x = fun i => step^[T] (x i) := by
+  induction T generalizing x with
+  | zero => rfl
+  | succ T ih => rw [Function.iterate_succ_apply, ih]; rfl
+
+/-- One of two opposite pair moves strictly descends whenever the aggregate mixed coefficient is nonzero.
+    Applying this to a box-constrained solver also requires feasible endpoints. -/
+theorem astraB_pair_escape (S : ClauseSystem n m) (hd : S.Distinct) (x : Fin n → ℝ)
+    {i j : Fin n} (hij : i ≠ j) (s : ℝ) (hs : s ≠ 0) (hm : astraMixed S x i j ≠ 0) :
+    ∃ t : ℝ, (t = 1 ∨ t = -1) ∧
+      (astraGrid S x i j (x i+s) (x j+t*s) < S.totalEnergy x ∨
+       astraGrid S x i j (x i-s) (x j-t*s) < S.totalEnergy x) := by
+  obtain ⟨t,ht,he⟩ := astra_pair_flip_negative_curvature S hd x hij s
+  refine ⟨t,ht,?_⟩
+  by_contra! h
+  nlinarith [mul_pos (abs_pos.mpr hm) (sq_pos_of_ne_zero hs),h.1,h.2]
+
+theorem astraB_dimension_degree_three (n : ℕ) :
+    6*(n.choose 0+n.choose 1+n.choose 2+n.choose 3) = n^3+5*n+6 := by
+  have hp : ∀ k, 2*k.choose 2 + k = k^2 := by
+    intro k; induction k with
+    | zero => decide
+    | succ k ih => rw [Nat.choose_succ_succ, Nat.choose_one_right]; nlinarith
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    simp only [Nat.choose_zero_right, Nat.choose_one_right] at *
+    rw [Nat.choose_succ_succ, Nat.choose_succ_succ]
+    simp only [Nat.choose_one_right]
+    nlinarith [hp n]
+
+/-- A concrete strict trap. Each mixed three-bit pattern falsifies two clauses;
+    the all-true pattern falsifies one, and all-false satisfies all thirteen. -/
+def astraB_trapSigns : Fin 13 → Fin 3 → Bool :=
+  ![![true,true,true], ![true,false,false], ![true,false,false], ![false,true,false],
+    ![false,true,false], ![false,false,true], ![false,false,true], ![false,true,true],
+    ![false,true,true], ![true,false,true], ![true,false,true], ![true,true,false], ![true,true,false]]
+
+def astraB_trapCNF : Formula3 3 13 := fun j => (id, astraB_trapSigns j)
+
+def astraB_viol (F : Formula3 n m) (a : Fin n → Bool) : ℕ :=
+  ∑ j, if (F j).holds a then 0 else 1
+
+theorem astraB_trap_truth_table : ∀ a : Fin 3 → Bool,
+    astraB_viol astraB_trapCNF a = (if a = (fun _ => false) then 0 else if a = (fun _ => true) then 1 else 2) := by decide
+
+theorem astraB_trap_bit_increase : ∀ b : Bool, ∀ i : Fin 3,
+    astraB_viol astraB_trapCNF (fun _ => b) <
+    astraB_viol astraB_trapCNF (Function.update (fun _ => b) i (!b)) := by decide
+
+def astraB_trapCopies (k : ℕ) : Formula3 (k*3) (k*13) := fun j =>
+  let q : Fin k × Fin 13 := finProdFinEquiv.symm j
+  (fun i => finProdFinEquiv (q.1,i), astraB_trapSigns q.2)
+
+def astraB_flatten {k : ℕ} (x : Fin k → Fin 3 → Bool) (i : Fin (k*3)) : Bool :=
+  let b : Fin k × Fin 3 := finProdFinEquiv.symm i
+  x b.1 b.2
+
+theorem astraB_trapCopies_distinct (k : ℕ) : (astraB_trapCopies k).Distinct := by
+  intro j i l h
+  exact congrArg Prod.snd (finProdFinEquiv.injective h)
+
+theorem astraB_trapCopies_energy (k : ℕ) (x : Fin k → Fin 3 → Bool) :
+    astraB_viol (astraB_trapCopies k) (astraB_flatten x) = astraB_blockEnergy (astraB_viol astraB_trapCNF) x := by
+  unfold astraB_viol astraB_blockEnergy
+  rw [← (finProdFinEquiv : Fin k × Fin 13 ≃ Fin (k*13)).sum_comp]
+  simp [Fintype.sum_prod_type, astraB_trapCopies, astraB_trapCNF, Clause3.holds, astraB_flatten]
+  apply Finset.sum_congr rfl; intro i _
+  apply Finset.sum_congr rfl; intro j _
+  split_ifs <;> simp_all
+
+theorem astraB_trapCopies_satisfiable (k : ℕ) : (astraB_trapCopies k).satisfiable := by
+  refine ⟨fun _ => false, fun j => ?_⟩
+  have hs : ∀ u : Fin 13, ∃ i : Fin 3, false = !(astraB_trapSigns u i) := by decide
+  exact hs _
+
+theorem astraB_trapCopies_flip (k : ℕ) (p : Fin k → Bool) (b : Fin k) (i : Fin 3) :
+    let x := fun j (_ : Fin 3) => p j
+    let y := Function.update x b (Function.update (x b) i (!(p b)))
+    astraB_viol (astraB_trapCopies k) (astraB_flatten x) <
+      astraB_viol (astraB_trapCopies k) (astraB_flatten y) := by
+  dsimp only
+  rw [astraB_trapCopies_energy, astraB_trapCopies_energy, astraB_block_update]
+  unfold astraB_blockEnergy
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ b)]
+  exact Nat.add_lt_add_left (astraB_trap_bit_increase (p b) i) _
+
+theorem astraB_trapCopies_positive (p : Fin k → Bool) (b : Fin k) (hb : p b = true) :
+    0 < astraB_viol (astraB_trapCopies k) (astraB_flatten (fun j _ => p j)) := by
+  rw [astraB_trapCopies_energy]
+  unfold astraB_blockEnergy
+  have hi := Finset.single_le_sum (f := fun j => astraB_viol astraB_trapCNF (fun _ => p j))
+    (fun j _ => Nat.zero_le _) (Finset.mem_univ b)
+  rw [hb] at hi
+  exact lt_of_lt_of_le (by decide : 0 < astraB_viol astraB_trapCNF (fun _ => true)) hi
+
+theorem astraB_trapCopies_pattern_injective (k : ℕ) :
+    Function.Injective (fun p : Fin k → Bool => astraB_flatten (fun j _ => p j)) := by
+  intro p q h
+  funext i
+  simpa [astraB_flatten] using congrFun h (finProdFinEquiv (i,(0 : Fin 3)))
+
+theorem astraB_flatten_flip (x : Fin k → Fin 3 → Bool) (b : Fin k) (i : Fin 3) :
+    astraB_flatten (Function.update x b (Function.update (x b) i (!(x b i)))) =
+    Function.update (astraB_flatten x) (finProdFinEquiv (b,i)) (!(x b i)) := by
+  funext j
+  obtain ⟨⟨c,l⟩, rfl⟩ := (finProdFinEquiv : Fin k × Fin 3 ≃ _).surjective j
+  by_cases hc : c=b <;> by_cases hl : l=i <;> simp_all [astraB_flatten, Function.update]
+
+theorem astraB_trapCopies_all_single_flips (p : Fin k → Bool) (j : Fin (k*3)) :
+    let a := astraB_flatten (fun b _ => p b)
+    astraB_viol (astraB_trapCopies k) a <
+    astraB_viol (astraB_trapCopies k) (Function.update a j (!(a j))) := by
+  obtain ⟨⟨b,i⟩,rfl⟩ := (finProdFinEquiv : Fin k × Fin 3 ≃ _).surjective j
+  have hs := astraB_trapCopies_flip k p b i
+  dsimp only at hs ⊢
+  rw [astraB_flatten_flip] at hs
+  simpa [astraB_flatten] using hs
+
+theorem astraB_vertex_violation_sum (F : Formula3 n m) (a : Fin n → Bool) :
+    F.toSystem.totalEnergy (spinOf a) = (astraB_viol F a : ℝ) := by
+  classical
+  rw [claim035_vertex_energy_counts_violated_clauses _ F.toSystem_wellFormed (spinOf_isBoolVertex a)]
+  simp only [astraB_viol, F.clauseSat_spinOf_iff, apply_ite, Nat.cast_zero, Nat.cast_one, Nat.cast_sum]
+  congr 1
+  simp [← Finset.sum_boole, ite_not]
+
+theorem astraB_spin_flip (a : Fin n → Bool) (j : Fin n) :
+    spinOf (Function.update a j (!(a j))) = Function.update (spinOf a) j (-(spinOf a j)) := by
+  ext i
+  by_cases he : i=j
+  · subst i; cases h : a j <;> simp [spinOf,h]
+  · simp [spinOf, Function.update_of_ne he]
+
+theorem astraB_trapCopies_naive_rest (p : Fin k → Bool) {h : ℝ} (hh : 0 < h) :
+    let x := spinOf (astraB_flatten (fun b _ => p b))
+    (astraB_trapCopies k).toSystem.flowStep h (fun _ => 1) x = x := by
+  dsimp only
+  apply (naive_flow_rest_vertex_iff_hamming_local_min (astraB_trapCopies k).toSystem (astraB_trapCopies_distinct k) (spinOf_isBoolVertex _) hh).2
+  intro i
+  rw [← astraB_spin_flip, astraB_vertex_violation_sum, astraB_vertex_violation_sum]
+  exact_mod_cast (astraB_trapCopies_all_single_flips p i).le
+
+def astraB_strictCorner (F : Formula3 n m) (a : Fin n → Bool) : Prop :=
+  ∀ j, astraB_viol F a < astraB_viol F (Function.update a j (!(a j)))
+
+theorem astraB_trap_mixed_has_descent : ∀ a : Fin 3 → Bool,
+    a ≠ (fun _ => false) → a ≠ (fun _ => true) →
+    ∃ j, astraB_viol astraB_trapCNF (Function.update a j (!(a j))) < astraB_viol astraB_trapCNF a := by decide
+
+theorem astraB_trapCopies_classify (k : ℕ) (a : Fin (k*3) → Bool) :
+    astraB_strictCorner (astraB_trapCopies k) a ↔ ∃ p : Fin k → Bool,
+      a = astraB_flatten (fun b _ => p b) := by
+  constructor
+  · intro ha
+    let x := fun (b : Fin k) (i : Fin 3) => a (finProdFinEquiv (b,i))
+    have he : astraB_flatten x = a := by
+      funext j
+      obtain ⟨⟨b,i⟩,rfl⟩ := (finProdFinEquiv : Fin k × Fin 3 ≃ _).surjective j
+      simp only [astraB_flatten, Equiv.symm_apply_apply]; rfl
+    have uniform (b : Fin k) : x b = (fun _ => false) ∨ x b = (fun _ => true) := by
+      by_contra! hn
+      obtain ⟨i,hd⟩ := astraB_trap_mixed_has_descent _ hn.1 hn.2
+      have h := ha (finProdFinEquiv (b,i))
+      rw [← he] at h
+      change astraB_viol _ (astraB_flatten x) < astraB_viol _
+        (Function.update (astraB_flatten x) (finProdFinEquiv (b,i)) (!(astraB_flatten x (finProdFinEquiv (b,i))))) at h
+      simp only [astraB_flatten, Equiv.symm_apply_apply] at h
+      change astraB_viol _ (astraB_flatten x) < astraB_viol _
+        (Function.update (astraB_flatten x) (finProdFinEquiv (b,i)) (!(x b i))) at h
+      rw [← astraB_flatten_flip, astraB_trapCopies_energy, astraB_trapCopies_energy, astraB_block_update] at h
+      unfold astraB_blockEnergy at h
+      rw [← Finset.sum_erase_add _ _ (Finset.mem_univ b)] at h
+      omega
+    refine ⟨fun b => x b 0, ?_⟩
+    rw [← he]
+    apply congrArg astraB_flatten
+    funext b i
+    change x b i = x b 0
+    rcases uniform b with h|h <;> rw [h]
+  · rintro ⟨p,rfl⟩; exact astraB_trapCopies_all_single_flips p
+
+theorem astraB_trapCopies_count_strict (k : ℕ) :
+    Nat.card {a // astraB_strictCorner (astraB_trapCopies k) a} = 2^k := by
+  let pack : (Fin k → Bool) → {a // astraB_strictCorner (astraB_trapCopies k) a} :=
+    fun p => ⟨_,astraB_trapCopies_all_single_flips p⟩
+  have inj : Function.Injective pack := fun _ _ e => astraB_trapCopies_pattern_injective k (congrArg Subtype.val e)
+  have sur : Function.Surjective pack := by
+    rintro ⟨a,ha⟩
+    obtain ⟨p,hp⟩ := (astraB_trapCopies_classify k a).mp ha
+    exact ⟨p,Subtype.ext hp.symm⟩
+  rw [← Nat.card_congr (Equiv.ofBijective pack ⟨inj,sur⟩)]
+  simp
+
+theorem astraB_trapCopies_positive_iff (p : Fin k → Bool) :
+    0 < astraB_viol (astraB_trapCopies k) (astraB_flatten (fun b _ => p b)) ↔ p ≠ (fun _ => false) := by
+  constructor
+  · rintro h rfl
+    rw [astraB_trapCopies_energy] at h
+    have hz : astraB_viol astraB_trapCNF (fun _ => false) = 0 := by decide
+    simp [astraB_blockEnergy,hz] at h
+  · intro hp
+    by_contra! hn
+    apply hp
+    funext b
+    cases hb : p b
+    · rfl
+    · have := astraB_trapCopies_positive p b hb; omega
+
+theorem astraB_trapCopies_count_nonsolutions (k : ℕ) :
+    Nat.card {a // astraB_strictCorner (astraB_trapCopies k) a ∧ 0 < astraB_viol (astraB_trapCopies k) a} = 2^k-1 := by
+  classical
+  let s := (Finset.univ : Finset (Fin k → Bool)).erase (fun _ => false)
+  let pack : s → {a // astraB_strictCorner (astraB_trapCopies k) a ∧ 0 < astraB_viol (astraB_trapCopies k) a} :=
+    fun p => ⟨_,astraB_trapCopies_all_single_flips p.val,
+      (astraB_trapCopies_positive_iff p.val).2 (Finset.ne_of_mem_erase p.property)⟩
+  have inj : Function.Injective pack := fun _ _ e => Subtype.ext (astraB_trapCopies_pattern_injective k (congrArg Subtype.val e))
+  have sur : Function.Surjective pack := by
+    rintro ⟨a,ha,hpos⟩
+    obtain ⟨p,rfl⟩ := (astraB_trapCopies_classify k a).mp ha
+    exact ⟨⟨p,Finset.mem_erase.mpr ⟨(astraB_trapCopies_positive_iff p).mp hpos,Finset.mem_univ _⟩⟩,rfl⟩
+  rw [← Nat.card_congr (Equiv.ofBijective pack ⟨inj,sur⟩)]
+  simpa [Nat.card_eq_fintype_card,s] using astraB_nonempty_pattern_count k
+
+/-! # §62  [GPT Astra] Concrete Rust step and equality substitution
+Signed GPT Astra · 2026-11-25T04:37:25Z. -/
+
+/-- First-coordinate contribution in the Sheet 001 Rust clause loop, using exact integer shifts.
+    The three d arguments are clamped Q10 literal defects. -/
+def astraB_rustComponent (a s d0 d1 d2 : ℤ) : ℤ :=
+  if 0 < d0 ∧ 0 < d1 ∧ 0 < d2 then (a*s*((d1*d2)/1024))/1024 else 0
+
+def astraB_rustNextPhase (x p g : ℤ) : ℤ :=
+  let v := (7*p)/8 + g/4
+  let y := max (-1024) (min 1024 (x+v))
+  if y = 0 then (if 0 ≤ g then 1 else -1) else y
+
+def astraB_cancelFormula : Formula3 3 2 :=
+  ![(id, fun _ => false), (id, ![true,false,false])]
+
+theorem astraB_cancel_real_force (a : ℝ) :
+    astraB_cancelFormula.toSystem.force (fun _ => a) ![1,-1,-1] 0 = 0 := by
+  simp [astraB_cancelFormula, Formula3.toSystem, ClauseSystem.force,
+    ClauseSystem.slotCofactor, Fin.sum_univ_succ, literalDefect]
+  <;> ring
+
+theorem astraB_cancel_rust_tick :
+    let g := astraB_rustComponent 256 1 0 2048 2048 + astraB_rustComponent 256 (-1) 2048 2048 2048
+    g = -1024 ∧ astraB_rustNextPhase 1024 0 g = 768 := by decide
+
+theorem astraB_rust_real_tick_mismatch (h a : ℝ) :
+    let g := astraB_rustComponent 256 1 0 2048 2048 + astraB_rustComponent 256 (-1) 2048 2048 2048
+    let x := (![1,-1,-1] : Fin 3 → ℝ)
+    ¬ astraB_cancelFormula.satBy (fun i => decide (0 < x i)) ∧
+    (astraB_cancelFormula.toSystem.flowStep h (fun _ => a) x 0 -
+      (astraB_rustNextPhase 1024 0 g : ℝ)/1024 = 1/4) := by
+  dsimp only
+  constructor
+  · intro hS
+    rcases hS 1 with ⟨k,hk⟩
+    fin_cases k <;> norm_num [astraB_cancelFormula] at hk
+  · rw [ClauseSystem.flowStep, astraB_cancel_real_force, astraB_cancel_rust_tick.2]
+    norm_num [clampBox]
+
+/-- On an equality pivot the restricted cubic and Boolean-idempotent reduction differ in the box. -/
+theorem astraB_pivot_restriction_gap (x y : ℝ) :
+    let d := literalDefect 1 x
+    let e := literalDefect 1 y
+    d*e-d*d*e = (1-x^2)*(1-y)/8 := by unfold literalDefect; ring
+
+theorem astraB_pivot_corners_agree {x y : ℝ} (hx : x = -1 ∨ x = 1) :
+    literalDefect 1 x*literalDefect 1 y = literalDefect 1 x*literalDefect 1 x*literalDefect 1 y := by
+  rcases hx with rfl|rfl <;> norm_num [literalDefect]
+
+theorem astraB_pivot_field_mismatch :
+    let raw := fun x : ℝ => literalDefect 1 x*literalDefect 1 x*literalDefect 1 (-1)
+    let reduced := fun x : ℝ => literalDefect 1 x*literalDefect 1 (-1)
+    raw (1/2) = 1/16 ∧ reduced (1/2) = 1/4 ∧
+    deriv raw (1/2) = -1/4 ∧ deriv reduced (1/2) = -1/2 := by
+  dsimp only
+  have hd : HasDerivAt (literalDefect 1) (-1/2) (1/2) := by
+    unfold literalDefect
+    convert (((hasDerivAt_id (1/2 : ℝ)).const_mul 1).const_sub 1).div_const 2 using 1 <;> norm_num
+  refine ⟨by norm_num [literalDefect], by norm_num [literalDefect], ?_, ?_⟩
+  · convert ((hd.mul hd).mul_const (literalDefect 1 (-1))).deriv using 1 <;> norm_num [literalDefect]
+  · convert (hd.mul_const (literalDefect 1 (-1))).deriv using 1 <;> norm_num [literalDefect]
+
+/-- Rust u64 shifts and masks, including the initializer's replacement of phase zero by one. -/
+def astraB_nextSeed (r : BitVec 64) : BitVec 64 :=
+  let s := r ^^^ (r <<< 13)
+  let t := s ^^^ (s >>> 7)
+  t ^^^ (t <<< 17)
+
+def astraB_seedPhase (r : BitVec 64) : ℤ :=
+  let p := ((r &&& 2047).toNat : ℤ) - 1024
+  if p = 0 then 1 else p
+
+theorem astraB_seed4128_initializes :
+    let r := astraB_nextSeed 4128
+    let s := astraB_nextSeed r
+    let t := astraB_nextSeed s
+    [astraB_seedPhase r, astraB_seedPhase s, astraB_seedPhase t] = [-1024,-976,-1024] := by decide
+
+/-- The public initializer reaches this discrepancy on the first tick, with zero initial momentum. -/
+theorem astraB_seed4128_first_tick (h : ℝ) :
+    let r := astraB_nextSeed 4128
+    let s := astraB_nextSeed r
+    let t := astraB_nextSeed s
+    let p := astraB_seedPhase r
+    let q := astraB_seedPhase s
+    let z := astraB_seedPhase t
+    let x : Fin 3 → ℝ := ![(p:ℝ)/1024,(q:ℝ)/1024,(z:ℝ)/1024]
+    let g := astraB_rustComponent 256 1 (1024-p) (1024-q) (1024-z) +
+      astraB_rustComponent 256 (-1) (1024+p) (1024-q) (1024-z)
+    ¬ astraB_cancelFormula.satBy (fun i => decide (0 < x i)) ∧
+      g = 1000 ∧ astraB_rustNextPhase p 0 g = -774 ∧
+      (astraB_rustNextPhase p 0 g : ℝ)/1024 - astraB_cancelFormula.toSystem.flowStep h (fun _ => 1) x 0 = 125/512 := by
+  dsimp only
+  have hp : astraB_seedPhase (astraB_nextSeed 4128) = -1024 := by decide
+  have hq : astraB_seedPhase (astraB_nextSeed (astraB_nextSeed 4128)) = -976 := by decide
+  have hz : astraB_seedPhase (astraB_nextSeed (astraB_nextSeed (astraB_nextSeed 4128))) = -1024 := by decide
+  rw [hp,hq,hz]
+  refine ⟨?_, by decide, by decide, ?_⟩
+  · intro hS
+    rcases hS 0 with ⟨k,hk⟩
+    fin_cases k <;> norm_num [astraB_cancelFormula] at hk
+  · norm_num [astraB_rustNextPhase, astraB_rustComponent, ClauseSystem.flowStep,
+      ClauseSystem.force, ClauseSystem.slotCofactor, astraB_cancelFormula, Formula3.toSystem,
+      Fin.sum_univ_succ, literalDefect, clampBox]
+
+/-! # §63  [GPT Astra] ODE truncation, amplification, determinants and finite counting
+Signed GPT Astra · 2026-11-25T04:37:25Z. -/
+
+/-- Local Euler remainder for an actual ODE path in any real normed space.
+    Only the speed and Lipschitz bounds along this step are needed. -/
+theorem astraB_euler_local_remainder {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (F : X → X) (y : ℝ → X) {h L B : ℝ} (hh : 0 ≤ h) (hL : 0 ≤ L)
+    (hy : ∀ s ∈ Set.Icc 0 h, HasDerivAt y (F (y s)) s)
+    (speed : ∀ s ∈ Set.Ico 0 h, ‖F (y s)‖ ≤ B)
+    (lip : ∀ s ∈ Set.Ico 0 h, ‖F (y s)-F (y 0)‖ ≤ L*‖y s-y 0‖) :
+    ‖y h-y 0-h • F (y 0)‖ ≤ L*B*h^2/2 := by
+  have move := norm_image_sub_le_of_norm_deriv_le_segment'
+    (fun s hs => (hy s hs).hasDerivWithinAt) speed
+  let r := fun s => y s-y 0-s • F (y 0)
+  have hr (s : ℝ) (hs : s ∈ Set.Icc 0 h) : HasDerivAt r (F (y s)-F (y 0)) s := by
+    simpa [r, Pi.sub_def] using ((hy s hs).sub_const (y 0)).sub ((hasDerivAt_id s).smul_const (F (y 0)))
+  have hq (s : ℝ) : HasDerivAt (fun t : ℝ => L*B*t^2/2) (L*B*s) s := by
+    convert ((hasDerivAt_pow 2 s).const_mul (L*B)).div_const 2 using 1 <;> ring
+  apply image_norm_le_of_norm_deriv_right_le_deriv_boundary (f := r)
+    (fun s hs => (hr s hs).continuousAt.continuousWithinAt)
+    (fun s hs => (hr s (Set.Ico_subset_Icc_self hs)).hasDerivWithinAt)
+    (by simp [r]) hq _ (Set.right_mem_Icc.mpr hh)
+  intro s hs
+  have hm := mul_le_mul_of_nonneg_left (move s (Set.Ico_subset_Icc_self hs)) hL
+  have hl := lip s hs
+  simp only [sub_zero] at hm
+  calc ‖F (y s)-F (y 0)‖ ≤ L*(B*s) := hl.trans hm
+       _ = L*B*s := by ring
+
+/-- The scalar linear field exhibits exact exponential amplification of a one-tick perturbation
+    for an expansive linear Euler update, even when the force Jacobian is identically one. -/
+theorem astraB_expansive_euler_perturbation (h e : ℝ) (k : ℕ) :
+    (fun x : ℝ => x+h*x)^[k] e = (1+h)^k*e := by
+  induction k generalizing e with
+  | zero => simp
+  | succ k ih => rw [Function.iterate_succ_apply, ih, pow_succ]; ring
+
+theorem astraB_expansive_euler_power_two (e : ℝ) (k : ℕ) :
+    (fun x : ℝ => x+x)^[k] e = 2^k*e := by convert astraB_expansive_euler_perturbation 1 e k using 1 <;> norm_num
+
+theorem astraB_skew_two_det (w : ℝ) : Matrix.det (!![0,w; -w,0] : Matrix (Fin 2) (Fin 2) ℝ) = w^2 := by
+  rw [Matrix.det_fin_two]; simp; ring
+
+theorem astraB_single_flip_clause_count :
+    let C := fun n : Fin 3 → Bool => ((id,n) : Clause3 3)
+    let a := fun _ : Fin 3 => true
+    let v := Function.update a 0 false
+    (Finset.univ.filter (fun n => Clause3.holds (C n) a)).card = 7 ∧
+    (Finset.univ.filter (fun n => Clause3.holds (C n) a ∧ ¬ Clause3.holds (C n) v)).card = 1 := by decide
+
+theorem astraB_first_moment_fixed_slack (r : ℝ) (hr : 0 ≤ r) (hr1 : r < 1)
+    (p : ℕ → ℝ) (hn : ∀ n, 0 ≤ p n) (hp : ∀ n, p n ≤ r^n) :
+    Filter.Tendsto p Filter.atTop (nhds 0) :=
+  squeeze_zero hn hp (tendsto_pow_atTop_nhds_zero_of_lt_one hr hr1)
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -6158,9 +7266,8 @@ def claimLedger : List LedgerEntry := [
   ⟨38, proved, [``projectC_thm8_dual_base_log_polynomial_degree_ratio_invariance, ``logb_ratio_base_independent,
     ``degree_le_iff_logb_ratio_le, ``claim038_effective_degree_is_logb_N, ``projectC_thm9_convergent_exponent_uniform_finite_ceiling,
     ``projectC_thm12_master_foundation_capstone], "Proved: degree ratio is base-invariant, equals log_N(T), and T <= N^d iff ratio <= d."⟩,
-  ⟨39, partlyProved, [``rustPhaseUpdate, ``rustMemInflate, ``rustMemRelax, ``claim039_phase_register_range,
-    ``claim039_memory_register_invariant, ``claim039_memory_dynamic_range, ``claim030_euler_orbit_bounded_forever, ``claim039_fixed_point_error_bound, ``claim028_bits_polylog],
-    "Proved on the Lean model of the Rust update rules: phase in [-1024,1024] (inside [-4096,4096]); memory in [256,16384] for every increment and all steps; dynamic range 64 <= N^2 for N >= 8. Now also proved: any per-step rounding perturbation u adds n*u to the Euler error bound (claim039_fixed_point_error_bound) and ceil(log_2(n/eps)) bits make it <= eps. OPEN: instantiating u and the local error for the specific Rust integer scheme."⟩,
+  ⟨39, provedRefined, [``rustPhaseUpdate, ``rustMemInflate, ``rustMemRelax, ``claim039_phase_register_range,
+    ``claim039_memory_register_invariant, ``claim039_memory_dynamic_range, ``claim030_euler_orbit_bounded_forever, ``claim039_fixed_point_error_bound, ``claim028_bits_polylog, ``astraB_cancel_real_force, ``astraB_cancel_rust_tick, ``astraB_rust_real_tick_mismatch, ``astraB_seed4128_initializes, ``astraB_seed4128_first_tick, ``astraB_euler_local_remainder], "Sheet 001 literal exact-field identification has a certified counterexample. On two distinct-width-three clauses and a valid stored state the mathematical first coordinate stays at 1 for every step size and common weight. The actual gated Rust tick reaches 3/4. The register invariants and bounded-perturbation theorem above hold for their stated models. From the public initial seed 4128 the first Rust tick has a phase discrepancy of 125/512 against the exact-field Euler component for every step size. A uniform approximation or hit-transfer theorem remains open."⟩,
   ⟨40, partlyProved, [``claim040_first_moment_bound, ``claim040_satisfiable_fraction_bound, ``claim040_density_5_2_satisfiable_fraction_decays,
     ``claim040_planted_formula_satisfiable, ``claim040_planted_sample_space_card, ``Clause3.card_violated],
     "Proved for all n, m: #satisfiable <= 2^n (7n^3)^m of (8n^3)^m; at density 5.2 the satisfiable fraction decays like rho^t, rho = 32*7^26/8^26 < 1; planted instances are satisfiable and number (7n^3)^m. OPEN: the threshold value 4.267 itself. Receipt (Sonnet, rustc 1.97, 30 seeds, budget 20k): solved N=16:30/30, 24:28, 32:23, 48:24, 64:19, 96:18, 128:15."⟩,
@@ -6308,8 +7415,8 @@ def claimLedger : List LedgerEntry := [
     "Proved: extraction of an implied GF(2) parity equation from the 4-clause XOR shape is SOUND AND COMPLETE (same solution set, xorGadget_sat_iff_odd_parity), and once extracted, every elimination step on the packed rows preserves the solution set (addRow_sat_iff) and a collapsed row pins its variable (unit_row_pins_variable). The sheet's alternative 'from the top eigenvectors of the correlation matrix' is a selection heuristic for WHICH equations to try, not a mathematical assertion; any equation it proposes is admitted only via the proved soundness criterion."⟩,
   ⟨57, proved, [``gf2_word_operation_count, ``gf2_word_count_dual_base_degree_three, ``rowParity_xor, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim051_register_width_log_bound],
     "Proved: the word-operation count of bit-sliced Gauss-Jordan on an N x N GF(2) system packed 64 bits per word is at most N*N*ceil(N/64) <= N^3/64 + N^2 (gf2_word_operation_count: the sheet's N^3/64 with its exact lower-order correction), of degree exactly 3 in the dual-base logarithm scale L_{b,c} for N >= 64; plus the semantics (word XOR is GF(2) row addition) and the dimension reduction."⟩,
-  ⟨58, partlyProved, [``GF2System.unit_row_pins_variable, ``pinned_collapse_equisatisfiable, ``pinned_dimension_drop, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim007_xorsat_solution_count_is_power_of_two, ``equality_row_models_iff, ``equality_row_has_no_pinned_column],
-    "Rank reduction and assignment pinning differ: the nonzero two-bit equality row admits both constant models and pins neither variable. The original Rust routine reproduces rank one and zero pins. Substitution and reduced-flow comparisons remain open."⟩,
+  ⟨58, partlyProved, [``GF2System.unit_row_pins_variable, ``pinned_collapse_equisatisfiable, ``pinned_dimension_drop, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim007_xorsat_solution_count_is_power_of_two, ``equality_row_models_iff, ``equality_row_has_no_pinned_column, ``astraB_pivot_restriction_gap, ``astraB_pivot_corners_agree, ``astraB_pivot_field_mismatch],
+    "Rank reduction and assignment pinning differ: the nonzero two-bit equality row admits both constant models and pins neither variable. The original Rust routine reproduces rank one and zero pins. Boolean idempotent substitution agrees on corners, but the restricted and deduplicated continuous energies and derivatives differ at an explicit interior point. General post-elimination flow and complexity bounds remain open."⟩,
   ⟨59, proved, [``maj3_lane, ``majBool_iff_two_of_three, ``backboneMask_lane, ``swar_majority_lane],
     "Proved for all 64-bit registers: lane i of (a&b)|(b&c)|(a&c) is the majority of lane i; the backbone mask bit is set exactly when all three lanes agree. (Fable: also in counting form.)"⟩,
   ⟨60, provedRefined, [``one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness, ``claim031_primal_field_jointly_lipschitz, ``cycle_implications_force_equal, ``split_copy_degree, ``occurrence_split_equisatisfiable, ``occurrence_split_degree_exact, ``exact_three_degree_three_satisfiable, ``cube8_has_no_exact_three_degree_three_reduction, ``force_lipschitz_by_incidence, ``sparse_clause_weight_lower_bound, ``sparse_clause_degree_at_most_one],
@@ -6458,7 +7565,15 @@ def claimLedger : List LedgerEntry := [
   ⟨938, proved, [``Formula3.varsOf, ``Formula3.occurrences, ``astra_tovey_hall],
     "GPT Astra (B-002): Tovey/Hall for ALL n, m: a 3-CNF with three distinct variables per clause in which every variable occurs in at most three clauses is satisfiable (Hall's theorem + double counting in Mathlib)."⟩,
   ⟨939, receipt, [],
-    "GPT Astra: ASI Answer Group A (B-set, B-001..B-087, layer43_thm1..12) received in the user's message. The verbatim text of the message was NOT available to this turn (lost at a context compaction), so per-claim B texts are not stored verbatim; rows 931-938 prove the mathematical content recorded in Astra's notes. See ledger/B_SET_REGISTRY.md for the id-by-id status and what remains open."⟩
+    "GPT Astra: ASI Answer Group A (B-set, B-001..B-087, layer43_thm1..12) received in the user's message. The verbatim text of the message was NOT available to this turn (lost at a context compaction), so per-claim B texts are not stored verbatim; rows 931-938 prove the mathematical content recorded in Astra's notes. See ledger/B_SET_REGISTRY.md for the id-by-id status and what remains open."⟩,
+  ⟨940, proved, [``layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing, ``layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations, ``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time, ``layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero, ``layer43_thm6_klee_minty_simplex_exponential_step_count, ``layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin, ``layer43_thm8_derived_euler_local_truncation_error_from_lipschitz, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting, ``layer43_thm11_unit_propagation_n_round_termination_bound, ``layer43_thm12_batch1_derandomization_and_safety_grand_capstone], "B series: twelve supplied implications. Exact propositions and proof bodies are credited to ASI; GPT Astra checked and integrated them. For semantic scope see the Part A proof review."⟩,
+  ⟨941, proved, [``astraB_xor_energy, ``astraB_xor_ray, ``astraB_xor_two_coordinate_plateau, ``astraB_xor_diagonal_escape, ``astraB_xor_ray_deriv, ``astraB_xor_ray_flat_through_order_two, ``astraB_xor_flow_threshold_separation, ``astraB_face_distinct, ``astraB_face_energy, ``astraB_face_zero, ``astraB_face_exact_width, ``astraB_no_uniform_sqrt_face_tube, ``astraB_satisfying_orthant_outside_eighth, ``astraB_doubleParity_sat, ``astraB_doubleParity_energy, ``astraB_doubleParity_pair_obstruction, ``astraB_doubleParity_balanced, ``astraB_doubleParity_flow_never_hits, ``astraB_redundant_clause_no_neutral_edge, ``astraB_nonintegral_weight_force, ``astraB_xor4_aux_split, ``astraB_unverified_equality_removes_models], "B-001/020/028–034/039/042/056/078/079/084: formula-level witnesses and exact cubic geometry."⟩,
+  ⟨942, proved, [``astraB_soft_eq, ``astraB_dual_log_scale_mismatch, ``astraB_partition_floor, ``astraB_soft_threshold_unreachable, ``astraB_soft_at_zero, ``astraB_partition_one_bad, ``astraB_soft_repaired_trigger, ``astraB_soft_decodes_formula, ``astraB_soft_formula_sat_iff, ``astraB_weights, ``astraB_soft_path_derivative, ``astraB_soft_gradient_flow_identity, ``astraB_projected_descent, ``astraB_soft_trigger_sharp], "B-007/022–026/081: normalized weights, chain rule, dissipation, sharp repaired stopping condition and decoding."⟩,
+  ⟨943, proved, [``astraB_power_support, ``astraB_soft_mean_lower, ``astraB_soft_doubleParity_origin, ``astraB_soft_doubleParity_no_pair_descent], "B-028/034/039: exponential tangent bound, soft mean bound and a satisfiable eight-clause obstruction to strict pair descent."⟩,
+  ⟨944, proved, [``astraB_bit_surjective, ``astraB_defect_zero, ``astraB_clause_quadratic, ``astraB_formula_quadratic_GF2, ``astraB_precision_over_word, ``astraB_signed_nearest_q10, ``astraB_signed_nearest_sharp, ``astraB_threshold_requires_margin, ``astraB_verlet_modified_invariant, ``astraB_verlet_subcritical_weight, ``astraB_verlet_physical_energy_rises, ``astraB_raw_weight_update, ``astraB_weight_offset_mismatch, ``astraB_centered_weight_exact, ``astraB_tied_dominant_weight, ``astraB_uniform_drop_steps, ``astraB_uniform_drop_forces_hit], "B-030/047/049/062/068/069/082/083: field encoding, integral rounding, modified harmonic energy, memory correction and progress budgets."⟩,
+  ⟨945, proved, [``astraB_block_update, ``astraB_block_strict_min, ``astraB_trap_pack_injective, ``astraB_nonempty_trap_energy, ``astraB_nonempty_pattern_count, ``astraB_parallel_orbit, ``astraB_pair_escape, ``astraB_dimension_degree_three, ``astraB_trap_truth_table, ``astraB_trap_bit_increase, ``astraB_trapCopies_distinct, ``astraB_trapCopies_energy, ``astraB_trapCopies_satisfiable, ``astraB_trapCopies_flip, ``astraB_trapCopies_positive, ``astraB_trapCopies_pattern_injective, ``astraB_flatten_flip, ``astraB_trapCopies_all_single_flips, ``astraB_vertex_violation_sum, ``astraB_spin_flip, ``astraB_trapCopies_naive_rest, ``astraB_trap_mixed_has_descent, ``astraB_trapCopies_classify, ``astraB_trapCopies_count_strict, ``astraB_trapCopies_positive_iff, ``astraB_trapCopies_count_nonsolutions], "B-008/029/044/045: strict block minima and pattern count, independent orbits, two-variable descent and degree-three dimension."⟩,
+  ⟨946, proved, [``astraB_cancel_real_force, ``astraB_cancel_rust_tick, ``astraB_rust_real_tick_mismatch, ``astraB_pivot_restriction_gap, ``astraB_pivot_corners_agree, ``astraB_pivot_field_mismatch, ``astraB_seed4128_initializes, ``astraB_seed4128_first_tick], "Sheet 001 claim 039; Sheet 002 claim 058; B-011/076: one exact gated-tick counterexample and the energy/derivative cost of Boolean idempotence in the interior."⟩,
+  ⟨947, proved, [``astraB_euler_local_remainder, ``astraB_expansive_euler_perturbation, ``astraB_expansive_euler_power_two, ``astraB_skew_two_det, ``astraB_single_flip_clause_count, ``astraB_first_moment_fixed_slack], "B-064/065/070–072/085/086: normed-space local Euler error, expansive iteration, a skew determinant, first-moment slack and finite clause counts."⟩
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -6907,6 +8022,115 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (423, ``astra_floor_div_error),
   (424, ``astra_shift10_error),
   (425, ``astra_tovey_hall),
+  (426, ``layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing),
+  (427, ``layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations),
+  (428, ``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise),
+  (429, ``layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time),
+  (430, ``layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero),
+  (431, ``layer43_thm6_klee_minty_simplex_exponential_step_count),
+  (432, ``layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin),
+  (433, ``layer43_thm8_derived_euler_local_truncation_error_from_lipschitz),
+  (434, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap),
+  (435, ``layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting),
+  (436, ``layer43_thm11_unit_propagation_n_round_termination_bound),
+  (437, ``layer43_thm12_batch1_derandomization_and_safety_grand_capstone),
+  (438, ``astraB_xor_energy),
+  (439, ``astraB_xor_ray),
+  (440, ``astraB_xor_two_coordinate_plateau),
+  (441, ``astraB_xor_diagonal_escape),
+  (442, ``astraB_xor_ray_deriv),
+  (443, ``astraB_xor_ray_flat_through_order_two),
+  (444, ``astraB_xor_flow_threshold_separation),
+  (445, ``astraB_face_distinct),
+  (446, ``astraB_face_energy),
+  (447, ``astraB_face_zero),
+  (448, ``astraB_face_exact_width),
+  (449, ``astraB_no_uniform_sqrt_face_tube),
+  (450, ``astraB_satisfying_orthant_outside_eighth),
+  (451, ``astraB_doubleParity_sat),
+  (452, ``astraB_doubleParity_energy),
+  (453, ``astraB_doubleParity_pair_obstruction),
+  (454, ``astraB_doubleParity_balanced),
+  (455, ``astraB_doubleParity_flow_never_hits),
+  (456, ``astraB_redundant_clause_no_neutral_edge),
+  (457, ``astraB_nonintegral_weight_force),
+  (458, ``astraB_xor4_aux_split),
+  (459, ``astraB_unverified_equality_removes_models),
+  (460, ``astraB_soft_eq),
+  (461, ``astraB_dual_log_scale_mismatch),
+  (462, ``astraB_partition_floor),
+  (463, ``astraB_soft_threshold_unreachable),
+  (464, ``astraB_soft_at_zero),
+  (465, ``astraB_partition_one_bad),
+  (466, ``astraB_soft_repaired_trigger),
+  (467, ``astraB_soft_decodes_formula),
+  (468, ``astraB_soft_formula_sat_iff),
+  (469, ``astraB_weights),
+  (470, ``astraB_soft_path_derivative),
+  (471, ``astraB_soft_gradient_flow_identity),
+  (472, ``astraB_projected_descent),
+  (473, ``astraB_soft_trigger_sharp),
+  (474, ``astraB_power_support),
+  (475, ``astraB_soft_mean_lower),
+  (476, ``astraB_soft_doubleParity_origin),
+  (477, ``astraB_soft_doubleParity_no_pair_descent),
+  (478, ``astraB_bit_surjective),
+  (479, ``astraB_defect_zero),
+  (480, ``astraB_clause_quadratic),
+  (481, ``astraB_formula_quadratic_GF2),
+  (482, ``astraB_precision_over_word),
+  (483, ``astraB_signed_nearest_q10),
+  (484, ``astraB_signed_nearest_sharp),
+  (485, ``astraB_threshold_requires_margin),
+  (486, ``astraB_verlet_modified_invariant),
+  (487, ``astraB_verlet_subcritical_weight),
+  (488, ``astraB_verlet_physical_energy_rises),
+  (489, ``astraB_raw_weight_update),
+  (490, ``astraB_weight_offset_mismatch),
+  (491, ``astraB_centered_weight_exact),
+  (492, ``astraB_tied_dominant_weight),
+  (493, ``astraB_uniform_drop_steps),
+  (494, ``astraB_uniform_drop_forces_hit),
+  (495, ``astraB_block_update),
+  (496, ``astraB_block_strict_min),
+  (497, ``astraB_trap_pack_injective),
+  (498, ``astraB_nonempty_trap_energy),
+  (499, ``astraB_nonempty_pattern_count),
+  (500, ``astraB_parallel_orbit),
+  (501, ``astraB_pair_escape),
+  (502, ``astraB_dimension_degree_three),
+  (503, ``astraB_trap_truth_table),
+  (504, ``astraB_trap_bit_increase),
+  (505, ``astraB_trapCopies_distinct),
+  (506, ``astraB_trapCopies_energy),
+  (507, ``astraB_trapCopies_satisfiable),
+  (508, ``astraB_trapCopies_flip),
+  (509, ``astraB_trapCopies_positive),
+  (510, ``astraB_trapCopies_pattern_injective),
+  (511, ``astraB_flatten_flip),
+  (512, ``astraB_trapCopies_all_single_flips),
+  (513, ``astraB_vertex_violation_sum),
+  (514, ``astraB_spin_flip),
+  (515, ``astraB_trapCopies_naive_rest),
+  (516, ``astraB_trap_mixed_has_descent),
+  (517, ``astraB_trapCopies_classify),
+  (518, ``astraB_trapCopies_count_strict),
+  (519, ``astraB_trapCopies_positive_iff),
+  (520, ``astraB_trapCopies_count_nonsolutions),
+  (521, ``astraB_cancel_real_force),
+  (522, ``astraB_cancel_rust_tick),
+  (523, ``astraB_rust_real_tick_mismatch),
+  (524, ``astraB_pivot_restriction_gap),
+  (525, ``astraB_pivot_corners_agree),
+  (526, ``astraB_pivot_field_mismatch),
+  (527, ``astraB_seed4128_initializes),
+  (528, ``astraB_seed4128_first_tick),
+  (529, ``astraB_euler_local_remainder),
+  (530, ``astraB_expansive_euler_perturbation),
+  (531, ``astraB_expansive_euler_power_two),
+  (532, ``astraB_skew_two_det),
+  (533, ``astraB_single_flip_clause_count),
+  (534, ``astraB_first_moment_fixed_slack),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -6918,7 +8142,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
 def openMatterRegistry : List Lean.Name := [``open_matter_032_flow_polynomial_convergence, ``open_matter_033_flow_convergence_implies_PequalsNP, ``open_matter_065_keystone_eighth]
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup := by decide +kernel
-theorem theoremRegistry_size : theoremRegistry.length = 424 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 533 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 3 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -7117,5 +8341,6 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
 2026-11-25T03:14:03Z  Fable  Committed (this line is part of the committed file; see git log for the hash).
 2026-11-25T03:40:10Z  GPT Astra  Appended sections to the canonical record, registered 61 proved theorems and ledger rows 901–914. Reviewed Q1–Q70; appended Q71–Q78. Hashes, builds and message receipts are in ledger/MANIFEST.md.
 2026-11-25T04:30:30Z  GPT Astra  Added §55 (B-set, ASI Answer Group A): pinning step, decoder, sharp gap-one threshold (cube8), harmonic energy and exact pair-flip curvature, soft-max sandwich with log_{M^8} M = 1/8, floor-division error, and Tovey/Hall satisfiability for all n, m; ledger rows 931-939.
+2026-11-25T04:37:25Z  GPT Astra  Integrated 109 checked Part A theorems, including the 12 supplied ASI proofs. Signed claim reviews, inputs, test receipts and open questions are indexed in the manifest.
 ================================================================================
 -/

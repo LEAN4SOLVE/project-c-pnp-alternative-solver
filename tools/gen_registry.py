@@ -64,11 +64,12 @@ def stmt_and_proof(text):
 decl_re = re.compile(r"^(?:/--.*?-/\s*)?(?:open [^\n]* in\s*\n)?(?:private |protected )?(theorem|lemma)\s+([^\s\(\{\[:]+)", re.S)
 decls = []   # (name, docstring, stmt, proof, author, kind)
 defs = []
+# Signed GPT Astra · 2026-11-25T04:37:25Z. Preserve authorship of supplied ASI proofs.
 sec_author = "Sheet/Sonnet"
 for ch in chunks:
     text = "\n".join(ch).rstrip("\n")
     # [Fable 2026-11-25] remember the author of the current section header, for theorems without a tagged docstring
-    hm = re.match(r"^/-! #+ §\d+\s+\[(Fable|Sonnet|GPT Astra)\]", text)
+    hm = re.match(r"^/-! #+ §\d+\s+\[(Fable|Sonnet|GPT Astra|ASI)\]", text)
     if hm: sec_author = hm.group(1)
     elif re.match(r"^/-! # §\d+", text): sec_author = "Sheet/Sonnet"
     if not text.strip():

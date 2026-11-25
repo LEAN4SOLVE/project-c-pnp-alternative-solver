@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-25T04:30:30Z by GPT Astra (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**421 theorems PROVED (compiled, axiom-audited), 3 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-25T04:37:25Z by GPT Astra (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**530 theorems PROVED (compiled, axiom-audited), 3 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -914,6 +914,125 @@ def Formula3.occurrences {n m : ℕ} (F : Formula3 n m) (i : Fin n) : Finset (Fi
 ```
 
 ```lean
+/-- Ordered formulas permit repeated clauses with three distinct variable slots. -/
+def astraB_faceFormula (m : ℕ) : Formula3 3 m :=
+  fun _ => (id, fun _ => false)
+```
+
+```lean
+def astraB_doubleParity : Formula3 3 8 :=
+  ![xorGadget 0,xorGadget 1,xorGadget 2,xorGadget 3,xorGadget 0,xorGadget 1,xorGadget 2,xorGadget 3]
+```
+
+```lean
+/-- Normalizing the project's dual-base expression gives the base-b potential used in B-022. -/
+def astraB_soft {m : ℕ} (b c : ℝ) (E : Fin m → ℝ) : ℝ :=
+  Lbc b c (∑ i, b ^ E i) / Lbc b c b
+```
+
+```lean
+def astraB_weight {m : ℕ} (b : ℝ) (E : Fin m → ℝ) (i : Fin m) :=
+  b ^ E i / ∑ j, b ^ E j
+```
+
+```lean
+/-- An affine false-literal indicator on GF(2); 1 encodes Boolean true. -/
+def astraB_bit (b : Bool) : ZMod 2 := if b then 1 else 0
+```
+
+```lean
+def astraB_defect (negated : Bool) (x : ZMod 2) : ZMod 2 := if negated then x else 1-x
+```
+
+```lean
+/-- Two quadratic equations per clause, with one auxiliary field element per clause. -/
+def astraB_quadSystem (F : Formula3 n m) (x : Fin n → ZMod 2) (z : Fin m → ZMod 2) : Prop :=
+  ∀ j, let d := fun i => astraB_defect ((F j).2 i) (x ((F j).1 i))
+       z j = d 0 * d 1 ∧ z j * d 2 = 0
+```
+
+```lean
+/-- Ordinary Störmer-Verlet for V(q)=q²/2. -/
+def astraB_verlet (h q p : ℝ) : ℝ × ℝ :=
+  let halfP := p-h*q/2
+  let nextQ := q+h*halfP
+  (nextQ, halfP-h*nextQ/2)
+```
+
+```lean
+/-- A disjoint system adds its independent block energies. -/
+def astraB_blockEnergy {k : ℕ} {α : Type} (E : α → ℕ) (x : Fin k → α) := ∑ i, E (x i)
+```
+
+```lean
+/-- A concrete strict trap. Each mixed three-bit pattern falsifies two clauses;
+    the all-true pattern falsifies one, and all-false satisfies all thirteen. -/
+def astraB_trapSigns : Fin 13 → Fin 3 → Bool :=
+  ![![true,true,true], ![true,false,false], ![true,false,false], ![false,true,false],
+    ![false,true,false], ![false,false,true], ![false,false,true], ![false,true,true],
+    ![false,true,true], ![true,false,true], ![true,false,true], ![true,true,false], ![true,true,false]]
+```
+
+```lean
+def astraB_trapCNF : Formula3 3 13 := fun j => (id, astraB_trapSigns j)
+```
+
+```lean
+def astraB_viol (F : Formula3 n m) (a : Fin n → Bool) : ℕ :=
+  ∑ j, if (F j).holds a then 0 else 1
+```
+
+```lean
+def astraB_trapCopies (k : ℕ) : Formula3 (k*3) (k*13) := fun j =>
+  let q : Fin k × Fin 13 := finProdFinEquiv.symm j
+  (fun i => finProdFinEquiv (q.1,i), astraB_trapSigns q.2)
+```
+
+```lean
+def astraB_flatten {k : ℕ} (x : Fin k → Fin 3 → Bool) (i : Fin (k*3)) : Bool :=
+  let b : Fin k × Fin 3 := finProdFinEquiv.symm i
+  x b.1 b.2
+```
+
+```lean
+def astraB_strictCorner (F : Formula3 n m) (a : Fin n → Bool) : Prop :=
+  ∀ j, astraB_viol F a < astraB_viol F (Function.update a j (!(a j)))
+```
+
+```lean
+/-- First-coordinate contribution in the Sheet 001 Rust clause loop, using exact integer shifts.
+    The three d arguments are clamped Q10 literal defects. -/
+def astraB_rustComponent (a s d0 d1 d2 : ℤ) : ℤ :=
+  if 0 < d0 ∧ 0 < d1 ∧ 0 < d2 then (a*s*((d1*d2)/1024))/1024 else 0
+```
+
+```lean
+def astraB_rustNextPhase (x p g : ℤ) : ℤ :=
+  let v := (7*p)/8 + g/4
+  let y := max (-1024) (min 1024 (x+v))
+  if y = 0 then (if 0 ≤ g then 1 else -1) else y
+```
+
+```lean
+def astraB_cancelFormula : Formula3 3 2 :=
+  ![(id, fun _ => false), (id, ![true,false,false])]
+```
+
+```lean
+/-- Rust u64 shifts and masks, including the initializer's replacement of phase zero by one. -/
+def astraB_nextSeed (r : BitVec 64) : BitVec 64 :=
+  let s := r ^^^ (r <<< 13)
+  let t := s ^^^ (s >>> 7)
+  t ^^^ (t <<< 17)
+```
+
+```lean
+def astraB_seedPhase (r : BitVec 64) : ℤ :=
+  let p := ((r &&& 2047).toNat : ℤ) - 1024
+  if p = 0 then 1 else p
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -1008,9 +1127,8 @@ def claimLedger : List LedgerEntry := [
   ⟨38, proved, [``projectC_thm8_dual_base_log_polynomial_degree_ratio_invariance, ``logb_ratio_base_independent,
     ``degree_le_iff_logb_ratio_le, ``claim038_effective_degree_is_logb_N, ``projectC_thm9_convergent_exponent_uniform_finite_ceiling,
     ``projectC_thm12_master_foundation_capstone], "Proved: degree ratio is base-invariant, equals log_N(T), and T <= N^d iff ratio <= d."⟩,
-  ⟨39, partlyProved, [``rustPhaseUpdate, ``rustMemInflate, ``rustMemRelax, ``claim039_phase_register_range,
-    ``claim039_memory_register_invariant, ``claim039_memory_dynamic_range, ``claim030_euler_orbit_bounded_forever, ``claim039_fixed_point_error_bound, ``claim028_bits_polylog],
-    "Proved on the Lean model of the Rust update rules: phase in [-1024,1024] (inside [-4096,4096]); memory in [256,16384] for every increment and all steps; dynamic range 64 <= N^2 for N >= 8. Now also proved: any per-step rounding perturbation u adds n*u to the Euler error bound (claim039_fixed_point_error_bound) and ceil(log_2(n/eps)) bits make it <= eps. OPEN: instantiating u and the local error for the specific Rust integer scheme."⟩,
+  ⟨39, provedRefined, [``rustPhaseUpdate, ``rustMemInflate, ``rustMemRelax, ``claim039_phase_register_range,
+    ``claim039_memory_register_invariant, ``claim039_memory_dynamic_range, ``claim030_euler_orbit_bounded_forever, ``claim039_fixed_point_error_bound, ``claim028_bits_polylog, ``astraB_cancel_real_force, ``astraB_cancel_rust_tick, ``astraB_rust_real_tick_mismatch, ``astraB_seed4128_initializes, ``astraB_seed4128_first_tick, ``astraB_euler_local_remainder], "Sheet 001 literal exact-field identification has a certified counterexample. On two distinct-width-three clauses and a valid stored state the mathematical first coordinate stays at 1 for every step size and common weight. The actual gated Rust tick reaches 3/4. The register invariants and bounded-perturbation theorem above hold for their stated models. From the public initial seed 4128 the first Rust tick has a phase discrepancy of 125/512 against the exact-field Euler component for every step size. A uniform approximation or hit-transfer theorem remains open."⟩,
   ⟨40, partlyProved, [``claim040_first_moment_bound, ``claim040_satisfiable_fraction_bound, ``claim040_density_5_2_satisfiable_fraction_decays,
     ``claim040_planted_formula_satisfiable, ``claim040_planted_sample_space_card, ``Clause3.card_violated],
     "Proved for all n, m: #satisfiable <= 2^n (7n^3)^m of (8n^3)^m; at density 5.2 the satisfiable fraction decays like rho^t, rho = 32*7^26/8^26 < 1; planted instances are satisfiable and number (7n^3)^m. OPEN: the threshold value 4.267 itself. Receipt (Sonnet, rustc 1.97, 30 seeds, budget 20k): solved N=16:30/30, 24:28, 32:23, 48:24, 64:19, 96:18, 128:15."⟩,
@@ -1158,8 +1276,8 @@ def claimLedger : List LedgerEntry := [
     "Proved: extraction of an implied GF(2) parity equation from the 4-clause XOR shape is SOUND AND COMPLETE (same solution set, xorGadget_sat_iff_odd_parity), and once extracted, every elimination step on the packed rows preserves the solution set (addRow_sat_iff) and a collapsed row pins its variable (unit_row_pins_variable). The sheet's alternative 'from the top eigenvectors of the correlation matrix' is a selection heuristic for WHICH equations to try, not a mathematical assertion; any equation it proposes is admitted only via the proved soundness criterion."⟩,
   ⟨57, proved, [``gf2_word_operation_count, ``gf2_word_count_dual_base_degree_three, ``rowParity_xor, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim051_register_width_log_bound],
     "Proved: the word-operation count of bit-sliced Gauss-Jordan on an N x N GF(2) system packed 64 bits per word is at most N*N*ceil(N/64) <= N^3/64 + N^2 (gf2_word_operation_count: the sheet's N^3/64 with its exact lower-order correction), of degree exactly 3 in the dual-base logarithm scale L_{b,c} for N >= 64; plus the semantics (word XOR is GF(2) row addition) and the dimension reduction."⟩,
-  ⟨58, partlyProved, [``GF2System.unit_row_pins_variable, ``pinned_collapse_equisatisfiable, ``pinned_dimension_drop, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim007_xorsat_solution_count_is_power_of_two, ``equality_row_models_iff, ``equality_row_has_no_pinned_column],
-    "Rank reduction and assignment pinning differ: the nonzero two-bit equality row admits both constant models and pins neither variable. The original Rust routine reproduces rank one and zero pins. Substitution and reduced-flow comparisons remain open."⟩,
+  ⟨58, partlyProved, [``GF2System.unit_row_pins_variable, ``pinned_collapse_equisatisfiable, ``pinned_dimension_drop, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim007_xorsat_solution_count_is_power_of_two, ``equality_row_models_iff, ``equality_row_has_no_pinned_column, ``astraB_pivot_restriction_gap, ``astraB_pivot_corners_agree, ``astraB_pivot_field_mismatch],
+    "Rank reduction and assignment pinning differ: the nonzero two-bit equality row admits both constant models and pins neither variable. The original Rust routine reproduces rank one and zero pins. Boolean idempotent substitution agrees on corners, but the restricted and deduplicated continuous energies and derivatives differ at an explicit interior point. General post-elimination flow and complexity bounds remain open."⟩,
   ⟨59, proved, [``maj3_lane, ``majBool_iff_two_of_three, ``backboneMask_lane, ``swar_majority_lane],
     "Proved for all 64-bit registers: lane i of (a&b)|(b&c)|(a&c) is the majority of lane i; the backbone mask bit is set exactly when all three lanes agree. (Fable: also in counting form.)"⟩,
   ⟨60, provedRefined, [``one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness, ``claim031_primal_field_jointly_lipschitz, ``cycle_implications_force_equal, ``split_copy_degree, ``occurrence_split_equisatisfiable, ``occurrence_split_degree_exact, ``exact_three_degree_three_satisfiable, ``cube8_has_no_exact_three_degree_three_reduction, ``force_lipschitz_by_incidence, ``sparse_clause_weight_lower_bound, ``sparse_clause_degree_at_most_one],
@@ -1308,7 +1426,15 @@ def claimLedger : List LedgerEntry := [
   ⟨938, proved, [``Formula3.varsOf, ``Formula3.occurrences, ``astra_tovey_hall],
     "GPT Astra (B-002): Tovey/Hall for ALL n, m: a 3-CNF with three distinct variables per clause in which every variable occurs in at most three clauses is satisfiable (Hall's theorem + double counting in Mathlib)."⟩,
   ⟨939, receipt, [],
-    "GPT Astra: ASI Answer Group A (B-set, B-001..B-087, layer43_thm1..12) received in the user's message. The verbatim text of the message was NOT available to this turn (lost at a context compaction), so per-claim B texts are not stored verbatim; rows 931-938 prove the mathematical content recorded in Astra's notes. See ledger/B_SET_REGISTRY.md for the id-by-id status and what remains open."⟩
+    "GPT Astra: ASI Answer Group A (B-set, B-001..B-087, layer43_thm1..12) received in the user's message. The verbatim text of the message was NOT available to this turn (lost at a context compaction), so per-claim B texts are not stored verbatim; rows 931-938 prove the mathematical content recorded in Astra's notes. See ledger/B_SET_REGISTRY.md for the id-by-id status and what remains open."⟩,
+  ⟨940, proved, [``layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing, ``layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations, ``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time, ``layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero, ``layer43_thm6_klee_minty_simplex_exponential_step_count, ``layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin, ``layer43_thm8_derived_euler_local_truncation_error_from_lipschitz, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting, ``layer43_thm11_unit_propagation_n_round_termination_bound, ``layer43_thm12_batch1_derandomization_and_safety_grand_capstone], "B series: twelve supplied implications. Exact propositions and proof bodies are credited to ASI; GPT Astra checked and integrated them. For semantic scope see the Part A proof review."⟩,
+  ⟨941, proved, [``astraB_xor_energy, ``astraB_xor_ray, ``astraB_xor_two_coordinate_plateau, ``astraB_xor_diagonal_escape, ``astraB_xor_ray_deriv, ``astraB_xor_ray_flat_through_order_two, ``astraB_xor_flow_threshold_separation, ``astraB_face_distinct, ``astraB_face_energy, ``astraB_face_zero, ``astraB_face_exact_width, ``astraB_no_uniform_sqrt_face_tube, ``astraB_satisfying_orthant_outside_eighth, ``astraB_doubleParity_sat, ``astraB_doubleParity_energy, ``astraB_doubleParity_pair_obstruction, ``astraB_doubleParity_balanced, ``astraB_doubleParity_flow_never_hits, ``astraB_redundant_clause_no_neutral_edge, ``astraB_nonintegral_weight_force, ``astraB_xor4_aux_split, ``astraB_unverified_equality_removes_models], "B-001/020/028–034/039/042/056/078/079/084: formula-level witnesses and exact cubic geometry."⟩,
+  ⟨942, proved, [``astraB_soft_eq, ``astraB_dual_log_scale_mismatch, ``astraB_partition_floor, ``astraB_soft_threshold_unreachable, ``astraB_soft_at_zero, ``astraB_partition_one_bad, ``astraB_soft_repaired_trigger, ``astraB_soft_decodes_formula, ``astraB_soft_formula_sat_iff, ``astraB_weights, ``astraB_soft_path_derivative, ``astraB_soft_gradient_flow_identity, ``astraB_projected_descent, ``astraB_soft_trigger_sharp], "B-007/022–026/081: normalized weights, chain rule, dissipation, sharp repaired stopping condition and decoding."⟩,
+  ⟨943, proved, [``astraB_power_support, ``astraB_soft_mean_lower, ``astraB_soft_doubleParity_origin, ``astraB_soft_doubleParity_no_pair_descent], "B-028/034/039: exponential tangent bound, soft mean bound and a satisfiable eight-clause obstruction to strict pair descent."⟩,
+  ⟨944, proved, [``astraB_bit_surjective, ``astraB_defect_zero, ``astraB_clause_quadratic, ``astraB_formula_quadratic_GF2, ``astraB_precision_over_word, ``astraB_signed_nearest_q10, ``astraB_signed_nearest_sharp, ``astraB_threshold_requires_margin, ``astraB_verlet_modified_invariant, ``astraB_verlet_subcritical_weight, ``astraB_verlet_physical_energy_rises, ``astraB_raw_weight_update, ``astraB_weight_offset_mismatch, ``astraB_centered_weight_exact, ``astraB_tied_dominant_weight, ``astraB_uniform_drop_steps, ``astraB_uniform_drop_forces_hit], "B-030/047/049/062/068/069/082/083: field encoding, integral rounding, modified harmonic energy, memory correction and progress budgets."⟩,
+  ⟨945, proved, [``astraB_block_update, ``astraB_block_strict_min, ``astraB_trap_pack_injective, ``astraB_nonempty_trap_energy, ``astraB_nonempty_pattern_count, ``astraB_parallel_orbit, ``astraB_pair_escape, ``astraB_dimension_degree_three, ``astraB_trap_truth_table, ``astraB_trap_bit_increase, ``astraB_trapCopies_distinct, ``astraB_trapCopies_energy, ``astraB_trapCopies_satisfiable, ``astraB_trapCopies_flip, ``astraB_trapCopies_positive, ``astraB_trapCopies_pattern_injective, ``astraB_flatten_flip, ``astraB_trapCopies_all_single_flips, ``astraB_vertex_violation_sum, ``astraB_spin_flip, ``astraB_trapCopies_naive_rest, ``astraB_trap_mixed_has_descent, ``astraB_trapCopies_classify, ``astraB_trapCopies_count_strict, ``astraB_trapCopies_positive_iff, ``astraB_trapCopies_count_nonsolutions], "B-008/029/044/045: strict block minima and pattern count, independent orbits, two-variable descent and degree-three dimension."⟩,
+  ⟨946, proved, [``astraB_cancel_real_force, ``astraB_cancel_rust_tick, ``astraB_rust_real_tick_mismatch, ``astraB_pivot_restriction_gap, ``astraB_pivot_corners_agree, ``astraB_pivot_field_mismatch, ``astraB_seed4128_initializes, ``astraB_seed4128_first_tick], "Sheet 001 claim 039; Sheet 002 claim 058; B-011/076: one exact gated-tick counterexample and the energy/derivative cost of Boolean idempotence in the interior."⟩,
+  ⟨947, proved, [``astraB_euler_local_remainder, ``astraB_expansive_euler_perturbation, ``astraB_expansive_euler_power_two, ``astraB_skew_two_det, ``astraB_single_flip_clause_count, ``astraB_first_moment_fixed_slack], "B-064/065/070–072/085/086: normed-space local Euler error, expansive iteration, a skew determinant, first-moment slack and finite clause counts."⟩
 ]
 ```
 
@@ -4873,6 +4999,808 @@ theorem astra_shift10_error (x : ℤ) :
     every variable occurs in at most three clauses is satisfiable. -/
 theorem astra_tovey_hall {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
     (hocc : ∀ i, (F.occurrences i).card ≤ 3) : F.satisfiable := …(proof omitted)
+```
+
+### #426 `layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing` — PROVED — ASI
+```lean
+theorem layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing
+    (x_i E_plus E_minus : ℝ)
+    (hx_low : -1 ≤ x_i) (hx_high : x_i ≤ 1) :
+    let p_plus := (1 + x_i) / 2
+    let p_minus := (1 - x_i) / 2
+    let E_curr := p_plus * E_plus + p_minus * E_minus
+    p_plus + p_minus = 1 ∧
+    0 ≤ p_plus ∧ 0 ≤ p_minus ∧
+    min E_plus E_minus ≤ E_curr := …(proof omitted)
+```
+
+### #427 `layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations` — PROVED — ASI
+```lean
+theorem layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations
+    (E_interior : ℝ) (violated_clause_count : ℕ)
+    (h_threshold_one : E_interior < 1)
+    (h_greedy_pinning_chain : (violated_clause_count : ℝ) ≤ E_interior) :
+    violated_clause_count = 0 := …(proof omitted)
+```
+
+### #428 `layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise` — PROVED — ASI
+```lean
+theorem layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise
+    (V_t V_next grad_dot_step step_norm_sq h L_Lip : ℝ)
+    (hh_pos : 0 < h) (h_step_nonneg : 0 ≤ step_norm_sq)
+    (h_cfl : L_Lip ≤ 1 / h)
+    (h_taylor_upper : V_next - V_t ≤ grad_dot_step + (L_Lip / 2) * step_norm_sq)
+    (h_box_projection_acute : grad_dot_step ≤ -(1 / h) * step_norm_sq) :
+    V_next - V_t ≤ -((1 / (2 * h)) * step_norm_sq) ∧ V_next ≤ V_t := …(proof omitted)
+```
+
+### #429 `layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time` — PROVED — ASI
+```lean
+theorem layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time
+    (k T_single : ℕ) (hk : 1 ≤ k) :
+    let total_corners_in_subspace := 2 ^ k
+    let global_solutions := 1
+    let non_solution_traps := total_corners_in_subspace - global_solutions
+    let parallel_escape_ticks := max T_single T_single
+    1 ≤ non_solution_traps ∧ parallel_escape_ticks = T_single := …(proof omitted)
+```
+
+### #430 `layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero` — PROVED — ASI
+```lean
+theorem layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero
+    (b M_minus_1 : ℝ) (hM : 0 ≤ M_minus_1) (hb_gt : M_minus_1 < b) :
+    let a_m_star := b / (b + M_minus_1)
+    1 / 2 < a_m_star ∧ a_m_star ≤ 1 := …(proof omitted)
+```
+
+### #431 `layer43_thm6_klee_minty_simplex_exponential_step_count` — PROVED — ASI
+```lean
+theorem layer43_thm6_klee_minty_simplex_exponential_step_count
+    (N : ℕ) (S : ℕ → ℕ)
+    (h0 : S 0 = 0)
+    (h_rec : ∀ k : ℕ, S (k + 1) = 2 * S k + 1) :
+    S N + 1 = 2 ^ N := …(proof omitted)
+```
+
+### #432 `layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin` — PROVED — ASI
+```lean
+theorem layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin
+    (C_exact C_q10_floor : ℝ)
+    (h_floor_err : C_exact - C_q10_floor ≤ 1023 / (1024 * 1024))
+    (h_q10_trigger : C_q10_floor ≤ 120 / 1024) :
+    C_exact < 1 / 8 := …(proof omitted)
+```
+
+### #433 `layer43_thm8_derived_euler_local_truncation_error_from_lipschitz` — PROVED — ASI
+```lean
+theorem layer43_thm8_derived_euler_local_truncation_error_from_lipschitz
+    (B_F L_Lip h accel_norm : ℝ)
+    (hB : 0 ≤ B_F) (hL : 0 ≤ L_Lip) (hh : 0 ≤ h)
+    (h_chain_rule_accel : accel_norm ≤ L_Lip * B_F) :
+    (1 / 2 : ℝ) * accel_norm * (h ^ 2) ≤ (1 / 2 : ℝ) * L_Lip * B_F * (h ^ 2) := …(proof omitted)
+```
+
+### #434 `layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap` — PROVED — ASI
+```lean
+theorem layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap
+    (q_j x_j q_k x_k : ℝ)
+    (h_wrong_j : q_j * x_j ≤ 0) (h_wrong_k : q_k * x_k ≤ 0) :
+    let d_j := (1 - q_j * x_j) / 2
+    let d_k := (1 - q_k * x_k) / 2
+    let C_2clause := d_j * d_k
+    (1 / 4 : ℝ) ≤ C_2clause ∧ (1 / 8 : ℝ) < C_2clause := …(proof omitted)
+```
+
+### #435 `layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting` — PROVED — ASI
+```lean
+theorem layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting
+    (d₁ d₂ a_m deg_i : ℕ)
+    (hd1 : d₁ ≤ 2048) (hd2 : d₂ ≤ 2048)
+    (ham : a_m ≤ 65536) (hdeg : deg_i ≤ 3) :
+    let p12 := (d₁ * d₂) / 1024
+    let term_prod := a_m * p12
+    let grad_accum := deg_i * (term_prod / 512)
+    let i32_max := 2147483647
+    p12 ≤ 4096 ∧
+    term_prod ≤ 268435456 ∧
+    term_prod < i32_max ∧
+    grad_accum ≤ 1572864 ∧
+    grad_accum < i32_max := …(proof omitted)
+```
+
+### #436 `layer43_thm11_unit_propagation_n_round_termination_bound` — PROVED — ASI
+```lean
+theorem layer43_thm11_unit_propagation_n_round_termination_bound
+    (N k_rounds unpinned_after_k : ℕ)
+    (h_progress : unpinned_after_k + k_rounds ≤ N) :
+    k_rounds ≤ N := …(proof omitted)
+```
+
+### #437 `layer43_thm12_batch1_derandomization_and_safety_grand_capstone` — PROVED — ASI
+```lean
+theorem layer43_thm12_batch1_derandomization_and_safety_grand_capstone
+    (E_interior : ℝ) (violated_count : ℕ)
+    (h_lt1 : E_interior < 1) (h_pin : (violated_count : ℝ) ≤ E_interior)
+    (d₁ d₂ a_m deg_i : ℕ)
+    (hd1 : d₁ ≤ 2048) (hd2 : d₂ ≤ 2048) (ham : a_m ≤ 65536) (hdeg : deg_i ≤ 3) :
+    violated_count = 0 ∧
+    (a_m * ((d₁ * d₂) / 1024) < 2147483647) ∧
+    (deg_i * ((a_m * ((d₁ * d₂) / 1024)) / 512) < 2147483647) := …(proof omitted)
+```
+
+### #438 `astraB_xor_energy` — PROVED — GPT Astra
+```lean
+/-- The actual four-clause energy is a pure cubic perturbation of its central value. -/
+theorem astraB_xor_energy (x : Fin 3 → ℝ) :
+    xorGadget.toSystem.totalEnergy x = (1 - x 0 * x 1 * x 2) / 2 := …(proof omitted)
+```
+
+### #439 `astraB_xor_ray` — PROVED — GPT Astra
+```lean
+theorem astraB_xor_ray (v : Fin 3 → ℝ) (t : ℝ) :
+    xorGadget.toSystem.totalEnergy (fun i => t * v i) =
+    1/2 - (v 0 * v 1 * v 2 / 2) * t^3 := …(proof omitted)
+```
+
+### #440 `astraB_xor_two_coordinate_plateau` — PROVED — GPT Astra
+```lean
+theorem astraB_xor_two_coordinate_plateau (x : Fin 3 → ℝ)
+    (hx : ∃ i, x i = 0) : xorGadget.toSystem.totalEnergy x = 1/2 := …(proof omitted)
+```
+
+### #441 `astraB_xor_diagonal_escape` — PROVED — GPT Astra
+```lean
+theorem astraB_xor_diagonal_escape (t : ℝ) (ht : 0 < t) :
+    xorGadget.toSystem.totalEnergy (fun _ => t) < xorGadget.toSystem.totalEnergy (fun _ => 0) := …(proof omitted)
+```
+
+### #442 `astraB_xor_ray_deriv` — PROVED — GPT Astra
+```lean
+theorem astraB_xor_ray_deriv (v : Fin 3 → ℝ) (t : ℝ) :
+    deriv (fun s => xorGadget.toSystem.totalEnergy (fun i => s * v i)) t =
+    -(v 0 * v 1 * v 2 / 2) * (3*t^2) := …(proof omitted)
+```
+
+### #443 `astraB_xor_ray_flat_through_order_two` — PROVED — GPT Astra
+```lean
+theorem astraB_xor_ray_flat_through_order_two (v : Fin 3 → ℝ) :
+    let f := fun s : ℝ => xorGadget.toSystem.totalEnergy (fun i => s * v i)
+    deriv f 0 = 0 ∧ deriv (deriv f) 0 = 0 := …(proof omitted)
+```
+
+### #444 `astraB_xor_flow_threshold_separation` — PROVED — GPT Astra
+```lean
+theorem astraB_xor_flow_threshold_separation (γ δ h : ℝ) (T : ℕ) :
+    let E := xorGadget.toSystem.totalEnergy (xorGadget.toSystem.flowState γ δ h T).1
+    E < 1 ∧ ¬ E < 1/8 := …(proof omitted)
+```
+
+### #445 `astraB_face_distinct` — PROVED — GPT Astra
+```lean
+theorem astraB_face_distinct (m : ℕ) : (astraB_faceFormula m).Distinct := …(proof omitted)
+```
+
+### #446 `astraB_face_energy` — PROVED — GPT Astra
+```lean
+theorem astraB_face_energy (m : ℕ) (d : ℝ) :
+    (astraB_faceFormula m).toSystem.totalEnergy ![1-d, -1, -1] = (m:ℝ)*d/2 := …(proof omitted)
+```
+
+### #447 `astraB_face_zero` — PROVED — GPT Astra
+```lean
+theorem astraB_face_zero (m : ℕ) :
+    (astraB_faceFormula m).toSystem.totalEnergy ![1, -1, -1] = 0 := …(proof omitted)
+```
+
+### #448 `astraB_face_exact_width` — PROVED — GPT Astra
+```lean
+theorem astraB_face_exact_width (m : ℕ) (hm : 0 < m) (d : ℝ) :
+    (astraB_faceFormula m).toSystem.totalEnergy ![1-d, -1, -1] < 1 ↔ d < 2/(m:ℝ) := …(proof omitted)
+```
+
+### #449 `astraB_no_uniform_sqrt_face_tube` — PROVED — GPT Astra
+```lean
+theorem astraB_no_uniform_sqrt_face_tube (c : ℝ) (hc : 0 < c) :
+    ∃ m : ℕ, 0 < m ∧ ∃ d : ℝ, 0 < d ∧ d ≤ 2 ∧ d < c / Real.sqrt m ∧
+      (astraB_faceFormula m).toSystem.totalEnergy ![1-d, -1, -1] = 1 := …(proof omitted)
+```
+
+### #450 `astraB_satisfying_orthant_outside_eighth` — PROVED — GPT Astra
+```lean
+/-- A point strictly in a satisfying sign orthant can violate the 1/8 clause-energy cut. -/
+theorem astraB_satisfying_orthant_outside_eighth :
+    let a : Fin 3 → Bool := ![true, false, false]
+    let x : Fin 3 → ℝ := ![1/4, -3/4, -3/4]
+    (astraB_faceFormula 1).satBy a ∧ (∀ i, 0 < spinOf a i * x i ∧ |x i| < 1) ∧
+      (1:ℝ)/8 < (astraB_faceFormula 1).toSystem.clauseEnergy x 0 := …(proof omitted)
+```
+
+### #451 `astraB_doubleParity_sat` — PROVED — GPT Astra
+```lean
+theorem astraB_doubleParity_sat : astraB_doubleParity.satisfiable := …(proof omitted)
+```
+
+### #452 `astraB_doubleParity_energy` — PROVED — GPT Astra
+```lean
+theorem astraB_doubleParity_energy (x : Fin 3 → ℝ) :
+    astraB_doubleParity.toSystem.totalEnergy x = 1-x 0*x 1*x 2 := …(proof omitted)
+```
+
+### #453 `astraB_doubleParity_pair_obstruction` — PROVED — GPT Astra
+```lean
+theorem astraB_doubleParity_pair_obstruction (x : Fin 3 → ℝ) (hx : ∃ i, x i = 0) :
+    astraB_doubleParity.toSystem.totalEnergy x = 1 := …(proof omitted)
+```
+
+### #454 `astraB_doubleParity_balanced` — PROVED — GPT Astra
+```lean
+theorem astraB_doubleParity_balanced : astraB_doubleParity.toSystem.Balanced := …(proof omitted)
+```
+
+### #455 `astraB_doubleParity_flow_never_hits` — PROVED — GPT Astra
+```lean
+theorem astraB_doubleParity_flow_never_hits (γ δ h : ℝ) (T : ℕ) :
+    ¬ astraB_doubleParity.toSystem.totalEnergy (astraB_doubleParity.toSystem.flowState γ δ h T).1 < 1 := …(proof omitted)
+```
+
+### #456 `astraB_redundant_clause_no_neutral_edge` — PROVED — GPT Astra
+```lean
+theorem astraB_redundant_clause_no_neutral_edge (i : Fin 3) (u : ℝ) (hu : u < 1) :
+    xorGadget.satBy (fun _ => true) ∧
+    (∀ k, (true:Bool) = !((xorGadget 0).2 k)) ∧
+    0 < xorGadget.toSystem.totalEnergy (Function.update (fun _ => 1) i u) := …(proof omitted)
+```
+
+### #457 `astraB_nonintegral_weight_force` — PROVED — GPT Astra
+```lean
+theorem astraB_nonintegral_weight_force :
+    let F : Formula3 3 2 := ![(id, fun _ => false), (id, fun _ => true)]
+    let a : Fin 2 → ℝ := ![3/2, 1]
+    (∀ i, 1 ≤ a i) ∧ F.toSystem.force a (fun _ => 0) 0 = 1/16 ∧ (1:ℝ)/16 < 1/8 := …(proof omitted)
+```
+
+### #458 `astraB_xor4_aux_split` — PROVED — GPT Astra
+```lean
+/-- Four-bit odd parity via two three-bit parity gadgets (four CNF clauses apiece). -/
+theorem astraB_xor4_aux_split : ∀ a b c d : Bool,
+    xor (xor (xor a b) c) d = true ↔ ∃ z : Bool,
+      xor3Cnf a b z = true ∧ xor3Cnf z c (!d) = true := …(proof omitted)
+```
+
+### #459 `astraB_unverified_equality_removes_models` — PROVED — GPT Astra
+```lean
+theorem astraB_unverified_equality_removes_models :
+    let F : Formula3 2 2 := ![(fun _ => 0, fun _ => false), (fun _ => 1, fun _ => true)]
+    F.satisfiable ∧ ¬ ∃ a, F.satBy a ∧ a 0 = a 1 := …(proof omitted)
+```
+
+### #460 `astraB_soft_eq` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_eq {m : ℕ} {b c : ℝ} (hb : 1 < b) (hc : 1 < c) (E : Fin m → ℝ) :
+    astraB_soft b c E = Real.logb b (∑ i, b ^ E i) := …(proof omitted)
+```
+
+### #461 `astraB_dual_log_scale_mismatch` — PROVED — GPT Astra
+```lean
+theorem astraB_dual_log_scale_mismatch :
+    Lbc (Real.exp 2) (Real.exp 1) (Real.exp 2) = 2 ∧
+    Real.logb (Real.exp 2) (Real.exp 2) = 1 := …(proof omitted)
+```
+
+### #462 `astraB_partition_floor` — PROVED — GPT Astra
+```lean
+theorem astraB_partition_floor {m : ℕ} {b : ℝ} (hb : 1 ≤ b) (E : Fin m → ℝ)
+    (hE : ∀ i, 0 ≤ E i) : (m:ℝ) ≤ ∑ i, b ^ E i := …(proof omitted)
+```
+
+### #463 `astraB_soft_threshold_unreachable` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_threshold_unreachable {m : ℕ} (hm : 1 < m) {c : ℝ} (hc : 1 < c)
+    (E : Fin m → ℝ) (hE : ∀ i, 0 ≤ E i) : ¬ astraB_soft ((m:ℝ)^8) c E < 1/8 := …(proof omitted)
+```
+
+### #464 `astraB_soft_at_zero` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_at_zero {m : ℕ} (hm : 1 < m) {c : ℝ} (hc : 1 < c) :
+    astraB_soft ((m:ℝ)^8) c (fun _ : Fin m => 0) = 1/8 := …(proof omitted)
+```
+
+### #465 `astraB_partition_one_bad` — PROVED — GPT Astra
+```lean
+theorem astraB_partition_one_bad {m : ℕ} {b : ℝ} (hb : 1 < b) (E : Fin m → ℝ)
+    (hE : ∀ i, 0 ≤ E i) (j : Fin m) :
+    (m:ℝ) - 1 + b ^ E j ≤ ∑ i, b ^ E i := …(proof omitted)
+```
+
+### #466 `astraB_soft_repaired_trigger` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_repaired_trigger {m : ℕ} (hm : 1 < m) {c : ℝ} (hc : 1 < c)
+    (E : Fin m → ℝ) (hE : ∀ i, 0 ≤ E i)
+    (hV : astraB_soft ((m:ℝ)^8) c E < Real.logb ((m:ℝ)^8) (2*(m:ℝ)-1)) :
+    ∀ i, E i < 1/8 := …(proof omitted)
+```
+
+### #467 `astraB_soft_decodes_formula` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_decodes_formula (F : Formula3 n m) (hm : 1 < m) {c : ℝ} (hc : 1 < c)
+    (x : Fin n → ℝ) (hx : ∀ i, InBox (x i))
+    (hV : astraB_soft ((m:ℝ)^8) c (F.toSystem.clauseEnergy x) < Real.logb ((m:ℝ)^8) (2*(m:ℝ)-1)) :
+    F.satBy (fun i => decide (0 < x i)) := …(proof omitted)
+```
+
+### #468 `astraB_soft_formula_sat_iff` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_formula_sat_iff (F : Formula3 n m) (hm : 1 < m) {c : ℝ} (hc : 1 < c) :
+    F.satisfiable ↔ ∃ x, (∀ i, InBox (x i)) ∧
+      astraB_soft ((m:ℝ)^8) c (F.toSystem.clauseEnergy x) < Real.logb ((m:ℝ)^8) (2*(m:ℝ)-1) := …(proof omitted)
+```
+
+### #469 `astraB_weights` — PROVED — GPT Astra
+```lean
+theorem astraB_weights {m : ℕ} (hm : 0 < m) {b : ℝ} (hb : 0 < b) (E : Fin m → ℝ) :
+    (∀ i, 0 < astraB_weight b E i) ∧ ∑ i, astraB_weight b E i = 1 := …(proof omitted)
+```
+
+### #470 `astraB_soft_path_derivative` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_path_derivative {m : ℕ} (hm : 0 < m) {b c t : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (F : Fin m → ℝ → ℝ) (v : Fin m → ℝ) (hF : ∀ i, HasDerivAt (F i) (v i) t) :
+    HasDerivAt (fun s => astraB_soft b c (fun i => F i s))
+      (∑ i, astraB_weight b (fun j => F j t) i * v i) t := …(proof omitted)
+```
+
+### #471 `astraB_soft_gradient_flow_identity` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_gradient_flow_identity {m n : ℕ} (hm : 0 < m) {b c t : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (F : Fin m → ℝ → ℝ) (G : Fin m → Fin n → ℝ) (v : Fin n → ℝ)
+    (hF : ∀ i, HasDerivAt (F i) (∑ j, G i j*v j) t)
+    (hv : ∀ j, v j = -(∑ i, astraB_weight b (fun k => F k t) i*G i j)) :
+    HasDerivAt (fun s => astraB_soft b c (fun i => F i s)) (-(∑ j, (v j)^2)) t := …(proof omitted)
+```
+
+### #472 `astraB_projected_descent` — PROVED — GPT Astra
+```lean
+theorem astraB_projected_descent {n : ℕ} (V : (Fin n → ℝ) → ℝ) (x g : Fin n → ℝ)
+    (hx : ∀ i, InBox (x i)) {h L : ℝ} (hh : 0 < h) (hstep : L*h ≤ 1)
+    (y : Fin n → ℝ) (hy : ∀ i, y i = clampBox (x i+h*(-g i)))
+    (hsmooth : V y-V x ≤ (∑ i, g i*(y i-x i)) + L/2*(∑ i, (y i-x i)^2)) :
+    V y-V x ≤ -(∑ i, (y i-x i)^2)/(2*h) := …(proof omitted)
+```
+
+### #473 `astraB_soft_trigger_sharp` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_trigger_sharp (m : ℕ) (hm : 1 < m) (c : ℝ) (hc : 1 < c) (j : Fin m) :
+    astraB_soft ((m:ℝ)^8) c (fun i => if i = j then 1/8 else 0) =
+    Real.logb ((m:ℝ)^8) (2*(m:ℝ)-1) := …(proof omitted)
+```
+
+### #474 `astraB_power_support` — PROVED — GPT Astra
+```lean
+/-- The tangent-line inequality for base-b exponentiation gives a quantitative Jensen bound. -/
+theorem astraB_power_support {b : ℝ} (hb : 0 < b) (a u : ℝ) :
+    b^u*(1+Real.logb (Real.exp 1) b*(a-u)) ≤ b^a := …(proof omitted)
+```
+
+### #475 `astraB_soft_mean_lower` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_mean_lower {m : ℕ} (hm : 0 < m) {b c u : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (E : Fin m → ℝ) (hmean : ∑ i, E i = (m:ℝ)*u) :
+    Real.logb b m + u ≤ astraB_soft b c E := …(proof omitted)
+```
+
+### #476 `astraB_soft_doubleParity_origin` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_doubleParity_origin {c : ℝ} (hc : 1 < c) :
+    astraB_soft ((8:ℝ)^8) c (astraB_doubleParity.toSystem.clauseEnergy (fun _ => 0)) = 1/4 := …(proof omitted)
+```
+
+### #477 `astraB_soft_doubleParity_no_pair_descent` — PROVED — GPT Astra
+```lean
+theorem astraB_soft_doubleParity_no_pair_descent {c : ℝ} (hc : 1 < c) (x : Fin 3 → ℝ) (hx : ∃ i, x i = 0) :
+    astraB_soft ((8:ℝ)^8) c (astraB_doubleParity.toSystem.clauseEnergy (fun _ => 0)) ≤
+    astraB_soft ((8:ℝ)^8) c (astraB_doubleParity.toSystem.clauseEnergy x) := …(proof omitted)
+```
+
+### #478 `astraB_bit_surjective` — PROVED — GPT Astra
+```lean
+theorem astraB_bit_surjective : Function.Surjective astraB_bit := …(proof omitted)
+```
+
+### #479 `astraB_defect_zero` — PROVED — GPT Astra
+```lean
+theorem astraB_defect_zero (n a : Bool) :
+    astraB_defect n (astraB_bit a) = 0 ↔ a = !n := …(proof omitted)
+```
+
+### #480 `astraB_clause_quadratic` — PROVED — GPT Astra
+```lean
+theorem astraB_clause_quadratic (c : Clause3 n) (a : Fin n → Bool) :
+    let d := fun i => astraB_defect (c.2 i) (astraB_bit (a (c.1 i)))
+    c.holds a ↔ ∃ z : ZMod 2, z = d 0 * d 1 ∧ z * d 2 = 0 := …(proof omitted)
+```
+
+### #481 `astraB_formula_quadratic_GF2` — PROVED — GPT Astra
+```lean
+theorem astraB_formula_quadratic_GF2 (F : Formula3 n m) :
+    F.satisfiable ↔ ∃ x z, astraB_quadSystem F x z := …(proof omitted)
+```
+
+### #482 `astraB_precision_over_word` — PROVED — GPT Astra
+```lean
+theorem astraB_precision_over_word :
+    let n := 2^19
+    n ≤ 1000000 ∧ (1+3)*(Nat.log2 n)+4 = 80 ∧ 64 < (1+3)*(Nat.log2 n)+4 := …(proof omitted)
+```
+
+### #483 `astraB_signed_nearest_q10` — PROVED — GPT Astra
+```lean
+theorem astraB_signed_nearest_q10 (z : ℤ) :
+    |z - 1024 * ((z + 512) / 1024)| ≤ 512 := …(proof omitted)
+```
+
+### #484 `astraB_signed_nearest_sharp` — PROVED — GPT Astra
+```lean
+theorem astraB_signed_nearest_sharp :
+    |(512:ℤ) - 1024 * ((512+512)/1024)| = 512 := …(proof omitted)
+```
+
+### #485 `astraB_threshold_requires_margin` — PROVED — GPT Astra
+```lean
+theorem astraB_threshold_requires_margin (ε : ℝ) (hε : 0 < ε) :
+    ∃ (approx exactV : ℝ), |exactV-approx| < ε ∧ approx < 1/8 ∧ 1/8 < exactV := …(proof omitted)
+```
+
+### #486 `astraB_verlet_modified_invariant` — PROVED — GPT Astra
+```lean
+theorem astraB_verlet_modified_invariant (h q p : ℝ) :
+    let next := astraB_verlet h q p
+    next.2^2+(1-h^2/4)*next.1^2 = p^2+(1-h^2/4)*q^2 := …(proof omitted)
+```
+
+### #487 `astraB_verlet_subcritical_weight` — PROVED — GPT Astra
+```lean
+theorem astraB_verlet_subcritical_weight {h : ℝ} (hh : |h| < 2) : 0 < 1-h^2/4 := …(proof omitted)
+```
+
+### #488 `astraB_verlet_physical_energy_rises` — PROVED — GPT Astra
+```lean
+theorem astraB_verlet_physical_energy_rises :
+    let next := astraB_verlet 1 0 1
+    (1:ℝ) < 2 ∧ (next.2^2+next.1^2)/2 = 5/8 ∧ (1:ℝ)/2 < 5/8 := …(proof omitted)
+```
+
+### #489 `astraB_raw_weight_update` — PROVED — GPT Astra
+```lean
+theorem astraB_raw_weight_update (ρ γ δ C a h : ℝ) (hρ : ρ = 1-h*γ*δ) :
+    ρ*a+h*γ*C-a = h*(memBounded γ δ C a-γ*δ) := …(proof omitted)
+```
+
+### #490 `astraB_weight_offset_mismatch` — PROVED — GPT Astra
+```lean
+theorem astraB_weight_offset_mismatch :
+    (1-(1:ℝ)/2)*1+(1:ℝ)/2*0-1 = -1/2 ∧ (1:ℝ)/2*memBounded 1 1 0 1 = 0 := …(proof omitted)
+```
+
+### #491 `astraB_centered_weight_exact` — PROVED — GPT Astra
+```lean
+theorem astraB_centered_weight_exact (γ δ C a h : ℝ) :
+    1+(1-h*γ*δ)*(a-1)+h*γ*C = a+h*memBounded γ δ C a := …(proof omitted)
+```
+
+### #492 `astraB_tied_dominant_weight` — PROVED — GPT Astra
+```lean
+theorem astraB_tied_dominant_weight (b r : ℝ) (hb : 0 < b) (hr : 0 ≤ r) :
+    b/(2*b+r) ≤ 1/2 := …(proof omitted)
+```
+
+### #493 `astraB_uniform_drop_steps` — PROVED — GPT Astra
+```lean
+theorem astraB_uniform_drop_steps (E : ℕ → ℝ) (d : ℝ) (T : ℕ)
+    (h : ∀ t < T, E (t+1) ≤ E t - d) : E T ≤ E 0 - T*d := …(proof omitted)
+```
+
+### #494 `astraB_uniform_drop_forces_hit` — PROVED — GPT Astra
+```lean
+theorem astraB_uniform_drop_forces_hit (E : ℕ → ℝ) (d : ℝ) (T : ℕ)
+    (h : ∀ t < T, 1 ≤ E t → E (t+1) ≤ E t - d) (budget : E 0 - T*d < 1) :
+    ∃ t ≤ T, E t < 1 := …(proof omitted)
+```
+
+### #495 `astraB_block_update` — PROVED — GPT Astra
+```lean
+theorem astraB_block_update {k : ℕ} {α : Type} (E : α → ℕ) (x : Fin k → α)
+    (i : Fin k) (v : α) :
+    astraB_blockEnergy E (Function.update x i v) =
+    (∑ j ∈ Finset.univ.erase i, E (x j)) + E v := …(proof omitted)
+```
+
+### #496 `astraB_block_strict_min` — PROVED — GPT Astra
+```lean
+theorem astraB_block_strict_min {k : ℕ} {α : Type} (E : α → ℕ) (neighbor : α → α → Prop)
+    (s t : α) (hs : ∀ y, neighbor s y → E s < E y) (ht : ∀ y, neighbor t y → E t < E y)
+    (p : Fin k → Bool) (i : Fin k) (y : α) (hy : neighbor (if p i then t else s) y) :
+    let x := fun j => if p j then t else s
+    astraB_blockEnergy E x < astraB_blockEnergy E (Function.update x i y) := …(proof omitted)
+```
+
+### #497 `astraB_trap_pack_injective` — PROVED — GPT Astra
+```lean
+theorem astraB_trap_pack_injective {k : ℕ} {α : Type} {s t : α} (hne : s ≠ t) :
+    Function.Injective (fun p : Fin k → Bool => fun j => if p j then t else s) := …(proof omitted)
+```
+
+### #498 `astraB_nonempty_trap_energy` — PROVED — GPT Astra
+```lean
+theorem astraB_nonempty_trap_energy {k : ℕ} {α : Type} (E : α → ℕ)
+    (s t : α) (ht : 0 < E t) (p : Fin k → Bool) (i : Fin k) (hi : p i = true) :
+    0 < astraB_blockEnergy E (fun j => if p j then t else s) := …(proof omitted)
+```
+
+### #499 `astraB_nonempty_pattern_count` — PROVED — GPT Astra
+```lean
+theorem astraB_nonempty_pattern_count (k : ℕ) :
+    ((Finset.univ : Finset (Fin k → Bool)).erase (fun _ => false)).card = 2^k-1 := …(proof omitted)
+```
+
+### #500 `astraB_parallel_orbit` — PROVED — GPT Astra
+```lean
+theorem astraB_parallel_orbit {k : ℕ} {α : Type} (step : α → α) (x : Fin k → α) (T : ℕ) :
+    (fun y : Fin k → α => fun i => step (y i))^[T] x = fun i => step^[T] (x i) := …(proof omitted)
+```
+
+### #501 `astraB_pair_escape` — PROVED — GPT Astra
+```lean
+/-- One of two opposite pair moves strictly descends whenever the aggregate mixed coefficient is nonzero.
+    Applying this to a box-constrained solver also requires feasible endpoints. -/
+theorem astraB_pair_escape (S : ClauseSystem n m) (hd : S.Distinct) (x : Fin n → ℝ)
+    {i j : Fin n} (hij : i ≠ j) (s : ℝ) (hs : s ≠ 0) (hm : astraMixed S x i j ≠ 0) :
+    ∃ t : ℝ, (t = 1 ∨ t = -1) ∧
+      (astraGrid S x i j (x i+s) (x j+t*s) < S.totalEnergy x ∨
+       astraGrid S x i j (x i-s) (x j-t*s) < S.totalEnergy x) := …(proof omitted)
+```
+
+### #502 `astraB_dimension_degree_three` — PROVED — GPT Astra
+```lean
+theorem astraB_dimension_degree_three (n : ℕ) :
+    6*(n.choose 0+n.choose 1+n.choose 2+n.choose 3) = n^3+5*n+6 := …(proof omitted)
+```
+
+### #503 `astraB_trap_truth_table` — PROVED — GPT Astra
+```lean
+theorem astraB_trap_truth_table : ∀ a : Fin 3 → Bool,
+    astraB_viol astraB_trapCNF a = (if a = (fun _ => false) then 0 else if a = (fun _ => true) then 1 else 2) := …(proof omitted)
+```
+
+### #504 `astraB_trap_bit_increase` — PROVED — GPT Astra
+```lean
+theorem astraB_trap_bit_increase : ∀ b : Bool, ∀ i : Fin 3,
+    astraB_viol astraB_trapCNF (fun _ => b) <
+    astraB_viol astraB_trapCNF (Function.update (fun _ => b) i (!b)) := …(proof omitted)
+```
+
+### #505 `astraB_trapCopies_distinct` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_distinct (k : ℕ) : (astraB_trapCopies k).Distinct := …(proof omitted)
+```
+
+### #506 `astraB_trapCopies_energy` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_energy (k : ℕ) (x : Fin k → Fin 3 → Bool) :
+    astraB_viol (astraB_trapCopies k) (astraB_flatten x) = astraB_blockEnergy (astraB_viol astraB_trapCNF) x := …(proof omitted)
+```
+
+### #507 `astraB_trapCopies_satisfiable` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_satisfiable (k : ℕ) : (astraB_trapCopies k).satisfiable := …(proof omitted)
+```
+
+### #508 `astraB_trapCopies_flip` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_flip (k : ℕ) (p : Fin k → Bool) (b : Fin k) (i : Fin 3) :
+    let x := fun j (_ : Fin 3) => p j
+    let y := Function.update x b (Function.update (x b) i (!(p b)))
+    astraB_viol (astraB_trapCopies k) (astraB_flatten x) <
+      astraB_viol (astraB_trapCopies k) (astraB_flatten y) := …(proof omitted)
+```
+
+### #509 `astraB_trapCopies_positive` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_positive (p : Fin k → Bool) (b : Fin k) (hb : p b = true) :
+    0 < astraB_viol (astraB_trapCopies k) (astraB_flatten (fun j _ => p j)) := …(proof omitted)
+```
+
+### #510 `astraB_trapCopies_pattern_injective` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_pattern_injective (k : ℕ) :
+    Function.Injective (fun p : Fin k → Bool => astraB_flatten (fun j _ => p j)) := …(proof omitted)
+```
+
+### #511 `astraB_flatten_flip` — PROVED — GPT Astra
+```lean
+theorem astraB_flatten_flip (x : Fin k → Fin 3 → Bool) (b : Fin k) (i : Fin 3) :
+    astraB_flatten (Function.update x b (Function.update (x b) i (!(x b i)))) =
+    Function.update (astraB_flatten x) (finProdFinEquiv (b,i)) (!(x b i)) := …(proof omitted)
+```
+
+### #512 `astraB_trapCopies_all_single_flips` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_all_single_flips (p : Fin k → Bool) (j : Fin (k*3)) :
+    let a := astraB_flatten (fun b _ => p b)
+    astraB_viol (astraB_trapCopies k) a <
+    astraB_viol (astraB_trapCopies k) (Function.update a j (!(a j))) := …(proof omitted)
+```
+
+### #513 `astraB_vertex_violation_sum` — PROVED — GPT Astra
+```lean
+theorem astraB_vertex_violation_sum (F : Formula3 n m) (a : Fin n → Bool) :
+    F.toSystem.totalEnergy (spinOf a) = (astraB_viol F a : ℝ) := …(proof omitted)
+```
+
+### #514 `astraB_spin_flip` — PROVED — GPT Astra
+```lean
+theorem astraB_spin_flip (a : Fin n → Bool) (j : Fin n) :
+    spinOf (Function.update a j (!(a j))) = Function.update (spinOf a) j (-(spinOf a j)) := …(proof omitted)
+```
+
+### #515 `astraB_trapCopies_naive_rest` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_naive_rest (p : Fin k → Bool) {h : ℝ} (hh : 0 < h) :
+    let x := spinOf (astraB_flatten (fun b _ => p b))
+    (astraB_trapCopies k).toSystem.flowStep h (fun _ => 1) x = x := …(proof omitted)
+```
+
+### #516 `astraB_trap_mixed_has_descent` — PROVED — GPT Astra
+```lean
+theorem astraB_trap_mixed_has_descent : ∀ a : Fin 3 → Bool,
+    a ≠ (fun _ => false) → a ≠ (fun _ => true) →
+    ∃ j, astraB_viol astraB_trapCNF (Function.update a j (!(a j))) < astraB_viol astraB_trapCNF a := …(proof omitted)
+```
+
+### #517 `astraB_trapCopies_classify` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_classify (k : ℕ) (a : Fin (k*3) → Bool) :
+    astraB_strictCorner (astraB_trapCopies k) a ↔ ∃ p : Fin k → Bool,
+      a = astraB_flatten (fun b _ => p b) := …(proof omitted)
+```
+
+### #518 `astraB_trapCopies_count_strict` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_count_strict (k : ℕ) :
+    Nat.card {a // astraB_strictCorner (astraB_trapCopies k) a} = 2^k := …(proof omitted)
+```
+
+### #519 `astraB_trapCopies_positive_iff` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_positive_iff (p : Fin k → Bool) :
+    0 < astraB_viol (astraB_trapCopies k) (astraB_flatten (fun b _ => p b)) ↔ p ≠ (fun _ => false) := …(proof omitted)
+```
+
+### #520 `astraB_trapCopies_count_nonsolutions` — PROVED — GPT Astra
+```lean
+theorem astraB_trapCopies_count_nonsolutions (k : ℕ) :
+    Nat.card {a // astraB_strictCorner (astraB_trapCopies k) a ∧ 0 < astraB_viol (astraB_trapCopies k) a} = 2^k-1 := …(proof omitted)
+```
+
+### #521 `astraB_cancel_real_force` — PROVED — GPT Astra
+```lean
+theorem astraB_cancel_real_force (a : ℝ) :
+    astraB_cancelFormula.toSystem.force (fun _ => a) ![1,-1,-1] 0 = 0 := …(proof omitted)
+```
+
+### #522 `astraB_cancel_rust_tick` — PROVED — GPT Astra
+```lean
+theorem astraB_cancel_rust_tick :
+    let g := astraB_rustComponent 256 1 0 2048 2048 + astraB_rustComponent 256 (-1) 2048 2048 2048
+    g = -1024 ∧ astraB_rustNextPhase 1024 0 g = 768 := …(proof omitted)
+```
+
+### #523 `astraB_rust_real_tick_mismatch` — PROVED — GPT Astra
+```lean
+theorem astraB_rust_real_tick_mismatch (h a : ℝ) :
+    let g := astraB_rustComponent 256 1 0 2048 2048 + astraB_rustComponent 256 (-1) 2048 2048 2048
+    let x := (![1,-1,-1] : Fin 3 → ℝ)
+    ¬ astraB_cancelFormula.satBy (fun i => decide (0 < x i)) ∧
+    (astraB_cancelFormula.toSystem.flowStep h (fun _ => a) x 0 -
+      (astraB_rustNextPhase 1024 0 g : ℝ)/1024 = 1/4) := …(proof omitted)
+```
+
+### #524 `astraB_pivot_restriction_gap` — PROVED — GPT Astra
+```lean
+/-- On an equality pivot the restricted cubic and Boolean-idempotent reduction differ in the box. -/
+theorem astraB_pivot_restriction_gap (x y : ℝ) :
+    let d := literalDefect 1 x
+    let e := literalDefect 1 y
+    d*e-d*d*e = (1-x^2)*(1-y)/8 := …(proof omitted)
+```
+
+### #525 `astraB_pivot_corners_agree` — PROVED — GPT Astra
+```lean
+theorem astraB_pivot_corners_agree {x y : ℝ} (hx : x = -1 ∨ x = 1) :
+    literalDefect 1 x*literalDefect 1 y = literalDefect 1 x*literalDefect 1 x*literalDefect 1 y := …(proof omitted)
+```
+
+### #526 `astraB_pivot_field_mismatch` — PROVED — GPT Astra
+```lean
+theorem astraB_pivot_field_mismatch :
+    let raw := fun x : ℝ => literalDefect 1 x*literalDefect 1 x*literalDefect 1 (-1)
+    let reduced := fun x : ℝ => literalDefect 1 x*literalDefect 1 (-1)
+    raw (1/2) = 1/16 ∧ reduced (1/2) = 1/4 ∧
+    deriv raw (1/2) = -1/4 ∧ deriv reduced (1/2) = -1/2 := …(proof omitted)
+```
+
+### #527 `astraB_seed4128_initializes` — PROVED — GPT Astra
+```lean
+theorem astraB_seed4128_initializes :
+    let r := astraB_nextSeed 4128
+    let s := astraB_nextSeed r
+    let t := astraB_nextSeed s
+    [astraB_seedPhase r, astraB_seedPhase s, astraB_seedPhase t] = [-1024,-976,-1024] := …(proof omitted)
+```
+
+### #528 `astraB_seed4128_first_tick` — PROVED — GPT Astra
+```lean
+/-- The public initializer reaches this discrepancy on the first tick, with zero initial momentum. -/
+theorem astraB_seed4128_first_tick (h : ℝ) :
+    let r := astraB_nextSeed 4128
+    let s := astraB_nextSeed r
+    let t := astraB_nextSeed s
+    let p := astraB_seedPhase r
+    let q := astraB_seedPhase s
+    let z := astraB_seedPhase t
+    let x : Fin 3 → ℝ := ![(p:ℝ)/1024,(q:ℝ)/1024,(z:ℝ)/1024]
+    let g := astraB_rustComponent 256 1 (1024-p) (1024-q) (1024-z) +
+      astraB_rustComponent 256 (-1) (1024+p) (1024-q) (1024-z)
+    ¬ astraB_cancelFormula.satBy (fun i => decide (0 < x i)) ∧
+      g = 1000 ∧ astraB_rustNextPhase p 0 g = -774 ∧
+      (astraB_rustNextPhase p 0 g : ℝ)/1024 - astraB_cancelFormula.toSystem.flowStep h (fun _ => 1) x 0 = 125/512 := …(proof omitted)
+```
+
+### #529 `astraB_euler_local_remainder` — PROVED — GPT Astra
+```lean
+/-- Local Euler remainder for an actual ODE path in any real normed space.
+    Only the speed and Lipschitz bounds along this step are needed. -/
+theorem astraB_euler_local_remainder {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (F : X → X) (y : ℝ → X) {h L B : ℝ} (hh : 0 ≤ h) (hL : 0 ≤ L)
+    (hy : ∀ s ∈ Set.Icc 0 h, HasDerivAt y (F (y s)) s)
+    (speed : ∀ s ∈ Set.Ico 0 h, ‖F (y s)‖ ≤ B)
+    (lip : ∀ s ∈ Set.Ico 0 h, ‖F (y s)-F (y 0)‖ ≤ L*‖y s-y 0‖) :
+    ‖y h-y 0-h • F (y 0)‖ ≤ L*B*h^2/2 := …(proof omitted)
+```
+
+### #530 `astraB_expansive_euler_perturbation` — PROVED — GPT Astra
+```lean
+/-- The scalar linear field exhibits exact exponential amplification of a one-tick perturbation
+    for an expansive linear Euler update, even when the force Jacobian is identically one. -/
+theorem astraB_expansive_euler_perturbation (h e : ℝ) (k : ℕ) :
+    (fun x : ℝ => x+h*x)^[k] e = (1+h)^k*e := …(proof omitted)
+```
+
+### #531 `astraB_expansive_euler_power_two` — PROVED — GPT Astra
+```lean
+theorem astraB_expansive_euler_power_two (e : ℝ) (k : ℕ) :
+    (fun x : ℝ => x+x)^[k] e = 2^k*e := …(proof omitted)
+```
+
+### #532 `astraB_skew_two_det` — PROVED — GPT Astra
+```lean
+theorem astraB_skew_two_det (w : ℝ) : Matrix.det (!![0,w; -w,0] : Matrix (Fin 2) (Fin 2) ℝ) = w^2 := …(proof omitted)
+```
+
+### #533 `astraB_single_flip_clause_count` — PROVED — GPT Astra
+```lean
+theorem astraB_single_flip_clause_count :
+    let C := fun n : Fin 3 → Bool => ((id,n) : Clause3 3)
+    let a := fun _ : Fin 3 => true
+    let v := Function.update a 0 false
+    (Finset.univ.filter (fun n => Clause3.holds (C n) a)).card = 7 ∧
+    (Finset.univ.filter (fun n => Clause3.holds (C n) a ∧ ¬ Clause3.holds (C n) v)).card = 1 := …(proof omitted)
+```
+
+### #534 `astraB_first_moment_fixed_slack` — PROVED — GPT Astra
+```lean
+theorem astraB_first_moment_fixed_slack (r : ℝ) (hr : 0 ≤ r) (hr1 : r < 1)
+    (p : ℕ → ℝ) (hn : ∀ n, 0 ≤ p n) (hp : ∀ n, p n ≤ r^n) :
+    Filter.Tendsto p Filter.atTop (nhds 0) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

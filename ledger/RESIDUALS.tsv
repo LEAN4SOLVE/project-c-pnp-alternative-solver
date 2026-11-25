@@ -10,7 +10,6 @@ id	class	residual (what is not yet proved)
 32	Q	polynomial convergence under bounded memory (open matter 032; implied by the Keystone 065)
 33	Q	final link to class P: needs a TM implementing the flow and the YES premise 032
 34	Q	exponential trapping on 1-RSB/expander instances and its link to circuit lower bounds
-39	F	instantiating the rounding unit and local error for the specific Rust integer scheme
 40	E	the threshold value 4.267 itself (empirical / literature constant)
 103	Q	existence or non-existence of a basis change that linearises 3-SAT (would settle P vs NP-level questions)
 104	Q	convergence for generic initial data (= open matter 032)
@@ -24,7 +23,7 @@ id	class	residual (what is not yet proved)
 49	F	Whole Rust tick refinement, including velocity, clipping, kicks, and accumulated error.
 52	H	instruction-level cost per tick
 55	H	Platform-level contract or timing claim beyond the certified single-word ISA model.
-58	M	the reduced CONTINUOUS flow after substitution (clauses of arity 2) and its relation to the original flow; the equisatisfiability of the collapse is proved
+58	M	general reduced continuous dynamics and solver runtime after substitution; a strict discrepancy of fields on the raw diagonal and Boolean-idempotent reduction is proved
 64	F	Instruction-level bit cost and transfer of the mixed-width split to the flow.
 65	Q	the Keystone (generic-start polynomial escape to E < 1/8): open matter 065
 69	Q	explicit circuit/trajectory lower bound (the TM-to-circuit translation is F)

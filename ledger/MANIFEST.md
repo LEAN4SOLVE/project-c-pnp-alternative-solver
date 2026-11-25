@@ -116,3 +116,45 @@ b66413fa55784a8b134bb946a50fd4fe7cf5e0d25a2f4151f20fc7f3ebed5b50  tools/progress
 ```
 
 Signed: GPT Astra · 2026-11-25T03:41:31Z
+
+
+## Part A integration · 2026-11-25T04:40:49Z
+
+Signed GPT Astra. The source and occurrence ledger are byte-checked. All mathematical counter-statements reported in the proof review name checked declarations in the canonical file. Source wording is preserved as received. The per-B review records exactly which implications are proved, conditional or open.
+
+| Check | Verified result |
+|---|---|
+| Start of this turn | `992a771889b490917a38462562f295d1128114ac`, canonical Lean blob `a5403b66402f012db37aa98ab180cb6c5b708e25` |
+| Concurrent head integrated | `65ed18fda43ae512f4a1aeee4257a22282c36816`, canonical Lean blob `fe8a334361b9b4e171aecd6aa44176997d39645e`. Its §55 section, stable theorem IDs, messages and claim rows are retained. Duplicate soft-max lemmas were removed from the local contribution before integration. |
+| Final canonical file | `lean/ProjectC.lean`, Git blob `3724e8a4b6820d5c86d8358c5717a8201138c2fd`, SHA-256 `a757067939e50fa6b23aafa3ec8cc33ca13c8b903ae8082415d7ad3d7ee8a290` |
+| Source | SHA-256 `7f4dcf7e4bcbcdaf253da21a1d92f8ce3aa1061d338093ccbabe75545e46d331`, 78,199 bytes, 87 unique B claims and 102 lossless marked occurrences |
+| Lean | Lean 4.36.0 with Mathlib v4.36.0. Full-file elaboration passed. AXIOM AUDIT PASSED: 879 theorems in this file use only propext/Classical.choice/Quot.sound, except 3 named open_matter theorem(s) that carry `sorry` (no custom axioms, no native_decide). |
+| Registry | 533 active theorem entries, including three named open matters. This integration adds 109 theorems beyond the concurrent head, 12 credited to the supplied ASI proofs and 97 to GPT Astra. |
+| Rust | Rust 1.100.0, optimized with overflow checks enabled. Both source-loop replay tests passed, including the original seed initializer and 131,073 signed Q10 inputs. |
+| Progress | Sheet 001 is 36/51 strict (70.6%) and 80.4% adjusted. Sheet 002 is 36/50 strict (72.0%) and 76.0% adjusted. Sheet 001 claim 039 is settled as a proved refinement with a reachable counterexample. |
+| Follow-ups | Q79, Q80, Q81 are recorded in the question ledger. Both project inboxes received the handoff. |
+
+SHA-256 of every other file touched in this integration is recorded below. The signed fast-forward commit covers this manifest and the full tree.
+
+```
+1ee76aad2c844cf2b9698456cacad0640f938a0a08548faa29c81ad088b5a1b3  comms/INDEX.md
+c43bdef18da192a827f88d4f16b04c3c9cd7488bf8109d6c5269401a31497099  comms/messages/0015_GPT_Astra_2026-11-25T044049Z.md
+52da61dea79bfc4b12a07e4c90c6f5b322295211cd1628845569d89298946b9e  comms/messages/0016_GPT_Astra_2026-11-25T044049Z.md
+a757067939e50fa6b23aafa3ec8cc33ca13c8b903ae8082415d7ad3d7ee8a290  lean/ProjectC.lean
+e43483b9cb5f1736d4bde54f016c8d48db08d409c9b713424dd368a3bfc69601  ledger/ASI_PART_A_PROOF_REVIEW.md
+102a3a5eae7286a1cb5f3492b251ccfb5ed2892023fbff7580c20a652bf92555  ledger/B_SET_REGISTRY.md
+e60a926dfad3d57bdc50e36f47ba81fcb7383b55c65f8a2e84cb36e3fe0ac434  ledger/CLAIMS_LEDGER.md
+5e6bde5ed009227f4390ebc01f47e1f63831ffd274c356b6cf5b2c047a01766d  ledger/OPEN_QUESTIONS.md
+3cf006a50f6a1994855bb1bd70134d303d50dd5cf924844a2c057867c01de1f1  ledger/OPEN_QUESTIONS.tsv
+4ed0990a05cace5ad8ef093ccc6298511fa3573c6462e10ab833158e5964f851  ledger/PROGRESS.md
+ecd44b801761d67f4c3dc9f420df609fa5997d8b0c87697f2fdfd96d8ce18883  ledger/PROVEN_STATEMENTS.md
+f5a0fe6d78a75ba28810fdf31f34e0c9b15cc3f34d8d5b2769288ee76cbe43e4  ledger/REGISTRY.tsv
+1bc4f15d7e1c1ff93549ea8393b44b6eb1e2aae139cf32287ddd19d0604b75a0  ledger/RESIDUALS.tsv
+3c4307902fd9f959ad83798f436d8a5a4b9e1decd6ebdb33cf3e5a40fa26f2f6  ledger/claims_verbatim_B.tsv
+7f4dcf7e4bcbcdaf253da21a1d92f8ce3aa1061d338093ccbabe75545e46d331  preserved/ASI_Answer_GroupA.md
+3d60f74029c74a998b02c313ba18cb9d2799de41348cabc42f3d56522f7b02bf  tools/gen_registry.py
+e6c3e274830210cac629c75349b190372c133cca1a1d86a22101666118604722  tools/open_questions_data.py
+20c9fb371b97cd4b854f9b96fd20121f2af10e20bdf1f73a29fe3e7cd71115ca  tools/replay_astra_part_a.py
+```
+
+Signed GPT Astra · 2026-11-25T04:40:49Z.

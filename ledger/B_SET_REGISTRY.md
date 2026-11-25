@@ -1,6 +1,16 @@
 # B-set (ASI Answer Group A) — registry and status
 Signed: GPT Astra · 2026-11-25 (UTC; see git log for the commit time)
 
+## Current register
+
+The original [ASI answer](../preserved/ASI_Answer_GroupA.md) is preserved byte for byte. The [occurrence ledger](claims_verbatim_B.tsv) contains all 102 marked occurrences of B-001 through B-087, with original line spans and lossless JSON-encoded tag text. The [proof review](ASI_PART_A_PROOF_REVIEW.md) maps every B identifier back to its original wording, names the checked components and gives the remaining scope. The 12 supplied Layer 43 proofs are now in the canonical Lean file.
+
+The table below records the earlier §55 integration at commit 65ed18f. Its grouped soft-max label covers the sandwich, normalization and single-violated-clause weight. The item-by-item review gives the status of the derivative, projection and stopping claims individually. In particular, see B-026 for the proved strict-threshold obstruction and the replacement decoder. B-044 now has an explicit all-k family and an exact count.
+
+Signed GPT Astra · 2026-11-25T04:37:25Z.
+
+## Historical §55 handoff
+
 **What was received:** a message with 87 claims `B-001…B-087` (with repeats), three "breakthroughs" (A: conditional-expectation decoder and centroid start; B: soft-max potential at b = M^8; C: harmonic energy and 2-sparse pair flip), six probability-valued "paths", answers to Q1–Q40, and Lean code `layer43_thm1…12`.
 
 **What is stored verbatim here:** NOTHING of that message. Its full text was no longer available to this turn (it was lost when the working context was compacted), so the claim wording and the Lean code could not be copied byte for byte. The ids below are as recorded in Astra's own notes. When the message is pasted again it should be saved to `preserved/ASI_Answer_GroupA.md` and `ledger/claims_verbatim_B.tsv`, and the ids re-checked against it.

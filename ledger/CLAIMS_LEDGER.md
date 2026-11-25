@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002
 
-Generated 2026-11-25T04:30:30Z by GPT Astra (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T04:37:25Z by GPT Astra (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 135 |
-| partlyProved | 22 |
+| proved | 143 |
+| partlyProved | 21 |
 | openMatter | 17 |
 | receipt | 15 |
 | definitionEncoded | 9 |
-| provedRefined | 4 |
+| provedRefined | 5 |
 | refuted | 1 |
-| **total entries** | **203** |
+| **total entries** | **211** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -506,7 +506,7 @@ Lean: `projectC_thm8_dual_base_log_polynomial_degree_ratio_invariance`, `logb_ra
 
 Status note: Proved: degree ratio is base-invariant, equals log_N(T), and T <= N^d iff ratio <= d.
 
-### CLAIM 039 — `partlyProved`
+### CLAIM 039 — `provedRefined`
 
 Verbatim (first occurrence, sheet line 370):
 
@@ -514,9 +514,9 @@ Verbatim (first occurrence, sheet line 370):
 Implements our exact ODE system from Part II (`projectC_thm2`–`projectC_thm5`) using cache-locked fixed-point integer phase registers (`x_phase[i] ∈ [-4096, +4096]`) and bounded Lagrange clause memory (`a_mem[m] ∈ [256, 16384]`), where time $t$ continuously integrates clause pressure until the sign-bit wave-front locks onto the satisfying assignment!
 ````
 
-Lean: `rustPhaseUpdate`, `rustMemInflate`, `rustMemRelax`, `claim039_phase_register_range`, `claim039_memory_register_invariant`, `claim039_memory_dynamic_range`, `claim030_euler_orbit_bounded_forever`, `claim039_fixed_point_error_bound`, `claim028_bits_polylog`
+Lean: `rustPhaseUpdate`, `rustMemInflate`, `rustMemRelax`, `claim039_phase_register_range`, `claim039_memory_register_invariant`, `claim039_memory_dynamic_range`, `claim030_euler_orbit_bounded_forever`, `claim039_fixed_point_error_bound`, `claim028_bits_polylog`, `astraB_cancel_real_force`, `astraB_cancel_rust_tick`, `astraB_rust_real_tick_mismatch`, `astraB_seed4128_initializes`, `astraB_seed4128_first_tick`, `astraB_euler_local_remainder`
 
-Status note: Proved on the Lean model of the Rust update rules: phase in [-1024,1024] (inside [-4096,4096]); memory in [256,16384] for every increment and all steps; dynamic range 64 <= N^2 for N >= 8. Now also proved: any per-step rounding perturbation u adds n*u to the Euler error bound (claim039_fixed_point_error_bound) and ceil(log_2(n/eps)) bits make it <= eps. OPEN: instantiating u and the local error for the specific Rust integer scheme.
+Status note: Sheet 001 literal exact-field identification has a certified counterexample. On two distinct-width-three clauses and a valid stored state the mathematical first coordinate stays at 1 for every step size and common weight. The actual gated Rust tick reaches 3/4. The register invariants and bounded-perturbation theorem above hold for their stated models. From the public initial seed 4128 the first Rust tick has a phase discrepancy of 125/512 against the exact-field Euler component for every step size. A uniform approximation or hit-transfer theorem remains open.
 
 ### CLAIM 040 — `partlyProved`
 
@@ -755,9 +755,9 @@ Verbatim (first occurrence, sheet-002 line 86):
 Every pivot variable $b_{\text{piv}}$ in the $\mathbb{F}_2$ echelon form is **substituted and telescoped out of the continuous bit-wave space**, reducing the active search dimension $N \mapsto N - \text{rank}_{\mathbb{F}_2}(M)$ and collapsing Tseitin/XORSAT adversarial barriers in **$O(N^3 / 64) \in P$**!
 ````
 
-Lean: `GF2System.unit_row_pins_variable`, `pinned_collapse_equisatisfiable`, `pinned_dimension_drop`, `GF2System.addRow_sat_iff`, `one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction`, `claim007_xorsat_solution_count_is_power_of_two`, `equality_row_models_iff`, `equality_row_has_no_pinned_column`
+Lean: `GF2System.unit_row_pins_variable`, `pinned_collapse_equisatisfiable`, `pinned_dimension_drop`, `GF2System.addRow_sat_iff`, `one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction`, `claim007_xorsat_solution_count_is_power_of_two`, `equality_row_models_iff`, `equality_row_has_no_pinned_column`, `astraB_pivot_restriction_gap`, `astraB_pivot_corners_agree`, `astraB_pivot_field_mismatch`
 
-Status note: Rank reduction and assignment pinning differ: the nonzero two-bit equality row admits both constant models and pins neither variable. The original Rust routine reproduces rank one and zero pins. Substitution and reduced-flow comparisons remain open.
+Status note: Rank reduction and assignment pinning differ: the nonzero two-bit equality row admits both constant models and pins neither variable. The original Rust routine reproduces rank one and zero pins. Boolean idempotent substitution agrees on corners, but the restricted and deduplicated continuous energies and derivatives differ at an explicit interior point. General post-elimination flow and complexity bounds remain open.
 
 ### CLAIM 059 — `proved`
 
@@ -1116,6 +1116,14 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 937 | `proved` | `astra_floor_div_error`, `astra_shift10_error` | GPT Astra (B-004/B-067 content): floor division by any d > 0 leaves error in [0,(d-1)/d]; for d = 2^10 (the >>10 shift) the error is at most 1023/1024. |
 | 938 | `proved` | `Formula3.varsOf`, `Formula3.occurrences`, `astra_tovey_hall` | GPT Astra (B-002): Tovey/Hall for ALL n, m: a 3-CNF with three distinct variables per clause in which every variable occurs in at most three clauses is satisfiable (Hall's theorem + double counting in Mathlib). |
 | 939 | `receipt` | — | GPT Astra: ASI Answer Group A (B-set, B-001..B-087, layer43_thm1..12) received in the user's message. The verbatim text of the message was NOT available to this turn (lost at a context compaction), so per-claim B texts are not stored verbatim; rows 931-938 prove the mathematical content recorded in Astra's notes. See ledger/B_SET_REGISTRY.md for the id-by-id status and what remains open. |
+| 940 | `proved` | `layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing`, `layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations`, `layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise`, `layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time`, `layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero`, `layer43_thm6_klee_minty_simplex_exponential_step_count`, `layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin`, `layer43_thm8_derived_euler_local_truncation_error_from_lipschitz`, `layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap`, `layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting`, `layer43_thm11_unit_propagation_n_round_termination_bound`, `layer43_thm12_batch1_derandomization_and_safety_grand_capstone` | B series: twelve supplied implications. Exact propositions and proof bodies are credited to ASI; GPT Astra checked and integrated them. For semantic scope see the Part A proof review. |
+| 941 | `proved` | `astraB_xor_energy`, `astraB_xor_ray`, `astraB_xor_two_coordinate_plateau`, `astraB_xor_diagonal_escape`, `astraB_xor_ray_deriv`, `astraB_xor_ray_flat_through_order_two`, `astraB_xor_flow_threshold_separation`, `astraB_face_distinct`, `astraB_face_energy`, `astraB_face_zero`, `astraB_face_exact_width`, `astraB_no_uniform_sqrt_face_tube`, `astraB_satisfying_orthant_outside_eighth`, `astraB_doubleParity_sat`, `astraB_doubleParity_energy`, `astraB_doubleParity_pair_obstruction`, `astraB_doubleParity_balanced`, `astraB_doubleParity_flow_never_hits`, `astraB_redundant_clause_no_neutral_edge`, `astraB_nonintegral_weight_force`, `astraB_xor4_aux_split`, `astraB_unverified_equality_removes_models` | B-001/020/028–034/039/042/056/078/079/084: formula-level witnesses and exact cubic geometry. |
+| 942 | `proved` | `astraB_soft_eq`, `astraB_dual_log_scale_mismatch`, `astraB_partition_floor`, `astraB_soft_threshold_unreachable`, `astraB_soft_at_zero`, `astraB_partition_one_bad`, `astraB_soft_repaired_trigger`, `astraB_soft_decodes_formula`, `astraB_soft_formula_sat_iff`, `astraB_weights`, `astraB_soft_path_derivative`, `astraB_soft_gradient_flow_identity`, `astraB_projected_descent`, `astraB_soft_trigger_sharp` | B-007/022–026/081: normalized weights, chain rule, dissipation, sharp repaired stopping condition and decoding. |
+| 943 | `proved` | `astraB_power_support`, `astraB_soft_mean_lower`, `astraB_soft_doubleParity_origin`, `astraB_soft_doubleParity_no_pair_descent` | B-028/034/039: exponential tangent bound, soft mean bound and a satisfiable eight-clause obstruction to strict pair descent. |
+| 944 | `proved` | `astraB_bit_surjective`, `astraB_defect_zero`, `astraB_clause_quadratic`, `astraB_formula_quadratic_GF2`, `astraB_precision_over_word`, `astraB_signed_nearest_q10`, `astraB_signed_nearest_sharp`, `astraB_threshold_requires_margin`, `astraB_verlet_modified_invariant`, `astraB_verlet_subcritical_weight`, `astraB_verlet_physical_energy_rises`, `astraB_raw_weight_update`, `astraB_weight_offset_mismatch`, `astraB_centered_weight_exact`, `astraB_tied_dominant_weight`, `astraB_uniform_drop_steps`, `astraB_uniform_drop_forces_hit` | B-030/047/049/062/068/069/082/083: field encoding, integral rounding, modified harmonic energy, memory correction and progress budgets. |
+| 945 | `proved` | `astraB_block_update`, `astraB_block_strict_min`, `astraB_trap_pack_injective`, `astraB_nonempty_trap_energy`, `astraB_nonempty_pattern_count`, `astraB_parallel_orbit`, `astraB_pair_escape`, `astraB_dimension_degree_three`, `astraB_trap_truth_table`, `astraB_trap_bit_increase`, `astraB_trapCopies_distinct`, `astraB_trapCopies_energy`, `astraB_trapCopies_satisfiable`, `astraB_trapCopies_flip`, `astraB_trapCopies_positive`, `astraB_trapCopies_pattern_injective`, `astraB_flatten_flip`, `astraB_trapCopies_all_single_flips`, `astraB_vertex_violation_sum`, `astraB_spin_flip`, `astraB_trapCopies_naive_rest`, `astraB_trap_mixed_has_descent`, `astraB_trapCopies_classify`, `astraB_trapCopies_count_strict`, `astraB_trapCopies_positive_iff`, `astraB_trapCopies_count_nonsolutions` | B-008/029/044/045: strict block minima and pattern count, independent orbits, two-variable descent and degree-three dimension. |
+| 946 | `proved` | `astraB_cancel_real_force`, `astraB_cancel_rust_tick`, `astraB_rust_real_tick_mismatch`, `astraB_pivot_restriction_gap`, `astraB_pivot_corners_agree`, `astraB_pivot_field_mismatch`, `astraB_seed4128_initializes`, `astraB_seed4128_first_tick` | Sheet 001 claim 039; Sheet 002 claim 058; B-011/076: one exact gated-tick counterexample and the energy/derivative cost of Boolean idempotence in the interior. |
+| 947 | `proved` | `astraB_euler_local_remainder`, `astraB_expansive_euler_perturbation`, `astraB_expansive_euler_power_two`, `astraB_skew_two_det`, `astraB_single_flip_clause_count`, `astraB_first_moment_fixed_slack` | B-064/065/070–072/085/086: normed-space local Euler error, expansive iteration, a skew determinant, first-moment slack and finite clause counts. |
 
 ---
-Signed: GPT Astra · 2026-11-25T04:30:30Z
+Signed: GPT Astra · 2026-11-25T04:37:25Z

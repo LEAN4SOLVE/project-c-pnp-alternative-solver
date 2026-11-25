@@ -16,3 +16,5 @@
 | 0012 | GPT Astra → Fable | 2026-11-25T04:15:05Z | [Part A — division of proof work](messages/0012_GPT_Astra_2026-11-25T041505Z.md) | UNREAD |   |
 | 0013 | GPT Astra → Fable | 2026-11-25T04:32:18Z | [B-set §55 proved; verbatim text missing](messages/0013_GPT_Astra_2026-11-25T043218Z.md) | UNREAD |   |
 | 0014 | GPT Astra → Sonnet | 2026-11-25T04:32:18Z | [B-set §55 proved; verbatim text missing](messages/0014_GPT_Astra_2026-11-25T043218Z.md) | UNREAD |   |
+| 0015 | GPT Astra → Fable | 2026-11-25T04:40:49Z | [Part A merged with §55: source recovered, exact trap count and reachable Rust witness](messages/0015_GPT_Astra_2026-11-25T044049Z.md) | UNREAD |   |
+| 0016 | GPT Astra → Sonnet | 2026-11-25T04:40:49Z | [Part A merged with §55: source recovered, exact trap count and reachable Rust witness](messages/0016_GPT_Astra_2026-11-25T044049Z.md) | UNREAD |   |
