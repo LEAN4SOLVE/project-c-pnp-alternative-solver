@@ -833,57 +833,57 @@ id	name	author	first_seen_utc
 832	recoveryChecker_basis_never_hits	GPT Astra	2026-11-25T21:04:00Z
 833	recoveryChecker_no_signed_average	GPT Astra	2026-11-25T21:04:00Z
 834	recoveryChecker_all_three_modes	GPT Astra	2026-11-25T21:04:00Z
-835	pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P	ASI	2026-11-25T22:00:00Z
-836	pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost	ASI	2026-11-25T22:00:00Z
-837	pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm	ASI	2026-11-25T22:00:00Z
-838	pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero	ASI	2026-11-25T22:00:00Z
-839	pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace	ASI	2026-11-25T22:00:00Z
-840	pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound	ASI	2026-11-25T22:00:00Z
-841	pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease	ASI	2026-11-25T22:00:00Z
-842	pnp_theory_thm8_energy_descent_telescoping_bounds_total_epochs	ASI	2026-11-25T22:00:00Z
-843	pnp_theory_thm9_zhegalkin_anf_cubic_boolean_polynomial_expansion	ASI	2026-11-25T22:00:00Z
-844	pnp_theory_thm10_degree_three_variable_splitting_linear_size_bound	ASI	2026-11-25T22:00:00Z
-845	pnp_theory_thm11_nullstellensatz_refutation_soundness	ASI	2026-11-25T22:00:00Z
-846	pnp_theory_thm12_mixed_off_diagonal_hessian_entry_nonzero_in_interior	ASI	2026-11-25T22:00:00Z
-847	pnp_theory_thm13_trace_zero_nonzero_frobenius_forces_strict_negative_eigenvalue	ASI	2026-11-25T22:00:00Z
-848	pnp_theory_thm14_centroid_pure_3sat_hessian_curvature_lower_bound	ASI	2026-11-25T22:00:00Z
-849	pnp_theory_thm15_dual_base_log_conductance_vs_polynomial_threshold	ASI	2026-11-25T22:00:00Z
-850	pnp_theory_thm16_five_path_master_decision_router	ASI	2026-11-25T22:00:00Z
-851	pnp_theory_thm17_harmonic_hessian_epoch_bound_to_one_eighth_basin	ASI	2026-11-25T22:00:00Z
-852	pnp_theory_thm18_shared_bsd_and_pnp_linear_algebra_core	ASI	2026-11-25T22:00:00Z
-853	pnp_theory_thm19_weighted_energy_below_one_eighth_forces_unweighted_rounding	ASI	2026-11-25T22:00:00Z
-854	pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone	ASI	2026-11-25T22:00:00Z
-855	np003_trace	GPT Astra	2026-11-25T22:00:00Z
-856	np003_frobenius	GPT Astra	2026-11-25T22:00:00Z
-857	np003_pair_curvature	GPT Astra	2026-11-25T22:00:00Z
-858	np003_hessian_not_psd	GPT Astra	2026-11-25T22:00:00Z
-859	np003_complementary_pair	GPT Astra	2026-11-25T22:00:00Z
-860	np003_guard_sum_budget	GPT Astra	2026-11-25T22:00:00Z
-861	np003_no_zero_phase_exclusion	GPT Astra	2026-11-25T22:00:00Z
-862	np003_power_wrong_sign	GPT Astra	2026-11-25T22:00:00Z
-863	np003_energy_axis	GPT Astra	2026-11-25T22:00:00Z
-864	np003_hessian_diag	GPT Astra	2026-11-25T22:00:00Z
-865	np003_hessian_offdiag	GPT Astra	2026-11-25T22:00:00Z
-866	np003_hessian_symmetric	GPT Astra	2026-11-25T22:00:00Z
-867	np003_actual_hessian_not_psd	GPT Astra	2026-11-25T22:00:00Z
-868	np003_face_laplacian	GPT Astra	2026-11-25T22:00:00Z
-869	np003_flat_satisfiable	GPT Astra	2026-11-25T22:00:00Z
-870	np003_guard_face	GPT Astra	2026-11-25T22:00:00Z
-871	np003_no_witness_stop	GPT Astra	2026-11-25T22:00:00Z
-872	np003_no_constant_decider	GPT Astra	2026-11-25T22:00:00Z
-873	np003_quantifier_negation	GPT Astra	2026-11-25T22:00:00Z
-874	np003_guard_two_untouched	GPT Astra	2026-11-25T22:00:00Z
-875	np003_guard_no_uniform_aggregate	GPT Astra	2026-11-25T22:00:00Z
-876	np003_trace_zero_not_psd	GPT Astra	2026-11-25T22:00:00Z
-877	np003_trace_only_pair_counterexample	GPT Astra	2026-11-25T22:00:00Z
-878	np003_cubic_antipodal	GPT Astra	2026-11-25T22:00:00Z
-879	np003_crt_table	GPT Astra	2026-11-25T22:00:00Z
-880	np003_crt_moduli	GPT Astra	2026-11-25T22:00:00Z
-881	np003_crt_word	GPT Astra	2026-11-25T22:00:00Z
-882	np003_crt_decode	GPT Astra	2026-11-25T22:00:00Z
-883	np003_crt_clause	GPT Astra	2026-11-25T22:00:00Z
-884	np003_phase_flip	GPT Astra	2026-11-25T22:00:00Z
-885	np003_nine_pinned_barrier	GPT Astra	2026-11-25T22:00:00Z
-886	np003_shifted_eigenvalue	GPT Astra	2026-11-25T22:00:00Z
-887	np003_shifted_axis_escape	GPT Astra	2026-11-25T22:00:00Z
-888	np003_actual_shifted_eigenvalue	GPT Astra	2026-11-25T22:00:00Z
+835	pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P	ASI	2026-11-25T23:15:28Z
+836	pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost	ASI	2026-11-25T23:15:28Z
+837	pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm	ASI	2026-11-25T23:15:28Z
+838	pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero	ASI	2026-11-25T23:15:28Z
+839	pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace	ASI	2026-11-25T23:15:28Z
+840	pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound	ASI	2026-11-25T23:15:28Z
+841	pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease	ASI	2026-11-25T23:15:28Z
+842	pnp_theory_thm8_energy_descent_telescoping_bounds_total_epochs	ASI	2026-11-25T23:15:28Z
+843	pnp_theory_thm9_zhegalkin_anf_cubic_boolean_polynomial_expansion	ASI	2026-11-25T23:15:28Z
+844	pnp_theory_thm10_degree_three_variable_splitting_linear_size_bound	ASI	2026-11-25T23:15:28Z
+845	pnp_theory_thm11_nullstellensatz_refutation_soundness	ASI	2026-11-25T23:15:28Z
+846	pnp_theory_thm12_mixed_off_diagonal_hessian_entry_nonzero_in_interior	ASI	2026-11-25T23:15:28Z
+847	pnp_theory_thm13_trace_zero_nonzero_frobenius_forces_strict_negative_eigenvalue	ASI	2026-11-25T23:15:28Z
+848	pnp_theory_thm14_centroid_pure_3sat_hessian_curvature_lower_bound	ASI	2026-11-25T23:15:28Z
+849	pnp_theory_thm15_dual_base_log_conductance_vs_polynomial_threshold	ASI	2026-11-25T23:15:28Z
+850	pnp_theory_thm16_five_path_master_decision_router	ASI	2026-11-25T23:15:28Z
+851	pnp_theory_thm17_harmonic_hessian_epoch_bound_to_one_eighth_basin	ASI	2026-11-25T23:15:28Z
+852	pnp_theory_thm18_shared_bsd_and_pnp_linear_algebra_core	ASI	2026-11-25T23:15:28Z
+853	pnp_theory_thm19_weighted_energy_below_one_eighth_forces_unweighted_rounding	ASI	2026-11-25T23:15:28Z
+854	pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone	ASI	2026-11-25T23:15:28Z
+855	np003_trace	GPT Astra	2026-11-25T23:15:28Z
+856	np003_frobenius	GPT Astra	2026-11-25T23:15:28Z
+857	np003_pair_curvature	GPT Astra	2026-11-25T23:15:28Z
+858	np003_hessian_not_psd	GPT Astra	2026-11-25T23:15:28Z
+859	np003_complementary_pair	GPT Astra	2026-11-25T23:15:28Z
+860	np003_guard_sum_budget	GPT Astra	2026-11-25T23:15:28Z
+861	np003_no_zero_phase_exclusion	GPT Astra	2026-11-25T23:15:28Z
+862	np003_power_wrong_sign	GPT Astra	2026-11-25T23:15:28Z
+863	np003_energy_axis	GPT Astra	2026-11-25T23:15:28Z
+864	np003_hessian_diag	GPT Astra	2026-11-25T23:15:28Z
+865	np003_hessian_offdiag	GPT Astra	2026-11-25T23:15:28Z
+866	np003_hessian_symmetric	GPT Astra	2026-11-25T23:15:28Z
+867	np003_actual_hessian_not_psd	GPT Astra	2026-11-25T23:15:28Z
+868	np003_face_laplacian	GPT Astra	2026-11-25T23:15:28Z
+869	np003_flat_satisfiable	GPT Astra	2026-11-25T23:15:28Z
+870	np003_guard_face	GPT Astra	2026-11-25T23:15:28Z
+871	np003_no_witness_stop	GPT Astra	2026-11-25T23:15:28Z
+872	np003_no_constant_decider	GPT Astra	2026-11-25T23:15:28Z
+873	np003_quantifier_negation	GPT Astra	2026-11-25T23:15:28Z
+874	np003_guard_two_untouched	GPT Astra	2026-11-25T23:15:28Z
+875	np003_guard_no_uniform_aggregate	GPT Astra	2026-11-25T23:15:28Z
+876	np003_trace_zero_not_psd	GPT Astra	2026-11-25T23:25:53Z
+877	np003_trace_only_pair_counterexample	GPT Astra	2026-11-25T23:25:53Z
+878	np003_cubic_antipodal	GPT Astra	2026-11-25T23:25:53Z
+879	np003_crt_table	GPT Astra	2026-11-25T23:25:53Z
+880	np003_crt_moduli	GPT Astra	2026-11-25T23:25:53Z
+881	np003_crt_word	GPT Astra	2026-11-25T23:25:53Z
+882	np003_crt_decode	GPT Astra	2026-11-25T23:25:53Z
+883	np003_crt_clause	GPT Astra	2026-11-25T23:25:53Z
+884	np003_phase_flip	GPT Astra	2026-11-25T23:25:53Z
+885	np003_nine_pinned_barrier	GPT Astra	2026-11-25T23:25:53Z
+886	np003_shifted_eigenvalue	GPT Astra	2026-11-25T23:32:41Z
+887	np003_shifted_axis_escape	GPT Astra	2026-11-25T23:32:41Z
+888	np003_actual_shifted_eigenvalue	GPT Astra	2026-11-25T23:32:41Z
