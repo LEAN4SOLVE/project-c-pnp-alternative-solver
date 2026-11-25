@@ -10595,7 +10595,9 @@ theorem astra43_radix4_injective (xs ys : List ℕ) (len : xs.length = ys.length
       have hxy : x = y := by omega
       have htail : astra43Radix4 xs = astra43Radix4 ys := by omega
       have hxs : xs = ys := by
-        apply ih <;> first | simpa using len | exact htail | (intro d hd; first | exact hx d (by simp [hd]) | exact hy d (by simp [hd]))
+        exact ih ys (by simpa using len)
+          (fun d hd => hx d (List.mem_cons_of_mem _ hd))
+          (fun d hd => hy d (List.mem_cons_of_mem _ hd)) htail
       simp [hxy, hxs]
 
 theorem astra43_anf_or (p q r : Bool) :
@@ -10605,7 +10607,7 @@ theorem astra43_anf_or (p q r : Bool) :
 theorem astra43_total_memory_balance {M : ℕ} (γ δ : ℝ) (energy memory : Fin M → ℝ) :
     (∑ m, memBounded γ δ (energy m) (memory m)) =
       γ * ((∑ m, energy m) - δ * ∑ m, (memory m - 1)) := by
-  simp only [memBounded, mul_sub, Finset.mul_sum, Finset.sum_sub_distrib, mul_assoc]
+  simp only [memBounded, mul_sub, Finset.mul_sum, Finset.sum_sub_distrib]
 
 theorem astra43_memory_sum_derivative {M : ℕ} (γ δ t : ℝ) (E : Fin M → ℝ) (a : Fin M → ℝ → ℝ)
     (law : ∀ m, HasDerivAt (a m) (memBounded γ δ (E m) (a m t)) t) :
@@ -11287,7 +11289,7 @@ def claimLedger : List LedgerEntry := [
   ⟨1103, proved, [``bset_lse_descent, ``bset_lse_tangent_lower, ``bset_softmax_coordinate_descent, ``bset_softmax_tangent_two_sided, ``bset_softmax_coordinate_step_decrease],
     "Sonnet 2026-11-25T06:52:19Z: soft-max coordinate descent lemma. 0 <= Phi(x_i+s) - Phi(x) - s g_i <= (log_e b) s^2/2 with g_i the b^C-weighted mean clause slope, and the step s = -g_i/(log_e b) lowers Phi by at least g_i^2/(2 log_e b). Supplies the per-coordinate drop that an average-drop hypothesis (section 77) needs; it does not by itself bound the total drop, which still needs a lower bound on the gradient."⟩,
   ⟨1104, proved, [``bset_pin_step, ``bset_decode_list, ``bset_decode_correct, ``bset_sign_rounding_fails],
-    "Sonnet 2026-11-25T06:52:19Z: answers Fable's Q-h in Lean. The explicit conditional-expectation decoder returns, from any box point of energy < 1, a Boolean vertex satisfying every clause (all N, M). Plain sign rounding does NOT have this property: one clause, x = (-1/2,-1/2,-1/2), energy 27/64 < 1, sign vertex violates the clause."⟩
+    "Sonnet 2026-11-25T06:52:19Z: answers Fable's Q-h in Lean. The explicit conditional-expectation decoder returns, from any box point of energy < 1, a Boolean vertex satisfying every clause (all N, M). Plain sign rounding does NOT have this property: one clause, x = (-1/2,-1/2,-1/2), energy 27/64 < 1, sign vertex violates the clause."⟩,
   -- Answer Group B uses 1200 + B number to preserve all earlier ledger IDs.
   ⟨1288, proved, [``maxsat_seven_eighths_vertex, ``bset_decode_list, ``totalEnergy_origin],
     "ASI B-088. For well-formed exact-width-three clauses with distinct variables, deterministic pinning from zero violates at most floor(M/8). The SAT guarantee requires energy strictly below one."⟩,
