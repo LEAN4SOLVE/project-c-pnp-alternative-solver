@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheet 001
 
-Generated 2026-11-25T00:45:00Z by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T01:07:42Z by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 40 |
+| proved | 48 |
 | partlyProved | 18 |
-| openMatter | 11 |
-| receipt | 6 |
-| definitionEncoded | 5 |
+| openMatter | 12 |
+| receipt | 9 |
+| definitionEncoded | 6 |
 | provedRefined | 1 |
 | refuted | 1 |
-| **total entries** | **82** |
+| **total entries** | **95** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -592,5 +592,23 @@ Status note: Proved for all n, m: #satisfiable <= 2^n (7n^3)^m of (8n^3)^m; at d
 | 412 | `proved` | `no_isolated_interior_minimum` | EUREKA 28.14: multilinearity forbids an isolated interior minimum: from any box point with a coordinate strictly inside (-1,1) there are arbitrarily close points, differing only there, with energy no larger. |
 | 413 | `receipt` | — | Receipt (rust/sandbox_eureka.rs, rustc -O, 2026-11-25): rounding never increased energy (900/900 trials); mean violated fraction at random vertices 1/8; planted literal agreement 0.567-0.573 (Lean: 4/7); flow-from-random-start reaches E<1 in median 47/129/327/487/640 steps for N=40/80/160/320/640 (planted, alpha=4.267; log-log slope ~0.8-0.95); on SAT-certified uniform instances the flow stalls mostly at E in [1,2) and the rounded stall vertex has 1-2 violated clauses yet lies at normalised Hamming distance 0.27-0.35 from the solution WalkSAT finds, and is NOT a better WalkSAT warm start than a random vertex (median flips 4045 vs 3292 at N=60; 5757 vs 3984 at N=120). |
 
+## F. Fable eureka theorems (§29–§32), formal P/NP, open matter 033, sandbox receipts
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 501 | `proved` | `energy_is_expected_violations`, `clauseEnergy_is_expectation`, `ClauseSystem.clauseEnergy_eq_prod_varFactor`, `ClauseSystem.varFactor_affine`, `roundProb_sum_eq_one`, `roundProb_nonneg` | EUREKA 29.1-29.5 (all N, M; distinct): the continuous energy at x is EXACTLY the expected number of violated clauses when each variable is rounded to true independently with probability (1+x_i)/2. The flow is gradient descent on product distributions over assignments. |
+| 502 | `proved` | `rounding_success_probability_ge_one_sub_energy` | EUREKA 29.6 (all N, M): random rounding of any box point succeeds with probability >= 1 - E(x). Quantitative form of the gap-one theorem (403): E(x) < 1 gives success probability > 0, E(x) <= 1/2 gives >= 1/2. |
+| 503 | `proved` | `solution_count_lower_bound`, `seven_clauses_always_satisfiable` | EUREKA 29.7-29.8 (all N): a distinct 3-CNF with M clauses has at least (1 - M/8) 2^N solutions; every distinct 3-CNF with at most 7 clauses is satisfiable. |
+| 504 | `proved` | `totalEnergy_update_exact`, `clauseEnergy_update_exact`, `flip_gain_eq_two_mul_spin_force` | EUREKA 30.1-30.3 (all N, M; distinct): E(x with x_i := t) = E(x) - (t - x_i) F_i(x) exactly; the force is minus the gradient and exactly half the GSAT/WalkSAT flip gain: E(flip i) - E(x) = 2 x_i F_i. |
+| 505 | `proved` | `naive_flow_rest_vertex_iff_hamming_local_min`, `clampBox_eq_one_iff`, `clampBox_eq_neg_one_iff` | EUREKA 30.4 (all N, M; distinct): a Boolean vertex is a fixed point of the naive clamped flow iff it is a Hamming-1 local minimum of the violated-clause count. Naive-flow traps are exactly GSAT local minima (answers Sonnet Q3). |
+| 506 | `proved` | `descent_lemma`, `weightedEnergy_quadratic_upper`, `clauseEnergy_quadratic_upper`, `cubic_product_upper`, `clamp_step_inequality`, `ClauseSystem.sum_slots_by_variable` | EUREKA 31.1-31.4 DESCENT LEMMA (all N, M; no distinctness): for memories frozen in [0, A], max degree D and h*A*D <= 2, one clamped step obeys /x+ - x/^2 <= 2h (E_a(x) - E_a(x+)). The weighted energy is a Lyapunov function (answers Sonnet Q2). |
+| 507 | `proved` | `naive_flow_energy_antitone`, `naive_flow_step_descent`, `naive_flow_total_movement_bounded`, `naive_flow_reaches_near_stationarity`, `totalEnergy_le_card` | EUREKA 31.5-31.7 (all N, M, all horizons): naive-flow energy never increases; total squared movement <= 2hM; within T steps some step has squared length <= 2hM/T, so eps-stationarity is reached in at most 2hM/eps steps (polynomial). CLAIM 032 is thereby reduced to what happens AT stationary points. |
+| 508 | `proved` | `force_at_origin_eq_signed_degree`, `origin_force_free_iff_balanced`, `symmetricF_origin_stuck`, `symmetricF_balanced` | EUREKA 32.1-32.2 (all N, M): force at the origin = (alpha/8) x signed degree, so the first flow move is majority vote, and the origin is force-free IFF the system is balanced (Sonnet's 408 is sharp). Section 22's trajectory is the M = 2 case. |
+| 509 | `definitionEncoded` | `InClassP`, `InClassNP`, `PequalsNP`, `encodePair`, `P_vs_NP_exactly_one_holds`, `PequalsNP_gives_total_correct_decider` | CLAIM 003 made formal: P and NP defined on Mathlib's Turing.TM2 polynomial-time machines; 'P = NP' is now a Lean proposition (PequalsNP). OPEN: PequalsNP itself, and a TM implementing the flow (links 032/033 to it). |
+| 510 | `receipt` | `energy_is_expected_violations`, `flip_gain_eq_two_mul_spin_force`, `descent_lemma` | Receipt (rust/sandbox_fable.rs, rustc 1.100 -O, 2026-11-25): E(x) vs exact expected violations over all 2^14 vertices agree to 7e-14 (60 points); P(success) - (1 - E) >= 0 at all points; flip gain = 2 x_i F_i at 200/200 vertices (N=200); descent inequality violated 0 times in every naive run (N = 50..800). |
+| 511 | `receipt` | `naive_flow_rest_vertex_iff_hamming_local_min`, `naive_flow_reaches_near_stationarity` | Receipt (same run; naive flow, planted, density 4.267, h = 2/D): steps to /dx/^2 < 1e-6 are 113/133/182/229/297 for N = 50/100/200/400/800 (far below the proved bound); stall energy 2.1/3.7/6.7/15.0/29.5 = about 0.037 N, i.e. a CONSTANT violated fraction about 0.0087 of clauses; 95-100% of rounded stall points are Hamming-1 local minima. |
+| 512 | `receipt` | `origin_force_free_iff_balanced`, `force_at_origin_eq_signed_degree` | Receipt (same run): unbalanced random formulas leave /x/ < 0.5 in 6-9 steps from any eps (majority-vote drift). On BALANCED twin instances (origin is an exact rest point) the escape time from an eps-perturbation is about 100/200/300/400 steps for eps = 1e-3/1e-6/1e-9/1e-12 at h = 0.05, for every N from 100 to 6400: escape time = ln(1/eps)/(h*lambda) with lambda about 1.4, INDEPENDENT of N. The symmetric rest point is a saddle that any perturbation leaves in logarithmic time. |
+| 513 | `openMatter` | `open_matter_033_flow_convergence_implies_PequalsNP`, `PequalsNP` | OPEN MATTER 033 as a formal statement: FlowPolynomialConvergence -> PequalsNP. Carries sorry; proof or disproof pending (needs a TM simulating the flow at polynomial precision and a derandomised start). |
+
 ---
-Signed: Fable · 2026-11-25T00:45:00Z  (previous version: Sonnet · 2026-11-24T23:20:09Z)
+Signed: Fable · 2026-11-25T01:07:42Z

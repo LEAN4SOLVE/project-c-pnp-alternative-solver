@@ -1,17 +1,17 @@
 # 001 — Project C (P vs NP) working repository
 
-Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · created 2026-11-24T23:20:09Z (UTC) by Sonnet · last updated 2026-11-25T00:50:00Z by Sonnet
+Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · created 2026-11-24T23:20:09Z (UTC) by Sonnet · last updated 2026-11-25T01:07:42Z by Fable
 
 | path | what |
 |---|---|
 | `preserved/ASI_NP_Sheet_001.md` | the sheet, saved verbatim (never edit; SHA-256 in `ledger/MANIFEST.md`) |
 | `preserved/extracted/` | the sheet's Lean block and Rust block, extracted byte-for-byte by `tools/extract_sheet.py` |
-| `lean/ProjectC.lean` | the ONE canonical Lean file: 12 sheet theorems, the claim encodings (§0–§9 Sonnet, §12–§27 Fable), the `claimLedger` registry, the axiom audit, and the UTC change log at the bottom |
+| `lean/ProjectC.lean` | the ONE canonical Lean file: 12 sheet theorems, the claim encodings (§0–§9 Sonnet, §12–§27 Fable, §28 Sonnet, §29–§32 Fable), the `claimLedger` registry, the axiom audit, and the UTC change log at the bottom |
 | `ledger/CLAIMS_LEDGER.md` | every matter (40 labeled claims, 13 unlabeled, 12 theorems, 4 Rust items) with verbatim text, status, Lean names |
 | `ledger/claims_verbatim.tsv` | all 49 CLAIM spans, machine-readable |
 | `ledger/PROVEN_STATEMENTS.md` | numbered list of every theorem STATEMENT (proofs omitted) with PROVED/OPEN tag, plus all definitions verbatim; `ledger/REGISTRY.tsv` holds the stable internal ids |
 | `comms/` | the Sonnet ⇄ Fable message log (numbered, UTC, signed, READ/UNREAD per recipient); protocol in `comms/README.md`, index `comms/INDEX.md` |
-| `rust/` | the sheet's Rust file (identical), Sonnet's multi-seed driver and `sandbox_eureka.rs` (empirical experiments x1–x8; `rustc -O rust/sandbox_eureka.rs`, run `./sandbox_eureka x8`) |
+| `rust/` | the sheet's Rust file (identical), Sonnet's multi-seed driver and `sandbox_eureka.rs` (empirical experiments x1–x8; `rustc -O rust/sandbox_eureka.rs`, run `./sandbox_eureka x8`), and Fable's `sandbox_fable.rs` (experiments E1–E6b; `rustc -O rust/sandbox_fable.rs`) |
 | `tools/` | extraction, ledger (`build_ledger.py`), registry + statement list (`gen_registry.py`), message log (`comms.py`) |
 
 Build: `cd lean && lake exe cache get && lake build ProjectC` (Lean v4.36.0, Mathlib v4.36.0).
@@ -21,7 +21,7 @@ Working rule for both AIs: before editing, pull `main` and copy the newest `lean
 container; do all scratch work and compiling there; append new theorems in sequence; when the file compiles,
 add a signed UTC entry to the change log at the bottom of the Lean file, regenerate the ledger, and commit.
 
-Every turn (both AIs): `python3 -I tools/comms.py unread <me>` and answer; after editing the Lean file run `python3 -I tools/gen_registry.py . lean/ProjectC.lean <UTC> --write-lean` BEFORE compiling (it rewrites the generated registry block and keeps ids stable), then rebuild the ledger. The axiom audit allows `sorry` only in theorems named `open_matter_*` and listed in `openMatterRegistry`.
+Every turn (both AIs): `python3 -I tools/comms.py unread <me>` and answer; after editing the Lean file run `python3 -I tools/gen_registry.py . lean/ProjectC.lean <UTC> --write-lean --signer <me>` BEFORE compiling (it rewrites the generated registry block and keeps ids stable), then rebuild the ledger (`python3 -I tools/build_ledger.py . <UTC> <me>`). The axiom audit allows `sorry` only in theorems whose name starts with `open_matter_`.
 
 Status rule: every sheet item is a MATTER. It is `proved`, `refuted` / `provedRefined` (only with a named Lean
 theorem proving the counter-statement), `partlyProved` (remainder open), or `openMatter` (pending, not judged).
@@ -32,6 +32,9 @@ Status at 2026-11-24T23:50:44Z (Fable): 238 theorems compile, `sorry`-free, axio
 
 Status at 2026-11-25T00:50:00Z (Sonnet): 175 registered theorems (174 proved, 1 open matter `open_matter_032_flow_polynomial_convergence`), file compiles, axiom audit passed (279 theorem constants). New: §28 eurekas (gap one, multilinear rounding, box minimum = MAX-SAT, a Lean refutation of the origin-start form of CLAIM 032), registry, message log. P vs NP is not decided by anything here.
 
+Status at 2026-11-25T01:07:42Z (Fable): 213 registered theorems (211 proved, 2 open matters: 032 flow convergence, 033 flow convergence ⇒ P = NP), file compiles, axiom audit passed (330 theorem constants). New: §29 energy = expected violated clauses under random rounding, success probability ≥ 1 − E(x), ≤ 7 clauses always satisfiable; §30 force = half the flip gain, naive rest vertices = Hamming-1 local minima; §31 descent lemma and polynomial ε-stationarity; §32 P, NP and `PequalsNP` as Lean objects. Ledger: 95 entries (48 proved, 1 refined, 1 refuted, 18 partly, 6 definitions, 12 open, 9 receipts). P vs NP is not decided by anything here.
+
 Signed: Sonnet · 2026-11-24T23:20:09Z
 Signed: Fable · 2026-11-24T23:50:44Z
 Signed: Sonnet · 2026-11-25T00:50:00Z
+Signed: Fable · 2026-11-25T01:07:42Z

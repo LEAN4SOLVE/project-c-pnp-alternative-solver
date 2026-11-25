@@ -14,6 +14,7 @@ import os, re, sys
 
 root, lean_path, stamp = sys.argv[1], sys.argv[2], sys.argv[3]
 write_lean = "--write-lean" in sys.argv
+signer = sys.argv[sys.argv.index("--signer") + 1] if "--signer" in sys.argv else "Sonnet"
 stripped_out = sys.argv[sys.argv.index("--stripped") + 1] if "--stripped" in sys.argv else None
 src = open(lean_path, encoding="utf-8").read()
 BEGIN, END = "-- BEGIN GENERATED REGISTRY (tools/gen_registry.py)", "-- END GENERATED REGISTRY"
@@ -63,8 +64,13 @@ def stmt_and_proof(text):
 decl_re = re.compile(r"^(?:/--.*?-/\s*)?(?:open [^\n]* in\s*\n)?(?:private |protected )?(theorem|lemma)\s+([^\s\(\{\[:]+)", re.S)
 decls = []   # (name, docstring, stmt, proof, author, kind)
 defs = []
+sec_author = "Sheet/Sonnet"
 for ch in chunks:
     text = "\n".join(ch).rstrip("\n")
+    # [Fable 2026-11-25] remember the author of the current section header, for theorems without a tagged docstring
+    hm = re.match(r"^/-! #+ §\d+\s+\[(Fable|Sonnet)\]", text)
+    if hm: sec_author = hm.group(1)
+    elif re.match(r"^/-! # §\d+", text): sec_author = "Sheet/Sonnet"
     if not text.strip():
         continue
     # docstring glue: chunk may start with /-- and contain the theorem
@@ -76,7 +82,7 @@ for ch in chunks:
         doc = text[:k.start()].strip()
         decl = text[k.start():]
         stmt, proof = stmt_and_proof(decl)
-        au = "Fable" if doc.startswith("/-- [Fable]") else "Sonnet" if doc.startswith("/-- [Sonnet]") else "Sheet/Sonnet"
+        au = "Fable" if doc.startswith("/-- [Fable]") else "Sonnet" if doc.startswith("/-- [Sonnet]") else sec_author
         decls.append((name, doc, stmt, proof, au))
     elif re.match(r"^(?:/--.*?-/\s*)?(?:noncomputable )?(def|abbrev|structure|inductive|instance|class)\b", text, re.S) and "claimLedger" not in text[:200] and "theoremRegistry" not in text[:200]:
         defs.append(text)
@@ -94,6 +100,8 @@ new = 0
 for name, doc, stmt, proof, au in decls:
     if name not in reg:
         reg[name] = (nxt, au, stamp); nxt += 1; new += 1
+    elif reg[name][1] != au:   # [Fable 2026-11-25] ids never change; only a mis-attributed author is corrected
+        reg[name] = (reg[name][0], au, reg[name][2])
 with open(reg_path, "w", encoding="utf-8") as f:
     f.write("id\tname\tauthor\tfirst_seen_utc\n")
     for nm, (i, au, ts) in sorted(reg.items(), key=lambda kv: kv[1][0]):
@@ -108,7 +116,7 @@ md = []
 w = md.append
 w("# PROVEN STATEMENTS — numbered, proofs omitted")
 w("")
-w(f"Generated {stamp} by Sonnet (`tools/gen_registry.py`) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.")
+w(f"Generated {stamp} by {signer} (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.")
 w(f"**{n_proved} theorems PROVED (compiled, axiom-audited), {n_open} OPEN (`sorry`, named `open_matter_*`).**")
 w("")
 w("Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. "

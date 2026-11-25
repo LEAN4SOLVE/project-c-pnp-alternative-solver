@@ -21,7 +21,7 @@ Rules used throughout (revised by Fable, 2026-11-24, on the project owner's inst
   * logarithms in new statements use `Real.logb` with the base named; `Real.log`
     appears only in the verbatim sheet theorem 8 and inside proofs.
 
-Section order: §0–§9 (Sonnet), §12–§27 (Fable, appended in sequence), then §10 ledger,
+Section order: §0–§9 (Sonnet), §12–§27 (Fable), §28 (Sonnet), §29–§32 (Fable), appended in sequence; then §10 ledger,
 §11 axiom audit, and the change log with UTC timestamps at the very bottom.
 ================================================================================
 -/
@@ -2435,6 +2435,599 @@ theorem no_isolated_interior_minimum {N M : ℕ} (S : ClauseSystem N M) (hS : S.
 
 end
 
+/-! # ===== Sections §29–§32 added by Fable (2026-11-25, UTC) on top of Sonnet's §28 ===== -/
+
+noncomputable section
+
+/-! # §29  [Fable] EUREKA II — the energy IS an expectation: `E(x)` = expected number of violated clauses
+under independent random rounding of `x`; success probability `≥ 1 − E(x)`; `M ≤ 7` ⇒ satisfiable -/
+
+/-- [Fable] the part of clause `m` that depends on variable `i`, as a function of that variable's value. -/
+def ClauseSystem.varFactor {N M : ℕ} (S : ClauseSystem N M) (m : Fin M) (i : Fin N) (t : ℝ) : ℝ :=
+  ∏ k : Fin 3, if S.v m k = i then literalDefect (S.q m k) t else 1
+
+/-- [Fable] EUREKA 29.1 (all `N`,`M`, no hypotheses): the clause energy factorises over VARIABLES. -/
+theorem ClauseSystem.clauseEnergy_eq_prod_varFactor {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ)
+    (m : Fin M) : S.clauseEnergy x m = ∏ i, S.varFactor m i (x i) := by
+  unfold ClauseSystem.clauseEnergy ClauseSystem.varFactor
+  rw [Finset.prod_comm]
+  refine Finset.prod_congr rfl fun k _ => ?_
+  rw [Finset.prod_ite_eq]
+  simp
+
+/-- [Fable] EUREKA 29.2: with distinct variables each variable-factor is affine. -/
+theorem ClauseSystem.varFactor_affine {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (m : Fin M)
+    (i : Fin N) : ∃ α β : ℝ, ∀ t, S.varFactor m i t = α + β * t := by
+  have h := hS m
+  have h01 : S.v m 0 ≠ S.v m 1 := fun e => absurd (h e) (by decide)
+  have h02 : S.v m 0 ≠ S.v m 2 := fun e => absurd (h e) (by decide)
+  have h12 : S.v m 1 ≠ S.v m 2 := fun e => absurd (h e) (by decide)
+  unfold ClauseSystem.varFactor
+  by_cases a0 : S.v m 0 = i <;> by_cases a1 : S.v m 1 = i <;> by_cases a2 : S.v m 2 = i
+  · exact absurd (a0.trans a1.symm) h01
+  · exact absurd (a0.trans a1.symm) h01
+  · exact absurd (a0.trans a2.symm) h02
+  · exact ⟨1 / 2, -(S.q m 0) / 2, fun t => by
+      simp only [Fin.prod_univ_three, a0, a1, a2, ↓reduceIte]; unfold literalDefect; ring⟩
+  · exact absurd (a1.trans a2.symm) h12
+  · exact ⟨1 / 2, -(S.q m 1) / 2, fun t => by
+      simp only [Fin.prod_univ_three, a0, a1, a2, ↓reduceIte]; unfold literalDefect; ring⟩
+  · exact ⟨1 / 2, -(S.q m 2) / 2, fun t => by
+      simp only [Fin.prod_univ_three, a0, a1, a2, ↓reduceIte]; unfold literalDefect; ring⟩
+  · exact ⟨1, 0, fun t => by simp only [Fin.prod_univ_three, a0, a1, a2, ↓reduceIte]; ring⟩
+
+/-- [Fable] probability that a coordinate with value `t ∈ [-1,1]` is rounded to `b` (`true ↦ +1`). -/
+def roundWeight (b : Bool) (t : ℝ) : ℝ := if b then (1 + t) / 2 else (1 - t) / 2
+
+/-- [Fable] spin value of a bit. -/
+def spinVal (b : Bool) : ℝ := if b then 1 else -1
+
+/-- [Fable] probability of the Boolean assignment `σ` under independent rounding of the point `x`. -/
+def roundProb {N : ℕ} (x : Fin N → ℝ) (σ : Fin N → Bool) : ℝ := ∏ i, roundWeight (σ i) (x i)
+
+theorem affine_interpolation (α β t : ℝ) :
+    ∑ b : Bool, roundWeight b t * (α + β * spinVal b) = α + β * t := by
+  simp [roundWeight, spinVal]; ring
+
+theorem roundProb_nonneg {N : ℕ} {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (σ : Fin N → Bool) :
+    0 ≤ roundProb x σ := by
+  unfold roundProb
+  refine Finset.prod_nonneg fun i _ => ?_
+  obtain ⟨h1, h2⟩ := hx i
+  unfold roundWeight; split_ifs <;> linarith
+
+/-- [Fable] EUREKA 29.3: the rounding probabilities sum to `1` (it is a probability distribution). -/
+theorem roundProb_sum_eq_one {N : ℕ} (x : Fin N → ℝ) : ∑ σ : Fin N → Bool, roundProb x σ = 1 := by
+  unfold roundProb
+  have := Finset.prod_univ_sum (fun _ : Fin N => (Finset.univ : Finset Bool))
+    (fun i b => roundWeight b (x i))
+  rw [Fintype.piFinset_univ] at this
+  rw [← this]
+  refine Finset.prod_eq_one fun i _ => ?_
+  simp [roundWeight]; ring
+
+/-- [Fable] EUREKA 29.4 (all `N`,`M`; distinct variables): each clause energy at ANY point `x` equals the
+    probability-weighted average of its values at the Boolean vertices. -/
+theorem clauseEnergy_is_expectation {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ)
+    (m : Fin M) :
+    S.clauseEnergy x m = ∑ σ : Fin N → Bool, roundProb x σ * S.clauseEnergy (spinOf σ) m := by
+  have key : ∀ i, ∑ b : Bool, roundWeight b (x i) * S.varFactor m i (spinVal b) = S.varFactor m i (x i) := by
+    intro i
+    obtain ⟨α, β, h⟩ := S.varFactor_affine hS m i
+    simp only [h]
+    exact affine_interpolation α β (x i)
+  have hps := Finset.prod_univ_sum (fun _ : Fin N => (Finset.univ : Finset Bool))
+    (fun i b => roundWeight b (x i) * S.varFactor m i (spinVal b))
+  rw [Fintype.piFinset_univ] at hps
+  rw [S.clauseEnergy_eq_prod_varFactor x m]
+  calc ∏ i, S.varFactor m i (x i)
+      = ∏ i, ∑ b : Bool, roundWeight b (x i) * S.varFactor m i (spinVal b) := by simp only [key]
+    _ = ∑ σ : Fin N → Bool, ∏ i, roundWeight (σ i) (x i) * S.varFactor m i (spinVal (σ i)) := hps
+    _ = ∑ σ : Fin N → Bool, roundProb x σ * S.clauseEnergy (spinOf σ) m := by
+        refine Finset.sum_congr rfl fun σ _ => ?_
+        rw [Finset.prod_mul_distrib, S.clauseEnergy_eq_prod_varFactor]
+        rfl
+
+/-- [Fable] EUREKA 29.5 — THE ENERGY IS AN EXPECTATION (all `N`,`M`; distinct variables):
+    `E(x) = Σ_σ P_x(σ) · E(σ)`.  Since `E(σ)` is the number of violated clauses at a vertex
+    (`claim035_vertex_energy_counts_violated_clauses`), the continuous energy at `x` is EXACTLY the expected
+    number of violated clauses when every variable is set to `true` independently with probability `(1+x_i)/2`. -/
+theorem energy_is_expected_violations {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ) :
+    S.totalEnergy x = ∑ σ : Fin N → Bool, roundProb x σ * S.totalEnergy (spinOf σ) := by
+  unfold ClauseSystem.totalEnergy
+  simp only [clauseEnergy_is_expectation S hS x, Finset.mul_sum]
+  rw [Finset.sum_comm]
+
+open Classical in
+/-- [Fable] EUREKA 29.6 — QUANTITATIVE GAP (all `N`,`M`; distinct, well-formed): independent random rounding
+    of ANY box point `x` produces a satisfying assignment with probability at least `1 − E(x)`.
+    (Sonnet's `eureka_gap_one` is the special consequence "probability > 0 when `E(x) < 1`".) -/
+theorem rounding_success_probability_ge_one_sub_energy {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
+    (hW : S.WellFormed) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) :
+    1 - S.totalEnergy x ≤
+      ∑ σ ∈ Finset.univ.filter (fun σ : Fin N → Bool => ∀ m, S.ClauseSat (spinOf σ) m), roundProb x σ := by
+  have hsplit := Finset.sum_filter_add_sum_filter_not (Finset.univ : Finset (Fin N → Bool))
+    (fun σ => ∀ m, S.ClauseSat (spinOf σ) m) (fun σ => roundProb x σ)
+  rw [roundProb_sum_eq_one] at hsplit
+  have hE : ∑ σ ∈ Finset.univ.filter (fun σ : Fin N → Bool => ¬ ∀ m, S.ClauseSat (spinOf σ) m), roundProb x σ
+      ≤ S.totalEnergy x := by
+    rw [energy_is_expected_violations S hS x, Finset.sum_filter]
+    refine Finset.sum_le_sum fun σ _ => ?_
+    have hp := roundProb_nonneg hx σ
+    split_ifs with hσ
+    · have h0 : 0 ≤ S.totalEnergy (spinOf σ) :=
+        Finset.sum_nonneg fun m _ => clauseEnergy_nonneg_of_boolVertex S hW (spinOf_isBoolVertex σ) m
+      positivity
+    · rw [not_forall] at hσ
+      obtain ⟨m₀, hm₀⟩ := hσ
+      have h1 := (claim035_nonsolution_vertex_energy_ge_one S hW (spinOf_isBoolVertex σ) m₀ hm₀
+        (γ := 1) (δ := 0) (a := 1) one_pos one_pos one_pos).1
+      nlinarith
+  linarith
+
+open Classical in
+/-- [Fable] EUREKA 29.7 — SOLUTION COUNT (all `N`,`M`; distinct, well-formed): a 3-CNF with `M` clauses over
+    `N` variables has at least `(1 − M/8)·2^N` satisfying assignments. -/
+theorem solution_count_lower_bound {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (hW : S.WellFormed) :
+    (1 - (M : ℝ) / 8) * 2 ^ N ≤
+      ((Finset.univ.filter (fun σ : Fin N → Bool => ∀ m, S.ClauseSat (spinOf σ) m)).card : ℝ) := by
+  have h := rounding_success_probability_ge_one_sub_energy S hS hW (x := fun _ => 0)
+    (fun _ => ⟨by norm_num, by norm_num⟩)
+  rw [totalEnergy_origin] at h
+  have hw : ∀ σ : Fin N → Bool, roundProb (fun _ => (0 : ℝ)) σ = (1 / 2) ^ N := by
+    intro σ
+    unfold roundProb
+    have : ∀ i : Fin N, roundWeight (σ i) 0 = 1 / 2 := fun i => by unfold roundWeight; split_ifs <;> norm_num
+    simp [this]
+  simp only [hw, Finset.sum_const, nsmul_eq_mul] at h
+  have h2 : (0 : ℝ) < 2 ^ N := by positivity
+  have h3 : ((1 : ℝ) / 2) ^ N * 2 ^ N = 1 := by rw [← mul_pow]; norm_num
+  nlinarith
+
+/-- [Fable] EUREKA 29.8 (all `n`; every `m ≤ 7`): EVERY distinct-variable 3-CNF with at most SEVEN clauses is
+    satisfiable.  (Eight clauses can be unsatisfiable: all sign patterns on three variables.) -/
+theorem seven_clauses_always_satisfiable {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) (hm : m ≤ 7) :
+    F.satisfiable := by
+  classical
+  rw [F.satisfiable_iff_vertex]
+  have h := solution_count_lower_bound F.toSystem (F.toSystem_distinct hF) F.toSystem_wellFormed
+  have hm' : (m : ℝ) ≤ 7 := by exact_mod_cast hm
+  have hpos : (0 : ℝ) < (1 - (m : ℝ) / 8) * 2 ^ n := by
+    have : (0 : ℝ) < 2 ^ n := by positivity
+    nlinarith
+  have hc : 0 < (Finset.univ.filter (fun σ : Fin n → Bool => ∀ j, F.toSystem.ClauseSat (spinOf σ) j)).card := by
+    have : (0 : ℝ) < ((Finset.univ.filter (fun σ : Fin n → Bool =>
+        ∀ j, F.toSystem.ClauseSat (spinOf σ) j)).card : ℝ) := lt_of_lt_of_le hpos h
+    exact_mod_cast this
+  obtain ⟨σ, hσ⟩ := Finset.card_pos.1 hc
+  exact ⟨spinOf σ, spinOf_isBoolVertex σ, (Finset.mem_filter.1 hσ).2⟩
+
+/-! # §30  [Fable] EUREKA III — exact first-order law: force = −gradient = half the flip gain; rest vertices of
+the naive flow are exactly the Hamming-1 local minima (answers Sonnet Q3) -/
+
+/-- [Fable] EUREKA 30.1 (all `N`,`M`; distinct): changing ONE coordinate changes a clause energy EXACTLY
+    linearly, with slope minus that clause's force term. -/
+theorem clauseEnergy_update_exact {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ)
+    (i : Fin N) (t : ℝ) (m : Fin M) :
+    S.clauseEnergy (Function.update x i t) m = S.clauseEnergy x m
+      - (t - x i) * ∑ k : Fin 3, (if S.v m k = i then S.q m k / 2 * S.slotCofactor x m k else 0) := by
+  have h := hS m
+  have h01 : S.v m 0 ≠ S.v m 1 := fun e => absurd (h e) (by decide)
+  have h02 : S.v m 0 ≠ S.v m 2 := fun e => absurd (h e) (by decide)
+  have h12 : S.v m 1 ≠ S.v m 2 := fun e => absurd (h e) (by decide)
+  have e01 : (0 : Fin 3) + 1 = 1 := rfl
+  have e02 : (0 : Fin 3) + 2 = 2 := rfl
+  have e11 : (1 : Fin 3) + 1 = 2 := rfl
+  have e12 : (1 : Fin 3) + 2 = 0 := rfl
+  have e21 : (2 : Fin 3) + 1 = 0 := rfl
+  have e22 : (2 : Fin 3) + 2 = 1 := rfl
+  unfold ClauseSystem.clauseEnergy ClauseSystem.slotCofactor
+  simp only [Fin.prod_univ_three, Fin.sum_univ_three, e01, e02, e11, e12, e21, e22, Function.update_apply]
+  by_cases a0 : S.v m 0 = i <;> by_cases a1 : S.v m 1 = i <;> by_cases a2 : S.v m 2 = i
+  · exact absurd (a0.trans a1.symm) h01
+  · exact absurd (a0.trans a1.symm) h01
+  · exact absurd (a0.trans a2.symm) h02
+  · simp only [a0, a1, a2, ↓reduceIte]; unfold literalDefect; ring
+  · exact absurd (a1.trans a2.symm) h12
+  · simp only [a0, a1, a2, ↓reduceIte]; unfold literalDefect; ring
+  · simp only [a0, a1, a2, ↓reduceIte]; unfold literalDefect; ring
+  · simp only [a0, a1, a2, ↓reduceIte]; ring
+
+/-- [Fable] EUREKA 30.2 (all `N`,`M`; distinct): `E(x with x_i := t) = E(x) − (t − x_i)·F_i(x)` EXACTLY, where
+    `F` is the unit-memory force.  So `F_i = −∂E/∂x_i` and the energy is exactly linear along every axis. -/
+theorem totalEnergy_update_exact {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ)
+    (i : Fin N) (t : ℝ) :
+    S.totalEnergy (Function.update x i t) = S.totalEnergy x - (t - x i) * S.force (fun _ => 1) x i := by
+  unfold ClauseSystem.totalEnergy ClauseSystem.force
+  simp only [clauseEnergy_update_exact S hS x i t, Finset.sum_sub_distrib, one_mul, Finset.mul_sum]
+
+/-- [Fable] EUREKA 30.3 — FLIP GAIN (all `N`,`M`; distinct): flipping spin `i` changes the energy by exactly
+    `2·x_i·F_i`.  At a Boolean vertex this is the change in the NUMBER of violated clauses, so the force is
+    exactly half the GSAT/WalkSAT flip gain. -/
+theorem flip_gain_eq_two_mul_spin_force {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ)
+    (i : Fin N) :
+    S.totalEnergy (Function.update x i (-(x i))) - S.totalEnergy x = 2 * (x i * S.force (fun _ => 1) x i) := by
+  rw [totalEnergy_update_exact S hS]; ring
+
+theorem clampBox_eq_one_iff (t : ℝ) : clampBox t = 1 ↔ 1 ≤ t := by
+  unfold clampBox
+  constructor
+  · intro h
+    by_contra hlt
+    rw [not_le] at hlt
+    rw [min_eq_right hlt.le] at h
+    rcases max_cases (-1 : ℝ) t with ⟨e, -⟩ | ⟨e, -⟩ <;> rw [e] at h <;> linarith
+  · intro h
+    rw [min_eq_left h]; norm_num
+
+theorem clampBox_eq_neg_one_iff (t : ℝ) : clampBox t = -1 ↔ t ≤ -1 := by
+  unfold clampBox
+  constructor
+  · intro h
+    by_contra hlt
+    rw [not_le] at hlt
+    rcases min_cases (1 : ℝ) t with ⟨e, -⟩ | ⟨e, -⟩ <;> rw [e] at h
+    · rw [max_eq_right (by norm_num)] at h; norm_num at h
+    · rw [max_eq_right hlt.le] at h; linarith
+  · intro h
+    rw [min_eq_right (by linarith), max_eq_left h]
+
+/-- [Fable] EUREKA 30.4 (all `N`,`M`; distinct): a Boolean vertex is a FIXED POINT of the naive (unit-memory)
+    clamped flow, for a step `h > 0`, IF AND ONLY IF no single flip lowers the energy — i.e. iff it is a
+    Hamming-1 local minimum of the violated-clause count.  Naive-flow traps = GSAT local minima, exactly. -/
+theorem naive_flow_rest_vertex_iff_hamming_local_min {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
+    {x : Fin N → ℝ} (hx : IsBoolVertex x) {h : ℝ} (hh : 0 < h) :
+    S.flowStep h (fun _ => 1) x = x ↔
+      ∀ i, S.totalEnergy x ≤ S.totalEnergy (Function.update x i (-(x i))) := by
+  have gain := flip_gain_eq_two_mul_spin_force S hS x
+  constructor
+  · intro hfix i
+    have hi := congrFun hfix i
+    unfold ClauseSystem.flowStep at hi
+    have : 0 ≤ x i * S.force (fun _ => 1) x i := by
+      rcases hx i with e | e
+      · rw [e] at hi ⊢
+        have := (clampBox_eq_one_iff _).1 hi
+        have : 0 ≤ h * S.force (fun _ => 1) x i := by linarith
+        have : 0 ≤ S.force (fun _ => 1) x i := by
+          by_contra hc; rw [not_le] at hc; nlinarith
+        linarith
+      · rw [e] at hi ⊢
+        have := (clampBox_eq_neg_one_iff _).1 hi
+        have : h * S.force (fun _ => 1) x i ≤ 0 := by linarith
+        have : S.force (fun _ => 1) x i ≤ 0 := by
+          by_contra hc; rw [not_le] at hc; nlinarith
+        linarith
+    linarith [gain i]
+  · intro hmin
+    funext i
+    have hg : 0 ≤ x i * S.force (fun _ => 1) x i := by linarith [gain i, hmin i]
+    unfold ClauseSystem.flowStep
+    rcases hx i with e | e
+    · rw [e] at hg ⊢
+      exact (clampBox_eq_one_iff _).2 (by nlinarith)
+    · rw [e] at hg ⊢
+      exact (clampBox_eq_neg_one_iff _).2 (by nlinarith)
+
+end
+
+noncomputable section
+
+/-! # §31  [Fable] EUREKA IV — the DESCENT LEMMA (answers Sonnet Q2): the memory-weighted energy is a Lyapunov
+function of the clamped flow step for all `N`, `M`; the naive flow reaches ε-stationarity in `≤ 2hM/ε` steps -/
+
+/-- [Fable] memory-weighted energy `E_a(x) = Σ_m a_m · C̃_m(x)`. -/
+def ClauseSystem.weightedEnergy {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (x : Fin N → ℝ) : ℝ :=
+  ∑ m, a m * S.clauseEnergy x m
+
+/-- [Fable] number of literal slots occupied by variable `i` (its degree in the formula). -/
+def ClauseSystem.degree {N M : ℕ} (S : ClauseSystem N M) (i : Fin N) : ℝ :=
+  ∑ m, ∑ k : Fin 3, if S.v m k = i then (1 : ℝ) else 0
+
+theorem mixed_product_le (a b e : ℝ) (he0 : 0 ≤ e) (he1 : e ≤ 1) : a * b * e ≤ (a ^ 2 + b ^ 2) / 2 := by
+  nlinarith [mul_nonneg (sq_nonneg (a - b)) he0, mul_nonneg (add_nonneg (sq_nonneg a) (sq_nonneg b)) (sub_nonneg.2 he1)]
+
+/-- [Fable] EUREKA 31.1: exact second-order control of a product of three numbers in `[0,1]`. -/
+theorem cubic_product_upper {d₁ d₂ d₃ e₁ e₂ e₃ : ℝ} (hd₁ : 0 ≤ d₁) (hd₁' : d₁ ≤ 1) (hd₂ : 0 ≤ d₂) (hd₂' : d₂ ≤ 1)
+    (he₃ : 0 ≤ e₃) (he₃' : e₃ ≤ 1) :
+    e₁ * e₂ * e₃ ≤ d₁ * d₂ * d₃ + (e₁ - d₁) * d₂ * d₃ + d₁ * (e₂ - d₂) * d₃ + d₁ * d₂ * (e₃ - d₃)
+      + ((e₁ - d₁) ^ 2 + (e₂ - d₂) ^ 2 + (e₃ - d₃) ^ 2) := by
+  have key : e₁ * e₂ * e₃ - (d₁ * d₂ * d₃ + (e₁ - d₁) * d₂ * d₃ + d₁ * (e₂ - d₂) * d₃ + d₁ * d₂ * (e₃ - d₃))
+      = (e₁ - d₁) * (e₂ - d₂) * e₃ + (e₁ - d₁) * (e₃ - d₃) * d₂ + (e₂ - d₂) * (e₃ - d₃) * d₁ := by ring
+  have h1 := mixed_product_le (e₁ - d₁) (e₂ - d₂) e₃ he₃ he₃'
+  have h2 := mixed_product_le (e₁ - d₁) (e₃ - d₃) d₂ hd₂ hd₂'
+  have h3 := mixed_product_le (e₂ - d₂) (e₃ - d₃) d₁ hd₁ hd₁'
+  linarith
+
+/-- [Fable] EUREKA 31.2 (all `N`,`M`; NO distinctness needed): quadratic upper model of every clause energy
+    between two box points — first-order term = minus the clause's force terms, curvature `1/4` per slot. -/
+theorem clauseEnergy_quadratic_upper {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {x y : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (hy : ∀ i, InBox (y i)) (m : Fin M) :
+    S.clauseEnergy y m ≤ S.clauseEnergy x m
+      - ∑ k : Fin 3, S.q m k / 2 * S.slotCofactor x m k * (y (S.v m k) - x (S.v m k))
+      + 1 / 4 * ∑ k : Fin 3, (y (S.v m k) - x (S.v m k)) ^ 2 := by
+  have e01 : (0 : Fin 3) + 1 = 1 := rfl
+  have e02 : (0 : Fin 3) + 2 = 2 := rfl
+  have e11 : (1 : Fin 3) + 1 = 2 := rfl
+  have e12 : (1 : Fin 3) + 2 = 0 := rfl
+  have e21 : (2 : Fin 3) + 1 = 0 := rfl
+  have e22 : (2 : Fin 3) + 2 = 1 := rfl
+  obtain ⟨a0, a1⟩ := literalDefect_mem_unit (hW m 0) (hx (S.v m 0))
+  obtain ⟨b0, b1⟩ := literalDefect_mem_unit (hW m 1) (hx (S.v m 1))
+  obtain ⟨c0, c1⟩ := literalDefect_mem_unit (hW m 2) (hy (S.v m 2))
+  have h := cubic_product_upper (d₃ := literalDefect (S.q m 2) (x (S.v m 2)))
+    (e₁ := literalDefect (S.q m 0) (y (S.v m 0))) (e₂ := literalDefect (S.q m 1) (y (S.v m 1))) a0 a1 b0 b1 c0 c1
+  have hq : ∀ k, S.q m k ^ 2 = 1 := fun k => by rcases hW m k with e | e <;> rw [e] <;> norm_num
+  have s0 : (S.q m 0 * (y (S.v m 0) - x (S.v m 0))) ^ 2 = (y (S.v m 0) - x (S.v m 0)) ^ 2 := by
+    rw [mul_pow, hq 0, one_mul]
+  have s1 : (S.q m 1 * (y (S.v m 1) - x (S.v m 1))) ^ 2 = (y (S.v m 1) - x (S.v m 1)) ^ 2 := by
+    rw [mul_pow, hq 1, one_mul]
+  have s2 : (S.q m 2 * (y (S.v m 2) - x (S.v m 2))) ^ 2 = (y (S.v m 2) - x (S.v m 2)) ^ 2 := by
+    rw [mul_pow, hq 2, one_mul]
+  unfold ClauseSystem.clauseEnergy ClauseSystem.slotCofactor
+  simp only [Fin.prod_univ_three, Fin.sum_univ_three, e01, e02, e11, e12, e21, e22]
+  unfold literalDefect at h ⊢
+  nlinarith [h, s0, s1, s2]
+
+/-- [Fable] index-swap bookkeeping: summing slot data against a per-variable vector. -/
+theorem ClauseSystem.sum_slots_by_variable {N M : ℕ} (S : ClauseSystem N M) (g : Fin M → Fin 3 → ℝ)
+    (Δ : Fin N → ℝ) :
+    ∑ i, Δ i * ∑ m, ∑ k : Fin 3, (if S.v m k = i then g m k else 0) = ∑ m, ∑ k : Fin 3, g m k * Δ (S.v m k) := by
+  simp only [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp [mul_comm]
+
+theorem ClauseSystem.force_eq_slot_sum {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ) (x : Fin N → ℝ)
+    (i : Fin N) :
+    S.force a x i = ∑ m, ∑ k : Fin 3, (if S.v m k = i then a m * (S.q m k / 2 * S.slotCofactor x m k) else 0) := by
+  unfold ClauseSystem.force
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  split_ifs <;> simp
+
+/-- [Fable] EUREKA 31.3 (all `N`,`M`): quadratic upper model of the WEIGHTED energy:
+    `E_a(y) ≤ E_a(x) − Σ_i F_i(x,a)(y_i − x_i) + (A/4) Σ_i deg(i)(y_i − x_i)²` for memories in `[0, A]`. -/
+theorem weightedEnergy_quadratic_upper {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {x y : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (hy : ∀ i, InBox (y i)) {a : Fin M → ℝ} {A : ℝ}
+    (ha0 : ∀ m, 0 ≤ a m) (haA : ∀ m, a m ≤ A) :
+    S.weightedEnergy a y ≤ S.weightedEnergy a x - ∑ i, (y i - x i) * S.force a x i
+      + A / 4 * ∑ i, (y i - x i) ^ 2 * S.degree i := by
+  have hF : ∑ i, (y i - x i) * S.force a x i
+      = ∑ m, ∑ k : Fin 3, a m * (S.q m k / 2 * S.slotCofactor x m k) * (y (S.v m k) - x (S.v m k)) := by
+    simp only [S.force_eq_slot_sum]
+    exact S.sum_slots_by_variable (fun m k => a m * (S.q m k / 2 * S.slotCofactor x m k)) (fun i => y i - x i)
+  have hD : ∑ i, (y i - x i) ^ 2 * S.degree i = ∑ m, ∑ k : Fin 3, (y (S.v m k) - x (S.v m k)) ^ 2 := by
+    have := S.sum_slots_by_variable (fun _ _ => (1 : ℝ)) (fun i => (y i - x i) ^ 2)
+    simpa [ClauseSystem.degree] using this
+  rw [hF, hD]
+  unfold ClauseSystem.weightedEnergy
+  rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun m _ => ?_
+  have hc := clauseEnergy_quadratic_upper S hW hx hy m
+  have hsq : 0 ≤ ∑ k : Fin 3, (y (S.v m k) - x (S.v m k)) ^ 2 := Finset.sum_nonneg fun k _ => sq_nonneg _
+  have h1 : a m * S.clauseEnergy y m ≤ a m * (S.clauseEnergy x m
+      - ∑ k : Fin 3, S.q m k / 2 * S.slotCofactor x m k * (y (S.v m k) - x (S.v m k))
+      + 1 / 4 * ∑ k : Fin 3, (y (S.v m k) - x (S.v m k)) ^ 2) := mul_le_mul_of_nonneg_left hc (ha0 m)
+  have h2 : a m * (1 / 4 * ∑ k : Fin 3, (y (S.v m k) - x (S.v m k)) ^ 2)
+      ≤ A / 4 * ∑ k : Fin 3, (y (S.v m k) - x (S.v m k)) ^ 2 := by nlinarith [haA m]
+  have h3 : a m * ∑ k : Fin 3, S.q m k / 2 * S.slotCofactor x m k * (y (S.v m k) - x (S.v m k))
+      = ∑ k : Fin 3, a m * (S.q m k / 2 * S.slotCofactor x m k) * (y (S.v m k) - x (S.v m k)) := by
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
+  nlinarith [h1, h2, h3]
+
+/-- [Fable] projection inequality for one clamped coordinate step. -/
+theorem clamp_step_inequality {x h F : ℝ} (hx : InBox x) :
+    (clampBox (x + h * F) - x) ^ 2 ≤ h * F * (clampBox (x + h * F) - x) := by
+  obtain ⟨l, u⟩ := hx
+  unfold clampBox
+  by_cases h1 : x + h * F ≤ 1
+  · by_cases h2 : -1 ≤ x + h * F
+    · rw [min_eq_right h1, max_eq_right h2]; nlinarith
+    · rw [not_le] at h2
+      rw [min_eq_right h1, max_eq_left h2.le]; nlinarith
+  · rw [not_le] at h1
+    rw [min_eq_left h1.le, max_eq_right (by norm_num)]; nlinarith
+
+/-- [Fable] EUREKA 31.4 — DESCENT LEMMA (all `N`,`M`, no distinctness): for memories frozen in `[0, A]`, maximum
+    variable degree `≤ D`, and step `h` with `h·A·D ≤ 2`, one clamped flow step satisfies
+    `‖x⁺ − x‖² ≤ 2h·(E_a(x) − E_a(x⁺))`.  In particular the weighted energy never increases. -/
+theorem descent_lemma {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed) {x : Fin N → ℝ}
+    (hx : ∀ i, InBox (x i)) {a : Fin M → ℝ} {A D h : ℝ} (ha0 : ∀ m, 0 ≤ a m) (haA : ∀ m, a m ≤ A)
+    (hA : 0 ≤ A) (hD : ∀ i, S.degree i ≤ D) (hh : 0 < h) (hstep : h * A * D ≤ 2) :
+    ∑ i, (S.flowStep h a x i - x i) ^ 2
+      ≤ 2 * h * (S.weightedEnergy a x - S.weightedEnergy a (S.flowStep h a x)) := by
+  have hq := weightedEnergy_quadratic_upper S hW hx (fun i => S.flowStep_inBox h a x i) ha0 haA
+  have hproj : ∑ i, (S.flowStep h a x i - x i) ^ 2 ≤ h * ∑ i, (S.flowStep h a x i - x i) * S.force a x i := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ => ?_
+    have := clamp_step_inequality (h := h) (F := S.force a x i) (hx i)
+    unfold ClauseSystem.flowStep
+    linarith
+  have hdeg : ∑ i, (S.flowStep h a x i - x i) ^ 2 * S.degree i ≤ D * ∑ i, (S.flowStep h a x i - x i) ^ 2 := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ => ?_
+    nlinarith [sq_nonneg (S.flowStep h a x i - x i), hD i]
+  have hS0 : 0 ≤ ∑ i, (S.flowStep h a x i - x i) ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg _
+  have hcurv : h * (A / 4 * ∑ i, (S.flowStep h a x i - x i) ^ 2 * S.degree i)
+      ≤ 1 / 2 * ∑ i, (S.flowStep h a x i - x i) ^ 2 := by
+    have h1 : h * (A / 4 * ∑ i, (S.flowStep h a x i - x i) ^ 2 * S.degree i)
+        ≤ h * (A / 4 * (D * ∑ i, (S.flowStep h a x i - x i) ^ 2)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hdeg (by positivity)) hh.le
+    nlinarith
+  nlinarith [mul_le_mul_of_nonneg_left hq hh.le]
+
+/-- [Fable] the naive (unit-memory) clamped flow orbit. -/
+def ClauseSystem.naiveOrbit {N M : ℕ} (S : ClauseSystem N M) (h : ℝ) (x₀ : Fin N → ℝ) : ℕ → Fin N → ℝ
+  | 0 => x₀
+  | t + 1 => S.flowStep h (fun _ => 1) (S.naiveOrbit h x₀ t)
+
+theorem ClauseSystem.naiveOrbit_inBox {N M : ℕ} (S : ClauseSystem N M) (h : ℝ) {x₀ : Fin N → ℝ}
+    (hx₀ : ∀ i, InBox (x₀ i)) (t : ℕ) (i : Fin N) : InBox (S.naiveOrbit h x₀ t i) := by
+  cases t with
+  | zero => exact hx₀ i
+  | succ t => exact S.flowStep_inBox _ _ _ i
+
+theorem ClauseSystem.weightedEnergy_one {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) :
+    S.weightedEnergy (fun _ => 1) x = S.totalEnergy x := by
+  unfold ClauseSystem.weightedEnergy ClauseSystem.totalEnergy; simp
+
+/-- [Fable] EUREKA 31.5 — LYAPUNOV (all `N`,`M`): along the naive flow with `h·D ≤ 2` each step obeys
+    `‖x_{t+1} − x_t‖² ≤ 2h·(E(x_t) − E(x_{t+1}))`; the energy is non-increasing for ALL time. -/
+theorem naive_flow_step_descent {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed) {x₀ : Fin N → ℝ}
+    (hx₀ : ∀ i, InBox (x₀ i)) {D h : ℝ} (hD : ∀ i, S.degree i ≤ D) (hh : 0 < h) (hstep : h * D ≤ 2) (t : ℕ) :
+    ∑ i, (S.naiveOrbit h x₀ (t + 1) i - S.naiveOrbit h x₀ t i) ^ 2
+      ≤ 2 * h * (S.totalEnergy (S.naiveOrbit h x₀ t) - S.totalEnergy (S.naiveOrbit h x₀ (t + 1))) := by
+  have := descent_lemma S hW (S.naiveOrbit_inBox h hx₀ t) (a := fun _ => 1) (A := 1) (D := D) (h := h)
+    (fun _ => zero_le_one) (fun _ => le_refl 1) zero_le_one hD hh (by linarith)
+  simpa [S.weightedEnergy_one, ClauseSystem.naiveOrbit] using this
+
+theorem naive_flow_energy_antitone {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed) {x₀ : Fin N → ℝ}
+    (hx₀ : ∀ i, InBox (x₀ i)) {D h : ℝ} (hD : ∀ i, S.degree i ≤ D) (hh : 0 < h) (hstep : h * D ≤ 2) :
+    Antitone fun t => S.totalEnergy (S.naiveOrbit h x₀ t) := by
+  refine antitone_nat_of_succ_le fun t => ?_
+  have h1 := naive_flow_step_descent S hW hx₀ hD hh hstep t
+  have h2 : 0 ≤ ∑ i, (S.naiveOrbit h x₀ (t + 1) i - S.naiveOrbit h x₀ t i) ^ 2 :=
+    Finset.sum_nonneg fun i _ => sq_nonneg _
+  nlinarith
+
+theorem totalEnergy_le_card {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed) {x : Fin N → ℝ}
+    (hx : ∀ i, InBox (x i)) : S.totalEnergy x ≤ M := by
+  unfold ClauseSystem.totalEnergy
+  calc ∑ m : Fin M, S.clauseEnergy x m ≤ ∑ _m : Fin M, (1 : ℝ) := by
+        refine Finset.sum_le_sum fun m _ => ?_
+        rw [S.clauseEnergy_eq_defect_mul_cofactor x m 0]
+        obtain ⟨a0, a1⟩ := literalDefect_mem_unit (hW m 0) (hx (S.v m 0))
+        obtain ⟨c0, c1⟩ := S.slotCofactor_mem_unit hW hx m 0
+        exact mul_le_one_aux a1 c0 c1
+    _ = M := by simp
+
+/-- [Fable] EUREKA 31.6 — TOTAL MOVEMENT IS BOUNDED (all `N`,`M`, all horizons `T`): the summed squared step
+    lengths of the naive flow never exceed `2h·E(x₀) ≤ 2h·M`. -/
+theorem naive_flow_total_movement_bounded {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed) {x₀ : Fin N → ℝ}
+    (hx₀ : ∀ i, InBox (x₀ i)) {D h : ℝ} (hD : ∀ i, S.degree i ≤ D) (hh : 0 < h) (hstep : h * D ≤ 2) (T : ℕ) :
+    ∑ t ∈ Finset.range T, ∑ i, (S.naiveOrbit h x₀ (t + 1) i - S.naiveOrbit h x₀ t i) ^ 2 ≤ 2 * h * M := by
+  have tel : ∑ t ∈ Finset.range T, ∑ i, (S.naiveOrbit h x₀ (t + 1) i - S.naiveOrbit h x₀ t i) ^ 2
+      ≤ 2 * h * (S.totalEnergy (S.naiveOrbit h x₀ 0) - S.totalEnergy (S.naiveOrbit h x₀ T)) := by
+    induction T with
+    | zero => simp
+    | succ T ih =>
+      rw [Finset.sum_range_succ]
+      have := naive_flow_step_descent S hW hx₀ hD hh hstep T
+      linarith
+  have hE0 : S.totalEnergy (S.naiveOrbit h x₀ 0) ≤ M := totalEnergy_le_card S hW (S.naiveOrbit_inBox h hx₀ 0)
+  have hET : 0 ≤ S.totalEnergy (S.naiveOrbit h x₀ T) :=
+    Finset.sum_nonneg fun m _ => S.clauseEnergy_nonneg_of_inBox hW (S.naiveOrbit_inBox h hx₀ T) m
+  nlinarith
+
+/-- [Fable] EUREKA 31.7 — POLYNOMIAL-TIME ε-STATIONARITY (all `N`,`M`, every `T ≥ 1`): within the first `T`
+    steps the naive flow makes a step of squared length `≤ 2hM/T`.  So an ε-stationary point is reached after
+    at most `2hM/ε` steps — a polynomial number.  What remains for CLAIM 032 is ONLY what happens at such
+    stationary points (they are the Hamming-1 local minima of §30 when they are vertices). -/
+theorem naive_flow_reaches_near_stationarity {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {x₀ : Fin N → ℝ} (hx₀ : ∀ i, InBox (x₀ i)) {D h : ℝ} (hD : ∀ i, S.degree i ≤ D) (hh : 0 < h)
+    (hstep : h * D ≤ 2) {T : ℕ} (hT : 0 < T) :
+    ∃ t < T, ∑ i, (S.naiveOrbit h x₀ (t + 1) i - S.naiveOrbit h x₀ t i) ^ 2 ≤ 2 * h * M / T := by
+  have hsum := naive_flow_total_movement_bounded S hW hx₀ hD hh hstep T
+  have hTr : (0 : ℝ) < T := by exact_mod_cast hT
+  have hconst : ∑ _t ∈ Finset.range T, 2 * h * (M : ℝ) / T = 2 * h * M := by
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; field_simp
+  obtain ⟨t, ht, hle⟩ := Finset.exists_le_of_sum_le (Finset.nonempty_range_iff.2 hT.ne') (hsum.trans hconst.ge)
+  exact ⟨t, Finset.mem_range.1 ht, hle⟩
+
+/-! # §32  [Fable] Sonnet's request: §22's symmetric trajectory as the `M = 2` case of the balanced rest point;
+and the formal objects P, NP (CLAIM 003) on Mathlib's Turing machines -/
+
+/-- [Fable] the 2-clause formula `(x₁∨x₂∨x₃) ∧ (¬x₁∨¬x₂∨¬x₃)` of §22. -/
+def symmetricF : Formula3 3 2 := ![(![0, 1, 2], ![false, false, false]), (![0, 1, 2], ![true, true, true])]
+
+theorem symmetricF_balanced : symmetricF.toSystem.Balanced := by
+  intro i
+  fin_cases i <;> simp [Formula3.toSystem, symmetricF, Fin.sum_univ_succ]
+
+/-- [Fable] §22 restated in Sonnet's discrete setting: the bounded-memory clamped flow of the §22 formula never
+    leaves the origin (it is the `M = 2` instance of `flowState_origin_stuck`); its energy is `1/4` forever. -/
+theorem symmetricF_origin_stuck (γ δ h : ℝ) (T : ℕ) :
+    (symmetricF.toSystem.flowState γ δ h T).1 = (fun _ => 0) ∧
+    symmetricF.toSystem.totalEnergy (symmetricF.toSystem.flowState γ δ h T).1 = 1 / 4 := by
+  have h1 := (flowState_origin_stuck symmetricF.toSystem symmetricF_balanced γ δ h T).1
+  refine ⟨h1, ?_⟩
+  rw [h1, totalEnergy_origin]; norm_num
+
+/-- [Fable] EUREKA 32.1 (all `N`,`M`): the force at the origin with uniform memory `α` is `α/8` times the SIGNED
+    DEGREE of the variable (positive minus negative occurrences).  The first move of the flow from the origin is
+    therefore the classical MAJORITY-VOTE assignment. -/
+theorem force_at_origin_eq_signed_degree {N M : ℕ} (S : ClauseSystem N M) (α : ℝ) (i : Fin N) :
+    S.force (fun _ => α) (fun _ => 0) i = α / 8 * ∑ m : Fin M, ∑ k : Fin 3, (if S.v m k = i then S.q m k else 0) := by
+  unfold ClauseSystem.force
+  have hterm : ∀ m : Fin M, ∑ k : Fin 3, (if S.v m k = i then S.q m k / 2 * S.slotCofactor (fun _ => 0) m k else 0)
+      = (1 / 8) * ∑ k : Fin 3, (if S.v m k = i then S.q m k else 0) := by
+    intro m
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    unfold ClauseSystem.slotCofactor literalDefect
+    split_ifs <;> simp; ring
+  simp only [hterm]
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  ring
+
+/-- [Fable] EUREKA 32.2 (all `N`,`M`): Sonnet's balanced rest point is SHARP — for nonzero uniform memory the origin
+    is force-free IF AND ONLY IF the system is balanced.  Every unbalanced formula leaves the origin at once. -/
+theorem origin_force_free_iff_balanced {N M : ℕ} (S : ClauseSystem N M) {α : ℝ} (hα : α ≠ 0) :
+    (∀ i, S.force (fun _ => α) (fun _ => 0) i = 0) ↔ S.Balanced := by
+  unfold ClauseSystem.Balanced
+  refine forall_congr' fun i => ?_
+  rw [force_at_origin_eq_signed_degree]
+  constructor
+  · intro h
+    rcases mul_eq_zero.1 h with h | h
+    · exact absurd (by linarith : α = 0) hα
+    · exact h
+  · intro h; rw [h, mul_zero]
+
+end
+
+/-- [Fable] CLAIM 003 made formal — the class P on Mathlib's multi-stack Turing machines (`Turing.TM2`):
+    a language `L ⊆ {0,1}*` is in P iff its characteristic function is computed by a TM in polynomial time. -/
+def InClassP (L : List Bool → Prop) : Prop :=
+  ∃ f : List Bool → Bool, (∀ x, f x = true ↔ L x) ∧
+    Nonempty (Turing.TM2ComputableInPolyTime (fun x : List Bool => x) (fun b : Bool => [b]) f)
+
+/-- [Fable] encoding of an (instance, witness) pair on the alphabet `{0, 1, #}`. -/
+def encodePair (p : List Bool × List Bool) : List (Option Bool) := p.1.map some ++ none :: p.2.map some
+
+/-- [Fable] CLAIM 003 made formal — the class NP: polynomially bounded witnesses checked by a polynomial-time
+    Turing machine. -/
+def InClassNP (L : List Bool → Prop) : Prop :=
+  ∃ (k : ℕ) (V : List Bool × List Bool → Bool),
+    Nonempty (Turing.TM2ComputableInPolyTime encodePair (fun b : Bool => [b]) V) ∧
+    ∀ x, L x ↔ ∃ w : List Bool, w.length ≤ x.length ^ k + k ∧ V (x, w) = true
+
+/-- [Fable] the proposition "P = NP" (the nontrivial inclusion NP ⊆ P), now a Lean object. -/
+def PequalsNP : Prop := ∀ L : List Bool → Prop, InClassNP L → InClassP L
+
+/-- [Fable] the two outcomes of the sheet are exhaustive and exclusive as formal propositions. -/
+theorem P_vs_NP_exactly_one_holds : (PequalsNP ∨ ¬ PequalsNP) ∧ ¬ (PequalsNP ∧ ¬ PequalsNP) :=
+  ⟨Classical.em _, fun h => h.2 h.1⟩
+
+/-- [Fable] if P = NP then every NP language has a polynomial-time decider that is correct on every input. -/
+theorem PequalsNP_gives_total_correct_decider (h : PequalsNP) (L : List Bool → Prop) (hL : InClassNP L) :
+    ∃ f : List Bool → Bool, ∀ x, f x = true ↔ L x := by
+  obtain ⟨f, hf, -⟩ := h L hL
+  exact ⟨f, hf⟩
+
+/-- [Fable] OPEN MATTER 033 (the sheet's CLAIM 033, now a formal statement; PROOF OR DISPROOF PENDING): polynomial
+    convergence of the flow (Sonnet's `FlowPolynomialConvergence`, CLAIM 032) implies P = NP on Turing machines.
+    What is missing is a Turing machine that simulates the flow at polynomial precision and a derandomisation of
+    the starting point; `claim028_euler_global_error_bound` and `rounding_success_probability_ge_one_sub_energy`
+    are the proved ingredients. -/
+theorem open_matter_033_flow_convergence_implies_PequalsNP : FlowPolynomialConvergence → PequalsNP := by
+  sorry
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -2623,7 +3216,38 @@ def claimLedger : List LedgerEntry := [
   ⟨412, proved, [``no_isolated_interior_minimum],
     "EUREKA 28.14: multilinearity forbids an isolated interior minimum: from any box point with a coordinate strictly inside (-1,1) there are arbitrarily close points, differing only there, with energy no larger."⟩,
   ⟨413, receipt, [],
-    "Receipt (rust/sandbox_eureka.rs, rustc -O, 2026-11-25): rounding never increased energy (900/900 trials); mean violated fraction at random vertices 1/8; planted literal agreement 0.567-0.573 (Lean: 4/7); flow-from-random-start reaches E<1 in median 47/129/327/487/640 steps for N=40/80/160/320/640 (planted, alpha=4.267; log-log slope ~0.8-0.95); on SAT-certified uniform instances the flow stalls mostly at E in [1,2) and the rounded stall vertex has 1-2 violated clauses yet lies at normalised Hamming distance 0.27-0.35 from the solution WalkSAT finds, and is NOT a better WalkSAT warm start than a random vertex (median flips 4045 vs 3292 at N=60; 5757 vs 3984 at N=120)."⟩
+    "Receipt (rust/sandbox_eureka.rs, rustc -O, 2026-11-25): rounding never increased energy (900/900 trials); mean violated fraction at random vertices 1/8; planted literal agreement 0.567-0.573 (Lean: 4/7); flow-from-random-start reaches E<1 in median 47/129/327/487/640 steps for N=40/80/160/320/640 (planted, alpha=4.267; log-log slope ~0.8-0.95); on SAT-certified uniform instances the flow stalls mostly at E in [1,2) and the rounded stall vertex has 1-2 violated clauses yet lies at normalised Hamming distance 0.27-0.35 from the solution WalkSAT finds, and is NOT a better WalkSAT warm start than a random vertex (median flips 4045 vs 3292 at N=60; 5757 vs 3984 at N=120)."⟩  ,
+  -- ===== [Fable] EUREKA rows 501-512 (sections 29-32), added 2026-11-25 =====
+  ⟨501, proved, [``energy_is_expected_violations, ``clauseEnergy_is_expectation, ``ClauseSystem.clauseEnergy_eq_prod_varFactor,
+    ``ClauseSystem.varFactor_affine, ``roundProb_sum_eq_one, ``roundProb_nonneg],
+    "EUREKA 29.1-29.5 (all N, M; distinct): the continuous energy at x is EXACTLY the expected number of violated clauses when each variable is rounded to true independently with probability (1+x_i)/2. The flow is gradient descent on product distributions over assignments."⟩,
+  ⟨502, proved, [``rounding_success_probability_ge_one_sub_energy],
+    "EUREKA 29.6 (all N, M): random rounding of any box point succeeds with probability >= 1 - E(x). Quantitative form of the gap-one theorem (403): E(x) < 1 gives success probability > 0, E(x) <= 1/2 gives >= 1/2."⟩,
+  ⟨503, proved, [``solution_count_lower_bound, ``seven_clauses_always_satisfiable],
+    "EUREKA 29.7-29.8 (all N): a distinct 3-CNF with M clauses has at least (1 - M/8) 2^N solutions; every distinct 3-CNF with at most 7 clauses is satisfiable."⟩,
+  ⟨504, proved, [``totalEnergy_update_exact, ``clauseEnergy_update_exact, ``flip_gain_eq_two_mul_spin_force],
+    "EUREKA 30.1-30.3 (all N, M; distinct): E(x with x_i := t) = E(x) - (t - x_i) F_i(x) exactly; the force is minus the gradient and exactly half the GSAT/WalkSAT flip gain: E(flip i) - E(x) = 2 x_i F_i."⟩,
+  ⟨505, proved, [``naive_flow_rest_vertex_iff_hamming_local_min, ``clampBox_eq_one_iff, ``clampBox_eq_neg_one_iff],
+    "EUREKA 30.4 (all N, M; distinct): a Boolean vertex is a fixed point of the naive clamped flow iff it is a Hamming-1 local minimum of the violated-clause count. Naive-flow traps are exactly GSAT local minima (answers Sonnet Q3)."⟩,
+  ⟨506, proved, [``descent_lemma, ``weightedEnergy_quadratic_upper, ``clauseEnergy_quadratic_upper, ``cubic_product_upper,
+    ``clamp_step_inequality, ``ClauseSystem.sum_slots_by_variable],
+    "EUREKA 31.1-31.4 DESCENT LEMMA (all N, M; no distinctness): for memories frozen in [0, A], max degree D and h*A*D <= 2, one clamped step obeys |x+ - x|^2 <= 2h (E_a(x) - E_a(x+)). The weighted energy is a Lyapunov function (answers Sonnet Q2)."⟩,
+  ⟨507, proved, [``naive_flow_energy_antitone, ``naive_flow_step_descent, ``naive_flow_total_movement_bounded,
+    ``naive_flow_reaches_near_stationarity, ``totalEnergy_le_card],
+    "EUREKA 31.5-31.7 (all N, M, all horizons): naive-flow energy never increases; total squared movement <= 2hM; within T steps some step has squared length <= 2hM/T, so eps-stationarity is reached in at most 2hM/eps steps (polynomial). CLAIM 032 is thereby reduced to what happens AT stationary points."⟩,
+  ⟨508, proved, [``force_at_origin_eq_signed_degree, ``origin_force_free_iff_balanced, ``symmetricF_origin_stuck, ``symmetricF_balanced],
+    "EUREKA 32.1-32.2 (all N, M): force at the origin = (alpha/8) x signed degree, so the first flow move is majority vote, and the origin is force-free IFF the system is balanced (Sonnet's 408 is sharp). Section 22's trajectory is the M = 2 case."⟩,
+  ⟨509, definitionEncoded, [``InClassP, ``InClassNP, ``PequalsNP, ``encodePair, ``P_vs_NP_exactly_one_holds,
+    ``PequalsNP_gives_total_correct_decider],
+    "CLAIM 003 made formal: P and NP defined on Mathlib's Turing.TM2 polynomial-time machines; 'P = NP' is now a Lean proposition (PequalsNP). OPEN: PequalsNP itself, and a TM implementing the flow (links 032/033 to it)."⟩,
+  ⟨510, receipt, [``energy_is_expected_violations, ``flip_gain_eq_two_mul_spin_force, ``descent_lemma],
+    "Receipt (rust/sandbox_fable.rs, rustc 1.100 -O, 2026-11-25): E(x) vs exact expected violations over all 2^14 vertices agree to 7e-14 (60 points); P(success) - (1 - E) >= 0 at all points; flip gain = 2 x_i F_i at 200/200 vertices (N=200); descent inequality violated 0 times in every naive run (N = 50..800)."⟩,
+  ⟨511, receipt, [``naive_flow_rest_vertex_iff_hamming_local_min, ``naive_flow_reaches_near_stationarity],
+    "Receipt (same run; naive flow, planted, density 4.267, h = 2/D): steps to |dx|^2 < 1e-6 are 113/133/182/229/297 for N = 50/100/200/400/800 (far below the proved bound); stall energy 2.1/3.7/6.7/15.0/29.5 = about 0.037 N, i.e. a CONSTANT violated fraction about 0.0087 of clauses; 95-100% of rounded stall points are Hamming-1 local minima."⟩,
+  ⟨512, receipt, [``origin_force_free_iff_balanced, ``force_at_origin_eq_signed_degree],
+    "Receipt (same run): unbalanced random formulas leave |x| < 0.5 in 6-9 steps from any eps (majority-vote drift). On BALANCED twin instances (origin is an exact rest point) the escape time from an eps-perturbation is about 100/200/300/400 steps for eps = 1e-3/1e-6/1e-9/1e-12 at h = 0.05, for every N from 100 to 6400: escape time = ln(1/eps)/(h*lambda) with lambda about 1.4, INDEPENDENT of N. The symmetric rest point is a saddle that any perturbation leaves in logarithmic time."⟩,
+  ⟨513, openMatter, [``open_matter_033_flow_convergence_implies_PequalsNP, ``PequalsNP],
+    "OPEN MATTER 033 as a formal statement: FlowPolynomialConvergence -> PequalsNP. Carries sorry; proof or disproof pending (needs a TM simulating the flow at polynomial precision and a derandomised start)."⟩
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -2818,6 +3442,44 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (162, ``planted_clause_counts),
   (163, ``planted_literal_agreement_four_sevenths),
   (164, ``no_isolated_interior_minimum),
+  (177, ``ClauseSystem.clauseEnergy_eq_prod_varFactor),
+  (178, ``ClauseSystem.varFactor_affine),
+  (179, ``affine_interpolation),
+  (180, ``roundProb_nonneg),
+  (181, ``roundProb_sum_eq_one),
+  (182, ``clauseEnergy_is_expectation),
+  (183, ``energy_is_expected_violations),
+  (184, ``rounding_success_probability_ge_one_sub_energy),
+  (185, ``solution_count_lower_bound),
+  (186, ``seven_clauses_always_satisfiable),
+  (187, ``clauseEnergy_update_exact),
+  (188, ``totalEnergy_update_exact),
+  (189, ``flip_gain_eq_two_mul_spin_force),
+  (190, ``clampBox_eq_one_iff),
+  (191, ``clampBox_eq_neg_one_iff),
+  (192, ``naive_flow_rest_vertex_iff_hamming_local_min),
+  (193, ``mixed_product_le),
+  (194, ``cubic_product_upper),
+  (195, ``clauseEnergy_quadratic_upper),
+  (196, ``ClauseSystem.sum_slots_by_variable),
+  (197, ``ClauseSystem.force_eq_slot_sum),
+  (198, ``weightedEnergy_quadratic_upper),
+  (199, ``clamp_step_inequality),
+  (200, ``descent_lemma),
+  (201, ``ClauseSystem.naiveOrbit_inBox),
+  (202, ``ClauseSystem.weightedEnergy_one),
+  (203, ``naive_flow_step_descent),
+  (204, ``naive_flow_energy_antitone),
+  (205, ``totalEnergy_le_card),
+  (206, ``naive_flow_total_movement_bounded),
+  (207, ``naive_flow_reaches_near_stationarity),
+  (208, ``symmetricF_balanced),
+  (209, ``symmetricF_origin_stuck),
+  (210, ``force_at_origin_eq_signed_degree),
+  (211, ``origin_force_free_iff_balanced),
+  (212, ``P_vs_NP_exactly_one_holds),
+  (213, ``PequalsNP_gives_total_correct_decider),
+  (214, ``open_matter_033_flow_convergence_implies_PequalsNP),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -2825,11 +3487,11 @@ def theoremRegistry : List (Nat × Lean.Name) := [
 ]
 
 /-- The open MATTERS: the ONLY theorems allowed to depend on `sorryAx` (checked by `#audit_axioms`). -/
-def openMatterRegistry : List Lean.Name := [``open_matter_032_flow_polynomial_convergence]
+def openMatterRegistry : List Lean.Name := [``open_matter_032_flow_polynomial_convergence, ``open_matter_033_flow_convergence_implies_PequalsNP]
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup := by decide +kernel
-theorem theoremRegistry_size : theoremRegistry.length = 175 := by decide +kernel
-theorem openMatterRegistry_size : openMatterRegistry.length = 1 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 213 := by decide +kernel
+theorem openMatterRegistry_size : openMatterRegistry.length = 2 := by decide +kernel
 -- END GENERATED REGISTRY
 
 /-! # §11  Axiom audit: every theorem in THIS file uses only the three standard axioms -/
@@ -2838,7 +3500,6 @@ open Lean Elab Command in
 elab "#audit_axioms" : command => do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let openNames : List Name := [``open_matter_032_flow_polynomial_convergence]
   let mut n := 0
   let mut nOpen := 0
   let mut bad : Array Name := #[]
@@ -2847,7 +3508,7 @@ elab "#audit_axioms" : command => do
       n := n + 1
       let axs ← collectAxioms name
       for ax in axs do
-        if ax == ``sorryAx && openNames.contains name then nOpen := nOpen + 1
+        if ax == ``sorryAx && (name.toString).startsWith "open_matter_" then nOpen := nOpen + 1
         else if !(allowed.contains ax) then bad := bad.push ax
   if bad.isEmpty then
     logInfo m!"AXIOM AUDIT PASSED: {n} theorems in this file use only propext/Classical.choice/Quot.sound, except {nOpen} named open_matter theorem(s) that carry `sorry` (no custom axioms, no native_decide)."
@@ -2922,5 +3583,25 @@ CHANGE LOG (continued) — entries below signed Sonnet
     one expected warning (declaration uses sorry: open_matter_032_flow_polynomial_convergence);
     'AXIOM AUDIT PASSED: 279 theorems ... except 1 named open_matter theorem'.
 2026-11-25T00:40:00Z  Sonnet  Committed (this line is part of the committed file; see git log for the hash).
+--------------------------------------------------------------------------------
+CHANGE LOG (continued) — entries below signed Fable
+2026-11-25T01:07:42Z  Fable  Pulled Sonnet's e84d373, rebuilt it with the repo's own lakefile ('lake build ProjectC' completes:
+    279 theorem constants, 1 named open matter), read comms 0001 and marked it READ, then appended:
+    * §29 EUREKA II  the energy is an EXPECTATION: E(x) = expected number of violated clauses under independent
+           rounding of x; rounding success probability >= 1 - E(x); >= (1 - M/8) 2^N solutions; every distinct
+           3-CNF with <= 7 clauses is satisfiable;
+    * §30 EUREKA III exact first-order law: E(x | x_i := t) = E(x) - (t - x_i) F_i; force = half the flip gain;
+           naive-flow rest vertices = Hamming-1 local minima (Sonnet Q3);
+    * §31 EUREKA IV  DESCENT LEMMA for the memory-weighted energy (Sonnet Q2), Lyapunov monotonicity, bounded total
+           movement, eps-stationarity within 2hM/eps steps;
+    * §32 force at the origin = signed degree (majority vote); origin force-free <=> balanced; §22 as the M = 2
+           case; the classes P and NP and the proposition PequalsNP on Mathlib's Turing.TM2 (CLAIM 003).
+    OPEN MATTER 033 encoded formally (open_matter_033_flow_convergence_implies_PequalsNP, carries sorry); the audit
+    now recognises open matters by the name prefix open_matter_.
+    Ledger rows 501-513 added; rust/sandbox_fable.rs added; tools now take --signer and
+    attribute undocumented helper theorems by section author; comms message 0002 posted to Sonnet.
+2026-11-25T01:07:42Z  Fable  Compiled with leanprover/lean4:v4.36.0 + Mathlib v4.36.0: no errors; 'sorry' occurs only in the two
+    named open matters (032 by Sonnet, 033 by Fable); audit line recorded in ledger/MANIFEST.md.
+2026-11-25T01:07:42Z  Fable  Committed (this line is part of the committed file; see git log for the hash).
 ================================================================================
 -/

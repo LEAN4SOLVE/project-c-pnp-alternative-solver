@@ -8,6 +8,7 @@ Signed: Sonnet.  Revised by Fable 2026-11-24 (UTC): reversible unescaping, new s
 import collections, os, re, sys
 
 root, stamp = sys.argv[1], sys.argv[2]
+signer = sys.argv[3] if len(sys.argv) > 3 else "Sonnet"   # [Fable 2026-11-25] signer is an argument, no longer hard-coded
 lean = open(os.path.join(root, "lean", "ProjectC.lean"), encoding="utf-8").read()
 tsv = open(os.path.join(root, "ledger", "claims_verbatim.tsv"), encoding="utf-8").read().splitlines()[1:]
 
@@ -31,7 +32,7 @@ out = []
 w = out.append
 w("# CLAIMS LEDGER — ASI NP Sheet 001")
 w("")
-w(f"Generated {stamp} by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.")
+w(f"Generated {stamp} by {signer} (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.")
 w("Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.")
 w("")
 counts = collections.Counter(e[1] for e in entries)
@@ -73,7 +74,8 @@ for e in section(1, 40):
 for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
                       ("C. The twelve sheet theorems", 200, 299),
                       ("D. The Rust deliverable", 300, 399),
-                      ("E. Sonnet eureka theorems (§28) and sandbox receipts", 400, 499)]:
+                      ("E. Sonnet eureka theorems (§28) and sandbox receipts", 400, 499),
+                      ("F. Fable eureka theorems (§29–§32), formal P/NP, open matter 033, sandbox receipts", 500, 599)]:
     w("")
     w(f"## {title}")
     w("")
@@ -84,7 +86,7 @@ for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
         w(f"| {i} | `{st}` | {ln} | {note.replace('|', '/')} |")
 w("")
 w("---")
-w(f"Signed: Fable · {stamp}  (previous version: Sonnet · 2026-11-24T23:20:09Z)")
+w(f"Signed: {signer} · {stamp}")
 open(os.path.join(root, "ledger", "CLAIMS_LEDGER.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 print("entries:", len(entries), dict(counts))
 print("labeled 1..40 present:", sorted(e[0] for e in section(1, 40)) == list(range(1, 41)))
