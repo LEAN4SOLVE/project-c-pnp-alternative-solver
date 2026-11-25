@@ -781,3 +781,10 @@ id	name	author	first_seen_utc
 780	astra43_mixed_unique_clause	GPT Astra	2026-11-25T19:15:00Z
 781	astra43_unique_pair_01	GPT Astra	2026-11-25T19:15:00Z
 782	claimLedger_covers_answer_group_b	GPT Astra	2026-11-25T19:15:00Z
+783	recoveryChecker_geometry	GPT Astra	2026-11-25T19:56:00Z
+784	recoveryChecker_balanced	GPT Astra	2026-11-25T19:56:00Z
+785	recoveryChecker_block_step	GPT Astra	2026-11-25T19:56:00Z
+786	recoveryChecker_invariant	GPT Astra	2026-11-25T19:56:00Z
+787	recoveryChecker_basis_never_hits	GPT Astra	2026-11-25T19:56:00Z
+788	recoveryChecker_no_signed_average	GPT Astra	2026-11-25T19:56:00Z
+789	recoveryChecker_all_three_modes	GPT Astra	2026-11-25T19:56:00Z
