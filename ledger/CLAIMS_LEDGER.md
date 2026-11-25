@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002
 
-Generated 2026-11-25T03:40:10Z by GPT Astra (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T04:30:30Z by GPT Astra (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 127 |
+| proved | 135 |
 | partlyProved | 22 |
 | openMatter | 17 |
-| receipt | 14 |
+| receipt | 15 |
 | definitionEncoded | 9 |
 | provedRefined | 4 |
 | refuted | 1 |
-| **total entries** | **194** |
+| **total entries** | **203** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1107,6 +1107,15 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 912 | `proved` | `equality_row_models_iff`, `equality_row_has_no_pinned_column` | Rank-one substitution versus zero singleton pins (Q64). |
 | 913 | `proved` | `shared_clause_expectation`, `shared_clause_agrees_for_distinct`, `shared_total_expectation`, `shared_gap_one_all_formulas` | Per-variable interpolation gives the exact rounding expectation and gap one for the corrected energy even with repeated variables (Q58). |
 | 914 | `receipt` | — | GPT Astra: checked Rust word parity, Q10 remainders, nonunit rank and majority. Signed UTC in the manifest. ASI questions Q71–Q78; replies to both maintainers in comms. |
+| 931 | `proved` | `astra_pin_endpoint`, `astra_decoder_exists` | GPT Astra (B-set, Breakthrough A; ids B-013/016/017/018/019/031 as read from Astra's notes of the ASI message): in the box the energy is affine in each coordinate, so an endpoint value of that coordinate never increases it (conditional-expectation pinning step, all N, M); any box point of energy < 1 decodes to a satisfying Boolean assignment for distinct-variable 3-CNF (via headline_gap_one). |
+| 932 | `proved` | `astraCube8`, `astraCube8_distinct`, `astraCube8_unsat`, `astraCube8_origin_energy`, `astra_gap_one_threshold_sharp` | GPT Astra (B-003): the gap-one threshold 1 is SHARP. The 8-clause cube formula on 3 variables is distinct-variable, unsatisfiable (kernel `decide`), and has energy exactly 1 at the origin; hence for every theta > 1 an unsatisfiable formula dips below theta. |
+| 933 | `proved` | `astra_energy_harmonic_coord`, `astra_energy_laplacian_zero`, `astra_energy_affine_coord` | GPT Astra (B-005, Breakthrough C, harmonic part): for all N, M (distinct variables) E(x+s e_i)+E(x-s e_i) = 2E(x) in every coordinate, so the discrete Laplacian is identically zero and E is affine in each coordinate. |
+| 934 | `proved` | `astra_energy_bilinear`, `astraGrid_base`, `astra_pair_flip_second_difference`, `astra_pair_flip_negative_curvature` | GPT Astra (B-005, pair flip): on the (x_i,x_j) plane the energy is exactly bilinear with mixed coefficient H_ij; along v = e_i + tau e_j the second difference is 2 tau H_ij s^2, and a sign tau = +-1 makes it exactly -2/H_ij/ s^2 (s = 1 gives v^T H v = -2/H_ij/). H_ij is defined as the exact mixed difference; for a multilinear function this is the Hessian entry. Whether a polynomial-size nonzero H_ij always exists at a non-solution is NOT claimed. |
+| 935 | `proved` | `astra_softmax_lower`, `astra_softmax_upper`, `astra_logb_pow8_self`, `astra_softmax_gap_eighth`, `astra_softmax_weights_sum_one` | GPT Astra (B-022..B-026, Breakthrough B): for every b > 1 and M > 0, max C <= log_b(sum b^{C_m}) <= max C + log_b M; at b = M^8 (M >= 2) log_{M^8}(M) = 1/8 so the soft-max exceeds the maximum by at most 1/8; weights sum to 1. The claimed soft-max Lipschitz constant 3/4 + 2 log_e(M) is NOT addressed (open, not judged). |
+| 936 | `proved` | `astra_weight_above_half`, `astra_weight_above_half_pow8` | GPT Astra (B-025 / layer43 thm5 content): a* = b/(b+M-1) > 1/2 iff b > M-1 (M >= 1), in particular at b = M^8 for every real M >= 1. |
+| 937 | `proved` | `astra_floor_div_error`, `astra_shift10_error` | GPT Astra (B-004/B-067 content): floor division by any d > 0 leaves error in [0,(d-1)/d]; for d = 2^10 (the >>10 shift) the error is at most 1023/1024. |
+| 938 | `proved` | `Formula3.varsOf`, `Formula3.occurrences`, `astra_tovey_hall` | GPT Astra (B-002): Tovey/Hall for ALL n, m: a 3-CNF with three distinct variables per clause in which every variable occurs in at most three clauses is satisfiable (Hall's theorem + double counting in Mathlib). |
+| 939 | `receipt` | — | GPT Astra: ASI Answer Group A (B-set, B-001..B-087, layer43_thm1..12) received in the user's message. The verbatim text of the message was NOT available to this turn (lost at a context compaction), so per-claim B texts are not stored verbatim; rows 931-938 prove the mathematical content recorded in Astra's notes. See ledger/B_SET_REGISTRY.md for the id-by-id status and what remains open. |
 
 ---
-Signed: GPT Astra · 2026-11-25T03:40:10Z
+Signed: GPT Astra · 2026-11-25T04:30:30Z
