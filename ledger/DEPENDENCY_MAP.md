@@ -1,5 +1,13 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Reconstructed checker verification
+
+Canonical SHA-256 `8adf4a3efd65ac86cbf686eff4822b54cb6c965731b998cfe4733e5116f3bdf1`. Lean 4.36.0. AXIOM AUDIT PASSED: 1343 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms.
+
+The registry has 831 active entries. The dependency archive contains 55,842 declarations, 1,820,817 typed edges, 365 claim rows and 102 question records. All four preserved transmissions passed the extraction check. [Verification run](https://github.com/bbarry88/001/actions/runs/45701058098)
+
+## Earlier snapshots
+
 ## Answer Group B verification
 
 Canonical SHA-256 `5e3591d5b3832b48fb0f10bdf8d2e03668aab02847ad490a8f95ddf3e02d788d`. Lean 4.36.0. AXIOM AUDIT PASSED: 1273 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms.
