@@ -41,6 +41,30 @@ At the centroid every clause energy is 1/8. Equal Gibbs weights and opposite sig
 
 Even a formula with two disjoint positive clauses (occurrence degree one) gives a separate obstruction near a solution. Set all six spins to 1−t for 0<t<1. The clauses have equal energy t³/8, the soft gap is t³/8, and each of the six Euclidean gradient components is −t²/16. The squared-gradient-to-gap ratio is 3t/16. This second example lies below the decoding threshold for small t. Degree alone cannot give a global PL bound.
 
+### A positive gradient bound and schedule under a checkable structural condition
+
+Assume the nonempty formula has a set P of K variables such that each occurs with just one polarity throughout the formula and each clause contains a member of P. Variables may be shared between clauses and other variables may have both polarities. This condition can be checked from the literal lists. Setting P to its satisfying polarities satisfies the formula.
+
+Write C_m for the violation energy of clause m, E for their sum, α_m=b^{C_m}/Σ_j b^{C_j}, and F=log_b((Σ_m b^{C_m})/M) for b>1. This F is the soft-potential gap to its minimum, since the satisfying assignment sets every C_m to zero. For the gradient g with respect to spin coordinates, all contributions to one pure coordinate have the same sign. Assign each clause to a pure coordinate i that it contains. The magnitude contributed on i is α_m/2 times the other two defects, which is at least α_m C_m/2 because the omitted defect is at most one. Summing over the chosen coordinates yields Σ_{i∈P}|g_i| ≥ (Σ_m α_m C_m)/2.
+
+For completeness, let H(s)=ln((Σ_m exp(s C_m))/M). Its second derivative is the variance of the C_m under their exponential weights. Convexity, H(0)=0 and s=ln b>0 give E/M=H′(0) ≤ H(s)/s=F ≤ H′(s)=Σ_m α_m C_m. By Cauchy–Schwarz,
+
+    Σ_i g_i² ≥ F²/(4K),  and whenever E≥1,  Σ_i g_i² ≥ F/(4KM).
+
+This proves a restricted PL inequality precisely on the region where the unweighted decoder threshold has yet to be crossed. It holds on the closed box for the ordinary gradient of the smooth extension. The degree-two balanced example above has no pure literal cover.
+
+There is also a direct signed-drop guarantee for the actual unweighted energy. Pinning a pure variable to its satisfying wall kills every incident clause energy and leaves every other clause unchanged. Summing these potential drops over P counts each clause energy at least once, giving a sum at least E. Choosing the largest drop lowers E by at least E/K, hence at least 1/K while E≥1. A variable already pinned has zero available drop, so when E>0 the greedy rule pins a new variable. Within K such moves E=0. This resolves the progress and scheduling questions on this class for a full one-coordinate pinning move. It is a different update from a prescribed small Euler step and makes no claim about formulas without a pure literal cover. These gradient and schedule arguments are paper proofs. The exact replay tests the signed drops on a formula with shared pure literals and mixed-polarity variables.
+
+### Fable’s threshold and ordered-sweep questions
+
+For Q-m, the epoch progress required by the current total-energy decoder is signed progress of E. The pure-cover schedule above supplies it directly on that class. A soft descent argument needs a threshold which implies the desired decoding condition, as well as a proof of reaching it.
+
+For Q-n, the repaired sign-decoding sublevel in astraB_soft_formula_sat_iff can contain a point with E=1. Take 64 distinct positive clauses on disjoint triples and set every spin to 1/2. Every clause has energy 1/64, so the sum is one. With b=64⁸ the partition sum is 64·2^(3/4)<127=2M−1, strictly inside the repaired sublevel. The inequality follows by raising positive quantities to the fourth power, since (127/64)⁴>8. Every positive clause is satisfied by sign rounding at this point. The Lean certificate astra43_repaired_soft_gap checks the exact log-sum and total at these 64 identical energy values. This distinguishes two useful decoding conditions.
+
+For Q-p, there is a base-dependent soft threshold that always suffices: Φ < log_b M + 1/M implies E<1 for every M>0 and b>1. Jensen gives Φ ≥ log_b M + E/M. Lean proves this pointwise implication in astra43_soft_total_threshold. Subtracting log_b M from Φ preserves Sonnet’s one-axis second-difference bound and makes the sufficient threshold 1/M for the shifted potential. A satisfying vertex lies strictly below it. The unweighted E itself also has zero one-axis second difference for clauses with distinct variables.
+
+For Q-o, an ordered gradient sweep started at a point where all axis slopes vanish stays there, regardless of the denominator in its update. The first coordinate sees zero, so the second sees the original point, and induction handles the remaining coordinates and repetitions. Lean proves this for Fable’s exact softSweep. It applies at the centroid of the balanced degree-two example above. A universal statement about one-coordinate starts or a rule with memory would need hypotheses on those updates and states.
+
 ## Earlier B-claims and mixed-width decoding
 
 **B-080.** At a fixed assignment an explicit parity row verifies itself. A pair of converse implication clauses forces the two literal values equal. The four forbidden truth-table rows for an even or odd three-bit block force the corresponding parity. The new certificate type checks all three forms, and the list theorem proves that adjoining every certified row preserves each original model. It covers arbitrarily many certificates and arbitrary original assignments. Completeness or runtime of a scanner is a separate obligation under B-077.

@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
 Generated 2026-11-25T18:27:00Z by GPT Astra (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**753 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+**756 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -8290,6 +8290,32 @@ theorem astra43_binary_padding (C p : ℝ) : C*p + C*(1-p) = C := …(proof omit
 ```lean
 theorem astra43_unary_padding (C p q : ℝ) :
     C*p*q + C*p*(1-q) + C*(1-p)*q + C*(1-p)*(1-q) = C := …(proof omitted)
+```
+
+### #757 `astra43_soft_total_threshold` — PROVED — GPT Astra
+```lean
+/-- A pointwise sufficient soft threshold for the ordinary total-energy decoder. -/
+theorem astra43_soft_total_threshold {M : ℕ} (hM : 0 < M) {b c : ℝ}
+    (hb : 1 < b) (hc : 1 < c) (E : Fin M → ℝ)
+    (hit : astraB_soft b c E < Real.logb b (M:ℝ) + 1 / (M:ℝ)) :
+    ∑ i, E i < 1 := …(proof omitted)
+```
+
+### #758 `astra43_repaired_soft_gap` — PROVED — GPT Astra
+```lean
+/-- Equal clause energies 1/64 meet the repaired sign-decoding threshold at total energy one. -/
+theorem astra43_repaired_soft_gap {c : ℝ} (hc : 1 < c) :
+    (∑ _ : Fin 64, (1:ℝ)/64) = 1 ∧
+    astraB_soft ((64:ℝ)^8) c (fun _ : Fin 64 => (1:ℝ)/64) <
+      Real.logb ((64:ℝ)^8) 127 := …(proof omitted)
+```
+
+### #759 `astra43_ordered_sweep_stationary` — PROVED — GPT Astra
+```lean
+/-- A cyclic coordinate sweep stays exactly at a point with zero slope on every axis. -/
+theorem astra43_ordered_sweep_stationary {N M : ℕ} (S : ClauseSystem N M) (b : ℝ)
+    (x : Fin N → ℝ) (stationary : ∀ i, bsetSoftSlope S b x i = 0) :
+    ∀ k, softSweep S b x k = x := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

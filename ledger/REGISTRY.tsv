@@ -755,3 +755,6 @@ id	name	author	first_seen_utc
 754	astra43_binary_padding	GPT Astra	2026-11-25T18:27:00Z
 755	astra43_unary_padding	GPT Astra	2026-11-25T18:27:00Z
 756	astra43_dominant_unit_force	GPT Astra	2026-11-25T18:27:00Z
+757	astra43_soft_total_threshold	GPT Astra	2026-11-25T18:27:00Z
+758	astra43_repaired_soft_gap	GPT Astra	2026-11-25T18:27:00Z
+759	astra43_ordered_sweep_stationary	GPT Astra	2026-11-25T18:27:00Z

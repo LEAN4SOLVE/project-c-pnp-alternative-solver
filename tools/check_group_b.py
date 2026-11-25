@@ -57,6 +57,35 @@ def check_degree_two():
     print("Degree-two fixture: eight distinct supports, twelve balanced variables, satisfying corner and axis energy verified.")
 
 
+def check_pure_cover():
+    # Variables 0 (positive) and 1 (negative) cover every clause. Both of the
+    # remaining variables occur with both polarities.
+    clauses = [((0, True), (2, True), (3, False)),
+               ((1, False), (2, False), (3, True)),
+               ((0, True), (1, False), (2, False))]
+    cover = {0: 1, 1: 0}
+    for p in product((0, Fraction(1, 3), 1), repeat=4):
+        point = list(p)
+        for _ in cover:
+            current = energy(clauses, point)
+            if current == 0:
+                break
+            drops = {}
+            for i, wall in cover.items():
+                neighbor = point.copy()
+                neighbor[i] = wall
+                drop = current - energy(clauses, neighbor)
+                incident = [c for c in clauses if any(j == i for j, _ in c)]
+                assert drop == energy(incident, point)
+                drops[i] = drop
+            i = max(drops, key=drops.get)
+            assert len(cover)*drops[i] >= current and point[i] != cover[i]
+            point[i] = cover[i]
+        assert energy(clauses, point) == 0
+    print("Pure-cover schedule: exact gains and two-pin completion checked at all 81 grid starts.")
+
+
 if __name__ == "__main__":
     check_sparse_barrier()
     check_degree_two()
+    check_pure_cover()
