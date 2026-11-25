@@ -72,7 +72,8 @@ for e in section(1, 40):
     w("Status note: " + note)
 for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
                       ("C. The twelve sheet theorems", 200, 299),
-                      ("D. The Rust deliverable", 300, 399)]:
+                      ("D. The Rust deliverable", 300, 399),
+                      ("E. Sonnet eureka theorems (§28) and sandbox receipts", 400, 499)]:
     w("")
     w(f"## {title}")
     w("")

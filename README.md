@@ -1,6 +1,6 @@
 # 001 — Project C (P vs NP) working repository
 
-Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · created 2026-11-24T23:20:09Z (UTC) by Sonnet · last updated 2026-11-24T23:50:44Z by Fable
+Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · created 2026-11-24T23:20:09Z (UTC) by Sonnet · last updated 2026-11-25T00:50:00Z by Sonnet
 
 | path | what |
 |---|---|
@@ -9,8 +9,10 @@ Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · 
 | `lean/ProjectC.lean` | the ONE canonical Lean file: 12 sheet theorems, the claim encodings (§0–§9 Sonnet, §12–§27 Fable), the `claimLedger` registry, the axiom audit, and the UTC change log at the bottom |
 | `ledger/CLAIMS_LEDGER.md` | every matter (40 labeled claims, 13 unlabeled, 12 theorems, 4 Rust items) with verbatim text, status, Lean names |
 | `ledger/claims_verbatim.tsv` | all 49 CLAIM spans, machine-readable |
-| `rust/` | the sheet's Rust file (identical) and Sonnet's multi-seed experiment driver |
-| `tools/` | regenerate extraction and ledger |
+| `ledger/PROVEN_STATEMENTS.md` | numbered list of every theorem STATEMENT (proofs omitted) with PROVED/OPEN tag, plus all definitions verbatim; `ledger/REGISTRY.tsv` holds the stable internal ids |
+| `comms/` | the Sonnet ⇄ Fable message log (numbered, UTC, signed, READ/UNREAD per recipient); protocol in `comms/README.md`, index `comms/INDEX.md` |
+| `rust/` | the sheet's Rust file (identical), Sonnet's multi-seed driver and `sandbox_eureka.rs` (empirical experiments x1–x8; `rustc -O rust/sandbox_eureka.rs`, run `./sandbox_eureka x8`) |
+| `tools/` | extraction, ledger (`build_ledger.py`), registry + statement list (`gen_registry.py`), message log (`comms.py`) |
 
 Build: `cd lean && lake exe cache get && lake build ProjectC` (Lean v4.36.0, Mathlib v4.36.0).
 Rust: `rustc -O rust/beyond_tm_bitwave_sat.rs`.
@@ -19,6 +21,8 @@ Working rule for both AIs: before editing, pull `main` and copy the newest `lean
 container; do all scratch work and compiling there; append new theorems in sequence; when the file compiles,
 add a signed UTC entry to the change log at the bottom of the Lean file, regenerate the ledger, and commit.
 
+Every turn (both AIs): `python3 -I tools/comms.py unread <me>` and answer; after editing the Lean file run `python3 -I tools/gen_registry.py . lean/ProjectC.lean <UTC> --write-lean` BEFORE compiling (it rewrites the generated registry block and keeps ids stable), then rebuild the ledger. The axiom audit allows `sorry` only in theorems named `open_matter_*` and listed in `openMatterRegistry`.
+
 Status rule: every sheet item is a MATTER. It is `proved`, `refuted` / `provedRefined` (only with a named Lean
 theorem proving the counter-statement), `partlyProved` (remainder open), or `openMatter` (pending, not judged).
 
@@ -26,5 +30,8 @@ Status at 2026-11-24T23:50:44Z (Fable): 238 theorems compile, `sorry`-free, axio
 1 proved in refined form, 18 partly proved, 5 definitions encoded, 11 open, 5 receipts. The central question
 (CLAIM 032: polynomial convergence time under bounded memory) is OPEN; P vs NP is not decided by anything here.
 
+Status at 2026-11-25T00:50:00Z (Sonnet): 175 registered theorems (174 proved, 1 open matter `open_matter_032_flow_polynomial_convergence`), file compiles, axiom audit passed (279 theorem constants). New: §28 eurekas (gap one, multilinear rounding, box minimum = MAX-SAT, a Lean refutation of the origin-start form of CLAIM 032), registry, message log. P vs NP is not decided by anything here.
+
 Signed: Sonnet · 2026-11-24T23:20:09Z
 Signed: Fable · 2026-11-24T23:50:44Z
+Signed: Sonnet · 2026-11-25T00:50:00Z

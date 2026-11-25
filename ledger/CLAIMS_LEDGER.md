@@ -1,19 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheet 001
 
-Generated 2026-11-24T23:50:44Z by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T00:45:00Z by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 29 |
+| proved | 40 |
 | partlyProved | 18 |
 | openMatter | 11 |
+| receipt | 6 |
 | definitionEncoded | 5 |
-| receipt | 5 |
 | provedRefined | 1 |
-| **total entries** | **69** |
+| refuted | 1 |
+| **total entries** | **82** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -300,7 +301,7 @@ When we evaluate a 3-SAT clause $(l_1 \lor l_2 \lor l_3)$ across **all 64 parall
 
 Other occurrences (sheet lines): 369 (REPEAT:2)
 
-Lean: `swar_clause_unsat_lane_semantics`, `swar_polarity_lane`, `swar_foldl_lane`, `claim022_swar_formula_lane_semantics`
+Lean: `swar_clause_unsat_lane_semantics`, `swar_polarity_lane`, `swar_foldl_lane`, `claim022_swar_formula_lane_semantics`, `clause_violation_is_one_ternlog`
 
 Status note: Proved: one NOT-of-ORs evaluates a clause in all 64 lanes exactly, and one pass over a clause list checks 64 assignments exactly (formula level, any length). OPEN: the hardware cycle count (not a Lean matter yet).
 
@@ -427,9 +428,9 @@ $$\boxed{\text{Under Bounded-Stiffness Memory } a_m(t) \in [1, N^2], \text{ does
 
 Other occurrences (sheet lines): 663 (REPEAT:2)
 
-Lean: `headline_satisfiable_iff_energy_below_eighth`, `headline_satisfiable_iff_memory_quiescent`, `claim033_satisfiable_iff_energy_dips_below_eighth`, `claim019_satisfiable_iff_memory_quiescent_state_exists`, `claim030_ode_solution_stays_in_interval`
+Lean: `headline_satisfiable_iff_energy_below_eighth`, `headline_satisfiable_iff_memory_quiescent`, `claim033_satisfiable_iff_energy_dips_below_eighth`, `claim019_satisfiable_iff_memory_quiescent_state_exists`, `claim030_ode_solution_stays_in_interval`, `open_matter_032_flow_polynomial_convergence`, `flow_conjecture_implies_bounded_horizon_criterion`, `flow_origin_start_conjecture_false`, `flowState_origin_stuck`, `headline_gap_one`
 
-Status note: OPEN (the central question): is T_conv(N) polynomial under bounded memory on all satisfiable instances? No Lean proof either way yet. Proved around it: exact equivalences of satisfiability with energy < 1/8 and with memory-quiescence; boundedness of memory.
+Status note: OPEN (the central question): is T_conv(N) polynomial under bounded memory on all satisfiable instances? No Lean proof either way yet for the matter as restated in `open_matter_032_flow_polynomial_convergence` (generic starts, by measure). Proved around it: exact equivalences of satisfiability with energy < 1/8 (Fable) and with energy < 1 for distinct-variable clauses (Sonnet, `headline_gap_one`); boundedness of memory; a conditional bounded-horizon criterion; and the REFUTATION in Lean of the symmetric-start (origin) version (Sonnet, 2026-11-25).
 
 ### CLAIM 033 — `partlyProved`
 
@@ -439,7 +440,7 @@ Verbatim (first occurrence, sheet line 111):
 If YES ($T_{\text{conv}}(N) \le O(N^{c_1})$ with $a_m \in [1, N^2]$): Then by Theorem `projectC_thm6` below, **Euler discretization with $\Delta t = N^{-(c_1+4)}$ runs in deterministic polynomial time $O(N^{2c_1 + 6})$ on a standard Turing Machine $\implies P = NP$!**
 ````
 
-Lean: `headline_decoded_assignment_satisfies`, `headline_unsat_energy_gap`, `claim033_total_cost_exponent`, `claim033_any_trajectory_decoder_sound`, `claim033_energy_below_eighth_decodes_to_solution`, `claim033_unsat_instance_energy_gap`, `claim033_conditional_decider`, `thm11_self_reduction_constructs_witness`
+Lean: `headline_decoded_assignment_satisfies`, `headline_unsat_energy_gap`, `claim033_total_cost_exponent`, `claim033_any_trajectory_decoder_sound`, `claim033_energy_below_eighth_decodes_to_solution`, `claim033_unsat_instance_energy_gap`, `claim033_conditional_decider`, `thm11_self_reduction_constructs_witness`, `eureka_gap_one`, `headline_gap_one`, `rounding_to_vertex`
 
 Status note: Proved: exponent 2c1+6; the sign-decoder is sound on any trajectory once energy < 1/8; unsat instances keep energy >= 1/8 everywhere; sound + complete-within-T run => decider; decision => witness by self-reduction. OPEN: the final link to the class P needs the TM model (claim 003) and the YES premise (claim 032).
 
@@ -573,5 +574,23 @@ Status note: Proved for all n, m: #satisfiable <= 2^n (7n^3)^m of (8n^3)^m; at d
 | 303 | `receipt` | `swarFormulaUnsat` | Receipt: the SWAR checker is named check_swar_64_lanes and the solver solve_beyond_tm_bitwave in the code (sheet prose uses eval_clauses_swar_u64 / solve_bitwave_continuous_memory); the checker's semantics are proved in Lean. OPEN: wire the checker into the solver loop. |
 | 304 | `receipt` | `claim038_effective_degree_is_logb_N` | Receipt: c_eff printed is log_N(steps) (proved identity); on rows that reach the budget it equals log_N(budget). OPEN: scaling measurement on solved rows across more sizes. |
 
+## E. Sonnet eureka theorems (§28) and sandbox receipts
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 401 | `proved` | `clauseEnergy_update_affine`, `totalEnergy_update_affine`, `exists_endpoint_le` | EUREKA 28.1-28.2: with three distinct variables per clause the energy is AFFINE in each single coordinate (multilinear), for all N, M. |
+| 402 | `proved` | `rounding_to_vertex` | EUREKA 28.3: every box point rounds, coordinate by coordinate, to a Boolean vertex without increasing the energy (all N, M). |
+| 403 | `proved` | `eureka_gap_one`, `headline_gap_one` | EUREKA 28.4/28.6: for distinct-variable 3-CNF, satisfiable <=> energy < 1 SOMEWHERE in the box (the gap is ONE; Fable's 1/8 gap is the general-clause version). |
+| 404 | `proved` | `eureka_repeated_variable_counterexample` | EUREKA 28.7: distinctness is necessary: (x v x v x)(~x v ~x v ~x) is unsatisfiable on every vertex yet has energy 1/4 < 1 at the origin. |
+| 405 | `proved` | `eureka_box_min_at_vertex` | EUREKA 28.5: the minimum of the continuous energy over the whole box is attained at a Boolean vertex, i.e. continuous box-minimisation of this cubic = MAX-3-SAT (distinct clauses). |
+| 406 | `proved` | `flowStep_fixes_solution_vertex`, `ClauseSystem.flowStep_inBox`, `ClauseSystem.flowStateFrom_inBox`, `clampBox_inBox`, `clampBox_of_inBox` | EUREKA 28.8: every satisfying vertex is a fixed point of the clamped Euler step for all memory states a >= 0 and steps h >= 0; the orbit stays in the box. |
+| 407 | `proved` | `flow_conjecture_implies_bounded_horizon_criterion`, `open_matter_032_flow_polynomial_convergence` | EUREKA 28.9 (CONDITIONAL, proved): if the (measure-form) flow conjecture holds then SAT of distinct 3-CNF <=> some start's flow gets below energy 1 within the polynomial horizon. The conjecture itself is the OPEN MATTER named here (carries sorry). |
+| 408 | `refuted` | `flow_origin_start_conjecture_false`, `flowState_origin_stuck`, `flowState_origin_energy_constant`, `force_at_origin_of_balanced`, `balancedF_satisfiable`, `balancedF_distinct`, `balancedF_balanced` | EUREKA 28.15-28.16: Sonnet's own FIRST encoding of CLAIM 032 (flow from the origin) is REFUTED in Lean: for balanced formulas the origin is a rest point, so E = M/8 forever; the explicit satisfiable distinct formula balancedF (6 vars, 8 clauses) never gets below energy 1 for any parameters. The open matter 032 is restated over generic starts. |
+| 409 | `proved` | `clause_violation_is_one_ternlog` | EUREKA 28.12: one ternary-logic instruction on RAW variable bits decides a clause for every negation pattern (exhaustive truth table by the kernel); retires the earlier 3-op count note on CLAIM 022. |
+| 410 | `proved` | `planted_clause_counts`, `planted_literal_agreement_four_sevenths` | EUREKA 28.13: among the 7 satisfying sign patterns of a clause a fixed literal agrees with the planted assignment in exactly 4 (probability 4/7). |
+| 411 | `proved` | `clauseEnergyProd_expansion`, `totalEnergy_origin` | EUREKA 28.10-28.11: the clause energy has the explicit degree-3 Walsh expansion; the energy at the origin is exactly M/8 for every system (all N, M). |
+| 412 | `proved` | `no_isolated_interior_minimum` | EUREKA 28.14: multilinearity forbids an isolated interior minimum: from any box point with a coordinate strictly inside (-1,1) there are arbitrarily close points, differing only there, with energy no larger. |
+| 413 | `receipt` | — | Receipt (rust/sandbox_eureka.rs, rustc -O, 2026-11-25): rounding never increased energy (900/900 trials); mean violated fraction at random vertices 1/8; planted literal agreement 0.567-0.573 (Lean: 4/7); flow-from-random-start reaches E<1 in median 47/129/327/487/640 steps for N=40/80/160/320/640 (planted, alpha=4.267; log-log slope ~0.8-0.95); on SAT-certified uniform instances the flow stalls mostly at E in [1,2) and the rounded stall vertex has 1-2 violated clauses yet lies at normalised Hamming distance 0.27-0.35 from the solution WalkSAT finds, and is NOT a better WalkSAT warm start than a random vertex (median flips 4045 vs 3292 at N=60; 5757 vs 3984 at N=120). |
+
 ---
-Signed: Fable · 2026-11-24T23:50:44Z  (previous version: Sonnet · 2026-11-24T23:20:09Z)
+Signed: Fable · 2026-11-25T00:45:00Z  (previous version: Sonnet · 2026-11-24T23:20:09Z)
