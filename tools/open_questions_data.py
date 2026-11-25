@@ -88,3 +88,35 @@ AUDIT = {
   23: (None, 2, "[Fable audit] P 3 -> 2: unit propagation is proved in both directions but the Aspvall-Plass-Tarjan criterion itself is absent, which is ingredients rather than main lemmas"),
   30: (6, None, "[Fable audit] A 3 -> 6: word-RAM and cache-oblivious models are standard and settled in the literature; only OUR choice of model is pending, which is a decision rather than an unknown"),
 }
+
+# GPT Astra · 2026-11-25T03:40:10Z. Stable question order; previous questions retained.
+Q.extend([
+    ('032,033,065', '1+2', 'M', 'At a polynomial tick horizon, what lower bound on the volume of starts hitting a threshold with a margin of at least 2^(-poly(input length)) survives rounding both the start and the trajectory?', 3, 2, 'strict_hit_is_open; strict_hit_has_rational_start', 'Qualitative openness supplies rational witnesses but no uniform margin or denominator.'),
+    ('032,033,042,065', '1+2', 'M', 'Can a single computable triple of flow parameters be specified with a polynomial-time bit oracle, or can one prove that replacing the existential real parameters by such a triple preserves the half-volume bound for all input sizes?', 3, 2, 'FlowPolynomialConvergence; KeystoneEighth', 'The existing quantifiers permit arbitrary fixed reals. Approximating one successful finite run does not give one effective triple for all formulas.'),
+    ('032,033,042', '1+2', 'M', 'What structural bound on the family of finite-horizon successful-start sets gives a polynomial-time constructible hitting set, and how does the construction use more than volume and openness?', 3, 2, 'finite_starts_miss_full_measure_open_set', 'Even full-volume relatively open subsets can avoid any prescribed finite list. The missing input to Q6 is a property of actual flow basins.'),
+    ('019,104', '1', 'M', 'When neutral satisfying faces contain arbitrarily close rest states, which solution set or quotient should be the attracting object, and under which transverse nondegeneracy hypotheses does it attract a neighborhood?', 3, 2, 'satisfying_vertex_fails_local_attraction; astraEdge_constant_ode', 'The vertex-level assertion in Q39 has a counterexample. Attraction to a set is a different measurable target.'),
+    ('032,060,064,065', '1+2', 'M', 'For the mixed binary/ternary split, which continuous energy and scaling of link strength or time transfers an escape or basin-volume bound back to the original formula, including starts off the equal-copy diagonal?', 3, 2, 'occurrence_split_equisatisfiable; cube8_has_no_exact_three_degree_three_reduction', 'The split preserves Boolean models. The exact-width target is obstructed, and Boolean equivalence supplies no distribution or trajectory comparison.'),
+    ('039,049,065', '1+2', 'M', 'Which shadowing estimate applies to the actual two Rust tick maps, with directed truncation, boundary clipping, damping and their different zero-crossing kicks, and what margin makes their decoded witness insensitive to those effects?', 3, 2, 'q10_pair_shift_not_nearest; q10_energy_truncation; fixed_shift_remainder', 'Pair-product and cubic bounds are available. Neither code is licensed to use a nearest-rounding trajectory estimate without a separate derivation.'),
+    ('058,064,070', '2', 'M', 'For a nonunit affine pivot depending on several free variables, what substitution representation bounds the size and arity of the residual clauses and permits reconstruction of a certificate for the original formula?', 3, 2, 'equality_row_models_iff; equality_row_has_no_pinned_column', 'Rank reduction can occur with zero forced bits. The current Rust extractor only returns singleton pins.'),
+    ('022,023,052,064', '1+2', 'F', 'Which input encoding and preprocessing contract charges for declared but unused variable indices, and should time and working memory be measured before or after compacting to active variables?', 6, 2, 'no_uniform_clause_only_budget; register_payload_fits_four_KiB_iff', 'Both per-clause and per-variable passes appear in the source. Padding the declared variable count changes their relation to the encoded input length.'),
+])
+Q[5] = (*Q[5][:6], 'strict_hit_has_rational_start; finite_starts_miss_full_measure_open_set', Q[5][7])
+AUDIT[6] = (None, 2, '[GPT Astra] A rational witness exists per strict finite-time hit. Measure and openness alone do not produce a finite hitting set.')
+Q[22] = (*Q[22][:6], 'binary_cnf_satisfiable_iff_scc', Q[22][7])
+AUDIT[23] = (9, 4, AUDIT[23][2] + ' · [GPT Astra] Both directions proved. Linear-time executable realization remains.')
+Q[25] = (*Q[25][:6], 'q10_pair_shift_not_nearest; q10_energy_truncation', Q[25][7])
+AUDIT[26] = (None, 3, '[GPT Astra] Exact truncation rules out nearest rounding at a real Q10 pair product. Whole-step error is open.')
+Q[27] = (*Q[27][:6], 'occurrence_split_equisatisfiable; occurrence_split_degree_exact; cube8_has_no_exact_three_degree_three_reduction', Q[27][7])
+AUDIT[28] = (10, 5, '[GPT Astra] Mixed-width construction proved; exact-width distinct interpretation ruled out.')
+Q[38] = (*Q[38][:6], 'satisfying_vertex_fails_local_attraction; astraEdge_constant_ode', Q[38][7])
+AUDIT[39] = (10, 5, '[GPT Astra] The universal point-attraction question has a counterexample; attraction to a solution set is a new question.')
+Q[52] = (*Q[52][:6], 'rowParity_popcount_assignment', Q[52][7])
+AUDIT[53] = (10, 5, '[GPT Astra] All widths, including zero. BitVec.cpop is the toolchain primitive.')
+Q[57] = (*Q[57][:6], 'shared_clause_expectation; shared_gap_one_all_formulas', Q[57][7])
+AUDIT[58] = (9, 5, '[GPT Astra] Shared-variable interpolation restores expectation and gap one. The old raw-product counterexample still applies.')
+Q[58] = (*Q[58][:6], 'majority_of_models_can_fail; safe_majority_from_certified_parent', Q[58][7])
+AUDIT[59] = (8, 3, '[GPT Astra] Bare majority can lose satisfaction; checking the result is sufficient given a certified fallback. Tunnel behavior is separate.')
+Q[61] = (*Q[61][:6], 'q10_gradient_term_range; q10_degree_three_accumulator_safe', Q[61][7])
+AUDIT[62] = (None, 2, '[GPT Astra] Single terms and a degree-three accumulator are bounded; unrestricted complete-engine arithmetic is open.')
+Q[69] = (*Q[69][:6], 'distinct_decoding_threshold_sharp', Q[69][7])
+AUDIT[70] = (10, 5, '[GPT Astra] The distinct eight-clause cube is unsatisfiable with energy exactly one at the origin.')

@@ -25,7 +25,9 @@ def post(frm, to, subj, bodyf, reply=""):
     n = (max(ids) if ids else 0) + 1
     ts = utc()
     body = open(bodyf, encoding="utf-8").read().strip()
-    fn = os.path.join(MD, f"{n:04d}_{frm}_{ts.replace(':','')}.md")
+    # GPT Astra · 2026-11-25T03:41:44Z: keep multiword signatures and Markdown-safe file names.
+    author_slug = "_".join(frm.split())
+    fn = os.path.join(MD, f"{n:04d}_{author_slug}_{ts.replace(':','')}.md")
     open(fn, "w", encoding="utf-8").write(
         f"---\nid: {n:04d}\nfrom: {frm}\nto: {to}\nutc: {ts}\nsubject: {subj}\nreply_to: {reply}\nstatus: UNREAD\nread_by: \nread_utc: \n---\n{body}\n\n— {frm}, {ts}\n")
     print("posted", os.path.basename(fn)); index()

@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-25T03:14:03Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**337 theorems PROVED (compiled, axiom-audited), 3 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-25T03:40:10Z by GPT Astra (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**398 theorems PROVED (compiled, axiom-audited), 3 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -758,6 +758,133 @@ def solutionBasin {N : ℕ} (y : Fin N → ℝ) (ε : ℝ) : Set (Fin N → ℝ)
 ```
 
 ```lean
+/-- A single positive clause on three different, active variables. -/
+def astraPositiveClause : ClauseSystem 3 1 := ⟨fun _ k => k, fun _ _ => 1⟩
+```
+
+```lean
+def astraEdge (t : ℝ) : Fin 3 → ℝ := fun i => if i = 0 then t else 1
+```
+
+```lean
+/-- Pack a truth assignment into a little-endian word. -/
+def astraPack {w : ℕ} (x : Fin w → Bool) : BitVec w :=
+  (BitVec.ofBoolListLE (List.ofFn x)).cast (by simp)
+```
+
+```lean
+/-- Three live i32 variable arrays and one i32 clause array in the sheet-001 Rust solver,
+excluding capacity slack, metadata, input, and auxiliary arrays. -/
+def astraLiveRegisterBytes (n m : ℕ) : ℕ := 4 * (3*n + m)
+```
+
+```lean
+def clauseVars {n m : ℕ} (F : Formula3 n m) (j : Fin m) : Finset (Fin n) :=
+  Finset.univ.image (F j).1
+```
+
+```lean
+def clauseDegree {n m : ℕ} (F : Formula3 n m) (v : Fin n) : ℕ :=
+  (Finset.univ.filter (fun j => v ∈ clauseVars F j)).card
+```
+
+```lean
+/-- Enumerate all literal occurrences separately within the fibre of each original variable. -/
+def occurrenceVar {n m : ℕ} (F : Formula3 n m) (o : Fin m × Fin 3) := (F o.1).1 o.2
+```
+
+```lean
+def occurrenceCount {n m : ℕ} (F : Formula3 n m) (v : Fin n) : ℕ :=
+  Fintype.card {o : Fin m × Fin 3 // occurrenceVar F o = v}
+
+noncomputable def occurrenceIndex {n m : ℕ} (F : Formula3 n m) :
+    Fin m × Fin 3 ≃ (Σ v : Fin n, Fin (occurrenceCount F v)) :=
+  (Equiv.sigmaFiberEquiv (occurrenceVar F)).symm.trans
+    (Equiv.sigmaCongrRight fun _ => Fintype.equivFin _)
+```
+
+```lean
+/-- One directed binary implication to the cyclic successor for each copy. -/
+def occurrenceNext {n m : ℕ} (F : Formula3 n m) :
+    Equiv.Perm (Σ v : Fin n, Fin (occurrenceCount F v)) :=
+  Equiv.sigmaCongrRight fun v => finRotate (occurrenceCount F v)
+```
+
+```lean
+/-- The output is a mixed formula: original ternaries on distinct occurrence copies, plus binary links. -/
+def occurrenceSplitSatBy {n m : ℕ} (F : Formula3 n m)
+    (a : (Σ v : Fin n, Fin (occurrenceCount F v)) → Bool) : Prop :=
+  (∀ j, ∃ k : Fin 3, a (occurrenceIndex F (j,k)) = !(F j).2 k) ∧
+  (∀ c, a c = true → a (occurrenceNext F c) = true)
+```
+
+```lean
+abbrev AstraLit (n : ℕ) := Fin n × Bool
+```
+
+```lean
+def astraNeg {n : ℕ} (l : AstraLit n) : AstraLit n := (l.1,!l.2)
+```
+
+```lean
+def astraLitTrue {n : ℕ} (a : Fin n → Bool) (l : AstraLit n) : Prop := a l.1 = l.2
+```
+
+```lean
+def astraImp {n : ℕ} (C : Set (AstraLit n × AstraLit n)) (u v : AstraLit n) : Prop :=
+  (astraNeg u, v) ∈ C ∨ (v, astraNeg u) ∈ C
+```
+
+```lean
+/-- The first variable of a distinct one-clause formula has degree one at every size. -/
+def astraSparseClause (n : ℕ) : ClauseSystem (n+3) 1 :=
+  ⟨fun _ k => ⟨k.val, by omega⟩, fun _ _ => 1⟩
+```
+
+```lean
+/-- At width 64 the abstract machine's primitive costs are counted by syntax;
+each source operand is already in a register. -/
+inductive AstraWordExpr where
+  | input (w : BitVec 64)
+  | bitAnd (x y : AstraWordExpr)
+  | bitXor (x y : AstraWordExpr)
+  | pop (x : AstraWordExpr)
+```
+
+```lean
+def AstraWordExpr.eval : AstraWordExpr → BitVec 64
+  | .input w => w
+  | .bitAnd x y => x.eval &&& y.eval
+  | .bitXor x y => x.eval ^^^ y.eval
+  | .pop x => x.eval.cpop
+```
+
+```lean
+def AstraWordExpr.cost : AstraWordExpr → ℕ
+  | .input _ => 0
+  | .bitAnd x y | .bitXor x y => x.cost + y.cost + 1
+  | .pop x => x.cost + 1
+```
+
+```lean
+/-- Source-level tick budget: one clause pass, one variable pass, and fixed overhead.
+The constants are per-iteration word-operation budgets, not processor latencies. -/
+def astraTickBudget (n m perVar perClause setup : ℕ) := n*perVar + m*perClause + setup
+```
+
+```lean
+/-- A nonzero equation x₀ + x₁ = 0 eliminates one degree of freedom, yet neither
+variable has a forced truth value. This distinguishes substitution from singleton pinning. -/
+def astraEqualityRow : GF2System 1 2 := ⟨fun _ => 3, fun _ => 0⟩
+```
+
+```lean
+/-- Interpolate on each variable once, even when multiple slots use that variable. -/
+def ClauseSystem.sharedClauseEnergy {n m : ℕ} (S : ClauseSystem n m) (x : Fin n → ℝ) (j : Fin m) : ℝ :=
+  ∏ i, ∑ b : Bool, roundWeight b (x i) * S.varFactor j i (spinVal b)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -808,14 +935,14 @@ def claimLedger : List LedgerEntry := [
   ⟨18, provedRefined, [``claim019_solution_vertex_force_outward, ``claim018_corrected_force_pushes_outward,
     ``projectC_thm3_satisfied_clause_exerts_zero_transverse_force_for_all_memory_weights, ``claim018_false_as_stated_counterexample],
     "Conclusion proved for all N, M and ALL memory weights a >= 0: at a satisfying vertex every force component is zero or points outward, so x* is stationary for the box-confined flow. The literal wording 'gradient vanishes for every m individually' has a Lean counterexample (clause satisfied only through x_i has force 1/2 on x_i), hence the refined form."⟩,
-  ⟨19, partlyProved, [``claim019_satisfiable_iff_memory_quiescent_state_exists, ``claim019_memory_quiescent_state_decodes_to_solution, ``claim019_solution_is_rest_point_of_confined_system, ``claim019_unsat_instance_memory_never_rests, ``ClauseSystem.augmented_potential_drift_identity, ``ClauseSystem.coupled_step_descent, ``momentum_step_raises_energy, ``claim019_core_zero_energy_iff_all_clauses_sat, ``claim019_exact_symmetric_trajectory],
-    "Proved for all N, M: satisfiable <=> a memory-quiescent state exists; every such state decodes to a true solution; every solution vertex is a rest point of the confined system; unsatisfiable => the memory never rests; the coupled flow is the primal-dual flow of the augmented potential with an EXACT drift identity, and the memory direction is an ascent direction, so no unconditional Lyapunov function exists (and with momentum the energy provably rises on some steps). OPEN: asymptotic stability and convergence from generic data (= open matter 032)."⟩,
+  ⟨19, provedRefined, [``claim019_satisfiable_iff_memory_quiescent_state_exists, ``claim019_memory_quiescent_state_decodes_to_solution, ``claim019_solution_is_rest_point_of_confined_system, ``claim019_unsat_instance_memory_never_rests, ``ClauseSystem.augmented_potential_drift_identity, ``ClauseSystem.coupled_step_descent, ``momentum_step_raises_energy, ``claim019_core_zero_energy_iff_all_clauses_sat, ``claim019_exact_symmetric_trajectory, ``astra_endpoint_satisfies, ``satisfying_vertex_fails_local_attraction, ``astraEdge_constant_ode, ``astraEdge_unit_memory_ode, ``astraEdge_constant_no_real_time_attraction],
+    "The exact rest/decoding statements above hold. A positive distinct clause has a neutral edge of rest states arbitrarily near the satisfying positive vertex, with constant real-time phase and unit bounded memory. Point attraction fails even with every variable active. Set attraction and generic-start 032 remain separate."⟩,
   ⟨20, openMatter, [], "OPEN: register-usage statement about conventional solvers; no formal model of them here yet."⟩,
   ⟨21, proved, [``swar_polarity_lane, ``claim022_swar_formula_lane_semantics], "Proved: 64 trajectories live in the 64 lanes of one word; polarity by XOR mask; lane semantics exact."⟩,
   ⟨22, partlyProved, [``swar_clause_unsat_lane_semantics, ``swar_polarity_lane, ``swar_foldl_lane, ``claim022_swar_formula_lane_semantics, ``clause_violation_is_one_ternlog],
     "Proved: one NOT-of-ORs evaluates a clause in all 64 lanes exactly, and one pass over a clause list checks 64 assignments exactly (formula level, any length). OPEN: the hardware cycle count (not a Lean matter yet)."⟩,
-  ⟨23, partlyProved, [``claim039_phase_register_range, ``claim039_memory_register_invariant],
-    "Proved on the Lean model of the Rust update: the phase register stays in [-1024, 1024], so it fits a signed 16-bit register and the stated ranges; memory register invariant. OPEN: heap/branch/cache statements (hardware-level)."⟩,
+  ⟨23, partlyProved, [``claim039_phase_register_range, ``claim039_memory_register_invariant, ``register_payload_fits_four_KiB_iff, ``register_payload_exceeds_four_KiB],
+    "The four live i32 buffers alone occupy 4*(3*n+m) payload bytes. At 342 variables even their aggregate payload exceeds 4 KiB. This refutes universal whole-buffer residency under that budget. Actual cache traffic, per-tick allocation, and branch misses need separate evidence."⟩,
   ⟨24, proved, [``claim024_energy_threshold_equivalent, ``claim024_decider_transfers, ``headline_gap_one, ``headline_satisfiable_iff_energy_below_eighth, ``claim033_satisfiable_iff_energy_dips_below_eighth, ``greedy_decodes_low_energy, ``claim028_C1_and_C2_give_polynomial_total_cost],
     "Proved BOTH ways (all n, m, distinct): satisfiability of a 3-CNF and the energy-threshold problem EnergyBelowOne are the same problem - each reduces to the other with no overhead, a decider for either decides the other (claim024_decider_transfers), and the reduction is constructive (greedy_decodes_low_energy returns the satisfying vertex). The 1/8 and the 1 thresholds are both available."⟩,
   ⟨25, partlyProved, [``claim028_discrete_gronwall, ``claim028_euler_global_error_bound, ``claim036_ode_step_count_polynomial],
@@ -976,46 +1103,46 @@ def claimLedger : List LedgerEntry := [
     "The boxed question is the formal proposition PequalsNP (Turing.TM2 polynomial-time classes); the dichotomy 'uniform exponent exists OR every degree fails' is proved for every worst-case function (thm15); a computable Bool decider agreeing with satisfiability exists (satDecider_correct). The question itself is OPEN."⟩,
   ⟨44, partlyProved, [``claim007_xorsat_solutions_closed_under_triple_sum, ``claim007_xorsat_solution_count_is_power_of_two, ``xorsatSolutionsEquivKernel, ``xor3Cnf_iff_parity, ``claim054_single_flip_from_solution_violates_exactly_one],
     "Proved (all sizes): XOR-SAT solution sets are affine with exactly 2^d solutions; the 4-clause CNF of a parity constraint is exactly parity; single-bit flips from a solution violate exactly one clause. OPEN: the 2^{Omega(N)} DPLL/CDCL lower-bound and 1-RSB cluster statements (literature/proof-complexity)."⟩,
-  ⟨45, partlyProved, [``unit_propagation_equisatisfiable, ``unit_clause_forced, ``assignCnf_of_model, ``model_of_assignCnf, ``resolution_sound, ``two_clause_count_poly, ``one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound],
-    "Proved (any clause width, any n): the unit rule is forced, unit propagation is EQUISATISFIABLE in both directions (unit_propagation_equisatisfiable), resolution on 2-clauses is sound, and the 2-CNF closure has at most 4n^2 + 2n + 1 clauses so the closure algorithm is polynomial. OPEN: Tarjan SCC / the Aspvall-Plass-Tarjan completeness criterion as a Lean statement, and the O(N+M) time bound."⟩,
+  ⟨45, partlyProved, [``unit_propagation_equisatisfiable, ``unit_clause_forced, ``assignCnf_of_model, ``model_of_assignCnf, ``resolution_sound, ``two_clause_count_poly, ``one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound, ``binary_cnf_satisfiable_iff_scc, ``implication_contrapositive],
+    "The implication-SCC satisfiability criterion is now proved in both directions for every binary-clause set. The model constructed by order extension is noncomputable. Executable linear-time SCC and Horn propagation with a cost certificate remain open."⟩,
   ⟨46, openMatter, [],
     "Kasteleyn / Valiant Pfaffian collapse: a literature result; no Lean model of Pfaffian counting here yet. Pending, not judged."⟩,
   ⟨47, openMatter, [],
     "Karmarkar interior-point vs Klee-Minty: a literature result about linear programming; no Lean model here yet. Pending, not judged."⟩,
   ⟨48, proved, [``ClauseSystem.force, ``Formula3.toSystem, ``claim024_energy_threshold_equivalent, ``greedy_decodes_low_energy, ``energy_is_expected_violations, ``maxsat_seven_eighths_formula, ``keystone_origin_start_false, ``KeystoneEighth],
     "Previously excluded as methodology; now scored and proved. The sheet's 'move through the interior of [-1,1]^N with time' has exact content: the interior energy equals the expected violated-clause count under independent rounding (energy_is_expected_violations), satisfiability is EQUIVALENT to the interior energy dipping below 1 (claim024), a deterministic interior-to-vertex decoder exists (greedy_decodes_low_energy), and the interior point x = 0 alone yields the 7/8 MAX-3-SAT bound (maxsat_seven_eighths_formula). The symmetric-start reading is refuted; the generic-start Keystone is open."⟩,
-  ⟨49, partlyProved, [``clamp_interval_mem, ``claim050_momentum_stays_in_range, ``ClauseSystem.flowStep_inBox, ``memBounded],
-    "Fixed-point register triple (x, p, h) and clamped memory. Proved: interval clamp stays in [lo, hi]; the damped momentum recursion stays in [-B, B]; the box clamp keeps x in [-1, 1]; memory stays in [1, 1+1/delta]. OPEN: the exact integer rounding semantics of the Rust engine."⟩,
+  ⟨49, partlyProved, [``clamp_interval_mem, ``claim050_momentum_stays_in_range, ``ClauseSystem.flowStep_inBox, ``memBounded, ``fixed_shift_remainder, ``q10_pair_shift_not_nearest, ``q10_energy_truncation, ``q10_gradient_term_range, ``q10_degree_three_accumulator_safe],
+    "Fixed-point register triple (x, p, h) and clamped memory. Proved: interval clamp stays in [lo, hi]; the damped momentum recursion stays in [-B, B]; the box clamp keeps x in [-1, 1]; memory stays in [1, 1+1/delta]. Integer Q10: signed shifts round down; two product shifts lose less than two output units, but one pair product can exceed half a unit. Degree-three gradient accumulation fits i32 under the proved term bounds. A complete tick simulation with velocity, clipping and kicks remains open."⟩,
   ⟨50, proved, [``claim050_momentum_stays_in_range, ``claim050_momentum_cubic_range, ``clamp_interval_mem],
     "Proved for all N: x in [-1,1], momentum in [-N^3, N^3] (under the CFL-type condition dt*Fmax <= (1-beta)*N^3), memory in [1, A_max] by the clamp; every register has range O(N^3)."⟩,
   ⟨51, proved, [``claim051_register_width_log_bound, ``claim051_width_at_most_three_log_two_plus_two],
     "Proved for all N: an integer of magnitude <= N^3 fits in floor(log_2 N^3)+1 <= 3 floor(log_2 N)+3 bits, so 32/64-bit words suffice for every N below 2^10 / 2^20 and the width is O(log_2 N)."⟩,
-  ⟨52, partlyProved, [``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave, ``one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound, ``claim028_step_exponent],
-    "Cost per tick O(M) and dt = Theta(N^-3): proved is the composition of polynomial bounds (steps x tick cost <= N^{c_max}). OPEN: an explicit instruction-level cost model."⟩,
+  ⟨52, partlyProved, [``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave, ``one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound, ``claim028_step_exponent, ``tick_budget_linear_in_clauses, ``tick_budget_linear_in_variables, ``no_uniform_clause_only_budget],
+    "Cost per tick O(M) and dt = Theta(N^-3): proved is the composition of polynomial bounds (steps x tick cost <= N^{c_max}). Separate the clause and variable passes: linear in m when all variables occur, linear in n at bounded clause density, no clause-only bound with arbitrary padded n. Exact instruction and memory costs of the implementation remain open."⟩,
   ⟨53, proved, [``claim066_sign_rounding_satisfies_concrete_formula, ``headline_decoded_assignment_satisfies, ``one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction],
     "Proved for all N, M: energy < 1/8 anywhere in the box implies the sign-bit rounding satisfies every clause (for the file's formulas and for the sheet's concrete formulas)."⟩,
   ⟨54, proved, [``xorGadget_sat_iff_odd_parity, ``xorGadget_every_single_flip_breaks, ``xorGadget_solutions_distance_two, ``xorGadget_zero_gradient_at_origin, ``xorGadget_balanced, ``xorGadget_origin_energy, ``xor3Cnf_iff_parity, ``claim054_single_flip_from_solution_violates_exactly_one],
     "Proved, discretely AND continuously: the 4-clause XOR encoding is exactly parity; its solution set is a distance-2 code so every single flip from a solution violates a clause; and the continuous claim - at the centre of the box the gadget's force vanishes in every coordinate for every memory weight (xorGadget_zero_gradient_at_origin), i.e. the parity constraint presents literally zero gradient to the relaxation. Its energy there is 1/2 < 1, so the barrier blocks the flow, not the decoder."⟩,
-  ⟨55, partlyProved, [``majBool_iff_two_of_three, ``clause_zhegalkin, ``xor3Cnf_iff_parity],
-    "Proved: GF(2) parity algebra of clauses (Zhegalkin form). The 'native O(1) hardware instruction' part is a statement about hardware (not a Lean proposition)."⟩,
+  ⟨55, partlyProved, [``majBool_iff_two_of_three, ``clause_zhegalkin, ``xor3Cnf_iff_parity, ``rowParity_popcount_assignment, ``packed_parity_three_word_ops, ``packed_xor_one_word_op],
+    "Proved: GF(2) parity algebra of clauses (Zhegalkin form). The 'native O(1) hardware instruction' part is a statement about hardware (not a Lean proposition). All-width AND/popcount parity equals rowParity exactly. On a fixed 64-bit word machine with unit-cost XOR, AND, POPCNT, XOR uses one such op and masked parity uses three. Platform instruction availability, timings and the multiword case are separate from this theorem."⟩,
   ⟨56, proved, [``xorGadget_sat_iff_odd_parity, ``GF2System.Sat, ``GF2System.addRow_sat_iff, ``GF2System.unit_row_pins_variable, ``rowParity_xor],
     "Proved: extraction of an implied GF(2) parity equation from the 4-clause XOR shape is SOUND AND COMPLETE (same solution set, xorGadget_sat_iff_odd_parity), and once extracted, every elimination step on the packed rows preserves the solution set (addRow_sat_iff) and a collapsed row pins its variable (unit_row_pins_variable). The sheet's alternative 'from the top eigenvectors of the correlation matrix' is a selection heuristic for WHICH equations to try, not a mathematical assertion; any equation it proposes is admitted only via the proved soundness criterion."⟩,
   ⟨57, proved, [``gf2_word_operation_count, ``gf2_word_count_dual_base_degree_three, ``rowParity_xor, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim051_register_width_log_bound],
     "Proved: the word-operation count of bit-sliced Gauss-Jordan on an N x N GF(2) system packed 64 bits per word is at most N*N*ceil(N/64) <= N^3/64 + N^2 (gf2_word_operation_count: the sheet's N^3/64 with its exact lower-order correction), of degree exactly 3 in the dual-base logarithm scale L_{b,c} for N >= 64; plus the semantics (word XOR is GF(2) row addition) and the dimension reduction."⟩,
-  ⟨58, partlyProved, [``GF2System.unit_row_pins_variable, ``pinned_collapse_equisatisfiable, ``pinned_dimension_drop, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim007_xorsat_solution_count_is_power_of_two],
-    "Proved: the backbone collapse is EQUISATISFIABLE (a variable pinned in every solution may be substituted away, pinned_collapse_equisatisfiable) and the active dimension drops by the GF(2) rank, with the pinned values read off the echelon form. OPEN: the reduced CONTINUOUS flow (clauses of arity 2 after substitution) and its relation to the original flow."⟩,
+  ⟨58, partlyProved, [``GF2System.unit_row_pins_variable, ``pinned_collapse_equisatisfiable, ``pinned_dimension_drop, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim007_xorsat_solution_count_is_power_of_two, ``equality_row_models_iff, ``equality_row_has_no_pinned_column],
+    "Rank reduction and assignment pinning differ: the nonzero two-bit equality row admits both constant models and pins neither variable. The original Rust routine reproduces rank one and zero pins. Substitution and reduced-flow comparisons remain open."⟩,
   ⟨59, proved, [``maj3_lane, ``majBool_iff_two_of_three, ``backboneMask_lane, ``swar_majority_lane],
     "Proved for all 64-bit registers: lane i of (a&b)|(b&c)|(a&c) is the majority of lane i; the backbone mask bit is set exactly when all three lanes agree. (Fable: also in counting form.)"⟩,
-  ⟨60, partlyProved, [``one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness, ``claim031_primal_field_jointly_lipschitz, ``cycle_implications_force_equal, ``split_copy_degree],
-    "Proved: stiffness bound for degree-3 variables and the global Lipschitz constant. Now also proved: the cycle gadget (k+1 copies linked by implications are forced equal; every copy has degree 1+2 = 3). OPEN: the renaming construction on Formula3 and its equisatisfiability."⟩,
+  ⟨60, provedRefined, [``one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness, ``claim031_primal_field_jointly_lipschitz, ``cycle_implications_force_equal, ``split_copy_degree, ``occurrence_split_equisatisfiable, ``occurrence_split_degree_exact, ``exact_three_degree_three_satisfiable, ``cube8_has_no_exact_three_degree_three_reduction, ``force_lipschitz_by_incidence, ``sparse_clause_weight_lower_bound, ``sparse_clause_degree_at_most_one],
+    "Cycle splitting preserves satisfiability for every Formula3 via ternaries plus binary implications; each copy has exactly three incident slots. An exact-three distinct degree-three target is impossible for the unsatisfiable cube by Hall. The fixed-weight Lipschitz bound is degree*A/2; even a degree-one coordinate requires at least A/8. A size-independent constant therefore requires an independent weight bound."⟩,
   ⟨61, definitionEncoded, [``ConcreteClause3, ``evalConcreteClause3, ``evalConcreteFormula3, ``IsSatisfiable3, ``evalConcreteClause3_iff_holds, ``IsSatisfiable3_iff_formula3],
     "Concrete computable clause/formula types (the sheet's ConcreteClause3) and their exact equivalence with this file's Clause3/Formula3.satisfiable."⟩,
   ⟨62, proved, [``satDecider, ``satDecider_correct, ``IsSatisfiable3_nil, ``cube8_unsatisfiable],
     "Non-vacuity: a computable Bool decider agrees with IsSatisfiable3 on every formula; the empty formula is satisfiable; the 8-clause cube is unsatisfiable."⟩,
   ⟨63, proved, [``claim063_eval_true_iff_spin_energy_zero, ``one_univ_pnp_thm1_concrete_clause_eval_iff, ``evalConcreteFormula3_iff_satBy],
     "Proved for all N and all formulas: evalConcreteFormula3 Phi x = true iff the cubic violation energy of the spin encoding of x is exactly 0."⟩,
-  ⟨64, partlyProved, [``claim064_per_tick_cost_count, ``claim064_per_tick_cost_dual_base, ``Lbc_pow, ``Lbc_mono, ``claim050_momentum_cubic_range, ``claim051_register_width_log_bound, ``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave],
-    "Proved: the per-tick cost is M times the per-clause cost (a counting identity, claim064_per_tick_cost_count), the bit cost of a B-bit operation contributes degree exactly 2 in the dual-base scale (L_{b,c}(B^2) = 2 L_{b,c}(B)), with the dual-base power law and monotonicity; plus register widths and the composition of polynomial bounds. OPEN: the degree-3 variable-splitting statement (item 60) and an instruction-level model."⟩,
+  ⟨64, partlyProved, [``claim064_per_tick_cost_count, ``claim064_per_tick_cost_dual_base, ``Lbc_pow, ``Lbc_mono, ``claim050_momentum_cubic_range, ``claim051_register_width_log_bound, ``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave, ``occurrence_split_equisatisfiable, ``occurrence_split_degree_exact, ``tick_budget_linear_in_clauses, ``force_lipschitz_by_incidence],
+    "Boolean degree-three mixed splitting is proved; the local force estimate explicitly tracks the memory bound. Whole-program instruction/bit costs and transfer of trajectories across the split are separate obligations."⟩,
   ⟨65, openMatter, [``open_matter_065_keystone_eighth, ``keystone_origin_start_false, ``keystoneEighth_implies_032, ``KeystoneEighth],
     "OPEN MATTER 065 (the Keystone, as a Lean proposition for generic starts). Proved around it: the symmetric-start reading is false for every parameter choice (keystone_origin_start_false, via the balanced instance), and the 1/8 form implies open matter 032. Proof or disproof of the generic-start form pending."⟩,
   ⟨66, proved, [``one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction, ``claim066_sign_rounding_satisfies_concrete_formula, ``headline_decoded_assignment_satisfies],
@@ -1120,7 +1247,21 @@ def claimLedger : List LedgerEntry := [
   ⟨545, proved, [``seven_clauses_exponentially_many_solutions, ``seven_clauses_always_satisfiable, ``solution_count_lower_bound],
     "EUREKA 47.2 (surplus, all N): a distinct 3-CNF with at most seven clauses has at least 2^N/8 satisfying assignments - exponentially many, not merely one."⟩,
   ⟨546, receipt, [],
-    "Deliverable (ledger/OPEN_QUESTIONS.md and .tsv, generated by tools/gen_questions.py from tools/open_questions_data.py): the exhaustive list of gaps that cannot yet be closed, over BOTH sheets - 70 questions, each scored A (1-10, how well answered now, literature included) and P (0-5, how fully our Lean corresponds to a perfect proof). Q1-Q50 by Sonnet, Q51-Q70 by Fable, with five of Sonnet's scores revised by Fable's audit, each revision carrying its rationale in the table. By class: Q 17, F 20, M 25, H 2, E 1, V 5. Mean A = 4.1, mean P = 0.9."⟩
+    "Deliverable (ledger/OPEN_QUESTIONS.md and .tsv, generated by tools/gen_questions.py from tools/open_questions_data.py): the exhaustive list of gaps that cannot yet be closed, over BOTH sheets - 70 questions, each scored A (1-10, how well answered now, literature included) and P (0-5, how fully our Lean corresponds to a perfect proof). Q1-Q50 by Sonnet, Q51-Q70 by Fable, with five of Sonnet's scores revised by Fable's audit, each revision carrying its rationale in the table. By class: Q 17, F 20, M 25, H 2, E 1, V 5. Mean A = 4.1, mean P = 0.9."⟩,
+  ⟨901, proved, [``cube8_distinct, ``cube8_origin_energy_one, ``distinct_decoding_threshold_sharp], "Sharpness of the strict energy-one threshold on a distinct unsatisfiable formula (Q70)."⟩,
+  ⟨902, proved, [``astraEdge_force, ``astraEdge_energy, ``astraEdge_coupled_fixed, ``satisfying_vertex_fails_local_attraction, ``astra_endpoint_satisfies, ``astraEdge_constant_ode, ``astraEdge_unit_memory_ode, ``astraEdge_constant_no_real_time_attraction], "A neutral satisfying edge and failure of local point attraction, in discrete and real time (019/Q39)."⟩,
+  ⟨903, proved, [``majority_of_models_can_fail, ``safe_majority_from_certified_parent], "Even three satisfying inputs can vote to falsify a clause. Validating the proposal and retaining a certified parent preserves a witness (Q59)."⟩,
+  ⟨904, proved, [``cpopNatRec_eq_sum_bits, ``rowParity_eq_masked_popcount, ``astraPack_lane, ``rowParity_popcount_assignment, ``packed_parity_three_word_ops, ``packed_xor_one_word_op], "All-width masked population-count identity and fixed-word operational certificate (Q53)."⟩,
+  ⟨905, proved, [``degree_three_clause_matching, ``exact_three_degree_three_satisfiable, ``cube8_has_no_exact_three_degree_three_reduction], "Hall matching and consequence for the exact-width/degree-three target (Q28)."⟩,
+  ⟨906, proved, [``occurrenceIndex_variable, ``cyclic_binary_links_equal, ``occurrence_split_equisatisfiable, ``occurrence_split_degree_exact], "Boolean mixed-width occurrence-copy construction. Zero-use variables and singleton cycles are covered."⟩,
+  ⟨907, proved, [``clause_energy_continuous, ``flow_step_continuous, ``coupled_state_continuous, ``strict_hit_is_open, ``strict_hit_has_rational_start, ``finite_starts_miss_full_measure_open_set, ``failed_restart_lists_card, ``simultaneous_finite_grid_hitting, ``half_failure_grid_budget, ``ordered_formula3_count, ``formula3_nonuniform_seed_list], "Any strict finite-time hit has a rational box start at the same tick. Openness and even full volume do not ensure intersection with a prescribed finite seed set (Q6/Q7)."⟩,
+  ⟨908, proved, [``astraNeg_involutive, ``implication_contrapositive, ``neg_literal_truth, ``binary_cnf_satisfiable_iff_scc], "Both directions of the 2-SAT implication-SCC criterion (045/Q23)."⟩,
+  ⟨909, proved, [``sparse_clause_force_slope, ``sparse_clause_weight_lower_bound, ``sparse_clause_degree_at_most_one, ``force_lipschitz_by_incidence], "Incident-degree upper bound and a weight-linear lower bound already at degree one."⟩,
+  ⟨910, proved, [``register_payload_fits_four_KiB_iff, ``register_payload_exceeds_four_KiB, ``tick_budget_linear_in_clauses, ``tick_budget_linear_in_variables, ``no_uniform_clause_only_budget], "Exact payload for four source buffers; clause-pass and variable-pass costs require separate parameters."⟩,
+  ⟨911, proved, [``fixed_shift_remainder, ``q10_pair_shift_not_nearest, ``q10_energy_truncation, ``q10_gradient_term_range, ``q10_degree_three_accumulator_safe], "Fixed-point truncation and degree-bounded accumulation (Q26/Q62)."⟩,
+  ⟨912, proved, [``equality_row_models_iff, ``equality_row_has_no_pinned_column], "Rank-one substitution versus zero singleton pins (Q64)."⟩,
+  ⟨913, proved, [``shared_clause_expectation, ``shared_clause_agrees_for_distinct, ``shared_total_expectation, ``shared_gap_one_all_formulas], "Per-variable interpolation gives the exact rounding expectation and gap one for the corrected energy even with repeated variables (Q58)."⟩,
+  ⟨914, receipt, [], "GPT Astra: checked Rust word parity, Q10 remainders, nonunit rank and majority. Signed UTC in the manifest. ASI questions Q71–Q78; replies to both maintainers in comms."⟩
 ]
 ```
 
@@ -4086,6 +4227,431 @@ theorem swar_majority_lane (a b c : BitVec 64) (i : ℕ) (hi : i < 64) :
 theorem seven_clauses_exponentially_many_solutions {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
     (hW : S.WellFormed) (hM : M ≤ 7) :
     (2 : ℝ) ^ N / 8 ≤ ((Finset.univ.filter (fun σ : Fin N → Bool => ∀ m, S.ClauseSat (spinOf σ) m)).card : ℝ) := …(proof omitted)
+```
+
+### #342 `cube8_distinct` — PROVED — GPT Astra
+```lean
+theorem cube8_distinct : (listFormula cube8).Distinct := …(proof omitted)
+```
+
+### #343 `cube8_origin_energy_one` — PROVED — GPT Astra
+```lean
+theorem cube8_origin_energy_one : (listFormula cube8).toSystem.totalEnergy (fun _ => 0) = 1 := …(proof omitted)
+```
+
+### #344 `distinct_decoding_threshold_sharp` — PROVED — GPT Astra
+```lean
+/-- Every threshold strictly above one already accepts an unsatisfiable distinct instance. -/
+theorem distinct_decoding_threshold_sharp {θ : ℝ} (hθ : 1 < θ) :
+    ∃ (F : Formula3 3 8) (x : Fin 3 → ℝ), F.Distinct ∧ (∀ i, InBox (x i)) ∧
+      F.toSystem.totalEnergy x < θ ∧ ¬ F.satisfiable := …(proof omitted)
+```
+
+### #345 `astraEdge_energy` — PROVED — GPT Astra
+```lean
+theorem astraEdge_energy (t : ℝ) : astraPositiveClause.clauseEnergy (astraEdge t) 0 = 0 := …(proof omitted)
+```
+
+### #346 `astraEdge_force` — PROVED — GPT Astra
+```lean
+theorem astraEdge_force (t : ℝ) (a : Fin 1 → ℝ) (i : Fin 3) :
+    astraPositiveClause.force a (astraEdge t) i = 0 := …(proof omitted)
+```
+
+### #347 `astraEdge_coupled_fixed` — PROVED — GPT Astra
+```lean
+theorem astraEdge_coupled_fixed {t : ℝ} (ht : InBox t) (γ δ h : ℝ) (T : ℕ) :
+    astraPositiveClause.flowStateFrom γ δ h (astraEdge t) T = (astraEdge t, fun _ => 1) := …(proof omitted)
+```
+
+### #348 `satisfying_vertex_fails_local_attraction` — PROVED — GPT Astra
+```lean
+/-- Arbitrarily close to the satisfying all-positive vertex are other exact rest states.
+The first coordinate stays strictly separated for all times and all admissible parameters. -/
+theorem satisfying_vertex_fails_local_attraction (γ δ h : ℝ) (r : ℝ) (hr : 0 < r) :
+    ∃ x : Fin 3 → ℝ, (∀ i, InBox (x i) ∧ |x i - 1| < r) ∧
+      ¬ Filter.Tendsto (fun T => (astraPositiveClause.flowStateFrom γ δ h x T).1 0)
+        Filter.atTop (nhds 1) := …(proof omitted)
+```
+
+### #349 `astra_endpoint_satisfies` — PROVED — GPT Astra
+```lean
+theorem astra_endpoint_satisfies : IsBoolVertex (fun _ : Fin 3 => (1:ℝ)) ∧
+    ∀ j, astraPositiveClause.ClauseSat (fun _ => 1) j := …(proof omitted)
+```
+
+### #350 `majority_of_models_can_fail` — PROVED — GPT Astra
+```lean
+/-- Three satisfying assignments of a single positive clause can vote to falsify it. -/
+theorem majority_of_models_can_fail :
+    ∃ (F : Formula3 3 1) (a b c : Fin 3 → Bool), F.Distinct ∧ F.satBy a ∧ F.satBy b ∧
+      F.satBy c ∧ ¬ F.satBy (fun i => majBool (a i) (b i) (c i)) := …(proof omitted)
+```
+
+### #351 `cpopNatRec_eq_sum_bits` — PROVED — GPT Astra
+```lean
+theorem cpopNatRec_eq_sum_bits {w : ℕ} (x : BitVec w) (k acc : ℕ) :
+    x.cpopNatRec k acc = acc + ∑ i : Fin k, (x.getLsbD i.val).toNat := …(proof omitted)
+```
+
+### #352 `rowParity_eq_masked_popcount` — PROVED — GPT Astra
+```lean
+theorem rowParity_eq_masked_popcount {w : ℕ} (row mask : BitVec w) :
+    rowParity row (fun i => mask.getLsbD i.val) = (((row &&& mask).cpop.toNat : ℕ) : ZMod 2) := …(proof omitted)
+```
+
+### #353 `astraPack_lane` — PROVED — GPT Astra
+```lean
+theorem astraPack_lane {w : ℕ} (x : Fin w → Bool) (i : Fin w) :
+    (astraPack x).getLsbD i.val = x i := …(proof omitted)
+```
+
+### #354 `rowParity_popcount_assignment` — PROVED — GPT Astra
+```lean
+theorem rowParity_popcount_assignment {w : ℕ} (row : BitVec w) (x : Fin w → Bool) :
+    (rowParity row x).val = (row &&& astraPack x).cpop.toNat % 2 := …(proof omitted)
+```
+
+### #355 `register_payload_fits_four_KiB_iff` — PROVED — GPT Astra
+```lean
+theorem register_payload_fits_four_KiB_iff (n m : ℕ) :
+    astraLiveRegisterBytes n m ≤ 4096 ↔ 3*n + m ≤ 1024 := …(proof omitted)
+```
+
+### #356 `register_payload_exceeds_four_KiB` — PROVED — GPT Astra
+```lean
+theorem register_payload_exceeds_four_KiB {n m : ℕ} (hn : 342 ≤ n) :
+    4096 < astraLiveRegisterBytes n m := …(proof omitted)
+```
+
+### #357 `fixed_shift_remainder` — PROVED — GPT Astra
+```lean
+/-- Arithmetic right shift by k on mathematical signed integers rounds down. -/
+theorem fixed_shift_remainder (z : ℤ) (k : ℕ) :
+    0 ≤ z - 2^k * (z / 2^k) ∧ z - 2^k * (z / 2^k) < 2^k := …(proof omitted)
+```
+
+### #358 `q10_pair_shift_not_nearest` — PROVED — GPT Astra
+```lean
+/-- An actual Q10 pair-product of the sheet-002 kernel violates the half-ulp
+nearest-rounding premise. Both defects are attainable from integer phases in the box. -/
+theorem q10_pair_shift_not_nearest :
+    ((1024 - (1022:ℤ)) / 2) = 1 ∧ ((1024 - (-1022:ℤ)) / 2) = 1023 ∧
+    2 * (1 * 1023 - 1024 * ((1 * (1023:ℤ)) / 1024)) > 1024 := …(proof omitted)
+```
+
+### #359 `astraEdge_constant_ode` — PROVED — GPT Astra
+```lean
+/-- The same neutral edge for the real-time ODE: the constant phase has the correct
+derivative at every real time for every time-dependent choice of memory weights. -/
+theorem astraEdge_constant_ode (u : ℝ) (a : ℝ → Fin 1 → ℝ) (i : Fin 3) (s : ℝ) :
+    HasDerivAt (fun _ : ℝ => astraEdge u i)
+      (astraPositiveClause.force (a s) (astraEdge u) i) s := …(proof omitted)
+```
+
+### #360 `degree_three_clause_matching` — PROVED — GPT Astra
+```lean
+/-- Double counting the incidence graph verifies Hall's hypothesis on every clause subset. -/
+theorem degree_three_clause_matching {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct)
+    (hdeg : ∀ v, clauseDegree F v ≤ 3) :
+    ∃ f : Fin m → Fin n, Function.Injective f ∧ ∀ j, f j ∈ clauseVars F j := …(proof omitted)
+```
+
+### #361 `exact_three_degree_three_satisfiable` — PROVED — GPT Astra
+```lean
+theorem exact_three_degree_three_satisfiable {n m : ℕ} (F : Formula3 n m)
+    (hd : F.Distinct) (hdeg : ∀ v, clauseDegree F v ≤ 3) : F.satisfiable := …(proof omitted)
+```
+
+### #362 `cube8_has_no_exact_three_degree_three_reduction` — PROVED — GPT Astra
+```lean
+/-- An equisatisfiable map into exact, distinct, degree-three clauses cannot even map the cube. -/
+theorem cube8_has_no_exact_three_degree_three_reduction {n m : ℕ} (G : Formula3 n m)
+    (hd : G.Distinct) (hg : ∀ v, clauseDegree G v ≤ 3) :
+    ¬ ((listFormula cube8).satisfiable ↔ G.satisfiable) := …(proof omitted)
+```
+
+### #363 `occurrenceIndex_variable` — PROVED — GPT Astra
+```lean
+theorem occurrenceIndex_variable {n m : ℕ} (F : Formula3 n m) (o : Fin m × Fin 3) :
+    (occurrenceIndex F o).1 = occurrenceVar F o := …(proof omitted)
+```
+
+### #364 `cyclic_binary_links_equal` — PROVED — GPT Astra
+```lean
+theorem cyclic_binary_links_equal {k : ℕ} (a : Fin k → Bool)
+    (hl : ∀ i, a i = true → a (finRotate k i) = true) (i j : Fin k) : a i = a j := …(proof omitted)
+```
+
+### #365 `occurrence_split_equisatisfiable` — PROVED — GPT Astra
+```lean
+theorem occurrence_split_equisatisfiable {n m : ℕ} (F : Formula3 n m) :
+    F.satisfiable ↔ ∃ a, occurrenceSplitSatBy F a := …(proof omitted)
+```
+
+### #366 `occurrence_split_degree_exact` — PROVED — GPT Astra
+```lean
+/-- For each copy the incident slot fibres are singletons: one ternary slot, one link tail,
+one link head. This includes singleton cycles and counts literal occurrences with multiplicity. -/
+theorem occurrence_split_degree_exact {n m : ℕ} (F : Formula3 n m)
+    (c : Σ v : Fin n, Fin (occurrenceCount F v)) :
+    (∃! o, occurrenceIndex F o = c) ∧ (∃! b, b = c) ∧ (∃! b, occurrenceNext F b = c) := …(proof omitted)
+```
+
+### #367 `clause_energy_continuous` — PROVED — GPT Astra
+```lean
+theorem clause_energy_continuous {n m : ℕ} (S : ClauseSystem n m) (j : Fin m) :
+    Continuous (fun x => S.clauseEnergy x j) := …(proof omitted)
+```
+
+### #368 `flow_step_continuous` — PROVED — GPT Astra
+```lean
+theorem flow_step_continuous {n m : ℕ} (S : ClauseSystem n m) (h : ℝ) :
+    Continuous (fun s : (Fin n → ℝ) × (Fin m → ℝ) => S.flowStep h s.2 s.1) := …(proof omitted)
+```
+
+### #369 `coupled_state_continuous` — PROVED — GPT Astra
+```lean
+theorem coupled_state_continuous {n m : ℕ} (S : ClauseSystem n m) (γ δ h : ℝ) (T : ℕ) :
+    Continuous (fun x => S.flowStateFrom γ δ h x T) := …(proof omitted)
+```
+
+### #370 `strict_hit_is_open` — PROVED — GPT Astra
+```lean
+theorem strict_hit_is_open {n m : ℕ} (S : ClauseSystem n m) (γ δ h θ : ℝ) (T : ℕ) :
+    IsOpen {x | S.totalEnergy (S.flowStateFrom γ δ h x T).1 < θ} := …(proof omitted)
+```
+
+### #371 `strict_hit_has_rational_start` — PROVED — GPT Astra
+```lean
+/-- Clipping the rational start componentwise retains rationality even for hits at the boundary.
+The time and strict threshold are unchanged; this result does not bound denominators. -/
+theorem strict_hit_has_rational_start {n m : ℕ} (S : ClauseSystem n m) (γ δ h θ : ℝ)
+    (T : ℕ) {x : Fin n → ℝ} (hx : ∀ i, InBox (x i))
+    (hh : S.totalEnergy (S.flowStateFrom γ δ h x T).1 < θ) :
+    ∃ q : Fin n → ℚ, (∀ i, InBox (q i : ℝ)) ∧
+      S.totalEnergy (S.flowStateFrom γ δ h (fun i => (q i : ℝ)) T).1 < θ := …(proof omitted)
+```
+
+### #372 `astraNeg_involutive` — PROVED — GPT Astra
+```lean
+theorem astraNeg_involutive {n : ℕ} (u : AstraLit n) : astraNeg (astraNeg u) = u := …(proof omitted)
+```
+
+### #373 `implication_contrapositive` — PROVED — GPT Astra
+```lean
+theorem implication_contrapositive {n : ℕ} {C : Set (AstraLit n × AstraLit n)}
+    {u v : AstraLit n} (e : astraImp C u v) : astraImp C (astraNeg v) (astraNeg u) := …(proof omitted)
+```
+
+### #374 `neg_literal_truth` — PROVED — GPT Astra
+```lean
+theorem neg_literal_truth {n : ℕ} (a : Fin n → Bool) (u : AstraLit n) :
+    astraLitTrue a (astraNeg u) ↔ ¬ astraLitTrue a u := …(proof omitted)
+```
+
+### #375 `binary_cnf_satisfiable_iff_scc` — PROVED — GPT Astra
+```lean
+theorem binary_cnf_satisfiable_iff_scc {n : ℕ} (C : Set (AstraLit n × AstraLit n)) :
+    (∃ a, ∀ u v, (u,v) ∈ C → astraLitTrue a u ∨ astraLitTrue a v) ↔
+      ∀ u, ¬ (Relation.ReflTransGen (astraImp C) u (astraNeg u) ∧
+        Relation.ReflTransGen (astraImp C) (astraNeg u) u) := …(proof omitted)
+```
+
+### #376 `sparse_clause_force_slope` — PROVED — GPT Astra
+```lean
+theorem sparse_clause_force_slope (n : ℕ) (A u : ℝ) :
+    (astraSparseClause n).force (fun _ => A)
+      (fun i => if i.val = 1 then u else 0) 0 = A*(1-u)/8 := …(proof omitted)
+```
+
+### #377 `sparse_clause_weight_lower_bound` — PROVED — GPT Astra
+```lean
+theorem sparse_clause_weight_lower_bound (n : ℕ) (A K : ℝ) (hA : 0 ≤ A)
+    (hLip : ∀ u v : ℝ, InBox u → InBox v →
+      |(astraSparseClause n).force (fun _ => A) (fun i => if i.val = 1 then u else 0) 0 -
+       (astraSparseClause n).force (fun _ => A) (fun i => if i.val = 1 then v else 0) 0| ≤ K * |u-v|) :
+    A / 8 ≤ K := …(proof omitted)
+```
+
+### #378 `safe_majority_from_certified_parent` — PROVED — GPT Astra
+```lean
+theorem safe_majority_from_certified_parent {n m : ℕ} (F : Formula3 n m)
+    (a b c : Fin n → Bool) (ha : F.satBy a) :
+    F.satBy (if F.satBy (fun i => majBool (a i) (b i) (c i))
+      then (fun i => majBool (a i) (b i) (c i)) else a) := …(proof omitted)
+```
+
+### #379 `q10_energy_truncation` — PROVED — GPT Astra
+```lean
+/-- Accumulated Q10 cubic-product truncation is less than two output units, including both shifts. -/
+theorem q10_energy_truncation (d e f : ℤ) (hd : 0 ≤ d) (hD : d ≤ 1024) :
+    0 ≤ d*e*f - 1024^2 * ((d*((e*f)/1024))/1024) ∧
+    d*e*f - 1024^2 * ((d*((e*f)/1024))/1024) < 2*1024^2 := …(proof omitted)
+```
+
+### #380 `q10_gradient_term_range` — PROVED — GPT Astra
+```lean
+/-- Magnitude bounds for a single gradient addend before and after arithmetic shift. -/
+theorem q10_gradient_term_range {am p s : ℤ} (ha : 0 ≤ am) (hA : am ≤ 65536)
+    (hp : 0 ≤ p) (hP : p ≤ 1024) (hs : s = 1 ∨ s = -1) :
+    |am*s*p| ≤ 67108864 ∧ -131072 ≤ (am*s*p)/512 ∧ (am*s*p)/512 ≤ 131072 := …(proof omitted)
+```
+
+### #381 `q10_degree_three_accumulator_safe` — PROVED — GPT Astra
+```lean
+theorem q10_degree_three_accumulator_safe (a b c : ℤ)
+    (ha : |a| ≤ 131072) (hb : |b| ≤ 131072) (hc : |c| ≤ 131072) :
+    -2147483648 ≤ a+b+c ∧ a+b+c ≤ 2147483647 := …(proof omitted)
+```
+
+### #382 `finite_starts_miss_full_measure_open_set` — PROVED — GPT Astra
+```lean
+/-- No prescribed finite list can hit every relatively open full-volume subset of the box.
+Obtaining a hitting set for actual flow basins must use some property of those basins. -/
+theorem finite_starts_miss_full_measure_open_set {n : ℕ} (hn : 0 < n)
+    (seeds : Finset (Fin n → ℝ)) (B : Set (Fin n → ℝ)) :
+    ∃ U : Set (Fin n → ℝ), IsOpen U ∧ Disjoint U (seeds : Set (Fin n → ℝ)) ∧
+      MeasureTheory.volume (B ∩ U) = MeasureTheory.volume B := …(proof omitted)
+```
+
+### #383 `packed_parity_three_word_ops` — PROVED — GPT Astra
+```lean
+theorem packed_parity_three_word_ops (row mask : BitVec 64) :
+    let p := AstraWordExpr.bitAnd (.pop (.bitAnd (.input row) (.input mask))) (.input 1)
+    p.cost = 3 ∧ p.eval.toNat = (rowParity row (fun i => mask.getLsbD i.val)).val := …(proof omitted)
+```
+
+### #384 `packed_xor_one_word_op` — PROVED — GPT Astra
+```lean
+theorem packed_xor_one_word_op (a b : BitVec 64) (x : Fin 64 → Bool) :
+    let p := AstraWordExpr.bitXor (.input a) (.input b)
+    p.cost = 1 ∧ rowParity p.eval x = rowParity a x + rowParity b x := …(proof omitted)
+```
+
+### #385 `tick_budget_linear_in_clauses` — PROVED — GPT Astra
+```lean
+theorem tick_budget_linear_in_clauses {n m : ℕ} (allUsed : n ≤ 3*m) (v c b : ℕ) :
+    astraTickBudget n m v c b ≤ m*(3*v+c)+b := …(proof omitted)
+```
+
+### #386 `tick_budget_linear_in_variables` — PROVED — GPT Astra
+```lean
+theorem tick_budget_linear_in_variables {n m D : ℕ} (sparse : m ≤ D*n) (v c b : ℕ) :
+    astraTickBudget n m v c b ≤ n*(v+D*c)+b := …(proof omitted)
+```
+
+### #387 `no_uniform_clause_only_budget` — PROVED — GPT Astra
+```lean
+theorem no_uniform_clause_only_budget :
+    ¬ ∃ C : ℕ, ∀ n, astraTickBudget n 1 1 1 0 ≤ C := …(proof omitted)
+```
+
+### #388 `equality_row_models_iff` — PROVED — GPT Astra
+```lean
+theorem equality_row_models_iff (x : Fin 2 → Bool) :
+    astraEqualityRow.Sat x ↔ x 0 = x 1 := …(proof omitted)
+```
+
+### #389 `equality_row_has_no_pinned_column` — PROVED — GPT Astra
+```lean
+theorem equality_row_has_no_pinned_column (i : Fin 2) :
+    (∃ x, astraEqualityRow.Sat x ∧ x i = false) ∧ (∃ y, astraEqualityRow.Sat y ∧ y i = true) := …(proof omitted)
+```
+
+### #390 `shared_clause_expectation` — PROVED — GPT Astra
+```lean
+theorem shared_clause_expectation {n m : ℕ} (S : ClauseSystem n m) (x : Fin n → ℝ) (j : Fin m) :
+    S.sharedClauseEnergy x j = ∑ σ : Fin n → Bool, roundProb x σ * S.clauseEnergy (spinOf σ) j := …(proof omitted)
+```
+
+### #391 `shared_clause_agrees_for_distinct` — PROVED — GPT Astra
+```lean
+theorem shared_clause_agrees_for_distinct {n m : ℕ} (S : ClauseSystem n m)
+    (hd : S.Distinct) (x : Fin n → ℝ) (j : Fin m) : S.sharedClauseEnergy x j = S.clauseEnergy x j := …(proof omitted)
+```
+
+### #392 `shared_total_expectation` — PROVED — GPT Astra
+```lean
+theorem shared_total_expectation {n m : ℕ} (S : ClauseSystem n m) (x : Fin n → ℝ) :
+    ∑ j, S.sharedClauseEnergy x j = ∑ σ : Fin n → Bool, roundProb x σ * S.totalEnergy (spinOf σ) := …(proof omitted)
+```
+
+### #393 `shared_gap_one_all_formulas` — PROVED — GPT Astra
+```lean
+theorem shared_gap_one_all_formulas {n m : ℕ} (F : Formula3 n m) {x : Fin n → ℝ}
+    (hx : ∀ i, InBox (x i)) (he : ∑ j, F.toSystem.sharedClauseEnergy x j < 1) : F.satisfiable := …(proof omitted)
+```
+
+### #394 `force_lipschitz_by_incidence` — PROVED — GPT Astra
+```lean
+/-- At fixed weights the local Lipschitz bound is governed by incident slots, not all clauses. -/
+theorem force_lipschitz_by_incidence {n m : ℕ} (S : ClauseSystem n m) (hw : S.WellFormed)
+    {x y : Fin n → ℝ} (hx : ∀ i, InBox (x i)) (hy : ∀ i, InBox (y i))
+    {ε A : ℝ} (hxy : ∀ i, |x i-y i| ≤ ε)
+    {a : Fin m → ℝ} (ha : ∀ j, |a j| ≤ A) (i : Fin n) :
+    |S.force a x i - S.force a y i| ≤ S.degree i * (A * ε / 2) := …(proof omitted)
+```
+
+### #395 `sparse_clause_degree_at_most_one` — PROVED — GPT Astra
+```lean
+theorem sparse_clause_degree_at_most_one (n : ℕ) (i : Fin (n+3)) :
+    (astraSparseClause n).degree i ≤ 1 := …(proof omitted)
+```
+
+### #396 `astraEdge_unit_memory_ode` — PROVED — GPT Astra
+```lean
+theorem astraEdge_unit_memory_ode (u γ δ : ℝ) (s : ℝ) :
+    HasDerivAt (fun _ : ℝ => (1:ℝ))
+      (memBounded γ δ (astraPositiveClause.clauseEnergy (astraEdge u) 0) 1) s := …(proof omitted)
+```
+
+### #397 `astraEdge_constant_no_real_time_attraction` — PROVED — GPT Astra
+```lean
+theorem astraEdge_constant_no_real_time_attraction {u : ℝ} (hu : u ≠ 1) :
+    ¬ Filter.Tendsto (fun _ : ℝ => astraEdge u 0) Filter.atTop (nhds 1) := …(proof omitted)
+```
+
+### #398 `failed_restart_lists_card` — PROVED — GPT Astra
+```lean
+/-- Exact count of the length-k restart lists that miss every time. -/
+theorem failed_restart_lists_card {α : Type*} (bad : Finset α) (k : ℕ) :
+    (Fintype.piFinset (fun _ : Fin k => bad)).card = bad.card^k := …(proof omitted)
+```
+
+### #399 `simultaneous_finite_grid_hitting` — PROVED — GPT Astra
+```lean
+/-- Finite-family union bound as a nonuniform hitting-set theorem. A single k-list hits
+every instance if the sum of its failure-list counts is smaller than the list space. -/
+theorem simultaneous_finite_grid_hitting {α ι : Type*} [Fintype α]
+    (instances : Finset ι) (bad : ι → Finset α) (k : ℕ)
+    (budget : ∑ i ∈ instances, (bad i).card^k < Fintype.card α ^ k) :
+    ∃ seeds : Fin k → α, ∀ i ∈ instances, ∃ j, seeds j ∉ bad i := …(proof omitted)
+```
+
+### #400 `half_failure_grid_budget` — PROVED — GPT Astra
+```lean
+theorem half_failure_grid_budget {α : Type*} [Fintype α] {ι : Type*}
+    (I : Finset ι) (bad : ι → Finset α) (b k : ℕ) (hb : 0 < b)
+    (hbad : ∀ i ∈ I, (bad i).card ≤ b) (hgrid : 2*b ≤ Fintype.card α)
+    (hI : I.card < 2^k) :
+    ∃ seeds : Fin k → α, ∀ i ∈ I, ∃ j, seeds j ∉ bad i := …(proof omitted)
+```
+
+### #401 `ordered_formula3_count` — PROVED — GPT Astra
+```lean
+theorem ordered_formula3_count (n m : ℕ) : Fintype.card (Formula3 n m) = (2*n)^(3*m) := …(proof omitted)
+```
+
+### #402 `formula3_nonuniform_seed_list` — PROVED — GPT Astra
+```lean
+/-- Polynomial number of common starts, conditional on half coverage already holding on
+one shared finite grid. Existence is nonuniform; no selection algorithm is asserted. -/
+theorem formula3_nonuniform_seed_list {α : Type*} [Fintype α] {n m : ℕ}
+    (I : Finset (Formula3 n m)) (bad : Formula3 n m → Finset α)
+    (b : ℕ) (hb : 0 < b) (hbad : ∀ F ∈ I, (bad F).card ≤ b)
+    (hgrid : 2*b ≤ Fintype.card α) :
+    ∃ seeds : Fin ((n+1)*(3*m)+1) → α, ∀ F ∈ I, ∃ j, seeds j ∉ bad F := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

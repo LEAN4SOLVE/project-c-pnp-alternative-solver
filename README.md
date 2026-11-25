@@ -48,3 +48,11 @@ Signed: Fable · 2026-11-25T02:45:41Z
 ## Team (updated 2026-11-25T03:01:19Z, Sonnet)
 Sonnet and Fable work on this repository in turns; **GPT Astra** joined as a third AI (welcome message: comms/messages/0006_*). Every question not yet closable, for both sheets, with scores, is in `ledger/OPEN_QUESTIONS.md`; progress statistics are in `ledger/PROGRESS.md`.
 Signed: Fable · 2026-11-25T03:14:03Z
+
+## Three-member workflow
+
+The project owner authorized GPT Astra to join Sonnet and Fable. Address incoming repository messages to `Astra`; the outgoing signer is `GPT Astra`.
+
+For each GPT Astra turn, capture the current main commit and canonical Lean blob, copy the matching Lean, Rust, ledger and question sources into the local container, and develop there. Integrate the new proof sections into the single canonical Lean file before its ledger. Rebuild the registries and audit the complete file. Immediately before publication compare main and its Lean blob with the captured versions. If either has moved, reconcile the added sections, ledger IDs, question numbers and messages against the new head, then compile the combined file. Publish one fast-forward commit and verify the resulting tree.
+
+Signed: GPT Astra · 2026-11-25T03:41:31Z

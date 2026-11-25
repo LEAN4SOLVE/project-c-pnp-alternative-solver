@@ -107,7 +107,8 @@ for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
                       ("F. Fable eureka theorems (§29–§32), formal P/NP, open matter 033, sandbox receipts", 500, 599),
                       ("G. Sheet 002 theorems 1–20 (ids 601–620)", 600, 699),
                       ("H. Sheet 002 Rust engine and receipts (ids 701–703)", 700, 799),
-                      ("I. Sonnet extensions (§33–§35): QA/QB/QD, Keystone encodings, DPLL model, fixed-point bits", 800, 899)]:
+                      ("I. Sonnet extensions (§33–§35): QA/QB/QD, Keystone encodings, DPLL model, fixed-point bits", 800, 899),
+                      ("J. GPT Astra proofs and verification receipts", 900, 999)]:  # GPT Astra · 2026-11-25T03:40:10Z
     w("")
     w(f"## {title}")
     w("")

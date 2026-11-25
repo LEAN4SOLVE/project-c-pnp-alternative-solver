@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002
 
-Generated 2026-11-25T03:14:03Z by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T03:40:10Z by GPT Astra (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 114 |
-| partlyProved | 24 |
+| proved | 127 |
+| partlyProved | 22 |
 | openMatter | 17 |
-| receipt | 13 |
+| receipt | 14 |
 | definitionEncoded | 9 |
-| provedRefined | 2 |
+| provedRefined | 4 |
 | refuted | 1 |
-| **total entries** | **180** |
+| **total entries** | **194** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -251,7 +251,7 @@ Lean: `claim019_solution_vertex_force_outward`, `claim018_corrected_force_pushes
 
 Status note: Conclusion proved for all N, M and ALL memory weights a >= 0: at a satisfying vertex every force component is zero or points outward, so x* is stationary for the box-confined flow. The literal wording 'gradient vanishes for every m individually' has a Lean counterexample (clause satisfied only through x_i has force 1/2 on x_i), hence the refined form.
 
-### CLAIM 019 — `partlyProved`
+### CLAIM 019 — `provedRefined`
 
 Verbatim (first occurrence, sheet line 67):
 
@@ -259,9 +259,9 @@ Verbatim (first occurrence, sheet line 67):
 $$\boxed{x^* \in \{-1, +1\}^N \text{ is a stable attractor of } \mathcal{D}_{\text{Wave}} \quad \iff \quad \forall m \in \{1,\dots,M\}, \;\; \widetilde{\mathcal{C}}_m(x^*) = 0 \quad (\text{True 3-SAT Solution!})}$$
 ````
 
-Lean: `claim019_satisfiable_iff_memory_quiescent_state_exists`, `claim019_memory_quiescent_state_decodes_to_solution`, `claim019_solution_is_rest_point_of_confined_system`, `claim019_unsat_instance_memory_never_rests`, `ClauseSystem.augmented_potential_drift_identity`, `ClauseSystem.coupled_step_descent`, `momentum_step_raises_energy`, `claim019_core_zero_energy_iff_all_clauses_sat`, `claim019_exact_symmetric_trajectory`
+Lean: `claim019_satisfiable_iff_memory_quiescent_state_exists`, `claim019_memory_quiescent_state_decodes_to_solution`, `claim019_solution_is_rest_point_of_confined_system`, `claim019_unsat_instance_memory_never_rests`, `ClauseSystem.augmented_potential_drift_identity`, `ClauseSystem.coupled_step_descent`, `momentum_step_raises_energy`, `claim019_core_zero_energy_iff_all_clauses_sat`, `claim019_exact_symmetric_trajectory`, `astra_endpoint_satisfies`, `satisfying_vertex_fails_local_attraction`, `astraEdge_constant_ode`, `astraEdge_unit_memory_ode`, `astraEdge_constant_no_real_time_attraction`
 
-Status note: Proved for all N, M: satisfiable <=> a memory-quiescent state exists; every such state decodes to a true solution; every solution vertex is a rest point of the confined system; unsatisfiable => the memory never rests; the coupled flow is the primal-dual flow of the augmented potential with an EXACT drift identity, and the memory direction is an ascent direction, so no unconditional Lyapunov function exists (and with momentum the energy provably rises on some steps). OPEN: asymptotic stability and convergence from generic data (= open matter 032).
+Status note: The exact rest/decoding statements above hold. A positive distinct clause has a neutral edge of rest states arbitrarily near the satisfying positive vertex, with constant real-time phase and unit bounded memory. Point attraction fails even with every variable active. Set attraction and generic-start 032 remain separate.
 
 ### CLAIM 020 — `openMatter`
 
@@ -313,9 +313,9 @@ Verbatim (first occurrence, sheet line 84):
 By quantizing the continuous phase $x_i(t) \in [-Q, +Q]$ into signed 16-bit/32-bit fixed-point integers (`i32`) where the sign bit (`x_phase[i] >> 31`) is the instantaneous boolean assignment and the magnitude $|x_i(t)|$ is the **capacitive charge / momentum** required to flip the bit, a variable only flips when integrated Lagrange memory pressure crosses zero ($x_i(t)$ changes sign)—**emulating an analog RC-memristor crossbar directly inside the integer ALU cache (L1d < 4KB) with zero heap allocations and zero branch-prediction misses!**
 ````
 
-Lean: `claim039_phase_register_range`, `claim039_memory_register_invariant`
+Lean: `claim039_phase_register_range`, `claim039_memory_register_invariant`, `register_payload_fits_four_KiB_iff`, `register_payload_exceeds_four_KiB`
 
-Status note: Proved on the Lean model of the Rust update: the phase register stays in [-1024, 1024], so it fits a signed 16-bit register and the stated ranges; memory register invariant. OPEN: heap/branch/cache statements (hardware-level).
+Status note: The four live i32 buffers alone occupy 4*(3*n+m) payload bytes. At 342 variables even their aggregate payload exceeds 4 KiB. This refutes universal whole-buffer residency under that budget. Actual cache traffic, per-tick allocation, and branch misses need separate evidence.
 
 ### CLAIM 024 — `proved`
 
@@ -590,9 +590,9 @@ Verbatim (first occurrence, sheet-002 line 32):
 2-SAT & Horn-SAT look like branching trees, yet solve in **$O(N + M) \in P$** via Tarjan’s Strongly Connected Components (directed graph reachability) and unit-propagation wave-fronts!
 ````
 
-Lean: `unit_propagation_equisatisfiable`, `unit_clause_forced`, `assignCnf_of_model`, `model_of_assignCnf`, `resolution_sound`, `two_clause_count_poly`, `one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound`
+Lean: `unit_propagation_equisatisfiable`, `unit_clause_forced`, `assignCnf_of_model`, `model_of_assignCnf`, `resolution_sound`, `two_clause_count_poly`, `one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound`, `binary_cnf_satisfiable_iff_scc`, `implication_contrapositive`
 
-Status note: Proved (any clause width, any n): the unit rule is forced, unit propagation is EQUISATISFIABLE in both directions (unit_propagation_equisatisfiable), resolution on 2-clauses is sound, and the 2-CNF closure has at most 4n^2 + 2n + 1 clauses so the closure algorithm is polynomial. OPEN: Tarjan SCC / the Aspvall-Plass-Tarjan completeness criterion as a Lean statement, and the O(N+M) time bound.
+Status note: The implication-SCC satisfiability criterion is now proved in both directions for every binary-clause set. The model constructed by order extension is noncomputable. Executable linear-time SCC and Horn propagation with a cost certificate remain open.
 
 ### CLAIM 046 — `openMatter`
 
@@ -647,9 +647,9 @@ $$\boxed{\begin{aligned}
 \end{aligned}}$$
 ````
 
-Lean: `clamp_interval_mem`, `claim050_momentum_stays_in_range`, `ClauseSystem.flowStep_inBox`, `memBounded`
+Lean: `clamp_interval_mem`, `claim050_momentum_stays_in_range`, `ClauseSystem.flowStep_inBox`, `memBounded`, `fixed_shift_remainder`, `q10_pair_shift_not_nearest`, `q10_energy_truncation`, `q10_gradient_term_range`, `q10_degree_three_accumulator_safe`
 
-Status note: Fixed-point register triple (x, p, h) and clamped memory. Proved: interval clamp stays in [lo, hi]; the damped momentum recursion stays in [-B, B]; the box clamp keeps x in [-1, 1]; memory stays in [1, 1+1/delta]. OPEN: the exact integer rounding semantics of the Rust engine.
+Status note: Fixed-point register triple (x, p, h) and clamped memory. Proved: interval clamp stays in [lo, hi]; the damped momentum recursion stays in [-B, B]; the box clamp keeps x in [-1, 1]; memory stays in [1, 1+1/delta]. Integer Q10: signed shifts round down; two product shifts lose less than two output units, but one pair product can exceed half a unit. Degree-three gradient accumulation fits i32 under the proved term bounds. A complete tick simulation with velocity, clipping and kicks remains open.
 
 ### CLAIM 050 — `proved`
 
@@ -683,9 +683,9 @@ Verbatim (first occurrence, sheet-002 line 70):
 Each time-step $\Delta t = \Theta(N^{-3})$ costs exactly **$O(M) = O(N)$ integer ALU operations**!
 ````
 
-Lean: `one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave`, `one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound`, `claim028_step_exponent`
+Lean: `one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave`, `one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound`, `claim028_step_exponent`, `tick_budget_linear_in_clauses`, `tick_budget_linear_in_variables`, `no_uniform_clause_only_budget`
 
-Status note: Cost per tick O(M) and dt = Theta(N^-3): proved is the composition of polynomial bounds (steps x tick cost <= N^{c_max}). OPEN: an explicit instruction-level cost model.
+Status note: Cost per tick O(M) and dt = Theta(N^-3): proved is the composition of polynomial bounds (steps x tick cost <= N^{c_max}). Separate the clause and variable passes: linear in m when all variables occur, linear in n at bounded clause density, no clause-only bound with arbitrary padded n. Exact instruction and memory costs of the implementation remain open.
 
 ### CLAIM 053 — `proved`
 
@@ -719,9 +719,9 @@ Verbatim (first occurrence, sheet-002 line 79):
 on bare-metal silicon, XOR parity is the NATIVE $O(1)$ hardware instruction (`^` / `XOR` and `.count_ones()` / `POPCNT`)!
 ````
 
-Lean: `majBool_iff_two_of_three`, `clause_zhegalkin`, `xor3Cnf_iff_parity`
+Lean: `majBool_iff_two_of_three`, `clause_zhegalkin`, `xor3Cnf_iff_parity`, `rowParity_popcount_assignment`, `packed_parity_three_word_ops`, `packed_xor_one_word_op`
 
-Status note: Proved: GF(2) parity algebra of clauses (Zhegalkin form). The 'native O(1) hardware instruction' part is a statement about hardware (not a Lean proposition).
+Status note: Proved: GF(2) parity algebra of clauses (Zhegalkin form). The 'native O(1) hardware instruction' part is a statement about hardware (not a Lean proposition). All-width AND/popcount parity equals rowParity exactly. On a fixed 64-bit word machine with unit-cost XOR, AND, POPCNT, XOR uses one such op and masked parity uses three. Platform instruction availability, timings and the multiword case are separate from this theorem.
 
 ### CLAIM 056 — `proved`
 
@@ -755,9 +755,9 @@ Verbatim (first occurrence, sheet-002 line 86):
 Every pivot variable $b_{\text{piv}}$ in the $\mathbb{F}_2$ echelon form is **substituted and telescoped out of the continuous bit-wave space**, reducing the active search dimension $N \mapsto N - \text{rank}_{\mathbb{F}_2}(M)$ and collapsing Tseitin/XORSAT adversarial barriers in **$O(N^3 / 64) \in P$**!
 ````
 
-Lean: `GF2System.unit_row_pins_variable`, `pinned_collapse_equisatisfiable`, `pinned_dimension_drop`, `GF2System.addRow_sat_iff`, `one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction`, `claim007_xorsat_solution_count_is_power_of_two`
+Lean: `GF2System.unit_row_pins_variable`, `pinned_collapse_equisatisfiable`, `pinned_dimension_drop`, `GF2System.addRow_sat_iff`, `one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction`, `claim007_xorsat_solution_count_is_power_of_two`, `equality_row_models_iff`, `equality_row_has_no_pinned_column`
 
-Status note: Proved: the backbone collapse is EQUISATISFIABLE (a variable pinned in every solution may be substituted away, pinned_collapse_equisatisfiable) and the active dimension drops by the GF(2) rank, with the pinned values read off the echelon form. OPEN: the reduced CONTINUOUS flow (clauses of arity 2 after substitution) and its relation to the original flow.
+Status note: Rank reduction and assignment pinning differ: the nonzero two-bit equality row admits both constant models and pins neither variable. The original Rust routine reproduces rank one and zero pins. Substitution and reduced-flow comparisons remain open.
 
 ### CLAIM 059 — `proved`
 
@@ -773,7 +773,7 @@ Lean: `maj3_lane`, `majBool_iff_two_of_three`, `backboneMask_lane`, `swar_majori
 
 Status note: Proved for all 64-bit registers: lane i of (a&b)|(b&c)|(a&c) is the majority of lane i; the backbone mask bit is set exactly when all three lanes agree. (Fable: also in counting form.)
 
-### CLAIM 060 — `partlyProved`
+### CLAIM 060 — `provedRefined`
 
 Verbatim (first occurrence, sheet-002 line 115):
 
@@ -781,9 +781,9 @@ Verbatim (first occurrence, sheet-002 line 115):
 In general 3-SAT, if one variable $x_i$ appears in $O(M)$ clauses, the force $F_i(t)$ sums $O(M)$ terms (creating heterogeneous stiffness!). By splitting any variable of degree $d_i > 4$ into a cycle of degree-3 copies connected by 2-XOR equality links $x_i^{(1)} = x_i^{(2)}$ (which Construct 2 handles in $O(1)$!), **every variable in the entire universe has degree $\le 3$ and uniform $O(1)$ local Lipschitz constant!**
 ````
 
-Lean: `one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness`, `claim031_primal_field_jointly_lipschitz`, `cycle_implications_force_equal`, `split_copy_degree`
+Lean: `one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness`, `claim031_primal_field_jointly_lipschitz`, `cycle_implications_force_equal`, `split_copy_degree`, `occurrence_split_equisatisfiable`, `occurrence_split_degree_exact`, `exact_three_degree_three_satisfiable`, `cube8_has_no_exact_three_degree_three_reduction`, `force_lipschitz_by_incidence`, `sparse_clause_weight_lower_bound`, `sparse_clause_degree_at_most_one`
 
-Status note: Proved: stiffness bound for degree-3 variables and the global Lipschitz constant. Now also proved: the cycle gadget (k+1 copies linked by implications are forced equal; every copy has degree 1+2 = 3). OPEN: the renaming construction on Formula3 and its equisatisfiability.
+Status note: Cycle splitting preserves satisfiability for every Formula3 via ternaries plus binary implications; each copy has exactly three incident slots. An exact-three distinct degree-three target is impossible for the unsatisfiable cube by Hall. The fixed-weight Lipschitz bound is degree*A/2; even a degree-one coordinate requires at least A/8. A size-independent constant therefore requires an independent weight bound.
 
 ### CLAIM 061 — `definitionEncoded`
 
@@ -832,9 +832,9 @@ Verbatim (first occurrence, sheet-002 line 135):
 Degree-3 Variable Splitting & Projective Memory Clamping $a_m(t) \in [1, N^2]$, proving that the discrete Euler/Verlet step $\Delta t = \Theta(N^{-3})$ has **strictly polynomial per-step Turing bit-complexity $O(M \cdot (\mathcal{L}_{b,c}(N))^2) \le O(N^2)$** (`one_univ_pnp_thm5`–`thm8`).
 ````
 
-Lean: `claim064_per_tick_cost_count`, `claim064_per_tick_cost_dual_base`, `Lbc_pow`, `Lbc_mono`, `claim050_momentum_cubic_range`, `claim051_register_width_log_bound`, `one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave`
+Lean: `claim064_per_tick_cost_count`, `claim064_per_tick_cost_dual_base`, `Lbc_pow`, `Lbc_mono`, `claim050_momentum_cubic_range`, `claim051_register_width_log_bound`, `one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave`, `occurrence_split_equisatisfiable`, `occurrence_split_degree_exact`, `tick_budget_linear_in_clauses`, `force_lipschitz_by_incidence`
 
-Status note: Proved: the per-tick cost is M times the per-clause cost (a counting identity, claim064_per_tick_cost_count), the bit cost of a B-bit operation contributes degree exactly 2 in the dual-base scale (L_{b,c}(B^2) = 2 L_{b,c}(B)), with the dual-base power law and monotonicity; plus register widths and the composition of polynomial bounds. OPEN: the degree-3 variable-splitting statement (item 60) and an instruction-level model.
+Status note: Boolean degree-three mixed splitting is proved; the local force estimate explicitly tracks the memory bound. Whole-program instruction/bit costs and transfer of trajectories across the split are separate obligations.
 
 ### CLAIM 065 — `openMatter`
 
@@ -1089,5 +1089,24 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 807 | `proved` | `momentum_coord_inequality`, `momentum_lyapunov_step`, `momentum_lyapunov_telescoped` | Fable Q1 answered POSITIVELY for frozen memory: with damping beta in [0,1), memories in [0,A], degrees <= D and A*D*h^2 <= 1-beta^2, the mechanical function Phi = E_a + /p/^2/2 decreases by at least ((1-beta^2)^2/2)/p/^2 per step, so the momenta are square-summable along the whole orbit (orbit confined to the box is a hypothesis; moving-memory rise term of section 36 is a separate additive correction). |
 | 808 | `proved` | `cycle_implications_force_equal`, `split_copy_degree` | CLAIM 060 core gadget: a cycle of implications over k+1 copies forces all copies equal (every k); each copy then lies in exactly 1+2 = 3 clauses. |
 
+## J. GPT Astra proofs and verification receipts
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 901 | `proved` | `cube8_distinct`, `cube8_origin_energy_one`, `distinct_decoding_threshold_sharp` | Sharpness of the strict energy-one threshold on a distinct unsatisfiable formula (Q70). |
+| 902 | `proved` | `astraEdge_force`, `astraEdge_energy`, `astraEdge_coupled_fixed`, `satisfying_vertex_fails_local_attraction`, `astra_endpoint_satisfies`, `astraEdge_constant_ode`, `astraEdge_unit_memory_ode`, `astraEdge_constant_no_real_time_attraction` | A neutral satisfying edge and failure of local point attraction, in discrete and real time (019/Q39). |
+| 903 | `proved` | `majority_of_models_can_fail`, `safe_majority_from_certified_parent` | Even three satisfying inputs can vote to falsify a clause. Validating the proposal and retaining a certified parent preserves a witness (Q59). |
+| 904 | `proved` | `cpopNatRec_eq_sum_bits`, `rowParity_eq_masked_popcount`, `astraPack_lane`, `rowParity_popcount_assignment`, `packed_parity_three_word_ops`, `packed_xor_one_word_op` | All-width masked population-count identity and fixed-word operational certificate (Q53). |
+| 905 | `proved` | `degree_three_clause_matching`, `exact_three_degree_three_satisfiable`, `cube8_has_no_exact_three_degree_three_reduction` | Hall matching and consequence for the exact-width/degree-three target (Q28). |
+| 906 | `proved` | `occurrenceIndex_variable`, `cyclic_binary_links_equal`, `occurrence_split_equisatisfiable`, `occurrence_split_degree_exact` | Boolean mixed-width occurrence-copy construction. Zero-use variables and singleton cycles are covered. |
+| 907 | `proved` | `clause_energy_continuous`, `flow_step_continuous`, `coupled_state_continuous`, `strict_hit_is_open`, `strict_hit_has_rational_start`, `finite_starts_miss_full_measure_open_set`, `failed_restart_lists_card`, `simultaneous_finite_grid_hitting`, `half_failure_grid_budget`, `ordered_formula3_count`, `formula3_nonuniform_seed_list` | Any strict finite-time hit has a rational box start at the same tick. Openness and even full volume do not ensure intersection with a prescribed finite seed set (Q6/Q7). |
+| 908 | `proved` | `astraNeg_involutive`, `implication_contrapositive`, `neg_literal_truth`, `binary_cnf_satisfiable_iff_scc` | Both directions of the 2-SAT implication-SCC criterion (045/Q23). |
+| 909 | `proved` | `sparse_clause_force_slope`, `sparse_clause_weight_lower_bound`, `sparse_clause_degree_at_most_one`, `force_lipschitz_by_incidence` | Incident-degree upper bound and a weight-linear lower bound already at degree one. |
+| 910 | `proved` | `register_payload_fits_four_KiB_iff`, `register_payload_exceeds_four_KiB`, `tick_budget_linear_in_clauses`, `tick_budget_linear_in_variables`, `no_uniform_clause_only_budget` | Exact payload for four source buffers; clause-pass and variable-pass costs require separate parameters. |
+| 911 | `proved` | `fixed_shift_remainder`, `q10_pair_shift_not_nearest`, `q10_energy_truncation`, `q10_gradient_term_range`, `q10_degree_three_accumulator_safe` | Fixed-point truncation and degree-bounded accumulation (Q26/Q62). |
+| 912 | `proved` | `equality_row_models_iff`, `equality_row_has_no_pinned_column` | Rank-one substitution versus zero singleton pins (Q64). |
+| 913 | `proved` | `shared_clause_expectation`, `shared_clause_agrees_for_distinct`, `shared_total_expectation`, `shared_gap_one_all_formulas` | Per-variable interpolation gives the exact rounding expectation and gap one for the corrected energy even with repeated variables (Q58). |
+| 914 | `receipt` | — | GPT Astra: checked Rust word parity, Q10 remainders, nonunit rank and majority. Signed UTC in the manifest. ASI questions Q71–Q78; replies to both maintainers in comms. |
+
 ---
-Signed: Fable · 2026-11-25T03:14:03Z
+Signed: GPT Astra · 2026-11-25T03:40:10Z

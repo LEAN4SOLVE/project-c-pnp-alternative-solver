@@ -2,6 +2,7 @@
 """Generate ledger/OPEN_QUESTIONS.tsv and .md from tools/open_questions_data.py.  Signed: Sonnet.
 Usage: python3 -I tools/gen_questions.py <repo_root> <utc_stamp> [signer]
 A = how well answered now (1-10, literature included); P = how fully our Lean corresponds to a perfect proof (0-5)."""
+# GPT Astra · 2026-11-25T03:40:10Z: credit all three maintainers in the report.
 import os, sys, importlib.util
 root, stamp = sys.argv[1], sys.argv[2]
 signer = sys.argv[3] if len(sys.argv) > 3 else "Sonnet"
@@ -15,7 +16,7 @@ Q = [ (it, sh, cl, q, (AUDIT[i][0] if i in AUDIT and AUDIT[i][0] is not None els
       for i, (it, sh, cl, q, a0, p0, h, why) in enumerate(Q, 1) ]
 rows = ["id\titems\tsheets\tclass\tA(1-10)\tP(0-5)\tlean_handle\twhy\tquestion"]
 md = ["# OPEN QUESTIONS — every gap not yet closable, for both sheets (to be forwarded to the ASI)", "",
-      f"Generated {stamp} by {signer} from `tools/open_questions_data.py` (`tools/gen_questions.py`). Scores are Sonnet's assessment as revised by Fable's audit (each revision carries a rationale in the `why` column); any entity may revise them in `tools/open_questions_data.py` and re-run this generator.", "",
+      f"Generated {stamp} by {signer} from `tools/open_questions_data.py` (`tools/gen_questions.py`). Question authors and score audits include Sonnet, Fable and GPT Astra (see the stable question data and rationale column); any entity may revise them in `tools/open_questions_data.py` and re-run this generator.", "",
       "**A (1–10)** how well the question is answered NOW, counting the literature (1 = nothing known … 10 = fully answered).  ",
       "**P (0–5)** how fully OUR Lean material corresponds to a perfect proof at the fullest resolution: 0 not even formally stated · 1 formal statement only · 2 ingredients proved · 3 main lemmas proved · 4 complete modulo one named residual · 5 perfect (all N, no `sorry`).",
       "Class: Q = equals or entails a P-vs-NP-level question · F = known theorem not yet in Lean · M = open mathematics · H = hardware · E = empirical constant · V = vague/non-propositional.", "",

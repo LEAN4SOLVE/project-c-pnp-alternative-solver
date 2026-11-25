@@ -1,24 +1,24 @@
 # PROGRESS — ASI NP Sheet 001 (claims and theorems)
 
-Generated 2026-11-25T03:14:03Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-25T03:40:10Z by GPT Astra (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
 
 | group | excluded | scored | proved (strict) | partly proved | open | strict % | adjusted % |
 |---|---|---|---|---|---|---|---|
-| labeled claims 1-40 | 6 | 34 | 20 | 11 | 3 | 58.8% | 73.5% |
+| labeled claims 1-40 | 6 | 34 | 21 | 10 | 3 | 61.8% | 76.5% |
 | unlabeled assertions 101-113 | 8 | 5 | 2 | 3 | 0 | 40.0% | 40.0% |
 | sheet theorems 201-212 | 0 | 12 | 12 | 0 | 0 | 100.0% | 100.0% |
-| **all** | **14** | **51** | **34** | **14** | **3** | **66.7%** | **76.5%** |
+| **all** | **14** | **51** | **35** | **13** | **3** | **68.6%** | **78.4%** |
 
 ## SHEET 002
 
 | group | excluded | scored | proved (strict) | partly proved | open | strict % | adjusted % |
 |---|---|---|---|---|---|---|---|
-| labeled claims 41-72 | 2 | 30 | 15 | 10 | 5 | 50.0% | 56.7% |
+| labeled claims 41-72 | 2 | 30 | 16 | 9 | 5 | 53.3% | 60.0% |
 | sheet theorems 601-620 | 0 | 20 | 20 | 0 | 0 | 100.0% | 100.0% |
-| **all** | **2** | **50** | **35** | **10** | **5** | **70.0%** | **74.0%** |
+| **all** | **2** | **50** | **36** | **9** | **5** | **72.0%** | **76.0%** |
 
 
 *strict* = the item as encoded is proved in Lean (`proved`/`provedRefined`).  *adjusted* = strict, plus items whose entire remaining residual is classified H/E/V (hardware, empirical constant, vague prose) — i.e. everything that can be a Lean matter is proved.
@@ -32,9 +32,8 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | 007 | partlyProved | F | the MACHINE half of Cook-Levin (a TM2 running in T(N) steps is simulated by a circuit of size O(T(N)^2), question Q16) and optimality of the basis; the combinatorial half Circuit-SAT <= 3-SAT is proved |
 | 008 | partlyProved | V | 'better representation' is not a formal statement |
 | 010 | partlyProved | H | the physical-reality statement |
-| 019 | partlyProved | Q | asymptotic stability and convergence from generic data (entails open matter 032) |
 | 022 | partlyProved | H | hardware cycle count |
-| 023 | partlyProved | H | heap / branch / cache statements |
+| 023 | partlyProved | H | Cache traffic, branch misses and per-tick allocation under a specified target and workload. The four-buffer capacity claim is bounded exactly. |
 | 025 | partlyProved | F | full Bournez-Graca-Pouly equivalence (literature theorem, not formalised) |
 | 032 | openMatter | Q | polynomial convergence under bounded memory (open matter 032; implied by the Keystone 065) |
 | 033 | partlyProved | Q | final link to class P: needs a TM implementing the flow and the YES premise 032 |
@@ -47,20 +46,19 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | 041 | partlyProved | Q | the physical premise (H) and the polynomial-escape premise (= open matter 065) |
 | 042 | openMatter | Q | 'poly-time TM simulation => P = NP' (formal counterpart open_matter_033 / PequalsNP) |
 | 044 | partlyProved | Q | 2^{Omega(N)} DPLL/CDCL lower bound and 1-RSB cluster statements for 3-XORSAT (proof-complexity theorems) |
-| 045 | partlyProved | F | the Aspvall-Plass-Tarjan completeness criterion (SCC reachability) as a Lean statement, and the O(N+M) time bound (unit propagation itself is now proved) |
+| 045 | partlyProved | F | Executable linear-time SCC and Horn-SAT algorithms with operation counts; binary SCC criterion proved. |
 | 046 | openMatter | F | Kasteleyn / Valiant Pfaffian collapse (literature, not modelled) |
 | 047 | openMatter | F | Karmarkar interior-point vs Klee-Minty (literature, not modelled) |
-| 049 | partlyProved | F | exact integer rounding semantics of the Rust engine |
+| 049 | partlyProved | F | Whole Rust tick refinement, including velocity, clipping, kicks, and accumulated error. |
 | 052 | partlyProved | H | instruction-level cost per tick |
-| 055 | partlyProved | H | 'native O(1) hardware instruction' is a hardware statement |
+| 055 | partlyProved | H | Platform-level contract or timing claim beyond the certified single-word ISA model. |
 | 058 | partlyProved | M | the reduced CONTINUOUS flow after substitution (clauses of arity 2) and its relation to the original flow; the equisatisfiability of the collapse is proved |
-| 060 | partlyProved | F | equisatisfiability of the degree-3 cycle splitting on Formula3 |
-| 064 | partlyProved | F | the degree-3 variable-splitting statement (item 60) and an instruction-level cost model; the counting identity and the dual-base degree are proved |
+| 064 | partlyProved | F | Instruction-level bit cost and transfer of the mixed-width split to the flow. |
 | 065 | openMatter | Q | the Keystone (generic-start polynomial escape to E < 1/8): open matter 065 |
 | 069 | openMatter | Q | explicit circuit/trajectory lower bound (the TM-to-circuit translation is F) |
 | 072 | partlyProved | Q | the polynomial escape (065) |
 
-Residual classes: E: 1, F: 9, H: 5, M: 1, Q: 15, V: 1.
+Residual classes: E: 1, F: 8, H: 5, M: 1, Q: 14, V: 1.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)

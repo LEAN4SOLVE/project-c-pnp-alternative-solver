@@ -4,9 +4,8 @@ id	class	residual (what is not yet proved)
 7	F	the MACHINE half of Cook-Levin (a TM2 running in T(N) steps is simulated by a circuit of size O(T(N)^2), question Q16) and optimality of the basis; the combinatorial half Circuit-SAT <= 3-SAT is proved
 8	V	'better representation' is not a formal statement
 10	H	the physical-reality statement
-19	Q	asymptotic stability and convergence from generic data (entails open matter 032)
 22	H	hardware cycle count
-23	H	heap / branch / cache statements
+23	H	Cache traffic, branch misses and per-tick allocation under a specified target and workload. The four-buffer capacity claim is bounded exactly.
 25	F	full Bournez-Graca-Pouly equivalence (literature theorem, not formalised)
 32	Q	polynomial convergence under bounded memory (open matter 032; implied by the Keystone 065)
 33	Q	final link to class P: needs a TM implementing the flow and the YES premise 032
@@ -19,15 +18,14 @@ id	class	residual (what is not yet proved)
 41	Q	the physical premise (H) and the polynomial-escape premise (= open matter 065)
 42	Q	'poly-time TM simulation => P = NP' (formal counterpart open_matter_033 / PequalsNP)
 44	Q	2^{Omega(N)} DPLL/CDCL lower bound and 1-RSB cluster statements for 3-XORSAT (proof-complexity theorems)
-45	F	the Aspvall-Plass-Tarjan completeness criterion (SCC reachability) as a Lean statement, and the O(N+M) time bound (unit propagation itself is now proved)
+45	F	Executable linear-time SCC and Horn-SAT algorithms with operation counts; binary SCC criterion proved.
 46	F	Kasteleyn / Valiant Pfaffian collapse (literature, not modelled)
 47	F	Karmarkar interior-point vs Klee-Minty (literature, not modelled)
-49	F	exact integer rounding semantics of the Rust engine
+49	F	Whole Rust tick refinement, including velocity, clipping, kicks, and accumulated error.
 52	H	instruction-level cost per tick
-55	H	'native O(1) hardware instruction' is a hardware statement
+55	H	Platform-level contract or timing claim beyond the certified single-word ISA model.
 58	M	the reduced CONTINUOUS flow after substitution (clauses of arity 2) and its relation to the original flow; the equisatisfiability of the collapse is proved
-60	F	equisatisfiability of the degree-3 cycle splitting on Formula3
-64	F	the degree-3 variable-splitting statement (item 60) and an instruction-level cost model; the counting identity and the dual-base degree are proved
+64	F	Instruction-level bit cost and transfer of the mixed-width split to the flow.
 65	Q	the Keystone (generic-start polynomial escape to E < 1/8): open matter 065
 69	Q	explicit circuit/trajectory lower bound (the TM-to-circuit translation is F)
 72	Q	the polynomial escape (065)
