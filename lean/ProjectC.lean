@@ -12526,6 +12526,15 @@ theorem np003_phase_flip (t : ℝ) :
     Real.cos (t + Real.pi) = - Real.cos t ∧ Real.cos t ^ 2 + Real.sin t ^ 2 = 1 := by
   exact ⟨Real.cos_add_pi t, Real.cos_sq_add_sin_sq t⟩
 
+/-- Averaging the actual real eigenvalues rather than assuming a scalar minimum. -/
+theorem np003_shifted_eigenvalue {N : ℕ} (hn : 0 < N) (A : Matrix (Fin N) (Fin N) ℝ)
+    (hA : A.IsHermitian) (lam : ℝ) (ht : A.trace = -(N : ℝ)*lam) :
+    ∃ i, hA.eigenvalues i ≤ -lam := by
+  have hsum : ∑ i, hA.eigenvalues i = A.trace := by simpa using hA.trace_eq_sum_eigenvalues.symm
+  have hconst : (∑ _i : Fin N, -lam) = -(N : ℝ)*lam := by simp [neg_mul]
+  have nonempty : (Finset.univ : Finset (Fin N)).Nonempty := ⟨⟨0,hn⟩, Finset.mem_univ _⟩
+  obtain ⟨i, _, hi⟩ := Finset.exists_le_of_sum_le nonempty (hsum.trans (ht.trans hconst.symm)).le
+  exact ⟨i, hi⟩
 
 /-- Fifteen independently addressable residues in one unsigned 64-bit word. -/
 def np003Prime : Fin 15 → ℕ := ![2,3,5,7,11,13,17,19,23,29,31,37,41,43,47]
@@ -12581,7 +12590,7 @@ theorem np003_energy_axis {N M : ℕ} (S : ClauseSystem N M) (h : S.Distinct)
   simp_rw [wEnergy_update_exact S h a x i]
   rw [wGrad_eq_neg_force S h]
   convert (hasDerivAt_const t (S.wEnergy a x)).sub
-    (((hasDerivAt_id t).sub_const (x i)).mul_const (S.force a x i)) using 1 <;> simp
+    (((hasDerivAt_id t).sub_const (x i)).mul_const (S.force a x i)) using 1 <;> simp <;> funext u <;> rfl
 
 /-- The entry (i,j) differentiates the i-th coordinate derivative in coordinate j. -/
 def np003Hessian {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ)
@@ -12606,7 +12615,7 @@ theorem np003_hessian_symmetric {N M : ℕ} (S : ClauseSystem N M) (h : S.Distin
     np003Hessian S a x j i = np003Hessian S a x i j := by
   by_cases he : i = j
   · subst j; rfl
-  rw [np003_hessian_offdiag S h a x he, np003_hessian_offdiag S h a x he.symm]
+  rw [np003_hessian_offdiag S h a x he, np003_hessian_offdiag S h a x (Ne.symm he)]
   unfold wMixed' wGrad
   simp_rw [Function.update_comm he]
   ring
@@ -12730,6 +12739,36 @@ theorem np003_nine_pinned_barrier (p : ℝ) (w u : Fin 32 → ℝ)
     Finset.sum_nonneg (fun m _ => mul_nonneg (hu m) (Nat.cast_nonneg _))
   push_cast
   linarith
+
+/-- On any coordinate line, the radial term outside that coordinate is constant.
+The best of the two realizable antipodal steps lowers the shifted potential by
+at least lam*s²/2 whenever lam>0 and s is nonzero. -/
+theorem np003_shifted_axis_escape {N M : ℕ} (S : ClauseSystem N M) (h : S.Distinct)
+    (a : Fin M → ℝ) (x : Fin N → ℝ) (i : Fin N) (s lam : ℝ) :
+    let U := fun t => S.wEnergy a (Function.update x i t) - lam/2 *
+      ((∑ j ∈ Finset.univ.erase i, (x j)^2) + t^2)
+    min (U (x i + s)) (U (x i - s)) ≤ U (x i) - lam/2*s^2 := by
+  dsimp only
+  simp_rw [wEnergy_update_exact S h a x i]
+  rcases le_total ((S.force a x i + lam * x i)*s) 0 with hs | hs
+  · exact (min_le_right _ _).trans (by nlinarith)
+  · exact (min_le_left _ _).trans (by nlinarith)
+
+/-- The radial shift subtracts lam on each pure second partial. -/
+theorem np003_actual_shifted_eigenvalue {N M : ℕ} (hn : 0 < N)
+    (S : ClauseSystem N M) (h : S.Distinct) (a : Fin M → ℝ) (x : Fin N → ℝ) (lam : ℝ) :
+    let A := np003Hessian S a x - Matrix.diagonal (fun _ => lam)
+    ∃ hA : A.IsHermitian, ∃ i, hA.eigenvalues i ≤ -lam := by
+  dsimp only
+  let A := np003Hessian S a x - Matrix.diagonal (fun _ => lam)
+  have hs : A.IsHermitian := by
+    apply Matrix.IsHermitian.ext
+    intro i j
+    by_cases eq : i = j
+    · subst j; simp [A]
+    · simp [A, Matrix.diagonal_apply_ne, eq, Ne.symm eq, np003_hessian_symmetric S h a x i j]
+  refine ⟨hs, np003_shifted_eigenvalue hn A hs lam ?_⟩
+  simp [A, np003_trace _ (np003_hessian_diag S a x), Matrix.trace_diagonal, neg_mul]
 
 
 end
@@ -13469,13 +13508,13 @@ def claimLedger : List LedgerEntry := [
     "NP-003 085. For distinct variables the actual coordinate derivative is constant on its own axis. Any fixed linear combination and every face have zero Laplacian."⟩,
   ⟨1486, partlyProved, [``no_isolated_interior_minimum, ``np003_actual_hessian_not_psd],
     "NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction."⟩,
-  ⟨1487, partlyProved, [``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
-    "NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The offered port proves the scalar step under its explicit trace and minimum hypotheses."⟩,
+  ⟨1487, proved, [``np003_actual_shifted_eigenvalue, ``np003_shifted_eigenvalue, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
+    "NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The indexed proof uses the actual Hermitian spectrum of the shifted coordinate Hessian."⟩,
   ⟨1488, partlyProved, [``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``np003_flat_satisfiable],
     "NP-003 088. Negative curvature of the shifted objective excludes minima, but a critical point may be a strict maximum. No uniform escape time follows."⟩,
-  ⟨1489, partlyProved, [``no_isolated_interior_minimum, ``ClauseSystem.greedyRound_vertex_and_energy],
+  ⟨1489, provedRefined, [``astraCube8_energy_identically_one, ``no_isolated_interior_minimum, ``ClauseSystem.greedyRound_vertex_and_energy],
     "NP-003 089. A vertex attains the minimum. Constant energy, including an empty formula, permits interior minimizers."⟩,
-  ⟨1490, partlyProved, [``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``np003_cubic_antipodal, ``np003_flat_satisfiable, ``two_sparse_antipodal_descent],
+  ⟨1490, partlyProved, [``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``np003_shifted_axis_escape, ``np003_cubic_antipodal, ``np003_flat_satisfiable, ``two_sparse_antipodal_descent],
     "NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control."⟩,
   ⟨1491, provedRefined, [``np003_quantifier_negation, ``np003_no_constant_decider],
     "NP-003 091. Negate failure of the joint correctness-and-clock predicate. A running-time condition by itself is satisfied by constant wrong programs."⟩,
@@ -14433,6 +14472,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (877, ``np003_trace_only_pair_counterexample),
   (878, ``np003_cubic_antipodal),
   (884, ``np003_phase_flip),
+  (886, ``np003_shifted_eigenvalue),
   (879, ``np003_crt_table),
   (880, ``np003_crt_moduli),
   (881, ``np003_crt_word),
@@ -14452,6 +14492,8 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (874, ``np003_guard_two_untouched),
   (875, ``np003_guard_no_uniform_aggregate),
   (885, ``np003_nine_pinned_barrier),
+  (887, ``np003_shifted_axis_escape),
+  (888, ``np003_actual_shifted_eigenvalue),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -14465,7 +14507,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
 def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup := by decide +kernel
-theorem theoremRegistry_size : theoremRegistry.length = 882 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 885 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

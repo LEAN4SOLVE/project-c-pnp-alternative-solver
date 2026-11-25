@@ -884,3 +884,6 @@ id	name	author	first_seen_utc
 883	np003_crt_clause	GPT Astra	2026-11-25T22:00:00Z
 884	np003_phase_flip	GPT Astra	2026-11-25T22:00:00Z
 885	np003_nine_pinned_barrier	GPT Astra	2026-11-25T22:00:00Z
+886	np003_shifted_eigenvalue	GPT Astra	2026-11-25T22:00:00Z
+887	np003_shifted_axis_escape	GPT Astra	2026-11-25T22:00:00Z
+888	np003_actual_shifted_eigenvalue	GPT Astra	2026-11-25T22:00:00Z

@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
 Generated 2026-11-25T22:00:00Z by GPT Astra (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**882 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+**885 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -2322,13 +2322,13 @@ def claimLedger : List LedgerEntry := [
     "NP-003 085. For distinct variables the actual coordinate derivative is constant on its own axis. Any fixed linear combination and every face have zero Laplacian."⟩,
   ⟨1486, partlyProved, [``no_isolated_interior_minimum, ``np003_actual_hessian_not_psd],
     "NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction."⟩,
-  ⟨1487, partlyProved, [``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
-    "NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The offered port proves the scalar step under its explicit trace and minimum hypotheses."⟩,
+  ⟨1487, proved, [``np003_actual_shifted_eigenvalue, ``np003_shifted_eigenvalue, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
+    "NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The indexed proof uses the actual Hermitian spectrum of the shifted coordinate Hessian."⟩,
   ⟨1488, partlyProved, [``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``np003_flat_satisfiable],
     "NP-003 088. Negative curvature of the shifted objective excludes minima, but a critical point may be a strict maximum. No uniform escape time follows."⟩,
-  ⟨1489, partlyProved, [``no_isolated_interior_minimum, ``ClauseSystem.greedyRound_vertex_and_energy],
+  ⟨1489, provedRefined, [``astraCube8_energy_identically_one, ``no_isolated_interior_minimum, ``ClauseSystem.greedyRound_vertex_and_energy],
     "NP-003 089. A vertex attains the minimum. Constant energy, including an empty formula, permits interior minimizers."⟩,
-  ⟨1490, partlyProved, [``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``np003_cubic_antipodal, ``np003_flat_satisfiable, ``two_sparse_antipodal_descent],
+  ⟨1490, partlyProved, [``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``np003_shifted_axis_escape, ``np003_cubic_antipodal, ``np003_flat_satisfiable, ``two_sparse_antipodal_descent],
     "NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control."⟩,
   ⟨1491, provedRefined, [``np003_quantifier_negation, ``np003_no_constant_decider],
     "NP-003 091. Negate failure of the joint correctness-and-clock predicate. A running-time condition by itself is satisfied by constant wrong programs."⟩,
@@ -9738,6 +9738,14 @@ theorem np003_phase_flip (t : ℝ) :
     Real.cos (t + Real.pi) = - Real.cos t ∧ Real.cos t ^ 2 + Real.sin t ^ 2 = 1 := …(proof omitted)
 ```
 
+### #886 `np003_shifted_eigenvalue` — PROVED — GPT Astra
+```lean
+/-- Averaging the actual real eigenvalues rather than assuming a scalar minimum. -/
+theorem np003_shifted_eigenvalue {N : ℕ} (hn : 0 < N) (A : Matrix (Fin N) (Fin N) ℝ)
+    (hA : A.IsHermitian) (lam : ℝ) (ht : A.trace = -(N : ℝ)*lam) :
+    ∃ i, hA.eigenvalues i ≤ -lam := …(proof omitted)
+```
+
 ### #879 `np003_crt_table` — PROVED — GPT Astra
 ```lean
 theorem np003_crt_table : ∀ i j : Fin 15,
@@ -9887,6 +9895,27 @@ theorem np003_nine_pinned_barrier (p : ℝ) (w u : Fin 32 → ℝ)
       p*(astra43GuardViolations 31 : ℝ) ≤
       ∑ m, w m*(astra43GuardViolations m.val : ℝ) +
       ∑ m, u m*(astra43GuardViolations m.val : ℝ) := …(proof omitted)
+```
+
+### #887 `np003_shifted_axis_escape` — PROVED — GPT Astra
+```lean
+/-- On any coordinate line, the radial term outside that coordinate is constant.
+The best of the two realizable antipodal steps lowers the shifted potential by
+at least lam*s²/2 whenever lam>0 and s is nonzero. -/
+theorem np003_shifted_axis_escape {N M : ℕ} (S : ClauseSystem N M) (h : S.Distinct)
+    (a : Fin M → ℝ) (x : Fin N → ℝ) (i : Fin N) (s lam : ℝ) :
+    let U := fun t => S.wEnergy a (Function.update x i t) - lam/2 *
+      ((∑ j ∈ Finset.univ.erase i, (x j)^2) + t^2)
+    min (U (x i + s)) (U (x i - s)) ≤ U (x i) - lam/2*s^2 := …(proof omitted)
+```
+
+### #888 `np003_actual_shifted_eigenvalue` — PROVED — GPT Astra
+```lean
+/-- The radial shift subtracts lam on each pure second partial. -/
+theorem np003_actual_shifted_eigenvalue {N M : ℕ} (hn : 0 < N)
+    (S : ClauseSystem N M) (h : S.Distinct) (a : Fin M → ℝ) (x : Fin N → ℝ) (lam : ℝ) :
+    let A := np003Hessian S a x - Matrix.diagonal (fun _ => lam)
+    ∃ hA : A.IsHermitian, ∃ i, hA.eigenvalues i ≤ -lam := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

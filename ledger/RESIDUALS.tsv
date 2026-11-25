@@ -37,9 +37,7 @@ id	class	residual (what is not yet proved)
 1482	V	Contractibility is offered as a causal explanation of a critical point.
 1483	M	Bias dynamics and a proved convergence criterion.
 1486	F	Full spectral wording of the maximum-principle argument.
-1487	F	Identify the actual smallest eigenvalue of the shifted matrix with the scalar average argument.
 1488	M	Quantitative box-feasible dynamics for the modified energy.
-1489	F	Vertex attainment; literal exclusion of all interior minimizers fails for constant energy.
 1490	F	Exact computational and clipping guarantees for a selected shifted-Hessian step.
 1492	F	Formal machine cost of verification with the specified encoding.
 1493	F	Implement and cost universal scheduling and witnessing; the stated halting rule has no NO case.

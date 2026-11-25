@@ -1,15 +1,15 @@
 # CLAIMS LEDGER — ASI NP Sheets 001–003
 
-Generated 2026-11-25T23:00:00Z by GPT Astra (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T23:28:00Z by GPT Astra (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 246 |
-| partlyProved | 69 |
-| provedRefined | 30 |
+| proved | 247 |
+| partlyProved | 67 |
+| provedRefined | 31 |
 | openMatter | 29 |
 | receipt | 21 |
 | definitionEncoded | 16 |
@@ -1314,10 +1314,10 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 1484 | `proved` | `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `np003_hessian_diag` | NP-003 084. For fixed weights and distinct clause variables every diagonal is zero; subtracting the stated quadratic gives diagonal minus lambda and trace minus N lambda. |
 | 1485 | `proved` | `np003_energy_axis`, `np003_face_laplacian` | NP-003 085. For distinct variables the actual coordinate derivative is constant on its own axis. Any fixed linear combination and every face have zero Laplacian. |
 | 1486 | `partlyProved` | `no_isolated_interior_minimum`, `np003_actual_hessian_not_psd` | NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction. |
-| 1487 | `partlyProved` | `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound` | NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The offered port proves the scalar step under its explicit trace and minimum hypotheses. |
+| 1487 | `proved` | `np003_actual_shifted_eigenvalue`, `np003_shifted_eigenvalue`, `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound` | NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The indexed proof uses the actual Hermitian spectrum of the shifted coordinate Hessian. |
 | 1488 | `partlyProved` | `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease`, `np003_flat_satisfiable` | NP-003 088. Negative curvature of the shifted objective excludes minima, but a critical point may be a strict maximum. No uniform escape time follows. |
-| 1489 | `partlyProved` | `no_isolated_interior_minimum`, `ClauseSystem.greedyRound_vertex_and_energy` | NP-003 089. A vertex attains the minimum. Constant energy, including an empty formula, permits interior minimizers. |
-| 1490 | `partlyProved` | `pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease`, `np003_cubic_antipodal`, `np003_flat_satisfiable`, `two_sparse_antipodal_descent` | NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control. |
+| 1489 | `provedRefined` | `astraCube8_energy_identically_one`, `no_isolated_interior_minimum`, `ClauseSystem.greedyRound_vertex_and_energy` | NP-003 089. A vertex attains the minimum. Constant energy, including an empty formula, permits interior minimizers. |
+| 1490 | `partlyProved` | `pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease`, `np003_shifted_axis_escape`, `np003_cubic_antipodal`, `np003_flat_satisfiable`, `two_sparse_antipodal_descent` | NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control. |
 | 1491 | `provedRefined` | `np003_quantifier_negation`, `np003_no_constant_decider` | NP-003 091. Negate failure of the joint correctness-and-clock predicate. A running-time condition by itself is satisfied by constant wrong programs. |
 | 1492 | `partlyProved` | `evalConcreteFormula3_iff_satBy`, `projectC_thm11_self_reducibility_decision_to_witness_construction` | NP-003 092. Three literal inspections per clause with indexed access. The Boolean correctness bridge is proved; cost depends on the input machine model. |
 | 1493 | `definitionEncoded` | `np003_no_witness_stop` | NP-003 093. A dovetail with witness verification accepts verified models. It has no UNSAT halting branch. |
@@ -1356,4 +1356,4 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 1620 | `proved` | `pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone` | NP-003 offered proposition 20. Scope is the Lean statement. |
 
 ---
-Signed: GPT Astra · 2026-11-25T23:00:00Z
+Signed: GPT Astra · 2026-11-25T23:28:00Z

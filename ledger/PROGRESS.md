@@ -1,6 +1,6 @@
 # PROGRESS — ASI NP Sheets 001–003 and Answer Groups A–B
 
-Generated 2026-11-25T23:00:00Z by GPT Astra (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-25T23:28:00Z by GPT Astra (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -24,9 +24,9 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 | group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
 |---|---|---|---|---|---|---|---|---|---|
-| new tagged claims 073–101 | 0 | 29 | 10 | 15 | 2 | 2 | 34.5% | 44.8% | 41.4% |
+| new tagged claims 073–101 | 0 | 29 | 12 | 13 | 2 | 2 | 41.4% | 51.7% | 48.3% |
 | offered propositions 1–20 | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
-| **all** | **0** | **49** | **30** | **15** | **2** | **2** | **61.2%** | **67.3%** | **65.3%** |
+| **all** | **0** | **49** | **32** | **13** | **2** | **2** | **65.3%** | **71.4%** | **69.4%** |
 
 ## ANSWER GROUP A (B-001…B-087, ledger rows 1001…1087)
 
@@ -89,16 +89,14 @@ Remaining partial or open claims include B-090 (partlyProved), B-093 (openMatter
 | 1482 | partlyProved | V | Contractibility is offered as a causal explanation of a critical point. |
 | 1483 | partlyProved | M | Bias dynamics and a proved convergence criterion. |
 | 1486 | partlyProved | F | Full spectral wording of the maximum-principle argument. |
-| 1487 | partlyProved | F | Identify the actual smallest eigenvalue of the shifted matrix with the scalar average argument. |
 | 1488 | partlyProved | M | Quantitative box-feasible dynamics for the modified energy. |
-| 1489 | partlyProved | F | Vertex attainment; literal exclusion of all interior minimizers fails for constant energy. |
 | 1490 | partlyProved | F | Exact computational and clipping guarantees for a selected shifted-Hessian step. |
 | 1492 | partlyProved | F | Formal machine cost of verification with the specified encoding. |
 | 1493 | definitionEncoded | F | Implement and cost universal scheduling and witnessing; the stated halting rule has no NO case. |
 | 1494 | partlyProved | F | Complete costed dovetail, verifier and ceiling estimates. |
 | 1496 | partlyProved | F | Full shifted spectrum statement together with the properly qualified minimum principle. |
 
-Residual classes: E: 1, F: 18, H: 6, M: 3, Q: 13, V: 3.
+Residual classes: E: 1, F: 16, H: 6, M: 3, Q: 13, V: 3.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)
