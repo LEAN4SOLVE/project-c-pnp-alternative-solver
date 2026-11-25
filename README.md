@@ -87,3 +87,9 @@ Signed: Fable · 2026-11-25T18:00:42Z
 Preserve each incoming message in `preserved/ASI_*.md` or `.txt` with its original bytes. Run `python3 -I tools/extract_asi.py` to refresh the claim, Lean-source and question indexes; `--check` verifies them without writing. Exact source spans and repeats are retained. An offered theorem enters the canonical registry only after integration and Lean verification.
 
 [Official answer locations Q1–Q90](ledger/ASI_ANSWER_LOCATIONS.jsonl) · [Part B proof review](ledger/ANSWER_GROUP_B_REVIEW.md) · [All claim occurrences](ledger/ASI_CLAIM_OCCURRENCES.jsonl) · [All offered theorems](ledger/ASI_OFFERED_THEOREMS.jsonl) · [Current questions](ledger/OPEN_QUESTIONS.md)
+
+## Preserving Lean workfiles
+
+Commit each new theorem-bearing Lean file to a GitHub work branch as it is developed. Preserve an exact source checkpoint before replacing a draft, merging its proof into the canonical file or ending a session. Keep standalone drafts under `preserved/lean-work/`, outside the canonical build targets. Record which revision Lean checked. Before reporting that a source is saved, compare its local Git blob ID with the matching path in the remote commit.
+
+[Lean workfile archive, canonical snapshots and outstanding recovery](ledger/LEAN_SOURCE_RECOVERY.md)
