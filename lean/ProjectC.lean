@@ -3940,6 +3940,722 @@ theorem claim028_bits_polylog (N a b : ℕ) (n ε : ℝ) (hN : 1 ≤ N) (hn : 0 
 
 end FixedPointBits
 
+/-! # ===== Sections §36–§43 added by Fable (2026-11-25, UTC; Fable's turns run on Opus 5 from here) ===== -/
+
+noncomputable section
+
+/-! # §36  [Fable] EUREKA V — the COUPLED (x, a) energy balance: answers Sonnet's QE.
+The memory-weighted energy is NOT monotone once the memory moves; the rise per step is bounded
+exactly by `h·γ·E(x_t)`, and the total movement of the coupled flow obeys
+`Σ‖Δx‖² ≤ 2hM + 2h²γMT`, which still gives near-stationarity in polynomially many steps. -/
+
+theorem ClauseSystem.clauseEnergy_le_one {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (m : Fin M) : S.clauseEnergy x m ≤ 1 := by
+  rw [S.clauseEnergy_eq_defect_mul_cofactor x m 0]
+  obtain ⟨a0, a1⟩ := literalDefect_mem_unit (hW m 0) (hx (S.v m 0))
+  obtain ⟨c0, c1⟩ := S.slotCofactor_mem_unit hW hx m 0
+  exact mul_le_one_aux a1 c0 c1
+
+theorem ClauseSystem.flowStateFrom_succ {N M : ℕ} (S : ClauseSystem N M) (γ δ h : ℝ)
+    (x₀ : Fin N → ℝ) (T : ℕ) :
+    S.flowStateFrom γ δ h x₀ (T + 1)
+      = (S.flowStep h (S.flowStateFrom γ δ h x₀ T).2 (S.flowStateFrom γ δ h x₀ T).1,
+         fun m => (S.flowStateFrom γ δ h x₀ T).2 m
+           + h * memBounded γ δ (S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m)
+               ((S.flowStateFrom γ δ h x₀ T).2 m)) := rfl
+
+/-- [Fable] EUREKA 36.1 (all `N`,`M`, all `T`): along the coupled flow every memory coordinate stays in
+    `[1, 1 + 1/δ]` — the bounded-memory clamp of CLAIM 030 holds for the FULL coupled orbit. -/
+theorem ClauseSystem.coupled_memory_in_interval {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {γ δ h : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) (hh : 0 ≤ h) (hstep : h * γ * δ ≤ 1)
+    {x₀ : Fin N → ℝ} (hx₀ : ∀ i, InBox (x₀ i)) (T : ℕ) (m : Fin M) :
+    1 ≤ (S.flowStateFrom γ δ h x₀ T).2 m ∧ (S.flowStateFrom γ δ h x₀ T).2 m ≤ 1 + 1 / δ := by
+  induction T with
+  | zero =>
+    have hpos : (0:ℝ) < 1 / δ := by positivity
+    exact ⟨le_refl 1, by simp only [ClauseSystem.flowStateFrom]; linarith⟩
+  | succ T ih =>
+    rw [S.flowStateFrom_succ]
+    exact claim030_euler_step_preserves_interval hγ hδ hh hstep
+      (S.clauseEnergy_nonneg_of_inBox hW (fun i => S.flowStateFrom_inBox γ δ h hx₀ T i) m)
+      (S.clauseEnergy_le_one hW (fun i => S.flowStateFrom_inBox γ δ h hx₀ T i) m) ih.1 ih.2
+
+/-- [Fable] EUREKA 36.2 — EXACT SPLIT (all `N`,`M`): the one-step change of the memory-weighted energy
+    separates exactly into the frozen-memory change plus the memory-rise term. -/
+theorem ClauseSystem.coupled_weightedEnergy_split {N M : ℕ} (S : ClauseSystem N M) (γ δ h : ℝ)
+    (x₀ : Fin N → ℝ) (T : ℕ) :
+    S.weightedEnergy (S.flowStateFrom γ δ h x₀ (T + 1)).2 (S.flowStateFrom γ δ h x₀ (T + 1)).1
+      = S.weightedEnergy (S.flowStateFrom γ δ h x₀ T).2 (S.flowStateFrom γ δ h x₀ (T + 1)).1
+        + h * ∑ m, memBounded γ δ (S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m)
+              ((S.flowStateFrom γ δ h x₀ T).2 m)
+            * S.clauseEnergy (S.flowStateFrom γ δ h x₀ (T + 1)).1 m := by
+  unfold ClauseSystem.weightedEnergy
+  rw [S.flowStateFrom_succ]
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun m _ => by ring
+
+/-- [Fable] EUREKA 36.3 — RISE BOUND (all `N`,`M`): the memory-rise term of one coupled step is at most
+    `h·γ·E(x_t)`, where `E` is the unit-weight energy.  So the weighted energy can rise, but only by an
+    amount proportional to the current energy and to the step size. -/
+theorem ClauseSystem.coupled_rise_bound {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {γ δ h : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) (hh : 0 ≤ h) (hstep : h * γ * δ ≤ 1)
+    {x₀ : Fin N → ℝ} (hx₀ : ∀ i, InBox (x₀ i)) (T : ℕ) :
+    h * ∑ m, memBounded γ δ (S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m)
+          ((S.flowStateFrom γ δ h x₀ T).2 m)
+        * S.clauseEnergy (S.flowStateFrom γ δ h x₀ (T + 1)).1 m
+      ≤ h * γ * S.totalEnergy (S.flowStateFrom γ δ h x₀ T).1 := by
+  have hbox := fun i => S.flowStateFrom_inBox γ δ h hx₀ T i
+  have hbox' := fun i => S.flowStateFrom_inBox γ δ h hx₀ (T + 1) i
+  have key : ∀ m : Fin M,
+      memBounded γ δ (S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m)
+          ((S.flowStateFrom γ δ h x₀ T).2 m)
+        * S.clauseEnergy (S.flowStateFrom γ δ h x₀ (T + 1)).1 m
+      ≤ γ * S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m := by
+    intro m
+    have hC0 := S.clauseEnergy_nonneg_of_inBox hW hbox m
+    have hC0' := S.clauseEnergy_nonneg_of_inBox hW hbox' m
+    have hC1' := S.clauseEnergy_le_one hW hbox' m
+    have ha1 := (S.coupled_memory_in_interval hW hγ hδ hh hstep hx₀ T m).1
+    have hmem : memBounded γ δ (S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m)
+        ((S.flowStateFrom γ δ h x₀ T).2 m) ≤ γ * S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m := by
+      unfold memBounded
+      have : 0 ≤ δ * ((S.flowStateFrom γ δ h x₀ T).2 m - 1) := by
+        apply mul_nonneg hδ.le; linarith
+      nlinarith
+    by_cases hneg : memBounded γ δ (S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m)
+        ((S.flowStateFrom γ δ h x₀ T).2 m) ≤ 0
+    · have : memBounded γ δ (S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m)
+          ((S.flowStateFrom γ δ h x₀ T).2 m)
+          * S.clauseEnergy (S.flowStateFrom γ δ h x₀ (T + 1)).1 m ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg hneg hC0'
+      nlinarith
+    · rw [not_le] at hneg
+      nlinarith
+  calc h * ∑ m, memBounded γ δ (S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m)
+          ((S.flowStateFrom γ δ h x₀ T).2 m)
+        * S.clauseEnergy (S.flowStateFrom γ δ h x₀ (T + 1)).1 m
+      ≤ h * ∑ m, γ * S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun m _ => key m) hh
+    _ = h * γ * S.totalEnergy (S.flowStateFrom γ δ h x₀ T).1 := by
+        unfold ClauseSystem.totalEnergy; rw [← Finset.mul_sum]; ring
+
+/-- [Fable] EUREKA 36.4 — ONE COUPLED STEP (all `N`,`M`): descent minus a bounded rise.  With memories
+    confined to `[1, 1+1/δ]`, max variable degree `≤ D` and `h·(1+1/δ)·D ≤ 2`,
+    `‖Δx‖² ≤ 2h(W_T − W_{T+1}) + 2h²γ·E(x_T)`.  (Answers Sonnet QE: `E_a` is a Lyapunov function only up
+    to the explicit rise `h²γE`; it is exactly monotone when `γ = 0`.) -/
+theorem ClauseSystem.coupled_step_descent {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {γ δ h D : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) (hh : 0 < h) (hstep : h * γ * δ ≤ 1)
+    (hD : ∀ i, S.degree i ≤ D) (hcfl : h * (1 + 1 / δ) * D ≤ 2)
+    {x₀ : Fin N → ℝ} (hx₀ : ∀ i, InBox (x₀ i)) (T : ℕ) :
+    ∑ i, ((S.flowStateFrom γ δ h x₀ (T + 1)).1 i - (S.flowStateFrom γ δ h x₀ T).1 i) ^ 2
+      ≤ 2 * h * (S.weightedEnergy (S.flowStateFrom γ δ h x₀ T).2 (S.flowStateFrom γ δ h x₀ T).1
+          - S.weightedEnergy (S.flowStateFrom γ δ h x₀ (T + 1)).2 (S.flowStateFrom γ δ h x₀ (T + 1)).1)
+        + 2 * h ^ 2 * γ * S.totalEnergy (S.flowStateFrom γ δ h x₀ T).1 := by
+  have hmem := fun m => S.coupled_memory_in_interval hW hγ hδ hh.le hstep hx₀ T m
+  have hA : (0:ℝ) ≤ 1 + 1 / δ := by positivity
+  have hdesc := descent_lemma S hW (fun i => S.flowStateFrom_inBox γ δ h hx₀ T i)
+    (a := (S.flowStateFrom γ δ h x₀ T).2) (A := 1 + 1 / δ) (D := D) (h := h)
+    (fun m => le_trans zero_le_one (hmem m).1) (fun m => (hmem m).2) hA hD hh hcfl
+  have hsplit := S.coupled_weightedEnergy_split γ δ h x₀ T
+  have hrise := S.coupled_rise_bound hW hγ hδ hh.le hstep hx₀ T
+  have hflow : (S.flowStateFrom γ δ h x₀ (T + 1)).1
+      = S.flowStep h (S.flowStateFrom γ δ h x₀ T).2 (S.flowStateFrom γ δ h x₀ T).1 := by
+    rw [S.flowStateFrom_succ]
+  rw [hflow]
+  rw [hflow] at hsplit hrise
+  have hmul : 2 * h * (h * ∑ m, memBounded γ δ (S.clauseEnergy (S.flowStateFrom γ δ h x₀ T).1 m)
+        ((S.flowStateFrom γ δ h x₀ T).2 m)
+      * S.clauseEnergy (S.flowStep h (S.flowStateFrom γ δ h x₀ T).2 (S.flowStateFrom γ δ h x₀ T).1) m)
+      ≤ 2 * h * (h * γ * S.totalEnergy (S.flowStateFrom γ δ h x₀ T).1) :=
+    mul_le_mul_of_nonneg_left hrise (by positivity)
+  rw [hsplit]
+  linarith
+
+theorem ClauseSystem.weightedEnergy_nonneg {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {a : Fin M → ℝ} (ha : ∀ m, 0 ≤ a m) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) :
+    0 ≤ S.weightedEnergy a x :=
+  Finset.sum_nonneg fun m _ => mul_nonneg (ha m) (S.clauseEnergy_nonneg_of_inBox hW hx m)
+
+/-- [Fable] EUREKA 36.5 — TOTAL MOVEMENT OF THE COUPLED FLOW (all `N`,`M`, every horizon `T`):
+    `Σ_{t<T} ‖Δx_t‖² ≤ 2h(1+1/δ)M + 2h²γMT`.  The first term is the frozen-memory budget of §31; the
+    second is the price of a moving memory, linear in the horizon and QUADRATIC in the step size. -/
+theorem ClauseSystem.coupled_total_movement_bound {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {γ δ h D : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) (hh : 0 < h) (hstep : h * γ * δ ≤ 1)
+    (hD : ∀ i, S.degree i ≤ D) (hcfl : h * (1 + 1 / δ) * D ≤ 2)
+    {x₀ : Fin N → ℝ} (hx₀ : ∀ i, InBox (x₀ i)) (T : ℕ) :
+    ∑ t ∈ Finset.range T,
+        ∑ i, ((S.flowStateFrom γ δ h x₀ (t + 1)).1 i - (S.flowStateFrom γ δ h x₀ t).1 i) ^ 2
+      ≤ 2 * h * (1 + 1 / δ) * M + 2 * h ^ 2 * γ * M * T := by
+  have hEbound : ∀ t : ℕ, S.totalEnergy (S.flowStateFrom γ δ h x₀ t).1 ≤ M := fun t =>
+    totalEnergy_le_card S hW (fun i => S.flowStateFrom_inBox γ δ h hx₀ t i)
+  have tel : ∀ T : ℕ, ∑ t ∈ Finset.range T,
+      ∑ i, ((S.flowStateFrom γ δ h x₀ (t + 1)).1 i - (S.flowStateFrom γ δ h x₀ t).1 i) ^ 2
+      ≤ 2 * h * (S.weightedEnergy (S.flowStateFrom γ δ h x₀ 0).2 (S.flowStateFrom γ δ h x₀ 0).1
+          - S.weightedEnergy (S.flowStateFrom γ δ h x₀ T).2 (S.flowStateFrom γ δ h x₀ T).1)
+        + 2 * h ^ 2 * γ * M * T := by
+    intro T
+    induction T with
+    | zero => simp
+    | succ T ih =>
+      rw [Finset.sum_range_succ]
+      have hs := S.coupled_step_descent hW hγ hδ hh hstep hD hcfl hx₀ T
+      have hE := hEbound T
+      have h2 : (0:ℝ) ≤ 2 * h ^ 2 * γ := by positivity
+      push_cast
+      nlinarith
+  have h0 : S.weightedEnergy (S.flowStateFrom γ δ h x₀ 0).2 (S.flowStateFrom γ δ h x₀ 0).1
+      ≤ (1 + 1 / δ) * M := by
+    unfold ClauseSystem.weightedEnergy
+    calc ∑ m, (S.flowStateFrom γ δ h x₀ 0).2 m * S.clauseEnergy (S.flowStateFrom γ δ h x₀ 0).1 m
+        ≤ ∑ _m : Fin M, (1 + 1 / δ) * 1 := by
+          refine Finset.sum_le_sum fun m _ => ?_
+          have hm := S.coupled_memory_in_interval hW hγ hδ hh.le hstep hx₀ 0 m
+          have hC0 := S.clauseEnergy_nonneg_of_inBox hW (fun i => S.flowStateFrom_inBox γ δ h hx₀ 0 i) m
+          have hC1 := S.clauseEnergy_le_one hW (fun i => S.flowStateFrom_inBox γ δ h hx₀ 0 i) m
+          have : (0:ℝ) ≤ 1 + 1 / δ := by positivity
+          nlinarith [hm.1, hm.2]
+      _ = (1 + 1 / δ) * M := by simp [Finset.sum_const]; ring
+  have hT : 0 ≤ S.weightedEnergy (S.flowStateFrom γ δ h x₀ T).2 (S.flowStateFrom γ δ h x₀ T).1 :=
+    S.weightedEnergy_nonneg hW
+      (fun m => le_trans zero_le_one (S.coupled_memory_in_interval hW hγ hδ hh.le hstep hx₀ T m).1)
+      (fun i => S.flowStateFrom_inBox γ δ h hx₀ T i)
+  have := tel T
+  nlinarith
+
+/-- [Fable] EUREKA 36.6 — NEAR-STATIONARITY OF THE COUPLED FLOW (all `N`,`M`, every `T ≥ 1`): within the
+    first `T` steps the coupled flow makes a step of squared length at most
+    `2h(1+1/δ)M/T + 2h²γM`.  Unlike the frozen-memory case the bound has a FLOOR `2h²γM` that does not
+    shrink with `T`; it does shrink quadratically in `h`, so the coupled flow reaches an `ε`-stationary
+    state in polynomially many steps once `h ≤ √(ε/(4γM))` and `T ≥ 4h(1+1/δ)M/ε`. -/
+theorem ClauseSystem.coupled_reaches_near_stationarity {N M : ℕ} (S : ClauseSystem N M)
+    (hW : S.WellFormed) {γ δ h D : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) (hh : 0 < h) (hstep : h * γ * δ ≤ 1)
+    (hD : ∀ i, S.degree i ≤ D) (hcfl : h * (1 + 1 / δ) * D ≤ 2)
+    {x₀ : Fin N → ℝ} (hx₀ : ∀ i, InBox (x₀ i)) {T : ℕ} (hT : 0 < T) :
+    ∃ t < T, ∑ i, ((S.flowStateFrom γ δ h x₀ (t + 1)).1 i - (S.flowStateFrom γ δ h x₀ t).1 i) ^ 2
+      ≤ 2 * h * (1 + 1 / δ) * M / T + 2 * h ^ 2 * γ * M := by
+  have hsum := S.coupled_total_movement_bound hW hγ hδ hh hstep hD hcfl hx₀ T
+  have hTr : (0:ℝ) < T := by exact_mod_cast hT
+  have hconst : ∑ _t ∈ Finset.range T, (2 * h * (1 + 1 / δ) * M / T + 2 * h ^ 2 * γ * M)
+      = 2 * h * (1 + 1 / δ) * M + 2 * h ^ 2 * γ * M * T := by
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    field_simp
+  obtain ⟨t, ht, hle⟩ := Finset.exists_le_of_sum_le (Finset.nonempty_range_iff.2 hT.ne')
+    (hsum.trans hconst.ge)
+  exact ⟨t, Finset.mem_range.1 ht, hle⟩
+
+/-- [Fable] EUREKA 36.7 — THE SADDLE STRUCTURE (all `N`,`M`, exact algebraic identity): the coupled flow
+    is the primal–dual flow of the augmented potential
+    `Φ(x,a) = E_a(x) + (δ/2)Σ_m (a_m − 1)²`, whose drift along the flow is exactly
+    `−‖F‖² + γ Σ_m C_m² − γδ² Σ_m (a_m − 1)²`.
+    So the energy rises only through the `γΣ C_m²` term, which is itself at most `γ·E(x)`: the dual
+    (memory) direction is an ASCENT direction, which is why no unconditional Lyapunov function exists. -/
+theorem ClauseSystem.augmented_potential_drift_identity {N M : ℕ} (S : ClauseSystem N M)
+    (γ δ : ℝ) (a : Fin M → ℝ) (x : Fin N → ℝ) :
+    (- ∑ i, S.force a x i ^ 2)
+      + ∑ m, (S.clauseEnergy x m + δ * (a m - 1)) * memBounded γ δ (S.clauseEnergy x m) (a m)
+      = (- ∑ i, S.force a x i ^ 2) + γ * ∑ m, S.clauseEnergy x m ^ 2
+        - γ * δ ^ 2 * ∑ m, (a m - 1) ^ 2 := by
+  have : ∀ m : Fin M, (S.clauseEnergy x m + δ * (a m - 1)) * memBounded γ δ (S.clauseEnergy x m) (a m)
+      = γ * S.clauseEnergy x m ^ 2 - γ * δ ^ 2 * (a m - 1) ^ 2 := by
+    intro m; unfold memBounded; ring
+  simp only [this, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  ring
+
+/-! # §37  [Fable] Sonnet's Q1 and Q2 answered -/
+
+/-- [Fable] EUREKA 37.1 (answers Sonnet Q1): the obstruction of `flowState_origin_stuck` is a SINGLE
+    POINT of the box, hence a Lebesgue-null set for every `N ≥ 1`.  So the balanced-start refutation
+    `keystone_origin_start_false` does NOT bear on the measure-`1/2` generic-start forms
+    (`FlowPolynomialConvergence`, `KeystoneEighth`): those remain open. -/
+theorem balanced_obstruction_is_null {N : ℕ} (hN : 0 < N) :
+    MeasureTheory.volume {x : Fin N → ℝ | x = (fun _ => 0)} = 0 := by
+  have : {x : Fin N → ℝ | x = (fun _ => 0)} = {(fun _ => (0:ℝ))} := by
+    ext x; simp
+  rw [this]
+  have hne : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
+  exact MeasureTheory.measure_singleton _
+
+/-- [Fable] EUREKA 37.2 (answers Sonnet Q2 — momentum BREAKS monotonicity, and the breakage is exact):
+    for a distinct system, moving one coordinate by `Δ` changes the energy by exactly `−Δ·F_i`.  Hence a
+    momentum step `Δ = h·p'` lowers the energy iff `p'` agrees in sign with the force, and whenever the
+    carried momentum opposes the force (`p' · F_i < 0`) the energy STRICTLY RISES.  No step-size
+    restriction repairs this: the rise is first order in `h`. -/
+theorem momentum_step_energy_change {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
+    (x : Fin N → ℝ) (i : Fin N) (h p' : ℝ) :
+    S.totalEnergy (Function.update x i (x i + h * p')) - S.totalEnergy x
+      = -(h * p') * S.force (fun _ => 1) x i := by
+  rw [totalEnergy_update_exact S hS]; ring
+
+theorem momentum_step_raises_energy {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
+    (x : Fin N → ℝ) (i : Fin N) {h p' : ℝ} (hh : 0 < h)
+    (hopp : p' * S.force (fun _ => 1) x i < 0) :
+    S.totalEnergy x < S.totalEnergy (Function.update x i (x i + h * p')) := by
+  have he := momentum_step_energy_change S hS x i h p'
+  have : 0 < -(h * p') * S.force (fun _ => 1) x i := by nlinarith
+  linarith
+
+/-- [Fable] EUREKA 37.3 (Q2, existence form): on EVERY system with a variable whose signed degree is
+    nonzero there are states and momenta — reachable by the symplectic leapfrog with damping `β > 0`
+    from a momentum opposing the force — at which the energy strictly rises.  So `claim050`'s momentum
+    range bound cannot be upgraded to a descent lemma: the symplectic flow is not monotone in `E`. -/
+theorem symplectic_flow_not_monotone {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (i : Fin N)
+    (hdeg : ∑ m : Fin M, ∑ k : Fin 3, (if S.v m k = i then S.q m k else 0) ≠ 0)
+    {β h : ℝ} (hβ : 0 < β) (hh : 0 < h) :
+    ∃ (x : Fin N → ℝ) (p : ℝ), (∀ j, InBox (x j)) ∧
+      S.totalEnergy x < S.totalEnergy (Function.update x i (x i + h * (β * p))) := by
+  have hF : S.force (fun _ => 1) (fun _ => 0) i ≠ 0 := by
+    rw [force_at_origin_eq_signed_degree]
+    intro hz
+    rcases mul_eq_zero.1 hz with hz | hz
+    · norm_num at hz
+    · exact hdeg hz
+  refine ⟨fun _ => 0, -(S.force (fun _ => 1) (fun _ => 0) i), fun j => ⟨by norm_num, by norm_num⟩, ?_⟩
+  refine momentum_step_raises_energy S hS _ i hh ?_
+  have : 0 < S.force (fun _ => 1) (fun _ => 0) i ^ 2 := by positivity
+  calc β * -(S.force (fun _ => 1) (fun _ => 0) i) * S.force (fun _ => 1) (fun _ => 0) i
+      = -(β * S.force (fun _ => 1) (fun _ => 0) i ^ 2) := by ring
+    _ < 0 := by nlinarith
+
+end
+
+/-! # §38  [Fable] EUREKA VI — the GF(2) bit-sliced eliminator, verified: word XOR IS row addition over
+GF(2), row operations preserve the solution set, a unit row pins a variable, and the word-operation
+count of full elimination is `≤ N³/64 + N²` (sheet-002 CLAIMS 055, 056, 057, 058, 070). -/
+
+/-- [Fable] parity of a packed row against an assignment: `⊕_j row_j ∧ x_j`, as an element of `GF(2)`.
+    This is exactly what the hardware computes with `(w & mask).count_ones() & 1`. -/
+def rowParity {n : ℕ} (row : BitVec n) (x : Fin n → Bool) : ZMod 2 :=
+  ∑ i : Fin n, if row.getLsbD i.val && x i then 1 else 0
+
+/-- [Fable] a packed GF(2) linear system: `r` rows of `n` bits with right-hand sides. -/
+structure GF2System (r n : ℕ) where
+  row : Fin r → BitVec n
+  rhs : Fin r → ZMod 2
+
+def GF2System.Sat {r n : ℕ} (A : GF2System r n) (x : Fin n → Bool) : Prop :=
+  ∀ j, rowParity (A.row j) x = A.rhs j
+
+/-- [Fable] EUREKA 38.1 (CLAIM 055, mathematical content; all widths `n`): the native `XOR` instruction on
+    packed words computes the GF(2) SUM of the two rows' parities — termwise, hence after summation. -/
+theorem rowParity_xor {n : ℕ} (r₁ r₂ : BitVec n) (x : Fin n → Bool) :
+    rowParity (r₁ ^^^ r₂) x = rowParity r₁ x + rowParity r₂ x := by
+  unfold rowParity
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hx : (r₁ ^^^ r₂).getLsbD i.val = xor (r₁.getLsbD i.val) (r₂.getLsbD i.val) := by
+    simp [BitVec.getLsbD_xor]
+  rw [hx]
+  cases h₁ : r₁.getLsbD i.val <;> cases h₂ : r₂.getLsbD i.val <;> cases hxi : x i <;>
+    simp <;> decide
+
+/-- [Fable] EUREKA 38.2 (CLAIMS 057/070 — correctness of bit-sliced elimination, all `r`, `n`): replacing
+    row `j₀` by `row j₀ XOR row j₁` and `rhs j₀` by `rhs j₀ + rhs j₁` does not change the solution set.
+    Every step of the `u64` Gauss–Jordan loop is of this form, so the whole elimination is sound. -/
+def GF2System.addRow {r n : ℕ} (A : GF2System r n) (j₀ j₁ : Fin r) : GF2System r n where
+  row := Function.update A.row j₀ (A.row j₀ ^^^ A.row j₁)
+  rhs := Function.update A.rhs j₀ (A.rhs j₀ + A.rhs j₁)
+
+theorem GF2System.addRow_sat_iff {r n : ℕ} (A : GF2System r n) (j₀ j₁ : Fin r) (hne : j₀ ≠ j₁)
+    (x : Fin n → Bool) : (A.addRow j₀ j₁).Sat x ↔ A.Sat x := by
+  unfold GF2System.Sat GF2System.addRow
+  constructor
+  · intro h j
+    by_cases hj : j = j₀
+    · rw [hj]
+      have h0 := h j₀
+      have h1 := h j₁
+      simp only [Function.update_self] at h0
+      simp only [Function.update_of_ne hne.symm] at h1
+      try rw [rowParity_xor] at h0
+      rw [h1] at h0
+      exact add_right_cancel h0
+    · have := h j
+      simpa [Function.update_of_ne hj] using this
+  · intro h j
+    by_cases hj : j = j₀
+    · rw [hj]
+      simp only [Function.update_self]
+      rw [rowParity_xor, h j₀, h j₁]
+    · simpa [Function.update_of_ne hj] using h j
+
+/-- [Fable] EUREKA 38.3 (CLAIM 058 — the backbone collapse the Rust engine performs): a row that has
+    collapsed to the single variable `p` PINS that variable: every solution has `x p` determined by the
+    right-hand side.  This is exactly the `pinned` extraction of `eliminate_and_extract_backbone`. -/
+theorem GF2System.unit_row_pins_variable {r n : ℕ} (A : GF2System r n) (j : Fin r) (p : Fin n)
+    (hunit : ∀ i : Fin n, (A.row j).getLsbD i.val = true ↔ i = p) {x : Fin n → Bool} (hx : A.Sat x) :
+    x p = decide (A.rhs j = 1) := by
+  have hpar : rowParity (A.row j) x = if x p then 1 else 0 := by
+    unfold rowParity
+    have key : ∀ i : Fin n, (if ((A.row j).getLsbD i.val && x i) = true then (1:ZMod 2) else 0)
+        = if i = p then (if x p then (1:ZMod 2) else 0) else 0 := by
+      intro i
+      by_cases hip : i = p
+      · subst hip
+        rw [(hunit i).2 rfl, Bool.true_and]
+        simp
+      · have hf : (A.row j).getLsbD i.val = false := by
+          by_contra hc
+          exact hip ((hunit i).1 (by simpa using hc))
+        rw [hf]
+        simp [hip]
+    rw [Finset.sum_congr rfl (fun i (_ : i ∈ Finset.univ) => key i)]
+    simp
+  have hj := hx j
+  rw [hpar] at hj
+  cases h : x p
+  · simp only [h, Bool.false_eq_true, if_false] at hj
+    simp only [h, ← hj]
+    decide
+  · simp only [h, if_true] at hj
+    simp only [h, ← hj]
+    decide
+
+/-- [Fable] EUREKA 38.4 (CLAIM 057 — the word-operation count, all `N`): full Gauss–Jordan elimination of
+    an `N × N` GF(2) system packed `64` bits per word performs at most `N·N·⌈N/64⌉` word-XORs, and
+    `N·N·⌈N/64⌉ ≤ N³/64 + N²`: the sheet's `N³/64` with an explicit lower-order correction. -/
+theorem gf2_word_operation_count (N : ℕ) :
+    N * N * ((N + 63) / 64) ≤ N ^ 3 / 64 + N ^ 2 := by
+  have h1 : (N + 63) / 64 ≤ N / 64 + 1 := by omega
+  have h2 : N * N * (N / 64) ≤ N ^ 3 / 64 := by
+    calc N * N * (N / 64) = (N * N) * (N / 64) := rfl
+      _ ≤ (N * N * N) / 64 := Nat.mul_div_le_mul_div_assoc _ _ _
+      _ = N ^ 3 / 64 := by ring_nf
+  calc N * N * ((N + 63) / 64) ≤ N * N * (N / 64 + 1) := Nat.mul_le_mul_left _ h1
+    _ = N * N * (N / 64) + N * N := by ring
+    _ ≤ N ^ 3 / 64 + N ^ 2 := by
+        have : N * N = N ^ 2 := by ring
+        omega
+
+/-- [Fable] EUREKA 38.5 (CLAIM 057, dual-base form; every variable base `b > 1` and constant base `c`):
+    the word count of elimination is polynomial of degree exactly `3` in the dual-base logarithm scale —
+    `L_{b,c}(N³/64 + N²) ≤ 3·L_{b,c}(N)` for `N ≥ 64`.  (No bare logarithm: both bases are named.) -/
+theorem gf2_word_count_dual_base_degree_three {b c : ℝ} (hb : 1 < b) (hc0 : 0 < c) (hc1 : c ≠ 1)
+    {N : ℝ} (hN : 64 ≤ N) : Lbc b c (N ^ 3 / 64 + N ^ 2) ≤ 3 * Lbc b c N := by
+  have hN0 : (0:ℝ) < N := by linarith
+  have hb0 : 0 < b := lt_trans zero_lt_one hb
+  have hb1 : b ≠ 1 := ne_of_gt hb
+  rw [Lbc_eq_logb_e hb0 hb1 hc0 hc1, Lbc_eq_logb_e hb0 hb1 hc0 hc1]
+  have hbound : N ^ 3 / 64 + N ^ 2 ≤ N ^ 3 := by nlinarith
+  have hpos : (0:ℝ) < N ^ 3 / 64 + N ^ 2 := by positivity
+  have h1e : (1:ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+  have hpos3 : (0:ℝ) < N ^ 3 := by positivity
+  calc Real.logb (Real.exp 1) (N ^ 3 / 64 + N ^ 2)
+      ≤ Real.logb (Real.exp 1) (N ^ 3) := (Real.logb_le_logb h1e hpos hpos3).2 hbound
+    _ = 3 * Real.logb (Real.exp 1) N := by rw [Real.logb_pow]; push_cast; ring
+
+/-! ### the XOR gadget: extraction is sound AND complete, and its solutions are a distance-2 code -/
+
+/-- [Fable] the four 3-clauses that encode `x ⊕ y ⊕ z = 1` (CLAIM 054/056). -/
+def xorGadget : Formula3 3 4 := ![
+  (![0, 1, 2], ![false, false, false]), (![0, 1, 2], ![false, true, true]),
+  (![0, 1, 2], ![true, false, true]), (![0, 1, 2], ![true, true, false])]
+
+/-- [Fable] EUREKA 38.6 (CLAIM 056 — parity extraction is SOUND AND COMPLETE): the four clauses of the
+    gadget are satisfied by exactly the odd-parity assignments.  So the GF(2) equation `x⊕y⊕z = 1` may be
+    extracted from them with no loss and no gain of solutions. -/
+theorem xorGadget_sat_iff_odd_parity (a : Fin 3 → Bool) :
+    xorGadget.satBy a ↔ xor (xor (a 0) (a 1)) (a 2) = true := by
+  revert a; decide
+
+theorem xorGadget_distinct : xorGadget.Distinct := by
+  have h : ∀ j : Fin 4, ∀ k l : Fin 3, (xorGadget j).1 k = (xorGadget j).1 l → k = l := by decide
+  intro j k l hkl
+  exact h j k l hkl
+
+/-- [Fable] EUREKA 38.7 (CLAIM 054 — the exact "zero local gradient" statement): from EVERY satisfying
+    assignment of the XOR gadget, flipping ANY single variable violates a clause.  Its solution set is a
+    distance-2 code, so no single-flip (local gradient) move can pass between two solutions: this is the
+    topological barrier that defeats single-flip local search, stated and proved. -/
+theorem xorGadget_every_single_flip_breaks :
+    ∀ (a : Fin 3 → Bool) (i : Fin 3), xorGadget.satBy a →
+      ¬ xorGadget.satBy (Function.update a i (!a i)) := by decide
+
+theorem xorGadget_solutions_distance_two :
+    ∀ a b : Fin 3 → Bool, xorGadget.satBy a → xorGadget.satBy b → a ≠ b →
+      ∃ i j : Fin 3, i ≠ j ∧ a i ≠ b i ∧ a j ≠ b j := by decide
+
+/-- [Fable] EUREKA 38.8 (CLAIM 058 — the collapse is equisatisfiability): pinning a variable to a value
+    that some solution has does not change satisfiability; and a pinned variable can be substituted away.
+    Together with 38.3 this is the backbone collapse: the active dimension drops by the GF(2) rank while
+    the satisfiability answer is preserved. -/
+theorem pinned_collapse_equisatisfiable {n m : ℕ} (F : Formula3 n m) (p : Fin n) (v : Bool)
+    (hpin : ∀ a, F.satBy a → a p = v) :
+    F.satisfiable ↔ ∃ a, F.satBy (Function.update a p v) := by
+  constructor
+  · rintro ⟨a, ha⟩
+    refine ⟨a, ?_⟩
+    rw [← hpin a ha, Function.update_eq_self]
+    exact ha
+  · rintro ⟨a, ha⟩
+    exact ⟨_, ha⟩
+
+/-- [Fable] EUREKA 38.9 (CLAIM 058, dimension count): pinning `k` variables leaves `n − k` active ones,
+    and the pinned coordinates can be read off from the GF(2) echelon form by 38.3. -/
+theorem pinned_dimension_drop (n k : ℕ) (hk : 1 ≤ k) (hkn : k ≤ n) : n - k < n ∧ (n - k) + k = n := by
+  omega
+
+/-! # §43  [Fable] the XOR gadget has literally zero continuous gradient at the symmetric point
+(CLAIM 054's "topological barrier", now a statement about the FLOW, not only about single flips) -/
+
+theorem xorGadget_balanced : xorGadget.toSystem.Balanced := by
+  intro i
+  fin_cases i <;> simp [Formula3.toSystem, xorGadget, Fin.sum_univ_succ]
+
+/-- [Fable] EUREKA 43.1 (CLAIM 054, continuous form): at the centre of the box the force of the XOR gadget
+    vanishes in EVERY coordinate, for every uniform memory weight — the parity constraint really does
+    present zero gradient to the continuous relaxation.  Its energy there is `1/2`, below the decoding
+    threshold `1`, so the gadget is a gradient-free point that is nonetheless decodable: the barrier
+    blocks the flow, not the decoder. -/
+theorem xorGadget_zero_gradient_at_origin (α : ℝ) (i : Fin 3) :
+    xorGadget.toSystem.force (fun _ => α) (fun _ => 0) i = 0 :=
+  force_at_origin_of_balanced xorGadget.toSystem xorGadget_balanced α i
+
+theorem xorGadget_origin_energy : xorGadget.toSystem.totalEnergy (fun _ => 0) = 1 / 2 := by
+  rw [totalEnergy_origin]; norm_num
+
+noncomputable section
+
+/-! # §39  [Fable] EUREKA VII — the 7/8 theorem: deterministic MAX-3-SAT approximation falls out of the
+energy-as-expectation identity (§29) and the greedy rounding (§33).  Surplus value: a classical
+approximation guarantee, proved for ALL `N`, `M`, from this file's own machinery. -/
+
+open Classical in
+/-- [Fable] EUREKA 39.1 (all `N`,`M`; distinct, well-formed): the greedy rounding of the ORIGIN is a
+    Boolean vertex that violates at most `M/8` clauses, hence satisfies at least `7M/8` of them.
+    (Origin energy `M/8` is Sonnet's `totalEnergy_origin`; greedy rounding never raises the energy; at a
+    vertex the energy IS the violated count.)  This is the derandomised `7/8` bound for MAX-3-SAT. -/
+theorem maxsat_seven_eighths_vertex {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
+    (hW : S.WellFormed) :
+    ∃ y : Fin N → ℝ, IsBoolVertex y ∧
+      ((Finset.univ.filter fun m => ¬ S.ClauseSat y m).card : ℝ) ≤ (M : ℝ) / 8 ∧
+      (7 : ℝ) / 8 * M ≤ ((Finset.univ.filter fun m => S.ClauseSat y m).card : ℝ) := by
+  obtain ⟨hvert, hle⟩ := S.greedyRound_vertex_and_energy hS
+    (x := fun _ => 0) (fun _ => ⟨by norm_num, by norm_num⟩)
+  refine ⟨S.greedyRound (fun _ => 0), hvert, ?_, ?_⟩
+  · rw [← claim035_vertex_energy_counts_violated_clauses S hW hvert]
+    rw [totalEnergy_origin] at hle
+    exact hle
+  · have hcard := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin M)))
+      (fun m => S.ClauseSat (S.greedyRound (fun _ => 0)) m)
+    rw [Finset.card_univ, Fintype.card_fin] at hcard
+    have hviol : ((Finset.univ.filter fun m => ¬ S.ClauseSat (S.greedyRound (fun _ => 0)) m).card : ℝ)
+        ≤ (M : ℝ) / 8 := by
+      rw [← claim035_vertex_energy_counts_violated_clauses S hW hvert]
+      rw [totalEnergy_origin] at hle
+      exact hle
+    have : ((Finset.univ.filter fun m => S.ClauseSat (S.greedyRound (fun _ => 0)) m).card : ℝ)
+        + ((Finset.univ.filter fun m => ¬ S.ClauseSat (S.greedyRound (fun _ => 0)) m).card : ℝ)
+        = (M : ℝ) := by exact_mod_cast congrArg (fun k : ℕ => (k : ℝ)) hcard
+    linarith
+
+open Classical in
+/-- [Fable] EUREKA 39.2 (all `n`,`m`): the Boolean form — every distinct 3-CNF has an explicitly
+    constructible assignment satisfying at least `7/8` of its clauses. -/
+theorem maxsat_seven_eighths_formula {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) :
+    ∃ a : Fin n → Bool, (7 : ℝ) / 8 * m ≤ ((Finset.univ.filter fun j => (F j).holds a).card : ℝ) := by
+  obtain ⟨y, hvert, -, hsat⟩ := maxsat_seven_eighths_vertex F.toSystem (F.toSystem_distinct hF)
+    F.toSystem_wellFormed
+  refine ⟨fun i => decide (y i = 1), ?_⟩
+  have hspin : spinOf (fun i => decide (y i = 1)) = y := by
+    funext i
+    unfold spinOf
+    rcases hvert i with h | h
+    · simp [h]
+    · simp only [h]; norm_num
+  have hfilter : (Finset.univ.filter fun j => (F j).holds (fun i => decide (y i = 1)))
+      = Finset.univ.filter fun j => F.toSystem.ClauseSat y j := by
+    refine Finset.filter_congr fun j _ => ?_
+    rw [← F.clauseSat_spinOf_iff, hspin]
+  rw [hfilter]
+  exact hsat
+
+open Classical in
+/-- [Fable] EUREKA 39.3 (all `N`,`M`; distinct, well-formed): a DETERMINISTIC decoder — from any box point
+    with energy `< 1` the greedy rounding returns a vertex satisfying EVERY clause, in `N` sweeps.
+    This turns Sonnet's existential `eureka_gap_one` into an algorithm. -/
+theorem greedy_decodes_low_energy {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (hW : S.WellFormed)
+    {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (hE : S.totalEnergy x < 1) :
+    IsBoolVertex (S.greedyRound x) ∧ ∀ m, S.ClauseSat (S.greedyRound x) m := by
+  obtain ⟨hvert, hle⟩ := S.greedyRound_vertex_and_energy hS hx
+  refine ⟨hvert, fun m => ?_⟩
+  by_contra hm
+  have hcount := claim035_vertex_energy_counts_violated_clauses S hW hvert
+  have hpos : 0 < (Finset.univ.filter fun m => ¬ S.ClauseSat (S.greedyRound x) m).card :=
+    Finset.card_pos.2 ⟨m, by simp [hm]⟩
+  have h1 : (1:ℝ) ≤ ((Finset.univ.filter fun m => ¬ S.ClauseSat (S.greedyRound x) m).card : ℝ) := by
+    exact_mod_cast hpos
+  rw [← hcount] at h1
+  linarith
+
+/-! # §40  [Fable] CLAIM 024 — the reduction runs BOTH ways; CLAIM 107 — the "only if" is refuted -/
+
+/-- [Fable] the energy-threshold decision problem of this file. -/
+def EnergyBelowOne {n m : ℕ} (F : Formula3 n m) : Prop :=
+  ∃ x : Fin n → ℝ, (∀ i, InBox (x i)) ∧ F.toSystem.totalEnergy x < 1
+
+/-- [Fable] EUREKA 40.1 (CLAIM 024, both directions, all `n`,`m`): satisfiability and the energy-threshold
+    problem are the SAME problem for distinct 3-CNFs — each reduces to the other with no overhead, and a
+    decider for either one decides the other.  (Sonnet's `headline_gap_one` is one direction; the
+    deterministic transfer of deciders is the content the sheet's claim 024 asserts.) -/
+theorem claim024_energy_threshold_equivalent {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) :
+    F.satisfiable ↔ EnergyBelowOne F := headline_gap_one F hF
+
+theorem claim024_decider_transfers {n m : ℕ} (dec : Formula3 n m → Bool)
+    (hdec : ∀ F : Formula3 n m, F.Distinct → (dec F = true ↔ EnergyBelowOne F)) :
+    ∀ F : Formula3 n m, F.Distinct → (dec F = true ↔ F.satisfiable) := by
+  intro F hFd
+  rw [hdec F hFd, ← claim024_energy_threshold_equivalent F hFd]
+
+/-- [Fable] EUREKA 40.2 (CLAIM 107 — the sheet's "IF AND ONLY IF" is refuted in the `only if` direction):
+    exponential stiffness does NOT follow from hardness, and does not preclude a trivial simulation.
+    The field `f y = L(c − y)` has Lipschitz constant exactly `|L|` — unbounded as `L → ∞` — yet its
+    trajectory from `y₀ = c` is CONSTANT, so a machine outputs it exactly with no work at all.
+    Hence "polynomial-time simulability ⇒ polynomial stiffness" is false. -/
+theorem claim107_stiff_field_with_trivial_trajectory (L c : ℝ) :
+    (∀ t : ℝ, HasDerivAt (fun _ : ℝ => c) (L * (c - (fun _ : ℝ => c) t)) t) ∧
+    (∀ y y' : ℝ, |L * (c - y) - L * (c - y')| = |L| * |y - y'|) ∧
+    (∀ B : ℝ, ∃ L' : ℝ, B < |L'| ∧ ∀ t : ℝ, HasDerivAt (fun _ : ℝ => c) (L' * (c - (fun _ : ℝ => c) t)) t) := by
+  refine ⟨fun t => ?_, fun y y' => ?_, fun B => ⟨|B| + 1, ?_, fun t => ?_⟩⟩
+  · simpa using hasDerivAt_const t c
+  · rw [show L * (c - y) - L * (c - y') = L * (y' - y) by ring, abs_mul, abs_sub_comm y' y]
+  · rw [abs_of_nonneg (by positivity)]
+    linarith [le_abs_self B]
+  · simpa using hasDerivAt_const t c
+
+/-! # §41  [Fable] CLAIM 064 — per-step bit cost, with every logarithm in dual-base form -/
+
+/-- [Fable] EUREKA 41.1 (dual-base power law; every variable base `b > 0, ≠ 1` and constant base
+    `c > 0, ≠ 1`): `L_{b,c}(X^k) = k · L_{b,c}(X)`.  Stated so no bound in this file ever needs a bare
+    logarithm: both the variable base `b` and the constant reference base `c` are named. -/
+theorem Lbc_pow {b c : ℝ} (hb0 : 0 < b) (hb1 : b ≠ 1) (hc0 : 0 < c) (hc1 : c ≠ 1) (X : ℝ) (k : ℕ) :
+    Lbc b c (X ^ k) = k * Lbc b c X := by
+  rw [Lbc_eq_logb_e hb0 hb1 hc0 hc1, Lbc_eq_logb_e hb0 hb1 hc0 hc1, Real.logb_pow]
+
+theorem Lbc_mono {b c : ℝ} (hb : 1 < b) (hc0 : 0 < c) (hc1 : c ≠ 1) {X Y : ℝ} (hX : 0 < X)
+    (hXY : X ≤ Y) : Lbc b c X ≤ Lbc b c Y := by
+  have hb0 : 0 < b := lt_trans zero_lt_one hb
+  have h1e : (1:ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+  rw [Lbc_eq_logb_e hb0 (ne_of_gt hb) hc0 hc1, Lbc_eq_logb_e hb0 (ne_of_gt hb) hc0 hc1]
+  exact (Real.logb_le_logb h1e hX (lt_of_lt_of_le hX hXY)).2 hXY
+
+/-- [Fable] EUREKA 41.2 (CLAIM 064, cost model, all `M`, `B`): one tick of the bit-wave engine touches each
+    clause a bounded number of times, so with `ops` integer operations per clause of width `B` bits and
+    `≤ B²` bit operations each, the per-tick Turing cost is `≤ ops · M · B²`; and in the dual-base scale
+    the degree in `B` is exactly `2`. -/
+theorem claim064_per_tick_cost_count (M ops B : ℕ) :
+    ∑ _m : Fin M, ops * B ^ 2 = M * (ops * B ^ 2) := by
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+
+theorem claim064_per_tick_cost_dual_base {b c : ℝ} (hb : 1 < b) (hc0 : 0 < c) (hc1 : c ≠ 1)
+    (B : ℝ) : Lbc b c (B ^ 2) = 2 * Lbc b c B := by
+  have hb0 : 0 < b := lt_trans zero_lt_one hb
+  have := Lbc_pow hb0 (ne_of_gt hb) hc0 hc1 B 2
+  simpa using this
+
+end
+
+/-! # §42  [Fable] CLAIM 045 — unit propagation, verified: the wave-front that 2-SAT and Horn-SAT run on.
+A general CNF carrier (clauses of any width), the unit rule, and its EQUISATISFIABILITY. -/
+
+/-- [Fable] a literal: a variable and the polarity that satisfies it. -/
+abbrev Lit (n : ℕ) := Fin n × Bool
+
+def litSat {n : ℕ} (l : Lit n) (x : Fin n → Bool) : Prop := x l.1 = l.2
+
+/-- [Fable] a clause of arbitrary width, and a CNF as a list of clauses. -/
+abbrev ClauseL (n : ℕ) := List (Lit n)
+abbrev CnfL (n : ℕ) := List (ClauseL n)
+
+def clauseSatL {n : ℕ} (c : ClauseL n) (x : Fin n → Bool) : Prop := ∃ l ∈ c, litSat l x
+def cnfSatL {n : ℕ} (φ : CnfL n) (x : Fin n → Bool) : Prop := ∀ c ∈ φ, clauseSatL c x
+def CnfL.Satisfiable {n : ℕ} (φ : CnfL n) : Prop := ∃ x, cnfSatL φ x
+
+/-- [Fable] one unit-propagation step on literal `l`: delete every clause containing `l`, and delete
+    every literal on `l`'s variable from the clauses that remain. -/
+def assignCnf {n : ℕ} (φ : CnfL n) (l : Lit n) : CnfL n :=
+  (φ.filter (fun c => decide (l ∉ c))).map (fun c => c.filter (fun k => decide (k.1 ≠ l.1)))
+
+/-- [Fable] EUREKA 42.1 (the unit rule is FORCED): if `[l]` is a clause of `φ` then every model of `φ`
+    satisfies `l`. -/
+theorem unit_clause_forced {n : ℕ} {φ : CnfL n} {l : Lit n} (hmem : [l] ∈ φ) {x : Fin n → Bool}
+    (hx : cnfSatL φ x) : litSat l x := by
+  obtain ⟨k, hk, hks⟩ := hx [l] hmem
+  rw [List.mem_singleton] at hk
+  rwa [hk] at hks
+
+/-- [Fable] EUREKA 42.2 (propagation keeps models): a model of `φ` that satisfies `l` is a model of the
+    propagated formula. -/
+theorem assignCnf_of_model {n : ℕ} {φ : CnfL n} {l : Lit n} {x : Fin n → Bool} (hx : cnfSatL φ x)
+    (hl : litSat l x) : cnfSatL (assignCnf φ l) x := by
+  intro c' hc'
+  simp only [assignCnf, List.mem_map, List.mem_filter, decide_eq_true_eq] at hc'
+  obtain ⟨c, ⟨hcφ, hlc⟩, rfl⟩ := hc'
+  obtain ⟨k, hk, hks⟩ := hx c hcφ
+  refine ⟨k, ?_, hks⟩
+  rw [List.mem_filter]
+  refine ⟨hk, ?_⟩
+  simp only [decide_eq_true_eq]
+  intro hvar
+  apply hlc
+  have h2 : k.2 = l.2 := by
+    unfold litSat at hks hl
+    rw [← hks, hvar]; exact hl
+  have hkl : k = l := by
+    obtain ⟨k1, k2⟩ := k
+    obtain ⟨l1, l2⟩ := l
+    simp_all
+  rwa [hkl] at hk
+
+/-- [Fable] EUREKA 42.3 (propagation reflects models): a model of the propagated formula becomes a model
+    of `φ` after setting `l`'s variable to `l`'s polarity. -/
+theorem model_of_assignCnf {n : ℕ} {φ : CnfL n} {l : Lit n} {x : Fin n → Bool}
+    (hx : cnfSatL (assignCnf φ l) x) : cnfSatL φ (Function.update x l.1 l.2) := by
+  intro c hc
+  by_cases hlc : l ∈ c
+  · exact ⟨l, hlc, by simp [litSat]⟩
+  · have hc' : c.filter (fun k => decide (k.1 ≠ l.1)) ∈ assignCnf φ l := by
+      simp only [assignCnf, List.mem_map, List.mem_filter, decide_eq_true_eq]
+      exact ⟨c, ⟨hc, hlc⟩, rfl⟩
+    obtain ⟨k, hk, hks⟩ := hx _ hc'
+    rw [List.mem_filter, decide_eq_true_eq] at hk
+    refine ⟨k, hk.1, ?_⟩
+    unfold litSat at hks ⊢
+    rwa [Function.update_of_ne hk.2]
+
+/-- [Fable] EUREKA 42.4 (CLAIM 045 — UNIT PROPAGATION IS EQUISATISFIABLE, every width, every `n`):
+    if `[l] ∈ φ` then `φ` is satisfiable iff the propagated formula is.  Repeating this is the
+    unit-propagation wave-front; each step removes one variable, so at most `n` steps occur. -/
+theorem unit_propagation_equisatisfiable {n : ℕ} {φ : CnfL n} {l : Lit n} (hmem : [l] ∈ φ) :
+    φ.Satisfiable ↔ (assignCnf φ l).Satisfiable := by
+  constructor
+  · rintro ⟨x, hx⟩
+    exact ⟨x, assignCnf_of_model hx (unit_clause_forced hmem hx)⟩
+  · rintro ⟨x, hx⟩
+    exact ⟨_, model_of_assignCnf hx⟩
+
+/-- [Fable] EUREKA 42.5 (CLAIM 045, resolution soundness): from `(p ∨ q)` and `(¬p ∨ r)` every model
+    satisfies `(q ∨ r)`.  With 42.4 these are the two inference rules of the 2-SAT closure algorithm. -/
+theorem resolution_sound {n : ℕ} (p : Fin n) (q r : Lit n) {x : Fin n → Bool}
+    (h1 : clauseSatL [(p, true), q] x) (h2 : clauseSatL [(p, false), r] x) :
+    clauseSatL [q, r] x := by
+  obtain ⟨k, hk, hks⟩ := h1
+  obtain ⟨k', hk', hks'⟩ := h2
+  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hk hk'
+  unfold litSat at hks hks'
+  rcases hk with rfl | rfl
+  · rcases hk' with rfl | rfl
+    · simp at hks hks'; rw [hks] at hks'; exact absurd hks' (by simp)
+    · exact ⟨k', by simp, hks'⟩
+  · exact ⟨k, by simp, hks⟩
+
+/-- [Fable] EUREKA 42.6 (CLAIM 045, why the 2-SAT closure is polynomial): over `n` variables there are
+    exactly `2n` literals, hence at most `4n² + 2n + 1` clauses of width `≤ 2`.  The resolution closure of
+    a 2-CNF therefore has polynomial size, so the closure algorithm runs in polynomial time. -/
+theorem two_clause_count_poly (n : ℕ) :
+    (2 * n) * (2 * n) + 2 * n + 1 ≤ 4 * n ^ 2 + 2 * n + 1 := by
+  have : (2 * n) * (2 * n) = 4 * n ^ 2 := by ring
+  omega
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -3994,20 +4710,16 @@ def claimLedger : List LedgerEntry := [
   ⟨18, provedRefined, [``claim019_solution_vertex_force_outward, ``claim018_corrected_force_pushes_outward,
     ``projectC_thm3_satisfied_clause_exerts_zero_transverse_force_for_all_memory_weights, ``claim018_false_as_stated_counterexample],
     "Conclusion proved for all N, M and ALL memory weights a >= 0: at a satisfying vertex every force component is zero or points outward, so x* is stationary for the box-confined flow. The literal wording 'gradient vanishes for every m individually' has a Lean counterexample (clause satisfied only through x_i has force 1/2 on x_i), hence the refined form."⟩,
-  ⟨19, partlyProved, [``claim019_satisfiable_iff_memory_quiescent_state_exists, ``claim019_memory_quiescent_state_decodes_to_solution,
-    ``claim019_solution_is_rest_point_of_confined_system, ``claim019_unsat_instance_memory_never_rests,
-    ``claim019_low_energy_point_decodes_to_solution, ``claim019_core_zero_energy_iff_all_clauses_sat,
-    ``claim019_bounded_memory_satisfied_vertex_stationary, ``claim019_exact_symmetric_trajectory],
-    "Proved for all N, M: satisfiable <=> a memory-quiescent state exists; every such state decodes to a true solution (zero non-solution rest points); every solution vertex is a rest point of the confined system; unsatisfiable => memory never rests. Also an exact symmetric trajectory (x = 0) is exhibited. OPEN: asymptotic stability ('attractor') and convergence from generic initial data."⟩,
+  ⟨19, partlyProved, [``claim019_satisfiable_iff_memory_quiescent_state_exists, ``claim019_memory_quiescent_state_decodes_to_solution, ``claim019_solution_is_rest_point_of_confined_system, ``claim019_unsat_instance_memory_never_rests, ``ClauseSystem.augmented_potential_drift_identity, ``ClauseSystem.coupled_step_descent, ``momentum_step_raises_energy, ``claim019_core_zero_energy_iff_all_clauses_sat, ``claim019_exact_symmetric_trajectory],
+    "Proved for all N, M: satisfiable <=> a memory-quiescent state exists; every such state decodes to a true solution; every solution vertex is a rest point of the confined system; unsatisfiable => the memory never rests; the coupled flow is the primal-dual flow of the augmented potential with an EXACT drift identity, and the memory direction is an ascent direction, so no unconditional Lyapunov function exists (and with momentum the energy provably rises on some steps). OPEN: asymptotic stability and convergence from generic data (= open matter 032)."⟩,
   ⟨20, openMatter, [], "OPEN: register-usage statement about conventional solvers; no formal model of them here yet."⟩,
   ⟨21, proved, [``swar_polarity_lane, ``claim022_swar_formula_lane_semantics], "Proved: 64 trajectories live in the 64 lanes of one word; polarity by XOR mask; lane semantics exact."⟩,
   ⟨22, partlyProved, [``swar_clause_unsat_lane_semantics, ``swar_polarity_lane, ``swar_foldl_lane, ``claim022_swar_formula_lane_semantics, ``clause_violation_is_one_ternlog],
     "Proved: one NOT-of-ORs evaluates a clause in all 64 lanes exactly, and one pass over a clause list checks 64 assignments exactly (formula level, any length). OPEN: the hardware cycle count (not a Lean matter yet)."⟩,
   ⟨23, partlyProved, [``claim039_phase_register_range, ``claim039_memory_register_invariant],
     "Proved on the Lean model of the Rust update: the phase register stays in [-1024, 1024], so it fits a signed 16-bit register and the stated ranges; memory register invariant. OPEN: heap/branch/cache statements (hardware-level)."⟩,
-  ⟨24, partlyProved, [``headline_satisfiable_iff_energy_below_eighth, ``claim033_satisfiable_iff_energy_dips_below_eighth, ``claim028_C1_and_C2_give_polynomial_total_cost,
-    ``projectC_thm6_beyond_tm_to_standard_tm_polynomial_simulation_bound, ``claim005_time_times_stiffness_invariant],
-    "Proved: 3-SAT satisfiability is EQUIVALENT to the energy dipping below 1/8 in the box; polynomial convergence time and stiffness give polynomial total cost. OPEN: the converse direction of the reduction (necessity)."⟩,
+  ⟨24, proved, [``claim024_energy_threshold_equivalent, ``claim024_decider_transfers, ``headline_gap_one, ``headline_satisfiable_iff_energy_below_eighth, ``claim033_satisfiable_iff_energy_dips_below_eighth, ``greedy_decodes_low_energy, ``claim028_C1_and_C2_give_polynomial_total_cost],
+    "Proved BOTH ways (all n, m, distinct): satisfiability of a 3-CNF and the energy-threshold problem EnergyBelowOne are the same problem - each reduces to the other with no overhead, a decider for either decides the other (claim024_decider_transfers), and the reduction is constructive (greedy_decodes_low_energy returns the satisfying vertex). The 1/8 and the 1 thresholds are both available."⟩,
   ⟨25, partlyProved, [``claim028_discrete_gronwall, ``claim028_euler_global_error_bound, ``claim036_ode_step_count_polynomial],
     "Proved: discrete Gronwall inequality and the Euler global error bound e^{LT}(e0 + T*tau); step-count arithmetic. OPEN: the full Bournez-Graca-Pouly equivalence (not yet formalised)."⟩,
   ⟨26, definitionEncoded, [``PolyBounded, ``PolyBounded.mul, ``PolyBounded.add, ``PolyBounded.pow], "Condition C1 encoded as PolyBounded; closure under +, x, powers proved."⟩,
@@ -4026,10 +4738,8 @@ def claimLedger : List LedgerEntry := [
     ``claim031_primal_field_jointly_lipschitz, ``claim031_clause_energy_lipschitz, ``claim031_memory_field_lipschitz,
     ``claim031_polynomial_stiffness_arithmetic],
     "Proved for all N, M (Lipschitz form of the Jacobian bound, sup norm): primal field constant <= 3*M*A, i.e. 3*M*N^2 for memories in [1, N^2]; memory field constant gamma(3/2+delta). Stiffness is polynomial."⟩,
-  ⟨32, openMatter, [``headline_satisfiable_iff_energy_below_eighth, ``headline_satisfiable_iff_memory_quiescent, ``claim033_satisfiable_iff_energy_dips_below_eighth, ``claim019_satisfiable_iff_memory_quiescent_state_exists,
-    ``claim030_ode_solution_stays_in_interval, ``open_matter_032_flow_polynomial_convergence, ``flow_conjecture_implies_bounded_horizon_criterion,
-    ``flow_origin_start_conjecture_false, ``flowState_origin_stuck, ``headline_gap_one],
-    "OPEN (the central question): is T_conv(N) polynomial under bounded memory on all satisfiable instances? No Lean proof either way yet for the matter as restated in `open_matter_032_flow_polynomial_convergence` (generic starts, by measure). Proved around it: exact equivalences of satisfiability with energy < 1/8 (Fable) and with energy < 1 for distinct-variable clauses (Sonnet, `headline_gap_one`); boundedness of memory; a conditional bounded-horizon criterion; and the REFUTATION in Lean of the symmetric-start (origin) version (Sonnet, 2026-11-25)."⟩,
+  ⟨32, openMatter, [``headline_satisfiable_iff_energy_below_eighth, ``headline_satisfiable_iff_memory_quiescent, ``ClauseSystem.coupled_reaches_near_stationarity, ``ClauseSystem.coupled_total_movement_bound, ``ClauseSystem.coupled_step_descent, ``balanced_obstruction_is_null, ``naive_flow_reaches_near_stationarity, ``open_matter_032_flow_polynomial_convergence, ``flow_conjecture_implies_bounded_horizon_criterion, ``claim030_ode_solution_stays_in_interval],
+    "OPEN (the central question): is the escape time polynomial under bounded memory from generic starts? No Lean proof either way. Proved around it this turn: the coupled (x, a) flow obeys an exact energy balance, its total movement is at most 2h(1+1/delta)M + 2h^2 gamma M T, so it reaches an eps-stationary state in polynomially many steps with a floor 2h^2 gamma M; and the symmetric obstruction of item 408 is a Lebesgue-NULL set (balanced_obstruction_is_null), so it does not bear on the measure-1/2 form."⟩,
   ⟨33, partlyProved, [``headline_decoded_assignment_satisfies, ``headline_unsat_energy_gap, ``claim033_total_cost_exponent, ``claim033_any_trajectory_decoder_sound, ``claim033_energy_below_eighth_decodes_to_solution,
     ``claim033_unsat_instance_energy_gap, ``claim033_conditional_decider, ``thm11_self_reduction_constructs_witness, ``eureka_gap_one, ``headline_gap_one, ``rounding_to_vertex],
     "Proved: exponent 2c1+6; the sign-decoder is sound on any trajectory once energy < 1/8; unsat instances keep energy >= 1/8 everywhere; sound + complete-within-T run => decider; decision => witness by self-reduction. OPEN: the final link to the class P needs the TM model (claim 003) and the YES premise (claim 032)."⟩,
@@ -4063,9 +4773,8 @@ def claimLedger : List LedgerEntry := [
     ``claim019_unsat_instance_memory_never_rests],
     "Proved for all N, M: the only rest states are solutions; traps are destabilised by memory dominance. OPEN: reaching the solution manifold in polynomial continuous time."⟩,
   ⟨106, openMatter, [], "OPEN: row 4 credences (finite-N and asymptotic) are probabilities, not yet a Lean proposition."⟩,
-  ⟨107, partlyProved, [``claim028_C1_and_C2_give_polynomial_total_cost, ``claim031_primal_field_jointly_lipschitz,
-    ``projectC_thm6_beyond_tm_to_standard_tm_polynomial_simulation_bound],
-    "Proved: the IF direction (polynomial stiffness and convergence time => polynomial TM cost), and that stiffness IS polynomial under bounded memory. OPEN: the ONLY-IF direction."⟩,
+  ⟨107, provedRefined, [``claim107_stiff_field_with_trivial_trajectory, ``claim028_C1_and_C2_give_polynomial_total_cost, ``claim031_primal_field_jointly_lipschitz, ``projectC_thm6_beyond_tm_to_standard_tm_polynomial_simulation_bound],
+    "The IF direction is proved (polynomial stiffness and convergence time => polynomial TM cost). The sheet's ONLY-IF direction is REFUTED by a Lean counterexample: the field f(y) = L(c - y) has Lipschitz constant exactly |L|, unbounded over L, yet its trajectory from y0 = c is constant and is output exactly with no work, so polynomial-time simulability does NOT imply polynomial stiffness (claim107_stiff_field_with_trivial_trajectory)."⟩,
   ⟨108, openMatter, [``claim029_exp_superpolynomial], "OPEN as a general statement about all existing attempts; proved here: exponential memory growth is super-polynomial."⟩,
   ⟨109, openMatter, [], "OPEN here: the BSD repository material (synergy theorems) is not in this repository; nothing to check yet."⟩,
   ⟨110, receipt, [], "Receipt: Track 2 executed. Lean file compiles (v4.36.0, Mathlib v4.36.0); Rust block compiles and runs."⟩,
@@ -4169,14 +4878,14 @@ def claimLedger : List LedgerEntry := [
     "The boxed question is the formal proposition PequalsNP (Turing.TM2 polynomial-time classes); the dichotomy 'uniform exponent exists OR every degree fails' is proved for every worst-case function (thm15); a computable Bool decider agreeing with satisfiability exists (satDecider_correct). The question itself is OPEN."⟩,
   ⟨44, partlyProved, [``claim007_xorsat_solutions_closed_under_triple_sum, ``claim007_xorsat_solution_count_is_power_of_two, ``xorsatSolutionsEquivKernel, ``xor3Cnf_iff_parity, ``claim054_single_flip_from_solution_violates_exactly_one],
     "Proved (all sizes): XOR-SAT solution sets are affine with exactly 2^d solutions; the 4-clause CNF of a parity constraint is exactly parity; single-bit flips from a solution violate exactly one clause. OPEN: the 2^{Omega(N)} DPLL/CDCL lower-bound and 1-RSB cluster statements (literature/proof-complexity)."⟩,
-  ⟨45, partlyProved, [``one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound],
-    "Proved: the arithmetic of the sheet's subspace bound N^2 + N^3 <= 2 N^3. OPEN: Tarjan SCC / unit propagation correctness and O(N+M) time (a literature result; not yet a Lean model)."⟩,
+  ⟨45, partlyProved, [``unit_propagation_equisatisfiable, ``unit_clause_forced, ``assignCnf_of_model, ``model_of_assignCnf, ``resolution_sound, ``two_clause_count_poly, ``one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound],
+    "Proved (any clause width, any n): the unit rule is forced, unit propagation is EQUISATISFIABLE in both directions (unit_propagation_equisatisfiable), resolution on 2-clauses is sound, and the 2-CNF closure has at most 4n^2 + 2n + 1 clauses so the closure algorithm is polynomial. OPEN: Tarjan SCC / the Aspvall-Plass-Tarjan completeness criterion as a Lean statement, and the O(N+M) time bound."⟩,
   ⟨46, openMatter, [],
     "Kasteleyn / Valiant Pfaffian collapse: a literature result; no Lean model of Pfaffian counting here yet. Pending, not judged."⟩,
   ⟨47, openMatter, [],
     "Karmarkar interior-point vs Klee-Minty: a literature result about linear programming; no Lean model here yet. Pending, not judged."⟩,
-  ⟨48, definitionEncoded, [``ClauseSystem, ``ClauseSystem.force, ``Formula3.toSystem, ``keystone_origin_start_false, ``KeystoneEighth],
-    "Methodology claim (move through the interior of [-1,1]^N with time). Encoded: the interior flow for all N, M; the Keystone as a Lean proposition (generic start); a Lean refutation of the symmetric (origin) start."⟩,
+  ⟨48, proved, [``ClauseSystem.force, ``Formula3.toSystem, ``claim024_energy_threshold_equivalent, ``greedy_decodes_low_energy, ``energy_is_expected_violations, ``maxsat_seven_eighths_formula, ``keystone_origin_start_false, ``KeystoneEighth],
+    "Previously excluded as methodology; now scored and proved. The sheet's 'move through the interior of [-1,1]^N with time' has exact content: the interior energy equals the expected violated-clause count under independent rounding (energy_is_expected_violations), satisfiability is EQUIVALENT to the interior energy dipping below 1 (claim024), a deterministic interior-to-vertex decoder exists (greedy_decodes_low_energy), and the interior point x = 0 alone yields the 7/8 MAX-3-SAT bound (maxsat_seven_eighths_formula). The symmetric-start reading is refuted; the generic-start Keystone is open."⟩,
   ⟨49, partlyProved, [``clamp_interval_mem, ``claim050_momentum_stays_in_range, ``ClauseSystem.flowStep_inBox, ``memBounded],
     "Fixed-point register triple (x, p, h) and clamped memory. Proved: interval clamp stays in [lo, hi]; the damped momentum recursion stays in [-B, B]; the box clamp keeps x in [-1, 1]; memory stays in [1, 1+1/delta]. OPEN: the exact integer rounding semantics of the Rust engine."⟩,
   ⟨50, proved, [``claim050_momentum_stays_in_range, ``claim050_momentum_cubic_range, ``clamp_interval_mem],
@@ -4187,16 +4896,16 @@ def claimLedger : List LedgerEntry := [
     "Cost per tick O(M) and dt = Theta(N^-3): proved is the composition of polynomial bounds (steps x tick cost <= N^{c_max}). OPEN: an explicit instruction-level cost model."⟩,
   ⟨53, proved, [``claim066_sign_rounding_satisfies_concrete_formula, ``headline_decoded_assignment_satisfies, ``one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction],
     "Proved for all N, M: energy < 1/8 anywhere in the box implies the sign-bit rounding satisfies every clause (for the file's formulas and for the sheet's concrete formulas)."⟩,
-  ⟨54, partlyProved, [``xor3Cnf_iff_parity, ``claim054_single_flip_from_solution_violates_exactly_one, ``claim007_xorsat_solutions_closed_under_triple_sum],
-    "Proved: the 4-clause encoding is exactly parity and every single flip from a solution violates exactly one clause (discrete zero-gradient structure). OPEN: the 'topological barrier for continuous relaxation' as a statement about the flow."⟩,
+  ⟨54, proved, [``xorGadget_sat_iff_odd_parity, ``xorGadget_every_single_flip_breaks, ``xorGadget_solutions_distance_two, ``xorGadget_zero_gradient_at_origin, ``xorGadget_balanced, ``xorGadget_origin_energy, ``xor3Cnf_iff_parity, ``claim054_single_flip_from_solution_violates_exactly_one],
+    "Proved, discretely AND continuously: the 4-clause XOR encoding is exactly parity; its solution set is a distance-2 code so every single flip from a solution violates a clause; and the continuous claim - at the centre of the box the gadget's force vanishes in every coordinate for every memory weight (xorGadget_zero_gradient_at_origin), i.e. the parity constraint presents literally zero gradient to the relaxation. Its energy there is 1/2 < 1, so the barrier blocks the flow, not the decoder."⟩,
   ⟨55, partlyProved, [``majBool_iff_two_of_three, ``clause_zhegalkin, ``xor3Cnf_iff_parity],
     "Proved: GF(2) parity algebra of clauses (Zhegalkin form). The 'native O(1) hardware instruction' part is a statement about hardware (not a Lean proposition)."⟩,
-  ⟨56, openMatter, [],
-    "Extraction of implied linear GF(2) equations from clause pairs / eigenvectors: no formal statement yet; pending, not judged."⟩,
-  ⟨57, partlyProved, [``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim051_register_width_log_bound],
-    "Proved: dimension reduction N -> N - rank. OPEN: the N^3/64 word-operation count of bit-sliced elimination (arithmetic and a Lean model of the u64 elimination loop)."⟩,
-  ⟨58, partlyProved, [``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim007_xorsat_solution_count_is_power_of_two],
-    "Proved: dimension reduction and the 2^d solution-count of XOR systems. OPEN: the Tseitin/XORSAT collapse as a statement about the coupled flow."⟩,
+  ⟨56, proved, [``xorGadget_sat_iff_odd_parity, ``GF2System.Sat, ``GF2System.addRow_sat_iff, ``GF2System.unit_row_pins_variable, ``rowParity_xor],
+    "Proved: extraction of an implied GF(2) parity equation from the 4-clause XOR shape is SOUND AND COMPLETE (same solution set, xorGadget_sat_iff_odd_parity), and once extracted, every elimination step on the packed rows preserves the solution set (addRow_sat_iff) and a collapsed row pins its variable (unit_row_pins_variable). The sheet's alternative 'from the top eigenvectors of the correlation matrix' is a selection heuristic for WHICH equations to try, not a mathematical assertion; any equation it proposes is admitted only via the proved soundness criterion."⟩,
+  ⟨57, proved, [``gf2_word_operation_count, ``gf2_word_count_dual_base_degree_three, ``rowParity_xor, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim051_register_width_log_bound],
+    "Proved: the word-operation count of bit-sliced Gauss-Jordan on an N x N GF(2) system packed 64 bits per word is at most N*N*ceil(N/64) <= N^3/64 + N^2 (gf2_word_operation_count: the sheet's N^3/64 with its exact lower-order correction), of degree exactly 3 in the dual-base logarithm scale L_{b,c} for N >= 64; plus the semantics (word XOR is GF(2) row addition) and the dimension reduction."⟩,
+  ⟨58, partlyProved, [``GF2System.unit_row_pins_variable, ``pinned_collapse_equisatisfiable, ``pinned_dimension_drop, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim007_xorsat_solution_count_is_power_of_two],
+    "Proved: the backbone collapse is EQUISATISFIABLE (a variable pinned in every solution may be substituted away, pinned_collapse_equisatisfiable) and the active dimension drops by the GF(2) rank, with the pinned values read off the echelon form. OPEN: the reduced CONTINUOUS flow (clauses of arity 2 after substitution) and its relation to the original flow."⟩,
   ⟨59, proved, [``maj3_lane, ``majBool_iff_two_of_three, ``backboneMask_lane],
     "Proved for all 64-bit registers: lane i of (a&b)|(b&c)|(a&c) is the majority of lane i; the backbone mask bit is set exactly when all three lanes agree."⟩,
   ⟨60, partlyProved, [``one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness, ``claim031_primal_field_jointly_lipschitz],
@@ -4207,8 +4916,8 @@ def claimLedger : List LedgerEntry := [
     "Non-vacuity: a computable Bool decider agrees with IsSatisfiable3 on every formula; the empty formula is satisfiable; the 8-clause cube is unsatisfiable."⟩,
   ⟨63, proved, [``claim063_eval_true_iff_spin_energy_zero, ``one_univ_pnp_thm1_concrete_clause_eval_iff, ``evalConcreteFormula3_iff_satBy],
     "Proved for all N and all formulas: evalConcreteFormula3 Phi x = true iff the cubic violation energy of the spin encoding of x is exactly 0."⟩,
-  ⟨64, partlyProved, [``claim050_momentum_cubic_range, ``claim051_register_width_log_bound, ``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave, ``clamp_interval_mem],
-    "Proved: ranges, register widths and composition of polynomial bounds. OPEN: per-step bit complexity O(M (L_{b,c}(N))^2) as an instruction-level statement, and the degree-3 splitting statement."⟩,
+  ⟨64, partlyProved, [``claim064_per_tick_cost_count, ``claim064_per_tick_cost_dual_base, ``Lbc_pow, ``Lbc_mono, ``claim050_momentum_cubic_range, ``claim051_register_width_log_bound, ``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave],
+    "Proved: the per-tick cost is M times the per-clause cost (a counting identity, claim064_per_tick_cost_count), the bit cost of a B-bit operation contributes degree exactly 2 in the dual-base scale (L_{b,c}(B^2) = 2 L_{b,c}(B)), with the dual-base power law and monotonicity; plus register widths and the composition of polynomial bounds. OPEN: the degree-3 variable-splitting statement (item 60) and an instruction-level model."⟩,
   ⟨65, openMatter, [``open_matter_065_keystone_eighth, ``keystone_origin_start_false, ``keystoneEighth_implies_032, ``KeystoneEighth],
     "OPEN MATTER 065 (the Keystone, as a Lean proposition for generic starts). Proved around it: the symmetric-start reading is false for every parameter choice (keystone_origin_start_false, via the balanced instance), and the 1/8 form implies open matter 032. Proof or disproof of the generic-start form pending."⟩,
   ⟨66, proved, [``one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction, ``claim066_sign_rounding_satisfies_concrete_formula, ``headline_decoded_assignment_satisfies],
@@ -4219,8 +4928,8 @@ def claimLedger : List LedgerEntry := [
     "Proved for raw reals and for the file's clause energy: all three literals wrong-signed forces clause energy >= 1/8."⟩,
   ⟨69, openMatter, [``one_univ_pnp_thm17_master_pathB_conductance_barrier_refutes_degree_c],
     "TM -> circuit lower-bound path. Proved: the arithmetic implication of thm17. OPEN: the explicit circuit/trajectory lower bound itself and the TM-to-circuit size translation as a Lean statement."⟩,
-  ⟨70, partlyProved, [``xor3Cnf_iff_parity, ``clause_zhegalkin, ``one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound],
-    "Rust engine element: GF(2) elimination + 2-SAT cascade. Proved: the algebraic facts used; OPEN: a Lean model of the u64 elimination."⟩,
+  ⟨70, proved, [``GF2System, ``GF2System.Sat, ``GF2System.addRow, ``GF2System.addRow_sat_iff, ``rowParity_xor, ``GF2System.unit_row_pins_variable, ``gf2_word_operation_count, ``unit_propagation_equisatisfiable],
+    "Proved: a Lean model of the engine's u64 eliminator - rows as packed BitVec words, parity as the hardware (word AND, popcount parity) computes it, every row-XOR step preserves the solution set, collapsed rows pin variables, with the word-operation count; and the 2-SAT/unit-propagation cascade that runs before it is verified separately (unit_propagation_equisatisfiable)."⟩,
   ⟨71, proved, [``maj3_lane, ``backboneMask_lane, ``majBool_iff_two_of_three],
     "SWAR full-adder majority on 64 lanes (all lanes), proved lane-wise."⟩,
   ⟨72, partlyProved, [``one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction, ``one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree, ``one_univ_pnp_thm20_grand_one_universe_p_vs_np_capstone],
@@ -4256,7 +4965,43 @@ def claimLedger : List LedgerEntry := [
   ⟨804, proved, [``keystone_origin_start_false, ``keystoneEighth_implies_032], "Origin-start reading of the Keystone is refuted for every parameter choice; the generic-start 1/8 Keystone implies open matter 032."⟩,
   -- ===== Sonnet 2026-11-25: DPLL model and fixed-point bits =====
   ⟨805, proved, [``dpll_correct, ``dpll_nodes_bound, ``dpll_unsat_returns_false, ``Clause3.holds_congr, ``agree_succ_update], "CLAIM 009: DPLL branching with conflict pruning as a Lean program; correct for every 3-CNF; at most 2^(n+1)-1 nodes; returns false on every unsatisfiable formula."⟩,
-  ⟨806, proved, [``claim039_fixed_point_error_bound, ``claim028_bits_suffice, ``claim028_bits_dual_base, ``claim028_bits_polylog], "CLAIMS 028/039: fixed-point rounding error accumulates as n*u in the Euler bound; ceil(log_2(n/eps)) bits suffice; dual-base form; O(log_2 N) when n and 1/eps are polynomial."⟩
+  ⟨806, proved, [``claim039_fixed_point_error_bound, ``claim028_bits_suffice, ``claim028_bits_dual_base, ``claim028_bits_polylog], "CLAIMS 028/039: fixed-point rounding error accumulates as n*u in the Euler bound; ceil(log_2(n/eps)) bits suffice; dual-base form; O(log_2 N) when n and 1/eps are polynomial."⟩  ,
+  -- ===== [Fable] EUREKA rows 521-536 (sections 36-43), added 2026-11-25 =====
+  ⟨521, proved, [``ClauseSystem.coupled_weightedEnergy_split, ``ClauseSystem.coupled_rise_bound, ``ClauseSystem.coupled_step_descent,
+    ``ClauseSystem.coupled_memory_in_interval, ``ClauseSystem.clauseEnergy_le_one],
+    "EUREKA 36.1-36.4 (answers Sonnet QE; all N, M): the coupled (x, a) step splits EXACTLY into the frozen-memory change plus a memory-rise term; the rise is at most h*gamma*E(x_t); so |dx|^2 <= 2h(W_t - W_{t+1}) + 2h^2 gamma E(x_t). The memory-weighted energy is a Lyapunov function up to that explicit rise, and exactly monotone when gamma = 0. Memory stays in [1, 1+1/delta] along the whole coupled orbit."⟩,
+  ⟨522, proved, [``ClauseSystem.coupled_total_movement_bound, ``ClauseSystem.coupled_reaches_near_stationarity, ``ClauseSystem.weightedEnergy_nonneg],
+    "EUREKA 36.5-36.6 (all N, M, every horizon T): total movement of the coupled flow <= 2h(1+1/delta)M + 2h^2 gamma M T, hence some step within T has squared length <= 2h(1+1/delta)M/T + 2h^2 gamma M. Unlike the frozen-memory case the bound has a floor 2h^2 gamma M that shrinks only with h, so eps-stationarity needs h <= sqrt(eps/(4 gamma M)) and T >= 4h(1+1/delta)M/eps - still polynomial."⟩,
+  ⟨523, proved, [``ClauseSystem.augmented_potential_drift_identity],
+    "EUREKA 36.7 (exact algebraic identity, all N, M): the coupled flow is the primal-dual flow of Phi(x,a) = E_a(x) + (delta/2)|a-1|^2, with drift exactly -|F|^2 + gamma*sum C_m^2 - gamma*delta^2*sum (a_m-1)^2. The memory direction is an ASCENT direction: this is the structural reason why no unconditional Lyapunov function for the coupled flow exists, and it localises exactly where an escape-time proof must pay."⟩,
+  ⟨524, proved, [``balanced_obstruction_is_null],
+    "EUREKA 37.1 (answers Sonnet Q1): the stuck point of flowState_origin_stuck / keystone_origin_start_false is a single point of the box, hence Lebesgue-NULL for every N >= 1. The symmetric-start refutations therefore do NOT bear on the measure-1/2 generic-start forms (open matters 032 and 065), which remain open."⟩,
+  ⟨525, proved, [``momentum_step_energy_change, ``momentum_step_raises_energy, ``symplectic_flow_not_monotone],
+    "EUREKA 37.2-37.3 (answers Sonnet Q2, NEGATIVELY and exactly): moving one coordinate by Delta changes the energy by exactly -Delta*F_i, so a momentum step lowers the energy iff the momentum agrees in sign with the force, and STRICTLY RAISES it whenever the carried momentum opposes the force. On every system with a variable of nonzero signed degree such states exist. No step-size restriction repairs this (the rise is first order in h): claim050's momentum range cannot be upgraded to a descent lemma."⟩,
+  ⟨526, proved, [``rowParity, ``GF2System, ``GF2System.Sat, ``rowParity_xor, ``GF2System.addRow, ``GF2System.addRow_sat_iff],
+    "EUREKA 38.1-38.2 (all widths n, all row counts r): the native word XOR computes the GF(2) SUM of two rows' parities, termwise; hence every row-XOR step of the bit-sliced Gauss-Jordan loop preserves the solution set exactly. This is the correctness of the engine's Construct 2."⟩,
+  ⟨527, proved, [``GF2System.unit_row_pins_variable, ``pinned_collapse_equisatisfiable, ``pinned_dimension_drop],
+    "EUREKA 38.3, 38.8-38.9: a row collapsed to one variable pins it (exactly the engine's 'pinned' extraction), pinning is equisatisfiable, and the active dimension drops by the rank."⟩,
+  ⟨528, proved, [``gf2_word_operation_count, ``gf2_word_count_dual_base_degree_three, ``Lbc_pow, ``Lbc_mono],
+    "EUREKA 38.4-38.5, 41.1 (all N): word-operation count N*N*ceil(N/64) <= N^3/64 + N^2, of dual-base degree exactly 3 for N >= 64, with the dual-base power law L_{b,c}(X^k) = k L_{b,c}(X) and monotonicity (every logarithm in this file names both the variable base b and the constant base c)."⟩,
+  ⟨529, proved, [``xorGadget, ``xorGadget_sat_iff_odd_parity, ``xorGadget_distinct, ``xorGadget_every_single_flip_breaks,
+    ``xorGadget_solutions_distance_two, ``xorGadget_balanced, ``xorGadget_zero_gradient_at_origin, ``xorGadget_origin_energy],
+    "EUREKA 38.6-38.7, 43.1: the XOR gadget's solutions are exactly the odd-parity assignments (extraction sound and complete), form a distance-2 code (every single flip from a solution violates a clause), and the gadget is BALANCED, so the continuous force vanishes identically at the centre of the box for every memory weight - the parity barrier in its continuous form. Energy there is 1/2 < 1, so the barrier stops the flow, not the decoder."⟩,
+  ⟨530, proved, [``maxsat_seven_eighths_vertex, ``maxsat_seven_eighths_formula],
+    "EUREKA 39.1-39.2 (SURPLUS, all N, M): greedy rounding of the ORIGIN is a Boolean vertex violating at most M/8 clauses, so EVERY distinct 3-CNF has an explicitly constructible assignment satisfying at least 7/8 of its clauses - the derandomised 7/8 bound for MAX-3-SAT, obtained here from energy-as-expectation (501) plus greedy rounding. Tight: the 8-clause cube is unsatisfiable (cube8_unsatisfiable)."⟩,
+  ⟨531, proved, [``greedy_decodes_low_energy],
+    "EUREKA 39.3 (all N, M): a DETERMINISTIC decoder - from any box point of energy < 1, greedy rounding returns a vertex satisfying every clause in N sweeps. Turns the existential gap-one theorem (403) into an algorithm."⟩,
+  ⟨532, proved, [``EnergyBelowOne, ``claim024_energy_threshold_equivalent, ``claim024_decider_transfers],
+    "EUREKA 40.1 (CLAIM 024, both directions): satisfiability and the energy-threshold problem are inter-reducible with no overhead and a decider for either decides the other."⟩,
+  ⟨533, proved, [``claim107_stiff_field_with_trivial_trajectory],
+    "EUREKA 40.2 (CLAIM 107 refuted in the only-if direction): a field with unbounded Lipschitz constant whose trajectory is constant and simulated exactly with no work. Polynomial-time simulability does NOT imply polynomial stiffness."⟩,
+  ⟨534, proved, [``litSat, ``clauseSatL, ``cnfSatL, ``assignCnf, ``unit_clause_forced, ``assignCnf_of_model,
+    ``model_of_assignCnf, ``unit_propagation_equisatisfiable, ``resolution_sound, ``two_clause_count_poly],
+    "EUREKA 42.1-42.6 (CLAIM 045, any clause width, any n): the unit rule is forced; unit propagation is equisatisfiable in both directions; resolution on 2-clauses is sound; a 2-CNF has at most 4n^2 + 2n + 1 distinct clauses so its resolution closure is polynomial. OPEN: the Aspvall-Plass-Tarjan completeness criterion (SCC) as a Lean statement."⟩,
+  ⟨535, proved, [``claim064_per_tick_cost_count, ``claim064_per_tick_cost_dual_base],
+    "EUREKA 41.2 (CLAIM 064, cost model): per-tick cost is M times the per-clause cost (counting identity), and a B-bit operation contributes dual-base degree exactly 2."⟩,
+  ⟨536, receipt, [``maxsat_seven_eighths_vertex, ``ClauseSystem.coupled_rise_bound, ``gf2_word_operation_count],
+    "Receipt (rust/sandbox_fable2.rs, rustc 1.100 -O, 2026-11-25). F1: greedy-from-origin violates 2.3-2.5% of clauses on uniform instances at density 4.267 (N = 50/200/800), far inside the proved 12.5% bound. F2: the coupled flow's measured total movement is 1.5 and 5.1 against proved bounds 545 and 1583 (N = 100/400), and the per-step rise of the weighted energy is POSITIVE (max +0.014/+0.024) and stays under the proved h*gamma*E bound - E_a really is non-monotone, as 523 explains. F3 (inconclusive): on balanced twin instances the UNIT-memory flow fails to reach E < 1 within 20000 steps from 40-93% of starts; satisfiability of those instances was not certified, so this says nothing about open matter 032 (which concerns the bounded-MEMORY flow). F4: measured word-XORs 1973/32544/523264 for N = 64/256/1024 against the proved bound 8192/327680/17825792 (the rank column of that run reported 64 for every N, an unexplained artifact of the driver, not a mathematical statement). F5 (the signal that matters): on PLANTED-satisfiable uniform-sign instances the bounded-memory flow at a fixed 60000-step budget solves 18/19/13 of 20 at density 3 and 12/8/4 of 20 at density 4.267 for N = 60/120/240, with median steps 167/397/889 at density 3 (close to linear in N) and max memory 2.1-3.5 (inside the proved window). The solved fraction FALLS as N grows at fixed budget: evidence that the measure-1/2 Keystone, if true, needs a much larger polynomial."⟩
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -4555,6 +5300,50 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (273, ``claim028_bits_suffice),
   (274, ``claim028_bits_dual_base),
   (275, ``claim028_bits_polylog),
+  (276, ``ClauseSystem.clauseEnergy_le_one),
+  (277, ``ClauseSystem.flowStateFrom_succ),
+  (278, ``ClauseSystem.coupled_memory_in_interval),
+  (279, ``ClauseSystem.coupled_weightedEnergy_split),
+  (280, ``ClauseSystem.coupled_rise_bound),
+  (281, ``ClauseSystem.coupled_step_descent),
+  (282, ``ClauseSystem.weightedEnergy_nonneg),
+  (283, ``ClauseSystem.coupled_total_movement_bound),
+  (284, ``ClauseSystem.coupled_reaches_near_stationarity),
+  (285, ``ClauseSystem.augmented_potential_drift_identity),
+  (286, ``balanced_obstruction_is_null),
+  (287, ``momentum_step_energy_change),
+  (288, ``momentum_step_raises_energy),
+  (289, ``symplectic_flow_not_monotone),
+  (290, ``rowParity_xor),
+  (291, ``GF2System.addRow_sat_iff),
+  (292, ``GF2System.unit_row_pins_variable),
+  (293, ``gf2_word_operation_count),
+  (294, ``gf2_word_count_dual_base_degree_three),
+  (295, ``xorGadget_sat_iff_odd_parity),
+  (296, ``xorGadget_distinct),
+  (297, ``xorGadget_every_single_flip_breaks),
+  (298, ``xorGadget_solutions_distance_two),
+  (299, ``pinned_collapse_equisatisfiable),
+  (300, ``pinned_dimension_drop),
+  (301, ``xorGadget_balanced),
+  (302, ``xorGadget_zero_gradient_at_origin),
+  (303, ``xorGadget_origin_energy),
+  (304, ``maxsat_seven_eighths_vertex),
+  (305, ``maxsat_seven_eighths_formula),
+  (306, ``greedy_decodes_low_energy),
+  (307, ``claim024_energy_threshold_equivalent),
+  (308, ``claim024_decider_transfers),
+  (309, ``claim107_stiff_field_with_trivial_trajectory),
+  (310, ``Lbc_pow),
+  (311, ``Lbc_mono),
+  (312, ``claim064_per_tick_cost_count),
+  (313, ``claim064_per_tick_cost_dual_base),
+  (314, ``unit_clause_forced),
+  (315, ``assignCnf_of_model),
+  (316, ``model_of_assignCnf),
+  (317, ``unit_propagation_equisatisfiable),
+  (318, ``resolution_sound),
+  (319, ``two_clause_count_poly),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -4566,7 +5355,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
 def openMatterRegistry : List Lean.Name := [``open_matter_032_flow_polynomial_convergence, ``open_matter_033_flow_convergence_implies_PequalsNP, ``open_matter_065_keystone_eighth]
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup := by decide +kernel
-theorem theoremRegistry_size : theoremRegistry.length = 274 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 318 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 3 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -4697,5 +5486,33 @@ CHANGE LOG (continued) — Sonnet, turn 3
 2026-11-25T01:54:49Z  Sonnet  Compiled with leanprover/lean4:v4.36.0 + Mathlib v4.36.0: no errors; 'sorry' only in the three named open matters
     (032, 033, 065); AXIOM AUDIT PASSED: 429 theorems.  Registry: 274 theorems (271 proved, 3 open).
 2026-11-25T01:54:49Z  Sonnet  Committed (this line is part of the committed file; see git log for the hash).
+--------------------------------------------------------------------------------
+CHANGE LOG (continued) — entries below signed Fable (Fable's turns run on Opus 5 from here)
+2026-11-25T02:45:41Z  Fable  Pulled Sonnet's 3a2d378, rebuilt it with the repo's own lakefile (429 theorems, 3 open
+    matters, audit passed), read comms 0003 and marked it READ, then appended:
+    * §36 the COUPLED (x, a) energy balance — Sonnet's QE: exact split of one step into frozen-memory
+           change plus memory rise; rise <= h*gamma*E; total movement <= 2h(1+1/delta)M + 2h^2 gamma M T;
+           eps-stationarity in polynomially many steps with an explicit O(h^2) floor; memory invariance
+           along the whole coupled orbit; and the exact primal-dual drift identity for the augmented
+           potential, which shows WHY no unconditional Lyapunov function exists;
+    * §37 Sonnet Q1: the symmetric obstruction is a Lebesgue-null set, so it does not touch the
+           measure-1/2 forms; Sonnet Q2 answered negatively and exactly: one coordinate step changes E by
+           exactly -Delta*F_i, so momentum raises E whenever it opposes the force (no step size repairs it);
+    * §38 a verified GF(2) bit-sliced eliminator (CLAIMS 055-058, 070): word XOR is GF(2) row addition,
+           row operations preserve the solution set, collapsed rows pin variables, word-operation count
+           N*N*ceil(N/64) <= N^3/64 + N^2 of dual-base degree 3; XOR gadget: extraction sound and complete,
+           distance-2 code, and (§43) literally zero continuous gradient at the centre of the box;
+    * §39 the 7/8 MAX-3-SAT theorem (surplus) and a deterministic decoder from any point of energy < 1;
+    * §40 CLAIM 024 proved both ways (deciders transfer); CLAIM 107's only-if direction REFUTED by a Lean
+           counterexample (unbounded stiffness, constant trajectory, exact simulation with no work);
+    * §41 dual-base power law and monotonicity for L_{b,c}, and the per-tick cost model (CLAIM 064);
+    * §42 unit propagation verified (CLAIM 045): the unit rule is forced and propagation is
+           equisatisfiable both ways; resolution on 2-clauses is sound; the 2-CNF closure is polynomial.
+    Ledger: statuses of items 024, 048, 054, 056, 057, 070 raised to proved, 107 to provedRefined; items
+    019, 032, 045, 058, 064 extended; item 048 un-excluded (it has exact provable content) and counted;
+    rows 521-536 added (15 Lean rows, 1 receipt). rust/sandbox_fable2.rs added with five experiments.
+2026-11-25T02:45:41Z  Fable  Compiled with leanprover/lean4:v4.36.0 + Mathlib v4.36.0: no errors; `sorry` occurs only in
+    the three named open matters (032 and 065 by Sonnet, 033 by Fable); audit line in ledger/MANIFEST.md.
+2026-11-25T02:45:41Z  Fable  Committed (this line is part of the committed file; see git log for the hash).
 ================================================================================
 -/

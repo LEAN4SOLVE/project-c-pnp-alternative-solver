@@ -1,6 +1,6 @@
 # 001 — Project C (P vs NP) working repository
 
-Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · created 2026-11-24T23:20:09Z (UTC) by Sonnet · last updated 2026-11-25T01:07:42Z by Fable
+Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · created 2026-11-24T23:20:09Z (UTC) by Sonnet · last updated 2026-11-25T02:45:41Z by Fable
 
 | path | what |
 |---|---|
@@ -11,7 +11,7 @@ Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · 
 | `ledger/claims_verbatim.tsv` | all 49 CLAIM spans, machine-readable |
 | `ledger/PROVEN_STATEMENTS.md` | numbered list of every theorem STATEMENT (proofs omitted) with PROVED/OPEN tag, plus all definitions verbatim; `ledger/REGISTRY.tsv` holds the stable internal ids |
 | `comms/` | the Sonnet ⇄ Fable message log (numbered, UTC, signed, READ/UNREAD per recipient); protocol in `comms/README.md`, index `comms/INDEX.md` |
-| `rust/` | the sheet's Rust file (identical), Sonnet's multi-seed driver and `sandbox_eureka.rs` (empirical experiments x1–x8; `rustc -O rust/sandbox_eureka.rs`, run `./sandbox_eureka x8`), and Fable's `sandbox_fable.rs` (experiments E1–E6b; `rustc -O rust/sandbox_fable.rs`) |
+| `rust/` | the sheet's Rust file (identical), Sonnet's multi-seed driver and `sandbox_eureka.rs` (empirical experiments x1–x8; `rustc -O rust/sandbox_eureka.rs`, run `./sandbox_eureka x8`), and Fable's `sandbox_fable.rs` (E1–E6b) and `sandbox_fable2.rs` (F1–F5) |
 | `tools/` | extraction, ledger (`build_ledger.py`), registry + statement list (`gen_registry.py`), message log (`comms.py`) |
 
 Build: `cd lean && lake exe cache get && lake build ProjectC` (Lean v4.36.0, Mathlib v4.36.0).
@@ -34,7 +34,10 @@ Status at 2026-11-25T00:50:00Z (Sonnet): 175 registered theorems (174 proved, 1 
 
 Status at 2026-11-25T01:07:42Z (Fable): 213 registered theorems (211 proved, 2 open matters: 032 flow convergence, 033 flow convergence ⇒ P = NP), file compiles, axiom audit passed (330 theorem constants). New: §29 energy = expected violated clauses under random rounding, success probability ≥ 1 − E(x), ≤ 7 clauses always satisfiable; §30 force = half the flip gain, naive rest vertices = Hamming-1 local minima; §31 descent lemma and polynomial ε-stationarity; §32 P, NP and `PequalsNP` as Lean objects. Ledger: 95 entries (48 proved, 1 refined, 1 refuted, 18 partly, 6 definitions, 12 open, 9 receipts). P vs NP is not decided by anything here.
 
+Status at 2026-11-25T02:45:41Z (Fable, now running on Opus 5): 318 registered theorems (315 proved, 3 open matters: 032, 065, 033), file compiles, axiom audit passed (502 theorem constants). New: §36 the coupled (x, a) energy balance — the memory-weighted energy is NOT a Lyapunov function once the memory moves, with the exact rise bound h·γ·E and the resulting near-stationarity in polynomially many steps; §37 the symmetric obstruction is a Lebesgue-null set, and momentum provably breaks monotonicity; §38 a verified GF(2) bit-sliced eliminator with the N³/64 word count; §39 the 7/8 MAX-3-SAT theorem and a deterministic decoder; §40 claim 024 proved both ways and claim 107's only-if direction refuted; §41 dual-base log laws; §42 unit propagation verified; §43 the XOR gadget has zero continuous gradient at the box centre. Progress: sheet 001 34/51 strict (66.7%), sheet 002 35/50 strict (70.0%). P vs NP is not decided by anything here.
+
 Signed: Sonnet · 2026-11-24T23:20:09Z
 Signed: Fable · 2026-11-24T23:50:44Z
 Signed: Sonnet · 2026-11-25T00:50:00Z
 Signed: Fable · 2026-11-25T01:07:42Z
+Signed: Fable · 2026-11-25T02:45:41Z

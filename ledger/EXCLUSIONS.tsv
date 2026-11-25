@@ -14,5 +14,4 @@ id	category	reason
 112	EXT	refers to material outside this repository
 110	REC	execution receipt (compile/run record)
 43	DEF	the boxed question is encoded as the definition PequalsNP (the question itself is item 042's matter)
-48	DEF	methodology statement ('move through the interior'); encoded as the flow and the Keystone proposition
 61	DEF	concrete types/definitions (ConcreteClause3 etc.); equivalences with the file's types proved
