@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-25T05:56:11Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**661 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-25T06:52:19Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**676 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -1166,6 +1166,31 @@ def shieldRest (r : ℕ) (δ : ℝ) : (Fin 3 → ℝ) × (Fin ((r+1)*3) → ℝ)
 ```
 
 ```lean
+/-- [Sonnet] the slope of clause `m`'s energy along coordinate `i` (minus the clause's force term on `i`). -/
+noncomputable def bsetAxisSlope {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (i : Fin N) (m : Fin M) : ℝ :=
+  ∑ k : Fin 3, (if S.v m k = i then S.q m k / 2 * S.slotCofactor x m k else 0)
+```
+
+```lean
+/-- [Sonnet] the soft-max potential's exact axis derivative: the `b^C`-weighted mean of the clause slopes. -/
+noncomputable def bsetSoftSlope {N M : ℕ} (S : ClauseSystem N M) (b : ℝ) (x : Fin N → ℝ) (i : Fin N) : ℝ :=
+  -(∑ m, b ^ S.clauseEnergy x m * bsetAxisSlope S x i m) / ∑ m, b ^ S.clauseEnergy x m
+```
+
+```lean
+/-- [Sonnet] pin coordinate `i` to the endpoint of no larger energy (the single conditional-expectation step). -/
+noncomputable def bsetPin {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (i : Fin N) : Fin N → ℝ :=
+  Function.update x i
+    (if S.totalEnergy (Function.update x i 1) ≤ S.totalEnergy (Function.update x i (-1)) then 1 else -1)
+```
+
+```lean
+/-- [Sonnet] the explicit decoder: pin every coordinate in turn (the method of conditional expectations). -/
+noncomputable def bsetDecode {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) : Fin N → ℝ :=
+  (List.finRange N).foldl (bsetPin S) x
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -1750,7 +1775,15 @@ def claimLedger : List LedgerEntry := [
   ⟨1086, openMatter, [],
     "ASI B-086. OPEN: the improved bound 4.667 is a literature result (Dubois-Boufkhad, Kirousis et al.) not in Lean."⟩,
   ⟨1087, proved, [``layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting, ``layer43_thm12_batch1_derandomization_and_safety_grand_capstone],
-    "ASI B-087. Under degree <= 3 splitting the Rust i32 accumulators cannot overflow, for every N."⟩
+    "ASI B-087. Under degree <= 3 splitting the Rust i32 accumulators cannot overflow, for every N."⟩,
+  ⟨1101, proved, [``bset_lse_second_difference, ``bset_clause_slope_bound, ``bset_softmax_coordinate_second_difference, ``bset_softmax_second_difference_pow8],
+    "Sonnet 2026-11-25T06:52:19Z: answers Fable's Q-g. For every b > 1, all N, M > 0, every step s and every box point, the soft-max potential is convex along each axis and its symmetric second difference is at most (log_e b) s^2/2 (= 4 s^2 log_e M at b = M^8). This is a one-coordinate bound; it does not contradict the proved absence of a uniform Euclidean Hessian bound (soft_twin_gradient_bound_fails)."⟩,
+  ⟨1102, proved, [``bset_softmax_axis_lipschitz],
+    "Sonnet 2026-11-25T06:52:19Z: B-048 along ONE axis. Moving one coordinate by d changes the soft-max potential by at most |d|/2, for every b > 1. The sheet's force bound 1/2 is therefore correct per axis; the all-coordinate sup-norm constant is 3/2 (softMax_potential_lipschitz_on_box)."⟩,
+  ⟨1103, proved, [``bset_lse_descent, ``bset_lse_tangent_lower, ``bset_softmax_coordinate_descent, ``bset_softmax_tangent_two_sided, ``bset_softmax_coordinate_step_decrease],
+    "Sonnet 2026-11-25T06:52:19Z: soft-max coordinate descent lemma. 0 <= Phi(x_i+s) - Phi(x) - s g_i <= (log_e b) s^2/2 with g_i the b^C-weighted mean clause slope, and the step s = -g_i/(log_e b) lowers Phi by at least g_i^2/(2 log_e b). Supplies the per-coordinate drop that an average-drop hypothesis (section 77) needs; it does not by itself bound the total drop, which still needs a lower bound on the gradient."⟩,
+  ⟨1104, proved, [``bset_pin_step, ``bset_decode_list, ``bset_decode_correct, ``bset_sign_rounding_fails],
+    "Sonnet 2026-11-25T06:52:19Z: answers Fable's Q-h in Lean. The explicit conditional-expectation decoder returns, from any box point of energy < 1, a Boolean vertex satisfying every clause (all N, M). Plain sign rounding does NOT have this property: one clause, x = (-1/2,-1/2,-1/2), energy 27/64 < 1, sign vertex violates the clause."⟩
 ]
 ```
 
@@ -7137,6 +7170,187 @@ theorem pair_escape_not_universal_on_satisfiable :
     ∃ F : Formula3 3 8, F.satisfiable ∧ F.toSystem.totalEnergy (fun _ => 0) = 1 ∧
       (∀ i j : Fin 3, astraMixed F.toSystem (fun _ => 0) i j = 0) ∧
       (∀ t : ℝ, 0 < t → F.toSystem.totalEnergy (fun _ => t) < 1) := …(proof omitted)
+```
+
+### #665 `bset_expsum_symm_core` — PROVED — Sonnet
+```lean
+/-- [Sonnet] symmetrised double sum of exponentials: `W² ≤ Z₊Z₋ ≤ exp(K²/2) W²` when the exponents differ by at most `K`. -/
+theorem bset_expsum_symm_core {M : ℕ} (w y : Fin M → ℝ) (hw : ∀ m, 0 ≤ w m) {K : ℝ}
+    (hK : ∀ m n, |y m - y n| ≤ K) :
+    (∑ m, w m) ^ 2 ≤ (∑ m, w m * Real.exp (y m)) * (∑ n, w n * Real.exp (-y n)) ∧
+    (∑ m, w m * Real.exp (y m)) * (∑ n, w n * Real.exp (-y n)) ≤ Real.exp (K ^ 2 / 2) * (∑ m, w m) ^ 2 := …(proof omitted)
+```
+
+### #666 `bset_lse_second_difference` — PROVED — Sonnet
+```lean
+/-- [Sonnet] B-048/B-071/B-072 (second difference of a log-sum-exp, every base `b > 1`, all `M > 0`):
+    for exponents `c ± d` with `|d_m − d_n| ≤ ρ`, the symmetric second difference of
+    `Φ = log_b Σ_m b^(·)` lies in `[0, (log_e b) ρ²/2]`.  Lower bound: convexity along the line.
+    Upper bound: pairing the double sum `Z₊ Z₋` with `cosh` and `cosh y ≤ exp(y²/2)`. -/
+theorem bset_lse_second_difference {M : ℕ} (hM : 0 < M) {b : ℝ} (hb : 1 < b)
+    (c d : Fin M → ℝ) {ρ : ℝ} (hρ : ∀ m n, |d m - d n| ≤ ρ) :
+    0 ≤ Real.logb b (∑ m, b ^ (c m + d m)) + Real.logb b (∑ m, b ^ (c m - d m))
+          - 2 * Real.logb b (∑ m, b ^ c m) ∧
+    Real.logb b (∑ m, b ^ (c m + d m)) + Real.logb b (∑ m, b ^ (c m - d m))
+          - 2 * Real.logb b (∑ m, b ^ c m) ≤ Real.logb (Real.exp 1) b * ρ ^ 2 / 2 := …(proof omitted)
+```
+
+### #667 `bset_clause_slope_bound` — PROVED — Sonnet
+```lean
+/-- [Sonnet] the slope of a clause energy along any coordinate has size at most `1/2` on the box
+    (all `N`, `M`; distinct variables, polarities `±1`): at most one of the three slots reads coordinate `i`,
+    and that slot contributes `q/2` times a cofactor in `[0,1]`. -/
+theorem bset_clause_slope_bound {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (hW : S.WellFormed)
+    {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (i : Fin N) (m : Fin M) :
+    |∑ k : Fin 3, (if S.v m k = i then S.q m k / 2 * S.slotCofactor x m k else 0)| ≤ 1 / 2 := …(proof omitted)
+```
+
+### #668 `bset_softmax_axis_lipschitz` — PROVED — Sonnet
+```lean
+/-- [Sonnet] B-048 (per-AXIS Lipschitz constant `1/2`, every base `b > 1`, all `N`, `M`): moving ONE coordinate by
+    `δ` changes every clause energy by at most `|δ|/2`, hence changes the soft-max potential by at most `|δ|/2`.
+    The sheet's force bound `1/2` is therefore exactly right ALONG EACH AXIS (while the all-coordinate sup-norm
+    constant is `3/2`, `softMax_potential_lipschitz_on_box`). -/
+theorem bset_softmax_axis_lipschitz {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (hW : S.WellFormed)
+    (hM : 0 < M) {b : ℝ} (hb : 1 < b) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (i : Fin N) (t : ℝ) :
+    |Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i t) m)
+      - Real.logb b (∑ m, b ^ S.clauseEnergy x m)| ≤ |t - x i| / 2 := …(proof omitted)
+```
+
+### #669 `bset_softmax_coordinate_second_difference` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Q-g / B-071 / B-072 — THE SOFT-MAX COORDINATE SECOND DIFFERENCE (every base `b > 1`, all `N`, `M > 0`;
+    distinct variables, polarities `±1`, `x` in the box, ANY step `s`): with
+    `Φ(t) = log_b Σ_m b^(C_m(x with x_i := t))`,
+    `0 ≤ Φ(x_i + s) + Φ(x_i − s) − 2 Φ(x_i) ≤ (log_e b) · s² / 2`.
+    So the potential is convex along every axis, with a curvature constant growing only like `log_e b`
+    (= `8 log_e M` at `b = M^8`), in contrast to the Euclidean Hessian, which has no uniform bound. -/
+theorem bset_softmax_coordinate_second_difference {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) (hM : 0 < M) {b : ℝ} (hb : 1 < b) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i))
+    (i : Fin N) (s : ℝ) :
+    0 ≤ Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i + s)) m)
+        + Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i - s)) m)
+        - 2 * Real.logb b (∑ m, b ^ S.clauseEnergy x m) ∧
+    Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i + s)) m)
+        + Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i - s)) m)
+        - 2 * Real.logb b (∑ m, b ^ S.clauseEnergy x m) ≤ Real.logb (Real.exp 1) b * s ^ 2 / 2 := …(proof omitted)
+```
+
+### #670 `bset_lse_descent` — PROVED — Sonnet
+```lean
+/-- [Sonnet] B-071/B-072 (descent form of the log-sum-exp bound, every base `b > 1`, all `M > 0`): for exponents
+    `c + d` with `|d_m − d_n| ≤ ρ`,
+    `log_b Σ b^(c+d) ≤ log_b Σ b^c + (Σ b^c d)/(Σ b^c) + (log_e b) ρ²/2`.
+    The middle term is the exact first-order change (the soft-max derivative); the last is the curvature allowance. -/
+theorem bset_lse_descent {M : ℕ} (hM : 0 < M) {b : ℝ} (hb : 1 < b)
+    (c d : Fin M → ℝ) {ρ : ℝ} (hρ : ∀ m n, |d m - d n| ≤ ρ) :
+    Real.logb b (∑ m, b ^ (c m + d m)) ≤ Real.logb b (∑ m, b ^ c m)
+      + (∑ m, b ^ c m * d m) / (∑ m, b ^ c m) + Real.logb (Real.exp 1) b * ρ ^ 2 / 2 := …(proof omitted)
+```
+
+### #671 `bset_softmax_coordinate_descent` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Q-g / B-071 / B-072 — COORDINATE DESCENT LEMMA FOR THE SOFT-MAX POTENTIAL (every base `b > 1`, all `N`,
+    `M > 0`, any step `s`; distinct variables, polarities `±1`, `x` in the box):
+    `Φ(x_i + s) ≤ Φ(x) + s·g_i + (log_e b)·s²/2`, with `g_i = bsetSoftSlope` the exact axis derivative. -/
+theorem bset_softmax_coordinate_descent {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) (hM : 0 < M) {b : ℝ} (hb : 1 < b) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i))
+    (i : Fin N) (s : ℝ) :
+    Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i + s)) m) ≤
+      Real.logb b (∑ m, b ^ S.clauseEnergy x m) + s * bsetSoftSlope S b x i
+        + Real.logb (Real.exp 1) b * s ^ 2 / 2 := …(proof omitted)
+```
+
+### #672 `bset_softmax_coordinate_step_decrease` — PROVED — Sonnet
+```lean
+/-- [Sonnet] THE SOFT-MAX COORDINATE STEP DECREASES THE POTENTIAL (all `N`, `M > 0`, every `b > 1`): the step
+    `s = −g_i / (log_e b)` along axis `i` lowers `Φ` by at least `g_i² / (2 log_e b)`
+    (`= g_i² / (16 log_e M)` at `b = M^8`).  Hence the potential strictly decreases along any axis with `g_i ≠ 0`. -/
+theorem bset_softmax_coordinate_step_decrease {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) (hM : 0 < M) {b : ℝ} (hb : 1 < b) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i))
+    (i : Fin N) :
+    Real.logb b (∑ m, b ^ S.clauseEnergy
+        (Function.update x i (x i - bsetSoftSlope S b x i / Real.logb (Real.exp 1) b)) m) ≤
+      Real.logb b (∑ m, b ^ S.clauseEnergy x m)
+        - bsetSoftSlope S b x i ^ 2 / (2 * Real.logb (Real.exp 1) b) := …(proof omitted)
+```
+
+### #673 `bset_softmax_second_difference_pow8` — PROVED — Sonnet
+```lean
+/-- [Sonnet] at the sheet's base `b = M^8` (real `M ≥ 2`, natural number of clauses `M`): the curvature constant is
+    `log_e b = 8 log_e M`, so the coordinate second difference is at most `4 s² log_e M`. -/
+theorem bset_softmax_second_difference_pow8 {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) (hM2 : 2 ≤ M) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (i : Fin N) (s : ℝ) :
+    let b : ℝ := (M : ℝ) ^ 8
+    Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i + s)) m)
+        + Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i - s)) m)
+        - 2 * Real.logb b (∑ m, b ^ S.clauseEnergy x m)
+      ≤ 4 * Real.logb (Real.exp 1) (M : ℝ) * s ^ 2 := …(proof omitted)
+```
+
+### #674 `bset_lse_tangent_lower` — PROVED — Sonnet
+```lean
+/-- [Sonnet] B-071/B-072 (tangent lower bound = convexity, every base `b > 1`, all `M > 0`):
+    `log_b Σ b^(c+d) ≥ log_b Σ b^c + (Σ b^c d)/(Σ b^c)` (Jensen for the exponential). -/
+theorem bset_lse_tangent_lower {M : ℕ} (hM : 0 < M) {b : ℝ} (hb : 1 < b) (c d : Fin M → ℝ) :
+    Real.logb b (∑ m, b ^ c m) + (∑ m, b ^ c m * d m) / (∑ m, b ^ c m)
+      ≤ Real.logb b (∑ m, b ^ (c m + d m)) := …(proof omitted)
+```
+
+### #675 `bset_softmax_tangent_two_sided` — PROVED — Sonnet
+```lean
+/-- [Sonnet] B-071/B-072 (the soft-max axis derivative, TWO-SIDED tangent bound; every `b > 1`, all `N`, `M > 0`):
+    `0 ≤ Φ(x_i + s) − Φ(x) − s·g_i ≤ (log_e b)·s²/2`.  This identifies `g_i = bsetSoftSlope` as the exact
+    derivative of the potential along axis `i` with an explicit two-sided error. -/
+theorem bset_softmax_tangent_two_sided {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (hW : S.WellFormed) (hM : 0 < M) {b : ℝ} (hb : 1 < b) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i))
+    (i : Fin N) (s : ℝ) :
+    0 ≤ Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i + s)) m)
+        - Real.logb b (∑ m, b ^ S.clauseEnergy x m) - s * bsetSoftSlope S b x i ∧
+    Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i + s)) m)
+        - Real.logb b (∑ m, b ^ S.clauseEnergy x m) - s * bsetSoftSlope S b x i
+      ≤ Real.logb (Real.exp 1) b * s ^ 2 / 2 := …(proof omitted)
+```
+
+### #676 `bset_pin_step` — PROVED — Sonnet
+```lean
+/-- [Sonnet] B-013/B-016 (one pinning step, all `N`, `M`; distinct variables, `x` in the box): the pinned point is in
+    the box, its pinned coordinate is `±1`, every other coordinate is unchanged, and the energy does not increase. -/
+theorem bset_pin_step {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) {x : Fin N → ℝ}
+    (hx : ∀ j, InBox (x j)) (i : Fin N) :
+    (∀ j, InBox (bsetPin S x i j)) ∧ (bsetPin S x i i = 1 ∨ bsetPin S x i i = -1) ∧
+    (∀ j, j ≠ i → bsetPin S x i j = x j) ∧ S.totalEnergy (bsetPin S x i) ≤ S.totalEnergy x := …(proof omitted)
+```
+
+### #677 `bset_decode_list` — PROVED — Sonnet
+```lean
+/-- [Sonnet] the decoder over any duplicate-free list of coordinates. -/
+theorem bset_decode_list {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) :
+    ∀ (l : List (Fin N)), l.Nodup → ∀ x : Fin N → ℝ, (∀ j, InBox (x j)) →
+      (∀ j, InBox (l.foldl (bsetPin S) x j)) ∧ S.totalEnergy (l.foldl (bsetPin S) x) ≤ S.totalEnergy x ∧
+      (∀ j ∈ l, l.foldl (bsetPin S) x j = 1 ∨ l.foldl (bsetPin S) x j = -1) ∧
+      (∀ j, j ∉ l → l.foldl (bsetPin S) x j = x j) := …(proof omitted)
+```
+
+### #678 `bset_decode_correct` — PROVED — Sonnet
+```lean
+/-- [Sonnet] B-013/B-016/B-017/B-018/B-031 — THE DECODER IS CORRECT (all `N`, `M`; distinct variables, polarities `±1`):
+    from ANY box point of energy `< 1`, the explicit method of conditional expectations `bsetDecode` returns a Boolean
+    vertex satisfying EVERY clause. -/
+theorem bset_decode_correct {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (hW : S.WellFormed)
+    {x : Fin N → ℝ} (hx : ∀ j, InBox (x j)) (hE : S.totalEnergy x < 1) :
+    IsBoolVertex (bsetDecode S x) ∧ S.totalEnergy (bsetDecode S x) ≤ S.totalEnergy x ∧
+      ∀ m, S.ClauseSat (bsetDecode S x) m := …(proof omitted)
+```
+
+### #679 `bset_sign_rounding_fails` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Q-h (answer): PLAIN SIGN ROUNDING IS NOT A DECODER at the energy-`< 1` threshold.  One clause on three
+    distinct variables, `x = (−1/2, −1/2, −1/2)` has energy `27/64 < 1`, but rounding each coordinate by its sign gives a
+    vertex that violates the clause.  (The conditional-expectation decoder `bsetDecode` is the correct one.) -/
+theorem bset_sign_rounding_fails :
+    ∃ (S : ClauseSystem 3 1) (x : Fin 3 → ℝ), S.Distinct ∧ S.WellFormed ∧ (∀ i, InBox (x i)) ∧
+      S.totalEnergy x < 1 ∧ ¬ S.ClauseSat (fun i => if 0 ≤ x i then 1 else -1) 0 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

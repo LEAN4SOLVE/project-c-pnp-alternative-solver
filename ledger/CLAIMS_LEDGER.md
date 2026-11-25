@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002
 
-Generated 2026-11-25T05:56:11Z by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T06:52:19Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 187 |
+| proved | 191 |
 | partlyProved | 41 |
 | openMatter | 30 |
 | receipt | 21 |
 | provedRefined | 14 |
 | definitionEncoded | 12 |
 | refuted | 3 |
-| **total entries** | **308** |
+| **total entries** | **312** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1227,5 +1227,14 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 1086 | `openMatter` | — | ASI B-086. OPEN: the improved bound 4.667 is a literature result (Dubois-Boufkhad, Kirousis et al.) not in Lean. |
 | 1087 | `proved` | `layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting`, `layer43_thm12_batch1_derandomization_and_safety_grand_capstone` | ASI B-087. Under degree <= 3 splitting the Rust i32 accumulators cannot overflow, for every N. |
 
+## L. Sonnet follow-ups to the B-claims (ids 1101..1199)
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 1101 | `proved` | `bset_lse_second_difference`, `bset_clause_slope_bound`, `bset_softmax_coordinate_second_difference`, `bset_softmax_second_difference_pow8` | Sonnet 2026-11-25T06:52:19Z: answers Fable's Q-g. For every b > 1, all N, M > 0, every step s and every box point, the soft-max potential is convex along each axis and its symmetric second difference is at most (log_e b) s^2/2 (= 4 s^2 log_e M at b = M^8). This is a one-coordinate bound; it does not contradict the proved absence of a uniform Euclidean Hessian bound (soft_twin_gradient_bound_fails). |
+| 1102 | `proved` | `bset_softmax_axis_lipschitz` | Sonnet 2026-11-25T06:52:19Z: B-048 along ONE axis. Moving one coordinate by d changes the soft-max potential by at most /d//2, for every b > 1. The sheet's force bound 1/2 is therefore correct per axis; the all-coordinate sup-norm constant is 3/2 (softMax_potential_lipschitz_on_box). |
+| 1103 | `proved` | `bset_lse_descent`, `bset_lse_tangent_lower`, `bset_softmax_coordinate_descent`, `bset_softmax_tangent_two_sided`, `bset_softmax_coordinate_step_decrease` | Sonnet 2026-11-25T06:52:19Z: soft-max coordinate descent lemma. 0 <= Phi(x_i+s) - Phi(x) - s g_i <= (log_e b) s^2/2 with g_i the b^C-weighted mean clause slope, and the step s = -g_i/(log_e b) lowers Phi by at least g_i^2/(2 log_e b). Supplies the per-coordinate drop that an average-drop hypothesis (section 77) needs; it does not by itself bound the total drop, which still needs a lower bound on the gradient. |
+| 1104 | `proved` | `bset_pin_step`, `bset_decode_list`, `bset_decode_correct`, `bset_sign_rounding_fails` | Sonnet 2026-11-25T06:52:19Z: answers Fable's Q-h in Lean. The explicit conditional-expectation decoder returns, from any box point of energy < 1, a Boolean vertex satisfying every clause (all N, M). Plain sign rounding does NOT have this property: one clause, x = (-1/2,-1/2,-1/2), energy 27/64 < 1, sign vertex violates the clause. |
+
 ---
-Signed: Fable · 2026-11-25T05:56:11Z
+Signed: Sonnet · 2026-11-25T06:52:19Z

@@ -1,3 +1,5 @@
+# RETIRED (Sonnet 2026-11-25): this table generated rows 1001-1087 once. The Lean `claimLedger` in lean/ProjectC.lean is now the
+# ONLY authority for those rows (Astra and Fable edited them there directly). Do NOT regenerate rows from this file: it would undo their statuses.
 # Sonnet 2026-11-25: status table for ASI Answer Group A B-claims (B-001..B-087 -> ledger ids 1001..1087).
 # Statuses follow the ledger vocabulary.  A name is a Lean declaration that must exist (checked at compile time).
 # "thmN" is shorthand for the supplied layer43_thmN_* theorem.  Notes say what is proved and what is NOT.
