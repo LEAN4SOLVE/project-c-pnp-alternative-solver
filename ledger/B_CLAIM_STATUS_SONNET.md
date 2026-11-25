@@ -3,7 +3,7 @@
 Source: preserved/ASI_Answer_GroupA.md (verbatim); claim texts: ledger/claims_verbatim_B.tsv (102 occurrences of 87 distinct ids).
 Statuses are those of `claimLedger` rows 1001…1087 in lean/ProjectC.lean (id = 1000 + B number). Nothing is called false without a Lean proof.
 
-Totals: definitionEncoded 3, openMatter 19, partlyProved 21, proved 30, provedRefined 8, receipt 6
+Totals: definitionEncoded 3, openMatter 17, partlyProved 19, proved 33, provedRefined 9, receipt 6
 
 ## B-001 — `provedRefined` (ledger row 1001)
 
@@ -53,9 +53,9 @@ Status note: ASI B-005. Harmonic energy and the exact pair-flip identity v^T H v
 
 > [occurrence 6, source lines 18–18] ⟦CLAIM:B-006⟪**The Deterministic Zero-Randomness Start $x(0) = 0$ + Method-of-Conditional-Expectations Sequential Bit-Rounder (which solves `Q5, Q6, Q45, Q55, Q63, Q71–Q73` by eliminating random restarts and measure-$\frac{1}{2}$ volume hypotheses completely!)**!⟫:B-006⟧
 
-Lean: `bset_decoder_zero_violations`, `totalEnergy_origin`, `flowState_origin_stuck`, `astra_pair_flip_negative_curvature`
+Lean: `bset_decoder_zero_violations`, `totalEnergy_origin`, `flowState_origin_stuck`, `astra_pair_flip_negative_curvature`, `pair_flip_escapes_stuck_balanced_centroid`, `keystone_epochs_bounded_by_M_times_poly`, `keystone_from_average_drop`, `keystone_epochs_le_M_at_drop_one_eighth`
 
-Status note: ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged).
+Status note: ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0.
 
 ## B-007 — `partlyProved` (ledger row 1007)
 
@@ -99,13 +99,13 @@ Lean: — (none)
 
 Status note: ASI B-011. Question restated by the ASI (GF(2) substitution and neutral faces); answered by rows for B-001, B-075, B-076, B-080.
 
-## B-012 — `openMatter` (ledger row 1012)
+## B-012 — `proved` (ledger row 1012)
 
 > [occurrence 12, source lines 45–45] ⟦CLAIM:B-012⟪Near a single discrete solution corner $x^* \in \{-1, +1\}^N$, the $L_\infty$ sub-box where $C_m(x) < 1/8$ has volume $(1/2)^N = 2^{-N}$ (or $M^{-N}$ for $L_1$ sum $< 1$). If you had to *guess* a random starting point $x(0)$ already inside that tiny $2^{-N}$ corner box, random restarts would fail!⟫:B-012⟧
 
-Lean: — (none)
+Lean: `eighth_tube_volume_lower_bound`, `clauseEnergy_le_on_solutionBasin`, `volume_solutionBasin`, `solutionBasin_subset_box`, `bset_orthant_not_in_eighth_tube`
 
-Status note: ASI B-012. OPEN: the set where all clause energies are below 1/8 near a corner is not defined precisely enough to state a volume; the repository proves the box ball statement solutionBasin_subset_box only.
+Status note: ASI B-012. OPEN: the set where all clause energies are below 1/8 near a corner is not defined precisely enough to state a volume; the repository proves the box ball statement solutionBasin_subset_box only. Fable 2026-11-25: the L-infinity decodable tube is now defined and its volume bounded. For every 0 < eps < 1/4 the eps-corner at a satisfying vertex has EVERY clause energy < 1/8 and Lebesgue volume exactly eps^N, so the tube has volume at least (1/4 - delta)^N for every delta > 0, INDEPENDENT of M. The sheet's stronger reading, that the whole orthant at a solution (volume 2^-N of the box) lies in the tube, is refuted (bset_orthant_not_in_eighth_tube).
 
 ## B-013 — `proved` (ledger row 1013)
 
@@ -186,9 +186,9 @@ Status note: ASI B-019. Sign rounding decodes any box point with energy < 1/8.
 
 > [occurrence 22, source lines 77–77] ⟦CLAIM:B-020⟪The set of interior points $\{x \in [-1, 1]^N : E_1(x) < 1\}$ where conditional-expectation rounding succeeds is **8 times wider in energy** than $\{E_1(x) < 1/8\}$, and contains the **entire neutral satisfying faces $\mathcal{M}_{\text{sat}}(\Phi)$ (`Claim 019 / Q74`) plus an $O(1/\sqrt{M})$-thick tube around every satisfying face**!⟫:B-020⟧
 
-Lean: `headline_gap_one`, `headline_decoded_assignment_satisfies`, `astraB_no_uniform_sqrt_face_tube`
+Lean: `headline_gap_one`, `headline_decoded_assignment_satisfies`, `astraB_no_uniform_sqrt_face_tube`, `L1_corner_threshold`, `eighth_tube_volume_lower_bound`
 
-Status note: The threshold inclusions hold. The stated uniform square-root tube reading fails on a family with measured face thickness. GPT Astra · 2026-11-25T05:40:47Z.
+Status note: The threshold inclusions hold. The stated uniform square-root tube reading fails on a family with measured face thickness. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: the comparison is made precise - the L1 corner at a satisfying vertex requires eps < 2/M (L1_corner_threshold) while the L-infinity corner requires only eps < 1/4, so the two criteria differ by a factor LINEAR in the clause count, not by the constant 8. The claimed O(1/sqrt M) tube thickness is not what the corner argument gives and is not proved.
 
 ## B-021 — `partlyProved` (ledger row 1021)
 
@@ -197,9 +197,9 @@ Status note: The threshold inclusions hold. The stated uniform square-root tube 
 
 > [occurrence 41, source lines 165–165] ⟦CLAIM:B-021|REPEAT:2⟪**Deterministic Centroid Start $x(0) = 0$ + Deterministic 2-Sparse Hessian Escape + Sequential Conditional-Expectation Decoder (`Breakthrough A`)**, which runs on **deterministic `Turing.TM2` directly**!⟫:B-021|REPEAT:2⟧
 
-Lean: `totalEnergy_origin`, `flowState_origin_stuck`, `flow_origin_start_conjecture_false`, `keystone_origin_start_false`
+Lean: `totalEnergy_origin`, `flowState_origin_stuck`, `flow_origin_start_conjecture_false`, `keystone_origin_start_false`, `pair_flip_escapes_stuck_balanced_centroid`, `keystone_epochs_bounded_by_M_times_poly`, `keystone_hypothesis_fails_for_plain_flow_on_satisfiable`, `pair_escape_not_universal_on_satisfiable`
 
-Status note: ASI B-021. At x(0)=0 the energy is M/8 and first-order flow is stuck on balanced systems (proved). The claim that pair-flip escape plus decoding is polynomial from the centroid is not proved and not refuted.
+Status note: ASI B-021. At x(0)=0 the energy is M/8 and first-order flow is stuck on balanced systems (proved). The claim that pair-flip escape plus decoding is polynomial from the centroid is not proved and not refuted. Fable 2026-11-25: a single two-coordinate step escapes such a stuck centroid on a witness, and the keystone is reduced to an amortized drop. Sharpened: on the SATISFIABLE double-parity formula the plain bounded-memory flow from the centroid keeps energy exactly 1 for every gamma, delta, h and every epoch count, and there every pair coefficient vanishes - so the centroid start needs a k >= 3 escape, not merely satisfiability. Whether the amortized drop is an inverse polynomial on every satisfiable instance is not proved and not refuted.
 
 ## B-022 — `definitionEncoded` (ledger row 1022)
 
@@ -279,9 +279,9 @@ Status note: ASI B-029. A sign tau = +-1 makes the pair-flip curvature exactly -
 
 > [occurrence 34, source lines 144–144] ⟦CLAIM:B-030⟪Proving that $E_1(x(t)) < 1$ is reached within $c(n+m)^k + c$ steps from the deterministic centroid start $x(0) = 0$ (or from measure $\ge 1/2$) is **Keystone PNP-1**. It holds unconditionally whenever the trajectory’s active gradient + 2-sparse Hessian energy drop per epoch satisfies $\Delta E_1 \ge (n+m)^{-k}$ (`pnp_theory_thm8`).⟫:B-030⟧
 
-Lean: `astraB_uniform_drop_forces_hit`, `shield_refutes_half_volume`, `astraB_doubleParity_flow_never_hits`
+Lean: `astraB_uniform_drop_forces_hit`, `shield_refutes_half_volume`, `astraB_doubleParity_flow_never_hits`, `keystone_reduces_to_per_epoch_drop`, `keystone_epochs_bounded_by_M_times_poly`, `keystone_from_average_drop`, `keystone_epochs_from_average_drop`, `keystone_epochs_le_M_at_drop_one_eighth`, `average_drop_of_per_epoch_drop`, `keystone_hypothesis_requires_satisfiability`, `bset_decoder_zero_violations`, `totalEnergy_origin`
 
-Status note: A positive uniform drop before the target bounds hitting time. Canonical first-order half-volume convergence is false. A preprocessed higher-order method requires its own drop proof. GPT Astra · 2026-11-25T05:40:47Z.
+Status note: A positive uniform drop before the target bounds hitting time. Canonical first-order half-volume convergence is false. A preprocessed higher-order method requires its own drop proof. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: Keystone PNP-1 is REDUCED to a local quantity and then WEAKENED to an amortized one. A drop of 1/P per epoch while the energy is at least 1 gives energy < 1 within M*ceil(P) epochs from the centroid (energy exactly M/8), and the decoder then returns an exact solution; the per-epoch hypothesis is subsumed by the AVERAGE drop (average_drop_of_per_epoch_drop), which brings the energy below 1 within ceil(M/(8d)) epochs - exactly M epochs at d = 1/8. Also proved: the hypothesis REQUIRES satisfiability, since the eight-clause cube has energy identically 1 on all of R^3 and admits no drop anywhere (keystone_hypothesis_requires_satisfiability). OPEN: the amortized drop. Astra's shield (Astra's §68) refutes the FIXED-parameter half-volume reading, so what survives of Path PNP-1 is this amortized form, whose dynamics may depend on N.
 
 ## B-031 — `proved` (ledger row 1031)
 
@@ -312,9 +312,9 @@ Status note: ASI B-033. At the origin the force is (weight/8) times the signed d
 
 > [occurrence 39, source lines 160–160] ⟦CLAIM:B-034⟪By **`pnp_rh_qudit_thm1` & `thm15`**, the off-diagonal Hessian entry at $x = 0$ is $|H_{i_1, i_2}(0)| \ge \frac{1}{8}$ (or $\frac{1}{4}$ on NAE-3-SAT!), so our **$O(1)$ 2-Sparse Hessian Pair-Flip $x \mapsto x + \eta(e_i - \text{sign}(H_{ij})e_j)$** jumps out of the $\varepsilon$-ball around the origin in **1 SINGLE STEP**!⟫:B-034⟧
 
-Lean: `astra_pair_flip_negative_curvature`, `astraB_xor_ray_flat_through_order_two`, `astraB_doubleParity_pair_obstruction`
+Lean: `astra_pair_flip_negative_curvature`, `astraB_xor_ray_flat_through_order_two`, `astraB_doubleParity_pair_obstruction`, `pair_flip_escapes_stuck_balanced_centroid`, `symmetricF_energy`, `symmetricF_balanced`, `pair_flip_strict_decrease`, `astraB_xor_two_coordinate_plateau`, `astraB_xor_diagonal_escape`, `doubleParity_all_pair_coefficients_vanish`, `doubleParity_diagonal_escape`
 
-Status note: A nonzero mixed coefficient gives a quadratic escape under the stated feasibility and stationarity assumptions. All such coefficients can vanish at the centroid. GPT Astra · 2026-11-25T05:40:47Z.
+Status note: A nonzero mixed coefficient gives a quadratic escape under the stated feasibility and stationarity assumptions. All such coefficients can vanish at the centroid. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: the EXISTENTIAL reading is proved - on the balanced two-clause system the first-order flow never leaves the centroid for any parameters, yet one two-coordinate step lowers the energy from 1/4 to (1-eta^2)/4. The sheet's UNIVERSAL reading |H_ij(0)| >= 1/8 is REFUTED twice: the XOR gadget has energy 1/2 on the whole plateau through the centroid, and the SATISFIABLE double-parity formula has energy exactly 1 at the centroid with EVERY pair coefficient zero (doubleParity_all_pair_coefficients_vanish), where only the three-coordinate diagonal step escapes (energy 1 - t^3, doubleParity_diagonal_escape).
 
 ## B-035 — `receipt` (ledger row 1035)
 
@@ -348,13 +348,13 @@ Lean: — (none)
 
 Status note: ASI B-038. Definition of the start set {0} plus the 2N half-basis points; its size 2N+1 is by construction.
 
-## B-039 — `partlyProved` (ledger row 1039)
+## B-039 — `provedRefined` (ledger row 1039)
 
 > [occurrence 45, source lines 175–175] ⟦CLAIM:B-039⟪at the centroid $x(0) = 0$, every literal defect is $1/2$, so every clause is equally visible ($\widetilde{\mathcal{C}}_m(0) = 1/8$), and combining the first-order gradient $\nabla E_a(0)$ with our **$O(1)$ 2-Sparse Hessian Pair-Flip (`pnp_rh_qudit_thm1`)** and **Sequential Conditional-Expectation Pinning (`layer43_thm1`–`2`)** deterministically breaks symmetry from $x(0) = 0$!⟫:B-039⟧
 
-Lean: `astraB_doubleParity_pair_obstruction`, `star_strict_move_all_primary`, `bset_decoder_zero_violations`
+Lean: `astraB_doubleParity_pair_obstruction`, `star_strict_move_all_primary`, `bset_decoder_zero_violations`, `pair_flip_escapes_stuck_balanced_centroid`, `pair_flip_strict_decrease`, `astraB_xor_two_coordinate_plateau`, `force_at_origin_eq_signed_degree`, `pair_escape_not_universal_on_satisfiable`, `doubleParity_all_pair_coefficients_vanish`, `doubleParity_diagonal_escape`
 
-Status note: The centroid and two-coordinate descent can stall, and strict descent can need arbitrarily many primaries. Decoding below one is proved. Completeness with pinning or preprocessing is open. GPT Astra · 2026-11-25T05:40:47Z.
+Status note: The centroid and two-coordinate descent can stall, and strict descent can need arbitrarily many primaries. Decoding below one is proved. Completeness with pinning or preprocessing is open. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: deterministic symmetry breaking from the centroid is proved on a balanced witness, and in general, wherever the mixed coefficient is nonzero ONE of the two antipodal two-coordinate steps lowers the energy by at least |H| s^2, with no critical-point hypothesis (pair_flip_strict_decrease). The remaining universal reading - that on every satisfiable instance SOME pair has a nonzero mixed coefficient - is now REFUTED: the satisfiable double-parity formula has energy exactly 1 at the centroid and every pair coefficient zero there, while the three-coordinate diagonal step escapes in one move. So the escape arity is exactly 3 on that instance and k = 2 cannot be the general rule.
 
 ## B-040 — `openMatter` (ledger row 1040)
 
@@ -408,30 +408,30 @@ Lean: — (none)
 
 Status note: ASI B-045. OPEN: parallel independent evolution of the copies needs a flow model for disjoint unions.
 
-## B-046 — `partlyProved` (ledger row 1046)
+## B-046 — `proved` (ledger row 1046)
 
 > [occurrence 52, source lines 196–197] ⟦CLAIM:B-046⟪At any wrong Boolean corner $x_{\text{trap}} \in \{-1, +1\}^N$ where clause $m$ is violated ($\widetilde{\mathcal{C}}_m(x_{\text{trap}}) = 1$) and variable $x_i \in C_m$ is held against the wall by $d_i$ satisfied neighboring clauses of total weight $A_{\text{nbr}} \le d_i \cdot 1 \le 3 M = O(N)$, the memory weight $a_m(t)$ grows at rate $\dot{a}_m \ge \gamma(1 - \delta) > 0$ (`one_univ_pnp_thm9`)—or under exponential inflation $\dot{a}_m = \gamma a_m(1 - \delta)$, reaches $a_m(t) > A_{\text{nbr}} \le N^2$ in time:
 >   $$t_{\text{escape}} \;\le\; \frac{\mathcal{L}_{b,c}(A_{\text{nbr}})}{\gamma (1 - \delta)} \;\le\; \frac{2 \, \mathcal{L}_{b,c}(N)}{\gamma (1 - \delta)} = O\left(\frac{\ln N}{\gamma}\right)!$$⟫:B-046⟧
 
-Lean: `bset_memory_escape_time`
+Lean: `bset_memory_escape_time`, `claim017_exponential_memory_exceeds_any_level`, `trap_release_time_logarithmic`, `trap_competing_weight_bound`, `claim017_memory_dominance_forces_flip`, `memExp`
 
-Status note: ASI B-046. Exponential growth a0 e^{rt} exceeds any A after time log_e(A/a0)/r (proved). The specific neighbour-weight bounds and ODE of the clause are not formalised.
+Status note: ASI B-046. Exponential growth a0 e^{rt} exceeds any A after time log_e(A/a0)/r (proved). The specific neighbour-weight bounds and ODE of the clause are not formalised. Fable 2026-11-25: both missing pieces are proved. The competing weight at a trapped vertex is at most 3*M*A (so 3*M*N^2 under the sheet's clamp, trap_competing_weight_bound), and the release time is explicit and LOGARITHMIC in that ceiling: B < a0*exp(kappa*T) at T = (L_{b,c}(B/a0) + 1)/kappa, with both the variable base b and the constant base c named.
 
 ## B-047 — `proved` (ledger row 1047)
 
 > [occurrence 53, source lines 198–198] ⟦CLAIM:B-047⟪under our **Closed-Form Variable-Base Soft-Max $V_{b,c}(x)$ at $b = M^8$ (`Breakthrough B`)**, the weight $a_m^*(x) = \frac{b^1}{b^1 + (M-1)b^0} = \frac{M^8}{M^8 + M - 1} > 1 - M^{-7}$ is **instantaneously $> \frac{1}{2}$ at $t = 0$ ($0$ waiting ticks for memory inflation!)** (`layer43_thm5` below)!⟫:B-047⟧
 
-Lean: `bset_weight_complement_lt`, `layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero`, `astra_weight_above_half_pow8`
+Lean: `bset_weight_complement_lt`, `layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero`, `astra_weight_above_half_pow8`, `softMax_dominant_weight_quantitative`, `astra_softmax_weights_sum_one`
 
-Status note: ASI B-047. The weight M^8/(M^8+M-1) is > 1/2 and its complement is < M^-7 for every real M >= 1.
+Status note: ASI B-047. The weight M^8/(M^8+M-1) is > 1/2 and its complement is < M^-7 for every real M >= 1. Fable 2026-11-25: the sheet's quantitative form is proved too - a* = b/(b + M - 1) >= 1 - M^(-7) at b = M^8, for every real M >= 2.
 
 ## B-048 — `partlyProved` (ledger row 1048)
 
 > [occurrence 54, source lines 202–202] ⟦CLAIM:B-048⟪$\kappa(N) := \sup_{x \in [-1,1]^N, \, a \in [1, A_{\max}]^M} \|DF(x, a)\|_\infty$. Under our Projective Memory Clamp $A_{\max} = N^2$ and Degree-3 Variable Splitting (`one_univ_pnp_thm10`), **$\kappa(N) \le 3 N^2$ is strictly polynomial at ALL densities (including $\alpha = 4.267$)**; and under our Closed-Form Variable-Base Soft-Max $V_{b,c}(x)$ at $b = M^8$ (`pnp_dualbase_dioph_thm12`), **$\kappa(N) \le \frac{3}{4} + 2\ln M = O(\ln N)$ is strictly logarithmic**!⟫:B-048⟧
 
-Lean: `soft_twin_gradient_bound_fails`, `soft_no_uniform_curvature_bound`
+Lean: `soft_twin_gradient_bound_fails`, `soft_no_uniform_curvature_bound`, `softMax_potential_lipschitz_on_box`, `softMax_lipschitz`, `softMax_shift_mono`, `claim031_clause_energy_lipschitz`, `claim031_force_lipschitz_three_M_N_sq`
 
-Status note: The stated Euclidean soft curvature bound has a two-clause counterexample and curvature can grow with clause count. The degree-reduced full memory Jacobian assertion is separate. GPT Astra · 2026-11-25T05:40:47Z.
+Status note: The stated Euclidean soft curvature bound has a two-clause counterexample and curvature can grow with clause count. The degree-reduced full memory Jacobian assertion is separate. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: a force bound for the soft-max potential is now proved - it is 1-Lipschitz in the clause energies (softMax_lipschitz; every base b > 1, no calculus and no Hessian), hence 3/2-Lipschitz in the sup norm on the box. The sheet's constants are NOT what the proof gives: the proved sup-norm constant is 3/2, three times the claimed B_F <= 1/2, and the Hessian bounds (kappa <= 3N^2, and 3/4 + 2 log_e M) remain open.
 
 ## B-049 — `partlyProved` (ledger row 1049)
 
@@ -627,9 +627,9 @@ Status note: ASI B-071. The arithmetic (1/2)(3N^2)(3N^2/2)h^2 = (9/4)N^4 h^2 is 
 
 > [occurrence 78, source lines 284–284] ⟦CLAIM:B-072⟪Under Closed-Form Variable-Base Soft-Max $V_{b,c}(x)$ at $b = M^8$ (`pnp_dualbase_dioph_thm4` & `12`): $B_F \le \frac{1}{2}$ and $L_{\text{Lip}} \le \frac{3}{4} + 2\ln M \implies \mathbf{\tau(h) \le \frac{1}{4}\left(\frac{3}{4} + 2\ln M\right) h^2 = O(h^2 \ln N)}$!⟫:B-072⟧
 
-Lean: `bset_euler_constants_softmax`
+Lean: `bset_euler_constants_softmax`, `softMax_potential_lipschitz_on_box`
 
-Status note: ASI B-072. The arithmetic (1/2) L (1/2) h^2 = (1/4) L h^2 is proved; the bounds B_F <= 1/2 and L <= 3/4 + 2 log_e M are not.
+Status note: ASI B-072. The arithmetic (1/2) L (1/2) h^2 = (1/4) L h^2 is proved; the bounds B_F <= 1/2 and L <= 3/4 + 2 log_e M are not. Fable 2026-11-25: the force bound is now proved to be at most 3/2 in the sup norm (not the claimed 1/2); the Lipschitz constant L of the gradient is still open.
 
 ## B-073 — `proved` (ledger row 1073)
 
@@ -724,21 +724,21 @@ Lean: — (none)
 
 Status note: ASI B-082. OPEN: the leapfrog stability threshold needs the Hessian bound and a symplectic integrator model.
 
-## B-083 — `openMatter` (ledger row 1083)
+## B-083 — `proved` (ledger row 1083)
 
 > [occurrence 90, source lines 329–329] ⟦CLAIM:B-083⟪Discrete Lagrangian Method (DLM, Shang-Wah 1998) and Scaling and Probabilistic Smoothing (SAPS, Hutter-Tompkins-Hoos 2002) update clause weights by $a_m \leftarrow \rho a_m + \gamma \mathbf{1}_{\text{unsat}}(C_m)$ and take greedy variable flips on $\sum_m a_m \mathbf{1}_{\text{unsat}}(C_m)$. Taking the continuous relaxation $\{0, 1\} \to [-1, 1]$ and time step $h \to 0$ with $\rho = 1 - h\gamma\delta$ yields **literally our exact coupled ODE $\dot{x} = -\nabla_x E_a(x), \, \dot{a}_m = \gamma(\widetilde{\mathcal{C}}_m(x) - \delta(a_m - 1))$**!⟫:B-083⟧
 
-Lean: — (none)
+Lean: `saps_update_is_euler_step_of_memBounded`, `saps_decay_increment_ratio`, `memBounded`
 
-Status note: ASI B-083. OPEN: the continuous limit of DLM/SAPS is a modelling statement; not formalised.
+Status note: ASI B-083. OPEN: the continuous limit of DLM/SAPS is a modelling statement; not formalised. Fable 2026-11-25: the correspondence is an exact identity at every step size, not only in the limit. One explicit Euler step of the bounded memory law IS the DLM/SAPS clause-weighting update a -> rho*a + w*(C + delta) with decay rho = 1 - h*gamma*delta and increment w = h*gamma, and w/(1 - rho) = 1/delta is the SAPS smoothing ratio.
 
 ## B-084 — `provedRefined` (ledger row 1084)
 
 > [occurrence 92, source lines 334–334] ⟦CLAIM:B-084⟪Therefore, individual points on a neutral face are **Lyapunov stable** ($\dot{x} = 0, E_1(x) = 0$), while the **Zero-Energy Solution Set $\mathcal{M}_{\text{sat}}(\Phi)$ as a whole** (and even better, the **$L_\infty < 1/8$ Decodable Open Tube $\mathcal{B}_{1/8}(\Phi) := \{x \in [-1, 1]^N : \max_m \widetilde{\mathcal{C}}_m(x) < 1/8\} \supset \mathcal{M}_{\text{sat}}(\Phi)$**) is **asymptotically attracting in the transverse normal bundle** and contains the explicit open hypercube $\prod_{i=1}^N \{x_i : x_i^* x_i > 0\}$ of **Lebesgue volume $1^N = 1$ (fraction $2^{-N}$ of $[-1, 1]^N$ per satisfying corner $x^*$)**!⟫:B-084⟧
 
-Lean: `bset_orthant_not_in_eighth_tube`, `bset_clause_zero_on_face`
+Lean: `bset_orthant_not_in_eighth_tube`, `bset_clause_zero_on_face`, `eighth_tube_volume_lower_bound`, `volume_solutionBasin`
 
-Status note: ASI B-084. The zero set lies in the 1/8 tube and the face is neutral. The refinement: the open orthant of a satisfying vertex is NOT contained in the tube (clause (x0 or x1 or x2), satisfier (1,-1,-1), orthant point (1/2,-1/2,-1/2) has energy 9/64 > 1/8). The Lebesgue volume statement is not formalised.
+Status note: ASI B-084. The zero set lies in the 1/8 tube and the face is neutral. The refinement: the open orthant of a satisfying vertex is NOT contained in the tube (clause (x0 or x1 or x2), satisfier (1,-1,-1), orthant point (1/2,-1/2,-1/2) has energy 9/64 > 1/8). The Lebesgue volume statement is not formalised. Fable 2026-11-25: the Lebesgue volume statement is now formalised - the tube contains the eps-corner at any satisfying vertex, of volume exactly eps^N, for every eps < 1/4.
 
 ## B-085 — `proved` (ledger row 1085)
 
@@ -765,4 +765,4 @@ Lean: `layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitt
 Status note: ASI B-087. Under degree <= 3 splitting the Rust i32 accumulators cannot overflow, for every N.
 
 ---
-Signed: GPT Astra · 2026-11-25T05:40:47Z
+Signed: Fable · 2026-11-25T05:56:11Z

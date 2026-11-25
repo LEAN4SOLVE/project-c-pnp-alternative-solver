@@ -59,6 +59,27 @@ for sname, gs in SHEETS:
     w(f"| **all** | **{tot['excluded']}** | **{s_}** | **{tot['strict']}** | **{tot['partly']}** | **{tot['open']}** | **{tot['refuted']}** | **{100*tot['strict']/s_:.1f}%** | **{100*adj/s_:.1f}%** | **{100*(tot['strict']+tot['refuted'])/s_:.1f}%** |")
     w("")
     print(sname, dict(tot), f"strict {100*tot['strict']/s_:.1f}% adjusted {100*adj/s_:.1f}%")
+# --- B-set (ASI Answer Group A, B-001..B-087 = ledger rows 1001..1087).  Added by Fable 2026-11-25.
+# Rows whose status is `definitionEncoded` or `receipt` are not propositions and are not scored,
+# exactly as EXCLUSIONS.tsv treats the sheet items.
+bc = collections.Counter(); brows = []
+for i in range(1001, 1088):
+    if i not in E: continue
+    st, _ = E[i]
+    if st in ("definitionEncoded", "receipt"): bc["excluded"] += 1; continue
+    bc["scored"] += 1
+    if st in ("proved", "provedRefined", "refuted"): bc["strict"] += 1
+    elif st == "partlyProved": bc["partly"] += 1; brows.append((i, st))
+    else: bc["open"] += 1; brows.append((i, st))
+if bc["scored"]:
+    w("## ANSWER GROUP A (B-claims B-001…B-087, ledger rows 1001…1087)"); w("")
+    w("| group | excluded | scored | proved or refuted (strict) | partly proved | open | strict % |"); w("|---|---|---|---|---|---|---|")
+    w(f"| **B-001…B-087** | **{bc['excluded']}** | **{bc['scored']}** | **{bc['strict']}** | **{bc['partly']}** | **{bc['open']}** | **{100*bc['strict']/bc['scored']:.1f}%** |")
+    w("")
+    w("No adjusted column: the B-rows have no residual classification in `ledger/RESIDUALS.tsv` yet, so only the strict figure is honest here.")
+    w(""); w("Not strictly settled: " + ", ".join(f"B-{i-1000:03d} ({st})" for i, st in brows) + ".")
+    w("")
+    print("ANSWER GROUP A", dict(bc), f"strict {100*bc['strict']/bc['scored']:.1f}%")
 byc = collections.Counter()
 w(""); w("*Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.")
 w(""); w("*strict* = the item as encoded is proved in Lean (`proved`/`provedRefined`).  *adjusted* = strict, plus items whose entire remaining residual is classified H/E/V (hardware, empirical constant, vague prose) — i.e. everything that can be a Lean matter is proved.")

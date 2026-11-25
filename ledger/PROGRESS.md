@@ -1,6 +1,6 @@
 # PROGRESS — ASI NP Sheet 001 (claims and theorems)
 
-Generated 2026-11-25T05:40:47Z by GPT Astra (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-25T05:56:11Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -19,6 +19,16 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | labeled claims 41-72 | 2 | 30 | 16 | 10 | 3 | 1 | 53.3% | 60.0% | 56.7% |
 | sheet theorems 601-620 | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | **all** | **2** | **50** | **36** | **10** | **3** | **1** | **72.0%** | **76.0%** | **74.0%** |
+
+## ANSWER GROUP A (B-claims B-001…B-087, ledger rows 1001…1087)
+
+| group | excluded | scored | proved or refuted (strict) | partly proved | open | strict % |
+|---|---|---|---|---|---|---|
+| **B-001…B-087** | **9** | **78** | **42** | **19** | **17** | **53.8%** |
+
+No adjusted column: the B-rows have no residual classification in `ledger/RESIDUALS.tsv` yet, so only the strict figure is honest here.
+
+Not strictly settled: B-006 (partlyProved), B-007 (partlyProved), B-008 (partlyProved), B-010 (partlyProved), B-021 (partlyProved), B-028 (partlyProved), B-032 (partlyProved), B-033 (partlyProved), B-040 (openMatter), B-041 (openMatter), B-042 (partlyProved), B-043 (openMatter), B-044 (partlyProved), B-045 (openMatter), B-048 (partlyProved), B-049 (partlyProved), B-050 (partlyProved), B-052 (openMatter), B-053 (openMatter), B-054 (openMatter), B-055 (openMatter), B-057 (openMatter), B-058 (openMatter), B-059 (openMatter), B-060 (partlyProved), B-061 (openMatter), B-063 (openMatter), B-064 (openMatter), B-066 (partlyProved), B-071 (partlyProved), B-072 (partlyProved), B-077 (openMatter), B-080 (partlyProved), B-081 (partlyProved), B-082 (openMatter), B-086 (openMatter).
 
 
 *Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.
