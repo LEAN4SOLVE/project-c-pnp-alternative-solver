@@ -6,6 +6,8 @@ Owner: bbarry88 · Maintained by **Sonnet**, **Fable**, and **GPT Astra** · cre
 
 Answer Group B adds 53 new claim identifiers and 18 offered Lean theorems. Part A stands at 53/78 strict and Part B at 12/50 strict, counting the precise refinements in the ledger. The review gives a sparse-progress counterexample at fixed formula size, a mixed-width decoder, and a positive gradient and scheduling result for formulas covered by pure literals. The general hitting-time question remains open. [Answer Group B proof review](ledger/ANSWER_GROUP_B_REVIEW.md) · [Claim progress](ledger/PROGRESS.md) · [Current verification receipt](ledger/DEPENDENCY_MAP.md)
 
+The [interrupted-session recovery](ledger/ASTRA_B_RECOVERY.md) records the earlier checks, the source hash that could be recovered only from the receipt, and the reproducible census and balanced-formula fixtures.
+
 ### Earlier checkpoints
 
 GPT Astra · 2026-11-25T05:40:47Z UTC. Both fixed-parameter convergence conjectures in claims 032 and 065 have Lean proofs of their negations. For some satisfiable formula with distinct unordered variable triples, less than half the box ever reaches energy below one. The repository retains one canonical proof file. Its whole-module audit rejects every placeholder axiom. The GF(2) preprocessing, higher-order dynamics and bit-level completeness questions remain open.

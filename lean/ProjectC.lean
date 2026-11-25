@@ -10669,15 +10669,27 @@ theorem astra43_decode_arbitrary_counter (ps : List ℝ) (f : List Bool → ℕ)
     by_cases h : lo ≤ hi
     · obtain ⟨len, val⟩ := ih (fun s => f (false :: s)) tailBox
       have bound : lo ≤ (1-p)*lo + p*hi := by nlinarith [mul_nonneg hp (sub_nonneg.mpr h)]
-      simp only [astra43Decode, if_pos (show astra43Expectation ps (fun s => f (false :: s)) ≤ _ from h),
-        List.length_cons, astra43Expectation]
-      exact ⟨by rw [len], le_trans val bound⟩
+      have choice : astra43Decode (p :: ps) f =
+          false :: astra43Decode ps (fun s => f (false :: s)) := by
+        rw [astra43Decode]
+        split
+        · rfl
+        · rename_i hn
+          exact False.elim (hn h)
+      rw [choice]
+      exact ⟨congrArg Nat.succ len, le_trans val bound⟩
     · obtain ⟨len, val⟩ := ih (fun s => f (true :: s)) tailBox
       have bound : hi ≤ (1-p)*lo + p*hi := by
         nlinarith [mul_nonneg (sub_nonneg.mpr hu) (sub_nonneg.mpr (le_of_lt (lt_of_not_ge h)))]
-      simp only [astra43Decode, if_neg (show ¬ astra43Expectation ps (fun s => f (false :: s)) ≤ _ from h),
-        List.length_cons, astra43Expectation]
-      exact ⟨by rw [len], le_trans val bound⟩
+      have choice : astra43Decode (p :: ps) f =
+          true :: astra43Decode ps (fun s => f (true :: s)) := by
+        rw [astra43Decode]
+        split
+        · rename_i hy
+          exact False.elim (h hy)
+        · rfl
+      rw [choice]
+      exact ⟨congrArg Nat.succ len, le_trans val bound⟩
 
 theorem astra43_decode_below_one (ps : List ℝ) (f : List Bool → ℕ)
     (box : ∀ p ∈ ps, 0 ≤ p ∧ p ≤ 1) (hit : astra43Expectation ps f < 1) :
