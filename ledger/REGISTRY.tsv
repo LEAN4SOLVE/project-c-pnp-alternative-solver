@@ -826,3 +826,10 @@ id	name	author	first_seen_utc
 825	GenClauseSystem.copies_totalEnergy	Fable	2026-11-25T19:43:16Z
 826	GenClauseSystem.substPivot_clauseEnergy	Fable	2026-11-25T19:43:16Z
 827	GenClauseSystem.substPivot_totalEnergy	Fable	2026-11-25T19:43:16Z
+828	recoveryChecker_geometry	GPT Astra	2026-11-25T21:04:00Z
+829	recoveryChecker_balanced	GPT Astra	2026-11-25T21:04:00Z
+830	recoveryChecker_block_step	GPT Astra	2026-11-25T21:04:00Z
+831	recoveryChecker_invariant	GPT Astra	2026-11-25T21:04:00Z
+832	recoveryChecker_basis_never_hits	GPT Astra	2026-11-25T21:04:00Z
+833	recoveryChecker_no_signed_average	GPT Astra	2026-11-25T21:04:00Z
+834	recoveryChecker_all_three_modes	GPT Astra	2026-11-25T21:04:00Z

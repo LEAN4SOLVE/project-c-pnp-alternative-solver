@@ -63,3 +63,11 @@ The surviving messages and question ledger name the handles below. The audited s
 | [Q98](OPEN_QUESTIONS.tsv) | `checker_soft_gap`, `checker_PL_fails_near_centroid`, `soft_projected_step_descent` |
 | [Q99](OPEN_QUESTIONS.tsv) | `tableau_formula_correct`, `local_tableau_size` |
 | [Q100](OPEN_QUESTIONS.tsv) | `minimal_satisfier`, `blocker_joint_upper`, `blocker_rate_at_4667` |
+
+## Reconstructed checker proof
+
+Section 90 reconstructs the result described in messages 0025 and 0026 using the explicit signed clauses in the existing Python replay. The archived workfile carries its original §86 heading, assigned before the concurrent publication of Fable’s §§86–89. The canonical declarations have the prefix `recoveryChecker`. This is a newly written proof of the documented obstruction. The original proof bytes and the original signed clause list remain unknown.
+
+The proof uses two disjoint six-variable blocks. Within each block the eight clause supports differ, the all-true assignment satisfies the formula, and each variable has zero signed incidence. Starting at the origin or any signed one-coordinate point leaves an entire block at zero. At each epoch its eight clause energies are equal and its eight memories are equal, so its eight weights are equal. Its force vanishes and its energy stays exactly one. Clipping keeps the other block’s energy nonnegative. The result holds for every epoch, all 25 prescribed starts and every shared scalar schedule in the stated rule class. The G1, G2 and capped-memory G3 rules specialize that result. The net signed energy decrease therefore cannot average a fixed positive amount over all horizons.
+
+[Canonical Lean source](../lean/ProjectC.lean) · [Workfile importing the pre-reconstruction ProjectC at cf83f00](../preserved/lean-work/2026-11-25/CheckerReconstruction.lean) · [Exact verification receipt](DEPENDENCY_MAP.md)

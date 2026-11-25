@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-25T19:43:16Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**824 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-25T21:04:00Z by GPT Astra (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**831 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -1491,6 +1491,78 @@ def GenClauseSystem.substPivot [DecidableEq V] (S : GenClauseSystem V C) (piv j 
     GenClauseSystem V C where
   v := fun c k => if S.v c k = piv then j else S.v c k
   q := fun c k => if S.v c k = piv then σ * S.q c k else S.q c k
+```
+
+```lean
+def recoveryCheckerBlock : Formula3 6 8 := ![
+  (![0, 2, 4], ![false, false, false]),
+  (![0, 2, 5], ![true, true, false]),
+  (![0, 3, 4], ![true, false, true]),
+  (![0, 3, 5], ![false, true, true]),
+  (![1, 2, 4], ![false, true, true]),
+  (![1, 2, 5], ![true, false, true]),
+  (![1, 3, 4], ![true, true, false]),
+  (![1, 3, 5], ![false, false, false])
+]
+```
+
+```lean
+structure RecoveryCheckerState where
+  spin : Fin 2 → Fin 6 → ℝ
+  memory : Fin 2 → Fin 8 → ℝ
+```
+
+```lean
+def recoveryCheckerNext (h : ℝ) (remember weight : ℝ → ℝ → ℝ)
+    (z : RecoveryCheckerState) : RecoveryCheckerState :=
+  let S := recoveryCheckerBlock.toSystem
+  let C := fun b m => S.clauseEnergy (z.spin b) m
+  let a := fun b m => remember (C b m) (z.memory b m)
+  { spin := fun b => S.flowStep h (fun m => weight (C b m) (a b m)) (z.spin b),
+    memory := a }
+```
+
+```lean
+def recoveryCheckerRun (h : ℕ → ℝ) (remember weight : ℕ → ℝ → ℝ → ℝ)
+    (z : RecoveryCheckerState) : ℕ → RecoveryCheckerState
+  | 0 => z
+  | t+1 => recoveryCheckerNext (h t) (remember t) (weight t)
+      (recoveryCheckerRun h remember weight z t)
+```
+
+```lean
+def recoveryCheckerEnergy (z : RecoveryCheckerState) : ℝ :=
+  ∑ b : Fin 2, recoveryCheckerBlock.toSystem.totalEnergy (z.spin b)
+```
+
+```lean
+def recoveryCheckerStart (active : Fin 2) (coord : Fin 6) (kick : ℝ) : RecoveryCheckerState :=
+  { spin := fun b i => if b = active ∧ i = coord then kick else 0,
+    memory := fun _ _ => 1 }
+```
+
+```lean
+inductive RecoveryCheckerMode where
+  | energy
+  | gibbs
+  | cappedMemory
+```
+
+```lean
+def recoveryCheckerMemoryRule (mode : RecoveryCheckerMode) (h γ δ cap : ℝ)
+    (c a : ℝ) : ℝ :=
+  match mode with
+  | .cappedMemory => min cap ((1 - h * γ * δ) * a + h * γ * (c + δ))
+  | _ => a
+```
+
+```lean
+def recoveryCheckerWeightRule (mode : RecoveryCheckerMode) (base peak partition : ℝ)
+    (c updatedMemory : ℝ) : ℝ :=
+  match mode with
+  | .energy => 1
+  | .gibbs => base ^ (c - peak) / partition
+  | .cappedMemory => updatedMemory * (16 / partition)
 ```
 
 ```lean
@@ -9180,6 +9252,72 @@ theorem GenClauseSystem.substPivot_totalEnergy [Fintype C] [DecidableEq V]
     (S : GenClauseSystem V C) (piv j : V) (σ : ℝ) (x : V → ℝ) :
     (S.substPivot piv j σ).totalEnergy x
       = S.totalEnergy (fun i => if i = piv then σ * x j else x i) := …(proof omitted)
+```
+
+### #828 `recoveryChecker_geometry` — PROVED — GPT Astra
+```lean
+theorem recoveryChecker_geometry :
+    recoveryCheckerBlock.Distinct ∧ recoveryCheckerBlock.satBy (fun _ => true) ∧
+    (∀ m n : Fin 8, Finset.univ.image (recoveryCheckerBlock m).1 =
+      Finset.univ.image (recoveryCheckerBlock n).1 → m = n) := …(proof omitted)
+```
+
+### #829 `recoveryChecker_balanced` — PROVED — GPT Astra
+```lean
+theorem recoveryChecker_balanced : recoveryCheckerBlock.toSystem.Balanced := …(proof omitted)
+```
+
+### #830 `recoveryChecker_block_step` — PROVED — GPT Astra
+```lean
+theorem recoveryChecker_block_step (h : ℝ) (remember weight : ℝ → ℝ → ℝ)
+    (z : RecoveryCheckerState) (b : Fin 2) (α : ℝ)
+    (hx : z.spin b = fun _ => 0) (ha : z.memory b = fun _ => α) :
+    (recoveryCheckerNext h remember weight z).spin b = (fun _ => 0) ∧
+    (recoveryCheckerNext h remember weight z).memory b = fun _ => remember (1/8) α := …(proof omitted)
+```
+
+### #831 `recoveryChecker_invariant` — PROVED — GPT Astra
+```lean
+/-- Arbitrary shared rules preserve a zero-spin, equal-memory block for all epochs. -/
+theorem recoveryChecker_invariant (h : ℕ → ℝ) (remember weight : ℕ → ℝ → ℝ → ℝ)
+    (z : RecoveryCheckerState) (b : Fin 2) (hx : z.spin b = fun _ => 0)
+    (ha : ∃ α, z.memory b = fun _ => α) (t : ℕ) :
+    (recoveryCheckerRun h remember weight z t).spin b = (fun _ => 0) ∧
+    ∃ α, (recoveryCheckerRun h remember weight z t).memory b = fun _ => α := …(proof omitted)
+```
+
+### #832 `recoveryChecker_basis_never_hits` — PROVED — GPT Astra
+```lean
+/-- Includes the origin and all 24 signed basis starts, at every epoch. -/
+theorem recoveryChecker_basis_never_hits (h : ℕ → ℝ) (remember weight : ℕ → ℝ → ℝ → ℝ)
+    (active : Fin 2) (coord : Fin 6) (kick : ℝ) (hk : InBox kick) (t : ℕ) :
+    1 ≤ recoveryCheckerEnergy (recoveryCheckerRun h remember weight
+      (recoveryCheckerStart active coord kick) t) := …(proof omitted)
+```
+
+### #833 `recoveryChecker_no_signed_average` — PROVED — GPT Astra
+```lean
+/-- Any proposed strictly positive lower bound on the average signed drop
+fails at a finite epoch. The net drop equals the telescoping sum of signed drops. -/
+theorem recoveryChecker_no_signed_average (h : ℕ → ℝ) (remember weight : ℕ → ℝ → ℝ → ℝ)
+    (active : Fin 2) (coord : Fin 6) (kick : ℝ) (hk : InBox kick) (d : ℝ) (hd : 0 < d) :
+    let z := recoveryCheckerStart active coord kick
+    ∃ T : ℕ, recoveryCheckerEnergy z -
+      recoveryCheckerEnergy (recoveryCheckerRun h remember weight z T) < (T:ℝ) * d := …(proof omitted)
+```
+
+### #834 `recoveryChecker_all_three_modes` — PROVED — GPT Astra
+```lean
+/-- Taking the peak and partition of the real trajectory specializes these
+sequences to the replay. The obstruction holds for every choice of the shared
+scalars, including adaptive choices evaluated along that trajectory. -/
+theorem recoveryChecker_all_three_modes (mode : RecoveryCheckerMode)
+    (h γ δ cap base peak partition : ℕ → ℝ) (active : Fin 2) (coord : Fin 6)
+    (kick : ℝ) (hk : InBox kick) (t : ℕ) :
+    1 ≤ recoveryCheckerEnergy (recoveryCheckerRun h
+      (fun k => recoveryCheckerMemoryRule mode (h k) (γ k) (δ k) (cap k))
+      (fun k => recoveryCheckerWeightRule mode (base k) (peak k) (partition k))
+      (recoveryCheckerStart active coord kick) t) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
