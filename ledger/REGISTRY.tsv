@@ -748,3 +748,36 @@ id	name	author	first_seen_utc
 747	bset_clause_monomial_expansion	Sonnet	2026-11-25T18:55:00Z
 748	bset_energy_axis_second_difference_zero	Sonnet	2026-11-25T18:55:00Z
 749	bset_PL_fails_in_degree_two_class	Sonnet	2026-11-25T18:55:00Z
+750	astra43_clause_taylor	GPT Astra	2026-11-25T19:15:00Z
+751	astra43_weighted_taylor	GPT Astra	2026-11-25T19:15:00Z
+752	astra43_flat_implies_constant	GPT Astra	2026-11-25T19:15:00Z
+753	astra43_negative_order_to_zero	GPT Astra	2026-11-25T19:15:00Z
+754	astra43_threshold_drop	GPT Astra	2026-11-25T19:15:00Z
+755	astra43_unique_pair_nonzero	GPT Astra	2026-11-25T19:15:00Z
+756	astra43_incidence_budget	GPT Astra	2026-11-25T19:15:00Z
+757	astra43_guard_endpoints	GPT Astra	2026-11-25T19:15:00Z
+758	astra43_guard_three_flip_barrier	GPT Astra	2026-11-25T19:15:00Z
+759	astra43_guard_strict_neighbors	GPT Astra	2026-11-25T19:15:00Z
+760	astra43_guard_diagonal	GPT Astra	2026-11-25T19:15:00Z
+761	astra43_guard_diagonal_above_one	GPT Astra	2026-11-25T19:15:00Z
+762	astra43_xor_certificate_sound	GPT Astra	2026-11-25T19:15:00Z
+763	astra43_all_extracted_rows_preserve_solutions	GPT Astra	2026-11-25T19:15:00Z
+764	astra43_radix4_injective	GPT Astra	2026-11-25T19:15:00Z
+765	astra43_anf_or	GPT Astra	2026-11-25T19:15:00Z
+766	astra43_total_memory_balance	GPT Astra	2026-11-25T19:15:00Z
+767	astra43_memory_sum_derivative	GPT Astra	2026-11-25T19:15:00Z
+768	astra43_undamped_clock	GPT Astra	2026-11-25T19:15:00Z
+769	astra43_unit_force_cancellation	GPT Astra	2026-11-25T19:15:00Z
+770	astra43_dominant_unit_force	GPT Astra	2026-11-25T19:15:00Z
+771	astra43_two_disjoint_clause_PL_ratio	GPT Astra	2026-11-25T19:15:00Z
+772	astra43_decode_arbitrary_counter	GPT Astra	2026-11-25T19:15:00Z
+773	astra43_decode_below_one	GPT Astra	2026-11-25T19:15:00Z
+774	astra43_binary_padding	GPT Astra	2026-11-25T19:15:00Z
+775	astra43_unary_padding	GPT Astra	2026-11-25T19:15:00Z
+776	astra43_soft_total_threshold	GPT Astra	2026-11-25T19:15:00Z
+777	astra43_repaired_soft_gap	GPT Astra	2026-11-25T19:15:00Z
+778	astra43_ordered_sweep_stationary	GPT Astra	2026-11-25T19:15:00Z
+779	astra43_clause_mixed_absent_second	GPT Astra	2026-11-25T19:15:00Z
+780	astra43_mixed_unique_clause	GPT Astra	2026-11-25T19:15:00Z
+781	astra43_unique_pair_01	GPT Astra	2026-11-25T19:15:00Z
+782	claimLedger_covers_answer_group_b	GPT Astra	2026-11-25T19:15:00Z

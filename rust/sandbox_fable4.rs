@@ -115,12 +115,7 @@ fn run(inst: &Inst, mode: u8, h: f64, cap: usize) -> Out {
     let (gamma, delta) = (0.3f64, 0.1f64);
     let mut e = total_energy(inst, &x);
     let (mut sum_signed, mut n_exec) = (0.0f64, 0usize);
-    for t in 0..cap {
-        if e < 1.0 {
-            return Out { epochs: t, reached: true, e_end: e,
-                         signed_mean: if n_exec == 0 { 0.0 } else { sum_signed / n_exec as f64 },
-                         ce_ok: violated(inst, &ce_decode(inst, &x)) == 0 };
-        }
+    while n_exec < cap && e >= 1.0 {
         if mode == 1 {
             let cs: Vec<f64> = inst.lits.iter().map(|cl| clause_energy(cl, &x)).collect();
             let mut z = 0.0;
@@ -152,7 +147,7 @@ fn run(inst: &Inst, mode: u8, h: f64, cap: usize) -> Out {
         sum_signed += e - e_new; n_exec += 1;
         e = e_new;
     }
-    Out { epochs: cap, reached: false, e_end: e,
+    Out { epochs: n_exec, reached: e < 1.0, e_end: e,
           signed_mean: if n_exec == 0 { 0.0 } else { sum_signed / n_exec as f64 },
           ce_ok: violated(inst, &ce_decode(inst, &x)) == 0 }
 }
@@ -199,4 +194,22 @@ fn main() {
         println!("        [scale check: epoch counts above are for N = {}..{}, fit with lbc(b=10,c=e)]", n0, n1);
     }
     let _ = lbc(10.0, C_CONST, 2.0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recognizes_an_endpoint_hit_for_both_updates() {
+        let positive = [(0, 1.0), (1, 1.0), (2, 1.0)];
+        for mode in [1, 2] {
+            let hit = run(&Inst { n: 3, lits: vec![positive; 8] }, mode, 0.1, 1);
+            assert!(hit.reached && hit.ce_ok);
+            assert_eq!(hit.epochs, 1);
+            let origin_hit = run(&Inst { n: 3, lits: vec![positive] }, mode, 0.1, 0);
+            assert!(origin_hit.reached && origin_hit.ce_ok);
+            assert_eq!(origin_hit.epochs, 0);
+        }
+    }
 }

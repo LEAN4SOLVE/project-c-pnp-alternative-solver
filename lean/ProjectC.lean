@@ -10805,6 +10805,393 @@ theorem bset_PL_fails_in_degree_two_class :
     simp only [hF, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, Finset.sum_const_zero, hE]
     positivity
 
+/-! # §84 [GPT Astra] Exact cubic expansion and sparse descent certificates -/
+
+noncomputable section
+
+def astra43Linear (a u : Fin 3 → ℝ) : ℝ :=
+  u 0 * a 1 * a 2 + a 0 * u 1 * a 2 + a 0 * a 1 * u 2
+
+def astra43Quadratic (a u : Fin 3 → ℝ) : ℝ :=
+  u 0 * u 1 * a 2 + u 0 * a 1 * u 2 + a 0 * u 1 * u 2
+
+def astra43Cubic (u : Fin 3 → ℝ) : ℝ := u 0 * u 1 * u 2
+
+def astra43Base {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) (m : Fin M) (k : Fin 3) : ℝ :=
+  literalDefect (S.q m k) (x (S.v m k))
+
+def astra43Delta {N M : ℕ} (S : ClauseSystem N M) (d : Fin N → ℝ) (m : Fin M) (k : Fin 3) : ℝ :=
+  -(S.q m k * d (S.v m k)) / 2
+
+def astra43Weighted {N M : ℕ} (S : ClauseSystem N M) (w : Fin M → ℝ) (x : Fin N → ℝ) : ℝ :=
+  ∑ m, w m * S.clauseEnergy x m
+
+/-- The expansion follows from the actual three clause factors for arbitrary polarities and directions. -/
+theorem astra43_clause_taylor {N M : ℕ} (S : ClauseSystem N M) (x d : Fin N → ℝ) (t : ℝ) (m : Fin M) :
+    S.clauseEnergy (fun i => x i + t * d i) m =
+      S.clauseEnergy x m + t * astra43Linear (astra43Base S x m) (astra43Delta S d m) +
+      t^2 * astra43Quadratic (astra43Base S x m) (astra43Delta S d m) +
+      t^3 * astra43Cubic (astra43Delta S d m) := by
+  simp [ClauseSystem.clauseEnergy, Fin.prod_univ_three, astra43Linear, astra43Quadratic,
+    astra43Cubic, astra43Base, astra43Delta, literalDefect] <;> ring
+
+/-- Fixed weights may vary by clause. The coefficients are computed directly from the source formula. -/
+theorem astra43_weighted_taylor {N M : ℕ} (S : ClauseSystem N M) (w : Fin M → ℝ)
+    (x d : Fin N → ℝ) (t : ℝ) :
+    astra43Weighted S w (fun i => x i + t * d i) =
+      astra43Weighted S w x +
+      t * (∑ m, w m * astra43Linear (astra43Base S x m) (astra43Delta S d m)) +
+      t^2 * (∑ m, w m * astra43Quadratic (astra43Base S x m) (astra43Delta S d m)) +
+      t^3 * (∑ m, w m * astra43Cubic (astra43Delta S d m)) := by
+  simp only [astra43Weighted, Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro m _
+  rw [astra43_clause_taylor]
+  ring
+
+/-- A formula whose three actual homogeneous coefficients vanish in every direction is constant. -/
+theorem astra43_flat_implies_constant {N M : ℕ} (S : ClauseSystem N M) (w : Fin M → ℝ) (x : Fin N → ℝ)
+    (flat : ∀ d : Fin N → ℝ,
+      (∑ m, w m * astra43Linear (astra43Base S x m) (astra43Delta S d m)) = 0 ∧
+      (∑ m, w m * astra43Quadratic (astra43Base S x m) (astra43Delta S d m)) = 0 ∧
+      (∑ m, w m * astra43Cubic (astra43Delta S d m)) = 0) (y : Fin N → ℝ) :
+    astra43Weighted S w y = astra43Weighted S w x := by
+  let d := fun i => y i - x i
+  obtain ⟨h₁, h₂, h₃⟩ := flat d
+  have h := astra43_weighted_taylor S w x d 1
+  rw [h₁, h₂, h₃] at h
+  have he : (fun i => x i + 1 * d i) = y := by funext i; dsimp [d]; ring
+  rw [he] at h
+  simpa using h
+
+/-- A positive value and a zero-energy endpoint force a negative homogeneous order along the line. -/
+theorem astra43_negative_order_to_zero {N M : ℕ} (S : ClauseSystem N M) (w : Fin M → ℝ)
+    (x y : Fin N → ℝ) (hx : 0 < astra43Weighted S w x) (hy : astra43Weighted S w y = 0) :
+    let d := fun i => y i - x i
+    (∑ m, w m * astra43Linear (astra43Base S x m) (astra43Delta S d m)) < 0 ∨
+    (∑ m, w m * astra43Quadratic (astra43Base S x m) (astra43Delta S d m)) < 0 ∨
+    (∑ m, w m * astra43Cubic (astra43Delta S d m)) < 0 := by
+  dsimp only
+  have h := astra43_weighted_taylor S w x (fun i => y i - x i) 1
+  have he : (fun i => x i + 1 * (y i - x i)) = y := by funext i; ring
+  rw [he, hy] at h
+  simp only [one_pow, one_mul] at h
+  by_contra! hn
+  obtain ⟨h₁, h₂, h₃⟩ := hn
+  linarith
+
+/-- The strict threshold needs a strict excess over the nominal centroid drop. -/
+theorem astra43_threshold_drop (M E : ℝ) : E < 1 ↔ M / 8 - 1 < M / 8 - E := by constructor <;> intro h <;> linarith
+
+/-- A single positive-weight occurrence contributes a nonzero mixed coefficient at an interior point. -/
+theorem astra43_unique_pair_nonzero (a qi qj defect : ℝ) (ha : 0 < a) (hi : qi ≠ 0)
+    (hj : qj ≠ 0) (hd : 0 < defect) : a * qi * qj * defect / 4 ≠ 0 := by
+  exact div_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero ha.ne' hi) hj) hd.ne') (by norm_num)
+
+/-- Finite real work for original, active and bounded-occurrence formulas. -/
+theorem astra43_incidence_budget (N M : ℕ) (active : N ≤ 3 * M) :
+    N + 3*M + M ≤ 7*M ∧ 9*(N + 3*M + M) ≤ 63*M := by omega
+
+/-- Each bit represents truth of one of five variables. A positive clause and thirty
+guards give a satisfiable 31-clause instance with a three-coordinate boundary trap. -/
+def astra43GuardViolations (mask : ℕ) : ℕ :=
+  let ids := List.range 5
+  let guards := ids.flatMap fun i => ids.flatMap fun j => ids.filter fun k =>
+    decide (j < k ∧ i ≠ j ∧ i ≠ k) && mask.testBit i &&
+      !(mask.testBit j) && !(mask.testBit k)
+  (if (mask.testBit 0 || mask.testBit 1 || mask.testBit 2) then 0 else 1) + guards.length
+
+def astra43ChangedBits (mask : ℕ) : ℕ :=
+  ((List.range 5).filter (fun i => mask.testBit i)).length
+
+theorem astra43_guard_endpoints :
+    astra43GuardViolations 0 = 1 ∧ astra43GuardViolations 31 = 0 ∧ astra43GuardViolations 15 = 0 := by
+  decide +kernel
+
+theorem astra43_guard_three_flip_barrier : ∀ mask : Fin 32,
+    astra43ChangedBits mask.val ≤ 3 → 1 ≤ astra43GuardViolations mask.val := by
+  decide +kernel
+
+theorem astra43_guard_strict_neighbors : ∀ mask : Fin 32,
+    0 < astra43ChangedBits mask.val → astra43ChangedBits mask.val ≤ 3 →
+    3 ≤ astra43GuardViolations mask.val := by
+  decide +kernel
+
+/-- For an equal probability p on all five variables, the expected number of violated clauses. -/
+theorem astra43_guard_diagonal (p : ℝ) :
+    (1-p)^3 + 30*p*(1-p)^2 = 1 + p*(27 - 57*p + 29*p^2) := by ring
+
+theorem astra43_guard_diagonal_above_one (p : ℝ) (hp : 0 < p) (hu : p ≤ 1/4) :
+    1 < (1-p)^3 + 30*p*(1-p)^2 := by
+  rw [astra43_guard_diagonal]
+  have h : 0 < 27 - 57*p + 29*p^2 := by nlinarith [sq_nonneg p]
+  linarith [mul_pos hp h]
+
+end
+
+/-! # §85 [GPT Astra] Extraction certificates, radix four, and force and memory identities -/
+
+noncomputable section
+
+/-- Inputs are the evaluations of the signed literals at one assignment. -/
+inductive Astra43XorCert where
+  | explicitRow (lhs rhs : Bool)
+  | equivalence (p q : Bool)
+  | evenBlock (p q r : Bool)
+  | oddBlock (p q r : Bool)
+
+def astra43CertPremise : Astra43XorCert → Prop
+  | .explicitRow x b => x = b
+  | .equivalence p q => (!p || q) = true ∧ (p || !q) = true
+  | .evenBlock p q r => (!p || q || r) = true ∧ (p || !q || r) = true ∧
+      (p || q || !r) = true ∧ (!p || !q || !r) = true
+  | .oddBlock p q r => (p || q || r) = true ∧ (p || !q || !r) = true ∧
+      (!p || q || !r) = true ∧ (!p || !q || r) = true
+
+def astra43CertEquation : Astra43XorCert → Prop
+  | .explicitRow x b => x = b
+  | .equivalence p q => (p ^^ q) = false
+  | .evenBlock p q r => (p ^^ q ^^ r) = false
+  | .oddBlock p q r => (p ^^ q ^^ r) = true
+
+theorem astra43_xor_certificate_sound (c : Astra43XorCert) :
+    astra43CertPremise c → astra43CertEquation c := by
+  cases c with
+  | explicitRow _ _ => exact id
+  | equivalence p q =>
+    rintro ⟨h₁, h₂⟩
+    exact bset_equivalence_pair_sound p q h₁ h₂
+  | evenBlock p q r =>
+    rintro ⟨h₁, h₂, h₃, h₄⟩
+    exact bset_xor_block_sound_even p q r h₁ h₂ h₃ h₄
+  | oddBlock p q r =>
+    rintro ⟨h₁, h₂, h₃, h₄⟩
+    exact bset_xor_block_sound_odd p q r h₁ h₂ h₃ h₄
+
+theorem astra43_all_extracted_rows_preserve_solutions {A : Type*} (models : A → Prop)
+    (certs : List (A → Astra43XorCert))
+    (sources : ∀ a, models a → ∀ c ∈ certs, astra43CertPremise (c a)) (a : A) :
+    models a ↔ models a ∧ ∀ c ∈ certs, astra43CertEquation (c a) := by
+  exact ⟨fun ha => ⟨ha, fun c hc => astra43_xor_certificate_sound _ (sources a ha c hc)⟩, And.left⟩
+
+def astra43Radix4 : List ℕ → ℕ
+  | [] => 0
+  | a :: as => a + 4 * astra43Radix4 as
+
+/-- Equal-sized incidence columns with entries at most three have a unique base-four encoding. -/
+theorem astra43_radix4_injective (xs ys : List ℕ) (len : xs.length = ys.length)
+    (hx : ∀ d ∈ xs, d < 4) (hy : ∀ d ∈ ys, d < 4)
+    (eqn : astra43Radix4 xs = astra43Radix4 ys) : xs = ys := by
+  induction xs generalizing ys with
+  | nil =>
+    cases ys <;> simp_all
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp at len
+    | cons y ys =>
+      have bx : x < 4 := hx x (by simp)
+      have by' : y < 4 := hy y (by simp)
+      change x + 4 * astra43Radix4 xs = y + 4 * astra43Radix4 ys at eqn
+      have hxy : x = y := by omega
+      have htail : astra43Radix4 xs = astra43Radix4 ys := by omega
+      have hxs : xs = ys := by
+        exact ih ys (by simpa using len)
+          (fun d hd => hx d (List.mem_cons_of_mem _ hd))
+          (fun d hd => hy d (List.mem_cons_of_mem _ hd)) htail
+      simp [hxy, hxs]
+
+theorem astra43_anf_or (p q r : Bool) :
+    (!( (!p) && (!q) && (!r))) = (p || q || r) := by
+  cases p <;> cases q <;> cases r <;> decide
+
+theorem astra43_total_memory_balance {M : ℕ} (γ δ : ℝ) (energy memory : Fin M → ℝ) :
+    (∑ m, memBounded γ δ (energy m) (memory m)) =
+      γ * ((∑ m, energy m) - δ * ∑ m, (memory m - 1)) := by
+  simp only [memBounded, mul_sub, Finset.mul_sum, Finset.sum_sub_distrib]
+
+theorem astra43_memory_sum_derivative {M : ℕ} (γ δ t : ℝ) (E : Fin M → ℝ) (a : Fin M → ℝ → ℝ)
+    (law : ∀ m, HasDerivAt (a m) (memBounded γ δ (E m) (a m t)) t) :
+    HasDerivAt (fun s => ∑ m, a m s) (γ * ((∑ m, E m) - δ * ∑ m, (a m t - 1))) t := by
+  rw [← astra43_total_memory_balance γ δ E (fun m => a m t)]
+  exact HasDerivAt.fun_sum (u := Finset.univ) (fun m _ => law m)
+
+theorem astra43_undamped_clock {M : ℕ} (γ : ℝ) (energy memory : Fin M → ℝ)
+    (hg : 0 < γ) (he : 1 ≤ ∑ m, energy m) :
+    γ ≤ ∑ m, memBounded γ 0 (energy m) (memory m) := by
+  rw [astra43_total_memory_balance]
+  simp only [zero_mul, sub_zero]
+  nlinarith [mul_nonneg hg.le (sub_nonneg.mpr he)]
+
+/-- One forced positive literal with two false companions is counterbalanced
+by four negative occurrences whose two other literal defects are 1/2 each. -/
+theorem astra43_unit_force_cancellation :
+    forceOnFirst 1 1 1 (-1) 1 (-1) + 4 * forceOnFirst 1 (-1) 1 0 1 0 = 0 := by
+  norm_num [forceOnFirst, literalDefect]
+
+/-- The unit weight exceeds the total opposing force by an arbitrarily small margin. -/
+theorem astra43_dominant_unit_force (ε : ℝ) (hε : 0 < ε) :
+    0 < forceOnFirst (1+ε) 1 1 (-1) 1 (-1) + 4 * forceOnFirst 1 (-1) 1 0 1 0 ∧
+    forceOnFirst (1+ε) 1 1 (-1) 1 (-1) + 4 * forceOnFirst 1 (-1) 1 0 1 0 = ε / 2 := by
+  have he : forceOnFirst (1+ε) 1 1 (-1) 1 (-1) + 4 * forceOnFirst 1 (-1) 1 0 1 0 = ε / 2 := by
+    unfold forceOnFirst literalDefect
+    ring
+  exact ⟨by rw [he]; positivity, he⟩
+
+theorem astra43_two_disjoint_clause_PL_ratio (t : ℝ) :
+    6 * (t^2/16)^2 = (3*t/16) * (t^3/8) := by ring
+
+/-- Product-distribution expectation for an arbitrary Boolean violation counter.
+The list determines the coordinate order. -/
+noncomputable def astra43Expectation : List ℝ → (List Bool → ℕ) → ℝ
+  | [], f => f []
+  | p :: ps, f =>
+    (1-p) * astra43Expectation ps (fun s => f (false :: s)) +
+    p * astra43Expectation ps (fun s => f (true :: s))
+
+noncomputable def astra43Decode : List ℝ → (List Bool → ℕ) → List Bool
+  | [], _ => []
+  | _ :: ps, f =>
+    if astra43Expectation ps (fun s => f (false :: s)) ≤ astra43Expectation ps (fun s => f (true :: s))
+    then false :: astra43Decode ps (fun s => f (false :: s))
+    else true :: astra43Decode ps (fun s => f (true :: s))
+
+theorem astra43_decode_arbitrary_counter (ps : List ℝ) (f : List Bool → ℕ)
+    (box : ∀ p ∈ ps, 0 ≤ p ∧ p ≤ 1) :
+    (astra43Decode ps f).length = ps.length ∧
+    (f (astra43Decode ps f) : ℝ) ≤ astra43Expectation ps f := by
+  induction ps generalizing f with
+  | nil => simp [astra43Decode, astra43Expectation]
+  | cons p ps ih =>
+    obtain ⟨hp, hu⟩ := box p (by simp)
+    have tailBox : ∀ q ∈ ps, 0 ≤ q ∧ q ≤ 1 := fun q hq => box q (by simp [hq])
+    let lo := astra43Expectation ps (fun s => f (false :: s))
+    let hi := astra43Expectation ps (fun s => f (true :: s))
+    by_cases h : lo ≤ hi
+    · obtain ⟨len, val⟩ := ih (fun s => f (false :: s)) tailBox
+      have bound : lo ≤ (1-p)*lo + p*hi := by nlinarith [mul_nonneg hp (sub_nonneg.mpr h)]
+      have choice : astra43Decode (p :: ps) f =
+          false :: astra43Decode ps (fun s => f (false :: s)) := by
+        rw [astra43Decode]
+        split
+        · rfl
+        · rename_i hn
+          exact False.elim (hn h)
+      rw [choice]
+      exact ⟨congrArg Nat.succ len, le_trans val bound⟩
+    · obtain ⟨len, val⟩ := ih (fun s => f (true :: s)) tailBox
+      have bound : hi ≤ (1-p)*lo + p*hi := by
+        nlinarith [mul_nonneg (sub_nonneg.mpr hu) (sub_nonneg.mpr (le_of_lt (lt_of_not_ge h)))]
+      have choice : astra43Decode (p :: ps) f =
+          true :: astra43Decode ps (fun s => f (true :: s)) := by
+        rw [astra43Decode]
+        split
+        · rename_i hy
+          exact False.elim (h hy)
+        · rfl
+      rw [choice]
+      exact ⟨congrArg Nat.succ len, le_trans val bound⟩
+
+theorem astra43_decode_below_one (ps : List ℝ) (f : List Bool → ℕ)
+    (box : ∀ p ∈ ps, 0 ≤ p ∧ p ≤ 1) (hit : astra43Expectation ps f < 1) :
+    (astra43Decode ps f).length = ps.length ∧ f (astra43Decode ps f) = 0 := by
+  obtain ⟨hlen, hle⟩ := astra43_decode_arbitrary_counter ps f box
+  exact ⟨hlen, layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations
+    _ _ hit hle⟩
+
+theorem astra43_binary_padding (C p : ℝ) : C*p + C*(1-p) = C := by ring
+
+theorem astra43_unary_padding (C p q : ℝ) :
+    C*p*q + C*p*(1-q) + C*(1-p)*q + C*(1-p)*(1-q) = C := by ring
+
+/-- A pointwise sufficient soft threshold for the ordinary total-energy decoder. -/
+theorem astra43_soft_total_threshold {M : ℕ} (hM : 0 < M) {b c : ℝ}
+    (hb : 1 < b) (hc : 1 < c) (E : Fin M → ℝ)
+    (hit : astraB_soft b c E < Real.logb b (M:ℝ) + 1 / (M:ℝ)) :
+    ∑ i, E i < 1 := by
+  have hm : 0 < (M:ℝ) := by exact_mod_cast hM
+  have hj := astraB_soft_mean_lower hM hb hc E (u := (∑ i, E i) / (M:ℝ))
+    (by field_simp [ne_of_gt hm] <;> ring)
+  have h : (∑ i, E i) / (M:ℝ) < 1 / (M:ℝ) := by linarith
+  exact (div_lt_div_iff_of_pos_right hm).mp h
+
+/-- Equal clause energies 1/64 meet the repaired sign-decoding threshold at total energy one. -/
+theorem astra43_repaired_soft_gap {c : ℝ} (hc : 1 < c) :
+    (∑ _ : Fin 64, (1:ℝ)/64) = 1 ∧
+    astraB_soft ((64:ℝ)^8) c (fun _ : Fin 64 => (1:ℝ)/64) <
+      Real.logb ((64:ℝ)^8) 127 := by
+  constructor
+  · norm_num
+  let z := ((64:ℝ)^8) ^ ((1:ℝ)/64)
+  have hz : z ^ 64 = (64:ℝ)^8 := calc
+    z ^ 64 = z ^ ((64:ℕ):ℝ) := (Real.rpow_natCast _ _).symm
+    _ = ((64:ℝ)^8) ^ (((1:ℝ)/64) * (64:ℝ)) := (Real.rpow_mul (by norm_num) _ _).symm
+    _ = _ := by norm_num
+  have hlt : z < 127 / 64 := by
+    by_contra! hn
+    have h := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 127/64) hn 64
+    rw [hz] at h
+    norm_num at h
+  have hb : 1 < (64:ℝ)^8 := by norm_num
+  rw [astraB_soft_eq hb hc]
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
+  apply Real.logb_lt_logb hb
+  · positivity
+  · change 64 * z < 127
+    linarith
+
+/-- A cyclic coordinate sweep stays exactly at a point with zero slope on every axis. -/
+theorem astra43_ordered_sweep_stationary {N M : ℕ} (S : ClauseSystem N M) (b : ℝ)
+    (x : Fin N → ℝ) (stationary : ∀ i, bsetSoftSlope S b x i = 0) :
+    ∀ k, softSweep S b x k = x := by
+  intro k
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    by_cases hk : k < N <;> simp [softSweep, hk, ih, stationary, Function.update_eq_self]
+
+end
+
+noncomputable section
+
+theorem astra43_clause_mixed_absent_second {N M : ℕ} (S : ClauseSystem N M)
+    (x : Fin N → ℝ) (m : Fin M) (i j : Fin N) (missing : ∀ k, S.v m k ≠ j) :
+    clauseMixed S x m i j = 0 := by
+  have drop (t u : ℝ) : S.clauseEnergy (Function.update (Function.update x i t) j u) m =
+      S.clauseEnergy (Function.update x i t) m := by
+    unfold ClauseSystem.clauseEnergy
+    apply Finset.prod_congr rfl
+    intro k _
+    rw [Function.update_of_ne (missing k)]
+  unfold clauseMixed
+  rw [drop 1 1, drop 1 0, drop 0 1, drop 0 0]
+  ring
+
+/-- [GPT Astra] The actual weighted pair difference reduces to its unique joint clause. -/
+theorem astra43_mixed_unique_clause {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) (i j : Fin N) (m : Fin M) (hi : m ∈ S.occ i)
+    (unique : ∀ n, n ∈ S.occ i → n ∈ S.occ j → n = m) :
+    wMixed S a x i j = a m * clauseMixed S x m i j := by
+  rw [wMixed_eq_sum_over_occ]
+  apply Finset.sum_eq_single m
+  · intro n hn hne
+    have missing : ∀ k, S.v n k ≠ j := fun k hk => hne (unique n hn (S.mem_occ.mpr ⟨k, hk⟩))
+    rw [astra43_clause_mixed_absent_second S x n i j missing, mul_zero]
+  · intro hm
+    exact False.elim (hm hi)
+
+/-- [GPT Astra] In slot order 0,1 a unique pair has nonzero total mixed coefficient. -/
+theorem astra43_unique_pair_01 {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct)
+    (a : Fin M → ℝ) (x : Fin N → ℝ) (m : Fin M)
+    (unique : ∀ n, n ∈ S.occ (S.v m 0) → n ∈ S.occ (S.v m 1) → n = m)
+    (ha : 0 < a m) (h0 : S.q m 0 ≠ 0) (h1 : S.q m 1 ≠ 0)
+    (hd : 0 < literalDefect (S.q m 2) (x (S.v m 2))) :
+    wMixed S a x (S.v m 0) (S.v m 1) ≠ 0 := by
+  rw [astra43_mixed_unique_clause S a x _ _ m (S.mem_occ.mpr ⟨0, rfl⟩) unique,
+    clauseMixed_closed_form_01 S hD x m]
+  exact mul_ne_zero ha.ne' (mul_ne_zero (div_ne_zero (mul_ne_zero h0 h1) (by norm_num)) hd.ne')
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -11230,12 +11617,12 @@ def claimLedger : List LedgerEntry := [
     "ASI B-004. Floor error at most 1023/1024 for >>10; a 2-variable GF(2) row has no pinned column and is the substitution x_j = b xor x_i. The counts 65,536 and 1,050,625 are Rust test receipts, not Lean statements."⟩,
   ⟨1005, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``astra_energy_bilinear, ``astra_pair_flip_second_difference, ``astra_pair_flip_negative_curvature, ``bset_energy_coord_second_deriv_zero],
     "ASI B-005. Harmonic energy and the exact pair-flip identity v^T H v = -2|H_ij|, all N, M, distinct variables. Whether H_ij is nonzero at a given point is a property of the instance and is not claimed."⟩,
-  ⟨1006, partlyProved, [``bset_decoder_zero_violations, ``totalEnergy_origin, ``flowState_origin_stuck, ``astra_pair_flip_negative_curvature, ``pair_flip_escapes_stuck_balanced_centroid, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_from_average_drop, ``keystone_epochs_le_M_at_drop_one_eighth, ``softmax_sublevel_does_not_bound_energy],
-    "ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0. Fable 2026-11-25 (§80): the epoch drop now has a closed lower bound - one Gauss-Seidel sweep of the soft-max potential decreases it by at least the sum of the squares of the slopes met, over 2 log_e b (softSweep_full_epoch_drop) - so what is left of this row is a lower bound on those slopes (Sonnet's Q-PL). Fable 2026-11-25 (§81): and a warning for this row - the soft-max potential CANNOT certify this threshold. At the centroid, for every system with at least 8 clauses, Phi <= 1/4 < 1 while the total energy is M/8 >= 1 (softmax_sublevel_does_not_bound_energy), so {Phi < 1} is not inside {E < 1}."⟩,
+  ⟨1006, partlyProved, [``bset_decoder_zero_violations, ``totalEnergy_origin, ``flowState_origin_stuck, ``astra_pair_flip_negative_curvature, ``pair_flip_escapes_stuck_balanced_centroid, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_from_average_drop, ``keystone_epochs_le_M_at_drop_one_eighth, ``softmax_sublevel_does_not_bound_energy, ``astra43_guard_three_flip_barrier],
+    "ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0. Fable 2026-11-25 (§80): the epoch drop now has a closed lower bound - one Gauss-Seidel sweep of the soft-max potential decreases it by at least the sum of the squares of the slopes met, over 2 log_e b (softSweep_full_epoch_drop) - so what is left of this row is a lower bound on those slopes (Sonnet's Q-PL). Fable 2026-11-25 (§81): and a warning for this row - the soft-max potential CANNOT certify this threshold. At the centroid, for every system with at least 8 clauses, Phi <= 1/4 < 1 while the total energy is M/8 >= 1 (softmax_sublevel_does_not_bound_energy), so {Phi < 1} is not inside {E < 1}. Group B review: An explicit satisfiable formula has a nonsolution corner where no change of three bits lowers energy. This does not decide which states a particular centroid-start algorithm reaches."⟩,
   ⟨1007, partlyProved, [``astra_softmax_gap_eighth, ``astra_softmax_weights_sum_one, ``bset_softmax_hasDerivAt, ``softmax_bounds_max_not_sum, ``softmax_origin_sandwich, ``clauseEnergy_origin_eq_eighth],
     "ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 1/8 gap at b = M^8 are proved. The claim that it solves Q34/Q35/Q37/Q56 rests on the Lipschitz constant, which is open. Fable 2026-11-25 (§79/§80): the Lipschitz dependency this row rested on is now CLOSED - the per-axis constant is log_e b (Sonnet's §78) and the sup-norm force bound is 3/2 (§75) - so only the claim's assertion about resolving Q35 and Q56 remains, and that is tracked by those questions' A/P scores, not by a Lean statement. Fable 2026-11-25 (§81): REFINEMENT - Phi is a smoothed MAXIMUM, not the sum. A bound on Phi bounds only the worst clause (softmax_bounds_max_not_sum), and at the centroid Phi <= 1/4 while E = M/8, so descending Phi cannot certify the decoder's threshold, however fast the descent is."⟩,
-  ⟨1008, partlyProved, [``bset_D3_closed_form],
-    "ASI B-008. D_3(N) = 1 + N + C(N,2) + C(N,3) = (N^3+5N+6)/6 is proved for all N. The Krylov saddle-deflation cap is not formalised."⟩,
+  ⟨1008, partlyProved, [``bset_D3_closed_form, ``astra43_clause_taylor, ``astra43_weighted_taylor],
+    "ASI B-008. D_3(N) = 1 + N + C(N,2) + C(N,3) = (N^3+5N+6)/6 is proved for all N. The Krylov saddle-deflation cap is not formalised. Group B review: The exact clause expansion is derived from the stored literals. Dimension alone gives no iteration bound."⟩,
   ⟨1009, receipt, [],
     "ASI B-009. Question restated by the ASI (derandomisation); answered by rows for B-006, B-013, B-021, B-036."⟩,
   ⟨1010, proved, [``force_at_origin_of_balanced, ``momentum_step_raises_energy, ``ClauseSystem.wEnergy, ``wMixed, ``ClauseSystem.coupled_rise_bound],
@@ -11306,8 +11693,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-042. The four XOR clauses sum to (1 +- x1 x2 x3)/2: value 1/2, zero gradient and zero mixed Hessian at the origin. The statement about the parity barrier (pnp_unified_thm17) is not formalised. Fable 2026-11-25 (§80): the parity barrier is now stated and proved exactly. On the XOR gadget, at EVERY box point with some coordinate zero - the centroid included - the energy is exactly 1/2, moving any single coordinate changes nothing, and every pair coefficient vanishes (xorGadget_parity_barrier); the gadget is satisfiable, so no first- or second-order local rule can escape, and only a three-coordinate move does."⟩,
   ⟨1043, proved, [``gf2_word_operation_count, ``packed_xor_one_word_op, ``packed_parity_three_word_ops, ``GF2System.addRow_sat_iff, ``GF2System.unit_row_pins_variable, ``gf2_word_count_dual_base_degree_three],
     "ASI B-043. OPEN: the cost O(N^3/64) of GF(2) elimination on a word machine is not formalised. Fable 2026-11-25 (§79 audit): proved in the word-operation model, which is now fully named: one native XOR of two 64-bit words is ONE operation (packed_xor_one_word_op), a packed row parity is THREE (packed_parity_three_word_ops), elimination preserves the solution set (addRow_sat_iff) and a collapsed row pins its variable, and the whole elimination costs at most N*N*ceil(N/64) <= N^3/64 + N^2 word operations for every N (gf2_word_operation_count). What is a modelling choice - and is stated as one - is charging one machine step per word operation."⟩,
-  ⟨1044, partlyProved, [``bset_disjoint_union_traps, ``astraB_trapCopies_energy, ``astraB_trapCopies_count_nonsolutions, ``astraB_trapCopies_naive_rest],
-    "A concrete ordered 3-CNF has an exact positive strict Hamming-minimum count and projected rest vertices at unit weights. This count alone does not transfer to adaptive memories or all move rules. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨1044, partlyProved, [``bset_disjoint_union_traps, ``astraB_trapCopies_energy, ``astraB_trapCopies_count_nonsolutions, ``astraB_trapCopies_naive_rest, ``astra43_guard_strict_neighbors],
+    "A concrete ordered 3-CNF has an exact positive strict Hamming-minimum count and projected rest vertices at unit weights. This count alone does not transfer to adaptive memories or all move rules. GPT Astra · 2026-11-25T05:40:47Z. Group B review: The 31-clause radius-three obstruction is a stronger local barrier on a different witness; adaptive-memory escape remains separate."⟩,
   ⟨1045, proved, [``flowCopies, ``flowCopies_energy, ``flowCopies_force, ``flowCopies_autonomous, ``flowCopies_parallel_escape, ``flowCopies_sat],
     "ASI B-045. OPEN: parallel independent evolution of the copies needs a flow model for disjoint unions. Fable 2026-11-25 (§79), on GPT Astra's §66 disjoint-copy model: the k copies DO evolve in parallel and independently - the k-copy flow restricted to any block is exactly the single-copy flow at the same epoch (flowCopies_autonomous) - so if the single copy is below energy 1 at epoch T then the k-copy system is below k at the SAME T (flowCopies_parallel_escape), for every k > 0, every parameter triple and every start. No 2^k sequential factor appears."⟩,
   ⟨1046, proved, [``bset_memory_escape_time, ``claim017_exponential_memory_exceeds_any_level, ``trap_release_time_logarithmic, ``trap_competing_weight_bound, ``claim017_memory_dominance_forces_flip, ``memExp],
@@ -11340,8 +11727,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-059. OPEN: 1-RSB shattering of random 3-XORSAT (Achlioptas-Coja-Oghlan, Ibrahimi et al.) is not in Lean."⟩,
   ⟨1060, partlyProved, [``circuitSat_iff_cnfSat],
     "ASI B-060. The combinatorial half (Circuit-SAT to 3-SAT via Tseitin gates) is proved; the machine half is open."⟩,
-  ⟨1061, openMatter, [],
-    "ASI B-061. OPEN: the Karp reductions to Exact Cover and Subset-Sum are not in Lean."⟩,
+  ⟨1061, partlyProved, [``astra43_radix4_injective, ``astra43_anf_or],
+    "ASI B-061. OPEN: the Karp reductions to Exact Cover and Subset-Sum are not in Lean. Group B review: The bounded-incidence exact-cover construction is given in the review. Lean proves the unique radix-four representation and the Boolean polynomial identity; the whole reduction and complexity model are not assembled in Lean."⟩,
   ⟨1062, provedRefined, [``binary_cnf_satisfiable_iff_scc, ``astraB_formula_quadratic_GF2],
     "Binary clauses admit an SCC characterization. Ternary SAT has an equisatisfiable quadratic GF(2) encoding with auxiliary variables, refuting degree-three minimality in that encoding class. The linear and quadratic systems must be distinguished. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1063, provedRefined, [``degree_two_always_satisfiable, ``degree_two_decision_is_constant, ``astra_tovey_hall, ``Formula3.occurrences],
@@ -11378,8 +11765,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-078. The mixed second difference of (1 + e x1 x2 x3)/2 in (x1,x2) is e x3/2, nonzero when x3 is."⟩,
   ⟨1079, receipt, [],
     "ASI B-079. Remark that a heuristic correlation is not logically sound; recorded."⟩,
-  ⟨1080, partlyProved, [``bset_equivalence_pair_sound, ``bset_xor_block_sound_even, ``bset_xor_block_sound_odd, ``bset_gf2_row_substitution],
-    "ASI B-080. Rules (2) and (3) are proved sound over Bool; rule (1) (explicit XOR in the input) is the identity."⟩,
+  ⟨1080, proved, [``bset_equivalence_pair_sound, ``bset_xor_block_sound_even, ``bset_xor_block_sound_odd, ``bset_gf2_row_substitution, ``astra43_xor_certificate_sound, ``astra43_all_extracted_rows_preserve_solutions],
+    "ASI B-080. Rules (2) and (3) are proved sound over Bool; rule (1) (explicit XOR in the input) is the identity. Group B review: All three extraction rules are now represented in a single certificate type. Any list of certificates whose source clauses hold preserves every original satisfying assignment. Scanner completeness and cost belong to B-077."⟩,
   ⟨1081, provedRefined, [``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``bset_gradient_flow_rate, ``bset_softmax_coordinate_descent, ``bset_softmax_coordinate_step_decrease, ``bset_softmax_tangent_two_sided, ``softPot, ``softSweep, ``sweepSlope, ``softSweep_decrease, ``softSweep_full_epoch_drop, ``softSweep_monotone, ``soft_no_uniform_curvature_bound, ``softmax_sublevel_strictly_larger, ``softmax_origin_sandwich, ``one_lt_M_pow_eight],
     "ASI B-081. Zero rise term and the descent across the clamp for a given Lipschitz constant are proved; that constant is open. Fable 2026-11-25 (§80), on Sonnet's §78: PROVED IN THE PER-AXIS AND SWEEP FORMS, with the constant now explicit. The missing Lipschitz constant is log_e b per axis (Sonnet's second-difference bound), the one-coordinate step with that constant strictly decreases the potential, and a full Gauss-Seidel sweep decreases it by at least the sum of the squares of the slopes actually met, divided by 2 log_e b (softSweep_full_epoch_drop); the potential never rises along a sweep (softSweep_monotone). The claim's own vector form with a single Euclidean L_Lip is NOT available uniformly: GPT Astra's soft_no_uniform_curvature_bound shows that constant grows without bound. So the refined per-axis reading is the one that holds, and one sweep is exactly one epoch of §77's amortized keystone. Fable 2026-11-25 (§81): a second refinement, in the other direction - Phi is an exact Lyapunov function and the sweep lowers it monotonically, but its sublevel set at 1 CONTAINS the centroid (Phi <= 1/4 there while E = M/8), so Lyapunov descent on Phi is not descent towards the decoder's threshold. The ordered-sweep census in rust/sandbox_fable4.rs shows exactly this: Phi falls monotonically on every run and the total energy never reaches 1."⟩,
   ⟨1082, provedRefined, [``verletStep, ``verletStep_invariant, ``verletStep_cfl_bounded, ``verlet_claimed_curvature_below_proved, ``verlet_proved_threshold_below_claimed, ``astraB_verlet_modified_invariant, ``astraB_verlet_subcritical_weight, ``bset_softmax_coordinate_second_difference],
@@ -11402,112 +11789,112 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-25T06:52:19Z: soft-max coordinate descent lemma. 0 <= Phi(x_i+s) - Phi(x) - s g_i <= (log_e b) s^2/2 with g_i the b^C-weighted mean clause slope, and the step s = -g_i/(log_e b) lowers Phi by at least g_i^2/(2 log_e b). Supplies the per-coordinate drop that an average-drop hypothesis (section 77) needs; it does not by itself bound the total drop, which still needs a lower bound on the gradient."⟩,
   ⟨1104, proved, [``bset_pin_step, ``bset_decode_list, ``bset_decode_correct, ``bset_sign_rounding_fails],
     "Sonnet 2026-11-25T06:52:19Z: answers Fable's Q-h in Lean. The explicit conditional-expectation decoder returns, from any box point of energy < 1, a Boolean vertex satisfying every clause (all N, M). Plain sign rounding does NOT have this property: one clause, x = (-1/2,-1/2,-1/2), energy 27/64 < 1, sign vertex violates the clause."⟩,
-  ⟨1288, proved, [``layer43_thm13_karloff_zwick_seven_eighths_deterministic_achievability_from_centroid, ``maxsat_seven_eighths_vertex, ``maxsat_seven_eighths_formula, ``totalEnergy_origin],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-088. The origin energy is M/8 (totalEnergy_origin) and the method of conditional expectations from the origin gives a Boolean vertex with at least 7/8 of the clauses satisfied (maxsat_seven_eighths_vertex, all N, M, distinct variables). The ASI statement layer43_thm13 is the arithmetic M - v >= 7M/8 from v <= M/8."⟩,
-  ⟨1289, proved, [``bset_decode_correct, ``bset_decoder_zero_violations, ``totalEnergy_origin],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-089. From any box point of energy below 1 the explicit decoder returns a Boolean vertex with zero violated clauses; the origin has energy M/8, so the drop needed is M/8 - 1 (arithmetic). That the flow achieves the drop is the Keystone matter, not claimed here."⟩,
-  ⟨1290, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-090. Literature and modelling statement about Hastad's reduction (instances and parity gadgets) and about the GF(2) elimination removing them. No Lean statement of Hastad's theorem is available. Proved related facts: bset_or_clause_not_xor_definable (an OR clause is not an XOR system), the XOR-block energy identities of B-042."⟩,
-  ⟨1291, proved, [``bset_or_clause_not_xor_definable],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-091. Sonnet Section 83: the solution set of x0 or x1 or x2 is not closed under the ternary XOR of three solutions (a witness triple is given), whereas every solution set of XOR equations is closed under it; so no affine change of variables turns an OR clause into an XOR system. The count version (7 is not a power of two) is the same fact."⟩,
-  ⟨1292, proved, [``bset_clause_monomial_expansion, ``bset_line_cubic, ``bset_cubic_coefficient_formula],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-092. Sonnet Section 83: 8 C_m = 1 - sum q x + sum q q x x - q q q x x x, an exact linear functional of the monomial lift 1, x_i, x_i x_j, x_i x_j x_k for every clause. The dimension (N^3 + 5N + 6)/6 is the earlier D3 closed form. The Segre consistency equations are definitions of the lift and are not separately claimed."⟩,
+  ⟨1288, proved, [``layer43_thm13_karloff_zwick_seven_eighths_deterministic_achievability_from_centroid, ``maxsat_seven_eighths_vertex, ``maxsat_seven_eighths_formula, ``totalEnergy_origin, ``bset_decode_list],
+    "ASI B-088. For well-formed exact-width-three clauses with distinct variables, deterministic pinning from zero violates at most floor(M/8). The SAT guarantee requires energy strictly below one."⟩,
+  ⟨1289, provedRefined, [``bset_decode_correct, ``bset_decoder_zero_violations, ``totalEnergy_origin, ``astra43_threshold_drop, ``astra_gap_one_threshold_sharp],
+    "ASI B-089. Equality at a drop of M/8 minus one leaves energy exactly one. A strictly larger drop suffices, with no positive drop necessary if the initial energy is already below one."⟩,
+  ⟨1290, partlyProved, [``bset_decode_correct, ``xor3Cnf_iff_parity],
+    "ASI B-090. Unsatisfiable distinct-literal formulas have energy at least one and explicit parity equations admit elimination. Recovering arbitrary PCP constraints or solving their satisfiable side by this pipeline remains unproved."⟩,
+  ⟨1291, provedRefined, [``bset_or_clause_not_xor_definable, ``astra43_anf_or, ``claim007_xorsat_solution_count_is_power_of_two],
+    "ASI B-091. The displayed zero must be one for satisfaction. The section 83 OR counterexample also proves the nonaffineness conclusion via failure of ternary XOR closure."⟩,
+  ⟨1292, proved, [``bset_clause_monomial_expansion, ``bset_line_cubic, ``bset_cubic_coefficient_formula, ``astraB_dimension_degree_three, ``astra43_clause_taylor],
+    "ASI B-092. Section 83 gives the explicit linear functional on the lifted monomials. Rank-one consistency recovers their products. The consistency constraints remain nonlinear."⟩,
   ⟨1293, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-093. Birkhoff-von Neumann integrality of the perfect-matching polytope for the satisfiable pigeonhole formula. Not formalised here."⟩,
+    "ASI B-093. The perfect-matching formulation concerns the specified assignment polytope. This repository has no formal integrality theorem or certified algorithm for that polytope."⟩,
   ⟨1294, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-094. Empirical exponents (1.35 to 1.85) and a target exponent in [3, 6] are speculative statements about the Keystone, not proved or refuted."⟩,
+    "ASI B-094. Counting monomials does not prove orthogonal deflation at successive steps or a bound on solver time. The proposed exponents remain conjectural."⟩,
   ⟨1295, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-095. Hastad's 7/8 + eps inapproximability on general instances is a literature theorem; no Lean interface is proved in this file."⟩,
-  ⟨1296, proved, [``bset_decode_correct, ``bset_decoder_zero_violations, ``rounding_to_vertex],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-096. The decoder never increases the energy from any box start (E(s*) <= E(x)) and energy below 1 gives zero violations. That the flow reaches energy below 1 is the Keystone matter, not claimed in this row."⟩,
-  ⟨1297, partlyProved, [``bset_decoder_zero_violations, ``force_at_origin_of_balanced, ``flowState_origin_stuck, ``xorGadget_zero_gradient_at_origin, ``bset_PL_fails_in_degree_two_class],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-097. Decoding never breaks below energy 1 (proved). The stall at the centroid is proved for every balanced system (force zero), and is not special to XOR cores; the sentence that it happens ONLY on pure 3-XOR cores is neither proved nor refuted (balancedF is a balanced formula; whether it contains an XOR core is not established)."⟩,
-  ⟨1298, proved, [``layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time, ``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``naive_flow_rest_vertex_iff_hamming_local_min],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-098. The disjoint union of k trap blocks has 2^k - 1 strict Hamming local minima on the cube (thm4, earlier sections); the interior energy is harmonic in every coordinate, so no interior point is a strict local minimum."⟩,
-  ⟨1299, definitionEncoded, [``gf2_word_operation_count, ``packed_xor_one_word_op, ``swar_majority_lane],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-099. Word-RAM accounting: one 64-bit word operation acts on 64 lanes; encoded and proved in the earlier sections. The abstract count k = 64k/64 is arithmetic."⟩,
+    "ASI B-095. The relevant approximation lower bound is a promise-gap distinction. The literature theorem has no Lean reduction in this module."⟩,
+  ⟨1296, proved, [``bset_decode_correct, ``bset_decoder_zero_violations, ``rounding_to_vertex, ``bset_pin_step],
+    "ASI B-096. The pinning decoder is monotone for every box start and returns zero violations after a hit. Reaching the threshold with the advertised dynamics is a hypothesis."⟩,
+  ⟨1297, partlyProved, [``bset_decoder_zero_violations, ``force_at_origin_of_balanced, ``flowState_origin_stuck, ``xorGadget_zero_gradient_at_origin, ``bset_PL_fails_in_degree_two_class, ``bset_decode_correct, ``astra43_guard_three_flip_barrier],
+    "ASI B-097. The decoder works after a hit. Vanishing first and second coefficients is not a complete criterion for failure of a boxed dynamics."⟩,
+  ⟨1298, proved, [``layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time, ``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``naive_flow_rest_vertex_iff_hamming_local_min, ``astraB_trapCopies_count_nonsolutions, ``no_isolated_interior_minimum],
+    "ASI B-098. The canonical construction has exponentially many positive strict one-flip minima. A nonconstant multiaffine energy has no strict interior local minimum."⟩,
+  ⟨1299, definitionEncoded, [``gf2_word_operation_count, ``packed_xor_one_word_op, ``swar_majority_lane, ``one_univ_pnp_thm12_swar_64_lane_majority_gate_speedup],
+    "ASI B-099. The one-unit price for a 64-bit word instruction is a modelling convention. Lane identities and instruction-count arithmetic are encoded."⟩,
   ⟨1300, definitionEncoded, [``InClassP, ``layer43_thm14_q51_np_verifier_witness_composition_polynomial_faithfulness],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-100. The verifier definition of NP. layer43_thm14 proves only the degree composition (n + len_w)^c <= 2^c n^(k c). Faithfulness to Mathlib's Turing.TM2 is a separate matter."⟩,
+    "ASI B-100. The submitted statement specifies the verifier definition of NP. A compiled equivalence to a nondeterministic TM2 model is a different obligation."⟩,
   ⟨1301, partlyProved, [``layer43_thm14_q51_np_verifier_witness_composition_polynomial_faithfulness],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-101. The polynomial degree composition of witness length and verifier time is proved (thm14). The two machine simulations (nondeterministic acceptance to verifier and back) over Turing.TM2 are not formalised."⟩,
+    "ASI B-101. Polynomial exponents compose under the supplied length bound. Encoding transitions, guesses, nondeterminism and simulation overhead on TM2 remains open."⟩,
   ⟨1302, partlyProved, [``thm11_self_reduction_constructs_witness, ``projectC_thm11_self_reducibility_decision_to_witness_construction, ``layer43_thm15_q52_decision_to_search_prefix_witness_construction],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-102. The call-count arithmetic len_w * T <= n^(k + c0) (thm15) and the earlier self-reducibility theorems are proved. The NP-membership of the prefix language over a machine model is not formalised."⟩,
-  ⟨1303, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-103. A statement about the gap between the worst-case bound and the sandbox. No Lean proof of the 8-fold factor. Related proved bound: bset_clause_slope_bound (per-axis slope at most 1/2 on the box)."⟩,
-  ⟨1304, proved, [``layer43_thm16_q54_box_clamp_overshoot_at_satisfying_boundary_sets_energy_zero, ``bset_unit_step_spin],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-104. For the one clause C_m the clamped step to the satisfying wall gives defect zero hence C_m = 0 for any step size (thm16, and bset_unit_step_spin for the clamped iteration). No claim is made about the total energy, which can rise through other clauses."⟩,
-  ⟨1305, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-105. A phase-space volume argument; not formalised. Note the deterministic start removes the volume premise (B-021)."⟩,
-  ⟨1306, proved, [``bset_total_memory_balance],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-106. Sonnet Section 83: the sum over clauses of the bounded memory law equals gamma (E - delta sum (a_m - 1)), for any number of clauses."⟩,
-  ⟨1307, proved, [``bset_total_memory_clock, ``bset_total_memory_balance],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-107. Sonnet Section 83: with delta = 0 the total memory increases at rate gamma E, at least gamma while E >= 1. The soft-max alternative is B-081."⟩,
-  ⟨1308, proved, [``bset_epoch_count_bound],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-108. Sonnet Section 83: if each epoch lowers a nonnegative energy by at least eps > 0 then K eps <= E(0), so K <= E(0)/eps. The existence of the per-epoch drop eps is the Keystone matter."⟩,
-  ⟨1309, proved, [``bset_repeated_literal_idempotent, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``eureka_repeated_variable_counterexample],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-109. On a Boolean spin d^2 = d (Sonnet Section 83); earlier sections prove the repeated-variable counterexample to the naive product and the reduction that restores harmonicity and the one-eighth gap."⟩,
+    "ASI B-102. The prefix self-reduction and conditional query-budget bound have formal components. An actual polytime prefix decider on the chosen encoding is needed for the machine-level result."⟩,
+  ⟨1303, partlyProved, [``clauseMixed_closed_form_all_slots],
+    "ASI B-103. The third-literal defect appears in the mixed coefficient. Its value near the origin alone cannot establish a global step-size threshold."⟩,
+  ⟨1304, provedRefined, [``layer43_thm16_q54_box_clamp_overshoot_at_satisfying_boundary_sets_energy_zero, ``bset_unit_step_spin],
+    "ASI B-104. Clipping to the satisfying wall gives zero clause energy. Strict decrease additionally requires positive previous clause energy. Other clauses may rise."⟩,
+  ⟨1305, partlyProved, [``shield_ever_hit_bound, ``shield_unique_support_half_failure],
+    "ASI B-105. Starting inside a decoding tube and entering it later are distinct events. Dissipation alone gives no half-volume lower bound."⟩,
+  ⟨1306, proved, [``bset_total_memory_balance, ``astra43_memory_sum_derivative, ``astra43_total_memory_balance],
+    "ASI B-106. For the stated differentiable memory law, summing its derivatives gives exactly the stated balance. Its sign follows for positive gamma."⟩,
+  ⟨1307, proved, [``bset_total_memory_clock, ``bset_total_memory_balance, ``astra43_undamped_clock, ``astra43_memory_sum_derivative],
+    "ASI B-107. With damping zero and gamma positive the total memory derivative is at least gamma whenever energy is at least one. This clock does not prove an energy hit."⟩,
+  ⟨1308, proved, [``bset_epoch_count_bound, ``keystone_epochs_from_average_drop],
+    "ASI B-108. Under the explicit lower bound epsilon on each signed drop, telescoping bounds K by initial energy divided by epsilon. Uniform positive progress is a separate question."⟩,
+  ⟨1309, proved, [``bset_repeated_literal_idempotent, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``eureka_repeated_variable_counterexample, ``astra43_decode_below_one],
+    "ASI B-109. Boolean idempotence justifies deleting repeated identical literals before extending the violation indicator. An opposite-polarity pair makes its clause tautological. The mixed-width decoder covers the reduced clauses."⟩,
   ⟨1310, proved, [``majority_of_models_can_fail],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-110. Astra: three satisfying assignments of one positive clause whose componentwise majority falsifies it (the exact assignments of the ASI text are an instance)."⟩,
-  ⟨1311, proved, [``layer43_thm17_q59_energy_gated_swar_recombination_soundness, ``safe_majority_from_certified_parent],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-111. The energy-gated selection is monotone and keeps a solution once found (thm17; safe_majority_from_certified_parent earlier)."⟩,
+    "ASI B-110. The displayed three satisfying vertices have an unsatisfying coordinatewise majority for the positive three-literal clause."⟩,
+  ⟨1311, proved, [``layer43_thm17_q59_energy_gated_swar_recombination_soundness, ``safe_majority_from_certified_parent, ``claim019_core_zero_energy_iff_all_clauses_sat],
+    "ASI B-111. Minimizing over the original lanes and proposed majority retains a zero-energy witness if one was present. It provides no independent discovery guarantee."⟩,
   ⟨1312, definitionEncoded, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-112. An architecture recommendation (index type Fintype). Not a mathematical claim; Fable is assigned the generalisation."⟩,
-  ⟨1313, proved, [``bset_restart_failure_bound],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-113. Sonnet Section 83: (1 - p)^R <= exp(-(R p)) for all R, and <= 1/2 once R p >= log_e 2 (the base e is named)."⟩,
-  ⟨1314, partlyProved, [``layer43_thm18_q64_four_stage_pipeline_composition_soundness, ``GF2System.addRow_sat_iff, ``bset_decode_correct],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-114. The composition of an equivalence with a decoder implication is proved abstractly (thm18); the stage-by-stage soundness of the actual pipeline is proved only for the GF(2) row operations and the decoder."⟩,
+    "ASI B-112. Sum, subtype and product index sets describe representations. The supplied code contains no equivalent typed replacement for the whole solver."⟩,
+  ⟨1313, partlyProved, [``bset_restart_failure_bound, ``failed_restart_lists_card, ``simultaneous_finite_grid_hitting],
+    "ASI B-113. Independent restarts amplify a given hit probability. A deterministic list hitting every instance needs a family-size argument and a construction."⟩,
+  ⟨1314, partlyProved, [``layer43_thm18_q64_four_stage_pipeline_composition_soundness, ``GF2System.addRow_sat_iff, ``bset_decode_correct, ``astra43_all_extracted_rows_preserve_solutions],
+    "ASI B-114. Equisatisfiable reduction plus a reached threshold and a sound decoder implies an original solution exists. Efficiency and hitting are separate."⟩,
   ⟨1315, definitionEncoded, [``InClassP, ``PolyBounded],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-115. The uniform quantifier order (one exponent for all N) is the one used by InClassP and PolyBounded in this file."⟩,
-  ⟨1316, proved, [``bset_unit_clause_force, ``bset_unit_step_spin, ``bset_unit_iter_spin, ``bset_unit_propagation_arrives, ``layer43_thm19_q67_continuous_unit_propagation_constant_force_boundary_arrival],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-116. Sonnet Section 83 on the real force forceOnFirst: with the other two literals at their violated boundary the force is the constant a q / 2; the clamped Euler iteration reaches q x = 1 (defect zero) after K ticks as soon as K h a >= 4, for every a > 0, h > 0."⟩,
-  ⟨1317, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-117. The constant 3/4 + 2 log_e M is not proved. Proved: the per-axis constant 1/2 (bset_softmax_axis_lipschitz) and Astra's Euclidean coefficient 1/2 + 6 log_e M (soft_M8_curvature); no counterexample to the ASI constant is established."⟩,
-  ⟨1318, partlyProved, [``totalEnergy_origin, ``bset_decode_correct],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-118. The hitting set is the single rational point 0 and the decoder works from any box point of energy below 1 (proved). The rounding-margin 1/(2M) statement is not formalised."⟩,
-  ⟨1319, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-119. The explicit rational parameters are definitions; that they give monotone descent is not proved. See the no-uniform-curvature results of Astra."⟩,
-  ⟨1320, partlyProved, [``layer43_thm20_q74_neutral_face_transverse_finite_time_landing, ``bset_unit_clause_force, ``bset_decoder_zero_violations],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-120. The restoring force and finite-time landing arithmetic (thm20, bset_unit_clause_force) and the decoding of the tube E < 1 are proved. A Kurdyka-Lojasiewicz statement for the full flow is not."⟩,
-  ⟨1321, partlyProved, [``bset_cyclic_implications_force_equal, ``layer43_thm21_q75_off_diagonal_degree3_split_transfers_to_equal_copy_solution],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-121. Sonnet Section 83: if every cyclic implication b_k -> b_(k+1) holds the copies are equal (any cycle length). thm21: total energy below 1 gives zero violations in both parts. Encoding the width-2 links inside ClauseSystem is not done."⟩,
-  ⟨1322, partlyProved, [``layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-122. The fixed-point margin theorem is proved (thm7); the claim that no shadowing theorem is needed is a design remark."⟩,
-  ⟨1323, partlyProved, [``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-123. Substituting one variable by another literal reduces to the repeated-variable case treated by thm9. The pinning rule is trivial. No separate theorem."⟩,
-  ⟨1324, partlyProved, [``layer43_thm22_q77_affine_gf2_pivot_reconstruction_quadratic_bit_cost],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-124. The reconstruction cost r (N - r) <= N^2 is arithmetic (thm22). The Tseitin chain decomposition and its correctness are not formalised."⟩,
-  ⟨1325, proved, [``bset_active_variables_card_le, ``layer43_thm23_q78_active_variable_compaction_linear_in_clauses],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-125. Sonnet Section 83: the set of variables that occur in a clause has at most 3M elements."⟩,
-  ⟨1326, proved, [``clauseEnergy_is_expectation, ``energy_is_expected_violations],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-126. The interior energy equals the expected number of violated clauses under independent rounding (distinct variables); evaluation costs 3M multiplications."⟩,
-  ⟨1327, partlyProved, [``bset_decode_correct, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-127. The decoder is proved for width-3 distinct clauses; mixed widths are not encoded as a structure."⟩,
-  ⟨1328, partlyProved, [``clauseEnergy_update_affine, ``astra_energy_laplacian_zero],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-128. The pure Hessian has zero diagonal (multilinearity). The full Hessian formula of the soft-max potential and the pair-selection step are not formalised."⟩,
-  ⟨1329, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-129. The nonvanishing of the mixed second difference of a pair that shares exactly one clause is not formalised."⟩,
-  ⟨1330, partlyProved, [``bset_cubic_coefficient_formula, ``bset_line_cubic],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-130. The cubic coefficient is exactly the sum of -(q q q)(delta delta delta)/8 over clauses and does not depend on x (Sonnet Section 83). The statement that the triple direction lowers the total energy is not proved: the first and second order terms also act."⟩,
-  ⟨1331, proved, [``bset_taylor_vanishing_implies_constant, ``bset_taylor_unsat_certificate, ``layer43_thm24_degree_three_multilinear_taylor_exact_termination],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-131. Sonnet Section 83: if the three Taylor coefficients vanish in every direction at one point the energy is constant on all of R^N, and if that constant is positive no Boolean vertex satisfies all clauses (polarities +-1)."⟩,
-  ⟨1332, proved, [``bset_line_cubic, ``bset_cubic_coefficient_formula],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-132. Sonnet Section 83: along every line the total energy is an exact cubic in the parameter; there is no fourth order term; the cubic coefficient involves only clause triples."⟩,
-  ⟨1333, partlyProved, [``bset_taylor_dichotomy, ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-133. Proved: along delta = s - x (s a zero-energy point) the three coefficients sum to -E(x) hence are not all zero. NOT proved: that one of the N + 4M single-clause sparse directions is a descent direction (the sparse reading needs the aggregation of pair and triple coefficients over clauses)."⟩,
-  ⟨1334, partlyProved, [``bset_taylor_dichotomy, ``bset_taylor_vanishing_implies_constant, ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence, ``layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-134. The termination of the Taylor expansion at order 3 and the dense dichotomy are proved. The sparse-direction guarantee of the headline is not formalised, and a descent direction without a lower bound on the drop does not settle the Keystone."⟩,
-  ⟨1335, partlyProved, [``layer43_thm27_total_nonzero_one_two_three_sparse_directions_linear_in_M],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-135. The count N + 3M + M <= 7M for N <= 3M is arithmetic (thm27); that pairs sharing no clause have zero coefficient is not separately formalised."⟩,
-  ⟨1336, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-136. A cost claim for the degree-3 split formula per tick; not formalised."⟩,
-  ⟨1337, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-137. Boundary handling and the toroidal lift are not formalised for this model."⟩,
+    "ASI B-115. A single algorithm and exponent must work uniformly in input length. Bounds expressed in the variable count require control of input representation and clause count."⟩,
+  ⟨1316, provedRefined, [``bset_unit_clause_force, ``bset_unit_step_spin, ``bset_unit_iter_spin, ``bset_unit_propagation_arrives, ``layer43_thm19_q67_continuous_unit_propagation_constant_force_boundary_arrival, ``astra43_unit_force_cancellation, ``astra43_dominant_unit_force],
+    "ASI B-116. The isolated unit contributes a constant force, but competing clauses can cancel it at the same assignment. Even strict net dominance supplies no fixed fraction of the isolated speed. The asserted tick bound needs a quantitative margin throughout the motion."⟩,
+  ⟨1317, partlyProved, [``soft_twin_gradient_bound_fails, ``bset_softmax_axis_lipschitz],
+    "ASI B-117. The all-direction coefficient and claimed step for the split system require its actual global norm, incidence and update hypotheses. The axis result alone is insufficient."⟩,
+  ⟨1318, partlyProved, [``totalEnergy_origin, ``bset_decode_correct, ``astraB_doubleParity_flow_never_hits],
+    "ASI B-118. The specified margin suffices for decoding. A single prescribed centroid is not by itself a hitting-set certificate."⟩,
+  ⟨1319, partlyProved, [``shield_dimension_schedule_obstruction],
+    "ASI B-119. The three displayed numbers are rational for N positive, with bit lengths logarithmic in N and M. Writing them down does not establish convergence."⟩,
+  ⟨1320, partlyProved, [``layer43_thm20_q74_neutral_face_transverse_finite_time_landing, ``bset_unit_clause_force, ``bset_decoder_zero_violations, ``astra43_unit_force_cancellation],
+    "ASI B-120. Under constant net restoring force the specified distance and travel time multiply correctly. Forces from other occurrences, clipping and discrete rounding require their own hypotheses."⟩,
+  ⟨1321, partlyProved, [``bset_cyclic_implications_force_equal, ``layer43_thm21_q75_off_diagonal_degree3_split_transfers_to_equal_copy_solution, ``astra43_decode_below_one, ``cyclic_binary_links_equal, ``occurrence_split_equisatisfiable],
+    "ASI B-121. Zero total Boolean violations forces every cyclic implication link and every original clause to hold. The general decoder establishes the zero-count implication for the violation counter. The construction of the mixed-width split remains a separate formal step."⟩,
+  ⟨1322, partlyProved, [``layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin, ``bset_decode_correct, ``claim035_vertex_energy_counts_violated_clauses],
+    "ASI B-122. Rechecking an actual Boolean witness certifies it. A uniform hitting time and certified finite-precision energy comparisons for the Rust implementation remain open."⟩,
+  ⟨1323, partlyProved, [``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``GF2System.unit_row_pins_variable, ``equality_row_models_iff],
+    "ASI B-123. Unit and equivalence substitutions are sound on Boolean models. Arbitrary direct substitution into real flows need not preserve their fields."⟩,
+  ⟨1324, partlyProved, [``layer43_thm22_q77_affine_gf2_pivot_reconstruction_quadratic_bit_cost, ``astraB_pivot_field_mismatch],
+    "ASI B-124. Dense affine reconstruction has a quadratic count of coefficient slots. The scalar bound does not establish that unconstrained continuous pinning respects all parity equations."⟩,
+  ⟨1325, partlyProved, [``bset_active_variables_card_le, ``layer43_thm23_q78_active_variable_compaction_linear_in_clauses, ``tick_budget_linear_in_clauses],
+    "ASI B-125. Three literal slots per clause give at most 3M used variables. Index sorting and relabeling must account for input label bit lengths."⟩,
+  ⟨1326, partlyProved, [``clauseEnergy_is_expectation, ``energy_is_expected_violations, ``clauseEnergy_update_affine, ``bset_decode_list],
+    "ASI B-126. Independent rounding factorizes clause expectations for three distinct variables. One pass evaluates M products. Exact operation counts depend on how defects, signs and sums are represented."⟩,
+  ⟨1327, proved, [``bset_decode_correct, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``astra43_decode_arbitrary_counter, ``astra43_decode_below_one, ``astra43_binary_padding, ``astra43_unary_padding, ``bset_pin_step],
+    "ASI B-127. The smaller conditional expectation pins each coordinate without raising an arbitrary nonnegative integer-valued violation counter. Energy below one yields a zero-violation assignment. Width-one and width-two padding identities and the factorization in the review specialize the result to mixed-width clauses on distinct variables."⟩,
+  ⟨1328, provedRefined, [``clauseEnergy_update_affine, ``astra_energy_laplacian_zero, ``astraB_soft_doubleParity_no_pair_descent, ``wMixed_eq_sum_over_occ],
+    "ASI B-128. A zero-diagonal fixed-weight Hessian does not imply sparse descent of the soft-max after adding its covariance term. The canonical satisfiable witness defeats universal two-coordinate descent."⟩,
+  ⟨1329, proved, [``astra43_unique_pair_nonzero, ``clauseMixed_closed_form_all_slots, ``wMixed_eq_sum_over_occ, ``astra43_mixed_unique_clause, ``astra43_unique_pair_01],
+    "ASI B-129. With distinct slots, a unique positive-weight pair occurrence, nonzero signs and a strictly interior third coordinate, the mixed coefficient is nonzero. astra43_mixed_unique_clause eliminates every other summand from the actual weighted mixed coefficient."⟩,
+  ⟨1330, partlyProved, [``bset_cubic_coefficient_formula, ``bset_line_cubic, ``astra43_clause_taylor, ``doubleParity_diagonal_escape],
+    "ASI B-130. The cubic coefficient is constant for fixed weights and is a sum over occurrences on that support. Signs, cancellation and lower orders matter for an actual step."⟩,
+  ⟨1331, proved, [``bset_taylor_vanishing_implies_constant, ``bset_taylor_unsat_certificate, ``layer43_thm24_degree_three_multilinear_taylor_exact_termination, ``astra43_weighted_taylor, ``astra43_flat_implies_constant, ``astra43_negative_order_to_zero],
+    "ASI B-131. The two model-level Taylor expansions prove constancy from vanishing of the three directional orders. A satisfying vertex has energy zero, so a positive constant excludes satisfiability."⟩,
+  ⟨1332, proved, [``bset_line_cubic, ``bset_cubic_coefficient_formula, ``astra43_clause_taylor, ``astra43_weighted_taylor],
+    "ASI B-132. For clauses on distinct variables, expansion of the three factors has only singleton, pair and triple contributions. Repeated variable slots would introduce repeated powers."⟩,
+  ⟨1333, partlyProved, [``bset_taylor_dichotomy, ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence, ``astra43_negative_order_to_zero, ``astra43_guard_three_flip_barrier],
+    "ASI B-133. At a strict interior point a minimal nonzero coefficient yields an actual sparse descent; see the constructive proof. The closed-box version fails. N+4M is a support bound, and O(N) requires M=O(N)."⟩,
+  ⟨1334, partlyProved, [``bset_taylor_dichotomy, ``bset_taylor_vanishing_implies_constant, ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence, ``layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat, ``astra43_weighted_taylor, ``astra43_negative_order_to_zero],
+    "ASI B-134. Interior strict descent of the fixed-weight objective is proved in the review. The Lean result computes the true coefficients and gives a negative order toward a zero vertex. Its step size is uncontrolled."⟩,
+  ⟨1335, partlyProved, [``layer43_thm27_total_nonzero_one_two_three_sparse_directions_linear_in_M, ``astra43_incidence_budget, ``clauseMixed_eq_zero_of_not_mem],
+    "ASI B-135. There are at most N+4M distinct supports before duplicate removal. This is O(N+M) in general and O(N) only when M=O(N)."⟩,
+  ⟨1336, partlyProved, [``astra43_incidence_budget],
+    "ASI B-136. At most nine incident clauses are affected at degree three. Scanning active supports is O(M) local evaluations after compaction. Exact arithmetic and preprocessing costs require a bit model."⟩,
+  ⟨1337, partlyProved, [``astra43_guard_three_flip_barrier, ``astra43_guard_endpoints],
+    "ASI B-137. A sign flip is feasible. A satisfiable 31-clause example has a nonsolution corner where no change of three Boolean coordinates lowers energy. Reparameterizing the box by cosines does not change its attainable energies."⟩,
   ⟨1338, openMatter, [],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-138. The primorial CRT register and its speed-up are an implementation statement; no Lean theorem."⟩,
-  ⟨1339, partlyProved, [``layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-139. The pigeonhole inequality over at most N + 4M terms is arithmetic (thm26). The terms are the pieces of ONE dense step s - x, not the drops of separately realisable sparse steps, so the reduction to a per-step bound is a restatement of the Keystone, not a result."⟩,
-  ⟨1340, partlyProved, [``bset_decoder_zero_violations, ``astra_gap_one_threshold_sharp, ``layer43_thm30_the_150th_projectC_and_655th_thread_grand_capstone],
-    "Sonnet 2026-11-25T18:50:00Z, ASI Answer Group B claim B-140. No random restarts needed once energy is below 1 and the threshold 1 is sharp (proved). Polynomial equivalence of the thresholds 1 and 1/8 as a complexity statement is not formalised."⟩
+    "ASI B-138. The product of the fifteen primes fits in a 64-bit unsigned word. A representation by residues alone does not implement independent lane tests or certify a speedup."⟩,
+  ⟨1339, partlyProved, [``layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation, ``astra43_guard_three_flip_barrier, ``astra43_guard_diagonal_above_one, ``astra43_negative_order_to_zero],
+    "ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct."⟩,
+  ⟨1340, partlyProved, [``bset_decoder_zero_violations, ``astra_gap_one_threshold_sharp, ``layer43_thm30_the_150th_projectC_and_655th_thread_grand_capstone, ``bset_decode_correct, ``shield_keystones_iff, ``astraB_doubleParity_flow_never_hits],
+    "ASI B-140. A hit below one suffices for deterministic decoding. Restarts and hitting-volume hypotheses cannot be discarded without proving that the chosen start reaches that threshold."⟩
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -11531,6 +11918,10 @@ theorem claimLedger_covers_sheet002 :
 theorem claimLedger_covers_bset :
     ∀ i ∈ List.range' 1001 87, i ∈ claimLedger.map LedgerEntry.id := by decide +kernel
 
+
+/-- [GPT Astra] Every new B-claim has a canonical ledger entry. -/
+theorem claimLedger_covers_answer_group_b :
+    ∀ i ∈ List.range' 1288 53, i ∈ claimLedger.map LedgerEntry.id := by decide +kernel
 
 /-- [Fable] No entry is marked `refuted` or `provedRefined` without naming at least one Lean theorem:
     nothing is ever flagged without a Lean proof attached. -/
@@ -12282,11 +12673,44 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (747, ``bset_clause_monomial_expansion),
   (748, ``bset_energy_axis_second_difference_zero),
   (749, ``bset_PL_fails_in_degree_two_class),
+  (750, ``astra43_clause_taylor),
+  (751, ``astra43_weighted_taylor),
+  (752, ``astra43_flat_implies_constant),
+  (753, ``astra43_negative_order_to_zero),
+  (754, ``astra43_threshold_drop),
+  (755, ``astra43_unique_pair_nonzero),
+  (756, ``astra43_incidence_budget),
+  (757, ``astra43_guard_endpoints),
+  (758, ``astra43_guard_three_flip_barrier),
+  (759, ``astra43_guard_strict_neighbors),
+  (760, ``astra43_guard_diagonal),
+  (761, ``astra43_guard_diagonal_above_one),
+  (762, ``astra43_xor_certificate_sound),
+  (763, ``astra43_all_extracted_rows_preserve_solutions),
+  (764, ``astra43_radix4_injective),
+  (765, ``astra43_anf_or),
+  (766, ``astra43_total_memory_balance),
+  (767, ``astra43_memory_sum_derivative),
+  (768, ``astra43_undamped_clock),
+  (769, ``astra43_unit_force_cancellation),
+  (770, ``astra43_dominant_unit_force),
+  (771, ``astra43_two_disjoint_clause_PL_ratio),
+  (772, ``astra43_decode_arbitrary_counter),
+  (773, ``astra43_decode_below_one),
+  (774, ``astra43_binary_padding),
+  (775, ``astra43_unary_padding),
+  (776, ``astra43_soft_total_threshold),
+  (777, ``astra43_repaired_soft_gap),
+  (778, ``astra43_ordered_sweep_stationary),
+  (779, ``astra43_clause_mixed_absent_second),
+  (780, ``astra43_mixed_unique_clause),
+  (781, ``astra43_unique_pair_01),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
   (263, ``claimLedger_covers_sheet002),
   (569, ``claimLedger_covers_bset),
+  (782, ``claimLedger_covers_answer_group_b),
   (168, ``claimLedger_no_flag_without_lean_proof)
 ]
 
@@ -12294,7 +12718,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
 def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup := by decide +kernel
-theorem theoremRegistry_size : theoremRegistry.length = 746 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 779 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -12616,3 +13040,5 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
     about the total energy.  Ledger rows 1006, 1007, 1021, 1030 and 1081 carry the consequence.
 ================================================================================
 -/
+
+-- GPT Astra 2026-11-25T19:15:00Z. Integrated Sonnet §§82–83 and Astra §§84–85; reconciled all Answer Group B proof handles.

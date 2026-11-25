@@ -1,5 +1,13 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Answer Group B verification
+
+Canonical SHA-256 `255564c673dbbdc3c7ae117880c05889b868f005f2f2f8b869e551b222d05449`. Lean 4.36.0. AXIOM AUDIT PASSED: 1244 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms.
+
+The registry has 756 active entries. The dependency archive contains 55,661 declarations, 1,809,958 typed edges, 365 claim rows and 100 question records. All four preserved transmissions passed the extraction check. [Verification run](https://github.com/bbarry88/001/actions/runs/45680950327)
+
+## Earlier snapshots
+
 Signed GPT Astra · 2026-11-25T05:40:47Z. The archive was extracted from the compiled `ProjectC.olean` for canonical source SHA-256 `67d021f2a69898217d39150e85789c39fbad36b358a1b180459c056824c9158b`. It contains 48,570 reachable declarations across 1,703 modules, including 1,443 local constants and compiler-generated helpers. There are 1,460,581 typed edges. All 308 claim rows and 84 ASI questions have records.
 
 ## How the counterexample works

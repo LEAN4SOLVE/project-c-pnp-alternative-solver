@@ -62,43 +62,31 @@ for sname, gs in SHEETS:
 # --- B-set (ASI Answer Group A, B-001..B-087 = ledger rows 1001..1087).  Added by Fable 2026-11-25.
 # Rows whose status is `definitionEncoded` or `receipt` are not propositions and are not scored,
 # exactly as EXCLUSIONS.tsv treats the sheet items.
-bc = collections.Counter(); brows = []
-for i in range(1001, 1088):
-    if i not in E: continue
-    st, _ = E[i]
-    if st in ("definitionEncoded", "receipt"): bc["excluded"] += 1; continue
-    bc["scored"] += 1
-    if st in ("proved", "provedRefined", "refuted"): bc["strict"] += 1
-    elif st == "partlyProved": bc["partly"] += 1; brows.append((i, st))
-    else: bc["open"] += 1; brows.append((i, st))
-if bc["scored"]:
-    w("## ANSWER GROUP A (B-claims B-001…B-087, ledger rows 1001…1087)"); w("")
-    w("| group | excluded | scored | proved or refuted (strict) | partly proved | open | strict % |"); w("|---|---|---|---|---|---|---|")
-    w(f"| **B-001…B-087** | **{bc['excluded']}** | **{bc['scored']}** | **{bc['strict']}** | **{bc['partly']}** | **{bc['open']}** | **{100*bc['strict']/bc['scored']:.1f}%** |")
+for label, first, last, offset in [("A", 1, 87, 1000), ("B", 88, 140, 1200)]:
+    counts = collections.Counter()
+    remaining = []
+    for number in range(first, last + 1):
+        status, _ = E[offset + number]
+        if status in ("definitionEncoded", "receipt"):
+            counts["excluded"] += 1
+            continue
+        counts["scored"] += 1
+        if status in ("proved", "provedRefined", "refuted"):
+            counts["strict"] += 1
+        else:
+            counts["partly" if status == "partlyProved" else "open"] += 1
+            remaining.append(f"B-{number:03d} ({status})")
+    title = f"B-{first:03d}…B-{last:03d}"
+    w(f"## ANSWER GROUP {label} ({title}, ledger rows {offset + first}…{offset + last})")
     w("")
-    w("No adjusted column: the B-rows have no residual classification in `ledger/RESIDUALS.tsv` yet, so only the strict figure is honest here.")
-    w(""); w("Not strictly settled: " + ", ".join(f"B-{i-1000:03d} ({st})" for i, st in brows) + ".")
+    w("| group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |")
+    w("|---|---|---|---|---|---|---|")
+    pct = 100 * counts["strict"] / counts["scored"]
+    w(f"| {title} | {counts['excluded']} | {counts['scored']} | {counts['strict']} | {counts['partly']} | {counts['open']} | {pct:.1f}% |")
     w("")
-    print("ANSWER GROUP A", dict(bc), f"strict {100*bc['strict']/bc['scored']:.1f}%")
-# --- ASI Answer Group B (new ids B-088..B-140 = ledger rows 1288..1340).  Added by Sonnet 2026-11-25.
-gc = collections.Counter(); grows = []
-for i in range(1288, 1341):
-    if i not in E: continue
-    st, _ = E[i]
-    if st in ("definitionEncoded", "receipt"): gc["excluded"] += 1; continue
-    gc["scored"] += 1
-    if st in ("proved", "provedRefined", "refuted"): gc["strict"] += 1
-    elif st == "partlyProved": gc["partly"] += 1; grows.append((i, st))
-    else: gc["open"] += 1; grows.append((i, st))
-if gc["scored"]:
-    w("## ANSWER GROUP B (new B-claims B-088…B-140, ledger rows 1288…1340)"); w("")
-    w("| group | excluded | scored | proved or refuted (strict) | partly proved | open | strict % |"); w("|---|---|---|---|---|---|---|")
-    w(f"| **B-088…B-140** | **{gc['excluded']}** | **{gc['scored']}** | **{gc['strict']}** | **{gc['partly']}** | **{gc['open']}** | **{100*gc['strict']/gc['scored']:.1f}%** |")
+    w("Remaining partial or open claims include " + ", ".join(remaining) + ".")
     w("")
-    w("Repeated Group A ids inside Answer Group B keep their Group A rows and are counted there. Same scoring rule as Group A.")
-    w(""); w("Not strictly settled: " + ", ".join(f"B-{i-1200:03d} ({st})" for i, st in grows) + ".")
-    w("")
-    print("ANSWER GROUP B", dict(gc), f"strict {100*gc['strict']/gc['scored']:.1f}%")
+    print(f"ANSWER GROUP {label}", dict(counts))
 byc = collections.Counter()
 w(""); w("*Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.")
 w(""); w("*strict* = the item as encoded is proved in Lean (`proved`/`provedRefined`).  *adjusted* = strict, plus items whose entire remaining residual is classified H/E/V (hardware, empirical constant, vague prose) — i.e. everything that can be a Lean matter is proved.")
