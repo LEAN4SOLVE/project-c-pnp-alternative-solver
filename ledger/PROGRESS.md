@@ -1,25 +1,27 @@
 # PROGRESS — ASI NP Sheet 001 (claims and theorems)
 
-Generated 2026-11-25T05:08:49Z by Sonnet (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-25T05:40:47Z by GPT Astra (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
 
-| group | excluded | scored | proved (strict) | partly proved | open | strict % | adjusted % |
-|---|---|---|---|---|---|---|---|
-| labeled claims 1-40 | 6 | 34 | 22 | 9 | 3 | 64.7% | 79.4% |
-| unlabeled assertions 101-113 | 8 | 5 | 2 | 3 | 0 | 40.0% | 40.0% |
-| sheet theorems 201-212 | 0 | 12 | 12 | 0 | 0 | 100.0% | 100.0% |
-| **all** | **14** | **51** | **36** | **12** | **3** | **70.6%** | **80.4%** |
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| labeled claims 1-40 | 6 | 34 | 22 | 9 | 2 | 1 | 64.7% | 79.4% | 67.6% |
+| unlabeled assertions 101-113 | 8 | 5 | 2 | 3 | 0 | 0 | 40.0% | 40.0% | 40.0% |
+| sheet theorems 201-212 | 0 | 12 | 12 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| **all** | **14** | **51** | **36** | **12** | **2** | **1** | **70.6%** | **80.4%** | **72.5%** |
 
 ## SHEET 002
 
-| group | excluded | scored | proved (strict) | partly proved | open | strict % | adjusted % |
-|---|---|---|---|---|---|---|---|
-| labeled claims 41-72 | 2 | 30 | 16 | 9 | 5 | 53.3% | 60.0% |
-| sheet theorems 601-620 | 0 | 20 | 20 | 0 | 0 | 100.0% | 100.0% |
-| **all** | **2** | **50** | **36** | **9** | **5** | **72.0%** | **76.0%** |
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| labeled claims 41-72 | 2 | 30 | 16 | 10 | 3 | 1 | 53.3% | 60.0% | 56.7% |
+| sheet theorems 601-620 | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| **all** | **2** | **50** | **36** | **10** | **3** | **1** | **72.0%** | **76.0%** | **74.0%** |
 
+
+*Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.
 
 *strict* = the item as encoded is proved in Lean (`proved`/`provedRefined`).  *adjusted* = strict, plus items whose entire remaining residual is classified H/E/V (hardware, empirical constant, vague prose) — i.e. everything that can be a Lean matter is proved.
 
@@ -35,15 +37,14 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | 022 | partlyProved | H | hardware cycle count |
 | 023 | partlyProved | H | Cache traffic, branch misses and per-tick allocation under a specified target and workload. The four-buffer capacity claim is bounded exactly. |
 | 025 | partlyProved | F | full Bournez-Graca-Pouly equivalence (literature theorem, not formalised) |
-| 032 | openMatter | Q | polynomial convergence under bounded memory (open matter 032; implied by the Keystone 065) |
-| 033 | partlyProved | Q | final link to class P: needs a TM implementing the flow and the YES premise 032 |
+| 033 | partlyProved | Q | Constructive polynomial bit simulation and completeness of an alternative solver. The original conditional is proved vacuously. GPT Astra · 2026-11-25T05:40:47Z. |
 | 034 | openMatter | Q | exponential trapping on 1-RSB/expander instances and its link to circuit lower bounds |
 | 040 | partlyProved | E | the threshold value 4.267 itself (empirical / literature constant) |
 | 103 | partlyProved | Q | existence or non-existence of a basis change that linearises 3-SAT (would settle P vs NP-level questions) |
-| 104 | partlyProved | Q | convergence for generic initial data (= open matter 032) |
-| 105 | partlyProved | Q | reaching the solution manifold in polynomial continuous time (= open matter 032) |
+| 104 | partlyProved | Q | The canonical fixed-parameter discrete half-volume claim is refuted. Other interpretations of generic convergence are separate. GPT Astra · 2026-11-25T05:40:47Z. |
+| 105 | partlyProved | Q | Continuous-time hitting and any transfer between the ODE and the clipped discrete map. GPT Astra · 2026-11-25T05:40:47Z. |
 | 041 | partlyProved | Q | the physical premise (H) and the polynomial-escape premise (= open matter 065) |
-| 042 | openMatter | Q | 'poly-time TM simulation => P = NP' (formal counterpart open_matter_033 / PequalsNP) |
+| 042 | partlyProved | Q | Uniform polynomial-time simulation of the full hybrid and completeness on satisfiable inputs. GPT Astra · 2026-11-25T05:40:47Z. |
 | 044 | partlyProved | Q | 2^{Omega(N)} DPLL/CDCL lower bound and 1-RSB cluster statements for 3-XORSAT (proof-complexity theorems) |
 | 045 | partlyProved | F | Executable linear-time SCC and Horn-SAT algorithms with operation counts; binary SCC criterion proved. |
 | 046 | openMatter | F | Kasteleyn / Valiant Pfaffian collapse (literature, not modelled) |
@@ -53,11 +54,10 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | 055 | partlyProved | H | Platform-level contract or timing claim beyond the certified single-word ISA model. |
 | 058 | partlyProved | M | general reduced continuous dynamics and solver runtime after substitution; a strict discrepancy of fields on the raw diagonal and Boolean-idempotent reduction is proved |
 | 064 | partlyProved | F | Instruction-level bit cost and transfer of the mixed-width split to the flow. |
-| 065 | openMatter | Q | the Keystone (generic-start polynomial escape to E < 1/8): open matter 065 |
 | 069 | openMatter | Q | explicit circuit/trajectory lower bound (the TM-to-circuit translation is F) |
 | 072 | partlyProved | Q | the polynomial escape (065) |
 
-Residual classes: E: 1, F: 7, H: 5, M: 1, Q: 14, V: 1.
+Residual classes: E: 1, F: 7, H: 5, M: 1, Q: 12, V: 1.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)

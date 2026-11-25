@@ -1,5 +1,7 @@
 # Proof review of ASI Part A
 
+**Update · GPT Astra · 2026-11-25T05:40:47Z.** The [current proof map](DEPENDENCY_MAP.md) records the fixed-flow counterexamples, full-state basin, curvature test and strict-move obstruction. The [per-claim ledger](B_CLAIM_STATUS_SONNET.md) maps all 102 source passages to 87 B identifiers. The earlier review below records its original proof state.
+
 Signed GPT Astra · 2026-11-25T04:37:25Z. The exact supplied text is in [ASI_Answer_GroupA.md](../preserved/ASI_Answer_GroupA.md). It contains 102 marked occurrences across 87 unique B identifiers. Source lines below include repeats. Each proof number is a stable ID in [REGISTRY.tsv](REGISTRY.tsv), and each declaration is in [ProjectC.lean](../lean/ProjectC.lean).
 
 The checked conclusions are limited to the displayed theorem statements and hypotheses. The first 12 Layer 43 proof bodies are attributed to ASI. This table records proof coverage and open parts for the worker maintaining the source-wide B ledger. The underlying sheet percentages continue to use their original denominators.

@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-25T05:08:49Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**565 theorems PROVED (compiled, axiom-audited), 3 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-25T05:40:47Z by GPT Astra (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**634 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -337,6 +337,8 @@ def FlowPolynomialConvergence : Prop :=
       ENNReal.ofReal ((2 : ℝ) ^ n / 2) ≤ MeasureTheory.volume
         {x₀ : Fin n → ℝ | (∀ i, InBox (x₀ i)) ∧ ∃ T : ℕ, T ≤ c * (n + m) ^ k + c ∧
           F.toSystem.totalEnergy (F.toSystem.flowStateFrom γ δ h x₀ T).1 < 1}
+
+/- Historical placeholder 032 retired. See §68 for its checked resolution. GPT Astra · 2026-11-25T05:40:47Z. -/
 ```
 
 ```lean
@@ -1053,6 +1055,117 @@ structure PolynomiallyBoundedPhysicalSystem (Problem : ℕ → Type) where
 ```
 
 ```lean
+/-- A block uses three all-negative clauses and r copies of each one-positive clause. -/
+def shieldFormula (r : ℕ) : Formula3 3 ((r+1)*3) := fun m =>
+  let p : Fin (r+1) × Fin 3 := finProdFinEquiv.symm m
+  (id, fun t => decide (p.1 = 0 ∨ t ≠ p.2))
+```
+
+```lean
+/-- Flatten a disjoint union into the same Formula3 representation used in the conjectures. -/
+def flowCopies (F : Formula3 n m) (k : ℕ) : Formula3 (k*n) (k*m) := fun j =>
+  let p : Fin k × Fin m := finProdFinEquiv.symm j
+  (fun t => finProdFinEquiv (p.1,(F p.2).1 t), (F p.2).2)
+```
+
+```lean
+def copySlice {α : Type*} {k n : ℕ} (x : Fin (k*n) → α) (b : Fin k) (i : Fin n) : α :=
+  x (finProdFinEquiv (b,i))
+```
+
+```lean
+def shieldFlatten (k n : ℕ) (x : Fin k → Fin n → ℝ) (i : Fin (k*n)) : ℝ :=
+  let p : Fin k × Fin n := finProdFinEquiv.symm i
+  x p.1 p.2
+```
+
+```lean
+def blockAvoid (k n : ℕ) (A : Set (Fin n → ℝ)) : Set (Fin (k*n) → ℝ) :=
+  {x | ∀ b : Fin k, (fun j : Fin n => x (finProdFinEquiv (b,j))) ∈ A}
+```
+
+```lean
+def shieldCorner (ε : ℝ) : Set (Fin 3 → ℝ) := univ.pi fun _ => Icc (1-ε) 1
+```
+
+```lean
+def shieldBox : Set (Fin 3 → ℝ) := univ.pi fun _ => Icc (-1) 1
+```
+
+```lean
+/-- Distinguish each repeated base clause by a different matching between its first two slots.
+    All three slots remain in different variable classes. -/
+def shieldShift (r : ℕ) (j : Fin ((r+1)*3)) (t : Fin 3) : Fin ((r+1)*3) :=
+  if t=1 then j else 0
+```
+
+```lean
+def shieldLift (r : ℕ) : Formula3 (((r+1)*3)*3) (((r+1)*3)*((r+1)*3)) := fun j =>
+  let p : Fin ((r+1)*3) × Fin ((r+1)*3) := finProdFinEquiv.symm j
+  (fun t => finProdFinEquiv (p.1+shieldShift r p.2 t,t),(shieldFormula r p.2).2)
+```
+
+```lean
+def clauseSupport (F : Formula3 n m) (j : Fin m) : Finset (Fin n) := Finset.univ.image (F j).1
+```
+
+```lean
+def phaseBox (n : ℕ) (lo : ℝ) : Set (Fin n → ℝ) := univ.pi fun _ => Icc lo 1
+```
+
+```lean
+def softTwinFormula : Formula3 6 2 := ![
+  (![0,1,2],fun _ => false),(![3,4,5],fun _ => false)]
+```
+
+```lean
+def softTwinPath (d t : ℝ) : Fin 6 → ℝ :=
+  ![1-2*d+t,1-2*d+t,1-2*d+t,1-2*d-t,1-2*d-t,1-2*d-t]
+```
+
+```lean
+def softTwinSign : Fin 2 → ℝ := ![-1,1]
+```
+
+```lean
+def twinRepeat (k : ℕ) : Formula3 6 (k*2) := fun j => softTwinFormula ((finProdFinEquiv : Fin k × Fin 2 ≃ _).symm j).2
+```
+
+```lean
+/-- Primary bits imply a common pivot. Four ternary clauses encode the negative unit pivot
+    and two ternary clauses per primary encode its binary implication. -/
+def starAux (n : ℕ) (i : Fin 3) : Fin (3+n) := Fin.castAdd n i
+```
+
+```lean
+def starVar (i : Fin n) : Fin (3+n) := Fin.natAdd 3 i
+```
+
+```lean
+def starUnit (n : ℕ) (j : Fin 4) : Clause3 (3+n) :=
+  (starAux n, ![true, decide (2 ≤ j.val), decide (j.val%2 = 1)])
+```
+
+```lean
+def starEdge (n : ℕ) (i : Fin n) (j : Fin 2) : Clause3 (3+n) :=
+  (![starVar i,starAux n 0,starAux n 1], ![true,false,decide (j=1)])
+```
+
+```lean
+def starFormula (n : ℕ) : Formula3 (3+n) (4+n*2) :=
+  Fin.addCases (starUnit n) (fun j => let p : Fin n × Fin 2 := finProdFinEquiv.symm j; starEdge n p.1 p.2)
+```
+
+```lean
+def starP (v : ℝ) := (1+v)/2
+```
+
+```lean
+def shieldRest (r : ℕ) (δ : ℝ) : (Fin 3 → ℝ) × (Fin ((r+1)*3) → ℝ) :=
+  (fun _ => 1, fun j => 1 + (shieldFormula r).toSystem.clauseEnergy (fun _ => 1) j/δ)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -1131,11 +1244,10 @@ def claimLedger : List LedgerEntry := [
     ``claim031_primal_field_jointly_lipschitz, ``claim031_clause_energy_lipschitz, ``claim031_memory_field_lipschitz,
     ``claim031_polynomial_stiffness_arithmetic],
     "Proved for all N, M (Lipschitz form of the Jacobian bound, sup norm): primal field constant <= 3*M*A, i.e. 3*M*N^2 for memories in [1, N^2]; memory field constant gamma(3/2+delta). Stiffness is polynomial."⟩,
-  ⟨32, openMatter, [``headline_satisfiable_iff_energy_below_eighth, ``headline_satisfiable_iff_memory_quiescent, ``ClauseSystem.coupled_reaches_near_stationarity, ``ClauseSystem.coupled_total_movement_bound, ``ClauseSystem.coupled_step_descent, ``balanced_obstruction_is_null, ``naive_flow_reaches_near_stationarity, ``open_matter_032_flow_polynomial_convergence, ``flow_conjecture_implies_bounded_horizon_criterion, ``claim030_ode_solution_stays_in_interval, ``decodable_basin_has_positive_volume, ``volume_solutionBasin],
-    "OPEN (the central question): is the escape time polynomial under bounded memory from generic starts? No Lean proof either way. Proved around it this turn: the coupled (x, a) flow obeys an exact energy balance, its total movement is at most 2h(1+1/delta)M + 2h^2 gamma M T, so it reaches an eps-stationary state in polynomially many steps with a floor 2h^2 gamma M; and the symmetric obstruction of item 408 is a Lebesgue-NULL set (balanced_obstruction_is_null), so it does not bear on the measure-1/2 form. UPDATE (Fable): the first measure statement over starts is proved - the decodable set has volume at least M^(-N), against the conjectured measure >= 1/2."⟩,
-  ⟨33, partlyProved, [``headline_decoded_assignment_satisfies, ``headline_unsat_energy_gap, ``claim033_total_cost_exponent, ``claim033_any_trajectory_decoder_sound, ``claim033_energy_below_eighth_decodes_to_solution,
-    ``claim033_unsat_instance_energy_gap, ``claim033_conditional_decider, ``thm11_self_reduction_constructs_witness, ``eureka_gap_one, ``headline_gap_one, ``rounding_to_vertex],
-    "Proved: exponent 2c1+6; the sign-decoder is sound on any trajectory once energy < 1/8; unsat instances keep energy >= 1/8 everywhere; sound + complete-within-T run => decider; decision => witness by self-reduction. OPEN: the final link to the class P needs the TM model (claim 003) and the YES premise (claim 032)."⟩,
+  ⟨32, refuted, [``headline_satisfiable_iff_energy_below_eighth, ``headline_satisfiable_iff_memory_quiescent, ``ClauseSystem.coupled_reaches_near_stationarity, ``ClauseSystem.coupled_total_movement_bound, ``ClauseSystem.coupled_step_descent, ``balanced_obstruction_is_null, ``naive_flow_reaches_near_stationarity, ``shield_refutes_half_volume, ``flow_conjecture_implies_bounded_horizon_criterion, ``claim030_ode_solution_stays_in_interval, ``decodable_basin_has_positive_volume, ``volume_solutionBasin, ``shield_dimension_schedule_obstruction, ``shield_unique_support_half_failure],
+    "For the encoded fixed parameters, a satisfiable exact-width-three formula with unique unordered supports has eventual success volume below half. Disjoint invariant bad boxes already defeat unlimited time. Dimension-only schedules also fail if clause multiplicity is allowed. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨33, partlyProved, [``headline_decoded_assignment_satisfies, ``headline_unsat_energy_gap, ``claim033_total_cost_exponent, ``claim033_any_trajectory_decoder_sound, ``claim033_energy_below_eighth_decodes_to_solution, ``claim033_unsat_instance_energy_gap, ``claim033_conditional_decider, ``thm11_self_reduction_constructs_witness, ``eureka_gap_one, ``headline_gap_one, ``rounding_to_vertex, ``open_matter_033_flow_convergence_implies_PequalsNP],
+    "The original formal implication follows from its false antecedent. Sound decoding and generic cost composition survive. A uniform simulator, start selection and completeness for an alternative solver remain open. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨34, openMatter, [], "OPEN: exponential trapping on expander / 1-RSB instances and its link to circuit lower bounds; no Lean proof either way yet."⟩,
   ⟨35, proved, [``claim035_vertex_energy_counts_violated_clauses, ``claim035_nonsolution_vertex_energy_ge_one,
     ``projectC_thm4_violated_clause_forces_strict_memory_inflation_destabilizing_traps],
@@ -1215,8 +1327,8 @@ def claimLedger : List LedgerEntry := [
     "EUREKA 28.5: the minimum of the continuous energy over the whole box is attained at a Boolean vertex, i.e. continuous box-minimisation of this cubic = MAX-3-SAT (distinct clauses)."⟩,
   ⟨406, proved, [``flowStep_fixes_solution_vertex, ``ClauseSystem.flowStep_inBox, ``ClauseSystem.flowStateFrom_inBox, ``clampBox_inBox, ``clampBox_of_inBox],
     "EUREKA 28.8: every satisfying vertex is a fixed point of the clamped Euler step for all memory states a >= 0 and steps h >= 0; the orbit stays in the box."⟩,
-  ⟨407, proved, [``flow_conjecture_implies_bounded_horizon_criterion, ``open_matter_032_flow_polynomial_convergence],
-    "EUREKA 28.9 (CONDITIONAL, proved): if the (measure-form) flow conjecture holds then SAT of distinct 3-CNF <=> some start's flow gets below energy 1 within the polynomial horizon. The conjecture itself is the OPEN MATTER named here (carries sorry)."⟩,
+  ⟨407, proved, [``flow_conjecture_implies_bounded_horizon_criterion, ``shield_refutes_half_volume],
+    "The bounded-horizon criterion follows under the stated flow assumption. That assumption itself has a checked refutation. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨408, refuted, [``flow_origin_start_conjecture_false, ``flowState_origin_stuck, ``flowState_origin_energy_constant, ``force_at_origin_of_balanced, ``balancedF_satisfiable, ``balancedF_distinct, ``balancedF_balanced],
     "EUREKA 28.15-28.16: Sonnet's own FIRST encoding of CLAIM 032 (flow from the origin) is REFUTED in Lean (the refuted reading is the single symmetric start, a NULL set by balanced_obstruction_is_null; the measure-form open matters 032/065 are untouched): for balanced formulas the origin is a rest point, so E = M/8 forever; the explicit satisfiable distinct formula balancedF (6 vars, 8 clauses) never gets below energy 1 for any parameters. The open matter 032 is restated over generic starts."⟩,
   ⟨409, proved, [``clause_violation_is_one_ternlog],
@@ -1258,14 +1370,14 @@ def claimLedger : List LedgerEntry := [
     "Receipt (same run; naive flow, planted, density 4.267, h = 2/D): steps to |dx|^2 < 1e-6 are 113/133/182/229/297 for N = 50/100/200/400/800 (far below the proved bound); stall energy 2.1/3.7/6.7/15.0/29.5 = about 0.037 N, i.e. a CONSTANT violated fraction about 0.0087 of clauses; 95-100% of rounded stall points are Hamming-1 local minima."⟩,
   ⟨512, receipt, [``origin_force_free_iff_balanced, ``force_at_origin_eq_signed_degree],
     "Receipt (same run): unbalanced random formulas leave |x| < 0.5 in 6-9 steps from any eps (majority-vote drift). On BALANCED twin instances (origin is an exact rest point) the escape time from an eps-perturbation is about 100/200/300/400 steps for eps = 1e-3/1e-6/1e-9/1e-12 at h = 0.05, for every N from 100 to 6400: escape time = ln(1/eps)/(h*lambda) with lambda about 1.4, INDEPENDENT of N. The symmetric rest point is a saddle that any perturbation leaves in logarithmic time."⟩,
-  ⟨513, openMatter, [``open_matter_033_flow_convergence_implies_PequalsNP, ``PequalsNP],
-    "OPEN MATTER 033 as a formal statement: FlowPolynomialConvergence -> PequalsNP. Carries sorry; proof or disproof pending (needs a TM simulating the flow at polynomial precision and a derandomised start)."⟩,
+  ⟨513, proved, [``open_matter_033_flow_convergence_implies_PequalsNP, ``PequalsNP, ``shield_implication_vacuous],
+    "The displayed implication is true by the checked negation of FlowPolynomialConvergence. No machine or unconditional complexity-class equality is supplied. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   -- ===== ASI NP Sheet 002: CLAIMS 041–072 (Sonnet, 2026-11-25) =====
   ⟨41, partlyProved, [``claim028_euler_global_error_bound, ``claim030_euler_orbit_bounded_forever, ``claim051_register_width_log_bound,
     ``claim050_momentum_cubic_range, ``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave],
     "One-universe principle. Proved: the discrete-simulation ingredients (global Euler error e^{LT}, bounded orbit, registers of width O(log_2 N), momentum range N^3, composition of polynomial tick/step/cost bounds). The physical premise (finite energy/density/SNR) is a statement about hardware, not a Lean proposition; the polynomial-escape premise is OPEN MATTER 065."⟩,
-  ⟨42, openMatter, [``PequalsNP, ``open_matter_033_flow_convergence_implies_PequalsNP, ``keystoneEighth_implies_032, ``open_matter_065_keystone_eighth],
-    "OPEN MATTER 042 = the conditional 'poly-time TM simulation of the bit construct => P = NP'. Formal counterparts: PequalsNP, open_matter_033 (flow convergence => PequalsNP) and open_matter_065 (the Keystone, which implies open matter 032 by keystoneEighth_implies_032). No proof or disproof yet."⟩,
+  ⟨42, partlyProved, [``PequalsNP, ``open_matter_033_flow_convergence_implies_PequalsNP, ``keystoneEighth_implies_032, ``shield_refutes_eighth, ``shield_implication_vacuous],
+    "The implication from the specific fixed-flow premise follows by contradiction. A constructive polynomial-time machine simulation of the proposed hybrid and its completeness remain open. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨43, definitionEncoded, [``PequalsNP, ``P_vs_NP_exactly_one_holds, ``one_univ_pnp_thm15_one_universe_excluded_middle_dichotomy, ``satDecider_correct],
     "The boxed question is the formal proposition PequalsNP (Turing.TM2 polynomial-time classes); the dichotomy 'uniform exponent exists OR every degree fails' is proved for every worst-case function (thm15); a computable Bool decider agreeing with satisfiability exists (satDecider_correct). The question itself is OPEN."⟩,
   ⟨44, partlyProved, [``claim007_xorsat_solutions_closed_under_triple_sum, ``claim007_xorsat_solution_count_is_power_of_two, ``xorsatSolutionsEquivKernel, ``xor3Cnf_iff_parity, ``claim054_single_flip_from_solution_violates_exactly_one],
@@ -1310,8 +1422,8 @@ def claimLedger : List LedgerEntry := [
     "Proved for all N and all formulas: evalConcreteFormula3 Phi x = true iff the cubic violation energy of the spin encoding of x is exactly 0."⟩,
   ⟨64, partlyProved, [``claim064_per_tick_cost_count, ``claim064_per_tick_cost_dual_base, ``Lbc_pow, ``Lbc_mono, ``claim050_momentum_cubic_range, ``claim051_register_width_log_bound, ``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave, ``occurrence_split_equisatisfiable, ``occurrence_split_degree_exact, ``tick_budget_linear_in_clauses, ``force_lipschitz_by_incidence],
     "Boolean degree-three mixed splitting is proved; the local force estimate explicitly tracks the memory bound. Whole-program instruction/bit costs and transfer of trajectories across the split are separate obligations."⟩,
-  ⟨65, openMatter, [``open_matter_065_keystone_eighth, ``keystone_origin_start_false, ``keystoneEighth_implies_032, ``KeystoneEighth],
-    "OPEN MATTER 065 (the Keystone, as a Lean proposition for generic starts). Proved around it: the symmetric-start reading is false for every parameter choice (keystone_origin_start_false, via the balanced instance), and the 1/8 form implies open matter 032. Proof or disproof of the generic-start form pending."⟩,
+  ⟨65, refuted, [``shield_refutes_eighth, ``keystone_origin_start_false, ``keystoneEighth_implies_032, ``KeystoneEighth, ``shield_unique_support_half_failure, ``shield_keystones_iff],
+    "The exact fixed-parameter KeystoneEighth is false, including for satisfiable formulas with unique unordered supports. A hit below one eighth would be a hit below one. Preprocessed and clause-adaptive algorithms are separate. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨66, proved, [``one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction, ``claim066_sign_rounding_satisfies_concrete_formula, ``headline_decoded_assignment_satisfies],
     "Proved for all N, M: energy < 1/8 implies sign-bit rounding satisfies every clause."⟩,
   ⟨67, proved, [``headline_decoded_assignment_satisfies, ``claim066_sign_rounding_satisfies_concrete_formula, ``headline_satisfiable_iff_energy_below_eighth],
@@ -1455,6 +1567,16 @@ def claimLedger : List LedgerEntry := [
   ⟨945, proved, [``astraB_block_update, ``astraB_block_strict_min, ``astraB_trap_pack_injective, ``astraB_nonempty_trap_energy, ``astraB_nonempty_pattern_count, ``astraB_parallel_orbit, ``astraB_pair_escape, ``astraB_dimension_degree_three, ``astraB_trap_truth_table, ``astraB_trap_bit_increase, ``astraB_trapCopies_distinct, ``astraB_trapCopies_energy, ``astraB_trapCopies_satisfiable, ``astraB_trapCopies_flip, ``astraB_trapCopies_positive, ``astraB_trapCopies_pattern_injective, ``astraB_flatten_flip, ``astraB_trapCopies_all_single_flips, ``astraB_vertex_violation_sum, ``astraB_spin_flip, ``astraB_trapCopies_naive_rest, ``astraB_trap_mixed_has_descent, ``astraB_trapCopies_classify, ``astraB_trapCopies_count_strict, ``astraB_trapCopies_positive_iff, ``astraB_trapCopies_count_nonsolutions], "B-008/029/044/045: strict block minima and pattern count, independent orbits, two-variable descent and degree-three dimension."⟩,
   ⟨946, proved, [``astraB_cancel_real_force, ``astraB_cancel_rust_tick, ``astraB_rust_real_tick_mismatch, ``astraB_pivot_restriction_gap, ``astraB_pivot_corners_agree, ``astraB_pivot_field_mismatch, ``astraB_seed4128_initializes, ``astraB_seed4128_first_tick], "Sheet 001 claim 039; Sheet 002 claim 058; B-011/076: one exact gated-tick counterexample and the energy/derivative cost of Boolean idempotence in the interior."⟩,
   ⟨947, proved, [``astraB_euler_local_remainder, ``astraB_expansive_euler_perturbation, ``astraB_expansive_euler_power_two, ``astraB_skew_two_det, ``astraB_single_flip_clause_count, ``astraB_first_moment_fixed_slack], "B-064/065/070–072/085/086: normed-space local Euler error, expansive iteration, a skew determinant, first-moment slack and finite clause counts."⟩,
+  ⟨950, proved, [``shield_at, ``shield_distinct, ``shield_sat, ``shield_corner_clause, ``shield_corner_energy, ``shield_corner_slot, ``shield_corner_margin, ``shield_positive_basin, ``shield_basin_energy], "A satisfiable corner with an outward force. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨951, proved, [``flowCopies_at, ``flowCopies_sat, ``flowCopies_distinct, ``flowCopies_clause, ``flowCopies_energy, ``flowCopies_force, ``flowCopies_autonomous], "Disjoint copies of the full primal and memory map. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨952, proved, [``shield_flatten_preserving, ``blockAvoid_volume, ``shield_corner_volume, ``shield_good_volume, ``shield_fraction_power], "Volume and independent block amplification. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨953, proved, [``shield_basin_invariant, ``shield_ever_hit_bound, ``shield_refutes_half_volume, ``shield_refutes_eighth, ``shield_implication_vacuous, ``shield_keystones_iff, ``open_matter_033_flow_convergence_implies_PequalsNP], "Refutation of both fixed-parameter convergence statements. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨954, proved, [``shield_unit_snap, ``shield_corner_holds, ``shield_snap_orbit, ``shield_dimension_schedule_obstruction], "Parameters chosen by dimension. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨955, proved, [``shieldLift_at, ``shieldLift_distinct, ``shieldLift_no_repeated_clauses, ``shieldLift_sat, ``shieldLift_corner_force, ``positive_corner_tube, ``shieldLift_energy_floor, ``shieldLift_unique_support, ``flowCopies_unique_support], "Matched copies with distinct unordered supports. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨956, proved, [``phaseBox_volume, ``phaseBox_amplification, ``positive_corner_invariant, ``shield_unique_support_half_failure], "Volume obstruction without repeated variable triples. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨957, proved, [``soft_deriv_ratio, ``soft_stationary_curvature, ``soft_twin_distinct, ``soft_twin_clause, ``soft_twin_second, ``soft_twin_inside, ``soft_twin_direction_norm, ``soft_twin_exceeds_claimed_curvature, ``soft_twin_gradient_bound_fails, ``twin_repetition_adds_constant, ``twin_repetition_curvature, ``soft_no_uniform_curvature_bound], "Directional curvature of the soft maximum. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨958, proved, [``star_distinct, ``star_sat, ``star_energy, ``star_top_energy, ``star_pinned_floor, ``star_strict_move_all_primary, ``star_neutral_then_solve, ``star_neutral_face], "Strict improvement and neutral motion on a star. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨959, proved, [``shield_memory_geometric, ``shield_full_state_limit, ``shield_rest_fixed, ``shield_positive_wrong_basin], "A positive-volume box converges to one wrong fixed point of the full canonical update. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1001, provedRefined, [``claim019_clause_energy_zero_iff_sat, ``bset_clause_zero_on_face, ``bsetCube7, ``bsetCube7_distinct, ``bsetCube7_zero_set],
     "ASI B-001. The face part is proved: a clause with a literal at its satisfying extreme has energy 0 for every value of the other coordinates. The universal reading that every satisfying corner lies in a continuum of zeros is refined: for the 7-clause cube the zero set is exactly the single point (1,1,1)."⟩,
   ⟨1002, proved, [``Formula3.varsOf, ``Formula3.occurrences, ``astra_tovey_hall],
@@ -1493,8 +1615,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-018. At a vertex the energy is the integer count of violated clauses, so energy < 1 forces 0."⟩,
   ⟨1019, proved, [``headline_decoded_assignment_satisfies],
     "ASI B-019. Sign rounding decodes any box point with energy < 1/8."⟩,
-  ⟨1020, partlyProved, [``headline_gap_one, ``headline_decoded_assignment_satisfies],
-    "ASI B-020. Zero-energy points and points below 1/8 lie in the set {E < 1}. The 'eight times wider' phrase and the thickness O(1/sqrt M) of a tube are not formalised."⟩,
+  ⟨1020, provedRefined, [``headline_gap_one, ``headline_decoded_assignment_satisfies, ``astraB_no_uniform_sqrt_face_tube],
+    "The threshold inclusions hold. The stated uniform square-root tube reading fails on a family with measured face thickness. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1021, partlyProved, [``totalEnergy_origin, ``flowState_origin_stuck, ``flow_origin_start_conjecture_false, ``keystone_origin_start_false],
     "ASI B-021. At x(0)=0 the energy is M/8 and first-order flow is stuck on balanced systems (proved). The claim that pair-flip escape plus decoding is polynomial from the centroid is not proved and not refuted."⟩,
   ⟨1022, definitionEncoded, [``astra_softmax_lower, ``astra_softmax_upper],
@@ -1503,26 +1625,26 @@ def claimLedger : List LedgerEntry := [
     "ASI B-023. The derivative of the soft-max along any coordinate is the weighted sum of the clause derivatives with weights summing to 1."⟩,
   ⟨1024, proved, [``bset_gradient_flow_rate],
     "ASI B-024. Along x' = -grad V the rate of change is -|grad V|^2 <= 0; no memory variable enters."⟩,
-  ⟨1025, partlyProved, [``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``descent_lemma],
-    "ASI B-025. The projected-step descent lemma for a given Lipschitz constant is proved. The constant 3/4 + 2 log_e M for the Hessian of V_{b,c} is not proved (open, not judged)."⟩,
-  ⟨1026, proved, [``astra_softmax_lower, ``astra_softmax_upper, ``astra_logb_pow8_self, ``astra_softmax_gap_eighth],
-    "ASI B-026. max C <= V <= max C + 1/8 at b = M^8 for every M >= 2."⟩,
+  ⟨1025, provedRefined, [``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``descent_lemma, ``astraB_projected_descent, ``soft_twin_inside, ``soft_twin_direction_norm, ``soft_twin_gradient_bound_fails],
+    "A verified smoothness majorant gives projected descent. The proposed Euclidean constant fails along an interior direction for two disjoint clauses. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨1026, provedRefined, [``astra_softmax_lower, ``astra_softmax_upper, ``astra_logb_pow8_self, ``astra_softmax_gap_eighth, ``astraB_soft_threshold_unreachable, ``astraB_soft_formula_sat_iff],
+    "The sandwich holds. At b=M^8 the advertised strict soft target below 1/8 is unattainable for M>=2. The repaired strict target characterizes satisfiability. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1027, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``bset_energy_coord_second_deriv_zero],
     "ASI B-027. Pure second derivatives vanish (constant first derivative in each coordinate) and the discrete Laplacian is zero. The radial-repulsion trace -N lambda is plain algebra and is not in the model."⟩,
   ⟨1028, partlyProved, [``astra_energy_bilinear, ``astra_pair_flip_second_difference],
     "ASI B-028. Bilinearity with mixed coefficient H_ij is proved. The closed formula for H_ij as a weighted sum over clauses, and its nonvanishing, are not formalised."⟩,
   ⟨1029, proved, [``astra_pair_flip_negative_curvature, ``astra_pair_flip_second_difference],
     "ASI B-029. A sign tau = +-1 makes the pair-flip curvature exactly -2|H_ij|; the step lowers the energy by eta^2 |H_ij|."⟩,
-  ⟨1030, openMatter, [],
-    "ASI B-030. OPEN: Keystone PNP-1 (polynomial time to energy < 1); this is open_matter_032."⟩,
+  ⟨1030, provedRefined, [``astraB_uniform_drop_forces_hit, ``shield_refutes_half_volume, ``astraB_doubleParity_flow_never_hits],
+    "A positive uniform drop before the target bounds hitting time. Canonical first-order half-volume convergence is false. A preprocessed higher-order method requires its own drop proof. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1031, proved, [``bset_decoder_zero_violations],
     "ASI B-031. Energy < 1 gives a zero-violation vertex, so reaching energy < 1 and reaching a solution are equivalent up to the (unmodelled) O(NM) rounding."⟩,
-  ⟨1032, openMatter, [],
-    "ASI B-032. OPEN: Stable-manifold measure zero for non-solution saddles needs both the Smale/Shub theorem and a negative eigenvalue at every non-solution critical point; neither is in Lean here."⟩,
+  ⟨1032, partlyProved, [``astraB_xor_ray_flat_through_order_two, ``shield_snap_orbit, ``shield_rest_fixed, ``shield_positive_wrong_basin],
+    "The XOR stationary example has zero second directional derivatives. A positive-volume box converges to a single wrong full-state fixed point of the clipped discrete dynamics. The conditional smooth hyperbolic stable-manifold theorem is separate. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1033, partlyProved, [``force_at_origin_eq_signed_degree],
     "ASI B-033. At the origin the force is (weight/8) times the signed degree, proved. The escape-time statements need a flow model."⟩,
-  ⟨1034, partlyProved, [``astra_pair_flip_negative_curvature],
-    "ASI B-034. The pair flip is proved; the bound |H_ij(0)| >= 1/8 is instance-dependent and not formalised."⟩,
+  ⟨1034, provedRefined, [``astra_pair_flip_negative_curvature, ``astraB_xor_ray_flat_through_order_two, ``astraB_doubleParity_pair_obstruction],
+    "A nonzero mixed coefficient gives a quadratic escape under the stated feasibility and stationarity assumptions. All such coefficients can vanish at the centroid. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1035, receipt, [],
     "ASI B-035. Remark about the availability of a probabilistic Turing machine in Mathlib; recorded, not a theorem."⟩,
   ⟨1036, proved, [``simultaneous_finite_grid_hitting],
@@ -1531,8 +1653,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-037. The number of 3-CNFs of size (n,m) is (2n)^(3m) = 2^(3m log_2 (2n))."⟩,
   ⟨1038, definitionEncoded, [],
     "ASI B-038. Definition of the start set {0} plus the 2N half-basis points; its size 2N+1 is by construction."⟩,
-  ⟨1039, openMatter, [],
-    "ASI B-039. OPEN: that symmetry breaking from the centroid works deterministically is not proved."⟩,
+  ⟨1039, partlyProved, [``astraB_doubleParity_pair_obstruction, ``star_strict_move_all_primary, ``bset_decoder_zero_violations],
+    "The centroid and two-coordinate descent can stall, and strict descent can need arbitrarily many primaries. Decoding below one is proved. Completeness with pinning or preprocessing is open. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1040, openMatter, [],
     "ASI B-040. OPEN: explicit machine model for the discrete flow (tickStep cost) is not formalised."⟩,
   ⟨1041, openMatter, [],
@@ -1541,18 +1663,18 @@ def claimLedger : List LedgerEntry := [
     "ASI B-042. The four XOR clauses sum to (1 +- x1 x2 x3)/2: value 1/2, zero gradient and zero mixed Hessian at the origin. The statement about the parity barrier (pnp_unified_thm17) is not formalised."⟩,
   ⟨1043, openMatter, [],
     "ASI B-043. OPEN: the cost O(N^3/64) of GF(2) elimination on a word machine is not formalised."⟩,
-  ⟨1044, partlyProved, [``bset_disjoint_union_traps],
-    "ASI B-044. For an abstract gadget energy with a unique zero and a strict single-flip local minimum, the k-fold union has exactly 2^k - 1 strict single-flip local minima. The step from a formula's disjoint union to the sum of block violation counts is not yet in Lean."⟩,
+  ⟨1044, partlyProved, [``bset_disjoint_union_traps, ``astraB_trapCopies_energy, ``astraB_trapCopies_count_nonsolutions, ``astraB_trapCopies_naive_rest],
+    "A concrete ordered 3-CNF has an exact positive strict Hamming-minimum count and projected rest vertices at unit weights. This count alone does not transfer to adaptive memories or all move rules. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1045, openMatter, [],
     "ASI B-045. OPEN: parallel independent evolution of the copies needs a flow model for disjoint unions."⟩,
   ⟨1046, partlyProved, [``bset_memory_escape_time],
     "ASI B-046. Exponential growth a0 e^{rt} exceeds any A after time log_e(A/a0)/r (proved). The specific neighbour-weight bounds and ODE of the clause are not formalised."⟩,
   ⟨1047, proved, [``bset_weight_complement_lt, ``layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero, ``astra_weight_above_half_pow8],
     "ASI B-047. The weight M^8/(M^8+M-1) is > 1/2 and its complement is < M^-7 for every real M >= 1."⟩,
-  ⟨1048, openMatter, [],
-    "ASI B-048. OPEN: the stiffness bounds kappa(N) <= 3N^2 and 3/4 + 2 log_e M are not proved."⟩,
-  ⟨1049, openMatter, [],
-    "ASI B-049. OPEN: the bit-precision formula depends on the unproved stiffness and force bounds."⟩,
+  ⟨1048, partlyProved, [``soft_twin_gradient_bound_fails, ``soft_no_uniform_curvature_bound],
+    "The stated Euclidean soft curvature bound has a two-clause counterexample and curvature can grow with clause count. The degree-reduced full memory Jacobian assertion is separate. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨1049, partlyProved, [``astraB_precision_over_word, ``astraB_threshold_requires_margin],
+    "The advertised word-size extrapolation has an arithmetic counterexample. Solver-wide precision needs a certified positive force and decoding margin. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1050, partlyProved, [``PolynomiallyBoundedPhysicalSystem, ``PolynomiallyBoundedPhysicalSystem.simulation_bound],
     "ASI B-050. The structure is encoded and active*ticks*bits^2 <= N^(c_space+c_time+2c_precision) is proved. Treating that product as the Turing-machine cost is a modelling assumption."⟩,
   ⟨1051, receipt, [],
@@ -1577,8 +1699,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-060. The combinatorial half (Circuit-SAT to 3-SAT via Tseitin gates) is proved; the machine half is open."⟩,
   ⟨1061, openMatter, [],
     "ASI B-061. OPEN: the Karp reductions to Exact Cover and Subset-Sum are not in Lean."⟩,
-  ⟨1062, partlyProved, [``binary_cnf_satisfiable_iff_scc],
-    "ASI B-062. 2-SAT is decided by implication-graph reachability (Astra). Minimality of degree 3 among all NP-complete bases is not formalised."⟩,
+  ⟨1062, provedRefined, [``binary_cnf_satisfiable_iff_scc, ``astraB_formula_quadratic_GF2],
+    "Binary clauses admit an SCC characterization. Ternary SAT has an equisatisfiable quadratic GF(2) encoding with auxiliary variables, refuting degree-three minimality in that encoding class. The linear and quadratic systems must be distinguished. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1063, openMatter, [],
     "ASI B-063. OPEN: formulas with every variable in at most two clauses reduce to 2-SAT or cycles; not formalised."⟩,
   ⟨1064, openMatter, [],
@@ -2985,11 +3107,6 @@ theorem ClauseSystem.flowStateFrom_inBox {N M : ℕ} (S : ClauseSystem N M) (γ 
     (hx₀ : ∀ i, InBox (x₀ i)) (T : ℕ) (i : Fin N) : InBox ((S.flowStateFrom γ δ h x₀ T).1 i) := …(proof omitted)
 ```
 
-### #157 `open_matter_032_flow_polynomial_convergence` — OPEN — Sonnet
-```lean
-theorem open_matter_032_flow_polynomial_convergence : FlowPolynomialConvergence := …(proof omitted)
-```
-
 ### #158 `flow_conjecture_implies_bounded_horizon_criterion` — PROVED — Sonnet
 ```lean
 /-- [Sonnet] EUREKA 28.9 (CONDITIONAL, proved): if the flow conjecture holds then satisfiability of a
@@ -3400,16 +3517,6 @@ theorem PequalsNP_gives_total_correct_decider (h : PequalsNP) (L : List Bool →
     ∃ f : List Bool → Bool, ∀ x, f x = true ↔ L x := …(proof omitted)
 ```
 
-### #214 `open_matter_033_flow_convergence_implies_PequalsNP` — OPEN — Fable
-```lean
-/-- [Fable] OPEN MATTER 033 (the sheet's CLAIM 033, now a formal statement; PROOF OR DISPROOF PENDING): polynomial
-    convergence of the flow (Sonnet's `FlowPolynomialConvergence`, CLAIM 032) implies P = NP on Turing machines.
-    What is missing is a Turing machine that simulates the flow at polynomial precision and a derandomisation of
-    the starting point; `claim028_euler_global_error_bound` and `rounding_success_probability_ge_one_sub_energy`
-    are the proved ingredients. -/
-theorem open_matter_033_flow_convergence_implies_PequalsNP : FlowPolynomialConvergence → PequalsNP := …(proof omitted)
-```
-
 ### #215 `one_univ_pnp_thm1_concrete_clause_eval_iff` — PROVED — Sonnet
 ```lean
 /-- One-Universe Theorem 1 (Decidability & Non-Vacuity of Concrete 3-SAT):
@@ -3779,12 +3886,6 @@ theorem keystone_origin_start_false : ¬ KeystoneEighthFromOrigin := …(proof o
 ```lean
 /-- [Sonnet] the sheet's `1/8` Keystone is at least as strong as open matter 032 (`E < 1/8` ⇒ `E < 1`). -/
 theorem keystoneEighth_implies_032 : KeystoneEighth → FlowPolynomialConvergence := …(proof omitted)
-```
-
-### #246 `open_matter_065_keystone_eighth` — OPEN — Sonnet
-```lean
-/-- [Sonnet] OPEN MATTER 065: the sheet's Keystone (generic-start, `1/8` form).  PROOF OR DISPROOF PENDING. -/
-theorem open_matter_065_keystone_eighth : KeystoneEighth := …(proof omitted)
 ```
 
 ### #247 `clamp_interval_mem` — PROVED — Sonnet
@@ -6254,6 +6355,488 @@ theorem bset_xor_block_sound_even (v1 v2 v3 : Bool)
 theorem bset_xor_block_sound_odd (v1 v2 v3 : Bool)
     (c1 : (v1 || v2 || v3) = true) (c2 : (v1 || !v2 || !v3) = true) (c3 : (!v1 || v2 || !v3) = true)
     (c4 : (!v1 || !v2 || v3) = true) : (v1 ^^ v2 ^^ v3) = true := …(proof omitted)
+```
+
+### #570 `shield_at` — PROVED — GPT Astra
+```lean
+theorem shield_at (r : ℕ) (b : Fin (r+1)) (j : Fin 3) :
+    shieldFormula r (finProdFinEquiv (b,j)) = (id, fun t => decide (b = 0 ∨ t ≠ j)) := …(proof omitted)
+```
+
+### #571 `shield_distinct` — PROVED — GPT Astra
+```lean
+theorem shield_distinct (r : ℕ) : (shieldFormula r).Distinct := …(proof omitted)
+```
+
+### #572 `shield_sat` — PROVED — GPT Astra
+```lean
+theorem shield_sat (r : ℕ) : (shieldFormula r).satBy (fun _ => false) := …(proof omitted)
+```
+
+### #573 `shield_corner_clause` — PROVED — GPT Astra
+```lean
+theorem shield_corner_clause (r : ℕ) (b : Fin (r+1)) (j : Fin 3) :
+    (shieldFormula r).toSystem.clauseEnergy (fun _ => 1) (finProdFinEquiv (b,j)) =
+    if b = 0 then 1 else 0 := …(proof omitted)
+```
+
+### #574 `shield_corner_energy` — PROVED — GPT Astra
+```lean
+theorem shield_corner_energy (r : ℕ) :
+    (shieldFormula r).toSystem.totalEnergy (fun _ => 1) = 3 := …(proof omitted)
+```
+
+### #575 `shield_corner_slot` — PROVED — GPT Astra
+```lean
+theorem shield_corner_slot (r : ℕ) (b : Fin (r+1)) (j i : Fin 3) :
+    let S := (shieldFormula r).toSystem
+    let m := finProdFinEquiv (b,j)
+    (∑ t : Fin 3, if S.v m t = i then S.q m t/2*S.slotCofactor (fun _ => 1) m t else 0) =
+    if b=0 then -1/2 else if j=i then 1/2 else 0 := …(proof omitted)
+```
+
+### #576 `shield_corner_margin` — PROVED — GPT Astra
+```lean
+theorem shield_corner_margin {r : ℕ} {A : ℝ} (a : Fin ((r+1)*3) → ℝ)
+    (ha : ∀ m, 1 ≤ a m ∧ a m ≤ A) (i : Fin 3) :
+    ((r:ℝ)-3*A)/2 ≤ (shieldFormula r).toSystem.force a (fun _ => 1) i := …(proof omitted)
+```
+
+### #577 `shield_positive_basin` — PROVED — GPT Astra
+```lean
+theorem shield_positive_basin {r : ℕ} {A : ℝ} (hA : 1 ≤ A) (hr : 3*A < r) :
+    ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1/4 ∧
+      ∀ x : Fin 3 → ℝ, (∀ i, 1-ε ≤ x i ∧ x i ≤ 1) →
+      ∀ a : Fin ((r+1)*3) → ℝ, (∀ j, 1 ≤ a j ∧ a j ≤ A) →
+        ∀ i, 0 ≤ (shieldFormula r).toSystem.force a x i := …(proof omitted)
+```
+
+### #578 `shield_basin_energy` — PROVED — GPT Astra
+```lean
+theorem shield_basin_energy {r : ℕ} {ε : ℝ} (hε : ε ≤ 1/4) (x : Fin 3 → ℝ)
+    (hx : ∀ i, 1-ε ≤ x i ∧ x i ≤ 1) :
+    1 ≤ (shieldFormula r).toSystem.totalEnergy x := …(proof omitted)
+```
+
+### #579 `flowCopies_at` — PROVED — GPT Astra
+```lean
+theorem flowCopies_at (F : Formula3 n m) (k : ℕ) (b : Fin k) (j : Fin m) :
+    flowCopies F k (finProdFinEquiv (b,j)) = (fun t => finProdFinEquiv (b,(F j).1 t), (F j).2) := …(proof omitted)
+```
+
+### #580 `flowCopies_sat` — PROVED — GPT Astra
+```lean
+theorem flowCopies_sat (F : Formula3 n m) (hF : F.satisfiable) (k : ℕ) : (flowCopies F k).satisfiable := …(proof omitted)
+```
+
+### #581 `flowCopies_distinct` — PROVED — GPT Astra
+```lean
+theorem flowCopies_distinct (F : Formula3 n m) (hF : F.Distinct) (k : ℕ) : (flowCopies F k).Distinct := …(proof omitted)
+```
+
+### #582 `flowCopies_clause` — PROVED — GPT Astra
+```lean
+theorem flowCopies_clause (F : Formula3 n m) (k : ℕ) (x : Fin (k*n) → ℝ) (b : Fin k) (j : Fin m) :
+    (flowCopies F k).toSystem.clauseEnergy x (finProdFinEquiv (b,j)) =
+    F.toSystem.clauseEnergy (copySlice x b) j := …(proof omitted)
+```
+
+### #583 `flowCopies_energy` — PROVED — GPT Astra
+```lean
+theorem flowCopies_energy (F : Formula3 n m) (k : ℕ) (x : Fin (k*n) → ℝ) :
+    (flowCopies F k).toSystem.totalEnergy x = ∑ b : Fin k, F.toSystem.totalEnergy (copySlice x b) := …(proof omitted)
+```
+
+### #584 `flowCopies_force` — PROVED — GPT Astra
+```lean
+theorem flowCopies_force (F : Formula3 n m) (k : ℕ) (a : Fin (k*m) → ℝ) (x : Fin (k*n) → ℝ)
+    (b : Fin k) (i : Fin n) :
+    (flowCopies F k).toSystem.force a x (finProdFinEquiv (b,i)) =
+      F.toSystem.force (copySlice a b) (copySlice x b) i := …(proof omitted)
+```
+
+### #585 `flowCopies_autonomous` — PROVED — GPT Astra
+```lean
+theorem flowCopies_autonomous (F : Formula3 n m) (k : ℕ) (γ δ h : ℝ) (x : Fin (k*n) → ℝ) (b : Fin k) (T : ℕ) :
+    let large := (flowCopies F k).toSystem.flowStateFrom γ δ h x T
+    let small := F.toSystem.flowStateFrom γ δ h (copySlice x b) T
+    copySlice large.1 b = small.1 ∧ copySlice large.2 b = small.2 := …(proof omitted)
+```
+
+### #586 `shield_flatten_preserving` — PROVED — GPT Astra
+```lean
+theorem shield_flatten_preserving (k n : ℕ) : MeasurePreserving (shieldFlatten k n) := …(proof omitted)
+```
+
+### #587 `blockAvoid_volume` — PROVED — GPT Astra
+```lean
+theorem blockAvoid_volume (k n : ℕ) (A : Set (Fin n → ℝ)) (hA : MeasurableSet A) :
+    volume (blockAvoid k n A) = (volume A)^k := …(proof omitted)
+```
+
+### #588 `shield_corner_volume` — PROVED — GPT Astra
+```lean
+theorem shield_corner_volume (ε : ℝ) : volume (shieldCorner ε) = (ENNReal.ofReal ε)^3 := …(proof omitted)
+```
+
+### #589 `shield_good_volume` — PROVED — GPT Astra
+```lean
+theorem shield_good_volume {ε : ℝ} (hε : 0 < ε) (h1 : ε ≤ 1/4) :
+    volume (shieldBox \ shieldCorner ε) = ENNReal.ofReal (8-ε^3) := …(proof omitted)
+```
+
+### #590 `shield_fraction_power` — PROVED — GPT Astra
+```lean
+theorem shield_fraction_power {ε : ℝ} (he : 0 < ε) (h1 : ε ≤ 1/4) :
+    ∃ k : ℕ, volume (blockAvoid k 3 (shieldBox \ shieldCorner ε)) <
+      ENNReal.ofReal ((2:ℝ)^(k*3)/2) := …(proof omitted)
+```
+
+### #591 `shield_basin_invariant` — PROVED — GPT Astra
+```lean
+theorem shield_basin_invariant {r : ℕ} {γ δ h ε : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) (hh : 0 ≤ h)
+    (hst : h*γ*δ ≤ 1) (hε : ε ≤ 1/4)
+    (hf : ∀ x : Fin 3 → ℝ, (∀ i, 1-ε ≤ x i ∧ x i ≤ 1) →
+      ∀ a : Fin ((r+1)*3) → ℝ, (∀ j, 1 ≤ a j ∧ a j ≤ 1+1/δ) → ∀ i, 0 ≤ (shieldFormula r).toSystem.force a x i)
+    (x : Fin 3 → ℝ) (hx : x ∈ shieldCorner ε) (T : ℕ) :
+    ((shieldFormula r).toSystem.flowStateFrom γ δ h x T).1 ∈ shieldCorner ε := …(proof omitted)
+```
+
+### #592 `shield_ever_hit_bound` — PROVED — GPT Astra
+```lean
+/-- For every admissible fixed parameter choice an explicit satisfiable family bounds the volume of
+    starts that EVER hit energy below one. The analysis does not require a time cutoff. -/
+theorem shield_ever_hit_bound {γ δ h : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) (hh : 0 < h)
+    (hst : h*γ*δ ≤ 1) :
+    ∃ (r : ℕ) (ε : ℝ), 0 < ε ∧ ε ≤ 1/4 ∧ ∀ k : ℕ,
+      let F := flowCopies (shieldFormula r) k
+      F.Distinct ∧ F.satisfiable ∧
+      {x : Fin (k*3) → ℝ | (∀ i, InBox (x i)) ∧
+        ∃ t : ℕ, F.toSystem.totalEnergy (F.toSystem.flowStateFrom γ δ h x t).1 < 1} ⊆
+        blockAvoid k 3 (shieldBox \ shieldCorner ε) := …(proof omitted)
+```
+
+### #593 `shield_refutes_half_volume` — PROVED — GPT Astra
+```lean
+theorem shield_refutes_half_volume : ¬ FlowPolynomialConvergence := …(proof omitted)
+```
+
+### #594 `shield_refutes_eighth` — PROVED — GPT Astra
+```lean
+theorem shield_refutes_eighth : ¬ KeystoneEighth := …(proof omitted)
+```
+
+### #595 `shield_implication_vacuous` — PROVED — GPT Astra
+```lean
+theorem shield_implication_vacuous (h : FlowPolynomialConvergence) : PequalsNP := …(proof omitted)
+```
+
+### #596 `shield_keystones_iff` — PROVED — GPT Astra
+```lean
+/-- The two existential statements have the same truth value. -/
+theorem shield_keystones_iff : FlowPolynomialConvergence ↔ KeystoneEighth := …(proof omitted)
+```
+
+### #214 `open_matter_033_flow_convergence_implies_PequalsNP` — PROVED — GPT Astra
+```lean
+/-- The historic conditional keeps its original type. Its premise has a kernel-checked refutation. -/
+theorem open_matter_033_flow_convergence_implies_PequalsNP : FlowPolynomialConvergence → PequalsNP := …(proof omitted)
+```
+
+### #597 `shield_unit_snap` — PROVED — GPT Astra
+```lean
+/-- The first tick uses unit memory. Increasing clause multiplicity makes a parameter-independent
+    corner box clamp to the exact wrong corner in that one tick. -/
+theorem shield_unit_snap {r : ℕ} {h : ℝ} (hr : (16:ℝ) ≤ r) (hh : 0 < h) (hb : 1 ≤ h*r)
+    (x : Fin 3 → ℝ) (hx : x ∈ shieldCorner (1/32)) :
+    (shieldFormula r).toSystem.flowStep h (fun _ => 1) x = fun _ => 1 := …(proof omitted)
+```
+
+### #598 `shield_corner_holds` — PROVED — GPT Astra
+```lean
+theorem shield_corner_holds {r : ℕ} {A h : ℝ} (hr : 3*A ≤ r) (hh : 0 ≤ h)
+    (a : Fin ((r+1)*3) → ℝ) (ha : ∀ i, 1 ≤ a i ∧ a i ≤ A) :
+    (shieldFormula r).toSystem.flowStep h a (fun _ => 1) = fun _ => 1 := …(proof omitted)
+```
+
+### #599 `shield_snap_orbit` — PROVED — GPT Astra
+```lean
+theorem shield_snap_orbit {r : ℕ} {γ δ h : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) (hh : 0 < h) (hst : h*γ*δ ≤ 1)
+    (hr : (16:ℝ) ≤ r) (hcap : 3*(1+1/δ) ≤ r) (hsnap : 1 ≤ h*r)
+    (x : Fin 3 → ℝ) (hx : x ∈ shieldCorner (1/32)) (t : ℕ) :
+    ((shieldFormula r).toSystem.flowStateFrom γ δ h x (t+1)).1 = fun _ => 1 := …(proof omitted)
+```
+
+### #600 `shield_dimension_schedule_obstruction` — PROVED — GPT Astra
+```lean
+/-- A universal box width, even when the three parameters may be chosen anew for each dimension.
+    The order of quantifiers permits the adversary to pick the clause count after seeing the parameters. -/
+theorem shield_dimension_schedule_obstruction (γ δ h : ℕ → ℝ)
+    (hadm : ∀ n, 0 < γ n ∧ 0 < δ n ∧ 0 < h n ∧ h n*γ n*δ n ≤ 1) (k : ℕ) :
+    ∃ (m : ℕ) (F : Formula3 (k*3) m), F.Distinct ∧ F.satisfiable ∧
+      volume {x : Fin (k*3) → ℝ | (∀ i, InBox (x i)) ∧ ∃ t : ℕ,
+        F.toSystem.totalEnergy (F.toSystem.flowStateFrom (γ (k*3)) (δ (k*3)) (h (k*3)) x t).1 < 1} ≤
+        ENNReal.ofReal ((8-(1/32:ℝ)^3)^k) := …(proof omitted)
+```
+
+### #601 `shieldLift_at` — PROVED — GPT Astra
+```lean
+theorem shieldLift_at (r : ℕ) (c j : Fin ((r+1)*3)) :
+    shieldLift r (finProdFinEquiv (c,j)) =
+    (fun t => finProdFinEquiv (c+shieldShift r j t,t),(shieldFormula r j).2) := …(proof omitted)
+```
+
+### #602 `shieldLift_distinct` — PROVED — GPT Astra
+```lean
+theorem shieldLift_distinct (r : ℕ) : (shieldLift r).Distinct := …(proof omitted)
+```
+
+### #603 `shieldLift_no_repeated_clauses` — PROVED — GPT Astra
+```lean
+theorem shieldLift_no_repeated_clauses (r : ℕ) : Function.Injective (shieldLift r) := …(proof omitted)
+```
+
+### #604 `shieldLift_sat` — PROVED — GPT Astra
+```lean
+theorem shieldLift_sat (r : ℕ) : (shieldLift r).satisfiable := …(proof omitted)
+```
+
+### #605 `shieldLift_corner_force` — PROVED — GPT Astra
+```lean
+theorem shieldLift_corner_force (r : ℕ) (a : Fin (((r+1)*3)*((r+1)*3)) → ℝ)
+    (b : Fin ((r+1)*3)) (i : Fin 3) :
+    (shieldLift r).toSystem.force a (fun _ => 1) (finProdFinEquiv (b,i)) =
+    (shieldFormula r).toSystem.force (fun j => a (finProdFinEquiv (b-shieldShift r j i,j))) (fun _ => 1) i := …(proof omitted)
+```
+
+### #606 `positive_corner_tube` — PROVED — GPT Astra
+```lean
+/-- A generic corner trapping criterion for arbitrary ambient dimension. At a uniformly outward
+    nonsolution corner, strict force margins and continuity make a true box of bad starts. -/
+theorem positive_corner_tube (F : Formula3 n m) {A margin : ℝ} (hm : 0 < m) (hA : 1 ≤ A) (hp : 0 < margin)
+    (hf : ∀ a : Fin m → ℝ, (∀ j, 1 ≤ a j ∧ a j ≤ A) → ∀ i, margin ≤ F.toSystem.force a (fun _ => 1) i) :
+    ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1/4 ∧ ∀ x : Fin n → ℝ, (∀ i, 1-ε ≤ x i ∧ x i ≤ 1) →
+      ∀ a : Fin m → ℝ, (∀ j, 1 ≤ a j ∧ a j ≤ A) → ∀ i, 0 ≤ F.toSystem.force a x i := …(proof omitted)
+```
+
+### #607 `shieldLift_energy_floor` — PROVED — GPT Astra
+```lean
+theorem shieldLift_energy_floor {r : ℕ} {ε : ℝ} (he : ε ≤ 1/4) (x : Fin (((r+1)*3)*3) → ℝ)
+    (hx : ∀ i, 1-ε ≤ x i ∧ x i ≤ 1) : 1 ≤ (shieldLift r).toSystem.totalEnergy x := …(proof omitted)
+```
+
+### #608 `shieldLift_unique_support` — PROVED — GPT Astra
+```lean
+theorem shieldLift_unique_support (r : ℕ) : Function.Injective (clauseSupport (shieldLift r)) := …(proof omitted)
+```
+
+### #609 `flowCopies_unique_support` — PROVED — GPT Astra
+```lean
+theorem flowCopies_unique_support (F : Formula3 n m) (hF : Function.Injective (clauseSupport F)) (k : ℕ) :
+    Function.Injective (clauseSupport (flowCopies F k)) := …(proof omitted)
+```
+
+### #610 `phaseBox_volume` — PROVED — GPT Astra
+```lean
+theorem phaseBox_volume (n : ℕ) (lo : ℝ) : volume (phaseBox n lo) = (ENNReal.ofReal (1-lo))^n := …(proof omitted)
+```
+
+### #611 `phaseBox_amplification` — PROVED — GPT Astra
+```lean
+theorem phaseBox_amplification (n : ℕ) {ε : ℝ} (he : 0 < ε) (h1 : ε ≤ 1/4) :
+    ∃ k : ℕ, volume (blockAvoid k n (phaseBox n (-1) \ phaseBox n (1-ε))) <
+      ENNReal.ofReal ((2:ℝ)^(k*n)/2) := …(proof omitted)
+```
+
+### #612 `positive_corner_invariant` — PROVED — GPT Astra
+```lean
+theorem positive_corner_invariant (F : Formula3 n m) {γ δ h ε : ℝ}
+    (hg : 0 < γ) (hd : 0 < δ) (hh : 0 < h) (hs : h*γ*δ ≤ 1) (he : ε ≤ 1/4)
+    (hf : ∀ x : Fin n → ℝ, (∀ i, 1-ε ≤ x i ∧ x i ≤ 1) →
+      ∀ a : Fin m → ℝ, (∀ j, 1 ≤ a j ∧ a j ≤ 1+1/δ) → ∀ i, 0 ≤ F.toSystem.force a x i)
+    (x : Fin n → ℝ) (hx : x ∈ phaseBox n (1-ε)) (t : ℕ) :
+    (F.toSystem.flowStateFrom γ δ h x t).1 ∈ phaseBox n (1-ε) := …(proof omitted)
+```
+
+### #613 `shield_unique_support_half_failure` — PROVED — GPT Astra
+```lean
+/-- A stronger witness: every unordered variable triple appears at most once. -/
+theorem shield_unique_support_half_failure {γ δ h : ℝ} (hg : 0 < γ) (hd : 0 < δ) (hh : 0 < h)
+    (hs : h*γ*δ ≤ 1) :
+    ∃ (n m : ℕ) (F : Formula3 n m), F.Distinct ∧ F.satisfiable ∧ Function.Injective (clauseSupport F) ∧
+      volume {x : Fin n → ℝ | (∀ i, InBox (x i)) ∧ ∃ t : ℕ,
+        F.toSystem.totalEnergy (F.toSystem.flowStateFrom γ δ h x t).1 < 1} <
+          ENNReal.ofReal ((2:ℝ)^n/2) := …(proof omitted)
+```
+
+### #614 `soft_deriv_ratio` — PROVED — GPT Astra
+```lean
+/-- For a scalar path the first derivative is a ratio of two finite weighted sums. -/
+theorem soft_deriv_ratio (hm : 0 < m) {b c : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (f v : Fin m → ℝ → ℝ) (hf : ∀ i t, HasDerivAt (f i) (v i t) t) (t : ℝ) :
+    deriv (fun u => astraB_soft b c (fun i => f i u)) t =
+      (∑ i, b^(f i t)*v i t)/(∑ i, b^(f i t)) := …(proof omitted)
+```
+
+### #615 `soft_stationary_curvature` — PROVED — GPT Astra
+```lean
+/-- At a stationary path point the Hessian contribution from weight variation is a positive
+    second moment. The stationary hypothesis is an explicit zero numerator. -/
+theorem soft_stationary_curvature (hm : 0 < m) {b c t : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (f v : Fin m → ℝ → ℝ) (a : Fin m → ℝ) (hf : ∀ i u, HasDerivAt (f i) (v i u) u)
+    (hv : ∀ i, HasDerivAt (v i) (a i) t) (hz : (∑ i, b^(f i t)*v i t) = 0) :
+    HasDerivAt (deriv (fun u => astraB_soft b c (fun i => f i u)))
+      ((∑ i, b^(f i t)*(a i + Real.logb (Real.exp 1) b*(v i t)^2))/(∑ i, b^(f i t))) t := …(proof omitted)
+```
+
+### #616 `soft_twin_distinct` — PROVED — GPT Astra
+```lean
+theorem soft_twin_distinct : softTwinFormula.Distinct := …(proof omitted)
+```
+
+### #617 `soft_twin_clause` — PROVED — GPT Astra
+```lean
+theorem soft_twin_clause (d t : ℝ) (i : Fin 2) :
+    softTwinFormula.toSystem.clauseEnergy (softTwinPath d t) i = (d + softTwinSign i*t/2)^3 := …(proof omitted)
+```
+
+### #618 `soft_twin_second` — PROVED — GPT Astra
+```lean
+theorem soft_twin_second {b c : ℝ} (hb : 1 < b) (hc : 1 < c) (d : ℝ) :
+    HasDerivAt (deriv (fun t => astraB_soft b c (softTwinFormula.toSystem.clauseEnergy (softTwinPath d t))))
+      (3*d/2 + Real.logb (Real.exp 1) b * (9/4*d^4)) 0 := …(proof omitted)
+```
+
+### #619 `soft_twin_inside` — PROVED — GPT Astra
+```lean
+theorem soft_twin_inside {t : ℝ} (ht : |t| < 1/128) (i : Fin 6) :
+    -1 < softTwinPath (127/128) t i ∧ softTwinPath (127/128) t i < 1 := …(proof omitted)
+```
+
+### #620 `soft_twin_direction_norm` — PROVED — GPT Astra
+```lean
+theorem soft_twin_direction_norm : (∑ i : Fin 6, (softTwinPath (127/128) 1 i - softTwinPath (127/128) 0 i)^2) = 6 := …(proof omitted)
+```
+
+### #621 `soft_twin_exceeds_claimed_curvature` — PROVED — GPT Astra
+```lean
+theorem soft_twin_exceeds_claimed_curvature {c : ℝ} (hc : 1 < c) :
+    let V := fun t => astraB_soft ((2:ℝ)^8) c (softTwinFormula.toSystem.clauseEnergy (softTwinPath (127/128) t))
+    6*(3/4+2*Real.logb (Real.exp 1) 2) < deriv (deriv V) 0 := …(proof omitted)
+```
+
+### #622 `soft_twin_gradient_bound_fails` — PROVED — GPT Astra
+```lean
+theorem soft_twin_gradient_bound_fails {c : ℝ} (hc : 1 < c) :
+    let V := fun t => astraB_soft ((2:ℝ)^8) c (softTwinFormula.toSystem.clauseEnergy (softTwinPath (127/128) t))
+    ¬ ∀ᶠ t in 𝓝 0, |deriv V t-deriv V 0| ≤ 6*(3/4+2*Real.logb (Real.exp 1) 2)*|t| := …(proof omitted)
+```
+
+### #623 `twin_repetition_adds_constant` — PROVED — GPT Astra
+```lean
+theorem twin_repetition_adds_constant (hk : 0 < k) {b c : ℝ} (hb : 1 < b) (hc : 1 < c) (x : Fin 6 → ℝ) :
+    astraB_soft b c ((twinRepeat k).toSystem.clauseEnergy x) =
+    Real.logb b k + astraB_soft b c (softTwinFormula.toSystem.clauseEnergy x) := …(proof omitted)
+```
+
+### #624 `twin_repetition_curvature` — PROVED — GPT Astra
+```lean
+theorem twin_repetition_curvature (hk : 0 < k) {b c : ℝ} (hb : 1 < b) (hc : 1 < c) (d : ℝ) :
+    let V := fun t => astraB_soft b c ((twinRepeat k).toSystem.clauseEnergy (softTwinPath d t))
+    deriv (deriv V) 0 = 3*d/2 + Real.logb (Real.exp 1) b*(9/4*d^4) := …(proof omitted)
+```
+
+### #625 `soft_no_uniform_curvature_bound` — PROVED — GPT Astra
+```lean
+theorem soft_no_uniform_curvature_bound (K : ℝ) {c : ℝ} (hc : 1 < c) :
+    ∃ k : ℕ, 0 < k ∧ let b : ℝ := ((k:ℝ)*2)^8
+      let V := fun t => astraB_soft b c ((twinRepeat k).toSystem.clauseEnergy (softTwinPath (1/2) t))
+      6*K < deriv (deriv V) 0 := …(proof omitted)
+```
+
+### #626 `star_distinct` — PROVED — GPT Astra
+```lean
+theorem star_distinct (n : ℕ) : (starFormula n).Distinct := …(proof omitted)
+```
+
+### #627 `star_sat` — PROVED — GPT Astra
+```lean
+theorem star_sat (n : ℕ) : (starFormula n).satBy (fun _ => false) := …(proof omitted)
+```
+
+### #628 `star_energy` — PROVED — GPT Astra
+```lean
+theorem star_energy (n : ℕ) (x : Fin (3+n) → ℝ) :
+    (starFormula n).toSystem.totalEnergy x =
+      starP (x (starAux n 0)) + (1-starP (x (starAux n 0)))*∑ i : Fin n, starP (x (starVar i)) := …(proof omitted)
+```
+
+### #629 `star_top_energy` — PROVED — GPT Astra
+```lean
+theorem star_top_energy (n : ℕ) : (starFormula n).toSystem.totalEnergy (fun _ => 1) = 1 := …(proof omitted)
+```
+
+### #630 `star_pinned_floor` — PROVED — GPT Astra
+```lean
+theorem star_pinned_floor (n : ℕ) (x : Fin (3+n) → ℝ) (hx : ∀ i, InBox (x i))
+    (j : Fin n) (hj : x (starVar j) = 1) : 1 ≤ (starFormula n).toSystem.totalEnergy x := …(proof omitted)
+```
+
+### #631 `star_strict_move_all_primary` — PROVED — GPT Astra
+```lean
+theorem star_strict_move_all_primary (n : ℕ) (x : Fin (3+n) → ℝ) (hx : ∀ i, InBox (x i))
+    (hstrict : (starFormula n).toSystem.totalEnergy x < (starFormula n).toSystem.totalEnergy (fun _ => 1)) :
+    x (starAux n 0) ≠ 1 ∧ ∀ j, x (starVar j) ≠ 1 := …(proof omitted)
+```
+
+### #632 `star_neutral_then_solve` — PROVED — GPT Astra
+```lean
+theorem star_neutral_then_solve (n : ℕ) :
+    let path := Fin.addCases (fun _ : Fin 3 => (1:ℝ)) (fun _ : Fin n => (-1:ℝ))
+    let done := Fin.addCases (fun _ : Fin 3 => (-1:ℝ)) (fun _ : Fin n => (-1:ℝ))
+    (starFormula n).toSystem.totalEnergy path = 1 ∧ (starFormula n).toSystem.totalEnergy done = 0 := …(proof omitted)
+```
+
+### #633 `star_neutral_face` — PROVED — GPT Astra
+```lean
+theorem star_neutral_face (n : ℕ) (x : Fin (3+n) → ℝ) (hp : x (starAux n 0) = 1) :
+    (starFormula n).toSystem.totalEnergy x = 1 := …(proof omitted)
+```
+
+### #634 `shield_memory_geometric` — PROVED — GPT Astra
+```lean
+theorem shield_memory_geometric {r : ℕ} {γ δ h : ℝ} (hg : 0 < γ) (hd : 0 < δ) (hh : 0 < h)
+    (hs : h*γ*δ ≤ 1) (hr : (16:ℝ) ≤ r) (hc : 3*(1+1/δ) ≤ r) (ha : 1 ≤ h*r)
+    (x : Fin 3 → ℝ) (hx : x ∈ shieldCorner (1/32)) (t : ℕ) (j : Fin ((r+1)*3)) :
+    let w := fun k => ((shieldFormula r).toSystem.flowStateFrom γ δ h x k).2 j
+    let c := (shieldRest r δ).2 j
+    w (t+1)-c = (1-h*γ*δ)^t*(w 1-c) := …(proof omitted)
+```
+
+### #635 `shield_full_state_limit` — PROVED — GPT Astra
+```lean
+theorem shield_full_state_limit {r : ℕ} {γ δ h : ℝ} (hg : 0 < γ) (hd : 0 < δ) (hh : 0 < h)
+    (hs : h*γ*δ ≤ 1) (hr : (16:ℝ) ≤ r) (hc : 3*(1+1/δ) ≤ r) (ha : 1 ≤ h*r)
+    (x : Fin 3 → ℝ) (hx : x ∈ shieldCorner (1/32)) :
+    Tendsto (fun t : ℕ => (shieldFormula r).toSystem.flowStateFrom γ δ h x (t+1)) atTop (𝓝 (shieldRest r δ)) := …(proof omitted)
+```
+
+### #636 `shield_positive_wrong_basin` — PROVED — GPT Astra
+```lean
+theorem shield_positive_wrong_basin {γ δ h : ℝ} (hg : 0 < γ) (hd : 0 < δ) (hh : 0 < h)
+    (hs : h*γ*δ ≤ 1) :
+    ∃ r : ℕ, (shieldFormula r).Distinct ∧ (shieldFormula r).satisfiable ∧
+      (shieldFormula r).toSystem.totalEnergy (shieldRest r δ).1 = 3 ∧
+      ENNReal.ofReal (1/32:ℝ)^3 ≤ volume {x : Fin 3 → ℝ | (∀ i, InBox (x i)) ∧
+        Tendsto (fun t : ℕ => (shieldFormula r).toSystem.flowStateFrom γ δ h x (t+1)) atTop (𝓝 (shieldRest r δ))} := …(proof omitted)
+```
+
+### #637 `shield_rest_fixed` — PROVED — GPT Astra
+```lean
+theorem shield_rest_fixed {r : ℕ} {γ δ h : ℝ} (hd : 0 < δ) (hh : 0 ≤ h) (hc : 3*(1+1/δ) ≤ r) :
+    let S := (shieldFormula r).toSystem
+    let z := shieldRest r δ
+    (S.flowStep h z.2 z.1, fun j => z.2 j+h*memBounded γ δ (S.clauseEnergy z.1 j) (z.2 j)) = z := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

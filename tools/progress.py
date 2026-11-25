@@ -27,6 +27,7 @@ out = []; w = out.append
 w("# PROGRESS — ASI NP Sheet 001 (claims and theorems)"); w("")
 w(f"Generated {stamp} by {signer} (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.")
 w("Every number below is recomputed from the ledger; nothing here is typed by hand."); w("")
+# Signed GPT Astra · 2026-11-25T05:40:47Z. Report proved negations separately.
 def score(rng, c):
     n_ex = 0
     for i in rng:
@@ -36,6 +37,7 @@ def score(rng, c):
         c["scored"] += 1
         cls = set(RES[i][0]) if i in RES else {"?"}
         if st in ("proved", "provedRefined"): c["strict"] += 1
+        elif st == "refuted": c["refuted"] += 1
         elif st == "partlyProved":
             c["partly"] += 1
             if cls <= NOT_LEAN: c["adjusted_extra"] += 1
@@ -49,21 +51,22 @@ for sname, gs in SHEETS:
     for gname, rng in gs:
         c = collections.Counter(); n_ex = score(rng, c); rows.append((gname, n_ex, c)); tot.update(c)
     w(f"## {sname}"); w("")
-    w("| group | excluded | scored | proved (strict) | partly proved | open | strict % | adjusted % |"); w("|---|---|---|---|---|---|---|---|")
+    w("| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |"); w("|---|---|---|---|---|---|---|---|---|---|")
     for gname, n_ex, c in rows:
         s_ = c["scored"]; adj = c["strict"] + c["adjusted_extra"]
-        w(f"| {gname} | {n_ex} | {s_} | {c['strict']} | {c['partly']} | {c['open']} | {100*c['strict']/s_:.1f}% | {100*adj/s_:.1f}% |")
+        w(f"| {gname} | {n_ex} | {s_} | {c['strict']} | {c['partly']} | {c['open']} | {c['refuted']} | {100*c['strict']/s_:.1f}% | {100*adj/s_:.1f}% | {100*(c['strict']+c['refuted'])/s_:.1f}% |")
     s_ = tot["scored"]; adj = tot["strict"] + tot["adjusted_extra"]
-    w(f"| **all** | **{tot['excluded']}** | **{s_}** | **{tot['strict']}** | **{tot['partly']}** | **{tot['open']}** | **{100*tot['strict']/s_:.1f}%** | **{100*adj/s_:.1f}%** |")
+    w(f"| **all** | **{tot['excluded']}** | **{s_}** | **{tot['strict']}** | **{tot['partly']}** | **{tot['open']}** | **{tot['refuted']}** | **{100*tot['strict']/s_:.1f}%** | **{100*adj/s_:.1f}%** | **{100*(tot['strict']+tot['refuted'])/s_:.1f}%** |")
     w("")
     print(sname, dict(tot), f"strict {100*tot['strict']/s_:.1f}% adjusted {100*adj/s_:.1f}%")
 byc = collections.Counter()
+w(""); w("*Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.")
 w(""); w("*strict* = the item as encoded is proved in Lean (`proved`/`provedRefined`).  *adjusted* = strict, plus items whose entire remaining residual is classified H/E/V (hardware, empirical constant, vague prose) — i.e. everything that can be a Lean matter is proved.")
 w(""); w("## Items in scope that are not strictly proved, with the class of their residual"); w("")
 w("| id | status | class | residual |"); w("|---|---|---|---|")
 for gname, rng in groups:
     for i in rng:
-        if i in E and i not in EXC and E[i][0] not in ("proved", "provedRefined"):
+        if i in E and i not in EXC and E[i][0] not in ("proved", "provedRefined", "refuted"):
             r = RES.get(i, ["?", "UNCLASSIFIED"]); byc[r[0]] += 1
             w(f"| {i:03d} | {E[i][0]} | {r[0]} | {r[1]} |")
 w(""); w("Residual classes: " + ", ".join(f"{k}: {v}" for k, v in sorted(byc.items())) + ".")

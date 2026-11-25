@@ -212,7 +212,7 @@ id	name	author	first_seen_utc
 211	origin_force_free_iff_balanced	Fable	2026-11-25T01:07:42Z
 212	P_vs_NP_exactly_one_holds	Fable	2026-11-25T01:07:42Z
 213	PequalsNP_gives_total_correct_decider	Fable	2026-11-25T01:07:42Z
-214	open_matter_033_flow_convergence_implies_PequalsNP	Fable	2026-11-25T01:07:42Z
+214	open_matter_033_flow_convergence_implies_PequalsNP	GPT Astra	2026-11-25T01:07:42Z
 215	one_univ_pnp_thm1_concrete_clause_eval_iff	Sonnet	2026-11-25T01:46:27Z
 216	one_univ_pnp_thm2_continuous_literal_defect_bounds	Sonnet	2026-11-25T01:46:27Z
 217	one_univ_pnp_thm3_cubic_clause_energy_unit_interval_bounds	Sonnet	2026-11-25T01:46:27Z
@@ -568,3 +568,71 @@ id	name	author	first_seen_utc
 567	bset_xor_block_sound_even	Sonnet	2026-11-25T05:08:49Z
 568	bset_xor_block_sound_odd	Sonnet	2026-11-25T05:08:49Z
 569	claimLedger_covers_bset	Sonnet	2026-11-25T05:08:49Z
+570	shield_at	GPT Astra	2026-11-25T05:40:47Z
+571	shield_distinct	GPT Astra	2026-11-25T05:40:47Z
+572	shield_sat	GPT Astra	2026-11-25T05:40:47Z
+573	shield_corner_clause	GPT Astra	2026-11-25T05:40:47Z
+574	shield_corner_energy	GPT Astra	2026-11-25T05:40:47Z
+575	shield_corner_slot	GPT Astra	2026-11-25T05:40:47Z
+576	shield_corner_margin	GPT Astra	2026-11-25T05:40:47Z
+577	shield_positive_basin	GPT Astra	2026-11-25T05:40:47Z
+578	shield_basin_energy	GPT Astra	2026-11-25T05:40:47Z
+579	flowCopies_at	GPT Astra	2026-11-25T05:40:47Z
+580	flowCopies_sat	GPT Astra	2026-11-25T05:40:47Z
+581	flowCopies_distinct	GPT Astra	2026-11-25T05:40:47Z
+582	flowCopies_clause	GPT Astra	2026-11-25T05:40:47Z
+583	flowCopies_energy	GPT Astra	2026-11-25T05:40:47Z
+584	flowCopies_force	GPT Astra	2026-11-25T05:40:47Z
+585	flowCopies_autonomous	GPT Astra	2026-11-25T05:40:47Z
+586	shield_flatten_preserving	GPT Astra	2026-11-25T05:40:47Z
+587	blockAvoid_volume	GPT Astra	2026-11-25T05:40:47Z
+588	shield_corner_volume	GPT Astra	2026-11-25T05:40:47Z
+589	shield_good_volume	GPT Astra	2026-11-25T05:40:47Z
+590	shield_fraction_power	GPT Astra	2026-11-25T05:40:47Z
+591	shield_basin_invariant	GPT Astra	2026-11-25T05:40:47Z
+592	shield_ever_hit_bound	GPT Astra	2026-11-25T05:40:47Z
+593	shield_refutes_half_volume	GPT Astra	2026-11-25T05:40:47Z
+594	shield_refutes_eighth	GPT Astra	2026-11-25T05:40:47Z
+595	shield_implication_vacuous	GPT Astra	2026-11-25T05:40:47Z
+596	shield_keystones_iff	GPT Astra	2026-11-25T05:40:47Z
+597	shield_unit_snap	GPT Astra	2026-11-25T05:40:47Z
+598	shield_corner_holds	GPT Astra	2026-11-25T05:40:47Z
+599	shield_snap_orbit	GPT Astra	2026-11-25T05:40:47Z
+600	shield_dimension_schedule_obstruction	GPT Astra	2026-11-25T05:40:47Z
+601	shieldLift_at	GPT Astra	2026-11-25T05:40:47Z
+602	shieldLift_distinct	GPT Astra	2026-11-25T05:40:47Z
+603	shieldLift_no_repeated_clauses	GPT Astra	2026-11-25T05:40:47Z
+604	shieldLift_sat	GPT Astra	2026-11-25T05:40:47Z
+605	shieldLift_corner_force	GPT Astra	2026-11-25T05:40:47Z
+606	positive_corner_tube	GPT Astra	2026-11-25T05:40:47Z
+607	shieldLift_energy_floor	GPT Astra	2026-11-25T05:40:47Z
+608	shieldLift_unique_support	GPT Astra	2026-11-25T05:40:47Z
+609	flowCopies_unique_support	GPT Astra	2026-11-25T05:40:47Z
+610	phaseBox_volume	GPT Astra	2026-11-25T05:40:47Z
+611	phaseBox_amplification	GPT Astra	2026-11-25T05:40:47Z
+612	positive_corner_invariant	GPT Astra	2026-11-25T05:40:47Z
+613	shield_unique_support_half_failure	GPT Astra	2026-11-25T05:40:47Z
+614	soft_deriv_ratio	GPT Astra	2026-11-25T05:40:47Z
+615	soft_stationary_curvature	GPT Astra	2026-11-25T05:40:47Z
+616	soft_twin_distinct	GPT Astra	2026-11-25T05:40:47Z
+617	soft_twin_clause	GPT Astra	2026-11-25T05:40:47Z
+618	soft_twin_second	GPT Astra	2026-11-25T05:40:47Z
+619	soft_twin_inside	GPT Astra	2026-11-25T05:40:47Z
+620	soft_twin_direction_norm	GPT Astra	2026-11-25T05:40:47Z
+621	soft_twin_exceeds_claimed_curvature	GPT Astra	2026-11-25T05:40:47Z
+622	soft_twin_gradient_bound_fails	GPT Astra	2026-11-25T05:40:47Z
+623	twin_repetition_adds_constant	GPT Astra	2026-11-25T05:40:47Z
+624	twin_repetition_curvature	GPT Astra	2026-11-25T05:40:47Z
+625	soft_no_uniform_curvature_bound	GPT Astra	2026-11-25T05:40:47Z
+626	star_distinct	GPT Astra	2026-11-25T05:40:47Z
+627	star_sat	GPT Astra	2026-11-25T05:40:47Z
+628	star_energy	GPT Astra	2026-11-25T05:40:47Z
+629	star_top_energy	GPT Astra	2026-11-25T05:40:47Z
+630	star_pinned_floor	GPT Astra	2026-11-25T05:40:47Z
+631	star_strict_move_all_primary	GPT Astra	2026-11-25T05:40:47Z
+632	star_neutral_then_solve	GPT Astra	2026-11-25T05:40:47Z
+633	star_neutral_face	GPT Astra	2026-11-25T05:40:47Z
+634	shield_memory_geometric	GPT Astra	2026-11-25T05:40:47Z
+635	shield_full_state_limit	GPT Astra	2026-11-25T05:40:47Z
+636	shield_positive_wrong_basin	GPT Astra	2026-11-25T05:40:47Z
+637	shield_rest_fixed	GPT Astra	2026-11-25T05:40:47Z

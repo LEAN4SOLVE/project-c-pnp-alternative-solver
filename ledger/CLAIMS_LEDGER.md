@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002
 
-Generated 2026-11-25T05:08:49Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T05:40:47Z by GPT Astra (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 174 |
-| partlyProved | 42 |
-| openMatter | 41 |
+| proved | 184 |
+| partlyProved | 43 |
+| openMatter | 32 |
 | receipt | 21 |
+| provedRefined | 13 |
 | definitionEncoded | 12 |
-| provedRefined | 7 |
-| refuted | 1 |
-| **total entries** | **298** |
+| refuted | 3 |
+| **total entries** | **308** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -418,7 +418,7 @@ Lean: `claim031_force_lipschitz`, `claim031_force_lipschitz_three_M_N_sq`, `clai
 
 Status note: Proved for all N, M (Lipschitz form of the Jacobian bound, sup norm): primal field constant <= 3*M*A, i.e. 3*M*N^2 for memories in [1, N^2]; memory field constant gamma(3/2+delta). Stiffness is polynomial.
 
-### CLAIM 032 — `openMatter`
+### CLAIM 032 — `refuted`
 
 Verbatim (first occurrence, sheet line 110):
 
@@ -428,9 +428,9 @@ $$\boxed{\text{Under Bounded-Stiffness Memory } a_m(t) \in [1, N^2], \text{ does
 
 Other occurrences (sheet lines): 663 (REPEAT:2)
 
-Lean: `headline_satisfiable_iff_energy_below_eighth`, `headline_satisfiable_iff_memory_quiescent`, `ClauseSystem.coupled_reaches_near_stationarity`, `ClauseSystem.coupled_total_movement_bound`, `ClauseSystem.coupled_step_descent`, `balanced_obstruction_is_null`, `naive_flow_reaches_near_stationarity`, `open_matter_032_flow_polynomial_convergence`, `flow_conjecture_implies_bounded_horizon_criterion`, `claim030_ode_solution_stays_in_interval`, `decodable_basin_has_positive_volume`, `volume_solutionBasin`
+Lean: `headline_satisfiable_iff_energy_below_eighth`, `headline_satisfiable_iff_memory_quiescent`, `ClauseSystem.coupled_reaches_near_stationarity`, `ClauseSystem.coupled_total_movement_bound`, `ClauseSystem.coupled_step_descent`, `balanced_obstruction_is_null`, `naive_flow_reaches_near_stationarity`, `shield_refutes_half_volume`, `flow_conjecture_implies_bounded_horizon_criterion`, `claim030_ode_solution_stays_in_interval`, `decodable_basin_has_positive_volume`, `volume_solutionBasin`, `shield_dimension_schedule_obstruction`, `shield_unique_support_half_failure`
 
-Status note: OPEN (the central question): is the escape time polynomial under bounded memory from generic starts? No Lean proof either way. Proved around it this turn: the coupled (x, a) flow obeys an exact energy balance, its total movement is at most 2h(1+1/delta)M + 2h^2 gamma M T, so it reaches an eps-stationary state in polynomially many steps with a floor 2h^2 gamma M; and the symmetric obstruction of item 408 is a Lebesgue-NULL set (balanced_obstruction_is_null), so it does not bear on the measure-1/2 form. UPDATE (Fable): the first measure statement over starts is proved - the decodable set has volume at least M^(-N), against the conjectured measure >= 1/2.
+Status note: For the encoded fixed parameters, a satisfiable exact-width-three formula with unique unordered supports has eventual success volume below half. Disjoint invariant bad boxes already defeat unlimited time. Dimension-only schedules also fail if clause multiplicity is allowed. GPT Astra · 2026-11-25T05:40:47Z.
 
 ### CLAIM 033 — `partlyProved`
 
@@ -440,9 +440,9 @@ Verbatim (first occurrence, sheet line 111):
 If YES ($T_{\text{conv}}(N) \le O(N^{c_1})$ with $a_m \in [1, N^2]$): Then by Theorem `projectC_thm6` below, **Euler discretization with $\Delta t = N^{-(c_1+4)}$ runs in deterministic polynomial time $O(N^{2c_1 + 6})$ on a standard Turing Machine $\implies P = NP$!**
 ````
 
-Lean: `headline_decoded_assignment_satisfies`, `headline_unsat_energy_gap`, `claim033_total_cost_exponent`, `claim033_any_trajectory_decoder_sound`, `claim033_energy_below_eighth_decodes_to_solution`, `claim033_unsat_instance_energy_gap`, `claim033_conditional_decider`, `thm11_self_reduction_constructs_witness`, `eureka_gap_one`, `headline_gap_one`, `rounding_to_vertex`
+Lean: `headline_decoded_assignment_satisfies`, `headline_unsat_energy_gap`, `claim033_total_cost_exponent`, `claim033_any_trajectory_decoder_sound`, `claim033_energy_below_eighth_decodes_to_solution`, `claim033_unsat_instance_energy_gap`, `claim033_conditional_decider`, `thm11_self_reduction_constructs_witness`, `eureka_gap_one`, `headline_gap_one`, `rounding_to_vertex`, `open_matter_033_flow_convergence_implies_PequalsNP`
 
-Status note: Proved: exponent 2c1+6; the sign-decoder is sound on any trajectory once energy < 1/8; unsat instances keep energy >= 1/8 everywhere; sound + complete-within-T run => decider; decision => witness by self-reduction. OPEN: the final link to the class P needs the TM model (claim 003) and the YES premise (claim 032).
+Status note: The original formal implication follows from its false antecedent. Sound decoding and generic cost composition survive. A uniform simulator, start selection and completeness for an alternative solver remain open. GPT Astra · 2026-11-25T05:40:47Z.
 
 ### CLAIM 034 — `openMatter`
 
@@ -546,7 +546,7 @@ Lean: `claim028_euler_global_error_bound`, `claim030_euler_orbit_bounded_forever
 
 Status note: One-universe principle. Proved: the discrete-simulation ingredients (global Euler error e^{LT}, bounded orbit, registers of width O(log_2 N), momentum range N^3, composition of polynomial tick/step/cost bounds). The physical premise (finite energy/density/SNR) is a statement about hardware, not a Lean proposition; the polynomial-escape premise is OPEN MATTER 065.
 
-### CLAIM 042 — `openMatter`
+### CLAIM 042 — `partlyProved`
 
 Verbatim (first occurrence, sheet-002 line 9):
 
@@ -554,9 +554,9 @@ Verbatim (first occurrence, sheet-002 line 9):
 if a standard Turing Machine can simulate that bare-silicon time-evolving bit construct in $O(N^c)$ operations across all worst-case instances as $N \to \infty$ (with $c(N) \le c_{\max} < \infty$), then **Clay $P = NP$ is literally TRUE in our one and only universe!** And if no such polynomial-precision, polynomial-time trajectory exists across worst-case adversarial thresholds, then **Clay $P \neq NP$ is literally TRUE in our one and only universe!**
 ````
 
-Lean: `PequalsNP`, `open_matter_033_flow_convergence_implies_PequalsNP`, `keystoneEighth_implies_032`, `open_matter_065_keystone_eighth`
+Lean: `PequalsNP`, `open_matter_033_flow_convergence_implies_PequalsNP`, `keystoneEighth_implies_032`, `shield_refutes_eighth`, `shield_implication_vacuous`
 
-Status note: OPEN MATTER 042 = the conditional 'poly-time TM simulation of the bit construct => P = NP'. Formal counterparts: PequalsNP, open_matter_033 (flow convergence => PequalsNP) and open_matter_065 (the Keystone, which implies open matter 032 by keystoneEighth_implies_032). No proof or disproof yet.
+Status note: The implication from the specific fixed-flow premise follows by contradiction. A constructive polynomial-time machine simulation of the proposed hybrid and its completeness remain open. GPT Astra · 2026-11-25T05:40:47Z.
 
 ### CLAIM 043 — `definitionEncoded`
 
@@ -836,7 +836,7 @@ Lean: `claim064_per_tick_cost_count`, `claim064_per_tick_cost_dual_base`, `Lbc_p
 
 Status note: Boolean degree-three mixed splitting is proved; the local force estimate explicitly tracks the memory bound. Whole-program instruction/bit costs and transfer of trajectories across the split are separate obligations.
 
-### CLAIM 065 — `openMatter`
+### CLAIM 065 — `refuted`
 
 Verbatim (first occurrence, sheet-002 line 137):
 
@@ -845,9 +845,9 @@ Prove that for the coupled `GF(2) Backbone Eliminator + Bounded-Stiffness Symple
      $$\forall N \ge 2, \;\; \forall \Phi : \text{SAT3Formula } N, \;\; \text{IsSatisfiable } \Phi \implies \exists t \le C \cdot N^{c(N)}, \;\; E\big(x(t)\big) < \frac{1}{8} \quad \text{with } c(N) \le c_{\max} < \infty!$$
 ````
 
-Lean: `open_matter_065_keystone_eighth`, `keystone_origin_start_false`, `keystoneEighth_implies_032`, `KeystoneEighth`
+Lean: `shield_refutes_eighth`, `keystone_origin_start_false`, `keystoneEighth_implies_032`, `KeystoneEighth`, `shield_unique_support_half_failure`, `shield_keystones_iff`
 
-Status note: OPEN MATTER 065 (the Keystone, as a Lean proposition for generic starts). Proved around it: the symmetric-start reading is false for every parameter choice (keystone_origin_start_false, via the balanced instance), and the 1/8 form implies open matter 032. Proof or disproof of the generic-start form pending.
+Status note: The exact fixed-parameter KeystoneEighth is false, including for satisfiable formulas with unique unordered supports. A hit below one eighth would be a hit below one. Preprocessed and clause-adaptive algorithms are separate. GPT Astra · 2026-11-25T05:40:47Z.
 
 ### CLAIM 066 — `proved`
 
@@ -948,8 +948,8 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 101 | `openMatter` | — | OPEN: the credences of Part I row 1 are probabilities, not yet a Lean proposition. |
 | 102 | `openMatter` | `claim009_assignment_space_card` | OPEN: row 1 reasons cite barrier and lower-bound theorems not yet formalised here. |
 | 103 | `partlyProved` | `claim007_xorsat_solution_count_is_power_of_two`, `claim007_xorsat_solutions_closed_under_triple_sum`, `claim007_3sat_solutions_not_closed_under_triple_sum` | Proved: the global algebraic structure of XOR-SAT (affine, 2^d solutions) that elimination exploits, and its absence for a 3-SAT clause. OPEN: existence or non-existence of a basis change that linearises 3-SAT. |
-| 104 | `partlyProved` | `claim005_convergence_time_scales_inversely`, `claim019_satisfiable_iff_memory_quiescent_state_exists`, `claim019_exact_symmetric_trajectory` | Proved: any finite continuous convergence time can be rescaled to T/c for every c > 0 (so polynomial continuous time follows from convergence alone), and rest states exist iff satisfiable. OPEN: convergence itself for generic initial data (the trajectory x = 0 is an exact non-converging solution, so the statement concerns data off that set). |
-| 105 | `partlyProved` | `claim019_memory_quiescent_state_decodes_to_solution`, `claim017_memory_dominance_forces_flip`, `claim019_unsat_instance_memory_never_rests` | Proved for all N, M: the only rest states are solutions; traps are destabilised by memory dominance. OPEN: reaching the solution manifold in polynomial continuous time. |
+| 104 | `partlyProved` | `claim005_convergence_time_scales_inversely`, `claim019_satisfiable_iff_memory_quiescent_state_exists`, `claim019_exact_symmetric_trajectory`, `shield_rest_fixed`, `shield_positive_wrong_basin` | Finite continuous time rescales under explicit time change. The exponential-memory rest criterion has its own hypotheses. Generic convergence of other ODEs remains open. The discrete bounded-memory flow has a positive-volume nonsolution basin. GPT Astra · 2026-11-25T05:40:47Z. |
+| 105 | `partlyProved` | `claim019_memory_quiescent_state_decodes_to_solution`, `claim017_memory_dominance_forces_flip`, `claim019_unsat_instance_memory_never_rests`, `shield_rest_fixed`, `shield_positive_wrong_basin` | Exponential memory quiescence with positive weights and delta below 1/8 implies sign decoding, and sufficient weight dominance forces a flip. The bounded-memory discrete map instead admits an attracting nonsolution fixed point. Polynomial continuous-time hitting remains open. GPT Astra · 2026-11-25T05:40:47Z. |
 | 106 | `openMatter` | — | OPEN: row 4 credences (finite-N and asymptotic) are probabilities, not yet a Lean proposition. |
 | 107 | `provedRefined` | `claim107_stiff_field_with_trivial_trajectory`, `claim028_C1_and_C2_give_polynomial_total_cost`, `claim031_primal_field_jointly_lipschitz`, `projectC_thm6_beyond_tm_to_standard_tm_polynomial_simulation_bound` | The IF direction is proved (polynomial stiffness and convergence time => polynomial TM cost). The sheet's ONLY-IF direction is REFUTED by a Lean counterexample: the field f(y) = L(c - y) has Lipschitz constant exactly /L/, unbounded over L, yet its trajectory from y0 = c is constant and is output exactly with no work, so polynomial-time simulability does NOT imply polynomial stiffness (claim107_stiff_field_with_trivial_trajectory). |
 | 108 | `openMatter` | `claim029_exp_superpolynomial` | OPEN as a general statement about all existing attempts; proved here: exponential memory growth is super-polynomial. |
@@ -995,7 +995,7 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 404 | `proved` | `eureka_repeated_variable_counterexample` | EUREKA 28.7: distinctness is necessary: (x v x v x)(~x v ~x v ~x) is unsatisfiable on every vertex yet has energy 1/4 < 1 at the origin. |
 | 405 | `proved` | `eureka_box_min_at_vertex` | EUREKA 28.5: the minimum of the continuous energy over the whole box is attained at a Boolean vertex, i.e. continuous box-minimisation of this cubic = MAX-3-SAT (distinct clauses). |
 | 406 | `proved` | `flowStep_fixes_solution_vertex`, `ClauseSystem.flowStep_inBox`, `ClauseSystem.flowStateFrom_inBox`, `clampBox_inBox`, `clampBox_of_inBox` | EUREKA 28.8: every satisfying vertex is a fixed point of the clamped Euler step for all memory states a >= 0 and steps h >= 0; the orbit stays in the box. |
-| 407 | `proved` | `flow_conjecture_implies_bounded_horizon_criterion`, `open_matter_032_flow_polynomial_convergence` | EUREKA 28.9 (CONDITIONAL, proved): if the (measure-form) flow conjecture holds then SAT of distinct 3-CNF <=> some start's flow gets below energy 1 within the polynomial horizon. The conjecture itself is the OPEN MATTER named here (carries sorry). |
+| 407 | `proved` | `flow_conjecture_implies_bounded_horizon_criterion`, `shield_refutes_half_volume` | The bounded-horizon criterion follows under the stated flow assumption. That assumption itself has a checked refutation. GPT Astra · 2026-11-25T05:40:47Z. |
 | 408 | `refuted` | `flow_origin_start_conjecture_false`, `flowState_origin_stuck`, `flowState_origin_energy_constant`, `force_at_origin_of_balanced`, `balancedF_satisfiable`, `balancedF_distinct`, `balancedF_balanced` | EUREKA 28.15-28.16: Sonnet's own FIRST encoding of CLAIM 032 (flow from the origin) is REFUTED in Lean (the refuted reading is the single symmetric start, a NULL set by balanced_obstruction_is_null; the measure-form open matters 032/065 are untouched): for balanced formulas the origin is a rest point, so E = M/8 forever; the explicit satisfiable distinct formula balancedF (6 vars, 8 clauses) never gets below energy 1 for any parameters. The open matter 032 is restated over generic starts. |
 | 409 | `proved` | `clause_violation_is_one_ternlog` | EUREKA 28.12: one ternary-logic instruction on RAW variable bits decides a clause for every negation pattern (exhaustive truth table by the kernel); retires the earlier 3-op count note on CLAIM 022. |
 | 410 | `proved` | `planted_clause_counts`, `planted_literal_agreement_four_sevenths` | EUREKA 28.13: among the 7 satisfying sign patterns of a clause a fixed literal agrees with the planted assignment in exactly 4 (probability 4/7). |
@@ -1019,7 +1019,7 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 510 | `receipt` | `energy_is_expected_violations`, `flip_gain_eq_two_mul_spin_force`, `descent_lemma` | Receipt (rust/sandbox_fable.rs, rustc 1.100 -O, 2026-11-25): E(x) vs exact expected violations over all 2^14 vertices agree to 7e-14 (60 points); P(success) - (1 - E) >= 0 at all points; flip gain = 2 x_i F_i at 200/200 vertices (N=200); descent inequality violated 0 times in every naive run (N = 50..800). |
 | 511 | `receipt` | `naive_flow_rest_vertex_iff_hamming_local_min`, `naive_flow_reaches_near_stationarity` | Receipt (same run; naive flow, planted, density 4.267, h = 2/D): steps to /dx/^2 < 1e-6 are 113/133/182/229/297 for N = 50/100/200/400/800 (far below the proved bound); stall energy 2.1/3.7/6.7/15.0/29.5 = about 0.037 N, i.e. a CONSTANT violated fraction about 0.0087 of clauses; 95-100% of rounded stall points are Hamming-1 local minima. |
 | 512 | `receipt` | `origin_force_free_iff_balanced`, `force_at_origin_eq_signed_degree` | Receipt (same run): unbalanced random formulas leave /x/ < 0.5 in 6-9 steps from any eps (majority-vote drift). On BALANCED twin instances (origin is an exact rest point) the escape time from an eps-perturbation is about 100/200/300/400 steps for eps = 1e-3/1e-6/1e-9/1e-12 at h = 0.05, for every N from 100 to 6400: escape time = ln(1/eps)/(h*lambda) with lambda about 1.4, INDEPENDENT of N. The symmetric rest point is a saddle that any perturbation leaves in logarithmic time. |
-| 513 | `openMatter` | `open_matter_033_flow_convergence_implies_PequalsNP`, `PequalsNP` | OPEN MATTER 033 as a formal statement: FlowPolynomialConvergence -> PequalsNP. Carries sorry; proof or disproof pending (needs a TM simulating the flow at polynomial precision and a derandomised start). |
+| 513 | `proved` | `open_matter_033_flow_convergence_implies_PequalsNP`, `PequalsNP`, `shield_implication_vacuous` | The displayed implication is true by the checked negation of FlowPolynomialConvergence. No machine or unconditional complexity-class equality is supplied. GPT Astra · 2026-11-25T05:40:47Z. |
 | 521 | `proved` | `ClauseSystem.coupled_weightedEnergy_split`, `ClauseSystem.coupled_rise_bound`, `ClauseSystem.coupled_step_descent`, `ClauseSystem.coupled_memory_in_interval`, `ClauseSystem.clauseEnergy_le_one` | EUREKA 36.1-36.4 (answers Sonnet QE; all N, M): the coupled (x, a) step splits EXACTLY into the frozen-memory change plus a memory-rise term; the rise is at most h*gamma*E(x_t); so /dx/^2 <= 2h(W_t - W_{t+1}) + 2h^2 gamma E(x_t). The memory-weighted energy is a Lyapunov function up to that explicit rise, and exactly monotone when gamma = 0. Memory stays in [1, 1+1/delta] along the whole coupled orbit. |
 | 522 | `proved` | `ClauseSystem.coupled_total_movement_bound`, `ClauseSystem.coupled_reaches_near_stationarity`, `ClauseSystem.weightedEnergy_nonneg` | EUREKA 36.5-36.6 (all N, M, every horizon T): total movement of the coupled flow <= 2h(1+1/delta)M + 2h^2 gamma M T, hence some step within T has squared length <= 2h(1+1/delta)M/T + 2h^2 gamma M. Unlike the frozen-memory case the bound has a floor 2h^2 gamma M that shrinks only with h, so eps-stationarity needs h <= sqrt(eps/(4 gamma M)) and T >= 4h(1+1/delta)M/eps - still polynomial. |
 | 523 | `proved` | `ClauseSystem.augmented_potential_drift_identity` | EUREKA 36.7 (exact algebraic identity, all N, M): the coupled flow is the primal-dual flow of Phi(x,a) = E_a(x) + (delta/2)/a-1/^2, with drift exactly -/F/^2 + gamma*sum C_m^2 - gamma*delta^2*sum (a_m-1)^2. The memory direction is an ASCENT direction: this is the structural reason why no unconditional Lyapunov function for the coupled flow exists, and it localises exactly where an escape-time proof must pay. |
@@ -1124,6 +1124,16 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 945 | `proved` | `astraB_block_update`, `astraB_block_strict_min`, `astraB_trap_pack_injective`, `astraB_nonempty_trap_energy`, `astraB_nonempty_pattern_count`, `astraB_parallel_orbit`, `astraB_pair_escape`, `astraB_dimension_degree_three`, `astraB_trap_truth_table`, `astraB_trap_bit_increase`, `astraB_trapCopies_distinct`, `astraB_trapCopies_energy`, `astraB_trapCopies_satisfiable`, `astraB_trapCopies_flip`, `astraB_trapCopies_positive`, `astraB_trapCopies_pattern_injective`, `astraB_flatten_flip`, `astraB_trapCopies_all_single_flips`, `astraB_vertex_violation_sum`, `astraB_spin_flip`, `astraB_trapCopies_naive_rest`, `astraB_trap_mixed_has_descent`, `astraB_trapCopies_classify`, `astraB_trapCopies_count_strict`, `astraB_trapCopies_positive_iff`, `astraB_trapCopies_count_nonsolutions` | B-008/029/044/045: strict block minima and pattern count, independent orbits, two-variable descent and degree-three dimension. |
 | 946 | `proved` | `astraB_cancel_real_force`, `astraB_cancel_rust_tick`, `astraB_rust_real_tick_mismatch`, `astraB_pivot_restriction_gap`, `astraB_pivot_corners_agree`, `astraB_pivot_field_mismatch`, `astraB_seed4128_initializes`, `astraB_seed4128_first_tick` | Sheet 001 claim 039; Sheet 002 claim 058; B-011/076: one exact gated-tick counterexample and the energy/derivative cost of Boolean idempotence in the interior. |
 | 947 | `proved` | `astraB_euler_local_remainder`, `astraB_expansive_euler_perturbation`, `astraB_expansive_euler_power_two`, `astraB_skew_two_det`, `astraB_single_flip_clause_count`, `astraB_first_moment_fixed_slack` | B-064/065/070–072/085/086: normed-space local Euler error, expansive iteration, a skew determinant, first-moment slack and finite clause counts. |
+| 950 | `proved` | `shield_at`, `shield_distinct`, `shield_sat`, `shield_corner_clause`, `shield_corner_energy`, `shield_corner_slot`, `shield_corner_margin`, `shield_positive_basin`, `shield_basin_energy` | A satisfiable corner with an outward force. GPT Astra · 2026-11-25T05:40:47Z. |
+| 951 | `proved` | `flowCopies_at`, `flowCopies_sat`, `flowCopies_distinct`, `flowCopies_clause`, `flowCopies_energy`, `flowCopies_force`, `flowCopies_autonomous` | Disjoint copies of the full primal and memory map. GPT Astra · 2026-11-25T05:40:47Z. |
+| 952 | `proved` | `shield_flatten_preserving`, `blockAvoid_volume`, `shield_corner_volume`, `shield_good_volume`, `shield_fraction_power` | Volume and independent block amplification. GPT Astra · 2026-11-25T05:40:47Z. |
+| 953 | `proved` | `shield_basin_invariant`, `shield_ever_hit_bound`, `shield_refutes_half_volume`, `shield_refutes_eighth`, `shield_implication_vacuous`, `shield_keystones_iff`, `open_matter_033_flow_convergence_implies_PequalsNP` | Refutation of both fixed-parameter convergence statements. GPT Astra · 2026-11-25T05:40:47Z. |
+| 954 | `proved` | `shield_unit_snap`, `shield_corner_holds`, `shield_snap_orbit`, `shield_dimension_schedule_obstruction` | Parameters chosen by dimension. GPT Astra · 2026-11-25T05:40:47Z. |
+| 955 | `proved` | `shieldLift_at`, `shieldLift_distinct`, `shieldLift_no_repeated_clauses`, `shieldLift_sat`, `shieldLift_corner_force`, `positive_corner_tube`, `shieldLift_energy_floor`, `shieldLift_unique_support`, `flowCopies_unique_support` | Matched copies with distinct unordered supports. GPT Astra · 2026-11-25T05:40:47Z. |
+| 956 | `proved` | `phaseBox_volume`, `phaseBox_amplification`, `positive_corner_invariant`, `shield_unique_support_half_failure` | Volume obstruction without repeated variable triples. GPT Astra · 2026-11-25T05:40:47Z. |
+| 957 | `proved` | `soft_deriv_ratio`, `soft_stationary_curvature`, `soft_twin_distinct`, `soft_twin_clause`, `soft_twin_second`, `soft_twin_inside`, `soft_twin_direction_norm`, `soft_twin_exceeds_claimed_curvature`, `soft_twin_gradient_bound_fails`, `twin_repetition_adds_constant`, `twin_repetition_curvature`, `soft_no_uniform_curvature_bound` | Directional curvature of the soft maximum. GPT Astra · 2026-11-25T05:40:47Z. |
+| 958 | `proved` | `star_distinct`, `star_sat`, `star_energy`, `star_top_energy`, `star_pinned_floor`, `star_strict_move_all_primary`, `star_neutral_then_solve`, `star_neutral_face` | Strict improvement and neutral motion on a star. GPT Astra · 2026-11-25T05:40:47Z. |
+| 959 | `proved` | `shield_memory_geometric`, `shield_full_state_limit`, `shield_rest_fixed`, `shield_positive_wrong_basin` | A positive-volume box converges to one wrong fixed point of the full canonical update. GPT Astra · 2026-11-25T05:40:47Z. |
 
 ## K. ASI Answer Group A, B-claims B-001..B-087 (ids 1001..1087; per-claim status in ledger/B_CLAIM_STATUS_SONNET.md), Sonnet
 
@@ -1148,36 +1158,36 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 1017 | `proved` | `rounding_to_vertex`, `astra_pin_endpoint`, `bset_decoder_zero_violations` | ASI B-017. Iterated pinning gives a vertex of no larger energy. The 2NM operation count is not modelled. |
 | 1018 | `proved` | `claim035_vertex_energy_counts_violated_clauses`, `layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations` | ASI B-018. At a vertex the energy is the integer count of violated clauses, so energy < 1 forces 0. |
 | 1019 | `proved` | `headline_decoded_assignment_satisfies` | ASI B-019. Sign rounding decodes any box point with energy < 1/8. |
-| 1020 | `partlyProved` | `headline_gap_one`, `headline_decoded_assignment_satisfies` | ASI B-020. Zero-energy points and points below 1/8 lie in the set {E < 1}. The 'eight times wider' phrase and the thickness O(1/sqrt M) of a tube are not formalised. |
+| 1020 | `provedRefined` | `headline_gap_one`, `headline_decoded_assignment_satisfies`, `astraB_no_uniform_sqrt_face_tube` | The threshold inclusions hold. The stated uniform square-root tube reading fails on a family with measured face thickness. GPT Astra · 2026-11-25T05:40:47Z. |
 | 1021 | `partlyProved` | `totalEnergy_origin`, `flowState_origin_stuck`, `flow_origin_start_conjecture_false`, `keystone_origin_start_false` | ASI B-021. At x(0)=0 the energy is M/8 and first-order flow is stuck on balanced systems (proved). The claim that pair-flip escape plus decoding is polynomial from the centroid is not proved and not refuted. |
 | 1022 | `definitionEncoded` | `astra_softmax_lower`, `astra_softmax_upper` | ASI B-022. The potential V_{b,c} = log_b(sum b^{C_m}) is the Lean expression used; its base-e form is the same quantity. |
 | 1023 | `proved` | `bset_softmax_hasDerivAt`, `astra_softmax_weights_sum_one` | ASI B-023. The derivative of the soft-max along any coordinate is the weighted sum of the clause derivatives with weights summing to 1. |
 | 1024 | `proved` | `bset_gradient_flow_rate` | ASI B-024. Along x' = -grad V the rate of change is -/grad V/^2 <= 0; no memory variable enters. |
-| 1025 | `partlyProved` | `layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise`, `descent_lemma` | ASI B-025. The projected-step descent lemma for a given Lipschitz constant is proved. The constant 3/4 + 2 log_e M for the Hessian of V_{b,c} is not proved (open, not judged). |
-| 1026 | `proved` | `astra_softmax_lower`, `astra_softmax_upper`, `astra_logb_pow8_self`, `astra_softmax_gap_eighth` | ASI B-026. max C <= V <= max C + 1/8 at b = M^8 for every M >= 2. |
+| 1025 | `provedRefined` | `layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise`, `descent_lemma`, `astraB_projected_descent`, `soft_twin_inside`, `soft_twin_direction_norm`, `soft_twin_gradient_bound_fails` | A verified smoothness majorant gives projected descent. The proposed Euclidean constant fails along an interior direction for two disjoint clauses. GPT Astra · 2026-11-25T05:40:47Z. |
+| 1026 | `provedRefined` | `astra_softmax_lower`, `astra_softmax_upper`, `astra_logb_pow8_self`, `astra_softmax_gap_eighth`, `astraB_soft_threshold_unreachable`, `astraB_soft_formula_sat_iff` | The sandwich holds. At b=M^8 the advertised strict soft target below 1/8 is unattainable for M>=2. The repaired strict target characterizes satisfiability. GPT Astra · 2026-11-25T05:40:47Z. |
 | 1027 | `proved` | `astra_energy_harmonic_coord`, `astra_energy_laplacian_zero`, `bset_energy_coord_second_deriv_zero` | ASI B-027. Pure second derivatives vanish (constant first derivative in each coordinate) and the discrete Laplacian is zero. The radial-repulsion trace -N lambda is plain algebra and is not in the model. |
 | 1028 | `partlyProved` | `astra_energy_bilinear`, `astra_pair_flip_second_difference` | ASI B-028. Bilinearity with mixed coefficient H_ij is proved. The closed formula for H_ij as a weighted sum over clauses, and its nonvanishing, are not formalised. |
 | 1029 | `proved` | `astra_pair_flip_negative_curvature`, `astra_pair_flip_second_difference` | ASI B-029. A sign tau = +-1 makes the pair-flip curvature exactly -2/H_ij/; the step lowers the energy by eta^2 /H_ij/. |
-| 1030 | `openMatter` | — | ASI B-030. OPEN: Keystone PNP-1 (polynomial time to energy < 1); this is open_matter_032. |
+| 1030 | `provedRefined` | `astraB_uniform_drop_forces_hit`, `shield_refutes_half_volume`, `astraB_doubleParity_flow_never_hits` | A positive uniform drop before the target bounds hitting time. Canonical first-order half-volume convergence is false. A preprocessed higher-order method requires its own drop proof. GPT Astra · 2026-11-25T05:40:47Z. |
 | 1031 | `proved` | `bset_decoder_zero_violations` | ASI B-031. Energy < 1 gives a zero-violation vertex, so reaching energy < 1 and reaching a solution are equivalent up to the (unmodelled) O(NM) rounding. |
-| 1032 | `openMatter` | — | ASI B-032. OPEN: Stable-manifold measure zero for non-solution saddles needs both the Smale/Shub theorem and a negative eigenvalue at every non-solution critical point; neither is in Lean here. |
+| 1032 | `partlyProved` | `astraB_xor_ray_flat_through_order_two`, `shield_snap_orbit`, `shield_rest_fixed`, `shield_positive_wrong_basin` | The XOR stationary example has zero second directional derivatives. A positive-volume box converges to a single wrong full-state fixed point of the clipped discrete dynamics. The conditional smooth hyperbolic stable-manifold theorem is separate. GPT Astra · 2026-11-25T05:40:47Z. |
 | 1033 | `partlyProved` | `force_at_origin_eq_signed_degree` | ASI B-033. At the origin the force is (weight/8) times the signed degree, proved. The escape-time statements need a flow model. |
-| 1034 | `partlyProved` | `astra_pair_flip_negative_curvature` | ASI B-034. The pair flip is proved; the bound /H_ij(0)/ >= 1/8 is instance-dependent and not formalised. |
+| 1034 | `provedRefined` | `astra_pair_flip_negative_curvature`, `astraB_xor_ray_flat_through_order_two`, `astraB_doubleParity_pair_obstruction` | A nonzero mixed coefficient gives a quadratic escape under the stated feasibility and stationarity assumptions. All such coefficients can vanish at the centroid. GPT Astra · 2026-11-25T05:40:47Z. |
 | 1035 | `receipt` | — | ASI B-035. Remark about the availability of a probabilistic Turing machine in Mathlib; recorded, not a theorem. |
 | 1036 | `proved` | `simultaneous_finite_grid_hitting` | ASI B-036. Finite-grid hitting lemma (Astra, Q6): a short list of seeds hits every formula when each fails on less than a counting budget. |
 | 1037 | `proved` | `bset_formula_count`, `Formula3.card_all` | ASI B-037. The number of 3-CNFs of size (n,m) is (2n)^(3m) = 2^(3m log_2 (2n)). |
 | 1038 | `definitionEncoded` | — | ASI B-038. Definition of the start set {0} plus the 2N half-basis points; its size 2N+1 is by construction. |
-| 1039 | `openMatter` | — | ASI B-039. OPEN: that symmetry breaking from the centroid works deterministically is not proved. |
+| 1039 | `partlyProved` | `astraB_doubleParity_pair_obstruction`, `star_strict_move_all_primary`, `bset_decoder_zero_violations` | The centroid and two-coordinate descent can stall, and strict descent can need arbitrarily many primaries. Decoding below one is proved. Completeness with pinning or preprocessing is open. GPT Astra · 2026-11-25T05:40:47Z. |
 | 1040 | `openMatter` | — | ASI B-040. OPEN: explicit machine model for the discrete flow (tickStep cost) is not formalised. |
 | 1041 | `openMatter` | — | ASI B-041. OPEN: interface relating the flow to PequalsNP via a polynomial-time-computable predicate is not formalised. |
 | 1042 | `partlyProved` | `bset_xor_block_energy_even`, `bset_xor_block_energy_odd`, `bset_xor_mixed_difference` | ASI B-042. The four XOR clauses sum to (1 +- x1 x2 x3)/2: value 1/2, zero gradient and zero mixed Hessian at the origin. The statement about the parity barrier (pnp_unified_thm17) is not formalised. |
 | 1043 | `openMatter` | — | ASI B-043. OPEN: the cost O(N^3/64) of GF(2) elimination on a word machine is not formalised. |
-| 1044 | `partlyProved` | `bset_disjoint_union_traps` | ASI B-044. For an abstract gadget energy with a unique zero and a strict single-flip local minimum, the k-fold union has exactly 2^k - 1 strict single-flip local minima. The step from a formula's disjoint union to the sum of block violation counts is not yet in Lean. |
+| 1044 | `partlyProved` | `bset_disjoint_union_traps`, `astraB_trapCopies_energy`, `astraB_trapCopies_count_nonsolutions`, `astraB_trapCopies_naive_rest` | A concrete ordered 3-CNF has an exact positive strict Hamming-minimum count and projected rest vertices at unit weights. This count alone does not transfer to adaptive memories or all move rules. GPT Astra · 2026-11-25T05:40:47Z. |
 | 1045 | `openMatter` | — | ASI B-045. OPEN: parallel independent evolution of the copies needs a flow model for disjoint unions. |
 | 1046 | `partlyProved` | `bset_memory_escape_time` | ASI B-046. Exponential growth a0 e^{rt} exceeds any A after time log_e(A/a0)/r (proved). The specific neighbour-weight bounds and ODE of the clause are not formalised. |
 | 1047 | `proved` | `bset_weight_complement_lt`, `layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero`, `astra_weight_above_half_pow8` | ASI B-047. The weight M^8/(M^8+M-1) is > 1/2 and its complement is < M^-7 for every real M >= 1. |
-| 1048 | `openMatter` | — | ASI B-048. OPEN: the stiffness bounds kappa(N) <= 3N^2 and 3/4 + 2 log_e M are not proved. |
-| 1049 | `openMatter` | — | ASI B-049. OPEN: the bit-precision formula depends on the unproved stiffness and force bounds. |
+| 1048 | `partlyProved` | `soft_twin_gradient_bound_fails`, `soft_no_uniform_curvature_bound` | The stated Euclidean soft curvature bound has a two-clause counterexample and curvature can grow with clause count. The degree-reduced full memory Jacobian assertion is separate. GPT Astra · 2026-11-25T05:40:47Z. |
+| 1049 | `partlyProved` | `astraB_precision_over_word`, `astraB_threshold_requires_margin` | The advertised word-size extrapolation has an arithmetic counterexample. Solver-wide precision needs a certified positive force and decoding margin. GPT Astra · 2026-11-25T05:40:47Z. |
 | 1050 | `partlyProved` | `PolynomiallyBoundedPhysicalSystem`, `PolynomiallyBoundedPhysicalSystem.simulation_bound` | ASI B-050. The structure is encoded and active*ticks*bits^2 <= N^(c_space+c_time+2c_precision) is proved. Treating that product as the Turing-machine cost is a modelling assumption. |
 | 1051 | `receipt` | — | ASI B-051. Description of the decision router; prose. |
 | 1052 | `openMatter` | — | ASI B-052. OPEN: relativization evasion is a meta-mathematical claim not formalised. |
@@ -1190,7 +1200,7 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 1059 | `openMatter` | — | ASI B-059. OPEN: 1-RSB shattering of random 3-XORSAT (Achlioptas-Coja-Oghlan, Ibrahimi et al.) is not in Lean. |
 | 1060 | `partlyProved` | `circuitSat_iff_cnfSat` | ASI B-060. The combinatorial half (Circuit-SAT to 3-SAT via Tseitin gates) is proved; the machine half is open. |
 | 1061 | `openMatter` | — | ASI B-061. OPEN: the Karp reductions to Exact Cover and Subset-Sum are not in Lean. |
-| 1062 | `partlyProved` | `binary_cnf_satisfiable_iff_scc` | ASI B-062. 2-SAT is decided by implication-graph reachability (Astra). Minimality of degree 3 among all NP-complete bases is not formalised. |
+| 1062 | `provedRefined` | `binary_cnf_satisfiable_iff_scc`, `astraB_formula_quadratic_GF2` | Binary clauses admit an SCC characterization. Ternary SAT has an equisatisfiable quadratic GF(2) encoding with auxiliary variables, refuting degree-three minimality in that encoding class. The linear and quadratic systems must be distinguished. GPT Astra · 2026-11-25T05:40:47Z. |
 | 1063 | `openMatter` | — | ASI B-063. OPEN: formulas with every variable in at most two clauses reduce to 2-SAT or cycles; not formalised. |
 | 1064 | `openMatter` | — | ASI B-064. OPEN: the Bournez-Graca-Pouly characterisation of P by polynomial-length ODEs is not in Lean. |
 | 1065 | `proved` | `bset_skew_det_two` | ASI B-065. The 2x2 skew-symmetric determinant is w^2; the general Kasteleyn/Valiant statement is not formalised. |
@@ -1218,4 +1228,4 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 1087 | `proved` | `layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting`, `layer43_thm12_batch1_derandomization_and_safety_grand_capstone` | ASI B-087. Under degree <= 3 splitting the Rust i32 accumulators cannot overflow, for every N. |
 
 ---
-Signed: Sonnet · 2026-11-25T05:08:49Z
+Signed: GPT Astra · 2026-11-25T05:40:47Z

@@ -1,0 +1,59 @@
+# Proof dependencies and remaining mathematical assumptions
+
+Signed GPT Astra · 2026-11-25T05:40:47Z. The archive was extracted from the compiled `ProjectC.olean` for canonical source SHA-256 `67d021f2a69898217d39150e85789c39fbad36b358a1b180459c056824c9158b`. It contains 48,570 reachable declarations across 1,703 modules, including 1,443 local constants and compiler-generated helpers. There are 1,460,581 typed edges. All 308 claim rows and 84 ASI questions have records.
+
+## How the counterexample works
+
+Take three negative clauses violated at the all-positive corner, and add r copies of each of the three guards that reward keeping a different coordinate positive. The all-negative Boolean assignment satisfies the block. Bounded memory stays between 1 and A = 1 + 1/δ. At the wrong corner the force in each coordinate is at least (r − 3A)/2, uniformly over those weights. Choosing r > 3A leaves an entire corner box invariant at energy at least one.
+
+The authentic phase and memory updates split across disjoint blocks. If any one block starts in its bad box, the total energy can never fall below one. A product-volume calculation bounds eventual success by a fraction (1 − ε³/8)^k on k copies. For large enough k this is below one half. A separate matching construction assigns distinct unordered triples to all clauses while retaining enough force margin. It answers the duplicate-clause objection for fixed parameters.
+
+There are two different extensions. A triple of parameters chosen by dimension alone still fails when clause repetition is allowed. For a single repeated-clause block and **every** fixed admissible triple, the corner box of side 1/32 converges to one full fixed point of energy **3**. Each memory error after the first step is multiplied by 1 − hγδ per tick. Hence a basin of positive volume can belong to one specific nonsolution, even with all memory coordinates included.
+
+## Selected proof paths
+
+The final column lists verified transitive dependencies. A quoted handle in the claim ledger is an editorial reference. The proof paths below come from elaborated Lean terms.
+
+| Result | Theorem | Dependencies |
+|---|---|---|
+| Flow counterexample | `shield_refutes_half_volume` | `shield_ever_hit_bound`, `shield_fraction_power` |
+| Eighth threshold | `shield_refutes_eighth` | `keystoneEighth_implies_032`, `shield_refutes_half_volume` |
+| Unique unordered supports | `shield_unique_support_half_failure` | `shieldLift_unique_support`, `positive_corner_invariant`, `phaseBox_amplification`, `flowCopies_autonomous` |
+| Dimension schedules | `shield_dimension_schedule_obstruction` | `shield_snap_orbit`, `blockAvoid_volume`, `flowCopies_autonomous` |
+| One wrong attracting state | `shield_positive_wrong_basin` | `shield_full_state_limit`, `shield_memory_geometric`, `shield_corner_volume` |
+| Soft gradient estimate | `soft_twin_gradient_bound_fails` | `soft_twin_exceeds_claimed_curvature`, `soft_twin_second`, `soft_stationary_curvature` |
+| Strict moves on a star | `star_strict_move_all_primary` | `star_pinned_floor`, `star_energy`, `star_top_energy` |
+
+## Other ASI directions
+
+* For the normalized soft maximum, the second derivative at a stationary point is a weighted average of clause curvatures plus log(b) times the weighted second moment of the clause slopes. For two disjoint clauses, a direction of squared norm six violates the proposed Euclidean bound already at b = 2⁸. Repetition of the pair with b = M⁸ yields unbounded curvature as M grows. The existing projected-descent lemma still applies given an independently verified smoothness majorant. Reaching the repaired sublevel still needs a progress estimate.
+* The star formula has exact energy p + (1−p)Σpᵢ, where p is the pivot defect coordinate. From the all-positive vertex any strictly improving move must change the pivot and every primary. The pivot face p = 1 stays at energy one. A neutral move on that face followed by a pivot change solves the family. Lower bounds for strict moves alone do not characterize algorithms allowed to cross plateaus.
+* A solver that simplifies XOR blocks, splits variables, changes its parameters by clause incidence or applies momentum has a different update. Transferring a hit needs a proof about that update and how its solution reconstructs on the original formula. The positive-measure result here uses uniform initial phase and unit initial memories.
+* An energy hit, a decoded witness, a robust discretization and a polynomial-time machine are different obligations. The original flow implication to `PequalsNP` has a false antecedent. The proofs supply neither completeness of the hybrid nor an unconditional result on P versus NP.
+
+## Reproduce or query
+
+```sh
+python tools/dependencies.py build --lake-dir lean
+python tools/dependencies.py show shield_unique_support_half_failure --depth 1
+python tools/dependencies.py show claim:32 --depth 1
+python tools/dependencies.py show Q3 --depth 1
+python tools/dependencies.py show shield_memory_geometric --reverse --depth 2
+python tools/dependencies.py show soft_twin_second --external --depth 1
+```
+
+With initialized dependencies, the build compiles only the single canonical source and runs an ephemeral Lean probe. The gzip JSON stores sorted names, interned module and kind names, and adjacency lists for constants in declaration types, bodies and inductive structure. The project-only query is the default. The external flag follows Lean and Mathlib constants. Quote stable IDs in the shell, for example `'#214'`. The registry retains the historical IDs of the two retired positive placeholders. Questions preserve their exact free-text references as well as recognized declaration names. Lean does not check editorial interpretations, literature citations, runtime receipts, or unformalized steps. Source snapshots and Rust execution are evidence of a different kind.
+
+## Pinned build dependencies
+
+| Package | Git revision |
+|---|---|
+| mathlib | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
+| plausible | `054b228ce0ac61d767c6e71ba73a24728f191b72` |
+| LeanSearchClient | `4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9` |
+| importGraph | `8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0` |
+| proofwidgets | `2f0f3520daeac2d9310ff25b7a877a0e5cdaa203` |
+| aesop | `66ff77cf0c4c898799e4b94d14db55f7a02d0c5a` |
+| Qq | `ff055a2fcc835935e0ae607339b455a5f5896b4b` |
+| batteries | `b4b25a3886a16daacaf6615c2eea7170a6e8f458` |
+| Cli | `50810f72af7618bee62fe9800dc26e806c188703` |

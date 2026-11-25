@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
 """Sonnet 2026-11-25: build ledger/B_CLAIM_STATUS_SONNET.md from claims_verbatim_B.tsv and the Lean claimLedger rows 1001..1087.
 Usage: python3 -I tools/bset_registry.py <repo_root> <utc_stamp> <signer>"""
-import collections, os, re, sys
+import collections, json, os, re, sys
 root, stamp, signer = sys.argv[1:4]
 lean = open(os.path.join(root, "lean", "ProjectC.lean"), encoding="utf-8").read()
 tsv = open(os.path.join(root, "ledger", "claims_verbatim_B.tsv"), encoding="utf-8").read().splitlines()[1:]
-def unesc(t): return re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t"}.get(m.group(1), m.group(1)), t)
+# GPT Astra · 2026-11-25T05:40:47Z. The source has occurrence IDs and independently repeated B IDs.
 claims = collections.OrderedDict()
-for l in tsv:
-    i, rep, n, b = l.split("\t", 3); claims.setdefault(int(i), []).append((rep, unesc(b)))
+for line in tsv:
+    occurrence, claim, first, last, raw = line.split("\t", 4)
+    number = int(claim.removeprefix("B-"))
+    tag = json.loads(raw)
+    if not tag.startswith("⟦CLAIM:" + claim):
+        raise ValueError(f"Claim mismatch at occurrence {occurrence}")
+    claims.setdefault(number, []).append((f"occurrence {occurrence}, source lines {first}–{last}", tag))
+if set(claims) != set(range(1, 88)):
+    raise ValueError("Expected B-001 through B-087")
 body = lean[lean.index("def claimLedger"):lean.index("/-- Ledger ids are pairwise distinct")]
 ent = re.compile(r"⟨(\d+),\s*(\w+),\s*\[(.*?)\],\s*\"((?:[^\"\\]|\\.)*)\"⟩", re.S)
 rows = {int(a) - 1000: (b, [x.strip().lstrip("`") for x in c.split(",") if x.strip()], d) for a, b, c, d in ent.findall(body) if 1001 <= int(a) <= 1087}

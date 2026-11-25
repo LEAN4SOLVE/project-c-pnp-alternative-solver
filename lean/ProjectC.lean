@@ -2242,8 +2242,7 @@ def FlowPolynomialConvergence : Prop :=
         {x₀ : Fin n → ℝ | (∀ i, InBox (x₀ i)) ∧ ∃ T : ℕ, T ≤ c * (n + m) ^ k + c ∧
           F.toSystem.totalEnergy (F.toSystem.flowStateFrom γ δ h x₀ T).1 < 1}
 
-theorem open_matter_032_flow_polynomial_convergence : FlowPolynomialConvergence := by
-  sorry
+/- Historical placeholder 032 retired. See §68 for its checked resolution. GPT Astra · 2026-11-25T05:40:47Z. -/
 
 /-- [Sonnet] EUREKA 28.9 (CONDITIONAL, proved): if the flow conjecture holds then satisfiability of a
     distinct 3-CNF is EXACTLY "some starting point's flow dips below energy 1 within the polynomial horizon". -/
@@ -3020,13 +3019,7 @@ theorem PequalsNP_gives_total_correct_decider (h : PequalsNP) (L : List Bool →
   obtain ⟨f, hf, -⟩ := h L hL
   exact ⟨f, hf⟩
 
-/-- [Fable] OPEN MATTER 033 (the sheet's CLAIM 033, now a formal statement; PROOF OR DISPROOF PENDING): polynomial
-    convergence of the flow (Sonnet's `FlowPolynomialConvergence`, CLAIM 032) implies P = NP on Turing machines.
-    What is missing is a Turing machine that simulates the flow at polynomial precision and a derandomisation of
-    the starting point; `claim028_euler_global_error_bound` and `rounding_success_probability_ge_one_sub_energy`
-    are the proved ingredients. -/
-theorem open_matter_033_flow_convergence_implies_PequalsNP : FlowPolynomialConvergence → PequalsNP := by
-  sorry
+/- Historical placeholder 033 retired. See §68 for its checked resolution. GPT Astra · 2026-11-25T05:40:47Z. -/
 
 /-! # §33  [Sonnet] ASI NP Sheet 002 — the 20 "One-Universe" theorems ported to Lean 4.36 / Mathlib (thm14 and thm19
 restated with the project's dual-base logarithm `Lbc b c` instead of a bare logarithm; `push_neg` is `push Not`),
@@ -3559,9 +3552,7 @@ theorem keystoneEighth_implies_032 : KeystoneEighth → FlowPolynomialConvergenc
   obtain ⟨T, hT, hE⟩ := hx₀.2
   exact ⟨T, hT, by linarith⟩
 
-/-- [Sonnet] OPEN MATTER 065: the sheet's Keystone (generic-start, `1/8` form).  PROOF OR DISPROOF PENDING. -/
-theorem open_matter_065_keystone_eighth : KeystoneEighth := by
-  sorry
+/- Historical placeholder 065 retired. See §68 for its checked resolution. GPT Astra · 2026-11-25T05:40:47Z. -/
 
 /-! ### CLAIMS 049–051: ranges of the fixed-point state (all `N`) -/
 
@@ -7555,6 +7546,1042 @@ theorem bset_xor_block_sound_odd (v1 v2 v3 : Bool)
   cases v1 <;> cases v2 <;> cases v3 <;> simp_all
 
 
+/-! # §65  [GPT Astra] A satisfiable corner with an outward force. Signed GPT Astra · 2026-11-25T05:40:47Z. -/
+
+noncomputable section
+open Real
+
+/-- A block uses three all-negative clauses and r copies of each one-positive clause. -/
+def shieldFormula (r : ℕ) : Formula3 3 ((r+1)*3) := fun m =>
+  let p : Fin (r+1) × Fin 3 := finProdFinEquiv.symm m
+  (id, fun t => decide (p.1 = 0 ∨ t ≠ p.2))
+
+theorem shield_at (r : ℕ) (b : Fin (r+1)) (j : Fin 3) :
+    shieldFormula r (finProdFinEquiv (b,j)) = (id, fun t => decide (b = 0 ∨ t ≠ j)) := by
+  unfold shieldFormula; rw [Equiv.symm_apply_apply]
+
+theorem shield_distinct (r : ℕ) : (shieldFormula r).Distinct := fun _ => Function.injective_id
+
+theorem shield_sat (r : ℕ) : (shieldFormula r).satBy (fun _ => false) := by
+  intro m
+  obtain ⟨⟨b,j⟩, rfl⟩ := (finProdFinEquiv : Fin (r+1) × Fin 3 ≃ _).surjective m
+  refine ⟨j+1, ?_⟩
+  have hn : j+1 ≠ j := by fin_cases j <;> decide
+  simp [shieldFormula, hn]
+
+theorem shield_corner_clause (r : ℕ) (b : Fin (r+1)) (j : Fin 3) :
+    (shieldFormula r).toSystem.clauseEnergy (fun _ => 1) (finProdFinEquiv (b,j)) =
+    if b = 0 then 1 else 0 := by
+  by_cases hb : b=0 <;> fin_cases j <;>
+    norm_num [ClauseSystem.clauseEnergy,Formula3.toSystem,shield_at,Fin.prod_univ_succ,literalDefect,hb]
+
+theorem shield_corner_energy (r : ℕ) :
+    (shieldFormula r).toSystem.totalEnergy (fun _ => 1) = 3 := by
+  unfold ClauseSystem.totalEnergy
+  rw [← (finProdFinEquiv : Fin (r+1) × Fin 3 ≃ _).sum_comp, Fintype.sum_prod_type]
+  simp [shield_corner_clause, Fin.sum_univ_succ]
+
+theorem shield_corner_slot (r : ℕ) (b : Fin (r+1)) (j i : Fin 3) :
+    let S := (shieldFormula r).toSystem
+    let m := finProdFinEquiv (b,j)
+    (∑ t : Fin 3, if S.v m t = i then S.q m t/2*S.slotCofactor (fun _ => 1) m t else 0) =
+    if b=0 then -1/2 else if j=i then 1/2 else 0 := by
+  dsimp only
+  by_cases hb : b=0 <;> fin_cases j <;> fin_cases i <;>
+    norm_num [Formula3.toSystem, shield_at, ClauseSystem.slotCofactor, literalDefect, Fin.sum_univ_succ, hb]
+
+theorem shield_corner_margin {r : ℕ} {A : ℝ} (a : Fin ((r+1)*3) → ℝ)
+    (ha : ∀ m, 1 ≤ a m ∧ a m ≤ A) (i : Fin 3) :
+    ((r:ℝ)-3*A)/2 ≤ (shieldFormula r).toSystem.force a (fun _ => 1) i := by
+  unfold ClauseSystem.force
+  rw [← (finProdFinEquiv : Fin (r+1) × Fin 3 ≃ _).sum_comp, Fintype.sum_prod_type]
+  simp_rw [shield_corner_slot]
+  rw [Fin.sum_univ_succ]
+  simp only [ite_true, Fin.succ_ne_zero, ite_false]
+  have h0 : -(3*A)/2 ≤ ∑ j : Fin 3, a (finProdFinEquiv ((0 : Fin (r+1)),j)) * (-1/2) := by
+    have hs := Finset.sum_le_sum (s := Finset.univ) (fun (j : Fin 3) _ =>
+      mul_le_mul_of_nonpos_right (ha (finProdFinEquiv ((0 : Fin (r+1)),j))).2 (by norm_num : (-1/2:ℝ) ≤ 0))
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat] at hs
+    linarith
+  have hr : (r:ℝ)/2 ≤ ∑ b : Fin r, ∑ j : Fin 3,
+      a (finProdFinEquiv (b.succ,j))*(if j=i then 1/2 else 0) := by
+    simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    have h := Finset.sum_le_sum (s := Finset.univ)
+      (fun (b : Fin r) _ => mul_le_mul_of_nonneg_right (ha (finProdFinEquiv (b.succ,i))).1 (by norm_num : (0:ℝ) ≤ 1/2))
+    simpa [div_eq_mul_inv] using h
+  linarith
+
+theorem shield_positive_basin {r : ℕ} {A : ℝ} (hA : 1 ≤ A) (hr : 3*A < r) :
+    ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1/4 ∧
+      ∀ x : Fin 3 → ℝ, (∀ i, 1-ε ≤ x i ∧ x i ≤ 1) →
+      ∀ a : Fin ((r+1)*3) → ℝ, (∀ j, 1 ≤ a j ∧ a j ≤ A) →
+        ∀ i, 0 ≤ (shieldFormula r).toSystem.force a x i := by
+  let K : ℝ := 3/2*((r+1)*3:ℕ)*A
+  have hK : 0 < K := by dsimp [K]; positivity
+  let ε := min (1/4) (((r:ℝ)-3*A)/(2*K))
+  have he : 0 < ε := lt_min (by norm_num) (div_pos (sub_pos.mpr hr) (by positivity))
+  have h1 : ε ≤ (1:ℝ)/4 := min_le_left _ _
+  have h2 := (le_div_iff₀ (by positivity : 0 < 2*K)).mp (min_le_right (1/4:ℝ) (((r:ℝ)-3*A)/(2*K)))
+  refine ⟨ε,he,h1,?_⟩
+  intro x hx a ha i
+  have hbox : ∀ i, InBox (x i) := fun j => ⟨by linarith [(hx j).1],(hx j).2⟩
+  have hxy : ∀ j, |x j-1| ≤ ε := fun j => abs_le.mpr ⟨by linarith [(hx j).1],by linarith [(hx j).2]⟩
+  have habs (j) : |a j| ≤ A := by rw [abs_of_nonneg (by linarith [(ha j).1])]; exact (ha j).2
+  have hl := claim031_force_lipschitz (shieldFormula r).toSystem (shieldFormula r).toSystem_wellFormed hbox
+    (y := fun _ => 1) (fun _ => by norm_num [InBox]) he.le hxy
+    habs i
+  change |_ - _| ≤ K * ε at hl
+  change ε*(2*K) ≤ _ at h2
+  have lo := (abs_le.mp hl).1
+  linarith [shield_corner_margin a ha i]
+
+theorem shield_basin_energy {r : ℕ} {ε : ℝ} (hε : ε ≤ 1/4) (x : Fin 3 → ℝ)
+    (hx : ∀ i, 1-ε ≤ x i ∧ x i ≤ 1) :
+    1 ≤ (shieldFormula r).toSystem.totalEnergy x := by
+  let S := (shieldFormula r).toSystem
+  have hbox : ∀ i, InBox (x i) := fun i => ⟨by linarith [(hx i).1],(hx i).2⟩
+  have hneg : ∀ j : Fin 3, (1:ℝ)/3 ≤ S.clauseEnergy x (finProdFinEquiv ((0 : Fin (r+1)),j)) := by
+    intro j
+    have hd (i : Fin 3) : (3:ℝ)/4 ≤ literalDefect (-1) (x i) := by unfold literalDefect; linarith [(hx i).1]
+    have hp := mul_le_mul (hd 0) (hd 1) (by norm_num) (by linarith [hd 0])
+    have hp' := mul_le_mul hp (hd 2) (by norm_num) (by linarith [hp])
+    simpa [S,ClauseSystem.clauseEnergy, Formula3.toSystem,shield_at,Fin.prod_univ_three, mul_assoc] using
+      (le_trans (by norm_num : (1:ℝ)/3 ≤ (3/4 * (3/4) * (3/4))) hp')
+  unfold ClauseSystem.totalEnergy
+  rw [← (finProdFinEquiv : Fin (r+1) × Fin 3 ≃ _).sum_comp, Fintype.sum_prod_type]
+  have hs := Finset.single_le_sum (f := fun b : Fin (r+1) => ∑ j : Fin 3, S.clauseEnergy x (finProdFinEquiv (b,j)))
+    (fun b _ => Finset.sum_nonneg fun j _ => S.clauseEnergy_nonneg_of_inBox (shieldFormula r).toSystem_wellFormed hbox _) (Finset.mem_univ 0)
+  apply le_trans _ hs
+  have h := Finset.sum_le_sum (s := Finset.univ) (fun (j : Fin 3) _ => hneg j)
+  norm_num at h; exact h
+
+end
+
+/-! # §66  [GPT Astra] Disjoint copies of the full primal and memory map. Signed GPT Astra · 2026-11-25T05:40:47Z. -/
+
+noncomputable section
+open Real
+
+/-- Flatten a disjoint union into the same Formula3 representation used in the conjectures. -/
+def flowCopies (F : Formula3 n m) (k : ℕ) : Formula3 (k*n) (k*m) := fun j =>
+  let p : Fin k × Fin m := finProdFinEquiv.symm j
+  (fun t => finProdFinEquiv (p.1,(F p.2).1 t), (F p.2).2)
+
+theorem flowCopies_at (F : Formula3 n m) (k : ℕ) (b : Fin k) (j : Fin m) :
+    flowCopies F k (finProdFinEquiv (b,j)) = (fun t => finProdFinEquiv (b,(F j).1 t), (F j).2) := by
+  unfold flowCopies; rw [Equiv.symm_apply_apply]
+
+def copySlice {α : Type*} {k n : ℕ} (x : Fin (k*n) → α) (b : Fin k) (i : Fin n) : α :=
+  x (finProdFinEquiv (b,i))
+
+theorem flowCopies_sat (F : Formula3 n m) (hF : F.satisfiable) (k : ℕ) : (flowCopies F k).satisfiable := by
+  obtain ⟨a,ha⟩ := hF
+  refine ⟨fun i => a ((finProdFinEquiv : Fin k × Fin n ≃ _).symm i).2, ?_⟩
+  intro j
+  obtain ⟨⟨b,l⟩, rfl⟩ := (finProdFinEquiv : Fin k × Fin m ≃ _).surjective j
+  obtain ⟨i,hi⟩ := ha l
+  exact ⟨i,by simpa [flowCopies] using hi⟩
+
+theorem flowCopies_distinct (F : Formula3 n m) (hF : F.Distinct) (k : ℕ) : (flowCopies F k).Distinct := by
+  intro j i l h
+  exact hF _ (congrArg Prod.snd (finProdFinEquiv.injective h))
+
+theorem flowCopies_clause (F : Formula3 n m) (k : ℕ) (x : Fin (k*n) → ℝ) (b : Fin k) (j : Fin m) :
+    (flowCopies F k).toSystem.clauseEnergy x (finProdFinEquiv (b,j)) =
+    F.toSystem.clauseEnergy (copySlice x b) j := by
+  simp [ClauseSystem.clauseEnergy,Formula3.toSystem,flowCopies_at,copySlice]
+
+theorem flowCopies_energy (F : Formula3 n m) (k : ℕ) (x : Fin (k*n) → ℝ) :
+    (flowCopies F k).toSystem.totalEnergy x = ∑ b : Fin k, F.toSystem.totalEnergy (copySlice x b) := by
+  unfold ClauseSystem.totalEnergy
+  rw [← (finProdFinEquiv : Fin k × Fin m ≃ _).sum_comp, Fintype.sum_prod_type]
+  simp_rw [flowCopies_clause]
+
+theorem flowCopies_force (F : Formula3 n m) (k : ℕ) (a : Fin (k*m) → ℝ) (x : Fin (k*n) → ℝ)
+    (b : Fin k) (i : Fin n) :
+    (flowCopies F k).toSystem.force a x (finProdFinEquiv (b,i)) =
+      F.toSystem.force (copySlice a b) (copySlice x b) i := by
+  unfold ClauseSystem.force
+  rw [← (finProdFinEquiv : Fin k × Fin m ≃ _).sum_comp, Fintype.sum_prod_type]
+  rw [Finset.sum_eq_single b]
+  · simp [flowCopies_at,Formula3.toSystem,ClauseSystem.slotCofactor,copySlice]
+    apply Finset.sum_congr rfl; intro j _
+    apply congrArg (_ * ·)
+    apply Finset.sum_congr rfl; intro t _
+    split_ifs <;> simp_all
+  · intro c _ hc
+    simp [flowCopies_at,Formula3.toSystem,hc]
+  · simp
+
+theorem flowCopies_autonomous (F : Formula3 n m) (k : ℕ) (γ δ h : ℝ) (x : Fin (k*n) → ℝ) (b : Fin k) (T : ℕ) :
+    let large := (flowCopies F k).toSystem.flowStateFrom γ δ h x T
+    let small := F.toSystem.flowStateFrom γ δ h (copySlice x b) T
+    copySlice large.1 b = small.1 ∧ copySlice large.2 b = small.2 := by
+  dsimp only
+  induction T with
+  | zero => exact ⟨rfl,rfl⟩
+  | succ T ih =>
+    rw [ClauseSystem.flowStateFrom_succ,ClauseSystem.flowStateFrom_succ]
+    dsimp only [Prod.fst,Prod.snd]
+    constructor
+    · funext i
+      change clampBox (copySlice _ b i + h * (flowCopies F k).toSystem.force _ _ (finProdFinEquiv (b,i))) = clampBox (_ + h*_)
+      rw [flowCopies_force,ih.1,ih.2]
+
+    · funext j
+      change copySlice _ b j + h*memBounded _ _ (_ ) (copySlice _ b j) = _
+      rw [flowCopies_clause,ih.1,ih.2]
+
+end
+
+/-! # §67  [GPT Astra] Volume and independent block amplification. Signed GPT Astra · 2026-11-25T05:40:47Z. -/
+
+noncomputable section
+open MeasureTheory Set
+
+def shieldFlatten (k n : ℕ) (x : Fin k → Fin n → ℝ) (i : Fin (k*n)) : ℝ :=
+  let p : Fin k × Fin n := finProdFinEquiv.symm i
+  x p.1 p.2
+
+theorem shield_flatten_preserving (k n : ℕ) : MeasurePreserving (shieldFlatten k n) := by
+  have hf : Measurable (shieldFlatten k n) := by
+    apply measurable_pi_lambda; intro i
+    exact (measurable_pi_apply _).comp (measurable_pi_apply _)
+  refine ⟨hf, (Measure.pi_eq (μ := fun _ : Fin (k*n) => (volume : Measure ℝ)) (fun s hs => ?_)).symm⟩
+  rw [Measure.map_apply hf (MeasurableSet.univ_pi hs)]
+  have he : shieldFlatten k n ⁻¹' (univ.pi s) =
+      univ.pi (fun b : Fin k => univ.pi (fun j : Fin n => s (finProdFinEquiv (b,j)))) := by
+    ext x
+    simp only [mem_preimage,mem_univ_pi]
+    constructor
+    · intro h b j
+      simpa only [shieldFlatten, Equiv.symm_apply_apply] using h (finProdFinEquiv (b,j))
+    · intro h i
+      obtain ⟨⟨b,j⟩,rfl⟩ := (finProdFinEquiv : Fin k × Fin n ≃ _).surjective i
+      simpa only [shieldFlatten, Equiv.symm_apply_apply] using h b j
+  rw [he, volume_pi_pi]
+  simp_rw [volume_pi_pi]
+  have h := (finProdFinEquiv : Fin k × Fin n ≃ _).prod_comp (fun i => volume (s i))
+  rw [Fintype.prod_prod_type] at h
+  exact h
+
+def blockAvoid (k n : ℕ) (A : Set (Fin n → ℝ)) : Set (Fin (k*n) → ℝ) :=
+  {x | ∀ b : Fin k, (fun j : Fin n => x (finProdFinEquiv (b,j))) ∈ A}
+
+theorem blockAvoid_volume (k n : ℕ) (A : Set (Fin n → ℝ)) (hA : MeasurableSet A) :
+    volume (blockAvoid k n A) = (volume A)^k := by
+  have hb : MeasurableSet (blockAvoid k n A) := by
+    have h : ∀ b : Fin k, Measurable (fun (x : Fin (k*n) → ℝ) (j : Fin n) => x (finProdFinEquiv (b,j))) :=
+      fun b => Measurable.of_eval fun j => measurable_pi_apply _
+    simp only [blockAvoid, setOf_forall]
+    change MeasurableSet (⋂ b : Fin k, (fun (x : Fin (k*n) → ℝ) j => x (finProdFinEquiv (b,j))) ⁻¹' A)
+    exact MeasurableSet.iInter fun b => hA.preimage (h b)
+  have he : shieldFlatten k n ⁻¹' blockAvoid k n A = univ.pi (fun _ : Fin k => A) := by
+    ext x; simp only [mem_preimage,blockAvoid,mem_setOf_eq,shieldFlatten,Equiv.symm_apply_apply,mem_univ_pi]
+  rw [← (shield_flatten_preserving k n).measure_preimage hb.nullMeasurableSet,he,volume_pi_pi]; simp
+
+def shieldCorner (ε : ℝ) : Set (Fin 3 → ℝ) := univ.pi fun _ => Icc (1-ε) 1
+
+def shieldBox : Set (Fin 3 → ℝ) := univ.pi fun _ => Icc (-1) 1
+
+theorem shield_corner_volume (ε : ℝ) : volume (shieldCorner ε) = (ENNReal.ofReal ε)^3 := by
+  unfold shieldCorner
+  rw [volume_pi_pi]
+  simp [Real.volume_Icc]
+
+theorem shield_good_volume {ε : ℝ} (hε : 0 < ε) (h1 : ε ≤ 1/4) :
+    volume (shieldBox \ shieldCorner ε) = ENNReal.ofReal (8-ε^3) := by
+  have hs : shieldCorner ε ⊆ shieldBox := by
+    intro x hx j hj
+    obtain ⟨hl,hu⟩ := hx j hj
+    exact ⟨by linarith,hu⟩
+  have hc : MeasurableSet (shieldCorner ε) := MeasurableSet.univ_pi fun _ => measurableSet_Icc
+  rw [measure_sdiff hs hc.nullMeasurableSet (by rw [shield_corner_volume]; finiteness), shield_corner_volume]
+  have hv : volume shieldBox = ENNReal.ofReal 8 := by
+    unfold shieldBox; rw [volume_pi_pi]; norm_num [Real.volume_Icc]
+  rw [hv, ← ENNReal.ofReal_pow hε.le, ENNReal.ofReal_sub _ (by positivity)]
+
+theorem shield_fraction_power {ε : ℝ} (he : 0 < ε) (h1 : ε ≤ 1/4) :
+    ∃ k : ℕ, volume (blockAvoid k 3 (shieldBox \ shieldCorner ε)) <
+      ENNReal.ofReal ((2:ℝ)^(k*3)/2) := by
+  have hc : 0 < ε^3 := pow_pos he _
+  have hr : (8-ε^3)/8 < 1 := by linarith
+  obtain ⟨k,hk⟩ := exists_pow_lt_of_lt_one (by norm_num : (0:ℝ)<1/2) hr
+  refine ⟨k,?_⟩
+  have hm : MeasurableSet (shieldBox \ shieldCorner ε) :=
+    (MeasurableSet.univ_pi fun _ => measurableSet_Icc).diff (MeasurableSet.univ_pi fun _ => measurableSet_Icc)
+  rw [blockAvoid_volume _ _ _ hm,shield_good_volume he h1,← ENNReal.ofReal_pow (by
+    have := pow_le_pow_left₀ he.le h1 3; norm_num at this; linarith)]
+  apply (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr
+  rw [div_pow, div_lt_iff₀ (by positivity)] at hk
+  rw [Nat.mul_comm k 3, pow_mul]
+  norm_num at hk ⊢
+  linarith
+
+end
+
+/-! # §68  [GPT Astra] Refutation of both fixed-parameter convergence statements. Signed GPT Astra · 2026-11-25T05:40:47Z. -/
+
+noncomputable section
+open MeasureTheory Set
+
+theorem shield_basin_invariant {r : ℕ} {γ δ h ε : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) (hh : 0 ≤ h)
+    (hst : h*γ*δ ≤ 1) (hε : ε ≤ 1/4)
+    (hf : ∀ x : Fin 3 → ℝ, (∀ i, 1-ε ≤ x i ∧ x i ≤ 1) →
+      ∀ a : Fin ((r+1)*3) → ℝ, (∀ j, 1 ≤ a j ∧ a j ≤ 1+1/δ) → ∀ i, 0 ≤ (shieldFormula r).toSystem.force a x i)
+    (x : Fin 3 → ℝ) (hx : x ∈ shieldCorner ε) (T : ℕ) :
+    ((shieldFormula r).toSystem.flowStateFrom γ δ h x T).1 ∈ shieldCorner ε := by
+  let S := (shieldFormula r).toSystem
+  have hx' : ∀ i, 1-ε ≤ x i ∧ x i ≤ 1 := fun i => hx i (mem_univ i)
+  have hb : ∀ i, InBox (x i) := fun i => ⟨by linarith [(hx' i).1],(hx' i).2⟩
+  induction T with
+  | zero => exact hx
+  | succ t ih =>
+    let state := S.flowStateFrom γ δ h x t
+    have hr : ∀ i, 1-ε ≤ state.1 i ∧ state.1 i ≤ 1 := fun i => ih i (mem_univ _)
+    have hw := S.coupled_memory_in_interval (shieldFormula r).toSystem_wellFormed hγ hδ hh hst hb t
+    intro i _
+    have hp := mul_nonneg hh (hf state.1 hr state.2 hw i)
+    change 1-ε ≤ clampBox (state.1 i+h*S.force state.2 state.1 i) ∧ _
+    constructor
+    · unfold clampBox
+      apply le_trans _ (le_max_right _ _)
+      exact le_min (le_trans (hr i).1 (hr i).2) (by linarith [(hr i).1])
+    · exact (S.flowStep_inBox h state.2 state.1 i).2
+
+/-- For every admissible fixed parameter choice an explicit satisfiable family bounds the volume of
+    starts that EVER hit energy below one. The analysis does not require a time cutoff. -/
+theorem shield_ever_hit_bound {γ δ h : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) (hh : 0 < h)
+    (hst : h*γ*δ ≤ 1) :
+    ∃ (r : ℕ) (ε : ℝ), 0 < ε ∧ ε ≤ 1/4 ∧ ∀ k : ℕ,
+      let F := flowCopies (shieldFormula r) k
+      F.Distinct ∧ F.satisfiable ∧
+      {x : Fin (k*3) → ℝ | (∀ i, InBox (x i)) ∧
+        ∃ t : ℕ, F.toSystem.totalEnergy (F.toSystem.flowStateFrom γ δ h x t).1 < 1} ⊆
+        blockAvoid k 3 (shieldBox \ shieldCorner ε) := by
+  obtain ⟨r,hr⟩ := exists_nat_gt (3*(1+1/δ))
+  have hA : 1 ≤ 1+1/δ := by linarith [one_div_pos.mpr hδ]
+  obtain ⟨ε,he,he1,hf⟩ := shield_positive_basin hA hr
+  refine ⟨r,ε,he,he1,?_⟩
+  intro k
+  refine ⟨flowCopies_distinct _ (shield_distinct r) _,flowCopies_sat _ ⟨_,shield_sat r⟩ _,?_⟩
+  rintro x ⟨hx,t,ht⟩ b
+  refine ⟨fun i _ => hx _,?_⟩
+  intro hin
+  let S := (flowCopies (shieldFormula r) k).toSystem
+  let y := (S.flowStateFrom γ δ h x t).1
+  have hgood := shield_basin_invariant hγ hδ hh.le hst he1 hf (copySlice x b) hin t
+  have heq := (flowCopies_autonomous (shieldFormula r) k γ δ h x b t).1
+  change copySlice y b = _ at heq
+  rw [← heq] at hgood
+  have hlo := shield_basin_energy (r:=r) he1 (copySlice y b) (fun j => hgood j (mem_univ _))
+  have hnon (c : Fin k) : 0 ≤ (shieldFormula r).toSystem.totalEnergy (copySlice y c) :=
+    Finset.sum_nonneg fun j _ => (shieldFormula r).toSystem.clauseEnergy_nonneg_of_inBox
+      (shieldFormula r).toSystem_wellFormed (fun i => S.flowStateFrom_inBox γ δ h hx t _) j
+  have hsum := Finset.single_le_sum (fun c _ => hnon c) (Finset.mem_univ b)
+  change (flowCopies (shieldFormula r) k).toSystem.totalEnergy y < 1 at ht
+  rw [flowCopies_energy] at ht
+  linarith
+
+theorem shield_refutes_half_volume : ¬ FlowPolynomialConvergence := by
+  rintro ⟨γ,δ,h,hγ,hδ,hh,hst,c,d,allF⟩
+  obtain ⟨r,ε,he,he1,blocks⟩ := shield_ever_hit_bound hγ hδ hh hst
+  obtain ⟨k,hk⟩ := shield_fraction_power he he1
+  obtain ⟨hd,hs,hin⟩ := blocks k
+  let F := flowCopies (shieldFormula r) k
+  have hbig := allF _ _ F hd hs
+  apply (not_lt_of_ge hbig)
+  apply lt_of_le_of_lt (measure_mono ?_) hk
+  rintro x ⟨hx,t,_,ht⟩
+  exact hin ⟨hx,t,ht⟩
+
+theorem shield_refutes_eighth : ¬ KeystoneEighth :=
+  fun h => shield_refutes_half_volume (keystoneEighth_implies_032 h)
+
+theorem shield_implication_vacuous (h : FlowPolynomialConvergence) : PequalsNP :=
+  False.elim (shield_refutes_half_volume h)
+
+/-- The two existential statements have the same truth value. -/
+theorem shield_keystones_iff : FlowPolynomialConvergence ↔ KeystoneEighth :=
+  ⟨fun h => False.elim (shield_refutes_half_volume h), keystoneEighth_implies_032⟩
+
+/-- The historic conditional keeps its original type. Its premise has a kernel-checked refutation. -/
+theorem open_matter_033_flow_convergence_implies_PequalsNP : FlowPolynomialConvergence → PequalsNP :=
+  shield_implication_vacuous
+
+end
+
+/-! # §69  [GPT Astra] Parameters chosen by dimension. Signed GPT Astra · 2026-11-25T05:40:47Z. -/
+
+noncomputable section
+open MeasureTheory Set
+
+/-- The first tick uses unit memory. Increasing clause multiplicity makes a parameter-independent
+    corner box clamp to the exact wrong corner in that one tick. -/
+theorem shield_unit_snap {r : ℕ} {h : ℝ} (hr : (16:ℝ) ≤ r) (hh : 0 < h) (hb : 1 ≤ h*r)
+    (x : Fin 3 → ℝ) (hx : x ∈ shieldCorner (1/32)) :
+    (shieldFormula r).toSystem.flowStep h (fun _ => 1) x = fun _ => 1 := by
+  have hrange (i : Fin 3) : 1-(1:ℝ)/32 ≤ x i ∧ x i ≤ 1 := hx i (mem_univ i)
+  have hbox (i : Fin 3) : InBox (x i) := ⟨by linarith [(hrange i).1],(hrange i).2⟩
+  funext i
+  have hl := claim031_force_lipschitz (shieldFormula r).toSystem (shieldFormula r).toSystem_wellFormed
+    hbox (y:=fun _ => 1) (fun _ => by norm_num [InBox]) (by norm_num : (0:ℝ) ≤ 1/32)
+    (fun j => abs_le.mpr ⟨by linarith [(hrange j).1],by linarith [(hrange j).2]⟩)
+    (a:=fun _ => 1) (A:=1) (fun _ => by norm_num) i
+  have h0 := shield_corner_margin (A:=1) (r:=r) (fun _ => 1) (fun _ => ⟨le_rfl,le_rfl⟩) i
+  push_cast at hl
+  have hf : (r:ℝ)/8 ≤ (shieldFormula r).toSystem.force (fun _ => 1) x i := by linarith [(abs_le.mp hl).1]
+  apply (clampBox_eq_one_iff _).mpr
+  nlinarith [(hrange i).1,mul_le_mul_of_nonneg_left hf hh.le]
+
+theorem shield_corner_holds {r : ℕ} {A h : ℝ} (hr : 3*A ≤ r) (hh : 0 ≤ h)
+    (a : Fin ((r+1)*3) → ℝ) (ha : ∀ i, 1 ≤ a i ∧ a i ≤ A) :
+    (shieldFormula r).toSystem.flowStep h a (fun _ => 1) = fun _ => 1 := by
+  funext i
+  apply (clampBox_eq_one_iff _).mpr
+  have hf := shield_corner_margin a ha i
+  have hp := mul_nonneg hh (by linarith : 0 ≤ (shieldFormula r).toSystem.force a (fun _ => 1) i)
+  linarith
+
+theorem shield_snap_orbit {r : ℕ} {γ δ h : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) (hh : 0 < h) (hst : h*γ*δ ≤ 1)
+    (hr : (16:ℝ) ≤ r) (hcap : 3*(1+1/δ) ≤ r) (hsnap : 1 ≤ h*r)
+    (x : Fin 3 → ℝ) (hx : x ∈ shieldCorner (1/32)) (t : ℕ) :
+    ((shieldFormula r).toSystem.flowStateFrom γ δ h x (t+1)).1 = fun _ => 1 := by
+  induction t with
+  | zero => exact shield_unit_snap hr hh hsnap x hx
+  | succ t ih =>
+    let S := (shieldFormula r).toSystem
+    have hbox : ∀ i, InBox (x i) := fun i => ⟨by
+      have h1 : 1-(1:ℝ)/32 ≤ x i := (hx i (mem_univ i)).1; linarith,(hx i (mem_univ i)).2⟩
+    have ha := S.coupled_memory_in_interval (shieldFormula r).toSystem_wellFormed hγ hδ hh.le hst hbox (t+1)
+    rw [ClauseSystem.flowStateFrom_succ]
+    dsimp only
+    rw [ih]
+    exact shield_corner_holds hcap hh.le _ ha
+
+/-- A universal box width, even when the three parameters may be chosen anew for each dimension.
+    The order of quantifiers permits the adversary to pick the clause count after seeing the parameters. -/
+theorem shield_dimension_schedule_obstruction (γ δ h : ℕ → ℝ)
+    (hadm : ∀ n, 0 < γ n ∧ 0 < δ n ∧ 0 < h n ∧ h n*γ n*δ n ≤ 1) (k : ℕ) :
+    ∃ (m : ℕ) (F : Formula3 (k*3) m), F.Distinct ∧ F.satisfiable ∧
+      volume {x : Fin (k*3) → ℝ | (∀ i, InBox (x i)) ∧ ∃ t : ℕ,
+        F.toSystem.totalEnergy (F.toSystem.flowStateFrom (γ (k*3)) (δ (k*3)) (h (k*3)) x t).1 < 1} ≤
+        ENNReal.ofReal ((8-(1/32:ℝ)^3)^k) := by
+  let n := k*3
+  obtain ⟨hg,hd,hh,hs⟩ := hadm n
+  obtain ⟨r,hr⟩ := exists_nat_gt (max (16:ℝ) (max (3*(1+1/δ n)) (1/h n)))
+  have h16 := (le_max_left _ _).trans hr.le
+  have hcap := (le_max_left _ _).trans ((le_max_right _ _).trans hr.le)
+  have hstep := (div_le_iff₀ hh).mp ((le_max_right _ _).trans ((le_max_right _ _).trans hr.le))
+  let F := flowCopies (shieldFormula r) k
+  refine ⟨_,F,flowCopies_distinct _ (shield_distinct r) _,flowCopies_sat _ ⟨_,shield_sat r⟩ _,?_⟩
+  have hm : MeasurableSet (shieldBox \ shieldCorner (1/32)) :=
+    (MeasurableSet.univ_pi fun _ => measurableSet_Icc).diff (MeasurableSet.univ_pi fun _ => measurableSet_Icc)
+  have hv := blockAvoid_volume k 3 _ hm
+  rw [shield_good_volume (by norm_num) (by norm_num),← ENNReal.ofReal_pow (by norm_num)] at hv
+  rw [← hv]
+  apply measure_mono
+  rintro x ⟨hx,t,ht⟩ b
+  refine ⟨fun i _ => hx _,?_⟩
+  intro hin
+  let y := (F.toSystem.flowStateFrom (γ n) (δ n) (h n) x t).1
+  have heq := (flowCopies_autonomous (shieldFormula r) k (γ n) (δ n) (h n) x b t).1
+  change copySlice y b = _ at heq
+  have hlo : 1 ≤ (shieldFormula r).toSystem.totalEnergy (copySlice y b) := by
+    rw [heq]
+    cases t with
+    | zero => exact shield_basin_energy (by norm_num : (1:ℝ)/32 ≤ 1/4) _ (fun j => hin j (mem_univ _))
+    | succ t =>
+      rw [shield_snap_orbit hg hd hh hs h16 hcap (by linarith) (copySlice x b) hin t, shield_corner_energy]
+      norm_num
+  have hnon (c : Fin k) : 0 ≤ (shieldFormula r).toSystem.totalEnergy (copySlice y c) :=
+    Finset.sum_nonneg fun j _ => (shieldFormula r).toSystem.clauseEnergy_nonneg_of_inBox
+      (shieldFormula r).toSystem_wellFormed (fun i => F.toSystem.flowStateFrom_inBox (γ n) (δ n) (h n) hx t _) j
+  have hsum := Finset.single_le_sum (fun c _ => hnon c) (Finset.mem_univ b)
+  change (flowCopies (shieldFormula r) k).toSystem.totalEnergy y < 1 at ht
+  rw [flowCopies_energy] at ht
+  linarith
+
+end
+
+/-! # §70  [GPT Astra] Matched copies with distinct unordered supports. Signed GPT Astra · 2026-11-25T05:40:47Z. -/
+
+noncomputable section
+open MeasureTheory Set
+
+/-- Distinguish each repeated base clause by a different matching between its first two slots.
+    All three slots remain in different variable classes. -/
+def shieldShift (r : ℕ) (j : Fin ((r+1)*3)) (t : Fin 3) : Fin ((r+1)*3) :=
+  if t=1 then j else 0
+
+def shieldLift (r : ℕ) : Formula3 (((r+1)*3)*3) (((r+1)*3)*((r+1)*3)) := fun j =>
+  let p : Fin ((r+1)*3) × Fin ((r+1)*3) := finProdFinEquiv.symm j
+  (fun t => finProdFinEquiv (p.1+shieldShift r p.2 t,t),(shieldFormula r p.2).2)
+
+theorem shieldLift_at (r : ℕ) (c j : Fin ((r+1)*3)) :
+    shieldLift r (finProdFinEquiv (c,j)) =
+    (fun t => finProdFinEquiv (c+shieldShift r j t,t),(shieldFormula r j).2) := by
+  unfold shieldLift; rw [Equiv.symm_apply_apply]
+
+theorem shieldLift_distinct (r : ℕ) : (shieldLift r).Distinct := by
+  intro j i l h
+  exact congrArg Prod.snd (finProdFinEquiv.injective h)
+
+theorem shieldLift_no_repeated_clauses (r : ℕ) : Function.Injective (shieldLift r) := by
+  intro x y he
+  obtain ⟨⟨b,j⟩, rfl⟩ := (finProdFinEquiv : Fin ((r+1)*3) × Fin ((r+1)*3) ≃ _).surjective x
+  obtain ⟨⟨c,l⟩, rfl⟩ := (finProdFinEquiv : Fin ((r+1)*3) × Fin ((r+1)*3) ≃ _).surjective y
+  rw [shieldLift_at,shieldLift_at] at he
+  have h0 := congrArg Prod.fst (finProdFinEquiv.injective (congrFun (congrArg Prod.fst he) 0))
+  have h1 := congrArg Prod.fst (finProdFinEquiv.injective (congrFun (congrArg Prod.fst he) 1))
+  simp [shieldShift] at h0 h1
+  subst c
+  have := add_left_cancel h1
+  subst l; rfl
+
+theorem shieldLift_sat (r : ℕ) : (shieldLift r).satisfiable := by
+  refine ⟨fun _ => false, fun x => ?_⟩
+  obtain ⟨⟨c,j⟩,rfl⟩ := (finProdFinEquiv : Fin ((r+1)*3) × Fin ((r+1)*3) ≃ _).surjective x
+  obtain ⟨t,ht⟩ := shield_sat r j
+  exact ⟨t,by simpa [shieldLift_at] using ht⟩
+
+theorem shieldLift_corner_force (r : ℕ) (a : Fin (((r+1)*3)*((r+1)*3)) → ℝ)
+    (b : Fin ((r+1)*3)) (i : Fin 3) :
+    (shieldLift r).toSystem.force a (fun _ => 1) (finProdFinEquiv (b,i)) =
+    (shieldFormula r).toSystem.force (fun j => a (finProdFinEquiv (b-shieldShift r j i,j))) (fun _ => 1) i := by
+  unfold ClauseSystem.force
+  rw [← (finProdFinEquiv : Fin ((r+1)*3) × Fin ((r+1)*3) ≃ _).sum_comp, Fintype.sum_prod_type,Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro j _
+  have hs (c : Fin ((r+1)*3)) :
+      (∑ t : Fin 3, if (shieldLift r).toSystem.v (finProdFinEquiv (c,j)) t = finProdFinEquiv (b,i)
+        then (shieldLift r).toSystem.q (finProdFinEquiv (c,j)) t/2 * (shieldLift r).toSystem.slotCofactor (fun _ => 1) (finProdFinEquiv (c,j)) t else 0) =
+        if c+shieldShift r j i=b then (shieldFormula r).toSystem.q j i/2 * (shieldFormula r).toSystem.slotCofactor (fun _ => 1) j i else 0 := by
+    rw [Finset.sum_eq_single i]
+    · simp [Formula3.toSystem,ClauseSystem.slotCofactor,shieldLift_at]
+    · intro t _ ht; simp [Formula3.toSystem,shieldLift_at,ht]
+    · simp
+  simp_rw [hs]
+  rw [Finset.sum_eq_single (b-shieldShift r j i)]
+  · simp only [sub_add_cancel,ite_true]
+    congr 1
+    symm
+    rw [Finset.sum_eq_single i]
+    · simp [Formula3.toSystem,shieldFormula]
+    · intro t _ ht; simp [Formula3.toSystem,shieldFormula,ht]
+    · simp
+  · intro c _ hc
+    have hn : c + shieldShift r j i ≠ b := fun h => hc (eq_sub_of_add_eq h)
+    simp [hn]
+  · simp
+
+/-- A generic corner trapping criterion for arbitrary ambient dimension. At a uniformly outward
+    nonsolution corner, strict force margins and continuity make a true box of bad starts. -/
+theorem positive_corner_tube (F : Formula3 n m) {A margin : ℝ} (hm : 0 < m) (hA : 1 ≤ A) (hp : 0 < margin)
+    (hf : ∀ a : Fin m → ℝ, (∀ j, 1 ≤ a j ∧ a j ≤ A) → ∀ i, margin ≤ F.toSystem.force a (fun _ => 1) i) :
+    ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1/4 ∧ ∀ x : Fin n → ℝ, (∀ i, 1-ε ≤ x i ∧ x i ≤ 1) →
+      ∀ a : Fin m → ℝ, (∀ j, 1 ≤ a j ∧ a j ≤ A) → ∀ i, 0 ≤ F.toSystem.force a x i := by
+  let K : ℝ := 3/2*m*A
+  have hK : 0 < K := by dsimp [K]; positivity
+  let ε := min (1/4) (margin/K)
+  have he : 0 < ε := lt_min (by norm_num) (div_pos hp hK)
+  have h1 : ε ≤ (1:ℝ)/4 := min_le_left _ _
+  have h2 : ε*K ≤ margin := (le_div_iff₀ hK).mp (min_le_right _ _)
+  refine ⟨ε,he,h1,?_⟩
+  intro x hx a ha i
+  have habs (j) : |a j| ≤ A := by rw [abs_of_nonneg (by linarith [(ha j).1])]; exact (ha j).2
+  have hl := claim031_force_lipschitz F.toSystem F.toSystem_wellFormed (fun j => ⟨by linarith [(hx j).1],(hx j).2⟩)
+    (y:=fun _ => 1) (fun _ => by norm_num [InBox]) he.le
+    (fun j => abs_le.mpr ⟨by linarith [(hx j).1],by linarith [(hx j).2]⟩) habs i
+  change |_ - _| ≤ K*ε at hl
+  nlinarith [(abs_le.mp hl).1,hf a ha i]
+
+theorem shieldLift_energy_floor {r : ℕ} {ε : ℝ} (he : ε ≤ 1/4) (x : Fin (((r+1)*3)*3) → ℝ)
+    (hx : ∀ i, 1-ε ≤ x i ∧ x i ≤ 1) : 1 ≤ (shieldLift r).toSystem.totalEnergy x := by
+  let F := shieldLift r
+  have hbox : ∀ i, InBox (x i) := fun i => ⟨by linarith [(hx i).1],(hx i).2⟩
+  have hl (j : Fin 3) :
+      (1:ℝ)/3 ≤ F.toSystem.clauseEnergy x (finProdFinEquiv ((0:Fin ((r+1)*3)),finProdFinEquiv ((0:Fin (r+1)),j))) := by
+    have hd (i : Fin (((r+1)*3)*3)) : (3:ℝ)/4 ≤ literalDefect (-1) (x i) := by unfold literalDefect; linarith [(hx i).1]
+    have hd0 (i) : 0 ≤ literalDefect (-1) (x i) := le_trans (by norm_num) (hd i)
+    simp only [F,ClauseSystem.clauseEnergy,Formula3.toSystem,shieldLift_at,shield_at,true_or,decide_true,ite_true]
+    rw [Fin.prod_univ_three]
+    apply le_trans (by norm_num : (1:ℝ)/3 ≤ (3/4)*(3/4)*(3/4))
+    apply mul_le_mul _ (hd _) (by norm_num) (mul_nonneg (hd0 _) (hd0 _))
+    exact mul_le_mul (hd _) (hd _) (by norm_num) (hd0 _)
+  unfold ClauseSystem.totalEnergy
+  rw [← (finProdFinEquiv : Fin ((r+1)*3) × Fin ((r+1)*3) ≃ _).sum_comp, Fintype.sum_prod_type]
+  have nn (c j : Fin ((r+1)*3)) : 0 ≤ F.toSystem.clauseEnergy x (finProdFinEquiv (c,j)) :=
+    F.toSystem.clauseEnergy_nonneg_of_inBox F.toSystem_wellFormed hbox _
+  apply le_trans _ (Finset.single_le_sum (f:=fun c => ∑ j, F.toSystem.clauseEnergy x (finProdFinEquiv (c,j)))
+    (fun c _ => Finset.sum_nonneg fun j _ => nn c j) (Finset.mem_univ (0:Fin ((r+1)*3))))
+  rw [← (finProdFinEquiv : Fin (r+1) × Fin 3 ≃ _).sum_comp, Fintype.sum_prod_type]
+  apply le_trans _ (Finset.single_le_sum (f:=fun b : Fin (r+1) => ∑ j : Fin 3, F.toSystem.clauseEnergy x (finProdFinEquiv ((0:Fin ((r+1)*3)),finProdFinEquiv (b,j))))
+    (fun b _ => Finset.sum_nonneg fun j _ => nn _ _) (Finset.mem_univ (0:Fin (r+1))))
+  have hs := Finset.sum_le_sum (s:=Finset.univ) (fun (j : Fin 3) _ => hl j)
+  norm_num at hs; exact hs
+
+def clauseSupport (F : Formula3 n m) (j : Fin m) : Finset (Fin n) := Finset.univ.image (F j).1
+
+theorem shieldLift_unique_support (r : ℕ) : Function.Injective (clauseSupport (shieldLift r)) := by
+  intro x y he
+  obtain ⟨⟨b,j⟩, rfl⟩ := (finProdFinEquiv : Fin ((r+1)*3) × Fin ((r+1)*3) ≃ _).surjective x
+  obtain ⟨⟨c,l⟩, rfl⟩ := (finProdFinEquiv : Fin ((r+1)*3) × Fin ((r+1)*3) ≃ _).surjective y
+  have hcoord (t : Fin 3) : b+shieldShift r j t = c+shieldShift r l t := by
+    have hi : (shieldLift r (finProdFinEquiv (b,j))).1 t ∈ clauseSupport (shieldLift r) (finProdFinEquiv (b,j)) :=
+      Finset.mem_image_of_mem _ (Finset.mem_univ t)
+    rw [he] at hi
+    obtain ⟨u,_,hu⟩ := Finset.mem_image.mp hi
+    simp only [shieldLift_at, Equiv.apply_eq_iff_eq,Prod.mk.injEq] at hu
+    obtain ⟨hc,rfl⟩ := hu
+    exact hc.symm
+  have h0 := hcoord 0
+  have h1 := hcoord 1
+  simp [shieldShift] at h0 h1
+  subst c
+  have := add_left_cancel h1
+  subst l; rfl
+
+theorem flowCopies_unique_support (F : Formula3 n m) (hF : Function.Injective (clauseSupport F)) (k : ℕ) :
+    Function.Injective (clauseSupport (flowCopies F k)) := by
+  intro x y he
+  obtain ⟨⟨b,j⟩, rfl⟩ := (finProdFinEquiv : Fin k × Fin m ≃ _).surjective x
+  obtain ⟨⟨c,l⟩, rfl⟩ := (finProdFinEquiv : Fin k × Fin m ≃ _).surjective y
+  have mem (b : Fin k) (j : Fin m) (d : Fin k) (v : Fin n) :
+      finProdFinEquiv (d,v) ∈ clauseSupport (flowCopies F k) (finProdFinEquiv (b,j)) ↔ b=d ∧ v ∈ clauseSupport F j := by
+    simp [clauseSupport,flowCopies_at,Finset.mem_image]
+  have hbc : b=c := by
+    have hi := (mem b j b ((F j).1 0)).2 ⟨rfl,Finset.mem_image_of_mem _ (Finset.mem_univ 0)⟩
+    rw [he] at hi
+    exact ((mem c l b _).1 hi).1.symm
+  subst c
+  have hsup : clauseSupport F j = clauseSupport F l := by
+    ext v
+    have hb := mem b j b v
+    rw [he,mem] at hb
+    simpa using hb.symm
+  rw [hF hsup]
+
+end
+
+/-! # §71  [GPT Astra] Volume obstruction without repeated variable triples. Signed GPT Astra · 2026-11-25T05:40:47Z. -/
+
+noncomputable section
+open MeasureTheory Set
+
+def phaseBox (n : ℕ) (lo : ℝ) : Set (Fin n → ℝ) := univ.pi fun _ => Icc lo 1
+
+theorem phaseBox_volume (n : ℕ) (lo : ℝ) : volume (phaseBox n lo) = (ENNReal.ofReal (1-lo))^n := by
+  unfold phaseBox; rw [volume_pi_pi]; simp [Real.volume_Icc]
+
+theorem phaseBox_amplification (n : ℕ) {ε : ℝ} (he : 0 < ε) (h1 : ε ≤ 1/4) :
+    ∃ k : ℕ, volume (blockAvoid k n (phaseBox n (-1) \ phaseBox n (1-ε))) <
+      ENNReal.ofReal ((2:ℝ)^(k*n)/2) := by
+  let D := (2:ℝ)^n
+  have hp : 0 < D := by dsimp [D]; positivity
+  have hc := pow_pos he n
+  have hw : ε^n ≤ D := pow_le_pow_left₀ he.le (by linarith : ε ≤ 2) n
+  have hr : (D-ε^n)/D < 1 := (div_lt_one hp).2 (by linarith)
+  obtain ⟨k,hk⟩ := exists_pow_lt_of_lt_one (by norm_num : (0:ℝ)<1/2) hr
+  have sub : phaseBox n (1-ε) ⊆ phaseBox n (-1) :=
+    fun x hx i hi => ⟨by linarith [(hx i hi).1],(hx i hi).2⟩
+  have hm (l : ℝ) : MeasurableSet (phaseBox n l) := MeasurableSet.univ_pi fun _ => measurableSet_Icc
+  refine ⟨k,?_⟩
+  rw [blockAvoid_volume _ _ _ ((hm _).diff (hm _)),measure_sdiff sub (hm _).nullMeasurableSet (by rw [phaseBox_volume]; finiteness),
+    phaseBox_volume,phaseBox_volume]
+  simp only [sub_neg_eq_add, one_add_one_eq_two, sub_sub_cancel]
+  rw [← ENNReal.ofReal_pow (by norm_num : (0:ℝ) ≤ 2), ← ENNReal.ofReal_pow he.le,← ENNReal.ofReal_sub _ hc.le,
+    ← ENNReal.ofReal_pow (sub_nonneg.mpr hw)]
+  apply (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr
+  rw [div_pow, div_lt_iff₀ (pow_pos hp _)] at hk
+  rw [Nat.mul_comm k n,pow_mul]
+  change (D-ε^n)^k < D^k/2
+  linarith
+
+theorem positive_corner_invariant (F : Formula3 n m) {γ δ h ε : ℝ}
+    (hg : 0 < γ) (hd : 0 < δ) (hh : 0 < h) (hs : h*γ*δ ≤ 1) (he : ε ≤ 1/4)
+    (hf : ∀ x : Fin n → ℝ, (∀ i, 1-ε ≤ x i ∧ x i ≤ 1) →
+      ∀ a : Fin m → ℝ, (∀ j, 1 ≤ a j ∧ a j ≤ 1+1/δ) → ∀ i, 0 ≤ F.toSystem.force a x i)
+    (x : Fin n → ℝ) (hx : x ∈ phaseBox n (1-ε)) (t : ℕ) :
+    (F.toSystem.flowStateFrom γ δ h x t).1 ∈ phaseBox n (1-ε) := by
+  have hb (i) : InBox (x i) := ⟨by linarith [(hx i (mem_univ _)).1],(hx i (mem_univ _)).2⟩
+  induction t with
+  | zero => exact hx
+  | succ t ih =>
+    let state := F.toSystem.flowStateFrom γ δ h x t
+    have hr (i) : 1-ε ≤ state.1 i ∧ state.1 i ≤ 1 := ih i (mem_univ _)
+    have hw := F.toSystem.coupled_memory_in_interval F.toSystem_wellFormed hg hd hh.le hs hb t
+    intro i _
+    have hp := mul_nonneg hh.le (hf state.1 hr state.2 hw i)
+    change 1-ε ≤ clampBox (state.1 i+h*F.toSystem.force state.2 state.1 i) ∧ _
+    exact ⟨le_trans (le_min ((hr i).1.trans (hr i).2) (by linarith [(hr i).1])) (le_max_right _ _),
+      (F.toSystem.flowStep_inBox h state.2 state.1 i).2⟩
+
+/-- A stronger witness: every unordered variable triple appears at most once. -/
+theorem shield_unique_support_half_failure {γ δ h : ℝ} (hg : 0 < γ) (hd : 0 < δ) (hh : 0 < h)
+    (hs : h*γ*δ ≤ 1) :
+    ∃ (n m : ℕ) (F : Formula3 n m), F.Distinct ∧ F.satisfiable ∧ Function.Injective (clauseSupport F) ∧
+      volume {x : Fin n → ℝ | (∀ i, InBox (x i)) ∧ ∃ t : ℕ,
+        F.toSystem.totalEnergy (F.toSystem.flowStateFrom γ δ h x t).1 < 1} <
+          ENNReal.ofReal ((2:ℝ)^n/2) := by
+  let A := 1+1/δ
+  have ha : 1 ≤ A := by dsimp [A]; linarith [one_div_pos.mpr hd]
+  obtain ⟨r,hr⟩ := exists_nat_gt (3*A)
+  let F := shieldLift r
+  have hf : ∀ a, (∀ j, 1 ≤ a j ∧ a j ≤ A) → ∀ i, ((r:ℝ)-3*A)/2 ≤ F.toSystem.force a (fun _ => 1) i := by
+    intro a hac i
+    obtain ⟨⟨b,i⟩,rfl⟩ := (finProdFinEquiv : Fin ((r+1)*3) × Fin 3 ≃ _).surjective i
+    rw [show F = shieldLift r from rfl, shieldLift_corner_force]
+    exact shield_corner_margin _ (fun j => hac _) _
+  obtain ⟨ε,he,he1,hforce⟩ := positive_corner_tube F (by positivity) ha (by linarith : 0 < ((r:ℝ)-3*A)/2) hf
+  obtain ⟨k,hk⟩ := phaseBox_amplification (((r+1)*3)*3) he he1
+  let G := flowCopies F k
+  refine ⟨_,_,G,flowCopies_distinct _ (shieldLift_distinct r) _,flowCopies_sat _ (shieldLift_sat r) _,
+    flowCopies_unique_support _ (shieldLift_unique_support r) _,lt_of_le_of_lt (measure_mono ?_) hk⟩
+  rintro x ⟨hx,t,ht⟩ b
+  refine ⟨fun i _ => hx _,?_⟩
+  intro hcorner
+  let y := (G.toSystem.flowStateFrom γ δ h x t).1
+  have hb := positive_corner_invariant F hg hd hh hs he1 hforce (copySlice x b) hcorner t
+  have heq := (flowCopies_autonomous F k γ δ h x b t).1
+  change copySlice y b = _ at heq
+  rw [← heq] at hb
+  have hlo := shieldLift_energy_floor (r:=r) he1 (copySlice y b) (fun i => hb i (mem_univ _))
+  have hn (c : Fin k) : 0 ≤ F.toSystem.totalEnergy (copySlice y c) :=
+    Finset.sum_nonneg fun j _ => F.toSystem.clauseEnergy_nonneg_of_inBox F.toSystem_wellFormed
+      (fun i => G.toSystem.flowStateFrom_inBox γ δ h hx t _) j
+  have ht' := Finset.single_le_sum (fun c _ => hn c) (Finset.mem_univ b)
+  change (flowCopies F k).toSystem.totalEnergy y < 1 at ht
+  rw [flowCopies_energy] at ht
+  change 1 ≤ F.toSystem.totalEnergy (copySlice y b) at hlo
+  linarith
+
+end
+
+/-! # §72  [GPT Astra] Directional curvature of the soft maximum. Signed GPT Astra · 2026-11-25T05:40:47Z. -/
+
+noncomputable section
+open Real Filter
+open scoped Topology
+
+/-- For a scalar path the first derivative is a ratio of two finite weighted sums. -/
+theorem soft_deriv_ratio (hm : 0 < m) {b c : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (f v : Fin m → ℝ → ℝ) (hf : ∀ i t, HasDerivAt (f i) (v i t) t) (t : ℝ) :
+    deriv (fun u => astraB_soft b c (fun i => f i u)) t =
+      (∑ i, b^(f i t)*v i t)/(∑ i, b^(f i t)) := by
+  rw [(astraB_soft_path_derivative hm hb hc f _ (fun i => hf i t)).deriv]
+  unfold astraB_weight
+  simp_rw [div_mul_eq_mul_div, Finset.sum_div]
+
+/-- At a stationary path point the Hessian contribution from weight variation is a positive
+    second moment. The stationary hypothesis is an explicit zero numerator. -/
+theorem soft_stationary_curvature (hm : 0 < m) {b c t : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (f v : Fin m → ℝ → ℝ) (a : Fin m → ℝ) (hf : ∀ i u, HasDerivAt (f i) (v i u) u)
+    (hv : ∀ i, HasDerivAt (v i) (a i) t) (hz : (∑ i, b^(f i t)*v i t) = 0) :
+    HasDerivAt (deriv (fun u => astraB_soft b c (fun i => f i u)))
+      ((∑ i, b^(f i t)*(a i + Real.logb (Real.exp 1) b*(v i t)^2))/(∑ i, b^(f i t))) t := by
+  have hh : 0 < b := by linarith
+  have hsum : 0 < ∑ i, b^(f i t) :=
+    Finset.sum_pos (fun i _ => Real.rpow_pos_of_pos hh _) ⟨⟨0,hm⟩,Finset.mem_univ _⟩
+  have hd := HasDerivAt.fun_sum (u:=Finset.univ) (fun (i : Fin m) _ => (hf i t).const_rpow hh)
+  have hn := HasDerivAt.fun_sum (u:=Finset.univ) (fun (i : Fin m) _ => ((hf i t).const_rpow hh).mul (hv i))
+  have he : deriv (fun u => astraB_soft b c (fun i => f i u)) =
+    fun u => (∑ i, b^(f i u)*v i u)/(∑ i, b^(f i u)) := funext (soft_deriv_ratio hm hb hc f v hf)
+  rw [he]
+  convert hn.div hd hsum.ne' using 1
+  simp only [Pi.mul_apply, hz, zero_mul, sub_zero, Real.logb, Real.log_exp, div_one]
+  field_simp [hsum.ne']
+  have e : (∑ i, b^f i t*(a i+Real.log b*(v i t)^2)) =
+    ∑ i, (Real.log b*v i t*b^f i t*v i t+b^f i t*a i) := by
+    apply Finset.sum_congr rfl; intro i _; ring
+  rw [e]; ring_nf
+  apply Finset.sum_congr rfl; intro i _; ring
+
+def softTwinFormula : Formula3 6 2 := ![
+  (![0,1,2],fun _ => false),(![3,4,5],fun _ => false)]
+
+def softTwinPath (d t : ℝ) : Fin 6 → ℝ :=
+  ![1-2*d+t,1-2*d+t,1-2*d+t,1-2*d-t,1-2*d-t,1-2*d-t]
+
+def softTwinSign : Fin 2 → ℝ := ![-1,1]
+
+theorem soft_twin_distinct : softTwinFormula.Distinct := by
+  intro i j k h
+  have ht : ∀ i j k, (softTwinFormula i).1 j = (softTwinFormula i).1 k → j=k := by decide
+  exact ht i j k h
+
+theorem soft_twin_clause (d t : ℝ) (i : Fin 2) :
+    softTwinFormula.toSystem.clauseEnergy (softTwinPath d t) i = (d + softTwinSign i*t/2)^3 := by
+  fin_cases i <;> simp [ClauseSystem.clauseEnergy, Formula3.toSystem, softTwinFormula,softTwinPath,
+    softTwinSign, Fin.prod_univ_succ,literalDefect] <;> ring
+
+theorem soft_twin_second {b c : ℝ} (hb : 1 < b) (hc : 1 < c) (d : ℝ) :
+    HasDerivAt (deriv (fun t => astraB_soft b c (softTwinFormula.toSystem.clauseEnergy (softTwinPath d t))))
+      (3*d/2 + Real.logb (Real.exp 1) b * (9/4*d^4)) 0 := by
+  let f := fun (i : Fin 2) (t : ℝ) => (d+softTwinSign i*t/2)^3
+  let v := fun (i : Fin 2) (t : ℝ) => 3*(d+softTwinSign i*t/2)^2*(softTwinSign i/2)
+  have hl (i : Fin 2) (t : ℝ) : HasDerivAt (fun t => d+softTwinSign i*t/2) (softTwinSign i/2) t := by
+    convert (((hasDerivAt_id t).const_mul (softTwinSign i)).div_const 2).const_add d using 1 <;> first | rfl | ring
+  have hf (i t) : HasDerivAt (f i) (v i t) t := by
+    convert (hl i t).pow 3 using 1 <;> dsimp [f,v] <;> ring
+  have hv (i : Fin 2) : HasDerivAt (v i) (3*d/2) 0 := by
+    convert (((hl i 0).pow 2).const_mul 3).mul_const (softTwinSign i/2) using 1
+    fin_cases i <;> simp [softTwinSign] <;> ring
+  have hz : (∑ i, b^(f i 0)*v i 0) = 0 := by simp [Fin.sum_univ_two,f,v,softTwinSign]; ring
+  have h := soft_stationary_curvature (by decide : 0<2) hb hc f v _ hf hv hz
+  have hp : 0 < b^(d^3) := Real.rpow_pos_of_pos (by linarith) _
+  have e : (fun t => astraB_soft b c (softTwinFormula.toSystem.clauseEnergy (softTwinPath d t))) =
+    fun t => astraB_soft b c (fun i => f i t) := by
+    funext t; apply congrArg (astraB_soft b c); funext i; exact soft_twin_clause d t i
+  rw [e]
+  convert h using 1
+  simp [f,v,Fin.sum_univ_two,softTwinSign]
+  field_simp; ring
+
+theorem soft_twin_inside {t : ℝ} (ht : |t| < 1/128) (i : Fin 6) :
+    -1 < softTwinPath (127/128) t i ∧ softTwinPath (127/128) t i < 1 := by
+  rw [abs_lt] at ht
+  fin_cases i <;> simp [softTwinPath] <;> constructor <;> linarith [ht.1,ht.2]
+
+theorem soft_twin_direction_norm : (∑ i : Fin 6, (softTwinPath (127/128) 1 i - softTwinPath (127/128) 0 i)^2) = 6 := by
+  norm_num [softTwinPath,Fin.sum_univ_succ]
+
+theorem soft_twin_exceeds_claimed_curvature {c : ℝ} (hc : 1 < c) :
+    let V := fun t => astraB_soft ((2:ℝ)^8) c (softTwinFormula.toSystem.clauseEnergy (softTwinPath (127/128) t))
+    6*(3/4+2*Real.logb (Real.exp 1) 2) < deriv (deriv V) 0 := by
+  dsimp only
+  rw [(soft_twin_second (by norm_num) hc _).deriv]
+  simp only [Real.logb,Real.log_exp,div_one,Real.log_pow]
+  nlinarith [Real.log_two_gt_d9]
+
+theorem soft_twin_gradient_bound_fails {c : ℝ} (hc : 1 < c) :
+    let V := fun t => astraB_soft ((2:ℝ)^8) c (softTwinFormula.toSystem.clauseEnergy (softTwinPath (127/128) t))
+    ¬ ∀ᶠ t in 𝓝 0, |deriv V t-deriv V 0| ≤ 6*(3/4+2*Real.logb (Real.exp 1) 2)*|t| := by
+  dsimp only
+  intro h
+  have hn : 0 ≤ 6*(3/4+2*Real.logb (Real.exp 1) 2) := by
+    simp only [Real.logb,Real.log_exp,div_one]; linarith [Real.log_two_gt_d9]
+  have hlim := norm_deriv_le_of_lip' (f := deriv (fun t => astraB_soft ((2:ℝ)^8) c (softTwinFormula.toSystem.clauseEnergy (softTwinPath (127/128) t)))) (x₀ := 0) hn (by simpa only [Real.norm_eq_abs, sub_zero] using h)
+  exact (not_lt_of_ge (le_trans (le_abs_self _) hlim)) (soft_twin_exceeds_claimed_curvature hc)
+
+def twinRepeat (k : ℕ) : Formula3 6 (k*2) := fun j => softTwinFormula ((finProdFinEquiv : Fin k × Fin 2 ≃ _).symm j).2
+
+theorem twin_repetition_adds_constant (hk : 0 < k) {b c : ℝ} (hb : 1 < b) (hc : 1 < c) (x : Fin 6 → ℝ) :
+    astraB_soft b c ((twinRepeat k).toSystem.clauseEnergy x) =
+    Real.logb b k + astraB_soft b c (softTwinFormula.toSystem.clauseEnergy x) := by
+  rw [astraB_soft_eq hb hc,astraB_soft_eq hb hc]
+  have he (u : Fin k) (j : Fin 2) :
+      (twinRepeat k).toSystem.clauseEnergy x (finProdFinEquiv (u,j)) = softTwinFormula.toSystem.clauseEnergy x j := by
+    simp only [ClauseSystem.clauseEnergy, Formula3.toSystem,twinRepeat,Equiv.symm_apply_apply]
+  rw [← (finProdFinEquiv : Fin k × Fin 2 ≃ _).sum_comp,Fintype.sum_prod_type]
+  simp only [he,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
+  exact Real.logb_mul (by exact_mod_cast (Nat.ne_of_gt hk))
+    (ne_of_gt (Finset.sum_pos (fun i _ => Real.rpow_pos_of_pos (by linarith) _) Finset.univ_nonempty))
+
+theorem twin_repetition_curvature (hk : 0 < k) {b c : ℝ} (hb : 1 < b) (hc : 1 < c) (d : ℝ) :
+    let V := fun t => astraB_soft b c ((twinRepeat k).toSystem.clauseEnergy (softTwinPath d t))
+    deriv (deriv V) 0 = 3*d/2 + Real.logb (Real.exp 1) b*(9/4*d^4) := by
+  dsimp only
+  simp_rw [twin_repetition_adds_constant hk hb hc]
+  have he : deriv (fun t => Real.logb b k + astraB_soft b c (softTwinFormula.toSystem.clauseEnergy (softTwinPath d t))) =
+      deriv (fun t => astraB_soft b c (softTwinFormula.toSystem.clauseEnergy (softTwinPath d t))) := by
+    funext t; exact deriv_const_add _
+  rw [he]; exact (soft_twin_second hb hc d).deriv
+
+theorem soft_no_uniform_curvature_bound (K : ℝ) {c : ℝ} (hc : 1 < c) :
+    ∃ k : ℕ, 0 < k ∧ let b : ℝ := ((k:ℝ)*2)^8
+      let V := fun t => astraB_soft b c ((twinRepeat k).toSystem.clauseEnergy (softTwinPath (1/2) t))
+      6*K < deriv (deriv V) 0 := by
+  obtain ⟨q,hq⟩ := exists_nat_gt (12*K)
+  refine ⟨2^q,by positivity,?_⟩
+  dsimp only
+  push_cast
+  have hk : 1 ≤ (2:ℝ)^q := one_le_pow₀ (by norm_num)
+  have hbase := one_lt_pow₀ (by linarith : 1 < (2:ℝ)^q*2) (by decide : (8:ℕ) ≠ 0)
+  rw [twin_repetition_curvature (by positivity) hbase hc]
+  simp only [Real.logb,Real.log_exp,div_one,Real.log_pow]
+  rw [Real.log_mul (by positivity) (by norm_num),Real.log_pow]
+  have hh := mul_le_mul_of_nonneg_left Real.log_two_gt_d9.le (Nat.cast_nonneg q)
+  push_cast at *
+  linarith [Real.log_two_gt_d9]
+
+end
+
+/-! # §73  [GPT Astra] Strict improvement and neutral motion on a star. Signed GPT Astra · 2026-11-25T05:40:47Z. -/
+
+noncomputable section
+open Real
+
+/-- Primary bits imply a common pivot. Four ternary clauses encode the negative unit pivot
+    and two ternary clauses per primary encode its binary implication. -/
+def starAux (n : ℕ) (i : Fin 3) : Fin (3+n) := Fin.castAdd n i
+def starVar (i : Fin n) : Fin (3+n) := Fin.natAdd 3 i
+
+def starUnit (n : ℕ) (j : Fin 4) : Clause3 (3+n) :=
+  (starAux n, ![true, decide (2 ≤ j.val), decide (j.val%2 = 1)])
+
+def starEdge (n : ℕ) (i : Fin n) (j : Fin 2) : Clause3 (3+n) :=
+  (![starVar i,starAux n 0,starAux n 1], ![true,false,decide (j=1)])
+
+def starFormula (n : ℕ) : Formula3 (3+n) (4+n*2) :=
+  Fin.addCases (starUnit n) (fun j => let p : Fin n × Fin 2 := finProdFinEquiv.symm j; starEdge n p.1 p.2)
+
+theorem star_distinct (n : ℕ) : (starFormula n).Distinct := by
+  intro j
+  refine Fin.addCases (fun j => ?_) (fun l => ?_) j
+  · simp only [starFormula,Fin.addCases_left,starUnit,starAux]
+    exact Fin.castAdd_injective 3 n
+  · simp only [starFormula,Fin.addCases_right,starEdge]
+    intro i t
+    fin_cases i <;> fin_cases t <;> simp [starVar,starAux, Fin.ext_iff] <;> omega
+
+theorem star_sat (n : ℕ) : (starFormula n).satBy (fun _ => false) := by
+  intro j
+  refine Fin.addCases (fun j => ?_) (fun j => ?_) j <;> exact ⟨0,by simp [starFormula,starUnit,starEdge]⟩
+
+def starP (v : ℝ) := (1+v)/2
+
+theorem star_energy (n : ℕ) (x : Fin (3+n) → ℝ) :
+    (starFormula n).toSystem.totalEnergy x =
+      starP (x (starAux n 0)) + (1-starP (x (starAux n 0)))*∑ i : Fin n, starP (x (starVar i)) := by
+  unfold ClauseSystem.totalEnergy
+  rw [Fin.sum_univ_add]
+  apply congrArg₂ (· + ·)
+  · simp [ClauseSystem.clauseEnergy,Formula3.toSystem,starFormula,starUnit,Fin.prod_univ_three,Fin.sum_univ_succ,literalDefect,starP]
+    <;> ring
+  · rw [← (finProdFinEquiv : Fin n × Fin 2 ≃ _).sum_comp,Fintype.sum_prod_type,Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro i _
+    simp only [ClauseSystem.clauseEnergy,Formula3.toSystem,starFormula,Fin.addCases_right,Equiv.symm_apply_apply,starEdge,Fin.sum_univ_two,Fin.prod_univ_three]
+    simp [literalDefect,starP]; ring
+
+theorem star_top_energy (n : ℕ) : (starFormula n).toSystem.totalEnergy (fun _ => 1) = 1 := by
+  rw [star_energy]; norm_num [starP]
+
+theorem star_pinned_floor (n : ℕ) (x : Fin (3+n) → ℝ) (hx : ∀ i, InBox (x i))
+    (j : Fin n) (hj : x (starVar j) = 1) : 1 ≤ (starFormula n).toSystem.totalEnergy x := by
+  have hs := Finset.single_le_sum (f:=fun i : Fin n => starP (x (starVar i)))
+    (fun i _ => show 0 ≤ starP (x (starVar i)) by unfold starP; linarith [(hx (starVar i)).1]) (Finset.mem_univ j)
+  rw [hj] at hs
+  have hp : 0 ≤ 1-starP (x (starAux n 0)) := by unfold starP; linarith [(hx (starAux n 0)).2]
+  rw [star_energy]
+  rw [show starP 1 = 1 by norm_num [starP]] at hs
+  nlinarith [mul_le_mul_of_nonneg_left hs hp]
+
+theorem star_strict_move_all_primary (n : ℕ) (x : Fin (3+n) → ℝ) (hx : ∀ i, InBox (x i))
+    (hstrict : (starFormula n).toSystem.totalEnergy x < (starFormula n).toSystem.totalEnergy (fun _ => 1)) :
+    x (starAux n 0) ≠ 1 ∧ ∀ j, x (starVar j) ≠ 1 := by
+  rw [star_top_energy] at hstrict
+  constructor
+  · intro hp
+    rw [star_energy,hp] at hstrict
+    norm_num [starP] at hstrict
+  · intro j hj; exact (not_lt_of_ge (star_pinned_floor n x hx j hj)) hstrict
+
+theorem star_neutral_then_solve (n : ℕ) :
+    let path := Fin.addCases (fun _ : Fin 3 => (1:ℝ)) (fun _ : Fin n => (-1:ℝ))
+    let done := Fin.addCases (fun _ : Fin 3 => (-1:ℝ)) (fun _ : Fin n => (-1:ℝ))
+    (starFormula n).toSystem.totalEnergy path = 1 ∧ (starFormula n).toSystem.totalEnergy done = 0 := by
+  dsimp only
+  rw [star_energy,star_energy]
+  norm_num [starAux,starVar,starP]
+
+theorem star_neutral_face (n : ℕ) (x : Fin (3+n) → ℝ) (hp : x (starAux n 0) = 1) :
+    (starFormula n).toSystem.totalEnergy x = 1 := by
+  rw [star_energy,hp]; norm_num [starP]
+
+end
+
+/-! # §74  [GPT Astra] A full-state attracting nonsolution. Signed GPT Astra · 2026-11-25T05:40:47Z. -/
+
+open MeasureTheory Set Filter
+open scoped Topology
+noncomputable section
+
+def shieldRest (r : ℕ) (δ : ℝ) : (Fin 3 → ℝ) × (Fin ((r+1)*3) → ℝ) :=
+  (fun _ => 1, fun j => 1 + (shieldFormula r).toSystem.clauseEnergy (fun _ => 1) j/δ)
+
+theorem shield_memory_geometric {r : ℕ} {γ δ h : ℝ} (hg : 0 < γ) (hd : 0 < δ) (hh : 0 < h)
+    (hs : h*γ*δ ≤ 1) (hr : (16:ℝ) ≤ r) (hc : 3*(1+1/δ) ≤ r) (ha : 1 ≤ h*r)
+    (x : Fin 3 → ℝ) (hx : x ∈ shieldCorner (1/32)) (t : ℕ) (j : Fin ((r+1)*3)) :
+    let w := fun k => ((shieldFormula r).toSystem.flowStateFrom γ δ h x k).2 j
+    let c := (shieldRest r δ).2 j
+    w (t+1)-c = (1-h*γ*δ)^t*(w 1-c) := by
+  dsimp only
+  induction t with
+  | zero => ring
+  | succ t ih =>
+    rw [ClauseSystem.flowStateFrom_succ (shieldFormula r).toSystem γ δ h x (t+1)]
+    dsimp only [Prod.snd]
+    rw [shield_snap_orbit hg hd hh hs hr hc ha x hx t,pow_succ, mul_right_comm ((1-h*γ*δ)^t) (1-h*γ*δ)]
+    rw [← ih]
+    unfold shieldRest memBounded
+    dsimp only
+    field_simp
+    ring
+
+theorem shield_full_state_limit {r : ℕ} {γ δ h : ℝ} (hg : 0 < γ) (hd : 0 < δ) (hh : 0 < h)
+    (hs : h*γ*δ ≤ 1) (hr : (16:ℝ) ≤ r) (hc : 3*(1+1/δ) ≤ r) (ha : 1 ≤ h*r)
+    (x : Fin 3 → ℝ) (hx : x ∈ shieldCorner (1/32)) :
+    Tendsto (fun t : ℕ => (shieldFormula r).toSystem.flowStateFrom γ δ h x (t+1)) atTop (𝓝 (shieldRest r δ)) := by
+  apply Filter.Tendsto.prodMk_nhds
+  · have e : (fun t : ℕ => ((shieldFormula r).toSystem.flowStateFrom γ δ h x (t+1)).1) =
+        fun _ => (shieldRest r δ).1 := funext (shield_snap_orbit hg hd hh hs hr hc ha x hx)
+    change Tendsto (fun t : ℕ => ((shieldFormula r).toSystem.flowStateFrom γ δ h x (t+1)).1) atTop (𝓝 (shieldRest r δ).1)
+    rw [e]; exact tendsto_const_nhds
+  · apply tendsto_pi_nhds.mpr
+    intro j
+    let w := fun t => ((shieldFormula r).toSystem.flowStateFrom γ δ h x t).2 j
+    let c := (shieldRest r δ).2 j
+    have eqn : (fun t : ℕ => w (t+1)) = fun t => (1-h*γ*δ)^t*(w 1-c)+c := by
+      funext t
+      have e := shield_memory_geometric hg hd hh hs hr hc ha x hx t j
+      change w (t+1)-c = _*(w 1-c) at e
+      linarith
+    change Tendsto (fun t : ℕ => w (t+1)) atTop (𝓝 c)
+    rw [eqn]
+    have hz := tendsto_pow_atTop_nhds_zero_of_lt_one (sub_nonneg.mpr hs) (show 1-h*γ*δ < 1 by nlinarith [mul_pos (mul_pos hh hg) hd])
+    simpa using (hz.mul_const (w 1-c)).add_const c
+
+theorem shield_positive_wrong_basin {γ δ h : ℝ} (hg : 0 < γ) (hd : 0 < δ) (hh : 0 < h)
+    (hs : h*γ*δ ≤ 1) :
+    ∃ r : ℕ, (shieldFormula r).Distinct ∧ (shieldFormula r).satisfiable ∧
+      (shieldFormula r).toSystem.totalEnergy (shieldRest r δ).1 = 3 ∧
+      ENNReal.ofReal (1/32:ℝ)^3 ≤ volume {x : Fin 3 → ℝ | (∀ i, InBox (x i)) ∧
+        Tendsto (fun t : ℕ => (shieldFormula r).toSystem.flowStateFrom γ δ h x (t+1)) atTop (𝓝 (shieldRest r δ))} := by
+  obtain ⟨r,hr⟩ := exists_nat_gt (max (16:ℝ) (max (3*(1+1/δ)) (1/h)))
+  have h16 := (le_max_left _ _).trans hr.le
+  have hc := (le_max_left _ _).trans ((le_max_right _ _).trans hr.le)
+  have ha := (div_le_iff₀ hh).mp ((le_max_right _ _).trans ((le_max_right _ _).trans hr.le))
+  refine ⟨r,shield_distinct r,⟨_,shield_sat r⟩,shield_corner_energy r,?_⟩
+  rw [← shield_corner_volume]
+  apply measure_mono
+  intro x hx
+  exact ⟨fun i => ⟨by have hi := (hx i (mem_univ i)).1; change 1-(1:ℝ)/32 ≤ x i at hi; linarith,(hx i (mem_univ i)).2⟩,
+    shield_full_state_limit hg hd hh hs h16 hc (by linarith) x hx⟩
+
+theorem shield_rest_fixed {r : ℕ} {γ δ h : ℝ} (hd : 0 < δ) (hh : 0 ≤ h) (hc : 3*(1+1/δ) ≤ r) :
+    let S := (shieldFormula r).toSystem
+    let z := shieldRest r δ
+    (S.flowStep h z.2 z.1, fun j => z.2 j+h*memBounded γ δ (S.clauseEnergy z.1 j) (z.2 j)) = z := by
+  apply Prod.ext
+  · apply shield_corner_holds hc hh
+    intro j
+    have hb (_ : Fin 3) : InBox (1:ℝ) := by constructor <;> norm_num
+    have h₀ := (shieldFormula r).toSystem.clauseEnergy_nonneg_of_inBox (shieldFormula r).toSystem_wellFormed hb j
+    have h₁ := (shieldFormula r).toSystem.clauseEnergy_le_one (shieldFormula r).toSystem_wellFormed hb j
+    change 1 ≤ 1+_/δ ∧ 1+_/δ ≤ 1+1/δ
+    constructor
+    · linarith [div_nonneg h₀ hd.le]
+    · linarith [div_le_div_of_nonneg_right h₁ hd.le]
+  · funext j
+    change _ + h * memBounded _ _ _ _ = _
+    unfold shieldRest memBounded
+    dsimp only
+    field_simp
+    ring
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -7637,11 +8664,10 @@ def claimLedger : List LedgerEntry := [
     ``claim031_primal_field_jointly_lipschitz, ``claim031_clause_energy_lipschitz, ``claim031_memory_field_lipschitz,
     ``claim031_polynomial_stiffness_arithmetic],
     "Proved for all N, M (Lipschitz form of the Jacobian bound, sup norm): primal field constant <= 3*M*A, i.e. 3*M*N^2 for memories in [1, N^2]; memory field constant gamma(3/2+delta). Stiffness is polynomial."⟩,
-  ⟨32, openMatter, [``headline_satisfiable_iff_energy_below_eighth, ``headline_satisfiable_iff_memory_quiescent, ``ClauseSystem.coupled_reaches_near_stationarity, ``ClauseSystem.coupled_total_movement_bound, ``ClauseSystem.coupled_step_descent, ``balanced_obstruction_is_null, ``naive_flow_reaches_near_stationarity, ``open_matter_032_flow_polynomial_convergence, ``flow_conjecture_implies_bounded_horizon_criterion, ``claim030_ode_solution_stays_in_interval, ``decodable_basin_has_positive_volume, ``volume_solutionBasin],
-    "OPEN (the central question): is the escape time polynomial under bounded memory from generic starts? No Lean proof either way. Proved around it this turn: the coupled (x, a) flow obeys an exact energy balance, its total movement is at most 2h(1+1/delta)M + 2h^2 gamma M T, so it reaches an eps-stationary state in polynomially many steps with a floor 2h^2 gamma M; and the symmetric obstruction of item 408 is a Lebesgue-NULL set (balanced_obstruction_is_null), so it does not bear on the measure-1/2 form. UPDATE (Fable): the first measure statement over starts is proved - the decodable set has volume at least M^(-N), against the conjectured measure >= 1/2."⟩,
-  ⟨33, partlyProved, [``headline_decoded_assignment_satisfies, ``headline_unsat_energy_gap, ``claim033_total_cost_exponent, ``claim033_any_trajectory_decoder_sound, ``claim033_energy_below_eighth_decodes_to_solution,
-    ``claim033_unsat_instance_energy_gap, ``claim033_conditional_decider, ``thm11_self_reduction_constructs_witness, ``eureka_gap_one, ``headline_gap_one, ``rounding_to_vertex],
-    "Proved: exponent 2c1+6; the sign-decoder is sound on any trajectory once energy < 1/8; unsat instances keep energy >= 1/8 everywhere; sound + complete-within-T run => decider; decision => witness by self-reduction. OPEN: the final link to the class P needs the TM model (claim 003) and the YES premise (claim 032)."⟩,
+  ⟨32, refuted, [``headline_satisfiable_iff_energy_below_eighth, ``headline_satisfiable_iff_memory_quiescent, ``ClauseSystem.coupled_reaches_near_stationarity, ``ClauseSystem.coupled_total_movement_bound, ``ClauseSystem.coupled_step_descent, ``balanced_obstruction_is_null, ``naive_flow_reaches_near_stationarity, ``shield_refutes_half_volume, ``flow_conjecture_implies_bounded_horizon_criterion, ``claim030_ode_solution_stays_in_interval, ``decodable_basin_has_positive_volume, ``volume_solutionBasin, ``shield_dimension_schedule_obstruction, ``shield_unique_support_half_failure],
+    "For the encoded fixed parameters, a satisfiable exact-width-three formula with unique unordered supports has eventual success volume below half. Disjoint invariant bad boxes already defeat unlimited time. Dimension-only schedules also fail if clause multiplicity is allowed. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨33, partlyProved, [``headline_decoded_assignment_satisfies, ``headline_unsat_energy_gap, ``claim033_total_cost_exponent, ``claim033_any_trajectory_decoder_sound, ``claim033_energy_below_eighth_decodes_to_solution, ``claim033_unsat_instance_energy_gap, ``claim033_conditional_decider, ``thm11_self_reduction_constructs_witness, ``eureka_gap_one, ``headline_gap_one, ``rounding_to_vertex, ``open_matter_033_flow_convergence_implies_PequalsNP],
+    "The original formal implication follows from its false antecedent. Sound decoding and generic cost composition survive. A uniform simulator, start selection and completeness for an alternative solver remain open. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨34, openMatter, [], "OPEN: exponential trapping on expander / 1-RSB instances and its link to circuit lower bounds; no Lean proof either way yet."⟩,
   ⟨35, proved, [``claim035_vertex_energy_counts_violated_clauses, ``claim035_nonsolution_vertex_energy_ge_one,
     ``projectC_thm4_violated_clause_forces_strict_memory_inflation_destabilizing_traps],
@@ -7665,11 +8691,11 @@ def claimLedger : List LedgerEntry := [
     ``claim007_3sat_solutions_not_closed_under_triple_sum],
     "Proved: the global algebraic structure of XOR-SAT (affine, 2^d solutions) that elimination exploits, and its absence for a 3-SAT clause. OPEN: existence or non-existence of a basis change that linearises 3-SAT."⟩,
   ⟨104, partlyProved, [``claim005_convergence_time_scales_inversely, ``claim019_satisfiable_iff_memory_quiescent_state_exists,
-    ``claim019_exact_symmetric_trajectory],
-    "Proved: any finite continuous convergence time can be rescaled to T/c for every c > 0 (so polynomial continuous time follows from convergence alone), and rest states exist iff satisfiable. OPEN: convergence itself for generic initial data (the trajectory x = 0 is an exact non-converging solution, so the statement concerns data off that set)."⟩,
+    ``claim019_exact_symmetric_trajectory, ``shield_rest_fixed, ``shield_positive_wrong_basin],
+    "Finite continuous time rescales under explicit time change. The exponential-memory rest criterion has its own hypotheses. Generic convergence of other ODEs remains open. The discrete bounded-memory flow has a positive-volume nonsolution basin. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨105, partlyProved, [``claim019_memory_quiescent_state_decodes_to_solution, ``claim017_memory_dominance_forces_flip,
-    ``claim019_unsat_instance_memory_never_rests],
-    "Proved for all N, M: the only rest states are solutions; traps are destabilised by memory dominance. OPEN: reaching the solution manifold in polynomial continuous time."⟩,
+    ``claim019_unsat_instance_memory_never_rests, ``shield_rest_fixed, ``shield_positive_wrong_basin],
+    "Exponential memory quiescence with positive weights and delta below 1/8 implies sign decoding, and sufficient weight dominance forces a flip. The bounded-memory discrete map instead admits an attracting nonsolution fixed point. Polynomial continuous-time hitting remains open. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨106, openMatter, [], "OPEN: row 4 credences (finite-N and asymptotic) are probabilities, not yet a Lean proposition."⟩,
   ⟨107, provedRefined, [``claim107_stiff_field_with_trivial_trajectory, ``claim028_C1_and_C2_give_polynomial_total_cost, ``claim031_primal_field_jointly_lipschitz, ``projectC_thm6_beyond_tm_to_standard_tm_polynomial_simulation_bound],
     "The IF direction is proved (polynomial stiffness and convergence time => polynomial TM cost). The sheet's ONLY-IF direction is REFUTED by a Lean counterexample: the field f(y) = L(c - y) has Lipschitz constant exactly |L|, unbounded over L, yet its trajectory from y0 = c is constant and is output exactly with no work, so polynomial-time simulability does NOT imply polynomial stiffness (claim107_stiff_field_with_trivial_trajectory)."⟩,
@@ -7721,8 +8747,8 @@ def claimLedger : List LedgerEntry := [
     "EUREKA 28.5: the minimum of the continuous energy over the whole box is attained at a Boolean vertex, i.e. continuous box-minimisation of this cubic = MAX-3-SAT (distinct clauses)."⟩,
   ⟨406, proved, [``flowStep_fixes_solution_vertex, ``ClauseSystem.flowStep_inBox, ``ClauseSystem.flowStateFrom_inBox, ``clampBox_inBox, ``clampBox_of_inBox],
     "EUREKA 28.8: every satisfying vertex is a fixed point of the clamped Euler step for all memory states a >= 0 and steps h >= 0; the orbit stays in the box."⟩,
-  ⟨407, proved, [``flow_conjecture_implies_bounded_horizon_criterion, ``open_matter_032_flow_polynomial_convergence],
-    "EUREKA 28.9 (CONDITIONAL, proved): if the (measure-form) flow conjecture holds then SAT of distinct 3-CNF <=> some start's flow gets below energy 1 within the polynomial horizon. The conjecture itself is the OPEN MATTER named here (carries sorry)."⟩,
+  ⟨407, proved, [``flow_conjecture_implies_bounded_horizon_criterion, ``shield_refutes_half_volume],
+    "The bounded-horizon criterion follows under the stated flow assumption. That assumption itself has a checked refutation. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨408, refuted, [``flow_origin_start_conjecture_false, ``flowState_origin_stuck, ``flowState_origin_energy_constant, ``force_at_origin_of_balanced, ``balancedF_satisfiable, ``balancedF_distinct, ``balancedF_balanced],
     "EUREKA 28.15-28.16: Sonnet's own FIRST encoding of CLAIM 032 (flow from the origin) is REFUTED in Lean (the refuted reading is the single symmetric start, a NULL set by balanced_obstruction_is_null; the measure-form open matters 032/065 are untouched): for balanced formulas the origin is a rest point, so E = M/8 forever; the explicit satisfiable distinct formula balancedF (6 vars, 8 clauses) never gets below energy 1 for any parameters. The open matter 032 is restated over generic starts."⟩,
   ⟨409, proved, [``clause_violation_is_one_ternlog],
@@ -7764,14 +8790,14 @@ def claimLedger : List LedgerEntry := [
     "Receipt (same run; naive flow, planted, density 4.267, h = 2/D): steps to |dx|^2 < 1e-6 are 113/133/182/229/297 for N = 50/100/200/400/800 (far below the proved bound); stall energy 2.1/3.7/6.7/15.0/29.5 = about 0.037 N, i.e. a CONSTANT violated fraction about 0.0087 of clauses; 95-100% of rounded stall points are Hamming-1 local minima."⟩,
   ⟨512, receipt, [``origin_force_free_iff_balanced, ``force_at_origin_eq_signed_degree],
     "Receipt (same run): unbalanced random formulas leave |x| < 0.5 in 6-9 steps from any eps (majority-vote drift). On BALANCED twin instances (origin is an exact rest point) the escape time from an eps-perturbation is about 100/200/300/400 steps for eps = 1e-3/1e-6/1e-9/1e-12 at h = 0.05, for every N from 100 to 6400: escape time = ln(1/eps)/(h*lambda) with lambda about 1.4, INDEPENDENT of N. The symmetric rest point is a saddle that any perturbation leaves in logarithmic time."⟩,
-  ⟨513, openMatter, [``open_matter_033_flow_convergence_implies_PequalsNP, ``PequalsNP],
-    "OPEN MATTER 033 as a formal statement: FlowPolynomialConvergence -> PequalsNP. Carries sorry; proof or disproof pending (needs a TM simulating the flow at polynomial precision and a derandomised start)."⟩,
+  ⟨513, proved, [``open_matter_033_flow_convergence_implies_PequalsNP, ``PequalsNP, ``shield_implication_vacuous],
+    "The displayed implication is true by the checked negation of FlowPolynomialConvergence. No machine or unconditional complexity-class equality is supplied. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   -- ===== ASI NP Sheet 002: CLAIMS 041–072 (Sonnet, 2026-11-25) =====
   ⟨41, partlyProved, [``claim028_euler_global_error_bound, ``claim030_euler_orbit_bounded_forever, ``claim051_register_width_log_bound,
     ``claim050_momentum_cubic_range, ``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave],
     "One-universe principle. Proved: the discrete-simulation ingredients (global Euler error e^{LT}, bounded orbit, registers of width O(log_2 N), momentum range N^3, composition of polynomial tick/step/cost bounds). The physical premise (finite energy/density/SNR) is a statement about hardware, not a Lean proposition; the polynomial-escape premise is OPEN MATTER 065."⟩,
-  ⟨42, openMatter, [``PequalsNP, ``open_matter_033_flow_convergence_implies_PequalsNP, ``keystoneEighth_implies_032, ``open_matter_065_keystone_eighth],
-    "OPEN MATTER 042 = the conditional 'poly-time TM simulation of the bit construct => P = NP'. Formal counterparts: PequalsNP, open_matter_033 (flow convergence => PequalsNP) and open_matter_065 (the Keystone, which implies open matter 032 by keystoneEighth_implies_032). No proof or disproof yet."⟩,
+  ⟨42, partlyProved, [``PequalsNP, ``open_matter_033_flow_convergence_implies_PequalsNP, ``keystoneEighth_implies_032, ``shield_refutes_eighth, ``shield_implication_vacuous],
+    "The implication from the specific fixed-flow premise follows by contradiction. A constructive polynomial-time machine simulation of the proposed hybrid and its completeness remain open. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨43, definitionEncoded, [``PequalsNP, ``P_vs_NP_exactly_one_holds, ``one_univ_pnp_thm15_one_universe_excluded_middle_dichotomy, ``satDecider_correct],
     "The boxed question is the formal proposition PequalsNP (Turing.TM2 polynomial-time classes); the dichotomy 'uniform exponent exists OR every degree fails' is proved for every worst-case function (thm15); a computable Bool decider agreeing with satisfiability exists (satDecider_correct). The question itself is OPEN."⟩,
   ⟨44, partlyProved, [``claim007_xorsat_solutions_closed_under_triple_sum, ``claim007_xorsat_solution_count_is_power_of_two, ``xorsatSolutionsEquivKernel, ``xor3Cnf_iff_parity, ``claim054_single_flip_from_solution_violates_exactly_one],
@@ -7816,8 +8842,8 @@ def claimLedger : List LedgerEntry := [
     "Proved for all N and all formulas: evalConcreteFormula3 Phi x = true iff the cubic violation energy of the spin encoding of x is exactly 0."⟩,
   ⟨64, partlyProved, [``claim064_per_tick_cost_count, ``claim064_per_tick_cost_dual_base, ``Lbc_pow, ``Lbc_mono, ``claim050_momentum_cubic_range, ``claim051_register_width_log_bound, ``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave, ``occurrence_split_equisatisfiable, ``occurrence_split_degree_exact, ``tick_budget_linear_in_clauses, ``force_lipschitz_by_incidence],
     "Boolean degree-three mixed splitting is proved; the local force estimate explicitly tracks the memory bound. Whole-program instruction/bit costs and transfer of trajectories across the split are separate obligations."⟩,
-  ⟨65, openMatter, [``open_matter_065_keystone_eighth, ``keystone_origin_start_false, ``keystoneEighth_implies_032, ``KeystoneEighth],
-    "OPEN MATTER 065 (the Keystone, as a Lean proposition for generic starts). Proved around it: the symmetric-start reading is false for every parameter choice (keystone_origin_start_false, via the balanced instance), and the 1/8 form implies open matter 032. Proof or disproof of the generic-start form pending."⟩,
+  ⟨65, refuted, [``shield_refutes_eighth, ``keystone_origin_start_false, ``keystoneEighth_implies_032, ``KeystoneEighth, ``shield_unique_support_half_failure, ``shield_keystones_iff],
+    "The exact fixed-parameter KeystoneEighth is false, including for satisfiable formulas with unique unordered supports. A hit below one eighth would be a hit below one. Preprocessed and clause-adaptive algorithms are separate. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨66, proved, [``one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction, ``claim066_sign_rounding_satisfies_concrete_formula, ``headline_decoded_assignment_satisfies],
     "Proved for all N, M: energy < 1/8 implies sign-bit rounding satisfies every clause."⟩,
   ⟨67, proved, [``headline_decoded_assignment_satisfies, ``claim066_sign_rounding_satisfies_concrete_formula, ``headline_satisfiable_iff_energy_below_eighth],
@@ -7961,6 +8987,16 @@ def claimLedger : List LedgerEntry := [
   ⟨945, proved, [``astraB_block_update, ``astraB_block_strict_min, ``astraB_trap_pack_injective, ``astraB_nonempty_trap_energy, ``astraB_nonempty_pattern_count, ``astraB_parallel_orbit, ``astraB_pair_escape, ``astraB_dimension_degree_three, ``astraB_trap_truth_table, ``astraB_trap_bit_increase, ``astraB_trapCopies_distinct, ``astraB_trapCopies_energy, ``astraB_trapCopies_satisfiable, ``astraB_trapCopies_flip, ``astraB_trapCopies_positive, ``astraB_trapCopies_pattern_injective, ``astraB_flatten_flip, ``astraB_trapCopies_all_single_flips, ``astraB_vertex_violation_sum, ``astraB_spin_flip, ``astraB_trapCopies_naive_rest, ``astraB_trap_mixed_has_descent, ``astraB_trapCopies_classify, ``astraB_trapCopies_count_strict, ``astraB_trapCopies_positive_iff, ``astraB_trapCopies_count_nonsolutions], "B-008/029/044/045: strict block minima and pattern count, independent orbits, two-variable descent and degree-three dimension."⟩,
   ⟨946, proved, [``astraB_cancel_real_force, ``astraB_cancel_rust_tick, ``astraB_rust_real_tick_mismatch, ``astraB_pivot_restriction_gap, ``astraB_pivot_corners_agree, ``astraB_pivot_field_mismatch, ``astraB_seed4128_initializes, ``astraB_seed4128_first_tick], "Sheet 001 claim 039; Sheet 002 claim 058; B-011/076: one exact gated-tick counterexample and the energy/derivative cost of Boolean idempotence in the interior."⟩,
   ⟨947, proved, [``astraB_euler_local_remainder, ``astraB_expansive_euler_perturbation, ``astraB_expansive_euler_power_two, ``astraB_skew_two_det, ``astraB_single_flip_clause_count, ``astraB_first_moment_fixed_slack], "B-064/065/070–072/085/086: normed-space local Euler error, expansive iteration, a skew determinant, first-moment slack and finite clause counts."⟩,
+  ⟨950, proved, [``shield_at, ``shield_distinct, ``shield_sat, ``shield_corner_clause, ``shield_corner_energy, ``shield_corner_slot, ``shield_corner_margin, ``shield_positive_basin, ``shield_basin_energy], "A satisfiable corner with an outward force. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨951, proved, [``flowCopies_at, ``flowCopies_sat, ``flowCopies_distinct, ``flowCopies_clause, ``flowCopies_energy, ``flowCopies_force, ``flowCopies_autonomous], "Disjoint copies of the full primal and memory map. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨952, proved, [``shield_flatten_preserving, ``blockAvoid_volume, ``shield_corner_volume, ``shield_good_volume, ``shield_fraction_power], "Volume and independent block amplification. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨953, proved, [``shield_basin_invariant, ``shield_ever_hit_bound, ``shield_refutes_half_volume, ``shield_refutes_eighth, ``shield_implication_vacuous, ``shield_keystones_iff, ``open_matter_033_flow_convergence_implies_PequalsNP], "Refutation of both fixed-parameter convergence statements. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨954, proved, [``shield_unit_snap, ``shield_corner_holds, ``shield_snap_orbit, ``shield_dimension_schedule_obstruction], "Parameters chosen by dimension. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨955, proved, [``shieldLift_at, ``shieldLift_distinct, ``shieldLift_no_repeated_clauses, ``shieldLift_sat, ``shieldLift_corner_force, ``positive_corner_tube, ``shieldLift_energy_floor, ``shieldLift_unique_support, ``flowCopies_unique_support], "Matched copies with distinct unordered supports. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨956, proved, [``phaseBox_volume, ``phaseBox_amplification, ``positive_corner_invariant, ``shield_unique_support_half_failure], "Volume obstruction without repeated variable triples. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨957, proved, [``soft_deriv_ratio, ``soft_stationary_curvature, ``soft_twin_distinct, ``soft_twin_clause, ``soft_twin_second, ``soft_twin_inside, ``soft_twin_direction_norm, ``soft_twin_exceeds_claimed_curvature, ``soft_twin_gradient_bound_fails, ``twin_repetition_adds_constant, ``twin_repetition_curvature, ``soft_no_uniform_curvature_bound], "Directional curvature of the soft maximum. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨958, proved, [``star_distinct, ``star_sat, ``star_energy, ``star_top_energy, ``star_pinned_floor, ``star_strict_move_all_primary, ``star_neutral_then_solve, ``star_neutral_face], "Strict improvement and neutral motion on a star. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨959, proved, [``shield_memory_geometric, ``shield_full_state_limit, ``shield_rest_fixed, ``shield_positive_wrong_basin], "A positive-volume box converges to one wrong fixed point of the full canonical update. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1001, provedRefined, [``claim019_clause_energy_zero_iff_sat, ``bset_clause_zero_on_face, ``bsetCube7, ``bsetCube7_distinct, ``bsetCube7_zero_set],
     "ASI B-001. The face part is proved: a clause with a literal at its satisfying extreme has energy 0 for every value of the other coordinates. The universal reading that every satisfying corner lies in a continuum of zeros is refined: for the 7-clause cube the zero set is exactly the single point (1,1,1)."⟩,
   ⟨1002, proved, [``Formula3.varsOf, ``Formula3.occurrences, ``astra_tovey_hall],
@@ -7999,8 +9035,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-018. At a vertex the energy is the integer count of violated clauses, so energy < 1 forces 0."⟩,
   ⟨1019, proved, [``headline_decoded_assignment_satisfies],
     "ASI B-019. Sign rounding decodes any box point with energy < 1/8."⟩,
-  ⟨1020, partlyProved, [``headline_gap_one, ``headline_decoded_assignment_satisfies],
-    "ASI B-020. Zero-energy points and points below 1/8 lie in the set {E < 1}. The 'eight times wider' phrase and the thickness O(1/sqrt M) of a tube are not formalised."⟩,
+  ⟨1020, provedRefined, [``headline_gap_one, ``headline_decoded_assignment_satisfies, ``astraB_no_uniform_sqrt_face_tube],
+    "The threshold inclusions hold. The stated uniform square-root tube reading fails on a family with measured face thickness. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1021, partlyProved, [``totalEnergy_origin, ``flowState_origin_stuck, ``flow_origin_start_conjecture_false, ``keystone_origin_start_false],
     "ASI B-021. At x(0)=0 the energy is M/8 and first-order flow is stuck on balanced systems (proved). The claim that pair-flip escape plus decoding is polynomial from the centroid is not proved and not refuted."⟩,
   ⟨1022, definitionEncoded, [``astra_softmax_lower, ``astra_softmax_upper],
@@ -8009,26 +9045,26 @@ def claimLedger : List LedgerEntry := [
     "ASI B-023. The derivative of the soft-max along any coordinate is the weighted sum of the clause derivatives with weights summing to 1."⟩,
   ⟨1024, proved, [``bset_gradient_flow_rate],
     "ASI B-024. Along x' = -grad V the rate of change is -|grad V|^2 <= 0; no memory variable enters."⟩,
-  ⟨1025, partlyProved, [``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``descent_lemma],
-    "ASI B-025. The projected-step descent lemma for a given Lipschitz constant is proved. The constant 3/4 + 2 log_e M for the Hessian of V_{b,c} is not proved (open, not judged)."⟩,
-  ⟨1026, proved, [``astra_softmax_lower, ``astra_softmax_upper, ``astra_logb_pow8_self, ``astra_softmax_gap_eighth],
-    "ASI B-026. max C <= V <= max C + 1/8 at b = M^8 for every M >= 2."⟩,
+  ⟨1025, provedRefined, [``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``descent_lemma, ``astraB_projected_descent, ``soft_twin_inside, ``soft_twin_direction_norm, ``soft_twin_gradient_bound_fails],
+    "A verified smoothness majorant gives projected descent. The proposed Euclidean constant fails along an interior direction for two disjoint clauses. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨1026, provedRefined, [``astra_softmax_lower, ``astra_softmax_upper, ``astra_logb_pow8_self, ``astra_softmax_gap_eighth, ``astraB_soft_threshold_unreachable, ``astraB_soft_formula_sat_iff],
+    "The sandwich holds. At b=M^8 the advertised strict soft target below 1/8 is unattainable for M>=2. The repaired strict target characterizes satisfiability. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1027, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``bset_energy_coord_second_deriv_zero],
     "ASI B-027. Pure second derivatives vanish (constant first derivative in each coordinate) and the discrete Laplacian is zero. The radial-repulsion trace -N lambda is plain algebra and is not in the model."⟩,
   ⟨1028, partlyProved, [``astra_energy_bilinear, ``astra_pair_flip_second_difference],
     "ASI B-028. Bilinearity with mixed coefficient H_ij is proved. The closed formula for H_ij as a weighted sum over clauses, and its nonvanishing, are not formalised."⟩,
   ⟨1029, proved, [``astra_pair_flip_negative_curvature, ``astra_pair_flip_second_difference],
     "ASI B-029. A sign tau = +-1 makes the pair-flip curvature exactly -2|H_ij|; the step lowers the energy by eta^2 |H_ij|."⟩,
-  ⟨1030, openMatter, [],
-    "ASI B-030. OPEN: Keystone PNP-1 (polynomial time to energy < 1); this is open_matter_032."⟩,
+  ⟨1030, provedRefined, [``astraB_uniform_drop_forces_hit, ``shield_refutes_half_volume, ``astraB_doubleParity_flow_never_hits],
+    "A positive uniform drop before the target bounds hitting time. Canonical first-order half-volume convergence is false. A preprocessed higher-order method requires its own drop proof. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1031, proved, [``bset_decoder_zero_violations],
     "ASI B-031. Energy < 1 gives a zero-violation vertex, so reaching energy < 1 and reaching a solution are equivalent up to the (unmodelled) O(NM) rounding."⟩,
-  ⟨1032, openMatter, [],
-    "ASI B-032. OPEN: Stable-manifold measure zero for non-solution saddles needs both the Smale/Shub theorem and a negative eigenvalue at every non-solution critical point; neither is in Lean here."⟩,
+  ⟨1032, partlyProved, [``astraB_xor_ray_flat_through_order_two, ``shield_snap_orbit, ``shield_rest_fixed, ``shield_positive_wrong_basin],
+    "The XOR stationary example has zero second directional derivatives. A positive-volume box converges to a single wrong full-state fixed point of the clipped discrete dynamics. The conditional smooth hyperbolic stable-manifold theorem is separate. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1033, partlyProved, [``force_at_origin_eq_signed_degree],
     "ASI B-033. At the origin the force is (weight/8) times the signed degree, proved. The escape-time statements need a flow model."⟩,
-  ⟨1034, partlyProved, [``astra_pair_flip_negative_curvature],
-    "ASI B-034. The pair flip is proved; the bound |H_ij(0)| >= 1/8 is instance-dependent and not formalised."⟩,
+  ⟨1034, provedRefined, [``astra_pair_flip_negative_curvature, ``astraB_xor_ray_flat_through_order_two, ``astraB_doubleParity_pair_obstruction],
+    "A nonzero mixed coefficient gives a quadratic escape under the stated feasibility and stationarity assumptions. All such coefficients can vanish at the centroid. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1035, receipt, [],
     "ASI B-035. Remark about the availability of a probabilistic Turing machine in Mathlib; recorded, not a theorem."⟩,
   ⟨1036, proved, [``simultaneous_finite_grid_hitting],
@@ -8037,8 +9073,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-037. The number of 3-CNFs of size (n,m) is (2n)^(3m) = 2^(3m log_2 (2n))."⟩,
   ⟨1038, definitionEncoded, [],
     "ASI B-038. Definition of the start set {0} plus the 2N half-basis points; its size 2N+1 is by construction."⟩,
-  ⟨1039, openMatter, [],
-    "ASI B-039. OPEN: that symmetry breaking from the centroid works deterministically is not proved."⟩,
+  ⟨1039, partlyProved, [``astraB_doubleParity_pair_obstruction, ``star_strict_move_all_primary, ``bset_decoder_zero_violations],
+    "The centroid and two-coordinate descent can stall, and strict descent can need arbitrarily many primaries. Decoding below one is proved. Completeness with pinning or preprocessing is open. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1040, openMatter, [],
     "ASI B-040. OPEN: explicit machine model for the discrete flow (tickStep cost) is not formalised."⟩,
   ⟨1041, openMatter, [],
@@ -8047,18 +9083,18 @@ def claimLedger : List LedgerEntry := [
     "ASI B-042. The four XOR clauses sum to (1 +- x1 x2 x3)/2: value 1/2, zero gradient and zero mixed Hessian at the origin. The statement about the parity barrier (pnp_unified_thm17) is not formalised."⟩,
   ⟨1043, openMatter, [],
     "ASI B-043. OPEN: the cost O(N^3/64) of GF(2) elimination on a word machine is not formalised."⟩,
-  ⟨1044, partlyProved, [``bset_disjoint_union_traps],
-    "ASI B-044. For an abstract gadget energy with a unique zero and a strict single-flip local minimum, the k-fold union has exactly 2^k - 1 strict single-flip local minima. The step from a formula's disjoint union to the sum of block violation counts is not yet in Lean."⟩,
+  ⟨1044, partlyProved, [``bset_disjoint_union_traps, ``astraB_trapCopies_energy, ``astraB_trapCopies_count_nonsolutions, ``astraB_trapCopies_naive_rest],
+    "A concrete ordered 3-CNF has an exact positive strict Hamming-minimum count and projected rest vertices at unit weights. This count alone does not transfer to adaptive memories or all move rules. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1045, openMatter, [],
     "ASI B-045. OPEN: parallel independent evolution of the copies needs a flow model for disjoint unions."⟩,
   ⟨1046, partlyProved, [``bset_memory_escape_time],
     "ASI B-046. Exponential growth a0 e^{rt} exceeds any A after time log_e(A/a0)/r (proved). The specific neighbour-weight bounds and ODE of the clause are not formalised."⟩,
   ⟨1047, proved, [``bset_weight_complement_lt, ``layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero, ``astra_weight_above_half_pow8],
     "ASI B-047. The weight M^8/(M^8+M-1) is > 1/2 and its complement is < M^-7 for every real M >= 1."⟩,
-  ⟨1048, openMatter, [],
-    "ASI B-048. OPEN: the stiffness bounds kappa(N) <= 3N^2 and 3/4 + 2 log_e M are not proved."⟩,
-  ⟨1049, openMatter, [],
-    "ASI B-049. OPEN: the bit-precision formula depends on the unproved stiffness and force bounds."⟩,
+  ⟨1048, partlyProved, [``soft_twin_gradient_bound_fails, ``soft_no_uniform_curvature_bound],
+    "The stated Euclidean soft curvature bound has a two-clause counterexample and curvature can grow with clause count. The degree-reduced full memory Jacobian assertion is separate. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨1049, partlyProved, [``astraB_precision_over_word, ``astraB_threshold_requires_margin],
+    "The advertised word-size extrapolation has an arithmetic counterexample. Solver-wide precision needs a certified positive force and decoding margin. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1050, partlyProved, [``PolynomiallyBoundedPhysicalSystem, ``PolynomiallyBoundedPhysicalSystem.simulation_bound],
     "ASI B-050. The structure is encoded and active*ticks*bits^2 <= N^(c_space+c_time+2c_precision) is proved. Treating that product as the Turing-machine cost is a modelling assumption."⟩,
   ⟨1051, receipt, [],
@@ -8083,8 +9119,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-060. The combinatorial half (Circuit-SAT to 3-SAT via Tseitin gates) is proved; the machine half is open."⟩,
   ⟨1061, openMatter, [],
     "ASI B-061. OPEN: the Karp reductions to Exact Cover and Subset-Sum are not in Lean."⟩,
-  ⟨1062, partlyProved, [``binary_cnf_satisfiable_iff_scc],
-    "ASI B-062. 2-SAT is decided by implication-graph reachability (Astra). Minimality of degree 3 among all NP-complete bases is not formalised."⟩,
+  ⟨1062, provedRefined, [``binary_cnf_satisfiable_iff_scc, ``astraB_formula_quadratic_GF2],
+    "Binary clauses admit an SCC characterization. Ternary SAT has an equisatisfiable quadratic GF(2) encoding with auxiliary variables, refuting degree-three minimality in that encoding class. The linear and quadratic systems must be distinguished. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1063, openMatter, [],
     "ASI B-063. OPEN: formulas with every variable in at most two clauses reduce to 2-SAT or cycles; not formalised."⟩,
   ⟨1064, openMatter, [],
@@ -8325,7 +9361,6 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (154, ``ClauseSystem.flowStep_inBox),
   (155, ``flowStep_fixes_solution_vertex),
   (169, ``ClauseSystem.flowStateFrom_inBox),
-  (157, ``open_matter_032_flow_polynomial_convergence),
   (158, ``flow_conjecture_implies_bounded_horizon_criterion),
   (159, ``clauseEnergyProd_expansion),
   (160, ``totalEnergy_origin),
@@ -8377,7 +9412,6 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (211, ``origin_force_free_iff_balanced),
   (212, ``P_vs_NP_exactly_one_holds),
   (213, ``PequalsNP_gives_total_correct_decider),
-  (214, ``open_matter_033_flow_convergence_implies_PequalsNP),
   (215, ``one_univ_pnp_thm1_concrete_clause_eval_iff),
   (216, ``one_univ_pnp_thm2_continuous_literal_defect_bounds),
   (217, ``one_univ_pnp_thm3_cubic_clause_energy_unit_interval_bounds),
@@ -8409,7 +9443,6 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (243, ``claim068_wrong_sign_clause_energy_ge_eighth),
   (244, ``keystone_origin_start_false),
   (245, ``keystoneEighth_implies_032),
-  (246, ``open_matter_065_keystone_eighth),
   (247, ``clamp_interval_mem),
   (248, ``claim050_momentum_stays_in_range),
   (249, ``claim050_momentum_cubic_range),
@@ -8731,6 +9764,75 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (566, ``bset_subst_preserves_distinct),
   (567, ``bset_xor_block_sound_even),
   (568, ``bset_xor_block_sound_odd),
+  (570, ``shield_at),
+  (571, ``shield_distinct),
+  (572, ``shield_sat),
+  (573, ``shield_corner_clause),
+  (574, ``shield_corner_energy),
+  (575, ``shield_corner_slot),
+  (576, ``shield_corner_margin),
+  (577, ``shield_positive_basin),
+  (578, ``shield_basin_energy),
+  (579, ``flowCopies_at),
+  (580, ``flowCopies_sat),
+  (581, ``flowCopies_distinct),
+  (582, ``flowCopies_clause),
+  (583, ``flowCopies_energy),
+  (584, ``flowCopies_force),
+  (585, ``flowCopies_autonomous),
+  (586, ``shield_flatten_preserving),
+  (587, ``blockAvoid_volume),
+  (588, ``shield_corner_volume),
+  (589, ``shield_good_volume),
+  (590, ``shield_fraction_power),
+  (591, ``shield_basin_invariant),
+  (592, ``shield_ever_hit_bound),
+  (593, ``shield_refutes_half_volume),
+  (594, ``shield_refutes_eighth),
+  (595, ``shield_implication_vacuous),
+  (596, ``shield_keystones_iff),
+  (214, ``open_matter_033_flow_convergence_implies_PequalsNP),
+  (597, ``shield_unit_snap),
+  (598, ``shield_corner_holds),
+  (599, ``shield_snap_orbit),
+  (600, ``shield_dimension_schedule_obstruction),
+  (601, ``shieldLift_at),
+  (602, ``shieldLift_distinct),
+  (603, ``shieldLift_no_repeated_clauses),
+  (604, ``shieldLift_sat),
+  (605, ``shieldLift_corner_force),
+  (606, ``positive_corner_tube),
+  (607, ``shieldLift_energy_floor),
+  (608, ``shieldLift_unique_support),
+  (609, ``flowCopies_unique_support),
+  (610, ``phaseBox_volume),
+  (611, ``phaseBox_amplification),
+  (612, ``positive_corner_invariant),
+  (613, ``shield_unique_support_half_failure),
+  (614, ``soft_deriv_ratio),
+  (615, ``soft_stationary_curvature),
+  (616, ``soft_twin_distinct),
+  (617, ``soft_twin_clause),
+  (618, ``soft_twin_second),
+  (619, ``soft_twin_inside),
+  (620, ``soft_twin_direction_norm),
+  (621, ``soft_twin_exceeds_claimed_curvature),
+  (622, ``soft_twin_gradient_bound_fails),
+  (623, ``twin_repetition_adds_constant),
+  (624, ``twin_repetition_curvature),
+  (625, ``soft_no_uniform_curvature_bound),
+  (626, ``star_distinct),
+  (627, ``star_sat),
+  (628, ``star_energy),
+  (629, ``star_top_energy),
+  (630, ``star_pinned_floor),
+  (631, ``star_strict_move_all_primary),
+  (632, ``star_neutral_then_solve),
+  (633, ``star_neutral_face),
+  (634, ``shield_memory_geometric),
+  (635, ``shield_full_state_limit),
+  (636, ``shield_positive_wrong_basin),
+  (637, ``shield_rest_fixed),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -8739,12 +9841,12 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (168, ``claimLedger_no_flag_without_lean_proof)
 ]
 
-/-- The open MATTERS: the ONLY theorems allowed to depend on `sorryAx` (checked by `#audit_axioms`). -/
-def openMatterRegistry : List Lean.Name := [``open_matter_032_flow_polynomial_convergence, ``open_matter_033_flow_convergence_implies_PequalsNP, ``open_matter_065_keystone_eighth]
+/-- Statement inventory for incomplete proofs. The strict whole-module audit rejects any such dependency. -/
+def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup := by decide +kernel
-theorem theoremRegistry_size : theoremRegistry.length = 568 := by decide +kernel
-theorem openMatterRegistry_size : openMatterRegistry.length = 3 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 634 := by decide +kernel
+theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
 /-! # §11  Axiom audit: every theorem in THIS file uses only the three standard axioms -/
@@ -8754,17 +9856,15 @@ elab "#audit_axioms" : command => do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut n := 0
-  let mut nOpen := 0
   let mut bad : Array Name := #[]
   for (name, ci) in env.constants.map₂.toList do
     if ci matches .thmInfo _ then
       n := n + 1
       let axs ← collectAxioms name
       for ax in axs do
-        if ax == ``sorryAx && (name.toString).startsWith "open_matter_" then nOpen := nOpen + 1
-        else if !(allowed.contains ax) then bad := bad.push ax
+        if !(allowed.contains ax) then bad := bad.push ax
   if bad.isEmpty then
-    logInfo m!"AXIOM AUDIT PASSED: {n} theorems in this file use only propext/Classical.choice/Quot.sound, except {nOpen} named open_matter theorem(s) that carry `sorry` (no custom axioms, no native_decide)."
+    logInfo m!"AXIOM AUDIT PASSED: {n} theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms."
   else
     throwError m!"AXIOM AUDIT FAILED: {bad}"
 
@@ -8944,5 +10044,6 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
 2026-11-25T04:30:30Z  Sonnet  Added §55 (B-set, ASI Answer Group A): pinning step, decoder, sharp gap-one threshold (cube8), harmonic energy and exact pair-flip curvature, soft-max sandwich with log_{M^8} M = 1/8, floor-division error, and Tovey/Hall satisfiability for all n, m; ledger rows 931-939.
 2026-11-25T04:37:25Z  GPT Astra  Integrated 109 checked Part A theorems, including the 12 supplied ASI proofs. Signed claim reviews, inputs, test receipts and open questions are indexed in the manifest.
 2026-11-25T05:08:49Z  Sonnet  Merged onto 358c2d9 (Astra's concurrent integration): re-signed my §55 and rows 931-939 as Sonnet (Astra's own §48-54, §57-63 and rows 940-947 untouched); layer43_thm1-12 stay in §56 [ASI] as supplied; added §64 [Sonnet] (B-claim theorems bset_*: pin convexity, decoder zero violations, 7-clause cube, D_3 closed form, 3-CNF count, XOR blocks, soft-max weight/derivative/gradient-flow rate, Euler local error, disjoint-union trap count, orthant not in 1/8 tube, first-moment threshold) and ledger rows 1001-1087 (one per B-claim; statuses: proved/provedRefined/partlyProved/openMatter/receipt/definitionEncoded, nothing flagged without a Lean proof). Compiled in container: 0 errors, axiom audit passed.
+2026-11-25T05:40:47Z  GPT Astra  Added §§65–74 and rows 950–959. Replaced two false positive placeholders with proofs of their negations, preserved conditional 033 and strengthened the whole-module axiom audit. See ledger/DEPENDENCY_MAP.md.
 ================================================================================
 -/

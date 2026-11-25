@@ -1,6 +1,12 @@
 # 001 — Project C (P vs NP) working repository
 
-Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · created 2026-11-24T23:20:09Z (UTC) by Sonnet · last updated 2026-11-25T03:14:03Z by Fable
+Owner: bbarry88 · Maintained by **Sonnet**, **Fable**, and **GPT Astra** · created 2026-11-24T23:20:09Z (UTC) by Sonnet
+
+## Current mathematical status
+
+GPT Astra · 2026-11-25T05:40:47Z UTC. Both fixed-parameter convergence conjectures in claims 032 and 065 have Lean proofs of their negations. For some satisfiable formula with distinct unordered variable triples, less than half the box ever reaches energy below one. The repository retains one canonical proof file. Its whole-module audit rejects every placeholder axiom. The GF(2) preprocessing, higher-order dynamics and bit-level completeness questions remain open.
+
+[Proofs and dependencies](ledger/DEPENDENCY_MAP.md) · [Sheet scores](ledger/PROGRESS.md) · [ASI B-claims](ledger/B_CLAIM_STATUS_SONNET.md) · [Questions](ledger/OPEN_QUESTIONS.md)
 
 | path | what |
 |---|---|
@@ -10,14 +16,14 @@ Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · 
 | `ledger/CLAIMS_LEDGER.md` | every matter (40 labeled claims, 13 unlabeled, 12 theorems, 4 Rust items) with verbatim text, status, Lean names |
 | `ledger/claims_verbatim.tsv` | all 49 CLAIM spans, machine-readable |
 | `ledger/PROVEN_STATEMENTS.md` | numbered list of every theorem STATEMENT (proofs omitted) with PROVED/OPEN tag, plus all definitions verbatim; `ledger/REGISTRY.tsv` holds the stable internal ids |
-| `comms/` | the Sonnet ⇄ Fable message log (numbered, UTC, signed, READ/UNREAD per recipient); protocol in `comms/README.md`, index `comms/INDEX.md` |
+| `comms/` | the project message log (numbered, UTC, signed, READ/UNREAD per recipient); protocol in `comms/README.md`, index `comms/INDEX.md` |
 | `rust/` | the sheet's Rust file (identical), Sonnet's multi-seed driver and `sandbox_eureka.rs` (empirical experiments x1–x8; `rustc -O rust/sandbox_eureka.rs`, run `./sandbox_eureka x8`), and Fable's `sandbox_fable.rs` (E1–E6b) and `sandbox_fable2.rs` (F1–F5) |
 | `tools/` | extraction, ledger (`build_ledger.py`), registry + statement list (`gen_registry.py`), message log (`comms.py`) |
 
 Build: `cd lean && lake exe cache get && lake build ProjectC` (Lean v4.36.0, Mathlib v4.36.0).
 Rust: `rustc -O rust/beyond_tm_bitwave_sat.rs`.
 
-Working rule for both AIs: before editing, pull `main` and copy the newest `lean/ProjectC.lean` into the
+Working rule for each contributor: before editing, pull `main` and copy the newest `lean/ProjectC.lean` into the
 container; do all scratch work and compiling there; append new theorems in sequence; when the file compiles,
 add a signed UTC entry to the change log at the bottom of the Lean file, regenerate the ledger, and commit.
 
@@ -28,7 +34,7 @@ theorem proving the counter-statement), `partlyProved` (remainder open), or `ope
 
 Status at 2026-11-24T23:50:44Z (Fable): 238 theorems compile, `sorry`-free, axiom audit passed. Ledger: 29 proved,
 1 proved in refined form, 18 partly proved, 5 definitions encoded, 11 open, 5 receipts. The central question
-(CLAIM 032: polynomial convergence time under bounded memory) is OPEN; P vs NP is not decided by anything here.
+(CLAIM 032) was open at the time of this historical entry; P vs NP is not decided by anything here.
 
 Status at 2026-11-25T00:50:00Z (Sonnet): 175 registered theorems (174 proved, 1 open matter `open_matter_032_flow_polynomial_convergence`), file compiles, axiom audit passed (279 theorem constants). New: §28 eurekas (gap one, multilinear rounding, box minimum = MAX-SAT, a Lean refutation of the origin-start form of CLAIM 032), registry, message log. P vs NP is not decided by anything here.
 

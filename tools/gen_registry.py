@@ -19,6 +19,7 @@ stripped_out = sys.argv[sys.argv.index("--stripped") + 1] if "--stripped" in sys
 src = open(lean_path, encoding="utf-8").read()
 BEGIN, END = "-- BEGIN GENERATED REGISTRY (tools/gen_registry.py)", "-- END GENERATED REGISTRY"
 
+# GPT Astra · 2026-11-25T05:40:47Z. Align inventory documentation with the strict axiom audit.
 # remove the generated block from consideration
 if BEGIN in src:
     pre, rest = src.split(BEGIN, 1)
@@ -148,7 +149,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   {ents}
 ]
 
-/-- The open MATTERS: the ONLY theorems allowed to depend on `sorryAx` (checked by `#audit_axioms`). -/
+/-- Statement inventory for incomplete proofs. The strict whole-module audit rejects any such dependency. -/
 def openMatterRegistry : List Lean.Name := [{opens}]
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup := by decide +kernel

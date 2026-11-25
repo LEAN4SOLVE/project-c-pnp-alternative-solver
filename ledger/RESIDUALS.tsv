@@ -7,15 +7,15 @@ id	class	residual (what is not yet proved)
 22	H	hardware cycle count
 23	H	Cache traffic, branch misses and per-tick allocation under a specified target and workload. The four-buffer capacity claim is bounded exactly.
 25	F	full Bournez-Graca-Pouly equivalence (literature theorem, not formalised)
-32	Q	polynomial convergence under bounded memory (open matter 032; implied by the Keystone 065)
-33	Q	final link to class P: needs a TM implementing the flow and the YES premise 032
+32	Q	Resolved by a proved negation for the fixed canonical flow. Clause-adaptive or preprocessed algorithms require new statements. GPT Astra · 2026-11-25T05:40:47Z.
+33	Q	Constructive polynomial bit simulation and completeness of an alternative solver. The original conditional is proved vacuously. GPT Astra · 2026-11-25T05:40:47Z.
 34	Q	exponential trapping on 1-RSB/expander instances and its link to circuit lower bounds
 40	E	the threshold value 4.267 itself (empirical / literature constant)
 103	Q	existence or non-existence of a basis change that linearises 3-SAT (would settle P vs NP-level questions)
-104	Q	convergence for generic initial data (= open matter 032)
-105	Q	reaching the solution manifold in polynomial continuous time (= open matter 032)
+104	Q	The canonical fixed-parameter discrete half-volume claim is refuted. Other interpretations of generic convergence are separate. GPT Astra · 2026-11-25T05:40:47Z.
+105	Q	Continuous-time hitting and any transfer between the ODE and the clipped discrete map. GPT Astra · 2026-11-25T05:40:47Z.
 41	Q	the physical premise (H) and the polynomial-escape premise (= open matter 065)
-42	Q	'poly-time TM simulation => P = NP' (formal counterpart open_matter_033 / PequalsNP)
+42	Q	Uniform polynomial-time simulation of the full hybrid and completeness on satisfiable inputs. GPT Astra · 2026-11-25T05:40:47Z.
 44	Q	2^{Omega(N)} DPLL/CDCL lower bound and 1-RSB cluster statements for 3-XORSAT (proof-complexity theorems)
 45	F	Executable linear-time SCC and Horn-SAT algorithms with operation counts; binary SCC criterion proved.
 46	F	Kasteleyn / Valiant Pfaffian collapse (literature, not modelled)
@@ -25,6 +25,6 @@ id	class	residual (what is not yet proved)
 55	H	Platform-level contract or timing claim beyond the certified single-word ISA model.
 58	M	general reduced continuous dynamics and solver runtime after substitution; a strict discrepancy of fields on the raw diagonal and Boolean-idempotent reduction is proved
 64	F	Instruction-level bit cost and transfer of the mixed-width split to the flow.
-65	Q	the Keystone (generic-start polynomial escape to E < 1/8): open matter 065
+65	Q	Resolved by a proved negation for the fixed canonical flow at threshold one eighth. GPT Astra · 2026-11-25T05:40:47Z.
 69	Q	explicit circuit/trajectory lower bound (the TM-to-circuit translation is F)
 72	Q	the polynomial escape (065)

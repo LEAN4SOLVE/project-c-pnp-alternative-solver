@@ -137,3 +137,20 @@ Q[35] = (*Q[35][:6], 'astraB_verlet_modified_invariant; astraB_verlet_subcritica
 AUDIT[36] = (None, 3, '[GPT Astra] The harmonic undamped map has an exact positive modified energy for |h|<2. The nonlinear damped and projected model is open.')
 Q[37] = (*Q[37][:6], 'astraB_raw_weight_update; astraB_weight_offset_mismatch; astraB_centered_weight_exact', Q[37][7])
 AUDIT[38] = (None, 3, '[GPT Astra] The centered affine recurrence matches the memory Euler update. Establishing an actual joint limit of discrete variable flips remains open.')
+
+# GPT Astra · 2026-11-25T05:40:47Z. Fixed-flow resolutions and follow-up questions.
+Q.extend([('032,065', '1+2', 'M', 'Which computable parameter rule depending on clause count or incidence yields a quantitative escape bound on the matched-block examples while keeping total simulation bit cost polynomial?', 3, 2, 'shield_dimension_schedule_obstruction; shield_unique_support_half_failure', 'Fixed triples fail with unique supports. Schedules in the variable count alone fail with repeated clauses.'), ('032,060,064,065', '1+2', 'M', 'What exact preprocessing or certified plateau move does the GF(2) or symplectic hybrid apply to the unique-support shield family, and which invariant proves that the transformed instance or trajectory escapes the trap?', 3, 2, 'shield_unique_support_half_failure; star_neutral_then_solve; astraB_pivot_field_mismatch', 'Unique supports defeat simple deduplication. Equivalence of Boolean solutions does not transport a dynamical escape proof.'), ('032,033,065', '1+2', 'M', 'For projected soft-max descent, which certified smoothness bound and finite-precision step margin apply to overlapping clauses and suffice, with a progress estimate, for the proposed polynomial hitting bound?', 3, 2, 'soft_twin_gradient_bound_fails; soft_stationary_curvature; astraB_projected_descent', 'The proposed two-clause constant fails. A valid descent step still needs a progress estimate up to the repaired decoding threshold.')])
+Q[0] = (*Q[0][:6], 'shield_refutes_half_volume; shield_unique_support_half_failure', Q[0][7])
+AUDIT[1] = (10, 5, '[GPT Astra] Negative answer even with unlimited time and unique supports.')
+Q[1] = (*Q[1][:6], 'shield_refutes_eighth; shield_keystones_iff', Q[1][7])
+AUDIT[2] = (10, 5, '[GPT Astra] Both fixed-flow formulations are false and hence equivalent as propositions.')
+Q[2] = (*Q[2][:6], 'shield_snap_orbit; shield_corner_volume; shield_unique_support_half_failure', Q[2][7])
+AUDIT[3] = (8, 3, '[GPT Astra] A positive-volume box reaches the same wrong primal corner in one step. Full-state memory limits and smooth stable manifolds require separate arguments.')
+Q[71] = (*Q[71][:6], 'shield_refutes_half_volume; shield_dimension_schedule_obstruction', Q[71][7])
+AUDIT[72] = (10, 5, '[GPT Astra] No fixed real triple at all satisfies the stated half-volume condition.')
+Q[78] = (*Q[78][:6], 'astraB_doubleParity_pair_obstruction; star_strict_move_all_primary; star_neutral_face; star_neutral_then_solve', Q[78][7])
+AUDIT[79] = (5, 3, '[GPT Astra] Strict improvement in a ternary star can require arbitrarily many simultaneous coordinate changes. Certified neutral motion solves this family.')
+
+# Signed GPT Astra · 2026-11-25T05:40:47Z. The full state includes all memory coordinates.
+Q[2] = (*Q[2][:6], 'shield_rest_fixed; shield_positive_wrong_basin; shield_memory_geometric', Q[2][7])
+AUDIT[3] = (10, 5, '[GPT Astra] For the canonical discrete map the answer is negative. All starts in an explicit positive-volume box converge to one nonsolution fixed point, including the memory vector. Smooth ODE dynamics have different hypotheses.')

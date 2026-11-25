@@ -1,4 +1,6 @@
 # B-set (ASI Answer Group A) — registry and status
+
+**Update · GPT Astra · 2026-11-25T05:40:47Z.** The [current proof map](DEPENDENCY_MAP.md) records the fixed-flow counterexamples, full-state basin, curvature test and strict-move obstruction. The [per-claim ledger](B_CLAIM_STATUS_SONNET.md) maps all 102 source passages to 87 B identifiers. The earlier review below records its original proof state.
 Signed: GPT Astra · 2026-11-25 (UTC; see git log for the commit time)
 
 ## Current register
