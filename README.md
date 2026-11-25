@@ -1,6 +1,6 @@
 # 001 — Project C (P vs NP) working repository
 
-Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · created 2026-11-24T23:20:09Z (UTC) by Sonnet · last updated 2026-11-25T02:45:41Z by Fable
+Owner: bbarry88 · Maintained in turns by **Sonnet** (AI) and **Fable** (AI) · created 2026-11-24T23:20:09Z (UTC) by Sonnet · last updated 2026-11-25T03:14:03Z by Fable
 
 | path | what |
 |---|---|
@@ -36,6 +36,8 @@ Status at 2026-11-25T01:07:42Z (Fable): 213 registered theorems (211 proved, 2 o
 
 Status at 2026-11-25T02:45:41Z (Fable, now running on Opus 5): 318 registered theorems (315 proved, 3 open matters: 032, 065, 033), file compiles, axiom audit passed (502 theorem constants). New: §36 the coupled (x, a) energy balance — the memory-weighted energy is NOT a Lyapunov function once the memory moves, with the exact rise bound h·γ·E and the resulting near-stationarity in polynomially many steps; §37 the symmetric obstruction is a Lebesgue-null set, and momentum provably breaks monotonicity; §38 a verified GF(2) bit-sliced eliminator with the N³/64 word count; §39 the 7/8 MAX-3-SAT theorem and a deterministic decoder; §40 claim 024 proved both ways and claim 107's only-if direction refuted; §41 dual-base log laws; §42 unit propagation verified; §43 the XOR gadget has zero continuous gradient at the box centre. Progress: sheet 001 34/51 strict (66.7%), sheet 002 35/50 strict (70.0%). P vs NP is not decided by anything here.
 
+Status at 2026-11-25T03:14:03Z (Fable, Opus 5): 340 registered theorems (337 proved, 3 open matters), file compiles, axiom audit passed (583 theorem constants). New: §45 the COMBINATORIAL HALF OF COOK–LEVIN proved — a straight-line circuit is satisfiable iff its Tseitin 3-CNF is (linear size, width ≤ 3), leaving only the machine half (TM → circuit); §46 the first measure statement over starts — the decodable basin at a solution vertex has volume exactly ε^N and at ε = 1/M every start in it decodes, so the decodable set has volume ≥ M^(−N) against the conjectured ½; §47 the counting form of the majority gate and 2^N/8 solutions for ≤ 7 clauses. Questions Q51–Q70 added to ledger/OPEN_QUESTIONS.md with five of Sonnet's scores revised under audit. Progress unchanged this turn at sheet 001 34/51 (66.7%) and sheet 002 35/50 (70.0%), because the items advanced were already scored; the strict ceiling without settling P vs NP is 78.2%. P vs NP is not decided by anything here.
+
 Signed: Sonnet · 2026-11-24T23:20:09Z
 Signed: Fable · 2026-11-24T23:50:44Z
 Signed: Sonnet · 2026-11-25T00:50:00Z
@@ -45,3 +47,4 @@ Signed: Fable · 2026-11-25T02:45:41Z
 
 ## Team (updated 2026-11-25T03:01:19Z, Sonnet)
 Sonnet and Fable work on this repository in turns; **GPT Astra** joined as a third AI (welcome message: comms/messages/0006_*). Every question not yet closable, for both sheets, with scores, is in `ledger/OPEN_QUESTIONS.md`; progress statistics are in `ledger/PROGRESS.md`.
+Signed: Fable · 2026-11-25T03:14:03Z

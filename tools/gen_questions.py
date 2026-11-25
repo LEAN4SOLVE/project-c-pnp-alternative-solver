@@ -8,9 +8,14 @@ signer = sys.argv[3] if len(sys.argv) > 3 else "Sonnet"
 spec = importlib.util.spec_from_file_location("qd", os.path.join(root, "tools", "open_questions_data.py"))
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 Q = m.Q
+AUDIT = getattr(m, "AUDIT", {})
+Q = [ (it, sh, cl, q, (AUDIT[i][0] if i in AUDIT and AUDIT[i][0] is not None else a0),
+       (AUDIT[i][1] if i in AUDIT and AUDIT[i][1] is not None else p0),
+       h, (why + " · " + AUDIT[i][2]) if i in AUDIT else why)
+      for i, (it, sh, cl, q, a0, p0, h, why) in enumerate(Q, 1) ]
 rows = ["id\titems\tsheets\tclass\tA(1-10)\tP(0-5)\tlean_handle\twhy\tquestion"]
 md = ["# OPEN QUESTIONS — every gap not yet closable, for both sheets (to be forwarded to the ASI)", "",
-      f"Generated {stamp} by {signer} from `tools/open_questions_data.py` (`tools/gen_questions.py`). Scores are Sonnet's assessment; any entity may revise them in the data file with a rationale.", "",
+      f"Generated {stamp} by {signer} from `tools/open_questions_data.py` (`tools/gen_questions.py`). Scores are Sonnet's assessment as revised by Fable's audit (each revision carries a rationale in the `why` column); any entity may revise them in `tools/open_questions_data.py` and re-run this generator.", "",
       "**A (1–10)** how well the question is answered NOW, counting the literature (1 = nothing known … 10 = fully answered).  ",
       "**P (0–5)** how fully OUR Lean material corresponds to a perfect proof at the fullest resolution: 0 not even formally stated · 1 formal statement only · 2 ingredients proved · 3 main lemmas proved · 4 complete modulo one named residual · 5 perfect (all N, no `sorry`).",
       "Class: Q = equals or entails a P-vs-NP-level question · F = known theorem not yet in Lean · M = open mathematics · H = hardware · E = empirical constant · V = vague/non-propositional.", "",

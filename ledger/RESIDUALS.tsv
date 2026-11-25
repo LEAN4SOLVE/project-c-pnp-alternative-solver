@@ -1,7 +1,7 @@
 id	class	residual (what is not yet proved)
 5	Q	whether B(N), kappa(N) are polynomial or exponential at the transition density (the open core of the sheet)
 6	Q	the four barrier theorems and the two proof paths (the barriers are formalisation-gap F; the paths are P vs NP itself)
-7	F	NP-completeness of 3-SAT / Subset-Sum in Lean (Cook-Levin is not in Mathlib) and optimality of the basis
+7	F	the MACHINE half of Cook-Levin (a TM2 running in T(N) steps is simulated by a circuit of size O(T(N)^2), question Q16) and optimality of the basis; the combinatorial half Circuit-SAT <= 3-SAT is proved
 8	V	'better representation' is not a formal statement
 10	H	the physical-reality statement
 19	Q	asymptotic stability and convergence from generic data (entails open matter 032)

@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheet 001 and Sheet 002
 
-Generated 2026-11-25T03:01:07Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-25T03:14:03Z by Fable (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 109 |
+| proved | 114 |
 | partlyProved | 24 |
 | openMatter | 17 |
-| receipt | 12 |
+| receipt | 13 |
 | definitionEncoded | 9 |
 | provedRefined | 2 |
 | refuted | 1 |
-| **total entries** | **174** |
+| **total entries** | **180** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -104,9 +104,9 @@ Verbatim (first occurrence, sheet line 14):
 the **Optimal Native Bitwise NP-Complete Problem Basis (`3-SAT / XORSAT-Coupled Cubic Boolean Systems over GF(2) & Subset-Sum Bit-Convolutions`)**
 ````
 
-Lean: `claim007_xorsat_solutions_closed_under_triple_sum`, `claim007_3sat_solutions_not_closed_under_triple_sum`, `claim007_xorsat_solution_count_is_power_of_two`, `claim007_single_3sat_clause_has_seven_solutions`, `xorsatSolutionsEquivKernel`
+Lean: `claim007_xorsat_solutions_closed_under_triple_sum`, `claim007_3sat_solutions_not_closed_under_triple_sum`, `claim007_xorsat_solution_count_is_power_of_two`, `claim007_single_3sat_clause_has_seven_solutions`, `xorsatSolutionsEquivKernel`, `circuitSat_iff_cnfSat`, `circuitCnf_size`
 
-Status note: Proved (all sizes): XOR-SAT solution sets are affine over GF(2) with exactly 2^d solutions; 3-SAT solution sets are not affine (explicit clause, 7 solutions). OPEN: NP-completeness of 3-SAT / Subset-Sum in Lean, and optimality of the basis.
+Status note: Proved (all sizes): XOR-SAT solution sets are affine over GF(2) with exactly 2^d solutions; 3-SAT solution sets are not affine (explicit clause, 7 solutions). OPEN: NP-completeness of 3-SAT / Subset-Sum in Lean, and optimality of the basis. UPDATE (Fable): the combinatorial half of Cook-Levin is now PROVED - Circuit-SAT reduces to 3-SAT exactly, in linear size, with every clause of width at most 3 (circuitSat_iff_cnfSat). OPEN: the machine half (a TM2 running in T(N) steps is simulated by a circuit of size O(T(N)^2)) and optimality of the basis.
 
 ### CLAIM 008 — `partlyProved`
 
@@ -428,9 +428,9 @@ $$\boxed{\text{Under Bounded-Stiffness Memory } a_m(t) \in [1, N^2], \text{ does
 
 Other occurrences (sheet lines): 663 (REPEAT:2)
 
-Lean: `headline_satisfiable_iff_energy_below_eighth`, `headline_satisfiable_iff_memory_quiescent`, `ClauseSystem.coupled_reaches_near_stationarity`, `ClauseSystem.coupled_total_movement_bound`, `ClauseSystem.coupled_step_descent`, `balanced_obstruction_is_null`, `naive_flow_reaches_near_stationarity`, `open_matter_032_flow_polynomial_convergence`, `flow_conjecture_implies_bounded_horizon_criterion`, `claim030_ode_solution_stays_in_interval`
+Lean: `headline_satisfiable_iff_energy_below_eighth`, `headline_satisfiable_iff_memory_quiescent`, `ClauseSystem.coupled_reaches_near_stationarity`, `ClauseSystem.coupled_total_movement_bound`, `ClauseSystem.coupled_step_descent`, `balanced_obstruction_is_null`, `naive_flow_reaches_near_stationarity`, `open_matter_032_flow_polynomial_convergence`, `flow_conjecture_implies_bounded_horizon_criterion`, `claim030_ode_solution_stays_in_interval`, `decodable_basin_has_positive_volume`, `volume_solutionBasin`
 
-Status note: OPEN (the central question): is the escape time polynomial under bounded memory from generic starts? No Lean proof either way. Proved around it this turn: the coupled (x, a) flow obeys an exact energy balance, its total movement is at most 2h(1+1/delta)M + 2h^2 gamma M T, so it reaches an eps-stationary state in polynomially many steps with a floor 2h^2 gamma M; and the symmetric obstruction of item 408 is a Lebesgue-NULL set (balanced_obstruction_is_null), so it does not bear on the measure-1/2 form.
+Status note: OPEN (the central question): is the escape time polynomial under bounded memory from generic starts? No Lean proof either way. Proved around it this turn: the coupled (x, a) flow obeys an exact energy balance, its total movement is at most 2h(1+1/delta)M + 2h^2 gamma M T, so it reaches an eps-stationary state in polynomially many steps with a floor 2h^2 gamma M; and the symmetric obstruction of item 408 is a Lebesgue-NULL set (balanced_obstruction_is_null), so it does not bear on the measure-1/2 form. UPDATE (Fable): the first measure statement over starts is proved - the decodable set has volume at least M^(-N), against the conjectured measure >= 1/2.
 
 ### CLAIM 033 — `partlyProved`
 
@@ -769,9 +769,9 @@ we compute the **Bitwise Majority / Low-Energy Backbone Mask** across the top-pe
   * Variables where low-energy lanes conflict (`frustrated_mask` bit = 1) receive a **coherent $\pi$-phase instanton tunnel pulse** ($x_i \mapsto -x_i, \, p_i \mapsto -p_i$), tunneling straight through the frustrated ridge!
 ````
 
-Lean: `maj3_lane`, `majBool_iff_two_of_three`, `backboneMask_lane`
+Lean: `maj3_lane`, `majBool_iff_two_of_three`, `backboneMask_lane`, `swar_majority_lane`
 
-Status note: Proved for all 64-bit registers: lane i of (a&b)|(b&c)|(a&c) is the majority of lane i; the backbone mask bit is set exactly when all three lanes agree.
+Status note: Proved for all 64-bit registers: lane i of (a&b)|(b&c)|(a&c) is the majority of lane i; the backbone mask bit is set exactly when all three lanes agree. (Fable: also in counting form.)
 
 ### CLAIM 060 — `partlyProved`
 
@@ -925,9 +925,9 @@ Verbatim (first occurrence, sheet-002 line 603):
 64-universe parallel SWAR evaluation in `u64` registers with hardware 3-input full-adder majority recombination `(a & b) | (b & c) | (a & c)`!
 ````
 
-Lean: `maj3_lane`, `backboneMask_lane`, `majBool_iff_two_of_three`
+Lean: `maj3_lane`, `backboneMask_lane`, `majBool_iff_two_of_three`, `swar_majority_lane`
 
-Status note: SWAR full-adder majority on 64 lanes (all lanes), proved lane-wise.
+Status note: SWAR full-adder majority on 64 lanes (all lanes), proved lane-wise. (Fable: also in counting form.)
 
 ### CLAIM 072 — `partlyProved`
 
@@ -1036,6 +1036,12 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 534 | `proved` | `litSat`, `clauseSatL`, `cnfSatL`, `assignCnf`, `unit_clause_forced`, `assignCnf_of_model`, `model_of_assignCnf`, `unit_propagation_equisatisfiable`, `resolution_sound`, `two_clause_count_poly` | EUREKA 42.1-42.6 (CLAIM 045, any clause width, any n): the unit rule is forced; unit propagation is equisatisfiable in both directions; resolution on 2-clauses is sound; a 2-CNF has at most 4n^2 + 2n + 1 distinct clauses so its resolution closure is polynomial. OPEN: the Aspvall-Plass-Tarjan completeness criterion (SCC) as a Lean statement. |
 | 535 | `proved` | `claim064_per_tick_cost_count`, `claim064_per_tick_cost_dual_base` | EUREKA 41.2 (CLAIM 064, cost model): per-tick cost is M times the per-clause cost (counting identity), and a B-bit operation contributes dual-base degree exactly 2. |
 | 536 | `receipt` | `maxsat_seven_eighths_vertex`, `ClauseSystem.coupled_rise_bound`, `gf2_word_operation_count` | Receipt (rust/sandbox_fable2.rs, rustc 1.100 -O, 2026-11-25). F1: greedy-from-origin violates 2.3-2.5% of clauses on uniform instances at density 4.267 (N = 50/200/800), far inside the proved 12.5% bound. F2: the coupled flow's measured total movement is 1.5 and 5.1 against proved bounds 545 and 1583 (N = 100/400), and the per-step rise of the weighted energy is POSITIVE (max +0.014/+0.024) and stays under the proved h*gamma*E bound - E_a really is non-monotone, as 523 explains. F3 (inconclusive): on balanced twin instances the UNIT-memory flow fails to reach E < 1 within 20000 steps from 40-93% of starts; satisfiability of those instances was not certified, so this says nothing about open matter 032 (which concerns the bounded-MEMORY flow). F4: measured word-XORs 1973/32544/523264 for N = 64/256/1024 against the proved bound 8192/327680/17825792 (the rank column of that run reported 64 for every N, an unexplained artifact of the driver, not a mathematical statement). F5 (the signal that matters): on PLANTED-satisfiable uniform-sign instances the bounded-memory flow at a fixed 60000-step budget solves 18/19/13 of 20 at density 3 and 12/8/4 of 20 at density 4.267 for N = 60/120/240, with median steps 167/397/889 at density 3 (close to linear in N) and max memory 2.1-3.5 (inside the proved window). The solved fraction FALLS as N grows at fixed budget: evidence that the measure-1/2 Keystone, if true, needs a much larger polynomial. |
+| 541 | `proved` | `Gate`, `Gate.ev`, `Gate.refsBelow`, `Gate.ev_congr`, `runGates`, `CircuitWF`, `gateClauses`, `gateClauses_sat_iff`, `tseitinAt`, `runGates_below`, `runGates_sat_tseitin`, `sat_tseitin_eq_runGates`, `evalCircuit`, `circuitCnf`, `circuitSat_iff_cnfSat` | EUREKA 45.1-45.5 — COOK-LEVIN, combinatorial half, PROVED for every circuit and every size: a straight-line AND/OR/NOT circuit over numbered wires outputs true on some input IF AND ONLY IF its Tseitin encoding into clauses of width <= 3 is satisfiable. The local gate equivalence (clauses hold iff the wire carries the gate's value), the frame lemma, completeness and soundness are all proved. What remains of Cook-Levin is the machine half (a TM2 running in T(N) steps is simulated by a circuit of size O(T(N)^2)), logged as question Q16. |
+| 542 | `proved` | `gateClauses_width_le_three`, `tseitinAt_width_le_three`, `circuitCnf_size`, `satCnfN_append` | EUREKA 45.6: the reduction's size - n + /gs/ variables, at most 3/gs/ + 1 clauses, every clause of width at most 3. So Circuit-SAT reduces to 3-SAT in LINEAR size, not merely polynomial. |
+| 543 | `proved` | `solutionBasin`, `volume_solutionBasin`, `mem_solutionBasin_coord`, `solutionBasin_subset_box`, `totalEnergy_le_on_solutionBasin`, `decodable_basin_has_positive_volume` | EUREKA 46.1-46.3 — THE FIRST MEASURE STATEMENT OVER STARTS (all N, every M >= 1): the epsilon-corner at a satisfying vertex has Lebesgue volume exactly epsilon^N, and with epsilon = 1/M every start in it has energy <= 1/2 < 1, so greedy rounding decodes it to a full solution. Hence the decodable set has volume at least M^(-N) > 0 and a uniform random start succeeds with probability at least (2M)^(-N). Open matters 032/065 conjecture measure >= 1/2 of the box, so the gap between proved and conjectured is now the explicit quantity M^(-N) versus 2^(N-1). |
+| 544 | `proved` | `swar_majority_lane` | EUREKA 47.1: the counting form of the 64-lane majority gate - lane i of (a&b)/(b&c)/(a&c) is set iff at least two of the three input bits are set (Sonnet's maj3_lane is the Boolean form of the same fact). The remaining part of claims 059/071 is a word-RAM cost statement, logged as Q69, and the soundness of majority recombination for the solution set, logged as Q59. |
+| 545 | `proved` | `seven_clauses_exponentially_many_solutions`, `seven_clauses_always_satisfiable`, `solution_count_lower_bound` | EUREKA 47.2 (surplus, all N): a distinct 3-CNF with at most seven clauses has at least 2^N/8 satisfying assignments - exponentially many, not merely one. |
+| 546 | `receipt` | — | Deliverable (ledger/OPEN_QUESTIONS.md and .tsv, generated by tools/gen_questions.py from tools/open_questions_data.py): the exhaustive list of gaps that cannot yet be closed, over BOTH sheets - 70 questions, each scored A (1-10, how well answered now, literature included) and P (0-5, how fully our Lean corresponds to a perfect proof). Q1-Q50 by Sonnet, Q51-Q70 by Fable, with five of Sonnet's scores revised by Fable's audit, each revision carrying its rationale in the table. By class: Q 17, F 20, M 25, H 2, E 1, V 5. Mean A = 4.1, mean P = 0.9. |
 
 ## G. Sheet 002 theorems 1–20 (ids 601–620)
 
@@ -1084,4 +1090,4 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 808 | `proved` | `cycle_implications_force_equal`, `split_copy_degree` | CLAIM 060 core gadget: a cycle of implications over k+1 copies forces all copies equal (every k); each copy then lies in exactly 1+2 = 3 clauses. |
 
 ---
-Signed: Sonnet · 2026-11-25T03:01:07Z
+Signed: Fable · 2026-11-25T03:14:03Z

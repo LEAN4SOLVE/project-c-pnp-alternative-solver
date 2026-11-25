@@ -1,6 +1,6 @@
 # PROGRESS — ASI NP Sheet 001 (claims and theorems)
 
-Generated 2026-11-25T03:01:07Z by Sonnet (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-25T03:14:03Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -29,7 +29,7 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 |---|---|---|---|
 | 005 | partlyProved | Q | whether B(N), kappa(N) are polynomial or exponential at the transition density (the open core of the sheet) |
 | 006 | openMatter | Q | the four barrier theorems and the two proof paths (the barriers are formalisation-gap F; the paths are P vs NP itself) |
-| 007 | partlyProved | F | NP-completeness of 3-SAT / Subset-Sum in Lean (Cook-Levin is not in Mathlib) and optimality of the basis |
+| 007 | partlyProved | F | the MACHINE half of Cook-Levin (a TM2 running in T(N) steps is simulated by a circuit of size O(T(N)^2), question Q16) and optimality of the basis; the combinatorial half Circuit-SAT <= 3-SAT is proved |
 | 008 | partlyProved | V | 'better representation' is not a formal statement |
 | 010 | partlyProved | H | the physical-reality statement |
 | 019 | partlyProved | Q | asymptotic stability and convergence from generic data (entails open matter 032) |

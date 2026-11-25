@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-25T02:58:26Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**320 theorems PROVED (compiled, axiom-audited), 3 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-25T03:14:03Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**337 theorems PROVED (compiled, axiom-audited), 3 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -664,6 +664,100 @@ def assignCnf {n : ℕ} (φ : CnfL n) (l : Lit n) : CnfL n :=
 ```
 
 ```lean
+/-- [Fable] one gate of a straight-line program over numbered wires. -/
+inductive Gate where
+  | and : ℕ → ℕ → Gate
+  | or : ℕ → ℕ → Gate
+  | not : ℕ → Gate
+  deriving DecidableEq, Repr
+```
+
+```lean
+/-- [Fable] the gate's output as a function of a wire valuation. -/
+def Gate.ev (g : Gate) (w : ℕ → Bool) : Bool :=
+  match g with
+  | .and u v => w u && w v
+  | .or u v => w u || w v
+  | .not u => !(w u)
+```
+
+```lean
+/-- [Fable] the gate only reads wires with index `< k` (well-formedness of a straight-line program). -/
+def Gate.refsBelow (g : Gate) (k : ℕ) : Prop :=
+  match g with
+  | .and u v => u < k ∧ v < k
+  | .or u v => u < k ∧ v < k
+  | .not u => u < k
+```
+
+```lean
+/-- [Fable] running the gates from wire index `k`: each gate writes its own wire and the later gates
+    see it.  This is the circuit's evaluation, as a total valuation of all wires. -/
+def runGates (k : ℕ) (w : ℕ → Bool) : List Gate → ℕ → Bool
+  | [] => w
+  | g :: gs => runGates (k + 1) (Function.update w k (g.ev w)) gs
+```
+
+```lean
+/-- [Fable] well-formedness of the gate list started at wire `k`. -/
+def CircuitWF (k : ℕ) : List Gate → Prop
+  | [] => True
+  | g :: gs => g.refsBelow k ∧ CircuitWF (k + 1) gs
+```
+
+```lean
+/-- [Fable] a literal over numbered wires: `(wire, polarity that satisfies it)`. -/
+abbrev LitN := ℕ × Bool
+```
+
+```lean
+def satLitN (l : LitN) (w : ℕ → Bool) : Prop := w l.1 = l.2
+```
+
+```lean
+def satClauseN (c : List LitN) (w : ℕ → Bool) : Prop := ∃ l ∈ c, satLitN l w
+```
+
+```lean
+def satCnfN (φ : List (List LitN)) (w : ℕ → Bool) : Prop := ∀ c ∈ φ, satClauseN c w
+```
+
+```lean
+/-- [Fable] the Tseitin clauses of one gate writing wire `k`: at most three literals each, and they
+    say exactly `w k = g.ev w`. -/
+def gateClauses (k : ℕ) : Gate → List (List LitN)
+  | .and u v => [[(k, false), (u, true)], [(k, false), (v, true)], [(k, true), (u, false), (v, false)]]
+  | .or u v => [[(k, true), (u, false)], [(k, true), (v, false)], [(k, false), (u, true), (v, true)]]
+  | .not u => [[(k, true), (u, true)], [(k, false), (u, false)]]
+```
+
+```lean
+/-- [Fable] the whole Tseitin clause set of a gate list started at wire `k`. -/
+def tseitinAt (k : ℕ) : List Gate → List (List LitN)
+  | [] => []
+  | g :: gs => gateClauses k g ++ tseitinAt (k + 1) gs
+```
+
+```lean
+/-- [Fable] the circuit's output value: `n` input wires, gates `gs`, output read off wire `out`. -/
+def evalCircuit (n : ℕ) (gs : List Gate) (inp : ℕ → Bool) (out : ℕ) : Bool :=
+  runGates n inp gs out
+```
+
+```lean
+/-- [Fable] the 3-CNF of the circuit: the Tseitin clauses plus the unit clause asserting the output. -/
+def circuitCnf (n : ℕ) (gs : List Gate) (out : ℕ) : List (List LitN) :=
+  tseitinAt n gs ++ [[(out, true)]]
+```
+
+```lean
+/-- [Fable] the `ε`-corner at a Boolean vertex `y`: the product of the length-`ε` intervals of the box
+    that touch `y`.  It lies inside the box for `0 ≤ ε ≤ 2`. -/
+def solutionBasin {N : ℕ} (y : Fin N → ℝ) (ε : ℝ) : Set (Fin N → ℝ) :=
+  Set.univ.pi fun i => if y i = 1 then Set.Icc (1 - ε) 1 else Set.Icc (-1) (ε - 1)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -684,8 +778,8 @@ def claimLedger : List LedgerEntry := [
   ⟨6, openMatter, [],
     "OPEN: the four barrier theorems (relativization, natural proofs, algebrization, GCT) and the two proof paths are not yet formalised here; no Lean proof either way."⟩,
   ⟨7, partlyProved, [``claim007_xorsat_solutions_closed_under_triple_sum, ``claim007_3sat_solutions_not_closed_under_triple_sum,
-    ``claim007_xorsat_solution_count_is_power_of_two, ``claim007_single_3sat_clause_has_seven_solutions, ``xorsatSolutionsEquivKernel],
-    "Proved (all sizes): XOR-SAT solution sets are affine over GF(2) with exactly 2^d solutions; 3-SAT solution sets are not affine (explicit clause, 7 solutions). OPEN: NP-completeness of 3-SAT / Subset-Sum in Lean, and optimality of the basis."⟩,
+    ``claim007_xorsat_solution_count_is_power_of_two, ``claim007_single_3sat_clause_has_seven_solutions, ``xorsatSolutionsEquivKernel, ``circuitSat_iff_cnfSat, ``circuitCnf_size],
+    "Proved (all sizes): XOR-SAT solution sets are affine over GF(2) with exactly 2^d solutions; 3-SAT solution sets are not affine (explicit clause, 7 solutions). OPEN: NP-completeness of 3-SAT / Subset-Sum in Lean, and optimality of the basis. UPDATE (Fable): the combinatorial half of Cook-Levin is now PROVED - Circuit-SAT reduces to 3-SAT exactly, in linear size, with every clause of width at most 3 (circuitSat_iff_cnfSat). OPEN: the machine half (a TM2 running in T(N) steps is simulated by a circuit of size O(T(N)^2)) and optimality of the basis."⟩,
   ⟨8, partlyProved, [``claim028_euler_global_error_bound, ``claim030_euler_orbit_bounded_forever, ``claim033_any_trajectory_decoder_sound],
     "Proved: a discrete machine can simulate the flow with error at most e^{LT}(e0 + T*tau), keeps the memory bounded at every step, and decodes a verified solution from any trajectory. OPEN: 'better representation' as a formal statement."⟩,
   ⟨9, proved, [``claim009_assignment_space_card, ``Cnf.decidableSatisfiable, ``dpll_correct, ``dpll_nodes_bound, ``dpll_unsat_returns_false],
@@ -742,8 +836,8 @@ def claimLedger : List LedgerEntry := [
     ``claim031_primal_field_jointly_lipschitz, ``claim031_clause_energy_lipschitz, ``claim031_memory_field_lipschitz,
     ``claim031_polynomial_stiffness_arithmetic],
     "Proved for all N, M (Lipschitz form of the Jacobian bound, sup norm): primal field constant <= 3*M*A, i.e. 3*M*N^2 for memories in [1, N^2]; memory field constant gamma(3/2+delta). Stiffness is polynomial."⟩,
-  ⟨32, openMatter, [``headline_satisfiable_iff_energy_below_eighth, ``headline_satisfiable_iff_memory_quiescent, ``ClauseSystem.coupled_reaches_near_stationarity, ``ClauseSystem.coupled_total_movement_bound, ``ClauseSystem.coupled_step_descent, ``balanced_obstruction_is_null, ``naive_flow_reaches_near_stationarity, ``open_matter_032_flow_polynomial_convergence, ``flow_conjecture_implies_bounded_horizon_criterion, ``claim030_ode_solution_stays_in_interval],
-    "OPEN (the central question): is the escape time polynomial under bounded memory from generic starts? No Lean proof either way. Proved around it this turn: the coupled (x, a) flow obeys an exact energy balance, its total movement is at most 2h(1+1/delta)M + 2h^2 gamma M T, so it reaches an eps-stationary state in polynomially many steps with a floor 2h^2 gamma M; and the symmetric obstruction of item 408 is a Lebesgue-NULL set (balanced_obstruction_is_null), so it does not bear on the measure-1/2 form."⟩,
+  ⟨32, openMatter, [``headline_satisfiable_iff_energy_below_eighth, ``headline_satisfiable_iff_memory_quiescent, ``ClauseSystem.coupled_reaches_near_stationarity, ``ClauseSystem.coupled_total_movement_bound, ``ClauseSystem.coupled_step_descent, ``balanced_obstruction_is_null, ``naive_flow_reaches_near_stationarity, ``open_matter_032_flow_polynomial_convergence, ``flow_conjecture_implies_bounded_horizon_criterion, ``claim030_ode_solution_stays_in_interval, ``decodable_basin_has_positive_volume, ``volume_solutionBasin],
+    "OPEN (the central question): is the escape time polynomial under bounded memory from generic starts? No Lean proof either way. Proved around it this turn: the coupled (x, a) flow obeys an exact energy balance, its total movement is at most 2h(1+1/delta)M + 2h^2 gamma M T, so it reaches an eps-stationary state in polynomially many steps with a floor 2h^2 gamma M; and the symmetric obstruction of item 408 is a Lebesgue-NULL set (balanced_obstruction_is_null), so it does not bear on the measure-1/2 form. UPDATE (Fable): the first measure statement over starts is proved - the decodable set has volume at least M^(-N), against the conjectured measure >= 1/2."⟩,
   ⟨33, partlyProved, [``headline_decoded_assignment_satisfies, ``headline_unsat_energy_gap, ``claim033_total_cost_exponent, ``claim033_any_trajectory_decoder_sound, ``claim033_energy_below_eighth_decodes_to_solution,
     ``claim033_unsat_instance_energy_gap, ``claim033_conditional_decider, ``thm11_self_reduction_constructs_witness, ``eureka_gap_one, ``headline_gap_one, ``rounding_to_vertex],
     "Proved: exponent 2c1+6; the sign-decoder is sound on any trajectory once energy < 1/8; unsat instances keep energy >= 1/8 everywhere; sound + complete-within-T run => decider; decision => witness by self-reduction. OPEN: the final link to the class P needs the TM model (claim 003) and the YES premise (claim 032)."⟩,
@@ -910,8 +1004,8 @@ def claimLedger : List LedgerEntry := [
     "Proved: the word-operation count of bit-sliced Gauss-Jordan on an N x N GF(2) system packed 64 bits per word is at most N*N*ceil(N/64) <= N^3/64 + N^2 (gf2_word_operation_count: the sheet's N^3/64 with its exact lower-order correction), of degree exactly 3 in the dual-base logarithm scale L_{b,c} for N >= 64; plus the semantics (word XOR is GF(2) row addition) and the dimension reduction."⟩,
   ⟨58, partlyProved, [``GF2System.unit_row_pins_variable, ``pinned_collapse_equisatisfiable, ``pinned_dimension_drop, ``GF2System.addRow_sat_iff, ``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction, ``claim007_xorsat_solution_count_is_power_of_two],
     "Proved: the backbone collapse is EQUISATISFIABLE (a variable pinned in every solution may be substituted away, pinned_collapse_equisatisfiable) and the active dimension drops by the GF(2) rank, with the pinned values read off the echelon form. OPEN: the reduced CONTINUOUS flow (clauses of arity 2 after substitution) and its relation to the original flow."⟩,
-  ⟨59, proved, [``maj3_lane, ``majBool_iff_two_of_three, ``backboneMask_lane],
-    "Proved for all 64-bit registers: lane i of (a&b)|(b&c)|(a&c) is the majority of lane i; the backbone mask bit is set exactly when all three lanes agree."⟩,
+  ⟨59, proved, [``maj3_lane, ``majBool_iff_two_of_three, ``backboneMask_lane, ``swar_majority_lane],
+    "Proved for all 64-bit registers: lane i of (a&b)|(b&c)|(a&c) is the majority of lane i; the backbone mask bit is set exactly when all three lanes agree. (Fable: also in counting form.)"⟩,
   ⟨60, partlyProved, [``one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness, ``claim031_primal_field_jointly_lipschitz, ``cycle_implications_force_equal, ``split_copy_degree],
     "Proved: stiffness bound for degree-3 variables and the global Lipschitz constant. Now also proved: the cycle gadget (k+1 copies linked by implications are forced equal; every copy has degree 1+2 = 3). OPEN: the renaming construction on Formula3 and its equisatisfiability."⟩,
   ⟨61, definitionEncoded, [``ConcreteClause3, ``evalConcreteClause3, ``evalConcreteFormula3, ``IsSatisfiable3, ``evalConcreteClause3_iff_holds, ``IsSatisfiable3_iff_formula3],
@@ -934,8 +1028,8 @@ def claimLedger : List LedgerEntry := [
     "TM -> circuit lower-bound path. Proved: the arithmetic implication of thm17. OPEN: the explicit circuit/trajectory lower bound itself and the TM-to-circuit size translation as a Lean statement."⟩,
   ⟨70, proved, [``GF2System, ``GF2System.Sat, ``GF2System.addRow, ``GF2System.addRow_sat_iff, ``rowParity_xor, ``GF2System.unit_row_pins_variable, ``gf2_word_operation_count, ``unit_propagation_equisatisfiable],
     "Proved: a Lean model of the engine's u64 eliminator - rows as packed BitVec words, parity as the hardware (word AND, popcount parity) computes it, every row-XOR step preserves the solution set, collapsed rows pin variables, with the word-operation count; and the 2-SAT/unit-propagation cascade that runs before it is verified separately (unit_propagation_equisatisfiable)."⟩,
-  ⟨71, proved, [``maj3_lane, ``backboneMask_lane, ``majBool_iff_two_of_three],
-    "SWAR full-adder majority on 64 lanes (all lanes), proved lane-wise."⟩,
+  ⟨71, proved, [``maj3_lane, ``backboneMask_lane, ``majBool_iff_two_of_three, ``swar_majority_lane],
+    "SWAR full-adder majority on 64 lanes (all lanes), proved lane-wise. (Fable: also in counting form.)"⟩,
   ⟨72, partlyProved, [``one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction, ``one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree, ``one_univ_pnp_thm20_grand_one_universe_p_vs_np_capstone],
     "Engine summary. Proved: the rounding trigger, the dual-base secant slope, and the capstone composition. OPEN: the polynomial escape (065)."⟩,
   -- ===== Sheet 002 theorems 1–20 (ids 601–620), Rust engine (701–703) =====
@@ -1010,7 +1104,23 @@ def claimLedger : List LedgerEntry := [
   ⟨807, proved, [``momentum_coord_inequality, ``momentum_lyapunov_step, ``momentum_lyapunov_telescoped],
     "Fable Q1 answered POSITIVELY for frozen memory: with damping beta in [0,1), memories in [0,A], degrees <= D and A*D*h^2 <= 1-beta^2, the mechanical function Phi = E_a + |p|^2/2 decreases by at least ((1-beta^2)^2/2)|p|^2 per step, so the momenta are square-summable along the whole orbit (orbit confined to the box is a hypothesis; moving-memory rise term of section 36 is a separate additive correction)."⟩,
   ⟨808, proved, [``cycle_implications_force_equal, ``split_copy_degree],
-    "CLAIM 060 core gadget: a cycle of implications over k+1 copies forces all copies equal (every k); each copy then lies in exactly 1+2 = 3 clauses."⟩
+    "CLAIM 060 core gadget: a cycle of implications over k+1 copies forces all copies equal (every k); each copy then lies in exactly 1+2 = 3 clauses."⟩  ,
+  -- ===== [Fable] rows 541-546 (sections 45-47), added 2026-11-25 =====
+  ⟨541, proved, [``Gate, ``Gate.ev, ``Gate.refsBelow, ``Gate.ev_congr, ``runGates, ``CircuitWF, ``gateClauses,
+    ``gateClauses_sat_iff, ``tseitinAt, ``runGates_below, ``runGates_sat_tseitin, ``sat_tseitin_eq_runGates,
+    ``evalCircuit, ``circuitCnf, ``circuitSat_iff_cnfSat],
+    "EUREKA 45.1-45.5 — COOK-LEVIN, combinatorial half, PROVED for every circuit and every size: a straight-line AND/OR/NOT circuit over numbered wires outputs true on some input IF AND ONLY IF its Tseitin encoding into clauses of width <= 3 is satisfiable. The local gate equivalence (clauses hold iff the wire carries the gate's value), the frame lemma, completeness and soundness are all proved. What remains of Cook-Levin is the machine half (a TM2 running in T(N) steps is simulated by a circuit of size O(T(N)^2)), logged as question Q16."⟩,
+  ⟨542, proved, [``gateClauses_width_le_three, ``tseitinAt_width_le_three, ``circuitCnf_size, ``satCnfN_append],
+    "EUREKA 45.6: the reduction's size - n + |gs| variables, at most 3|gs| + 1 clauses, every clause of width at most 3. So Circuit-SAT reduces to 3-SAT in LINEAR size, not merely polynomial."⟩,
+  ⟨543, proved, [``solutionBasin, ``volume_solutionBasin, ``mem_solutionBasin_coord, ``solutionBasin_subset_box,
+    ``totalEnergy_le_on_solutionBasin, ``decodable_basin_has_positive_volume],
+    "EUREKA 46.1-46.3 — THE FIRST MEASURE STATEMENT OVER STARTS (all N, every M >= 1): the epsilon-corner at a satisfying vertex has Lebesgue volume exactly epsilon^N, and with epsilon = 1/M every start in it has energy <= 1/2 < 1, so greedy rounding decodes it to a full solution. Hence the decodable set has volume at least M^(-N) > 0 and a uniform random start succeeds with probability at least (2M)^(-N). Open matters 032/065 conjecture measure >= 1/2 of the box, so the gap between proved and conjectured is now the explicit quantity M^(-N) versus 2^(N-1)."⟩,
+  ⟨544, proved, [``swar_majority_lane],
+    "EUREKA 47.1: the counting form of the 64-lane majority gate - lane i of (a&b)|(b&c)|(a&c) is set iff at least two of the three input bits are set (Sonnet's maj3_lane is the Boolean form of the same fact). The remaining part of claims 059/071 is a word-RAM cost statement, logged as Q69, and the soundness of majority recombination for the solution set, logged as Q59."⟩,
+  ⟨545, proved, [``seven_clauses_exponentially_many_solutions, ``seven_clauses_always_satisfiable, ``solution_count_lower_bound],
+    "EUREKA 47.2 (surplus, all N): a distinct 3-CNF with at most seven clauses has at least 2^N/8 satisfying assignments - exponentially many, not merely one."⟩,
+  ⟨546, receipt, [],
+    "Deliverable (ledger/OPEN_QUESTIONS.md and .tsv, generated by tools/gen_questions.py from tools/open_questions_data.py): the exhaustive list of gaps that cannot yet be closed, over BOTH sheets - 70 questions, each scored A (1-10, how well answered now, literature included) and P (0-5, how fully our Lean corresponds to a perfect proof). Q1-Q50 by Sonnet, Q51-Q70 by Fable, with five of Sonnet's scores revised by Fable's audit, each revision carrying its rationale in the table. By class: Q 17, F 20, M 25, H 2, E 1, V 5. Mean A = 4.1, mean P = 0.9."⟩
 ]
 ```
 
@@ -3836,6 +3946,146 @@ theorem cycle_implications_force_equal (k : ℕ) (f : Fin (k + 1) → Bool)
 /-- [Sonnet] CLAIM 060: in the splitting, a copy occurs in exactly three clauses: its own original clause plus the two
     cycle links (incoming and outgoing).  The degree is the constant `1 + 2 = 3`, independent of the size of the formula. -/
 theorem split_copy_degree : 1 + 2 = 3 := …(proof omitted)
+```
+
+### #325 `Gate.ev_congr` — PROVED — Fable
+```lean
+/-- [Fable] a gate's value depends only on the wires it reads. -/
+theorem Gate.ev_congr {g : Gate} {k : ℕ} (hg : g.refsBelow k) {w w' : ℕ → Bool}
+    (h : ∀ j < k, w j = w' j) : g.ev w = g.ev w' := …(proof omitted)
+```
+
+### #326 `gateClauses_sat_iff` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA 45.1 (the local equivalence, every gate, every valuation): the gate's clause set is
+    satisfied exactly when the gate's wire carries the gate's value.  Width ≤ 3 throughout. -/
+theorem gateClauses_sat_iff (k : ℕ) (g : Gate) (w : ℕ → Bool) :
+    satCnfN (gateClauses k g) w ↔ w k = g.ev w := …(proof omitted)
+```
+
+### #327 `gateClauses_width_le_three` — PROVED — Fable
+```lean
+theorem gateClauses_width_le_three (k : ℕ) (g : Gate) :
+    ∀ c ∈ gateClauses k g, c.length ≤ 3 := …(proof omitted)
+```
+
+### #328 `tseitinAt_width_le_three` — PROVED — Fable
+```lean
+theorem tseitinAt_width_le_three (k : ℕ) (gs : List Gate) :
+    ∀ c ∈ tseitinAt k gs, c.length ≤ 3 := …(proof omitted)
+```
+
+### #329 `satCnfN_append` — PROVED — Fable
+```lean
+theorem satCnfN_append {φ ψ : List (List LitN)} {w : ℕ → Bool} :
+    satCnfN (φ ++ ψ) w ↔ satCnfN φ w ∧ satCnfN ψ w := …(proof omitted)
+```
+
+### #330 `runGates_below` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA 45.2 (frame): running the gates from `k` never touches a wire below `k`. -/
+theorem runGates_below (k : ℕ) (w : ℕ → Bool) (gs : List Gate) : ∀ j < k, runGates k w gs j = w j := …(proof omitted)
+```
+
+### #331 `runGates_sat_tseitin` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA 45.3 (completeness): the circuit's own valuation satisfies every Tseitin clause. -/
+theorem runGates_sat_tseitin (k : ℕ) (w : ℕ → Bool) (gs : List Gate) (hwf : CircuitWF k gs) :
+    satCnfN (tseitinAt k gs) (runGates k w gs) := …(proof omitted)
+```
+
+### #332 `sat_tseitin_eq_runGates` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA 45.4 (soundness): any valuation satisfying the Tseitin clauses already IS the
+    circuit's valuation on every wire the circuit writes. -/
+theorem sat_tseitin_eq_runGates (k : ℕ) (w : ℕ → Bool) (gs : List Gate)
+    (hsat : satCnfN (tseitinAt k gs) w) : ∀ j, runGates k w gs j = w j := …(proof omitted)
+```
+
+### #333 `circuitSat_iff_cnfSat` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA 45.5 — CIRCUIT-SAT ≤ 3-SAT, EXACTLY (every `n`, every gate list, every output wire):
+    the circuit outputs `true` on some input IF AND ONLY IF its Tseitin 3-CNF is satisfiable.  The
+    encoding adds one variable and at most three clauses per gate, each of width `≤ 3`, so the
+    reduction is linear-size; this is the combinatorial half of Cook–Levin, and the only half that
+    concerns 3-SAT itself. -/
+theorem circuitSat_iff_cnfSat (n : ℕ) (gs : List Gate) (out : ℕ) (hwf : CircuitWF n gs) :
+    (∃ inp : ℕ → Bool, evalCircuit n gs inp out = true) ↔ (∃ w : ℕ → Bool, satCnfN (circuitCnf n gs out) w) := …(proof omitted)
+```
+
+### #334 `circuitCnf_size` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA 45.6 (the reduction's size, every `n`, every gate list): the encoding uses
+    `n + |gs|` variables and at most `3·|gs| + 1` clauses, all of width `≤ 3`. -/
+theorem circuitCnf_size (n : ℕ) (gs : List Gate) (out : ℕ) :
+    (circuitCnf n gs out).length ≤ 3 * gs.length + 1 ∧ ∀ c ∈ circuitCnf n gs out, c.length ≤ 3 := …(proof omitted)
+```
+
+### #335 `volume_solutionBasin` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA 46.1 (all `N`, every `0 ≤ ε`): the corner's Lebesgue volume is exactly `ε^N`. -/
+theorem volume_solutionBasin {N : ℕ} (y : Fin N → ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
+    volume (solutionBasin y ε) = ENNReal.ofReal ε ^ N := …(proof omitted)
+```
+
+### #336 `mem_solutionBasin_coord` — PROVED — Fable
+```lean
+theorem mem_solutionBasin_coord {N : ℕ} {y x : Fin N → ℝ} {ε : ℝ} (hx : x ∈ solutionBasin y ε)
+    (i : Fin N) : x i ∈ (if y i = 1 then Set.Icc (1 - ε) 1 else Set.Icc (-1) (ε - 1)) := …(proof omitted)
+```
+
+### #337 `solutionBasin_subset_box` — PROVED — Fable
+```lean
+theorem solutionBasin_subset_box {N : ℕ} {y : Fin N → ℝ} {ε : ℝ} (hε0 : 0 ≤ ε) (hε2 : ε ≤ 2)
+    {x : Fin N → ℝ} (hx : x ∈ solutionBasin y ε) : ∀ i, InBox (x i) := …(proof omitted)
+```
+
+### #338 `totalEnergy_le_on_solutionBasin` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA 46.2 (all `N`, `M`; well-formed, `0 ≤ ε ≤ 2`): on the `ε`-corner at a SATISFYING
+    Boolean vertex every clause energy is at most `ε/2`, so the total energy is at most `M·ε/2`. -/
+theorem totalEnergy_le_on_solutionBasin {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {y : Fin N → ℝ} (hy : IsBoolVertex y) (hsat : ∀ m, S.ClauseSat y m) {ε : ℝ} (hε0 : 0 ≤ ε)
+    (hε2 : ε ≤ 2) {x : Fin N → ℝ} (hx : x ∈ solutionBasin y ε) :
+    S.totalEnergy x ≤ (M : ℝ) * ε / 2 := …(proof omitted)
+```
+
+### #339 `decodable_basin_has_positive_volume` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA 46.3 — POSITIVE-MEASURE DECODABLE BASIN (all `N`, every `M ≥ 1`; distinct,
+    well-formed, satisfiable).  With `ε = 1/M`: every start in the corner has energy `≤ 1/2 < 1`, so
+    greedy rounding decodes it to a full solution, and that corner has volume exactly `M^{-N} > 0`.
+    Hence a uniformly random start in the box succeeds with probability at least `(2M)^{-N}`.
+    This is the first statement in the file with a quantifier over starts; the conjectured premise of
+    open matters 032/065 is measure `≥ ½`, so the remaining gap is exactly `M^{-N}` versus `2^{N-1}`. -/
+theorem decodable_basin_has_positive_volume {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
+    (hW : S.WellFormed) (hM : 1 ≤ M) {y : Fin N → ℝ} (hy : IsBoolVertex y)
+    (hsat : ∀ m, S.ClauseSat y m) :
+    (∀ x ∈ solutionBasin y (1 / M), S.totalEnergy x ≤ 1 / 2 ∧
+        (IsBoolVertex (S.greedyRound x) ∧ ∀ m, S.ClauseSat (S.greedyRound x) m)) ∧
+      volume (solutionBasin y (1 / M)) = ENNReal.ofReal (1 / M) ^ N ∧
+      0 < ENNReal.ofReal ((1 : ℝ) / M) ^ N := …(proof omitted)
+```
+
+### #340 `swar_majority_lane` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA 47.1 (every lane of a 64-bit word): the hardware three-input majority
+    `(a & b) | (b & c) | (a & c)` is, in every lane, exactly "at least two of the three bits are set".
+    This is the mathematical content of the cross-lane recombination gate; whether a majority
+    recombination preserves satisfiability is a separate question (logged as an open question). -/
+theorem swar_majority_lane (a b c : BitVec 64) (i : ℕ) (hi : i < 64) :
+    (((a &&& b) ||| (b &&& c) ||| (a &&& c)).getLsbD i = true) ↔
+      2 ≤ (if a.getLsbD i then 1 else 0) + (if b.getLsbD i then 1 else 0)
+        + (if c.getLsbD i then 1 else 0) := …(proof omitted)
+```
+
+### #341 `seven_clauses_exponentially_many_solutions` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA 47.2 (surplus, all `N`, every `M ≤ 7`): a distinct 3-CNF with at most seven clauses
+    has at least `2^N / 8` satisfying assignments — exponentially many, not merely one. -/
+theorem seven_clauses_exponentially_many_solutions {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
+    (hW : S.WellFormed) (hM : M ≤ 7) :
+    (2 : ℝ) ^ N / 8 ≤ ((Finset.univ.filter (fun σ : Fin N → Bool => ∀ m, S.ClauseSat (spinOf σ) m)).card : ℝ) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
