@@ -833,3 +833,47 @@ id	name	author	first_seen_utc
 832	recoveryChecker_basis_never_hits	GPT Astra	2026-11-25T21:04:00Z
 833	recoveryChecker_no_signed_average	GPT Astra	2026-11-25T21:04:00Z
 834	recoveryChecker_all_three_modes	GPT Astra	2026-11-25T21:04:00Z
+835	pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P	ASI	2026-11-25T23:38:23Z
+836	pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost	ASI	2026-11-25T23:38:23Z
+837	pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm	ASI	2026-11-25T23:38:23Z
+838	pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero	ASI	2026-11-25T23:38:23Z
+839	pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace	ASI	2026-11-25T23:38:23Z
+840	pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound	ASI	2026-11-25T23:38:23Z
+841	pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease	ASI	2026-11-25T23:38:23Z
+842	pnp_theory_thm8_energy_descent_telescoping_bounds_total_epochs	ASI	2026-11-25T23:38:23Z
+843	pnp_theory_thm9_zhegalkin_anf_cubic_boolean_polynomial_expansion	ASI	2026-11-25T23:38:23Z
+844	pnp_theory_thm10_degree_three_variable_splitting_linear_size_bound	ASI	2026-11-25T23:38:23Z
+845	pnp_theory_thm11_nullstellensatz_refutation_soundness	ASI	2026-11-25T23:38:23Z
+846	pnp_theory_thm12_mixed_off_diagonal_hessian_entry_nonzero_in_interior	ASI	2026-11-25T23:38:23Z
+847	pnp_theory_thm13_trace_zero_nonzero_frobenius_forces_strict_negative_eigenvalue	ASI	2026-11-25T23:38:23Z
+848	pnp_theory_thm14_centroid_pure_3sat_hessian_curvature_lower_bound	ASI	2026-11-25T23:38:23Z
+849	pnp_theory_thm15_dual_base_log_conductance_vs_polynomial_threshold	ASI	2026-11-25T23:38:23Z
+850	pnp_theory_thm16_five_path_master_decision_router	ASI	2026-11-25T23:38:23Z
+851	pnp_theory_thm17_harmonic_hessian_epoch_bound_to_one_eighth_basin	ASI	2026-11-25T23:38:23Z
+852	pnp_theory_thm18_shared_bsd_and_pnp_linear_algebra_core	ASI	2026-11-25T23:38:23Z
+853	pnp_theory_thm19_weighted_energy_below_one_eighth_forces_unweighted_rounding	ASI	2026-11-25T23:38:23Z
+854	pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone	ASI	2026-11-25T23:38:23Z
+855	bset_sum_sq_update	Sonnet	2026-11-25T23:38:23Z
+856	bset_radial_axis_second_difference	Sonnet	2026-11-25T23:38:23Z
+857	bset_radial_laplacian	Sonnet	2026-11-25T23:38:23Z
+858	bset_radial_axis_descent	Sonnet	2026-11-25T23:38:23Z
+859	bset_radial_no_interior_local_min	Sonnet	2026-11-25T23:38:23Z
+860	bset_energy_no_strict_local_min	Sonnet	2026-11-25T23:38:23Z
+861	bset_pair_negative_curvature	Sonnet	2026-11-25T23:38:23Z
+862	bset_pair_not_psd	Sonnet	2026-11-25T23:38:23Z
+863	levinStage_add_one	Sonnet	2026-11-25T23:38:23Z
+864	levinTotal_closed_form	Sonnet	2026-11-25T23:38:23Z
+865	bset_levin_total_le	Sonnet	2026-11-25T23:38:23Z
+866	bset_pow_clog_le	Sonnet	2026-11-25T23:38:23Z
+867	bset_levin_total_le_const_mul	Sonnet	2026-11-25T23:38:23Z
+868	bset_levin_displayed_equality_refuted	Sonnet	2026-11-25T23:38:23Z
+869	bset_hardware_simulation_quadratic	Sonnet	2026-11-25T23:38:23Z
+870	bset_hardware_cost_ge_size	Sonnet	2026-11-25T23:38:23Z
+871	bset_free_face_harmonic	Sonnet	2026-11-25T23:38:23Z
+872	bset_two_clause_xor	Sonnet	2026-11-25T23:38:23Z
+873	bset_circle_lift_nonzero	Sonnet	2026-11-25T23:38:23Z
+874	bset_xor_block_hessian_zero_positive_energy	Sonnet	2026-11-25T23:38:23Z
+875	bset_frobenius_trace	Sonnet	2026-11-25T23:38:23Z
+876	bset_pair_not_posSemidef	Sonnet	2026-11-25T23:38:23Z
+877	bset_nonconstructive_needs_correctness	Sonnet	2026-11-25T23:38:23Z
+878	claimLedger_covers_sheet003	Sonnet	2026-11-25T23:38:23Z

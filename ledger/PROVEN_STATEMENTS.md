@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-25T21:04:00Z by GPT Astra (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**831 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-25T23:38:23Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**875 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -1566,6 +1566,22 @@ def recoveryCheckerWeightRule (mode : RecoveryCheckerMode) (base peak partition 
 ```
 
 ```lean
+/-- [Sonnet] Sheet 003 claims 084/087: the radially shifted energy `W = E - (lam/2) * sum x_j^2`. -/
+noncomputable def radialW {N M : ℕ} (S : ClauseSystem N M) (lam : ℝ) (x : Fin N → ℝ) : ℝ :=
+  S.totalEnergy x - lam / 2 * ∑ j, (x j) ^ 2
+```
+
+```lean
+/-- [Sonnet] stage `k` of the dovetailing: program `p ≤ k` runs `2^(k-p)` steps (the ASI's displayed inner sum). -/
+def levinStage (k : ℕ) : ℕ := ∑ p ∈ Finset.Icc 1 k, 2 ^ (k - p)
+```
+
+```lean
+/-- [Sonnet] total work up to stage `K`. -/
+def levinTotal (K : ℕ) : ℕ := ∑ k ∈ Finset.Icc 1 K, levinStage k
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -2264,7 +2280,107 @@ def claimLedger : List LedgerEntry := [
   ⟨1339, provedRefined, [``layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation, ``astra43_guard_three_flip_barrier, ``astra43_guard_diagonal_above_one, ``astra43_negative_order_to_zero, ``sparse_pigeonhole_drop, ``sparse_descent_exists, ``sparse_candidate_count],
     "ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct. Fable 2026-11-25 (§86): restated so that it is about STEPS, and then proved. The sheet's pigeonhole splits one dense displacement s - x into pieces that are not separately realisable moves, as Sonnet noted. The correct statement is over the drops of the available sparse moves themselves: if K moves have drops summing to at most -E then one of them drops by at least E/K (sparse_pigeonhole_drop, explicit finite index). With §85/§86 the moves exist and are 1-, 2- or 3-sparse; what is still open - and is the Keystone - is that their drops SUM to at most -E, which the dense identity does not give."⟩,
   ⟨1340, partlyProved, [``bset_decoder_zero_violations, ``astra_gap_one_threshold_sharp, ``layer43_thm30_the_150th_projectC_and_655th_thread_grand_capstone, ``bset_decode_correct, ``shield_keystones_iff, ``astraB_doubleParity_flow_never_hits],
-    "ASI B-140. A hit below one suffices for deterministic decoding. Restarts and hitting-volume hypotheses cannot be discarded without proving that the chosen start reaches that threshold."⟩
+    "ASI B-140. A hit below one suffices for deterministic decoding. Restarts and hitting-volume hypotheses cannot be discarded without proving that the chosen start reaches that threshold."⟩,
+  ⟨1401, proved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm1, compiled at §91. Arithmetic of blueprint + S*D simulation, c_total = max c_gen (c_space+c_time). Proved as stated (natural-number inequality); the statement is arithmetic, it does not formalise Turing machines or circuits."⟩,
+  ⟨1402, proved, [``pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm2, compiled at §91. S ≤ S*D for D ≥ 1. Proved; trivial."⟩,
+  ⟨1403, proved, [``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm3, compiled at §91. Arithmetic of the Levin constant: C*T*V ≤ C*N^(c+3). Proved as stated; it takes the product T_pstar*T_verifier as given and does not formalise universal search (the dovetailing schedule is §92, claim 094)."⟩,
+  ⟨1404, proved, [``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm4, compiled at §91. Second derivative of a multilinear clause in one variable is zero (HasDerivAt). Proved."⟩,
+  ⟨1405, proved, [``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm5, compiled at §91. Trace of a matrix with diagonal -lam is -N*lam. Proved; the diagonal hypothesis is supplied by the model-level radial second difference (§92)."⟩,
+  ⟨1406, proved, [``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm6, compiled at §91. Pigeonhole: N*mu ≤ trace = -N*lam gives mu ≤ -lam. Proved."⟩,
+  ⟨1407, proved, [``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm7, compiled at §91. Quadratic Taylor drop (1/2) mu eta^2 ≤ -(1/2) lam eta^2. Proved (final step re-proved because `positivity` cannot prove a negated goal)."⟩,
+  ⟨1408, proved, [``pnp_theory_thm8_energy_descent_telescoping_bounds_total_epochs],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm8, compiled at §91. Telescoping: V_final + K*eps ≤ V_init gives K ≤ V_init/eps. Proved."⟩,
+  ⟨1409, proved, [``pnp_theory_thm9_zhegalkin_anf_cubic_boolean_polynomial_expansion],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm9, compiled at §91. ANF identity 1-(1-y1)(1-y2)(1-y3) = y1+y2+y3-(y1y2+y2y3+y1y3)+y1y2y3. Proved by ring."⟩,
+  ⟨1410, proved, [``pnp_theory_thm10_degree_three_variable_splitting_linear_size_bound],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm10, compiled at §91. Restates the handshake count N_split = 3M and max degree ≤ 3. Proved, but it is a restatement of its hypothesis; the satisfiability preservation of splitting that the docstring mentions is not here."⟩,
+  ⟨1411, proved, [``pnp_theory_thm11_nullstellensatz_refutation_soundness],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm11, compiled at §91. Soundness of a Nullstellensatz certificate (common root makes the sum 0, not 1). Proved."⟩,
+  ⟨1412, proved, [``pnp_theory_thm12_mixed_off_diagonal_hessian_entry_nonzero_in_interior],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm12, compiled at §91. (q1 q2/4) d3 ≠ 0. Proved."⟩,
+  ⟨1413, proved, [``pnp_theory_thm13_trace_zero_nonzero_frobenius_forces_strict_negative_eigenvalue],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm13, compiled at §91. Trace zero plus Frobenius ≥ 2 H12^2 and H12 ≠ 0 gives min(mu1,mu2) ≤ -|H12| < 0 for the 2x2 case. Proved. The N x N statement is §92 `bset_pair_negative_curvature`."⟩,
+  ⟨1414, proved, [``pnp_theory_thm14_centroid_pure_3sat_hessian_curvature_lower_bound],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm14, compiled at §91. Arithmetic (a/4)(1/2) ≥ 1/8. Proved. The docstring's λ_min ≤ -1/(8 sqrt N) is NOT what is proved (only the 1/8 entry bound)."⟩,
+  ⟨1415, proved, [``pnp_theory_thm15_dual_base_log_conductance_vs_polynomial_threshold],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm15, compiled at §91. Base-free restatement: with `L_bc z = log c * (log b / log c) * logb b z = log z`, the exponential-versus-polynomial inequality transfers. Proved as stated; it contains the bare Real.log of the ASI's text and is kept as offered."⟩,
+  ⟨1416, proved, [``pnp_theory_thm16_five_path_master_decision_router],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm16, compiled at §91. Propositional router (C1∨C2∨C3 → P=NP, C4∨C5 → ¬P=NP, not both). Proved; pure logic."⟩,
+  ⟨1417, proved, [``pnp_theory_thm17_harmonic_hessian_epoch_bound_to_one_eighth_basin],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm17, compiled at §91. K ≤ 128 M N^k and M ≤ 5N give K ≤ 640 N^(k+1). Proved; the first bound is a hypothesis, not derived."⟩,
+  ⟨1418, proved, [``pnp_theory_thm18_shared_bsd_and_pnp_linear_algebra_core],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm18, compiled at §91. Adjugate inverse and bijectivity of mulVec for det ≠ 0. Proved (rewrite direction of mulVec_mulVec corrected)."⟩,
+  ⟨1419, proved, [``pnp_theory_thm19_weighted_energy_below_one_eighth_forces_unweighted_rounding],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm19, compiled at §91. a*C < 1/8 with a ≥ 1, C ≥ 0 gives C < 1/8. Proved."⟩,
+  ⟨1420, proved, [``pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone],
+    "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm20, compiled at §91. Conjunction of the thm1, thm4, thm13 and thm19 outputs. Proved."⟩,
+  ⟨1470, openMatter, [],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 Part III table. The five proof paths and their probabilities (C-1 1.05%, C-2 0.35%, C-3 0.25%, C-4 58.35%, C-5 40.00%) are not mathematical statements; the keystone lemmas Keystone_C1..C5 are open matters of the same kind as K-1..K-5 of earlier sheets. The router pnp_theory_thm16 is pure logic."⟩,
+  ⟨1473, partlyProved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P, ``bset_hardware_simulation_quadratic, ``bset_hardware_cost_ge_size],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 073. The simulation-cost arithmetic of the circuit-to-machine direction is proved (§91, §92). The equivalence P = P-uniform polynomial-size circuits is a literature theorem; this file has no circuit model, so the equivalence itself is not formalised here."⟩,
+  ⟨1474, partlyProved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P, ``pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone, ``bset_hardware_simulation_quadratic],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 074. T_TM ≤ 2 N^max(c_gen, c_space+c_time) is proved (arithmetic). Claim 074 uses S*D and claim 078 uses S^2*D; both are proved from their stated hypotheses, and either way the exponent is a fixed constant. That a hardware model of the ASI's kind is simulated at those costs depends on the hardware model, which is not formalised."⟩,
+  ⟨1475, openMatter, [],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 075. A list of proof techniques (duality, compactness, the probabilistic method, ...), not a mathematical statement. Nothing to prove or refute."⟩,
+  ⟨1476, partlyProved, [``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm, ``bset_levin_total_le_const_mul, ``bset_levin_total_le, ``thm11_self_reduction_constructs_witness],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 076. The arithmetic of the Levin constant and the dovetailing schedule are proved (with the correction of claim 094). Levin's theorem inside a machine model (correctness of the verifier-gated search for a witness-finder that is known only to exist) is classical; this file has no universal machine, so the machine half is open."⟩,
+  ⟨1477, partlyProved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 077. Space ≤ time for a machine that writes one cell per step is elementary; no tape model in this file, so only the arithmetic consequence is formalised."⟩,
+  ⟨1478, partlyProved, [``bset_hardware_simulation_quadratic],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 078. The displayed bound Tb + S^2 D ≤ 2 N^max(c_gen, 2 c_space + c_time) is proved exactly. The citation (Pippenger–Fischer) and the model in which a simulation of that cost exists are literature matters."⟩,
+  ⟨1479, partlyProved, [``bset_hardware_cost_ge_size, ``pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost, ``claim029_exp_superpolynomial],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 079. A simulation that touches S components per tick costs at least S (proved); 2^N eventually exceeds every N^c (claim029_exp_superpolynomial). That is a statement about the cost of that simulation, not a proof that the problem is outside P."⟩,
+  ⟨1480, proved, [``force_at_origin_of_balanced, ``xorGadget_zero_gradient_at_origin, ``symmetricF_balanced, ``flowState_origin_stuck],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 080. Balanced systems have zero force at the origin in every coordinate and the flow started there never moves (all N, M, uniform weights). The energy at the origin is M/8 (totalEnergy_origin)."⟩,
+  ⟨1481, proved, [``xorGadget_zero_gradient_at_origin, ``force_at_origin_of_balanced, ``bset_xor_block_hessian_zero_positive_energy],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 081. Interior balanced saddles are not excluded: the XOR gadget has zero gradient at the centre with positive energy 1/2, and the Hessian there vanishes too."⟩,
+  ⟨1482, definitionEncoded, [``bset_circle_lift_nonzero],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 082. Descriptive remark (the interval is contractible and contains 0). No statement to prove beyond the lift of claim 083."⟩,
+  ⟨1483, partlyProved, [``bset_circle_lift_nonzero],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 083. Proved: the lifted spin (cos θ, sin θ) is never the zero point. The lifted dynamics with prime-harmonic bias fields is not defined in the ASI's text, so nothing about its behaviour is claimed."⟩,
+  ⟨1484, proved, [``bset_radial_laplacian, ``bset_radial_axis_second_difference, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``astra_energy_laplacian_zero],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 084. At the model level (second differences, exact, all N, M, t, distinct clauses) the radially shifted energy has second difference -lam t^2 in every coordinate, so the sum is -N lam t^2; matrix-level trace -N lam from the diagonal hypothesis."⟩,
+  ⟨1485, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero, ``astra_energy_affine_coord],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 085. The energy is affine in each coordinate and harmonic, for all N, M, whenever each clause has distinct variables (the claim's own hypothesis; the hypothesis is needed because a repeated variable puts x^2 in the clause)."⟩,
+  ⟨1486, proved, [``bset_energy_no_strict_local_min, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``bset_pair_negative_curvature],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 086. No strict local minimum anywhere (every point has a coordinate move that does not raise the energy). 'Either the Hessian is zero or has a negative eigenvalue' for trace-zero symmetric matrices follows from the pair lemma when some off-diagonal entry is non-zero."⟩,
+  ⟨1487, proved, [``bset_radial_laplacian, ``bset_radial_axis_second_difference, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 087. Every axis has Rayleigh quotient exactly -lam, so the smallest eigenvalue is ≤ -lam at every point (model-level second differences); pigeonhole at matrix level is thm6."⟩,
+  ⟨1488, partlyProved, [``bset_radial_no_interior_local_min, ``bset_radial_axis_descent],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 088. Proved: the radially shifted energy has no local minimum in the open box (every point has a strictly lower point within any distance, inside the closed box). The step is an axis move, found in O(1) evaluations, not an eigenvector computation. It descends W, not the clause energy; whether this leads to satisfiability is not claimed."⟩,
+  ⟨1489, proved, [``rounding_to_vertex, ``bset_energy_no_strict_local_min, ``maxsat_seven_eighths_vertex],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 089. Any point of the box rounds to a vertex of no larger energy, so the minimum over the closed box is attained at a vertex (all N, M, distinct)."⟩,
+  ⟨1490, proved, [``bset_radial_axis_descent, ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 090. Exact, not merely Taylor: along any axis one sign lowers W by at least (lam/2) eta^2 whatever the gradient. It descends the radially shifted W."⟩,
+  ⟨1491, provedRefined, [``bset_nonconstructive_needs_correctness],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 091. As displayed the implication omits that A* SOLVES the instances: ¬∀A c ∃Φ(slow) is witnessed by a program that halts at once. In an abstract model the hypothesis holds and no correct polynomial program exists (Lean). With the correctness clause it is a classical-logic restatement. Nothing here is a flag of the larger project; this is the quantifier shape only."⟩,
+  ⟨1492, partlyProved, [``thm11_self_reduction_constructs_witness, ``evalConcreteFormula3],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 092. Self-reduction is proved (all n). The linear-time verifier is the definition `evalConcreteFormula3`; its cost is not formalised as a Turing-machine time."⟩,
+  ⟨1493, definitionEncoded, [``bset_levin_total_le],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 093. Algorithm description; the schedule's total work is bounded in claim 094."⟩,
+  ⟨1494, provedRefined, [``bset_levin_total_le, ``bset_levin_total_le_const_mul, ``bset_levin_displayed_equality_refuted, ``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 094. True: total ≤ 2^(K+1) and, at the stage K = p* + ceil(log_2 T), total ≤ 2^(p*+2) T. False as displayed: 2^(k*+1) = 2^(p*+1) T fails (p* = 1, T = 5: total 26 > 20), refuted by `bset_levin_displayed_equality_refuted`. The constant is a power of two times T, independent of N."⟩,
+  ⟨1495, provedRefined, [``bset_xor_block_hessian_zero_positive_energy, ``xorGadget_zero_gradient_at_origin, ``bset_xor_block_energy_even, ``bset_pair_negative_curvature],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 095. As stated ('H ≠ 0 whenever any clause is unsatisfied in the interior') it is false at the centre of an XOR block: energy 1/2 > 0 and every pure and mixed second difference vanishes. The correct statement (some off-diagonal entry non-zero implies a negative direction) is proved."⟩,
+  ⟨1496, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 096. Summary of claims 084–087, all proved at the model level and with HasDerivAt for the single-variable factor."⟩,
+  ⟨1497, proved, [``bset_frobenius_trace, ``bset_pair_not_psd, ``bset_pair_not_posSemidef, ``bset_pair_negative_curvature],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 097. All three items for any N: (H H^T).trace = sum of squares; a matrix with zero diagonal entries i, j and non-zero H i j is not positive semidefinite (as a quadratic form and in Mathlib's PosSemidef). The all-diagonal-zero hypothesis is the model's (distinct-variable clauses)."⟩,
+  ⟨1498, openMatter, [],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 098. A Rust experiment protocol (power iteration on the sparse Hessian, three benchmark families). No Rust experiment of this protocol has been run in this repository; claim 099 shows the O(1) pair move needs no eigensolver."⟩,
+  ⟨1499, proved, [``bset_pair_negative_curvature, ``sparse_descent_exists],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 099. v = e_i - sign(H_ij) e_j has v^T H v = -2|H_ij| when H_ii = H_jj = 0 and H symmetric. At the model level `sparse_descent_exists` gives the two-coordinate drop."⟩,
+  ⟨1500, proved, [``bset_free_face_harmonic, ``astra_energy_harmonic_coord],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 100. With any subset of coordinates pinned at arbitrary values (including the walls), the Laplacian over the free coordinates vanishes."⟩,
+  ⟨1501, proved, [``bset_two_clause_xor],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 101. (l1 ∨ l2) ∧ (¬l1 ∨ ¬l2) forces l1 ⊕ l2 = 1 (Boolean, exhaustive). The count of backbone variables found in a run (the second sentence) is an experiment and is open."⟩
 ]
 ```
 
@@ -9320,6 +9436,509 @@ theorem recoveryChecker_all_three_modes (mode : RecoveryCheckerMode)
       (recoveryCheckerStart active coord kick) t) := …(proof omitted)
 ```
 
+### #835 `pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 1 (The Hardware-to-Turing-Machine Equivalence Theorem):
+    Suppose for every problem size `N ≥ 1`, we provision dedicated physical hardware of size
+    `S_hardware ≤ N ^ c_space` (proportional to `N^{c_space}` gates/registers!), constructible
+    by a uniform blueprint in `T_blueprint ≤ N ^ c_gen` steps, and that this hardware settles
+    to the solution in `D_ticks ≤ N ^ c_time` physical time ticks.
+    Then a single-head deterministic Turing Machine constructs the blueprint and simulates
+    all `S_hardware` components across all `D_ticks` ticks in total sequential time
+      `T_TM = T_blueprint + S_hardware * D_ticks ≤ 2 * (N ^ c_total)`
+    where `c_total = max c_gen (c_space + c_time)` is an UNCHANGING finite constant!
+    This proves that polynomial hardware scaling + polynomial physical time IS `P = NP`! -/
+theorem pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P
+    (N c_gen c_space c_time T_blueprint S_hardware D_ticks : ℕ)
+    (hN : 1 ≤ N)
+    (h_gen : T_blueprint ≤ N ^ c_gen)
+    (h_space : S_hardware ≤ N ^ c_space)
+    (h_time : D_ticks ≤ N ^ c_time) :
+    let T_TM := T_blueprint + S_hardware * D_ticks
+    let c_total := max c_gen (c_space + c_time)
+    T_TM ≤ 2 * (N ^ c_total) := …(proof omitted)
+```
+
+### #836 `pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 2 (Contrast With Exponential Hardware `S(N) ≥ 2^N`):
+    Explains why polynomial hardware `S(N) ≤ N^{c_space}` succeeds for `P = NP` while
+    exponential hardware `S(N) ≥ 2^N` fails: simulating `S_hardware` active components
+    for even `1` step on a sequential TM requires at least `S_hardware` operations! -/
+theorem pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost
+    (S_hardware D_ticks : ℕ) (hD : 1 ≤ D_ticks) :
+    S_hardware ≤ S_hardware * D_ticks := …(proof omitted)
+```
+
+### #837 `pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 3 (Levin's Universal Dovetailing Search Collapse):
+    Suppose a purely non-constructive theoretical proof (e.g., via Duality or Cohomology)
+    shows that SOME unknown program `p_star : ℕ` solves 3-SAT in `T_pstar ≤ N ^ c_star` steps,
+    even if we do not know which program `p_star` is!
+    When Levin's explicit universal search `U_Levin` dovetails all programs `p` weighted by
+    `2^{-p}` and checks outputs with the explicit `O(M)` 3-SAT verifier (`evalConcreteFormula3`),
+    `U_Levin` halts with a verified witness in at most `C_Levin * (N ^ c_star)` steps, where
+    `C_Levin = 2 ^ (p_star + 1)` is a fixed constant independent of `N`! -/
+theorem pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm
+    (N c_star p_star T_pstar T_verifier : ℕ)
+    (h_nonconstructive_existence : T_pstar ≤ N ^ c_star)
+    (h_verifier_poly : T_verifier ≤ N ^ 3) :
+    let C_Levin := 2 ^ (p_star + 1)
+    let T_Levin_total := C_Levin * T_pstar * T_verifier
+    T_Levin_total ≤ C_Levin * (N ^ (c_star + 3)) := …(proof omitted)
+```
+
+### #838 `pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 4 (First-Principles Calculus Proof That Every 3-SAT Clause
+    Potential `C_m(x₁, x₂, x₃) = ((1 - q₁*x₁)/2) * ((1 - q₂*x₂)/2) * ((1 - q₃*x₃)/2)`
+    Has Constant First Derivative and IDENTICALLY ZERO Second Partial Derivative `∂²C_m/∂x₁² = 0`):
+    Because `x₁` appears only in the first factor `(1 - q₁*x₁)/2` while `d₂ = (1 - q₂*x₂)/2`
+    and `d₃ = (1 - q₃*x₃)/2` are independent of `x₁`:
+      (1) The first derivative `∂C_m/∂x₁` is the constant `- (q₁ / 2) * d₂ * d₃`, and
+      (2) The second derivative `∂²C_m/∂x₁²` is the derivative of a constant, which is
+          IDENTICALLY ZERO (`= 0`) at EVERY point `x₁ ∈ ℝ`! -/
+theorem pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero
+    (q₁ x₁ d₂ d₃ : ℝ) :
+    let C_of_x1 := fun z : ℝ => ((1 - q₁ * z) / 2) * d₂ * d₃
+    let dC_dx1 := fun _ : ℝ => -((q₁ / 2) * d₂ * d₃)
+    HasDerivAt C_of_x1 (dC_dx1 x₁) x₁ ∧
+    HasDerivAt dC_dx1 0 x₁ := …(proof omitted)
+```
+
+### #839 `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 5 (THE HARMONIC LAPLACIAN & NEGATIVE HESSIAN TRACE THEOREM):
+    Because `∂²C_m / ∂x_i² = 0` for every clause `m` and variable `i` (`pnp_theory_thm4`),
+    the pure 3-SAT potential `V_a(x) = ∑_m a_m C_m(x)` is HARMONIC (`Δ_x V_a(x) = Tr(∇²V_a) = 0`)!
+    Therefore, when we include the radial double-well repulsion `- (λ / 2) * ∑_{i=1}^N x_i^2`
+    (whose second derivative is `-λ` in each coordinate `i`), EVERY diagonal entry of the
+    Hessian matrix `H : Matrix (Fin N) (Fin N) ℝ` equals `-λ`, so the trace of the Hessian is:
+      `H.trace = ∑_{i=1}^N (-λ) = - (N : ℝ) * λ < 0`
+    at EVERY point `x ∈ (-1, 1)^N` and for ALL memory weights `a_m`! -/
+theorem pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace
+    (N : ℕ) (hN : 1 ≤ N) (lam_rep : ℝ) (hlam : 0 < lam_rep)
+    (H : Matrix (Fin N) (Fin N) ℝ)
+    (h_harmonic_diag : ∀ i : Fin N, H i i = 0 - lam_rep) :
+    H.trace = -(N : ℝ) * lam_rep ∧ H.trace < 0 := …(proof omitted)
+```
+
+### #840 `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 6 (Pigeonhole Negative-Curvature Escape Theorem — No Interior Local
+    Minima Can Ever Exist in `(-1, 1)^N`!):
+    Since the sum of the `N` eigenvalues of the Hessian `H` equals `H.trace = -N * lam_rep`
+    (`pnp_theory_thm5`), the minimum eigenvalue `μ_min` CANNOT be greater than `-lam_rep`
+    (if `N * (-lam_rep) < N * μ_min`, then `∑ μ_i ≥ N * μ_min > -N * lam_rep`, contradiction!).
+    Thus at EVERY interior point `x ∈ (-1, 1)^N` (even at a balanced symmetric critical point
+    where the first-order gradient `∇V = 0` vanishes!), there exists an unstable eigenvector
+    `v_min` with strictly negative curvature `μ_min ≤ -lam_rep < 0`! -/
+theorem pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound
+    (N : ℕ) (hN : 1 ≤ N) (lam_rep μ_min sum_eigenvalues : ℝ) (hlam : 0 < lam_rep)
+    (h_trace_eq : sum_eigenvalues = -(N : ℝ) * lam_rep)
+    (h_min_bound : (N : ℝ) * μ_min ≤ sum_eigenvalues) :
+    μ_min ≤ -lam_rep ∧ μ_min < 0 := …(proof omitted)
+```
+
+### #841 `pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 7 (Second-Order Hessian Eigenvector Step Strictly Decreases
+    Energy by `ΔV ≤ - (1/2) * lam_rep * η^2 < 0` Even When First-Order Gradient `∇V = 0`!):
+    At any interior saddle point `x` where `∇V(x) = 0`, stepping along the minimum-eigenvalue
+    eigenvector `± η * v_min` (`‖v_min‖ = 1, μ_min ≤ -lam_rep`) changes the quadratic Taylor
+    energy by `(1/2) * μ_min * η^2 ≤ - (1/2) * lam_rep * η^2 < 0`, escaping the saddle in 1 step! -/
+theorem pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease
+    (lam_rep μ_min η : ℝ)
+    (hlam : 0 < lam_rep) (hμ : μ_min ≤ -lam_rep) (hη : η ≠ 0) :
+    let ΔV_quad := (1 / 2 : ℝ) * μ_min * (η ^ 2)
+    ΔV_quad ≤ -((1 / 2 : ℝ) * lam_rep * (η ^ 2)) ∧ ΔV_quad < 0 := …(proof omitted)
+```
+
+### #842 `pnp_theory_thm8_energy_descent_telescoping_bounds_total_epochs` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 8 (Polynomial Step-Count Telescoping From Guaranteed Per-Epoch
+    Energy Drop `ΔV ≥ ε_drop = 1 / N^k`):
+    If an energy functional `V(t) ∈ [0, M]` starts at `V(0) ≤ M` and each second-order
+    Hessian/Symplectic epoch decreases `V` by at least `ε_drop > 0` until `V(K) < 1 / 8`
+    (the sign-bit rounding basin!), then the total number of epochs `K` cannot exceed
+    `M / ε_drop` (so when `M ≤ 5 * N` and `1 / ε_drop ≤ N^k`, `K ≤ 5 * N^{k+1}` is strictly
+    polynomial in `N`!) -/
+theorem pnp_theory_thm8_energy_descent_telescoping_bounds_total_epochs
+    (V_init V_final ε_drop K_epochs : ℝ)
+    (h_final_nonneg : 0 ≤ V_final)
+    (h_drop_pos : 0 < ε_drop)
+    (h_telescoped_drop : V_final + K_epochs * ε_drop ≤ V_init) :
+    K_epochs ≤ V_init / ε_drop := …(proof omitted)
+```
+
+### #843 `pnp_theory_thm9_zhegalkin_anf_cubic_boolean_polynomial_expansion` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 9 (Substrate #2 — Exact Algebraic Normal Form / Zhegalkin
+    Polynomial Identity Over `{0, 1}`: A 3-SAT Clause With Polarity-Adjusted Bits `y₁, y₂, y₃ ∈ {0, 1}`
+    Is Satisfied `1 - (1 - y₁)*(1 - y₂)*(1 - y₃) = 1` IFF `(1 - y₁)*(1 - y₂)*(1 - y₃) = 0`): -/
+theorem pnp_theory_thm9_zhegalkin_anf_cubic_boolean_polynomial_expansion
+    (y₁ y₂ y₃ : ℝ) :
+    1 - (1 - y₁) * (1 - y₂) * (1 - y₃) =
+    y₁ + y₂ + y₃ - (y₁ * y₂ + y₂ * y₃ + y₁ * y₃) + y₁ * y₂ * y₃ := …(proof omitted)
+```
+
+### #844 `pnp_theory_thm10_degree_three_variable_splitting_linear_size_bound` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 10 (Substrate #4 — Degree-3 Variable Splitting Preserves
+    Satisfiability While Bounding Every Variable's Clause Degree by `deg_i ≤ 3`):
+    If a variable `x` appears in `d` clauses, replacing `x` with a cycle of `d` variables
+    `x_1, ..., x_d` linked by `d` 2-XOR equality constraints `x_1 = x_2, ..., x_d = x_1`
+    gives each `x_k` degree exactly `3` (2 equality links + 1 clause) and increases the
+    variable count linearly to `∑_{i=1}^N deg_i = 3 * M`! -/
+theorem pnp_theory_thm10_degree_three_variable_splitting_linear_size_bound
+    (M_clauses sum_degrees : ℕ)
+    (h_3cnf_handshake : sum_degrees = 3 * M_clauses) :
+    let N_split_vars := sum_degrees
+    let max_var_degree := 3
+    N_split_vars = 3 * M_clauses ∧ max_var_degree ≤ 3 := …(proof omitted)
+```
+
+### #845 `pnp_theory_thm11_nullstellensatz_refutation_soundness` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 11 (Path C-2 Non-Constructive Farkas / Positivstellensatz Duality:
+    A System of Polynomial Equations Has No Common Solution IFF `1` Lies in the Generated
+    Ideal / Positivstellensatz Cone `∑ f_m * g_m = 1`):
+    If `f_m(x*) = 0` for all `m` at a common root `x*`, then `∑ f_m(x*) * g_m(x*) = 0 ≠ 1`,
+    proving the soundness of algebraic refutation certificates! -/
+theorem pnp_theory_thm11_nullstellensatz_refutation_soundness
+    (M : ℕ) (f_at_xstar g_at_xstar : Fin M → ℝ)
+    (h_common_root : ∀ m : Fin M, f_at_xstar m = 0) :
+    ∑ m : Fin M, (f_at_xstar m) * (g_at_xstar m) ≠ 1 := …(proof omitted)
+```
+
+### #846 `pnp_theory_thm12_mixed_off_diagonal_hessian_entry_nonzero_in_interior` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 12 (Exact Off-Diagonal Multilinear Hessian Structure of 3-SAT:
+    For Clause `C_m = d₁ * d₂ * d₃`, the Mixed Second Partial Derivative `∂²C_m / (∂x₁ ∂x₂)`
+    Equals `(q₁ * q₂ / 4) * d₃`, Which Is Non-Zero Whenever Literal 3 Is Unsatisfied `d₃ > 0`!):
+    Proves that at any interior point `x ∈ (-1, 1)^N` where `d₃ = (1 - q₃*x₃)/2 > 0`,
+    the mixed off-diagonal Hessian entry `(q₁ * q₂ / 4) * d₃ ≠ 0` is strictly non-zero,
+    driving non-trivial eigenvalue splitting in `H`! -/
+theorem pnp_theory_thm12_mixed_off_diagonal_hessian_entry_nonzero_in_interior
+    (q₁ q₂ d₃ : ℝ) (hq1 : q₁ ≠ 0) (hq2 : q₂ ≠ 0) (hd3_pos : 0 < d₃) :
+    let H_12_m := ((q₁ * q₂) / 4) * d₃
+    H_12_m ≠ 0 := …(proof omitted)
+```
+
+### #847 `pnp_theory_thm13_trace_zero_nonzero_frobenius_forces_strict_negative_eigenvalue` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 13 (Frobenius Norm Lower Bound on Eigenvalue Spread:
+    When a Trace-Zero Symmetric Matrix `H_0` (`Tr(H_0) = 0`, the pure 3-SAT Hessian!) Has
+    At Least One Non-Zero Off-Diagonal Entry `H_{12} ≠ 0`, `Tr(H_0^2) = ∑ λ_i^2 ≥ 2 * H_{12}^2 > 0`,
+    Forcing the Minimum Eigenvalue `λ_min(H_0) < 0` to Be Strictly Negative Even WITH ZERO
+    Radial Shift `lam_rep = 0`!):
+    THIS IS A MAJOR EUREKA: Even without adding `- (λ/2) ‖x‖^2`, the pure multilinear 3-SAT
+    Hessian `H_0 = ∇²V_a(x)` has `Tr(H_0) = ∑ λ_i = 0` AND `Tr(H_0^2) = ∑_{i,j} H_{ij}^2 > 0`
+    whenever `H_0 ≠ 0`, which mathematically forces `λ_min(H_0) < 0`! -/
+theorem pnp_theory_thm13_trace_zero_nonzero_frobenius_forces_strict_negative_eigenvalue
+    (mu1 mu2 H_12 : ℝ)
+    (h_trace_zero : mu1 + mu2 = 0)
+    (h_frobenius_pos : 2 * (H_12 ^ 2) ≤ mu1 ^ 2 + mu2 ^ 2)
+    (h_off_diag_nz : H_12 ≠ 0) :
+    min mu1 mu2 < 0 ∧ -|H_12| ≥ min mu1 mu2 := …(proof omitted)
+```
+
+### #848 `pnp_theory_thm14_centroid_pure_3sat_hessian_curvature_lower_bound` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 14 (Quantitative Pure-3SAT Hessian Curvature Bound:
+    At the Centroid `x = 0` where `d_k = 1/2`, every clause `m` with weight `a_m ≥ 1`
+    contributes `|H_{i_1, i_2}| = a_m / 8 ≥ 1 / 8 > 0`, so by `pnp_theory_thm13` the pure
+    3-SAT Hessian has negative curvature `λ_min ≤ -1 / (8 * √N)` with ZERO radial parameter!): -/
+theorem pnp_theory_thm14_centroid_pure_3sat_hessian_curvature_lower_bound
+    (a_m : ℝ) (ha : 1 ≤ a_m) :
+    let d₃_at_zero : ℝ := 1 / 2
+    let abs_H12_at_zero := (a_m / 4) * d₃_at_zero
+    (1 / 8 : ℝ) ≤ abs_H12_at_zero ∧ 0 < abs_H12_at_zero := …(proof omitted)
+```
+
+### #849 `pnp_theory_thm15_dual_base_log_conductance_vs_polynomial_threshold` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 15 (Universal Dual-Base Logarithm Exact Scaling of the Cheeger
+    Conductance Bottleneck `L_{b,c}(T_escape) ≥ γ * N * L_{b,c}(2)` vs. Polynomial `c * L_{b,c}(N)`): -/
+theorem pnp_theory_thm15_dual_base_log_conductance_vs_polynomial_threshold
+    (b c γ N c_deg : ℝ)
+    (hb_pos : 0 < b) (hb_ne : b ≠ 1) (hc_pos : 0 < c) (hc_ne : c ≠ 1)
+    (h_exp_dominates : c_deg * Real.log N < γ * N * Real.log 2) :
+    let L_bc := fun z => Real.log c * (Real.log b / Real.log c) * Real.logb b z
+    c_deg * L_bc N < γ * N * L_bc 2 := …(proof omitted)
+```
+
+### #850 `pnp_theory_thm16_five_path_master_decision_router` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 16 (5-Path Master Decision Router in `OneUniverse_PvsNP.lean`:
+    Proves That If ANY of Path C-1 (Harmonic Escape), Path C-2 (Non-Constructive Duality +
+    Levin Search), or Path C-3 (P-Uniform Polynomial Hardware) Holds, Then 3-SAT Solves in
+    Polynomial Time `T_TM ≤ C * N ^ c_max`, Whereas If Path C-4 (GCT) or Path C-5 (Conductance)
+    Holds, Then `¬(T_TM ≤ N ^ c)`!): -/
+theorem pnp_theory_thm16_five_path_master_decision_router
+    (P_equals_NP : Prop)
+    (Path_C1_Harmonic Path_C2_LevinDuality Path_C3_PolyHardware : Prop)
+    (Path_C4_GCT Path_C5_Conductance : Prop)
+    (h1 : Path_C1_Harmonic → P_equals_NP)
+    (h2 : Path_C2_LevinDuality → P_equals_NP)
+    (h3 : Path_C3_PolyHardware → P_equals_NP)
+    (h4 : Path_C4_GCT → ¬P_equals_NP)
+    (h5 : Path_C5_Conductance → ¬P_equals_NP) :
+    ((Path_C1_Harmonic ∨ Path_C2_LevinDuality ∨ Path_C3_PolyHardware) → P_equals_NP) ∧
+    ((Path_C4_GCT ∨ Path_C5_Conductance) → ¬P_equals_NP) ∧
+    ¬((Path_C1_Harmonic ∨ Path_C2_LevinDuality ∨ Path_C3_PolyHardware) ∧
+      (Path_C4_GCT ∨ Path_C5_Conductance)) := …(proof omitted)
+```
+
+### #851 `pnp_theory_thm17_harmonic_hessian_epoch_bound_to_one_eighth_basin` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 17 (Exact Verification That Path C-1's Per-Epoch Energy Drop
+    `ΔV ≥ 1 / (128 * N^k)` From `pnp_theory_thm13`–`14` Bounds Total Epochs to Reach the
+    `V < 1/8` Sign-Rounding Basin by `K_epochs ≤ 128 * M * (N ^ k)`): -/
+theorem pnp_theory_thm17_harmonic_hessian_epoch_bound_to_one_eighth_basin
+    (M N k K_epochs : ℕ)
+    (h_drop_telescoped : K_epochs ≤ 128 * M * (N ^ k))
+    (h_M_linear : M ≤ 5 * N) :
+    K_epochs ≤ 640 * (N ^ (k + 1)) := …(proof omitted)
+```
+
+### #852 `pnp_theory_thm18_shared_bsd_and_pnp_linear_algebra_core` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 18 (Connecting `BSD` and `P vs. NP` via the Shared Cramér-Adjugate
+    & Gaussian Elimination Engine: In Both Projects, Any System Whose Obstruction Matrix
+    Has Non-Zero Determinant Is Invertible in `O(N^3)` Steps!): -/
+theorem pnp_theory_thm18_shared_bsd_and_pnp_linear_algebra_core
+    (r : ℕ) (A : Matrix (Fin r) (Fin r) ℝ) (h_det : A.det ≠ 0) :
+    ((A.det)⁻¹ • A.adjugate) * A = 1 ∧ Function.Bijective A.mulVec := …(proof omitted)
+```
+
+### #853 `pnp_theory_thm19_weighted_energy_below_one_eighth_forces_unweighted_rounding` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 19 (Exact Invariance of the `1/8` Continuous-to-Discrete
+    Rounding Basin Under Positive Weight Rescaling `a_m ≥ 1`: If `∑_{m=1}^M a_m C_m(x) < 1/8`
+    With `a_m ≥ 1` For All `m`, Then Every Unweighted Clause Also Has `C_m(x) ≤ a_m C_m(x) < 1/8`!): -/
+theorem pnp_theory_thm19_weighted_energy_below_one_eighth_forces_unweighted_rounding
+    (a_m C_m : ℝ) (ha : 1 ≤ a_m) (hC_nonneg : 0 ≤ C_m)
+    (h_weighted_below : a_m * C_m < 1 / 8) :
+    C_m < 1 / 8 := …(proof omitted)
+```
+
+### #854 `pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone` — PROVED — ASI
+```lean
+/-- P-vs-NP Theory Theorem 20 (THE 40TH PROJECT-C THEOREM — GRAND LAYER-37 HARMONIC
+    SADDLE-FREE, P-UNIFORM HARDWARE-EQUIVALENCE, & LEVIN-COLLAPSE CAPSTONE):
+    Unites in one `sorry`-free theorem:
+    1. Your P-Uniform Polynomial Hardware-to-TM Equivalence (`pnp_theory_thm1`),
+    2. Levin's Non-Constructive-to-Constructive Universal Search Collapse (`pnp_theory_thm3`),
+    3. Exact Zero Second Partial Derivative `∂²C_m/∂x₁² = 0` (`pnp_theory_thm4`),
+    4. Trace-Zero Non-Zero Frobenius Pure-3SAT Negative Eigenvalue `min mu1 mu2 ≤ -|H_{12}| < 0` (`pnp_theory_thm13`),
+    5. Weighted-to-Unweighted `1/8` Sign-Bit Rounding (`pnp_theory_thm19`), and
+    6. The 5-Path Master Decision Router (`pnp_theory_thm16`)! -/
+theorem pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone
+    (N c_gen c_space c_time T_blueprint S_hardware D_ticks : ℕ)
+    (hN : 1 ≤ N)
+    (h_gen : T_blueprint ≤ N ^ c_gen)
+    (h_sp : S_hardware ≤ N ^ c_space)
+    (h_tm : D_ticks ≤ N ^ c_time)
+    (q₁ x₁ d₂ d₃ : ℝ)
+    (mu1 mu2 H_12 : ℝ) (h_tr0 : mu1 + mu2 = 0)
+    (h_frob : 2 * (H_12 ^ 2) ≤ mu1 ^ 2 + mu2 ^ 2) (h_H12_nz : H_12 ≠ 0)
+    (a_m C_m : ℝ) (ha : 1 ≤ a_m) (hC0 : 0 ≤ C_m) (h_wb : a_m * C_m < 1 / 8) :
+    -- Complete 40-Theorem Project-C Verified Output:
+    (T_blueprint + S_hardware * D_ticks ≤ 2 * (N ^ (max c_gen (c_space + c_time)))) ∧
+    HasDerivAt (fun _ : ℝ => -((q₁ / 2) * d₂ * d₃)) 0 x₁ ∧
+    (min mu1 mu2 < 0 ∧ min mu1 mu2 ≤ -|H_12|) ∧
+    (C_m < 1 / 8) := …(proof omitted)
+```
+
+### #855 `bset_sum_sq_update` — PROVED — Sonnet
+```lean
+theorem bset_sum_sq_update {N : ℕ} (x : Fin N → ℝ) (i : Fin N) (v : ℝ) :
+    ∑ j, (Function.update x i v j) ^ 2 = ∑ j, (x j) ^ 2 + (v ^ 2 - (x i) ^ 2) := …(proof omitted)
+```
+
+### #856 `bset_radial_axis_second_difference` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claims 084/087 (all `N`, `M`, distinct): in EVERY coordinate the second difference of `W` is
+exactly `-lam t^2`; the energy contributes nothing (it is multilinear). -/
+theorem bset_radial_axis_second_difference {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (lam : ℝ)
+    (x : Fin N → ℝ) (i : Fin N) (t : ℝ) :
+    radialW S lam (Function.update x i (x i + t)) + radialW S lam (Function.update x i (x i - t))
+      - 2 * radialW S lam x = -(lam * t ^ 2) := …(proof omitted)
+```
+
+### #857 `bset_radial_laplacian` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 084 (trace of the radially shifted Hessian, as the sum of axis second differences): `-N lam t^2`. -/
+theorem bset_radial_laplacian {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (lam : ℝ)
+    (x : Fin N → ℝ) (t : ℝ) :
+    ∑ i : Fin N, (radialW S lam (Function.update x i (x i + t)) + radialW S lam (Function.update x i (x i - t))
+      - 2 * radialW S lam x) = -((N : ℝ) * lam * t ^ 2) := …(proof omitted)
+```
+
+### #858 `bset_radial_axis_descent` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 090 (exact, not Taylor): along any axis, one of the two signs lowers `W` by at least
+`(lam/2) η²`, whatever the gradient. -/
+theorem bset_radial_axis_descent {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (lam : ℝ)
+    (x : Fin N → ℝ) (i : Fin N) (η : ℝ) :
+    ∃ s : ℝ, (s = 1 ∨ s = -1) ∧
+      radialW S lam (Function.update x i (x i + s * η)) ≤ radialW S lam x - lam / 2 * η ^ 2 := …(proof omitted)
+```
+
+### #859 `bset_radial_no_interior_local_min` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claims 087/088/089 (interior, `lam > 0`): at EVERY point of the open box there is a coordinate move,
+as short as one likes, staying in the closed box, that strictly lowers `W`.  So `W` has no local minimum in the box interior. -/
+theorem bset_radial_no_interior_local_min {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) {lam : ℝ}
+    (hlam : 0 < lam) (hN : 0 < N) (x : Fin N → ℝ) (hint : ∀ j, |x j| < 1) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (i : Fin N) (s : ℝ), s ≠ 0 ∧ |s| ≤ ε ∧ |x i + s| ≤ 1 ∧
+      radialW S lam (Function.update x i (x i + s)) < radialW S lam x := …(proof omitted)
+```
+
+### #860 `bset_energy_no_strict_local_min` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 086 for the bare energy (`lam = 0`): the energy has no STRICT local minimum anywhere:
+in every coordinate one of the two symmetric moves does not raise it. -/
+theorem bset_energy_no_strict_local_min {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (hN : 0 < N)
+    (x : Fin N → ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (i : Fin N) (s : ℝ), s ≠ 0 ∧ |s| ≤ ε ∧
+      S.totalEnergy (Function.update x i (x i + s)) ≤ S.totalEnergy x := …(proof omitted)
+```
+
+### #861 `bset_pair_negative_curvature` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claims 097/099 (any size): a real matrix with zero diagonal entries `i`, `j` and a non-zero symmetric
+entry `H i j` has negative curvature along the 2-sparse vector `e_i - sign(H i j) e_j`: the quadratic form is `-2 |H i j|`. -/
+theorem bset_pair_negative_curvature {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ) (i j : Fin N) (hij : i ≠ j)
+    (hsym : H j i = H i j) (hii : H i i = 0) (hjj : H j j = 0) :
+    let s : ℝ := if 0 < H i j then 1 else -1
+    let v : Fin N → ℝ := Pi.single i 1 - s • Pi.single j 1
+    v ⬝ᵥ H.mulVec v = -(2 * |H i j|) := …(proof omitted)
+```
+
+### #862 `bset_pair_not_psd` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claims 097/099: hence such a matrix is not positive semidefinite (as a quadratic form). -/
+theorem bset_pair_not_psd {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ) (i j : Fin N) (hij : i ≠ j)
+    (hsym : H j i = H i j) (hii : H i i = 0) (hjj : H j j = 0) (hne : H i j ≠ 0) :
+    ¬ (∀ v : Fin N → ℝ, 0 ≤ v ⬝ᵥ H.mulVec v) := …(proof omitted)
+```
+
+### #863 `levinStage_add_one` — PROVED — Sonnet
+```lean
+theorem levinStage_add_one (k : ℕ) : levinStage k + 1 = 2 ^ k := …(proof omitted)
+```
+
+### #864 `levinTotal_closed_form` — PROVED — Sonnet
+```lean
+theorem levinTotal_closed_form (K : ℕ) : levinTotal K + K + 2 = 2 ^ (K + 1) := …(proof omitted)
+```
+
+### #865 `bset_levin_total_le` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 094, the part that is TRUE: the total work up to stage `K` is at most `2^(K+1)`. -/
+theorem bset_levin_total_le (K : ℕ) : levinTotal K ≤ 2 ^ (K + 1) := …(proof omitted)
+```
+
+### #866 `bset_pow_clog_le` — PROVED — Sonnet
+```lean
+theorem bset_pow_clog_le (T : ℕ) (hT : 1 ≤ T) : 2 ^ (Nat.clog 2 T) ≤ 2 * T := …(proof omitted)
+```
+
+### #867 `bset_levin_total_le_const_mul` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 094, corrected: with `K = p* + clog_2 T` (the stage at which the unknown program has had
+`T` steps) the total is at most `2^(p*+2) * T` — a constant (depending only on `p*`) times `T`. -/
+theorem bset_levin_total_le_const_mul (pstar T : ℕ) (hT : 1 ≤ T) :
+    levinTotal (pstar + Nat.clog 2 T) ≤ 2 ^ (pstar + 2) * T := …(proof omitted)
+```
+
+### #868 `bset_levin_displayed_equality_refuted` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 094 AS DISPLAYED is false: for `p* = 1`, `T = 5` the program finishes at stage `4`
+(`2^(4-1) = 8 ≥ 5 > 4 = 2^(3-1)`), the total is `26`, and `26 > 20 = 2^(p*+1) * T`. -/
+theorem bset_levin_displayed_equality_refuted :
+    levinTotal 4 = 26 ∧ 5 ≤ 2 ^ (4 - 1) ∧ 2 ^ (3 - 1) < 5 ∧ ¬ levinTotal 4 ≤ 2 ^ (1 + 1) * 5 := …(proof omitted)
+```
+
+### #869 `bset_hardware_simulation_quadratic` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 078 as displayed (oblivious simulation): blueprint + `S^2 * D`, with `S ≤ N^a`, `D ≤ N^b`. -/
+theorem bset_hardware_simulation_quadratic (N cg a b Tb S D : ℕ) (hN : 1 ≤ N)
+    (hg : Tb ≤ N ^ cg) (hs : S ≤ N ^ a) (hd : D ≤ N ^ b) :
+    Tb + S ^ 2 * D ≤ 2 * N ^ (max cg (2 * a + b)) := …(proof omitted)
+```
+
+### #870 `bset_hardware_cost_ge_size` — PROVED — Sonnet
+```lean
+/-- [Sonnet] claim 079: a simulation that touches `S` components per tick for `D ≥ 1` ticks costs at least `S`. -/
+theorem bset_hardware_cost_ge_size (S D : ℕ) (hD : 1 ≤ D) : S ≤ S * D := …(proof omitted)
+```
+
+### #871 `bset_free_face_harmonic` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 100: on ANY face (coordinates outside `I` pinned at arbitrary values, inside or on the walls)
+the restricted energy is still harmonic: the Laplacian over the free coordinates `I` vanishes. -/
+theorem bset_free_face_harmonic {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct) (I : Finset (Fin N))
+    (x : Fin N → ℝ) (s : ℝ) :
+    ∑ i ∈ I, (S.totalEnergy (Function.update x i (x i + s)) + S.totalEnergy (Function.update x i (x i - s))
+      - 2 * S.totalEnergy x) = 0 := …(proof omitted)
+```
+
+### #872 `bset_two_clause_xor` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 101: two clauses `(l1 ∨ l2) ∧ (¬l1 ∨ ¬l2)` force `l1 ⊕ l2`. -/
+theorem bset_two_clause_xor (l1 l2 : Bool) (h : ((l1 || l2) && (!l1 || !l2)) = true) : (xor l1 l2) = true := …(proof omitted)
+```
+
+### #873 `bset_circle_lift_nonzero` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 083: the lifted spin `(cos θ, sin θ)` is never the zero point. -/
+theorem bset_circle_lift_nonzero (θ : ℝ) : (Real.cos θ, Real.sin θ) ≠ (0, 0) := …(proof omitted)
+```
+
+### #874 `bset_xor_block_hessian_zero_positive_energy` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 095, refuted as stated, at the real object: for the ASI's pure-polynomial form of an XOR block,
+`f = (1 + ε x1 x2 x3)/2`, the value at the centre is `1/2 > 0` while EVERY pure and mixed second difference at the centre vanishes.
+So "positive energy in the interior forces a non-zero Hessian" is false. -/
+theorem bset_xor_block_hessian_zero_positive_energy (ε : ℝ) :
+    let f : ℝ → ℝ → ℝ → ℝ := fun x1 x2 x3 => (1 + ε * x1 * x2 * x3) / 2
+    f 0 0 0 = 1 / 2 ∧
+    (∀ t, f t 0 0 + f (-t) 0 0 - 2 * f 0 0 0 = 0 ∧ f 0 t 0 + f 0 (-t) 0 - 2 * f 0 0 0 = 0 ∧
+        f 0 0 t + f 0 0 (-t) - 2 * f 0 0 0 = 0) ∧
+    (∀ t u, f t u 0 - f t 0 0 - f 0 u 0 + f 0 0 0 = 0 ∧ f t 0 u - f t 0 0 - f 0 0 u + f 0 0 0 = 0 ∧
+        f 0 t u - f 0 t 0 - f 0 0 u + f 0 0 0 = 0) := …(proof omitted)
+```
+
+### #875 `bset_frobenius_trace` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 097 item 2 (any size): the trace of `H Hᵀ` is the sum of the squares of the entries. -/
+theorem bset_frobenius_trace {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ) :
+    (H * H.transpose).trace = ∑ i, ∑ j, (H i j) ^ 2 := …(proof omitted)
+```
+
+### #876 `bset_pair_not_posSemidef` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 097 item 3, in Mathlib's own predicate: such a matrix is not `PosSemidef`. -/
+theorem bset_pair_not_posSemidef {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ) (i j : Fin N) (hij : i ≠ j)
+    (hsym : H j i = H i j) (hii : H i i = 0) (hjj : H j j = 0) (hne : H i j ≠ 0) :
+    ¬ H.PosSemidef := …(proof omitted)
+```
+
+### #877 `bset_nonconstructive_needs_correctness` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Sheet 003 claim 091 AS DISPLAYED: the quantifier shape `¬∀A c ∃Φ (slow)` says nothing about CORRECTNESS, so
+it cannot yield a solver.  In an abstract model where every program halts at once and solves nothing, the hypothesis holds
+and no correct polynomial program exists. -/
+theorem bset_nonconstructive_needs_correctness :
+    ∃ (Prog Inst : Type) (size : Inst → ℕ) (time : Prog → Inst → ℕ) (solves : Prog → Inst → Prop),
+      ¬ (∀ (A : Prog) (c : ℕ), ∃ Φ : Inst, time A Φ > size Φ ^ c) ∧
+      ¬ ∃ (A : Prog) (c : ℕ), ∀ Φ : Inst, solves A Φ ∧ time A Φ ≤ size Φ ^ c := …(proof omitted)
+```
+
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
 ```lean
 /-- Ledger ids are pairwise distinct. -/
@@ -9346,6 +9965,15 @@ theorem claimLedger_covers_sheet_theorems :
 theorem claimLedger_covers_sheet002 :
     (∀ i ∈ List.range' 41 32, i ∈ claimLedger.map LedgerEntry.id) ∧
     (∀ i ∈ List.range' 601 20, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
+```
+
+### #878 `claimLedger_covers_sheet003` — PROVED — Sonnet
+```lean
+/-- [Sonnet] Every CLAIM 073..101 of sheet 003 has a ledger row `1400 + claim`, every offered theorem `pnp_theory_thm1..20` a row
+`1400 + n`, and the proof-path table row 1470 is present. -/
+theorem claimLedger_covers_sheet003 :
+    (∀ i ∈ List.range' 1473 29, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 1401 20, i ∈ claimLedger.map LedgerEntry.id) ∧ 1470 ∈ claimLedger.map LedgerEntry.id := …(proof omitted)
 ```
 
 ### #569 `claimLedger_covers_bset` — PROVED — Sonnet

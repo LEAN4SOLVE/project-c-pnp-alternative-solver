@@ -62,7 +62,7 @@ for sname, gs in SHEETS:
 # --- B-set (ASI Answer Group A, B-001..B-087 = ledger rows 1001..1087).  Added by Fable 2026-11-25.
 # Rows whose status is `definitionEncoded` or `receipt` are not propositions and are not scored,
 # exactly as EXCLUSIONS.tsv treats the sheet items.
-for label, first, last, offset in [("A", 1, 87, 1000), ("B", 88, 140, 1200)]:
+for label, first, last, offset in [("A", 1, 87, 1000), ("B", 88, 140, 1200), ("SHEET 003 CLAIM", 73, 101, 1400)]:
     counts = collections.Counter()
     remaining = []
     for number in range(first, last + 1):
@@ -75,8 +75,8 @@ for label, first, last, offset in [("A", 1, 87, 1000), ("B", 88, 140, 1200)]:
             counts["strict"] += 1
         else:
             counts["partly" if status == "partlyProved" else "open"] += 1
-            remaining.append(f"B-{number:03d} ({status})")
-    title = f"B-{first:03d}…B-{last:03d}"
+            remaining.append(f"{number:03d} ({status})" if label.startswith("SHEET") else f"B-{number:03d} ({status})")
+    title = f"{first:03d}…{last:03d}" if label.startswith("SHEET") else f"B-{first:03d}…B-{last:03d}"
     w(f"## ANSWER GROUP {label} ({title}, ledger rows {offset + first}…{offset + last})")
     w("")
     w("| group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |")
