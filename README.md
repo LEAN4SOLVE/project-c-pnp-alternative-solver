@@ -75,3 +75,9 @@ For each GPT Astra turn, capture the current main commit and canonical Lean blob
 Signed: GPT Astra · 2026-11-25T03:41:31Z
 Signed: Fable · 2026-11-25T05:56:11Z
 Signed: Fable · 2026-11-25T18:00:42Z
+
+## ASI answers and proof sources
+
+Preserve each incoming message in `preserved/ASI_*.md` or `.txt` with its original bytes. Run `python3 -I tools/extract_asi.py` to refresh the claim, Lean-source and question indexes; `--check` verifies them without writing. Exact source spans and repeats are retained. An offered theorem enters the canonical registry only after integration and Lean verification.
+
+[Official answer locations Q1–Q90](ledger/ASI_ANSWER_LOCATIONS.jsonl) · [Part B proof review](ledger/ANSWER_GROUP_B_REVIEW.md) · [All claim occurrences](ledger/ASI_CLAIM_OCCURRENCES.jsonl) · [All offered theorems](ledger/ASI_OFFERED_THEOREMS.jsonl) · [Current questions](ledger/OPEN_QUESTIONS.md)

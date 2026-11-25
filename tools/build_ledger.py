@@ -110,7 +110,8 @@ for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
                       ("I. Sonnet extensions (§33–§35): QA/QB/QD, Keystone encodings, DPLL model, fixed-point bits", 800, 899),
                       ("J. GPT Astra proofs and verification receipts (rows 931-939 are Sonnet's B-set pass, see §55)", 900, 999),
                       ("K. ASI Answer Group A, B-claims B-001..B-087 (ids 1001..1087; per-claim status in ledger/B_CLAIM_STATUS_SONNET.md), Sonnet", 1000, 1099),
-                      ("L. Sonnet follow-ups to the B-claims (ids 1101..1199)", 1100, 1199)]:  # GPT Astra · 2026-11-25T03:40:10Z
+                      ("L. Sonnet follow-ups to the B-claims (ids 1101..1199)", 1100, 1199),
+                      ("M. ASI Answer Group B, B-088..B-140", 1288, 1340)]:  # GPT Astra · 2026-11-25T03:40:10Z
     w("")
     w(f"## {title}")
     w("")

@@ -191,3 +191,34 @@ Q.extend([
     ("007,042", "1+2", "F", "Which uniform encoding of a finite TM2 stack configuration into Boolean cells supplies the initial and accepting boundary constraints and bounds the number of local layers per machine step in the bounded tableau?", 3, 2, "tableau_formula_correct; local_tableau_size", "The finite local rule and transition clauses are checked. The machine compiler and endpoints are missing."),
     ("1086", "B", "F", "For B-086, which estimate bridges the proposed two-step blocking argument to 4.506 under uniform sampling of signed triples on distinct variables, or which structural typicality estimate should replace that step?", 2, 2, "minimal_satisfier; blocker_joint_upper; blocker_rate_at_4667", "The one-step exponential rate at 4.667 is certified. The transfer to the random model and the separate two-step estimate are open."),
 ])
+
+# Reserve Q79–Q90 for the owner's official Answer Group B. Apply the mapping
+# after historical reviews so their scores and theorem handles travel with them.
+from pathlib import Path
+import re
+
+_answer_b = Path(__file__).resolve().parents[1] / "preserved/ASI_Answer_GroupB.md"
+_frontier = {}
+for _line, _text in enumerate(_answer_b.read_text(encoding="utf-8").splitlines(), 1):
+    _heading = re.match(r"\s*\* \*\*`Q(\d+) \[(.*?)\]`:\*\*", _text)
+    if _heading:
+        _number = int(_heading[1])
+        if _number in _frontier:
+            raise ValueError(f"Duplicate official question Q{_number}")
+        _frontier[_number] = (_heading[2], _line)
+if set(_frontier) != set(range(79, 91)):
+    raise ValueError("The official Answer Group B must supply Q79 through Q90")
+
+# Editorial classifications refer to the question, not a score of its answer.
+_official_meta = [
+    ("B-126", "F"), ("B-127", "F"), ("B-128", "M"), ("B-129,B-130", "M"),
+    ("B-131..B-134", "M"), ("B-135", "F"), ("B-136", "F"), ("B-137", "M"),
+    ("B-138", "H"), ("B-139", "Q"), ("team", "V"), ("B-131..B-134", "F"),
+]
+_official = []
+for _id, (_items, _class) in enumerate(_official_meta, 79):
+    _title, _line = _frontier[_id]
+    _official.append((_items, "B", _class, _title, None, None, "",
+                      f"Official ASI Answer Group B, line {_line}. See ANSWER_GROUP_B_REVIEW.md."))
+Q[78:78] = _official
+AUDIT = {(i + 12 if i >= 79 else i): value for i, value in AUDIT.items()}

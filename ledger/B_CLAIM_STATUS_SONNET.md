@@ -3,7 +3,7 @@
 Source: preserved/ASI_Answer_GroupA.md (verbatim); claim texts: ledger/claims_verbatim_B.tsv (102 occurrences of 87 distinct ids).
 Statuses are those of `claimLedger` rows 1001…1087 in lean/ProjectC.lean (id = 1000 + B number). Nothing is called false without a Lean proof.
 
-Totals: definitionEncoded 3, openMatter 13, partlyProved 13, proved 39, provedRefined 13, receipt 6
+Totals: definitionEncoded 3, openMatter 12, partlyProved 13, proved 40, provedRefined 13, receipt 6
 
 ## B-001 — `provedRefined` (ledger row 1001)
 
@@ -53,9 +53,9 @@ Status note: ASI B-005. Harmonic energy and the exact pair-flip identity v^T H v
 
 > [occurrence 6, source lines 18–18] ⟦CLAIM:B-006⟪**The Deterministic Zero-Randomness Start $x(0) = 0$ + Method-of-Conditional-Expectations Sequential Bit-Rounder (which solves `Q5, Q6, Q45, Q55, Q63, Q71–Q73` by eliminating random restarts and measure-$\frac{1}{2}$ volume hypotheses completely!)**!⟫:B-006⟧
 
-Lean: `bset_decoder_zero_violations`, `totalEnergy_origin`, `flowState_origin_stuck`, `astra_pair_flip_negative_curvature`, `pair_flip_escapes_stuck_balanced_centroid`, `keystone_epochs_bounded_by_M_times_poly`, `keystone_from_average_drop`, `keystone_epochs_le_M_at_drop_one_eighth`, `softmax_sublevel_does_not_bound_energy`
+Lean: `bset_decoder_zero_violations`, `totalEnergy_origin`, `flowState_origin_stuck`, `astra_pair_flip_negative_curvature`, `pair_flip_escapes_stuck_balanced_centroid`, `keystone_epochs_bounded_by_M_times_poly`, `keystone_from_average_drop`, `keystone_epochs_le_M_at_drop_one_eighth`, `softmax_sublevel_does_not_bound_energy`, `astra43_guard_three_flip_barrier`
 
-Status note: ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0. Fable 2026-11-25 (§80): the epoch drop now has a closed lower bound - one Gauss-Seidel sweep of the soft-max potential decreases it by at least the sum of the squares of the slopes met, over 2 log_e b (softSweep_full_epoch_drop) - so what is left of this row is a lower bound on those slopes (Sonnet's Q-PL). Fable 2026-11-25 (§81): and a warning for this row - the soft-max potential CANNOT certify this threshold. At the centroid, for every system with at least 8 clauses, Phi <= 1/4 < 1 while the total energy is M/8 >= 1 (softmax_sublevel_does_not_bound_energy), so {Phi < 1} is not inside {E < 1}.
+Status note: ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0. Fable 2026-11-25 (§80): the epoch drop now has a closed lower bound - one Gauss-Seidel sweep of the soft-max potential decreases it by at least the sum of the squares of the slopes met, over 2 log_e b (softSweep_full_epoch_drop) - so what is left of this row is a lower bound on those slopes (Sonnet's Q-PL). Fable 2026-11-25 (§81): and a warning for this row - the soft-max potential CANNOT certify this threshold. At the centroid, for every system with at least 8 clauses, Phi <= 1/4 < 1 while the total energy is M/8 >= 1 (softmax_sublevel_does_not_bound_energy), so {Phi < 1} is not inside {E < 1}. Group B review: An explicit satisfiable formula has a nonsolution corner where no change of three bits lowers energy. This does not decide which states a particular centroid-start algorithm reaches.
 
 ## B-007 — `partlyProved` (ledger row 1007)
 
@@ -69,9 +69,9 @@ Status note: ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 
 
 > [occurrence 8, source lines 20–20] ⟦CLAIM:B-008⟪**The Degree-3 Monomial Subspace Linearization $D_3(N) = \frac{N^3+5N+6}{6}$ & Krylov Saddle-Deflation Cap (`pnp_unified_thm4`–`8` in Sheet 003/Layer 40)**!⟫:B-008⟧
 
-Lean: `bset_D3_closed_form`
+Lean: `bset_D3_closed_form`, `astra43_clause_taylor`, `astra43_weighted_taylor`
 
-Status note: ASI B-008. D_3(N) = 1 + N + C(N,2) + C(N,3) = (N^3+5N+6)/6 is proved for all N. The Krylov saddle-deflation cap is not formalised.
+Status note: ASI B-008. D_3(N) = 1 + N + C(N,2) + C(N,3) = (N^3+5N+6)/6 is proved for all N. The Krylov saddle-deflation cap is not formalised. Group B review: The exact clause expansion is derived from the stored literals. Dimension alone gives no iteration bound.
 
 ## B-009 — `receipt` (ledger row 1009)
 
@@ -396,9 +396,9 @@ Status note: ASI B-043. OPEN: the cost O(N^3/64) of GF(2) elimination on a word 
 
 > [occurrence 98, source lines 349–349] ⟦CLAIM:B-044|REPEAT:2⟪the **Disjoint-Union $2^k$ Trap Multiplicity (`Q9`)**⟫:B-044|REPEAT:2⟧
 
-Lean: `bset_disjoint_union_traps`, `astraB_trapCopies_energy`, `astraB_trapCopies_count_nonsolutions`, `astraB_trapCopies_naive_rest`
+Lean: `bset_disjoint_union_traps`, `astraB_trapCopies_energy`, `astraB_trapCopies_count_nonsolutions`, `astraB_trapCopies_naive_rest`, `astra43_guard_strict_neighbors`
 
-Status note: A concrete ordered 3-CNF has an exact positive strict Hamming-minimum count and projected rest vertices at unit weights. This count alone does not transfer to adaptive memories or all move rules. GPT Astra · 2026-11-25T05:40:47Z.
+Status note: A concrete ordered 3-CNF has an exact positive strict Hamming-minimum count and projected rest vertices at unit weights. This count alone does not transfer to adaptive memories or all move rules. GPT Astra · 2026-11-25T05:40:47Z. Group B review: The 31-clause radius-three obstruction is a stronger local barrier on a different witness; adaptive-memory escape remains separate.
 
 ## B-045 — `proved` (ledger row 1045)
 
@@ -529,13 +529,13 @@ Lean: `circuitSat_iff_cnfSat`
 
 Status note: ASI B-060. The combinatorial half (Circuit-SAT to 3-SAT via Tseitin gates) is proved; the machine half is open.
 
-## B-061 — `openMatter` (ledger row 1061)
+## B-061 — `partlyProved` (ledger row 1061)
 
 > [occurrence 67, source lines 248–248] ⟦CLAIM:B-061⟪Standard Karp (1972) polynomial reductions: `3-SAT → Exact-Cover (Substrate #3) → Subset-Sum` (encoding each variable and clause slack in base $b = 10$ or base $b = 4$ so no carries occur across columns!), and `3-SAT ↔ ANF Cubic GF(2) System (Substrate #2)` via Zhegalkin expansion (`pnp_theory_thm9`).⟫:B-061⟧
 
-Lean: — (none)
+Lean: `astra43_radix4_injective`, `astra43_anf_or`
 
-Status note: ASI B-061. OPEN: the Karp reductions to Exact Cover and Subset-Sum are not in Lean.
+Status note: ASI B-061. OPEN: the Karp reductions to Exact Cover and Subset-Sum are not in Lean. Group B review: The bounded-incidence exact-cover construction is given in the review. Lean proves the unique radix-four representation and the Boolean polynomial identity; the whole reduction and complexity model are not assembled in Lean.
 
 ## B-062 — `provedRefined` (ledger row 1062)
 
@@ -691,16 +691,16 @@ Lean: — (none)
 
 Status note: ASI B-079. Remark that a heuristic correlation is not logically sound; recorded.
 
-## B-080 — `partlyProved` (ledger row 1080)
+## B-080 — `proved` (ledger row 1080)
 
 > [occurrence 87, source lines 312–315] ⟦CLAIM:B-080⟪1. Explicit XOR equations present in the input,
 >     2. 2-literal equivalence pairs $(\bar{l}_1 \lor l_2) \land (l_1 \lor \bar{l}_2) \implies l_1 \oplus l_2 = 0$, and
 >     3. 4-clause 3-XOR blocks on $(v_1, v_2, v_3) \implies v_1 \oplus v_2 \oplus v_3 = b$!
 >     Every equation added to `GF2BitMatrix` by rules (1)–(3) is a **100% sound semantic consequence of $\Phi$** (`evalConcreteFormula3 Φ x = true → xor_eq x = true`), guaranteeing that Construct 2 **never** loses a single satisfying assignment!⟫:B-080⟧
 
-Lean: `bset_equivalence_pair_sound`, `bset_xor_block_sound_even`, `bset_xor_block_sound_odd`, `bset_gf2_row_substitution`
+Lean: `bset_equivalence_pair_sound`, `bset_xor_block_sound_even`, `bset_xor_block_sound_odd`, `bset_gf2_row_substitution`, `astra43_xor_certificate_sound`, `astra43_all_extracted_rows_preserve_solutions`
 
-Status note: ASI B-080. Rules (2) and (3) are proved sound over Bool; rule (1) (explicit XOR in the input) is the identity.
+Status note: ASI B-080. Rules (2) and (3) are proved sound over Bool; rule (1) (explicit XOR in the input) is the identity. Group B review: All three extraction rules are now represented in a single certificate type. Any list of certificates whose source clauses hold preserves every original satisfying assignment. Scanner completeness and cost belong to B-077.
 
 ## B-081 — `provedRefined` (ledger row 1081)
 
@@ -765,4 +765,4 @@ Lean: `layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitt
 Status note: ASI B-087. Under degree <= 3 splitting the Rust i32 accumulators cannot overflow, for every N.
 
 ---
-Signed: Fable · 2026-11-25T18:00:42Z
+Signed: GPT Astra · 2026-11-25T18:27:00Z

@@ -710,3 +710,43 @@ id	name	author	first_seen_utc
 709	softmax_sublevel_does_not_bound_energy	Fable	2026-11-25T18:00:42Z
 710	softmax_sublevel_strictly_larger	Fable	2026-11-25T18:00:42Z
 711	softmax_bounds_max_not_sum	Fable	2026-11-25T18:00:42Z
+712	layer43_thm13_karloff_zwick_seven_eighths_deterministic_achievability_from_centroid	ASI	2026-11-25T18:27:00Z
+713	layer43_thm14_q51_np_verifier_witness_composition_polynomial_faithfulness	ASI	2026-11-25T18:27:00Z
+714	layer43_thm15_q52_decision_to_search_prefix_witness_construction	ASI	2026-11-25T18:27:00Z
+715	layer43_thm16_q54_box_clamp_overshoot_at_satisfying_boundary_sets_energy_zero	ASI	2026-11-25T18:27:00Z
+716	layer43_thm17_q59_energy_gated_swar_recombination_soundness	ASI	2026-11-25T18:27:00Z
+717	layer43_thm18_q64_four_stage_pipeline_composition_soundness	ASI	2026-11-25T18:27:00Z
+718	layer43_thm19_q67_continuous_unit_propagation_constant_force_boundary_arrival	ASI	2026-11-25T18:27:00Z
+719	layer43_thm20_q74_neutral_face_transverse_finite_time_landing	ASI	2026-11-25T18:27:00Z
+720	layer43_thm21_q75_off_diagonal_degree3_split_transfers_to_equal_copy_solution	ASI	2026-11-25T18:27:00Z
+721	layer43_thm22_q77_affine_gf2_pivot_reconstruction_quadratic_bit_cost	ASI	2026-11-25T18:27:00Z
+722	layer43_thm23_q78_active_variable_compaction_linear_in_clauses	ASI	2026-11-25T18:27:00Z
+723	layer43_thm24_degree_three_multilinear_taylor_exact_termination	ASI	2026-11-25T18:27:00Z
+724	layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence	ASI	2026-11-25T18:27:00Z
+725	layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation	ASI	2026-11-25T18:27:00Z
+726	layer43_thm27_total_nonzero_one_two_three_sparse_directions_linear_in_M	ASI	2026-11-25T18:27:00Z
+727	layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat	ASI	2026-11-25T18:27:00Z
+728	layer43_thm29_projectC_150_and_thread_655_milestone	ASI	2026-11-25T18:27:00Z
+729	layer43_thm30_the_150th_projectC_and_655th_thread_grand_capstone	ASI	2026-11-25T18:27:00Z
+730	astra43_clause_taylor	GPT Astra	2026-11-25T18:27:00Z
+731	astra43_weighted_taylor	GPT Astra	2026-11-25T18:27:00Z
+732	astra43_flat_implies_constant	GPT Astra	2026-11-25T18:27:00Z
+733	astra43_negative_order_to_zero	GPT Astra	2026-11-25T18:27:00Z
+734	astra43_threshold_drop	GPT Astra	2026-11-25T18:27:00Z
+735	astra43_unique_pair_nonzero	GPT Astra	2026-11-25T18:27:00Z
+736	astra43_incidence_budget	GPT Astra	2026-11-25T18:27:00Z
+737	astra43_guard_endpoints	GPT Astra	2026-11-25T18:27:00Z
+738	astra43_guard_three_flip_barrier	GPT Astra	2026-11-25T18:27:00Z
+739	astra43_guard_strict_neighbors	GPT Astra	2026-11-25T18:27:00Z
+740	astra43_guard_diagonal	GPT Astra	2026-11-25T18:27:00Z
+741	astra43_guard_diagonal_above_one	GPT Astra	2026-11-25T18:27:00Z
+742	astra43_xor_certificate_sound	GPT Astra	2026-11-25T18:27:00Z
+743	astra43_all_extracted_rows_preserve_solutions	GPT Astra	2026-11-25T18:27:00Z
+744	astra43_radix4_injective	GPT Astra	2026-11-25T18:27:00Z
+745	astra43_anf_or	GPT Astra	2026-11-25T18:27:00Z
+746	astra43_total_memory_balance	GPT Astra	2026-11-25T18:27:00Z
+747	astra43_memory_sum_derivative	GPT Astra	2026-11-25T18:27:00Z
+748	astra43_undamped_clock	GPT Astra	2026-11-25T18:27:00Z
+749	astra43_unit_force_cancellation	GPT Astra	2026-11-25T18:27:00Z
+750	astra43_two_disjoint_clause_PL_ratio	GPT Astra	2026-11-25T18:27:00Z
+751	claimLedger_covers_answer_group_b	Sheet/Sonnet	2026-11-25T18:27:00Z
