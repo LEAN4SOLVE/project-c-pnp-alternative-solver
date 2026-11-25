@@ -80,6 +80,25 @@ if bc["scored"]:
     w(""); w("Not strictly settled: " + ", ".join(f"B-{i-1000:03d} ({st})" for i, st in brows) + ".")
     w("")
     print("ANSWER GROUP A", dict(bc), f"strict {100*bc['strict']/bc['scored']:.1f}%")
+# --- ASI Answer Group B (new ids B-088..B-140 = ledger rows 1288..1340).  Added by Sonnet 2026-11-25.
+gc = collections.Counter(); grows = []
+for i in range(1288, 1341):
+    if i not in E: continue
+    st, _ = E[i]
+    if st in ("definitionEncoded", "receipt"): gc["excluded"] += 1; continue
+    gc["scored"] += 1
+    if st in ("proved", "provedRefined", "refuted"): gc["strict"] += 1
+    elif st == "partlyProved": gc["partly"] += 1; grows.append((i, st))
+    else: gc["open"] += 1; grows.append((i, st))
+if gc["scored"]:
+    w("## ANSWER GROUP B (new B-claims B-088…B-140, ledger rows 1288…1340)"); w("")
+    w("| group | excluded | scored | proved or refuted (strict) | partly proved | open | strict % |"); w("|---|---|---|---|---|---|---|")
+    w(f"| **B-088…B-140** | **{gc['excluded']}** | **{gc['scored']}** | **{gc['strict']}** | **{gc['partly']}** | **{gc['open']}** | **{100*gc['strict']/gc['scored']:.1f}%** |")
+    w("")
+    w("Repeated Group A ids inside Answer Group B keep their Group A rows and are counted there. Same scoring rule as Group A.")
+    w(""); w("Not strictly settled: " + ", ".join(f"B-{i-1200:03d} ({st})" for i, st in grows) + ".")
+    w("")
+    print("ANSWER GROUP B", dict(gc), f"strict {100*gc['strict']/gc['scored']:.1f}%")
 byc = collections.Counter()
 w(""); w("*Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.")
 w(""); w("*strict* = the item as encoded is proved in Lean (`proved`/`provedRefined`).  *adjusted* = strict, plus items whose entire remaining residual is classified H/E/V (hardware, empirical constant, vague prose) — i.e. everything that can be a Lean matter is proved.")

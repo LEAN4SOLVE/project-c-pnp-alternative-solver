@@ -1,6 +1,6 @@
 # PROGRESS — ASI NP Sheet 001 (claims and theorems)
 
-Generated 2026-11-25T18:00:42Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-25T19:05:00Z by Sonnet (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -29,6 +29,16 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 No adjusted column: the B-rows have no residual classification in `ledger/RESIDUALS.tsv` yet, so only the strict figure is honest here.
 
 Not strictly settled: B-006 (partlyProved), B-007 (partlyProved), B-008 (partlyProved), B-021 (partlyProved), B-032 (partlyProved), B-040 (openMatter), B-041 (openMatter), B-044 (partlyProved), B-048 (partlyProved), B-049 (partlyProved), B-050 (partlyProved), B-052 (openMatter), B-053 (openMatter), B-054 (openMatter), B-055 (openMatter), B-057 (openMatter), B-058 (openMatter), B-059 (openMatter), B-060 (partlyProved), B-061 (openMatter), B-064 (openMatter), B-066 (partlyProved), B-072 (partlyProved), B-077 (openMatter), B-080 (partlyProved), B-086 (openMatter).
+
+## ANSWER GROUP B (new B-claims B-088…B-140, ledger rows 1288…1340)
+
+| group | excluded | scored | proved or refuted (strict) | partly proved | open | strict % |
+|---|---|---|---|---|---|---|
+| **B-088…B-140** | **4** | **49** | **19** | **18** | **12** | **38.8%** |
+
+Repeated Group A ids inside Answer Group B keep their Group A rows and are counted there. Same scoring rule as Group A.
+
+Not strictly settled: B-090 (openMatter), B-093 (openMatter), B-094 (openMatter), B-095 (openMatter), B-097 (partlyProved), B-101 (partlyProved), B-102 (partlyProved), B-103 (openMatter), B-105 (openMatter), B-114 (partlyProved), B-117 (openMatter), B-118 (partlyProved), B-119 (openMatter), B-120 (partlyProved), B-121 (partlyProved), B-122 (partlyProved), B-123 (partlyProved), B-124 (partlyProved), B-127 (partlyProved), B-128 (partlyProved), B-129 (openMatter), B-130 (partlyProved), B-133 (partlyProved), B-134 (partlyProved), B-135 (partlyProved), B-136 (openMatter), B-137 (openMatter), B-138 (openMatter), B-139 (partlyProved), B-140 (partlyProved).
 
 
 *Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.
