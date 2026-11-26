@@ -72,6 +72,20 @@ Fable's §§86–89 are present in Project C. Fable’s cited commit and the rec
 **B-137 and B-138.** Adding π to a phase reverses the cosine spin. The guard gives a counterexample to inferring descent from that feasible sign flip. For the fifteen primes from 2 through 47, the product is 614889782588491410. Explicit CRT selectors encode any fifteen chosen Boolean flags into one word smaller than 2⁶⁴. Multiplying three packed literal-falsity words modulo the product yields each assignment's violated-clause bit in its own prime residue. The construction proves the specified packing and test. The u64 implementation uses repeated modular doubling and addition to avoid overflow. The fixture checks all 32,768 input masks across fifteen lanes. A throughput advantage needs measurement. [Rust implementation](../rust/crt15.rs)
 
 
+## Linear escape radius with at most three occurrences per variable
+
+For every $h\ge0$, take $h+1$ layers of three Boolean variables each. The first clause requires a true variable in layer zero. For each layer $j<h$ and each lane $i$ modulo three, add the clause
+$$
+\neg x_{j,i}\lor x_{j+1,i}\lor x_{j+1,i+1}.
+$$
+These are $1+3h$ clauses on $N=3(h+1)$ variables, with three distinct variables per clause. A variable has at most two occurrences as a child and one as a parent. First-layer variables also appear in the root clause and have no incoming edges.
+
+The all-false corner violates exactly the root clause. A satisfying assignment must start a true path in layer zero and continue it to the last layer. It therefore changes at least $h+1=N/3$ variables. Setting just lane zero true throughout attains the bound. Since a strictly smaller integer violation count from this corner is zero, the minimum support of a strictly improving Boolean move is exactly $N/3$.
+
+The same minimum holds for continuous moves whose endpoint lies in the box. In independent rounding of a point on a face of fewer than $h+1$ free coordinates from this corner, every positive-probability assignment has at most $h$ true bits. Each violates at least one clause, so their expected energy is at least one. The satisfying lane-zero vertex gives a feasible move of support $h+1$. This obstruction applies to strict endpoint improvement; an algorithm can make progress through intermediate states of equal energy. The uniform weights equal one. Both variable degree and clause density are bounded independently of $N$.
+
+Section 94 proves the exact Boolean radius, the occurrence count, the literal-slot count and the expected-energy lower bound for any distribution supported on the small face. The concrete CNF generator independently checks every Boolean assignment through 15 variables. [Lean proof file](../preserved/lean-work/2026-11-25/np003/LayerRadius.lean) · [Exhaustive small cases](../tools/check_group_b.py)
+
 ## Exact escape radius for the guard family
 
 For every integer $n\ge 4$, there is a satisfiable 3-CNF on $n$ variables whose all-false corner has energy one and whose smallest strictly improving feasible move changes **exactly $n-1$ coordinates**. This extends the five-variable Lean result by the following counting argument.

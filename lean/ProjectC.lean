@@ -13238,7 +13238,9 @@ theorem np003_layer_path_lower (a : NP003LayerRow) (bs : List NP003LayerRow)
     (ha : 0 < np003LayerWeight a) (hz : np003LayerLinks a bs = 0) :
     bs.length + 1 ≤ np003LayerWeight a + np003LayerMass bs := by
   induction bs generalizing a with
-  | nil => simpa [np003LayerMass] using ha
+  | nil =>
+    simp only [List.length_nil, np003LayerMass, Nat.add_zero, Nat.zero_add]
+    omega
   | cons b bs ih =>
     change np003LayerEdge a b + np003LayerLinks b bs = 0 at hz
     have hb := np003_layer_propagates a b ha (by omega)
