@@ -72,6 +72,18 @@ Fable's §§86–89 are present in Project C. Fable’s cited commit and the rec
 **B-137 and B-138.** Adding π to a phase reverses the cosine spin. The guard gives a counterexample to inferring descent from that feasible sign flip. For the fifteen primes from 2 through 47, the product is 614889782588491410. Explicit CRT selectors encode any fifteen chosen Boolean flags into one word smaller than 2⁶⁴. Multiplying three packed literal-falsity words modulo the product yields each assignment's violated-clause bit in its own prime residue. The construction proves the specified packing and test. The u64 implementation uses repeated modular doubling and addition to avoid overflow. The fixture checks all 32,768 input masks across fifteen lanes. A throughput advantage needs measurement. [Rust implementation](../rust/crt15.rs)
 
 
+## Exact escape radius for the guard family
+
+For every integer $n\ge 4$, there is a satisfiable 3-CNF on $n$ variables whose all-false corner has energy one and whose smallest strictly improving feasible move changes **exactly $n-1$ coordinates**. This extends the five-variable Lean result by the following counting argument.
+
+Take one clause $x_0\lor x_1\lor x_2$. For every $i$ and every unordered pair of other indices $j,k$, add $\neg x_i\lor x_j\lor x_k$. For a Boolean assignment with $t$ true variables, the exact violation count is
+$$
+t\binom{n-t}{2}+\mathbf 1[ x_0=x_1=x_2=0 ].
+$$
+A failed guard has one of the $t$ true indices in its negative literal and two false indices in its positive literals. For $1\le t\le n-2$, put $z=n-t\ge2$. Since $\binom z2\ge z-1$, the guard term is at least $t(z-1)=(n-2)+(t-1)(z-2)\ge n-2$. At $t=n-1$ every clause is satisfied.
+
+The continuous fixed-weight energy with all weights one is the expectation of this count under independent Boolean rounding. On a face that changes at most $n-2$ coordinates from the all-false corner, let $\alpha$ be the rounding probability of a nonzero assignment. The expected energy is at least $1+(n-3)\alpha$, strictly above one for every nontrivial move. An endpoint with $n-1$ true variables has energy zero. This proves the exact radius for both Boolean jumps and continuous box moves, where improvement means a lower endpoint energy. The construction uses $1+n\binom{n-1}{2}$ clauses and its occurrence degree grows with $n$. The general counting proof is written here. The canonical Lean result covers five variables. [Exhaustive verification of the count for $4\le n\le 10$](../tools/check_group_b.py)
+
 ## Concurrent proofs
 
 The integration retains Sonnet’s published §§91–92, all public theorem identifiers, and both original branches in Git history. §93 adds 34 further results. Claim 094 now includes the exact Lean counterexample to the printed clock equality and the corrected clock bound. The verifier checks all five columns of the verbatim TSV against the byte-offset extraction. For Sonnet’s two scope questions, offer 14 bounds a single contribution and offer 17 assumes its epoch inequality. The earlier independent proofs of the twenty offers remain in the archived working files. [Sonnet’s commit](https://github.com/bbarry88/001/commit/c181c0baf555484ca3600d6e5eacc2aefb8a4124) · [Astra’s checkpoint](https://github.com/bbarry88/001/commit/40a5a1576dda935791d3129be1727cd65c91c5bd)

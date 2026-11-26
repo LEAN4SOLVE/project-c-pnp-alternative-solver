@@ -1,7 +1,7 @@
 """Exact finite witnesses for Answer Group B. Run with python3 -I tools/check_group_b.py."""
 from fractions import Fraction
 from itertools import combinations, product
-from math import prod
+from math import comb, prod
 
 
 def energy(clauses, p):
@@ -15,6 +15,20 @@ def guards(n):
         for j, k in combinations((a for a in range(n) if a != i), 2):
             clauses.append(((i, False), (j, True), (k, True)))
     return clauses
+
+
+def check_guard_radius():
+    for n in range(4, 11):
+        formula = guards(n)
+        assert len(formula) == 1 + n * comb(n - 1, 2)
+        for bits in product((0, 1), repeat=n):
+            weight = sum(bits)
+            violations = energy(formula, bits)
+            assert violations == weight * comb(n - weight, 2) + int(not any(bits[:3]))
+            if 1 <= weight <= n - 2:
+                assert violations >= n - 2
+            assert (violations == 0) == (weight >= n - 1)
+    print("Guard escape radius n-1 checked against every assignment for n=4 through n=10.")
 
 
 def check_sparse_barrier():
@@ -86,6 +100,7 @@ def check_pure_cover():
 
 
 if __name__ == "__main__":
+    check_guard_radius()
     check_sparse_barrier()
     check_degree_two()
     check_pure_cover()
