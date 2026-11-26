@@ -3,7 +3,7 @@
 Source: preserved/ASI_NP_Sheet_003.md (verbatim); claim texts: ledger/claims_verbatim_003.tsv (41 occurrences of 31 claim ids).
 New claims 073…101 have `claimLedger` rows 1473…1501 (id = 1400 + claim number); the offered theorems pnp_theory_thm1…20 have rows 1401…1420; the proof-path table is row 1470. Claims 009 and 062 repeat and keep rows 9 and 62. Nothing is called false without a Lean proof of the falsity; where a displayed line is refuted the refuting theorem is named.
 
-Totals (claims): definitionEncoded 1, openMatter 1, partlyProved 12, proved 7, provedRefined 6, refuted 2
+Totals (claims): definitionEncoded 1, openMatter 1, partlyProved 10, proved 7, provedRefined 8, refuted 2
 Totals (offered theorems, all compiled in §91): proved 20
 
 Repeats in this sheet: 009 (x1), 062 (x1)
@@ -143,26 +143,26 @@ Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 085. The energy is
 > [occurrence 18, source lines 69–70] ⟦CLAIM:086⟪**A harmonic function $V_a(x)$ CANNOT HAVE ANY STRICT LOCAL MINIMA IN THE INTERIOR $(-1, 1)^N$ OF THE HYPERCUBE!**
 >    At **every** interior critical point $x_{\text{crit}} \in (-1, 1)^N$ where $\nabla_x V_a(x_{\text{crit}}) = 0$, the sum of the eigenvalues of the Hessian $\nabla^2_x V_a(x_{\text{crit}})$ is $\text{Tr}(\nabla^2_x V_a) = \Delta_x V_a = \mathbf{0}$—so either $\nabla^2_x V_a = 0$, or **there exists at least one strictly negative eigenvalue $\lambda_{\min}(\nabla^2_x V_a) < 0$ (an unstable descent direction!)**!⟫:086⟧
 
-Lean: `bset_energy_no_strict_local_min`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `bset_pair_negative_curvature`, `no_isolated_interior_minimum`, `np003_actual_hessian_not_psd`
+Lean: `bset_energy_no_strict_local_min`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `bset_pair_negative_curvature`, `no_isolated_interior_minimum`, `np003_actual_hessian_not_psd`, `doubleXor_interior_trap`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 086. No strict local minimum anywhere (every point has a coordinate move that does not raise the energy). 'Either the Hessian is zero or has a negative eigenvalue' for trace-zero symmetric matrices follows from the pair lemma when some off-diagonal entry is non-zero. | Scope on merged evidence: NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 086. No strict local minimum anywhere (every point has a coordinate move that does not raise the energy). 'Either the Hessian is zero or has a negative eigenvalue' for trace-zero symmetric matrices follows from the pair lemma when some off-diagonal entry is non-zero. | Scope on merged evidence: NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction. Fable 2026-11-26T01:10:00Z (§95): the disjunction is attained in its FIRST branch on a satisfiable instance. At the `doubleXor` centroid the energy is constant one on every one- and two-coordinate subcube, so the Hessian vanishes identically there and no negative eigenvalue exists.
 
 ## 087 — `proved` (ledger row 1487)
 
 > [occurrence 20, source lines 73–74] ⟦CLAIM:087⟪By the Pigeonhole Principle on the $N$ eigenvalues $\mu_1 + \dots + \mu_N = -N\lambda < 0$, at **EVERY** interior point $x \in (-1, 1)^N$, the smallest eigenvalue of the Hessian satisfies:
 >    $$\boxed{\mu_{\min}\big(\nabla^2_x \widetilde{V}_a(x)\big) \le -\lambda < 0 \qquad \forall x \in (-1, 1)^N!}$$⟫:087⟧
 
-Lean: `bset_radial_laplacian`, `bset_radial_axis_second_difference`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `np003_actual_shifted_eigenvalue`, `np003_shifted_eigenvalue`, `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`
+Lean: `bset_radial_laplacian`, `bset_radial_axis_second_difference`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `np003_actual_shifted_eigenvalue`, `np003_shifted_eigenvalue`, `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `radial_shift_no_escape_at_vertex`, `flipTrap_radial_trap`, `sum_sq_eq_card_of_boolVertex`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 087. Every axis has Rayleigh quotient exactly -lam, so the smallest eigenvalue is ≤ -lam at every point (model-level second differences); pigeonhole at matrix level is thm6. | Scope on merged evidence: NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The indexed proof uses the actual Hermitian spectrum of the shifted coordinate Hessian.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 087. Every axis has Rayleigh quotient exactly -lam, so the smallest eigenvalue is ≤ -lam at every point (model-level second differences); pigeonhole at matrix level is thm6. | Scope on merged evidence: NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The indexed proof uses the actual Hermitian spectrum of the shifted coordinate Hessian. Fable 2026-11-26T02:05:00Z (§99): the interiority hypothesis is NECESSARY, not a convenience. At a Boolean vertex the radial term is at its box maximum N, so every box point of no lower clause energy has no lower radialW; the all-false vertex of the satisfiable `flipTrap` is accordingly a local minimum of radialW against every at-most-three-coordinate box move, for every lambda >= 0.
 
-## 088 — `partlyProved` (ledger row 1488)
+## 088 — `provedRefined` (ledger row 1488)
 
 > [occurrence 21, source lines 75–75] ⟦CLAIM:088⟪**There is NEVER an interior local minimum anywhere inside $(-1, 1)^N$ for ANY 3-SAT formula $\Phi$ and ANY weights $a_m$! Every single interior critical point in $(-1, 1)^N$ is a STRICT UNSTABLE SADDLE with negative curvature $\le -\lambda < 0$, which a single $O(N^3)$ eigenvector computation of $\nabla^2_x \widetilde{V}_a(x)$ escapes deterministically in polynomial time!**⟫:088⟧
 
-Lean: `bset_radial_no_interior_local_min`, `bset_radial_axis_descent`, `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease`, `np003_flat_satisfiable`
+Lean: `bset_radial_no_interior_local_min`, `bset_radial_axis_descent`, `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease`, `np003_flat_satisfiable`, `doubleXor_interior_trap`, `radial_shift_no_escape_at_vertex`, `flipTrap_radial_trap`, `sum_sq_eq_card_of_boolVertex`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 088. Proved: the radially shifted energy has no local minimum in the open box (every point has a strictly lower point within any distance, inside the closed box). The step is an axis move, found in O(1) evaluations, not an eigenvector computation. It descends W, not the clause energy; whether this leads to satisfiability is not claimed. | Scope on merged evidence: NP-003 088. Negative curvature of the shifted objective excludes minima, but a critical point may be a strict maximum. No uniform escape time follows.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 088. Proved: the radially shifted energy has no local minimum in the open box (every point has a strictly lower point within any distance, inside the closed box). The step is an axis move, found in O(1) evaluations, not an eigenvector computation. It descends W, not the clause energy; whether this leads to satisfiability is not claimed. | Scope on merged evidence: NP-003 088. Negative curvature of the shifted objective excludes minima, but a critical point may be a strict maximum. No uniform escape time follows. Fable 2026-11-26T01:10:00Z (§95): as displayed the claim is FALSE for the bare energy. It asserts that every interior critical point is a strict unstable saddle of curvature at most -lambda < 0, escapable by one eigenvector computation; at the `doubleXor` centroid the energy is identically one on every one- and two-coordinate subcube, so the Hessian is ZERO and there is no negative curvature direction to compute, while the energy sits at the decodability threshold. Sonnet's proof for the radially shifted energy stands and is the correct form. Fable 2026-11-26T02:05:00Z (§99): and the radial repair is itself interior-only. At a Boolean vertex the shift cannot create an escape that the clause energy does not already have, so the boundary trap defeats the shifted energy too, for every lambda >= 0.
 
 ## 089 — `provedRefined` (ledger row 1489)
 
@@ -172,13 +172,13 @@ Lean: `rounding_to_vertex`, `bset_energy_no_strict_local_min`, `maxsat_seven_eig
 
 Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 089. Any point of the box rounds to a vertex of no larger energy, so the minimum over the closed box is attained at a vertex (all N, M, distinct). | Scope on merged evidence: NP-003 089. A vertex attains the minimum. Constant energy, including an empty formula, permits interior minimizers.
 
-## 090 — `partlyProved` (ledger row 1490)
+## 090 — `provedRefined` (ledger row 1490)
 
 > [occurrence 25, source lines 80–80] ⟦CLAIM:090⟪at every interior point $x \in (-1, 1)^N$, computing the most negative eigenvector $v_{\min}$ of the $N \times N$ Hessian matrix $\nabla^2_x \widetilde{V}_a(x)$ (which takes deterministic $O(N^3)$ matrix operations on a standard Turing Machine!) gives an **explicit second-order descent direction $\Delta x = \pm \eta v_{\min}$ that decreases $\widetilde{V}_a(x)$ strictly by $-\frac{1}{2}\lambda \eta^2 < 0$ even when the first-order gradient $\nabla_x \widetilde{V}_a(x) = 0$ vanishes completely!**⟫:090⟧
 
-Lean: `bset_radial_axis_descent`, `pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease`, `np003_shifted_axis_escape`, `np003_cubic_antipodal`, `np003_flat_satisfiable`, `two_sparse_antipodal_descent`
+Lean: `bset_radial_axis_descent`, `pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease`, `np003_shifted_axis_escape`, `np003_cubic_antipodal`, `np003_flat_satisfiable`, `two_sparse_antipodal_descent`, `doubleXor_interior_trap`, `radial_shift_no_escape_at_vertex`, `flipTrap_radial_trap`, `sum_sq_eq_card_of_boolVertex`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 090. Exact, not merely Taylor: along any axis one sign lowers W by at least (lam/2) eta^2 whatever the gradient. It descends the radially shifted W. | Scope on merged evidence: NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 090. Exact, not merely Taylor: along any axis one sign lowers W by at least (lam/2) eta^2 whatever the gradient. It descends the radially shifted W. | Scope on merged evidence: NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control. Fable 2026-11-26T01:10:00Z (§95): the shifted statement is exact. For the UNSHIFTED energy the second-order escape is refuted: at the `doubleXor` centroid the most negative eigenvector gives no descent because the Hessian is zero while the energy is one. The escape is conditional on the radial shift, not universal. Fable 2026-11-26T02:05:00Z (§99): same boundary limit. The eigenvector escape of the shifted energy cannot fire at a vertex trap, because the radial term is maximal there.
 
 ## 091 — `provedRefined` (ledger row 1491)
 
@@ -220,17 +220,17 @@ Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 094. True: total �
 
 > [occurrence 31, source lines 112–112] ⟦CLAIM:095⟪Because $\Delta_x V_a(x) \equiv 0$ (`pnp_theory_thm4`), whenever the first-order velocity $\|\dot{x}(t)\|_2 < \varepsilon_{\text{stall}}$ stalls at any point $x(t)$ with $V_a(x(t)) \ge \frac{1}{8}$, we do **NOT** wait for random thermal noise—we compute the **minimum-eigenvalue eigenvector $v_{\min}$ of the off-diagonal multilinear Hessian** $H_{ij}(x) = \frac{\partial^2 V_a(x)}{\partial x_i \partial x_j}$ (in $O(N^3)$ time) and step along $\pm v_{\min}$, which is **guaranteed by $\text{Tr}(H) = 0$ and $H \neq 0$ (whenever any clause is unsatisfied in the interior!) to have strictly negative quadratic curvature $v_{\min}^T H v_{\min} = \lambda_{\min}(H) < 0$**!⟫:095⟧
 
-Lean: `bset_xor_block_hessian_zero_positive_energy`, `xorGadget_zero_gradient_at_origin`, `bset_xor_block_energy_even`, `bset_pair_negative_curvature`, `np003_flat_satisfiable`, `doubleParity_diagonal_escape`
+Lean: `bset_xor_block_hessian_zero_positive_energy`, `xorGadget_zero_gradient_at_origin`, `bset_xor_block_energy_even`, `bset_pair_negative_curvature`, `np003_flat_satisfiable`, `doubleParity_diagonal_escape`, `doubleXor_interior_trap`, `doubleXor_energy`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 095. As stated ('H ≠ 0 whenever any clause is unsatisfied in the interior') it is false at the centre of an XOR block: energy 1/2 > 0 and every pure and mixed second difference vanishes. The correct statement (some off-diagonal entry non-zero implies a negative direction) is proved. | Scope on merged evidence: NP-003 095. At energy one a satisfiable fixed-weight formula has the all-zero Hessian at its balanced origin.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 095. As stated ('H ≠ 0 whenever any clause is unsatisfied in the interior') it is false at the centre of an XOR block: energy 1/2 > 0 and every pure and mixed second difference vanishes. The correct statement (some off-diagonal entry non-zero implies a negative direction) is proved. | Scope on merged evidence: NP-003 095. At energy one a satisfiable fixed-weight formula has the all-zero Hessian at its balanced origin. Fable 2026-11-26T01:10:00Z (§95): strengthened. The earlier counterexample stalls at energy one half; `doubleXor` stalls at energy EXACTLY one with every pair coefficient zero, so the stall occurs at the decodability threshold itself and the min-eigenvalue step has nothing to act on.
 
 ## 096 — `partlyProved` (ledger row 1496)
 
 > [occurrence 34, source lines 137–137] ⟦CLAIM:096⟪The Harmonic Multilinear 3-SAT Potential Theorem ($\Delta_x V_a(x) \equiv 0$, `pnp_theory_thm4`–`pnp_theory_thm8`): Proving from first principles (`HasDerivAt`) that because each 3-SAT clause $\widetilde{\mathcal{C}}_m(x)$ is multilinear in $(x_1, x_2, x_3)$, its second partial derivatives $\frac{\partial^2 \widetilde{\mathcal{C}}_m}{\partial x_i^2} = 0$ vanish identically, so **the Laplacian $\Delta_x V_a(x) = 0$ vanishes at EVERY point $x \in \mathbb{R}^N$, forbidding interior local minima and forcing the radial-shifted Hessian $\nabla^2_x(V_a(x) - \frac{\lambda}{2}\|x\|^2)$ to have strictly negative trace $-N\lambda < 0$ and a strictly negative eigenvalue $\mu_{\min} \le -\lambda < 0$ at EVERY interior point $x \in (-1, 1)^N$!**⟫:096⟧
 
-Lean: `astra_energy_harmonic_coord`, `astra_energy_laplacian_zero`, `pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero`, `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `np003_hessian_diag`, `np003_face_laplacian`
+Lean: `astra_energy_harmonic_coord`, `astra_energy_laplacian_zero`, `pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero`, `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `np003_hessian_diag`, `np003_face_laplacian`, `radial_shift_no_escape_at_vertex`, `flipTrap_radial_trap`, `sum_sq_eq_card_of_boolVertex`, `radialBridge`, `qr_bridge_answer`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 096. Summary of claims 084–087, all proved at the model level and with HasDerivAt for the single-variable factor. | Scope on merged evidence: NP-003 096. Harmonicity and shifted trace hold. Non-strict interior minima occur for constant energy.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 096. Summary of claims 084–087, all proved at the model level and with HasDerivAt for the single-variable factor. | Scope on merged evidence: NP-003 096. Harmonicity and shifted trace hold. Non-strict interior minima occur for constant energy. Fable 2026-11-26T02:05:00Z (§99): the summary holds at interior points only. The bridge quantity Phi = radialW + (lambda/2)*N agrees with the clause energy at the vertices and dominates it on the box, which is what makes the boundary obstruction transfer from one to the other.
 
 ## 097 — `proved` (ledger row 1497)
 
@@ -258,9 +258,9 @@ Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 098. A Rust experi
 > [occurrence 38, source lines 598–599] ⟦CLAIM:099|REPEAT:2⟪you don't even need $O(N^3)$ Lanczos eigenvector iteration to find a negative-curvature escape direction of a trace-zero zero-diagonal Hessian $H$! Because $H_{ii} = H_{jj} = 0$, the **2-sparse vector $v = e_i - \text{sign}(H_{ij}) e_j$** on ANY pair $(i, j)$ with $H_{ij} \neq 0$ has quadratic curvature:*
 >    $$v^T H v = H_{ii} + H_{jj} - 2 \text{sign}(H_{ij}) H_{ij} = \mathbf{-2 |H_{ij}| < 0 \quad \text{IN } O(1) \text{ TIME!}}$$⟫:099|REPEAT:2⟧
 
-Lean: `bset_pair_negative_curvature`, `sparse_descent_exists`, `np003_pair_curvature`, `np003_trace_zero_not_psd`, `np003_trace_only_pair_counterexample`
+Lean: `bset_pair_negative_curvature`, `sparse_descent_exists`, `np003_pair_curvature`, `np003_trace_zero_not_psd`, `np003_trace_only_pair_counterexample`, `doubleXor_interior_trap`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 099. v = e_i - sign(H_ij) e_j has v^T H v = -2|H_ij| when H_ii = H_jj = 0 and H symmetric. At the model level `sparse_descent_exists` gives the two-coordinate drop. | Scope on merged evidence: NP-003 099. A specified nonzero pair gives minus twice its absolute entry when both diagonals vanish. Trace zero alone is insufficient for that particular vector.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 099. v = e_i - sign(H_ij) e_j has v^T H v = -2|H_ij| when H_ii = H_jj = 0 and H symmetric. At the model level `sparse_descent_exists` gives the two-coordinate drop. | Scope on merged evidence: NP-003 099. A specified nonzero pair gives minus twice its absolute entry when both diagonals vanish. Trace zero alone is insufficient for that particular vector. Fable 2026-11-26T01:10:00Z (§95): the identity v^T H v = -2|H_ij| is proved and stands. Its universality is refuted: on the satisfiable `doubleXor`, at a point of energy exactly one, ALL pair coefficients vanish, so the prescribed two-sparse direction is not a descent direction anywhere on that subcube and the O(1) escape never fires.
 
 ## 100 — `proved` (ledger row 1500)
 
@@ -279,4 +279,4 @@ Lean: `bset_two_clause_xor`, `np003_complementary_pair`, `astra43_all_extracted_
 Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 101. (l1 ∨ l2) ∧ (¬l1 ∨ ¬l2) forces l1 ⊕ l2 = 1 (Boolean, exhaustive). The count of backbone variables found in a run (the second sentence) is an experiment and is open. | Scope on merged evidence: NP-003 101. Complementary residual binary clauses give exactly XOR. Shared variables alone give no parity equation. Wall assumptions are local to the face.
 
 ---
-Signed: GPT Astra · 2026-11-26T00:13:00Z
+Signed: Fable · 2026-11-26T03:30:00Z

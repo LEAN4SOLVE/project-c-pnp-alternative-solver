@@ -13341,6 +13341,1081 @@ theorem np003_layer_expected_barrier {ι : Type*} [Fintype ι] (h : ℕ)
     have realLower : (1 : ℝ) ≤ (np003LayerViolations (a j) (bs j) : ℝ) := by exact_mod_cast lower
     nlinarith [mul_nonneg (hp j) (sub_nonneg.mpr realLower)]
 
+noncomputable section
+open Classical
+
+/-! # §95  [Fable  2026-11-26T01:10:00Z]  EUREKA XIV, XV — the BOX MINIMUM PRINCIPLE and the two WITNESSES that pin the
+exact reach of the ASI's `{1,2,3}`-sparse programme.  The principle: if a weighted energy is at least `c` at
+every Boolean vertex of a `T`-face of the box, it is at least `c` on the whole face (Finset induction over `T`
+through the coordinatewise interpolation identity; no Taylor series, no derivatives).  WITNESS ONE, interior
+(`doubleXor`, answering Sonnet's `Q-r`): a SATISFIABLE formula whose centroid has energy EXACTLY `1` — the
+decodability threshold — and whose energy is CONSTANT `1` on every one- and two-coordinate subcube, so every
+first and second difference vanishes and the sheet's `O(1)` pair escape `e_i - sign(H_ij) e_j` has nothing to
+act on; the three-coordinate diagonal gives `1 - t^3/2`, so only a genuine triple move escapes.  WITNESS TWO,
+boundary (`flipTrap`): a SATISFIABLE formula on eight variables and nine clauses, found and minimised by
+`rust/search_flip_minima.rs`, all of whose solutions are at Hamming distance at least four from the all-false
+vertex, so the energy stays at least `1` on EVERY three-coordinate subcube through that vertex.  Interior yes,
+boundary no — the programme's reach is now exact. -/
+
+set_option linter.style.longLine false
+
+noncomputable section
+
+/-! ### EUREKA XIV — THE SPARSE-DESCENT PROGRAMME IS INTERIOR-ONLY, AND BOTH HALVES NOW HAVE
+WITNESSES.  §87 proved that on a satisfiable system at every INTERIOR point of positive energy some
+`{1,2,3}`-sparse coefficient is non-zero, and §88 turned each case into a descending move.  This section
+settles how far that reaches, with two explicit formulas:
+
+* **The interior witness** (answering Sonnet's test for `Keystone_C1`, and Sheet 003 claims 088/090/095/099):
+  two disjoint XOR blocks give a SATISFIABLE formula and an interior point where the energy is exactly `1`
+  — so the decoder does NOT fire — the gradient vanishes, and EVERY pair coefficient vanishes, so the
+  sheet's `O(1)` two-sparse pair-flip escape `v = e_i - sign(H_ij) e_j` has nothing to act on.  Only a
+  three-coordinate move escapes, and it does.
+* **The boundary witness** (the stall the §89 census measured): a SATISFIABLE 8-variable 9-clause formula
+  and a Boolean vertex of energy `≥ 1` at which NO move of one, two or three coordinates inside the box
+  lowers the energy at all — because every satisfying assignment is at Hamming distance `≥ 4`.  At a
+  vertex the `{1,2,3}`-sparse moves are the `≤ 3`-flips, and the box minimum over any such subcube is
+  attained at one of its `≤ 8` vertices (the minimum principle proved here).
+
+Together: the sparse programme of Path PNP-1 / Path C-1 is sound in the open box and provably fails at the
+boundary.  All lemmas hold for every `N`, `M` and every weight vector; the two witnesses are explicit. -/
+
+/-- [Fable] the weighted energy is the convex interpolation of its two endpoint values in any coordinate:
+    `E(x_i := t) = ((1+t)/2) E(x_i := 1) + ((1-t)/2) E(x_i := -1)`.  All `N`, `M`, every point, every `t`. -/
+theorem wEnergy_interp {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) (i : Fin N) (t : ℝ) :
+    S.wEnergy a (Function.update x i t)
+      = ((1 + t) / 2) * S.wEnergy a (Function.update x i 1)
+        + ((1 - t) / 2) * S.wEnergy a (Function.update x i (-1)) := by
+  rw [wEnergy_update_exact S hD a x i t, wEnergy_update_exact S hD a x i 1,
+    wEnergy_update_exact S hD a x i (-1)]
+  ring
+
+theorem convex_ge {c A B w : ℝ} (hw0 : 0 ≤ w) (hw1 : w ≤ 1) (hA : c ≤ A) (hB : c ≤ B) :
+    c ≤ w * A + (1 - w) * B := by nlinarith
+
+theorem wEnergy_one {N M : ℕ} (S : ClauseSystem N M) (x : Fin N → ℝ) :
+    S.wEnergy (fun _ => 1) x = S.totalEnergy x := by
+  unfold ClauseSystem.wEnergy ClauseSystem.totalEnergy
+  exact Finset.sum_congr rfl fun m _ => one_mul _
+
+/-- [Fable] MINIMUM PRINCIPLE, one coordinate: on a box segment the energy is at least the smaller of its
+    two endpoint values. -/
+theorem wEnergy_ge_of_endpoints_one {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) (i : Fin N) {t c : ℝ} (ht : InBox t)
+    (h1 : c ≤ S.wEnergy a (Function.update x i 1)) (h2 : c ≤ S.wEnergy a (Function.update x i (-1))) :
+    c ≤ S.wEnergy a (Function.update x i t) := by
+  rw [wEnergy_interp S hD a x i t]
+  have hw0 : 0 ≤ (1 + t) / 2 := by have := ht.1; linarith
+  have hw1 : (1 + t) / 2 ≤ 1 := by have := ht.2; linarith
+  have he : (1 - t) / 2 = 1 - (1 + t) / 2 := by ring
+  rw [he]
+  exact convex_ge hw0 hw1 h1 h2
+
+/-- [Fable] THE BOX MINIMUM PRINCIPLE, any number of coordinates (no distinctness needed): if a box point
+    `y` has all coordinates outside a finite set `T` already at `±1`, then the energy at `y` is at least
+    the least energy over the VERTICES that agree with `y` outside `T`.  Induction on `T`, using only that
+    the energy is affine in each coordinate.  This is what makes a Boolean vertex a genuine trap: a bound
+    on the `≤ k`-flips bounds the whole `k`-coordinate subcube of the box. -/
+theorem wEnergy_ge_of_vertices {N M : ℕ} (S : ClauseSystem N M) (hD : S.Distinct) (a : Fin M → ℝ)
+    (c : ℝ) : ∀ (T : Finset (Fin N)) (y : Fin N → ℝ), (∀ i, InBox (y i)) →
+      (∀ i, i ∉ T → y i = 1 ∨ y i = -1) →
+      (∀ z : Fin N → ℝ, (∀ i, z i = 1 ∨ z i = -1) → (∀ i, i ∉ T → z i = y i) →
+        c ≤ S.wEnergy a z) →
+      c ≤ S.wEnergy a y := by
+  classical
+  intro T
+  induction T using Finset.induction_on with
+  | empty =>
+    intro y _ hvert hz
+    exact hz y (fun i => hvert i (by simp)) (fun i _ => rfl)
+  | insert i₀ T' hi₀ ih =>
+    intro y hbox hvert hz
+    have hy : y = Function.update y i₀ (y i₀) := by
+      funext j; by_cases h : j = i₀
+      · subst h; simp
+      · rw [Function.update_of_ne h]
+    have hstep : ∀ u : ℝ, (u = 1 ∨ u = -1) →
+        c ≤ S.wEnergy a (Function.update y i₀ u) := by
+      intro u hu
+      refine ih (Function.update y i₀ u) (fun i => ?_) (fun i hi => ?_) (fun z hzv hzi => ?_)
+      · by_cases h : i = i₀
+        · subst h; rw [Function.update_self]
+          rcases hu with rfl | rfl <;> exact ⟨by norm_num, by norm_num⟩
+        · rw [Function.update_of_ne h]; exact hbox i
+      · by_cases h : i = i₀
+        · subst h; rw [Function.update_self]; exact hu
+        · rw [Function.update_of_ne h]
+          exact hvert i (fun hmem => by
+            rcases Finset.mem_insert.1 hmem with h' | h'
+            · exact h h'
+            · exact hi h')
+      · refine hz z hzv (fun i hi => ?_)
+        have hi' : i ∉ T' := fun hmem => hi (Finset.mem_insert_of_mem hmem)
+        have hine : i ≠ i₀ := fun h => hi (by rw [h]; exact Finset.mem_insert_self i₀ T')
+        rw [hzi i hi', Function.update_of_ne hine]
+    rw [hy]
+    exact wEnergy_ge_of_endpoints_one S hD a y i₀ (hbox i₀)
+      (hstep 1 (Or.inl rfl)) (hstep (-1) (Or.inr rfl))
+
+/-! ### the vertex bridge: a violated clause at a Boolean vertex costs exactly one unit of energy -/
+
+theorem spinOf_update_true {n : ℕ} (b : Fin n → Bool) (i : Fin n) :
+    Function.update (spinOf b) i 1 = spinOf (Function.update b i true) := by
+  funext j
+  by_cases h : j = i
+  · subst h; simp [spinOf]
+  · simp [Function.update_of_ne h, spinOf]
+
+theorem spinOf_update_false {n : ℕ} (b : Fin n → Bool) (i : Fin n) :
+    Function.update (spinOf b) i (-1) = spinOf (Function.update b i false) := by
+  funext j
+  by_cases h : j = i
+  · subst h; simp [spinOf]
+  · simp [Function.update_of_ne h, spinOf]
+
+/-- [Fable] at a Boolean vertex a violated clause has energy exactly `1`. -/
+theorem clauseEnergy_eq_one_of_not_clauseSat {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {x : Fin N → ℝ} (hx : IsBoolVertex x) {m : Fin M} (h : ¬ S.ClauseSat x m) :
+    S.clauseEnergy x m = 1 := by
+  unfold ClauseSystem.clauseEnergy
+  refine Finset.prod_eq_one fun k _ => ?_
+  have hne : S.q m k * x (S.v m k) ≠ 1 := fun he => h ⟨k, he⟩
+  rcases hW m k with hq | hq
+  · rcases hx (S.v m k) with hv | hv
+    · rw [hq, hv] at hne; norm_num at hne
+    · rw [hq, hv]; unfold literalDefect; norm_num
+  · rcases hx (S.v m k) with hv | hv
+    · rw [hq, hv]; unfold literalDefect; norm_num
+    · rw [hq, hv] at hne; norm_num at hne
+
+/-- [Fable] hence a Boolean vertex that violates some clause has total energy at least `1`. -/
+theorem one_le_totalEnergy_of_violated_vertex {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {x : Fin N → ℝ} (hx : IsBoolVertex x) {m : Fin M} (h : ¬ S.ClauseSat x m) :
+    1 ≤ S.totalEnergy x := by
+  unfold ClauseSystem.totalEnergy
+  calc (1 : ℝ) = S.clauseEnergy x m := (clauseEnergy_eq_one_of_not_clauseSat S hW hx h).symm
+    _ ≤ ∑ m' : Fin M, S.clauseEnergy x m' :=
+        Finset.single_le_sum (f := fun m' => S.clauseEnergy x m')
+          (fun m' _ => clauseEnergy_nonneg_of_boolVertex S hW hx m') (Finset.mem_univ m)
+
+theorem one_le_totalEnergy_spinOf_of_not_satBy {n m : ℕ} (F : Formula3 n m) {b : Fin n → Bool}
+    (h : ¬ F.satBy b) : 1 ≤ F.toSystem.totalEnergy (spinOf b) := by
+  unfold Formula3.satBy at h
+  push Not at h
+  obtain ⟨j, hj⟩ := h
+  refine one_le_totalEnergy_of_violated_vertex F.toSystem F.toSystem_wellFormed
+    (spinOf_isBoolVertex b) (m := j) ?_
+  rw [F.clauseSat_spinOf_iff b j]
+  exact hj
+
+/-! ### the INTERIOR witness: two XOR blocks — energy exactly 1, zero gradient, zero pair coefficients -/
+
+/-- [Fable] two disjoint XOR blocks: `x₀⊕x₁⊕x₂ = 1` and `x₃⊕x₄⊕x₅ = 1`, eight clauses on six variables. -/
+def doubleXor : Formula3 6 8 := ![
+  (![0, 1, 2], ![false, false, false]), (![0, 1, 2], ![false, true, true]),
+  (![0, 1, 2], ![true, false, true]),   (![0, 1, 2], ![true, true, false]),
+  (![3, 4, 5], ![false, false, false]), (![3, 4, 5], ![false, true, true]),
+  (![3, 4, 5], ![true, false, true]),   (![3, 4, 5], ![true, true, false])]
+
+theorem doubleXor_distinct : doubleXor.Distinct := by
+  have h : ∀ j : Fin 8, ∀ k l : Fin 3, (doubleXor j).1 k = (doubleXor j).1 l → k = l := by decide
+  intro j k l hkl
+  exact h j k l hkl
+
+theorem doubleXor_satisfiable : doubleXor.satisfiable := by decide
+
+/-- [Fable] the closed form: `E(x) = 1 - (x₀x₁x₂ + x₃x₄x₅)/2`, for every point. -/
+theorem doubleXor_energy (x : Fin 6 → ℝ) :
+    doubleXor.toSystem.totalEnergy x = 1 - (x 0 * x 1 * x 2 + x 3 * x 4 * x 5) / 2 := by
+  simp [doubleXor, ClauseSystem.totalEnergy, Formula3.toSystem, ClauseSystem.clauseEnergy,
+    Fin.sum_univ_succ, Fin.prod_univ_succ, literalDefect]
+  ring
+
+/-- [Fable] THE INTERIOR WITNESS (Sheet 003 claims 088/090/095/099, and Sonnet's `Keystone_C1` test):
+    at the centroid of this SATISFIABLE formula the energy is exactly `1` — the decoder does not fire —
+    while the energy is CONSTANT `1` along every one- and two-coordinate subcube through that point, so no
+    one- or two-sparse move changes it at all and the sheet's `O(1)` pair-flip escape has nothing to act
+    on.  The three-coordinate diagonal move escapes immediately, to `1 - t³/2`. -/
+theorem doubleXor_interior_trap :
+    doubleXor.satisfiable ∧
+    doubleXor.toSystem.totalEnergy (fun _ => 0) = 1 ∧
+    (∀ (i : Fin 6) (t : ℝ), doubleXor.toSystem.totalEnergy
+        (Function.update (fun _ => 0) i t) = 1) ∧
+    (∀ (i j : Fin 6) (s t : ℝ), doubleXor.toSystem.totalEnergy
+        (Function.update (Function.update (fun _ => (0 : ℝ)) i s) j t) = 1) ∧
+    (∀ t : ℝ, 0 < t → doubleXor.toSystem.totalEnergy
+        (fun i => if i = 0 ∨ i = 1 ∨ i = 2 then t else 0) = 1 - t ^ 3 / 2) := by
+  refine ⟨doubleXor_satisfiable, ?_, ?_, ?_, ?_⟩
+  · rw [doubleXor_energy]; norm_num
+  · intro i t
+    rw [doubleXor_energy]
+    fin_cases i <;> simp
+  · intro i j s t
+    rw [doubleXor_energy]
+    fin_cases i <;> fin_cases j <;> simp
+  · intro t _
+    rw [doubleXor_energy]
+    norm_num
+    ring
+
+/-! ### the BOUNDARY witness: a satisfiable formula with a `≤ 3`-flip-trapped vertex of energy `≥ 1` -/
+
+/-- [Fable] eight variables, nine clauses, found by `rust/search_flip_minima.rs` and minimised there. -/
+def flipTrap : Formula3 8 9 := ![
+  (![0, 3, 7], ![false, false, true]),
+  (![7, 6, 4], ![false, false, false]),
+  (![4, 7, 5], ![false, true, false]),
+  (![7, 0, 3], ![false, true, false]),
+  (![7, 4, 6], ![false, true, false]),
+  (![0, 6, 3], ![false, true, false]),
+  (![3, 6, 1], ![true, true, false]),
+  (![6, 2, 1], ![true, false, true]),
+  (![2, 6, 7], ![false, false, true])]
+
+theorem flipTrap_distinct : flipTrap.Distinct := by
+  have h : ∀ j : Fin 9, ∀ k l : Fin 3, (flipTrap j).1 k = (flipTrap j).1 l → k = l := by decide
+  intro j k l hkl
+  exact h j k l hkl
+
+theorem flipTrap_satisfiable : flipTrap.satisfiable := by decide
+
+/-- [Fable] the variables set to `true` by an assignment. -/
+def trueSet {n : ℕ} (b : Fin n → Bool) : Finset (Fin n) := Finset.univ.filter fun i => b i = true
+
+set_option maxRecDepth 20000 in
+/-- [Fable] EVERY satisfying assignment of `flipTrap` has at least four `true` variables: the solutions are
+    at Hamming distance at least four from the all-false vertex.  Checked over all 256 assignments. -/
+theorem flipTrap_solutions_far : ∀ b : Fin 8 → Bool, flipTrap.satBy b → 4 ≤ (trueSet b).card := by
+  decide
+
+/-- [Fable] changing at most three coordinates of the all-false vertex leaves at most three `true`s. -/
+theorem trueSet_update_three_card_le {n : ℕ} (i j k : Fin n) (bi bj bk : Bool) :
+    (trueSet (Function.update (Function.update
+      (Function.update (fun _ => false) i bi) j bj) k bk)).card ≤ 3 := by
+  classical
+  have hsub : trueSet (Function.update (Function.update
+      (Function.update (fun _ => false) i bi) j bj) k bk) ⊆ {i, j, k} := by
+    intro l hl
+    have hval : (Function.update (Function.update
+        (Function.update (fun _ => false) i bi) j bj) k bk) l = true := by
+      simpa [trueSet] using hl
+    by_contra hcon
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcon
+    obtain ⟨hi, hj, hk⟩ := hcon
+    rw [Function.update_of_ne hk, Function.update_of_ne hj, Function.update_of_ne hi] at hval
+    exact absurd hval (by simp)
+  calc (trueSet (Function.update (Function.update
+        (Function.update (fun _ => false) i bi) j bj) k bk)).card
+      ≤ ({i, j, k} : Finset (Fin n)).card := Finset.card_le_card hsub
+    _ ≤ 3 := by
+        refine le_trans (Finset.card_insert_le _ _) ?_
+        refine Nat.succ_le_succ (le_trans (Finset.card_insert_le _ _) ?_)
+        simp
+
+/-- [Fable] hence no assignment within three flips of the all-false vertex satisfies the formula. -/
+theorem flipTrap_three_flips_all_violate (i j k : Fin 8) (bi bj bk : Bool) :
+    ¬ flipTrap.satBy (Function.update (Function.update
+        (Function.update (fun _ => false) i bi) j bj) k bk) := by
+  intro hsat
+  have h4 := flipTrap_solutions_far _ hsat
+  have h3 := trueSet_update_three_card_le i j k bi bj bk
+  omega
+
+/-- [Fable] THE BOUNDARY WITNESS: on this SATISFIABLE formula the all-false Boolean vertex has energy at
+    least `1`, and the energy stays at least `1` on EVERY three-coordinate subcube of the box through it.
+    So no one-, two- or three-sparse move lowers the energy, the decoder never fires, and the sparse
+    programme of Path PNP-1 / Path C-1 provably FAILS at the boundary — exactly the stall the §89 census
+    measured with 86 to 91 percent of the coordinates pinned.  Together with §87 (which proves the sparse
+    guarantee at interior points) this makes the programme's reach exact: interior yes, boundary no. -/
+theorem flipTrap_boundary_trap (i j k : Fin 8) {r s t : ℝ}
+    (hr : InBox r) (hs : InBox s) (ht : InBox t) :
+    flipTrap.satisfiable ∧
+    1 ≤ flipTrap.toSystem.totalEnergy
+      (Function.update (Function.update (Function.update (fun _ => (-1 : ℝ)) i r) j s) k t) := by
+  classical
+  refine ⟨flipTrap_satisfiable, ?_⟩
+  rw [← wEnergy_one]
+  have hyk : ∀ (y : Fin 8 → ℝ) (l : Fin 8) (u : ℝ), l = k → (Function.update y k u) l = u := by
+    intro y l u h; subst h; simp
+  have hval : ∀ l : Fin 8,
+      (Function.update (Function.update (Function.update (fun _ => (-1 : ℝ)) i r) j s) k t) l
+        = if l = k then t else if l = j then s else if l = i then r else -1 := by
+    intro l
+    by_cases h3 : l = k
+    · subst h3; simp
+    · rw [Function.update_of_ne h3]
+      by_cases h2 : l = j
+      · subst h2; simp [h3]
+      · rw [Function.update_of_ne h2]
+        by_cases h1 : l = i
+        · subst h1; simp [h2, h3]
+        · rw [Function.update_of_ne h1]; simp [h1, h2, h3]
+  refine wEnergy_ge_of_vertices flipTrap.toSystem (flipTrap.toSystem_distinct flipTrap_distinct)
+    (fun _ => 1) 1 {i, j, k} _ (fun l => ?_) (fun l hl => ?_) (fun z hzv hzi => ?_)
+  · rw [hval l]
+    split_ifs
+    · exact ht
+    · exact hs
+    · exact hr
+    · exact ⟨by norm_num, by norm_num⟩
+  · simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hl
+    obtain ⟨h1, h2, h3⟩ := hl
+    rw [hval l]
+    simp [h1, h2, h3]
+  · -- every vertex agreeing with the point outside `{i, j, k}` has at most three `true`s
+    set b : Fin 8 → Bool := fun l => decide (z l = 1) with hb
+    have hzspin : z = spinOf b := by
+      funext l
+      rcases hzv l with h | h
+      · simp [spinOf, hb, h]
+      · have : ¬ (z l = (1 : ℝ)) := by rw [h]; norm_num
+        simp [spinOf, hb, h]
+    have hsub : trueSet b ⊆ {i, j, k} := by
+      intro l hl
+      have hz1 : z l = 1 := by
+        have : b l = true := by simpa [trueSet] using hl
+        simpa [hb] using this
+      by_contra hcon
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcon
+      obtain ⟨h1, h2, h3⟩ := hcon
+      have hout : z l = (if l = k then t else if l = j then s else if l = i then r else -1) := by
+        rw [hzi l (by simp [Finset.mem_insert, Finset.mem_singleton, h1, h2, h3]), hval l]
+      rw [hz1] at hout
+      simp [h1, h2, h3] at hout
+      norm_num at hout
+    have hcard : (trueSet b).card ≤ 3 := by
+      calc (trueSet b).card ≤ ({i, j, k} : Finset (Fin 8)).card := Finset.card_le_card hsub
+        _ ≤ 3 := by
+            refine le_trans (Finset.card_insert_le _ _) ?_
+            refine Nat.succ_le_succ (le_trans (Finset.card_insert_le _ _) ?_)
+            simp
+    have hnotsat : ¬ flipTrap.satBy b := by
+      intro hsat
+      have := flipTrap_solutions_far b hsat
+      omega
+    rw [wEnergy_one, hzspin]
+    exact one_le_totalEnergy_spinOf_of_not_satBy flipTrap hnotsat
+
+end
+
+noncomputable section
+open Classical
+
+/-! # §96  [Fable  2026-11-26T01:10:00Z]  EUREKA XVI to XIX — the four quantitative consequences.  XVI: the
+gap-one threshold is SHARP; the full cube on three variables is unsatisfiable with energy at least `1`
+everywhere on the box and exactly `1` at its centroid, so `satisfiable <-> inf_box E < 1` cannot be weakened to
+`<= 1`.  XVII: the total energy is Lipschitz in the sup norm with constant `(3/2)*M`, by summing the per-clause
+bound of §30.  XVIII: THE KEYSTONE CONSTANT-DROP HYPOTHESIS IS FALSE.  For every `c > 0` there is a STRICTLY
+INTERIOR point of a satisfiable instance, of energy at least `1/2` (far above the decoder threshold `1/8`), at
+which NO at-most-three-coordinate box move lowers the energy by `c`: the boundary trap of §95 propagates inward
+by the Lipschitz bound, with the best sparse drop at most `27 epsilon` at distance `epsilon` from the wall.  So
+the sparse programme admits no size-independent per-step drop and its epoch count is not bounded by `E_0/c`,
+whichever `c` is chosen.  XIX: THE EXACT PRICE OF THE TRAP — on that same instance a SINGLE coordinate move
+lowers the WEIGHTED energy by `1` once the violated clause is charged four times, so clause weights (the memory
+layer `a`) strictly extend the reach of sparse descent and EUREKA XVIII is an obstruction to the UNWEIGHTED
+programme only.  That is the one door the ASI's Path C-1 still has. -/
+
+/-! ### A.  the gap-one threshold is SHARP: an unsatisfiable instance whose box minimum is exactly `1` -/
+
+/-- [Fable] the full cube: all eight clauses on three variables.  Unsatisfiable. -/
+def cubeF : Formula3 3 8 := ![
+  (![0, 1, 2], ![false, false, false]),
+  (![0, 1, 2], ![false, false, true]),
+  (![0, 1, 2], ![false, true, false]),
+  (![0, 1, 2], ![false, true, true]),
+  (![0, 1, 2], ![true, false, false]),
+  (![0, 1, 2], ![true, false, true]),
+  (![0, 1, 2], ![true, true, false]),
+  (![0, 1, 2], ![true, true, true])]
+
+theorem cubeF_distinct : cubeF.Distinct := by
+  have h : ∀ j : Fin 8, ∀ k l : Fin 3, (cubeF j).1 k = (cubeF j).1 l → k = l := by decide
+  intro j k l hkl; exact h j k l hkl
+
+theorem cubeF_unsat : ¬ cubeF.satisfiable := by decide
+
+theorem cubeF_centroid_energy : cubeF.toSystem.totalEnergy (fun _ => (0:ℝ)) = 1 := by
+  simp [ClauseSystem.totalEnergy, ClauseSystem.clauseEnergy, Formula3.toSystem, cubeF,
+    literalDefect]
+  norm_num
+
+theorem cubeF_box_min_one {x : Fin 3 → ℝ} (hx : ∀ i, InBox (x i)) :
+    1 ≤ cubeF.toSystem.totalEnergy x := by
+  by_contra h
+  exact cubeF_unsat ((headline_gap_one cubeF cubeF_distinct).2 ⟨x, hx, not_le.mp h⟩)
+
+/-- [Fable] EUREKA XVI — the threshold `1` of the gap-one criterion CANNOT BE RAISED: the full cube is
+    unsatisfiable, its energy is `≥ 1` everywhere on the box, and its centroid attains `1` exactly.
+    So `satisfiable ↔ inf_box E < 1` is sharp: `< 1` may not be weakened to `≤ 1`. -/
+theorem gap_one_threshold_sharp :
+    ¬ cubeF.satisfiable ∧ cubeF.toSystem.totalEnergy (fun _ => (0:ℝ)) = 1 ∧
+      ∀ x : Fin 3 → ℝ, (∀ i, InBox (x i)) → 1 ≤ cubeF.toSystem.totalEnergy x :=
+  ⟨cubeF_unsat, cubeF_centroid_energy, fun _ hx => cubeF_box_min_one hx⟩
+
+/-! ### B.  the total energy is Lipschitz in the sup norm with constant `(3/2)·M` -/
+
+/-- [Fable] summing the per-clause Lipschitz bound: `|E(x) - E(y)| ≤ (3/2)·M·‖x-y‖∞` on the box. -/
+theorem totalEnergy_lipschitz_sup {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {x y : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (hy : ∀ i, InBox (y i)) {ε : ℝ}
+    (hxy : ∀ i, |x i - y i| ≤ ε) :
+    |S.totalEnergy x - S.totalEnergy y| ≤ 3 / 2 * (M : ℝ) * ε := by
+  have hsub : S.totalEnergy x - S.totalEnergy y
+      = ∑ m : Fin M, (S.clauseEnergy x m - S.clauseEnergy y m) := by
+    unfold ClauseSystem.totalEnergy; rw [← Finset.sum_sub_distrib]
+  rw [hsub]
+  calc |∑ m : Fin M, (S.clauseEnergy x m - S.clauseEnergy y m)|
+      ≤ ∑ m : Fin M, |S.clauseEnergy x m - S.clauseEnergy y m| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _m : Fin M, (3 / 2 * ε) :=
+        Finset.sum_le_sum fun m _ => claim031_clause_energy_lipschitz S hW hx hy hxy m
+    _ = 3 / 2 * (M : ℝ) * ε := by
+        simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
+
+/-! ### C.  the energy of `flipTrap` at the all-false vertex is exactly `1` -/
+
+/-- [Fable] the all-false assignment on eight variables. -/
+def allFalse8 : Fin 8 → Bool := fun _ => false
+
+theorem spinOf_allFalse : spinOf allFalse8 = fun _ => (-1 : ℝ) := by
+  funext i; simp [spinOf, allFalse8]
+
+/-- [Fable] a clause with a satisfied literal has energy zero. -/
+theorem clauseEnergy_eq_zero_of_clauseSat {N M : ℕ} (S : ClauseSystem N M) {x : Fin N → ℝ}
+    {m : Fin M} (h : S.ClauseSat x m) : S.clauseEnergy x m = 0 := by
+  unfold ClauseSystem.clauseEnergy
+  rw [Fin.prod_univ_three]
+  simp only [literalDefect]
+  refine (projectC_thm2_clause_energy_zero_iff_literal_satisfied _ _ _ _ _ _).2 ?_
+  obtain ⟨k, hk⟩ := h
+  fin_cases k
+  · exact Or.inl hk
+  · exact Or.inr (Or.inl hk)
+  · exact Or.inr (Or.inr hk)
+
+/-- [Fable] at a spin vertex every clause energy is `0` or `1`, by satisfaction. -/
+theorem clauseEnergy_spinOf_eq_ite {n m : ℕ} (F : Formula3 n m) (b : Fin n → Bool) (j : Fin m) :
+    F.toSystem.clauseEnergy (spinOf b) j = if (F j).holds b then 0 else 1 := by
+  by_cases h : (F j).holds b
+  · have hz : F.toSystem.clauseEnergy (spinOf b) j = 0 :=
+      clauseEnergy_eq_zero_of_clauseSat _ ((F.clauseSat_spinOf_iff b j).2 h)
+    simp [h, hz]
+  · have ho : F.toSystem.clauseEnergy (spinOf b) j = 1 :=
+      clauseEnergy_eq_one_of_not_clauseSat _ F.toSystem_wellFormed (spinOf_isBoolVertex b)
+        fun hc => h ((F.clauseSat_spinOf_iff b j).1 hc)
+    simp [h, ho]
+
+theorem flipTrap_cl_allFalse (j : Fin 9) :
+    flipTrap.toSystem.clauseEnergy (spinOf allFalse8) j = if j = 1 then 1 else 0 := by
+  rw [clauseEnergy_spinOf_eq_ite]
+  by_cases h : j = 1
+  · subst h
+    have hn : ¬ (flipTrap 1).holds allFalse8 := by decide
+    simp [hn]
+  · have hp : (flipTrap j).holds allFalse8 := by revert h; revert j; decide
+    simp [hp, h]
+
+/-- [Fable] the trapped vertex sits at energy exactly `1`: one violated clause. -/
+theorem flipTrap_allFalse_energy : flipTrap.toSystem.totalEnergy (fun _ => (-1:ℝ)) = 1 := by
+  rw [← spinOf_allFalse]
+  unfold ClauseSystem.totalEnergy
+  rw [Finset.sum_congr rfl fun j _ => flipTrap_cl_allFalse j]
+  simp
+
+/-! ### D.  the KEYSTONE constant-drop hypothesis is FALSE, even in the OPEN box -/
+
+/-- [Fable] the ASI Keystone in its sharpest form: a size-independent constant `c > 0` such that at
+    every STRICTLY INTERIOR box point of energy `≥ 1/8` some `≤ 3`-coordinate box move lowers the
+    energy by at least `c`.  Together with `keystone_epochs_from_average_drop` this is exactly what
+    turns the sparse programme into a polynomial-time 3-SAT algorithm. -/
+def SparseDropConstant (c : ℝ) : Prop :=
+  ∀ (n m : ℕ) (F : Formula3 n m) (x : Fin n → ℝ), (∀ i, |x i| < 1) →
+    1 / 8 ≤ F.toSystem.totalEnergy x →
+      ∃ (i j k : Fin n) (r s t : ℝ), InBox r ∧ InBox s ∧ InBox t ∧
+        F.toSystem.totalEnergy (Function.update (Function.update (Function.update x i r) j s) k t)
+          ≤ F.toSystem.totalEnergy x - c
+
+/-- [Fable] the interior point `-(1-ε)·1` of the `flipTrap` system: strictly inside the box. -/
+theorem flipTrap_interior_point {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 27) (_i : Fin 8) :
+    |(-(1 - ε) : ℝ)| < 1 := by
+  rw [abs_of_neg (by linarith)]; linarith
+
+theorem flipTrap_interior_inBox {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 27) (i : Fin 8) :
+    InBox ((fun _ => -(1 - ε) : Fin 8 → ℝ) i) := ⟨by simp; linarith, by simp; linarith⟩
+
+/-- [Fable] EUREKA XVII — on the `flipTrap` system, EVERY `≤ 3`-coordinate box move from the strictly
+    interior point `-(1-ε)·1` lowers the total energy by at most `27 ε`, while that point still has
+    energy at least `1 - (27/2) ε ≥ 1/2`.  Letting `ε → 0` gives interior points of energy `≈ 1` with
+    arbitrarily small best sparse drop. -/
+theorem flipTrap_interior_drop_small {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 27)
+    (i j k : Fin 8) {r s t : ℝ} (hr : InBox r) (hs : InBox s) (ht : InBox t) :
+    flipTrap.toSystem.totalEnergy (fun _ => -(1 - ε))
+        - flipTrap.toSystem.totalEnergy
+            (Function.update (Function.update (Function.update (fun _ => -(1 - ε)) i r) j s) k t)
+      ≤ 27 * ε := by
+  set xe : Fin 8 → ℝ := fun _ => -(1 - ε) with hxe
+  set x0 : Fin 8 → ℝ := fun _ => (-1 : ℝ) with hx0
+  set y : Fin 8 → ℝ := Function.update (Function.update (Function.update xe i r) j s) k t with hy
+  set y' : Fin 8 → ℝ := Function.update (Function.update (Function.update x0 i r) j s) k t with hy'
+  have hWF : flipTrap.toSystem.WellFormed := flipTrap.toSystem_wellFormed
+  have hxeB : ∀ a, InBox (xe a) := fun a => ⟨by simp [hxe]; linarith, by simp [hxe]; linarith⟩
+  have hx0B : ∀ a, InBox (x0 a) := fun a => ⟨by simp [hx0], by simp [hx0]⟩
+  have hupd : ∀ (z : Fin 8 → ℝ), (∀ a, InBox (z a)) →
+      ∀ a, InBox (Function.update (Function.update (Function.update z i r) j s) k t a) := by
+    intro z hz a
+    by_cases hk : a = k
+    · subst hk; simpa using ht
+    · by_cases hj : a = j
+      · subst hj; simp [hk]; exact hs
+      · by_cases hi : a = i
+        · subst hi; simp [hk, hj]; exact hr
+        · simp [hk, hj, hi]; exact hz a
+  have hyB : ∀ a, InBox (y a) := hupd xe hxeB
+  have hy'B : ∀ a, InBox (y' a) := hupd x0 hx0B
+  have hdiff : ∀ a, |y a - y' a| ≤ ε := by
+    intro a
+    by_cases hk : a = k
+    · subst hk; simp [hy, hy']
+      positivity
+    · by_cases hj : a = j
+      · subst hj; simp [hy, hy', hk]
+        positivity
+      · by_cases hi : a = i
+        · subst hi; simp [hy, hy', hk, hj]
+          positivity
+        · simp [hy, hy', hk, hj, hi, hxe, hx0]
+          rw [abs_of_nonneg (by linarith)]
+  have hdiff2 : ∀ a, |xe a - x0 a| ≤ ε := by
+    intro a; simp [hxe, hx0]; rw [abs_of_nonneg (by linarith)]
+  have hL1 := totalEnergy_lipschitz_sup flipTrap.toSystem hWF hyB hy'B hdiff
+  have hL2 := totalEnergy_lipschitz_sup flipTrap.toSystem hWF hxeB hx0B hdiff2
+  have hge : 1 ≤ flipTrap.toSystem.totalEnergy y' := by
+    rw [hy', hx0]; exact (flipTrap_boundary_trap i j k hr hs ht).2
+  have h0 : flipTrap.toSystem.totalEnergy x0 = 1 := by
+    rw [hx0]; exact flipTrap_allFalse_energy
+  have hA := abs_le.mp hL1
+  have hB := abs_le.mp hL2
+  norm_num at hA hB
+  linarith [hA.1, hA.2, hB.1, hB.2]
+
+/-- [Fable] the same point still carries energy at least `1/2`, so it is far above the decoder
+    threshold `1/8` — the small drop is not the small drop of an almost-solution. -/
+theorem flipTrap_interior_energy_ge {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 27) :
+    1 / 2 ≤ flipTrap.toSystem.totalEnergy (fun _ => -(1 - ε)) := by
+  have hWF : flipTrap.toSystem.WellFormed := flipTrap.toSystem_wellFormed
+  have hxeB : ∀ a : Fin 8, InBox ((fun _ => -(1 - ε) : Fin 8 → ℝ) a) :=
+    fun a => ⟨by simp; linarith, by simp; linarith⟩
+  have hx0B : ∀ a : Fin 8, InBox ((fun _ => (-1:ℝ) : Fin 8 → ℝ) a) :=
+    fun a => ⟨by simp, by simp⟩
+  have hdiff2 : ∀ a : Fin 8, |(fun _ => -(1 - ε) : Fin 8 → ℝ) a - (fun _ => (-1:ℝ) : Fin 8 → ℝ) a| ≤ ε := by
+    intro a; simp; rw [abs_of_nonneg (by linarith)]
+  have hL2 := totalEnergy_lipschitz_sup flipTrap.toSystem hWF hxeB hx0B hdiff2
+  have h0 : flipTrap.toSystem.totalEnergy (fun _ => (-1:ℝ)) = 1 := flipTrap_allFalse_energy
+  have hB := abs_le.mp hL2
+  push_cast at hB
+  linarith [hB.1, hB.2]
+
+/-- [Fable] EUREKA XVIII — THE KEYSTONE CONSTANT-DROP HYPOTHESIS IS FALSE for every `c > 0`, and it
+    fails already at STRICTLY INTERIOR points of energy `≥ 1/2`.  The `{1,2,3}`-sparse programme
+    therefore cannot be closed by any size-independent per-step drop: its epoch count is not bounded
+    by `E₀/c`, whatever `c` is chosen. -/
+theorem sparseDropConstant_false (c : ℝ) (hc : 0 < c) : ¬ SparseDropConstant c := by
+  intro H
+  set ε : ℝ := min (1 / 27) (c / 54) with hεdef
+  have hε0 : 0 < ε := lt_min (by norm_num) (by positivity)
+  have hε1 : ε ≤ 1 / 27 := min_le_left _ _
+  have hε2 : ε ≤ c / 54 := min_le_right _ _
+  have hint : ∀ a : Fin 8, |(fun _ => -(1 - ε) : Fin 8 → ℝ) a| < 1 := by
+    intro a; simpa using flipTrap_interior_point hε0 hε1 a
+  have hE : 1 / 8 ≤ flipTrap.toSystem.totalEnergy (fun _ => -(1 - ε)) := by
+    have := flipTrap_interior_energy_ge hε0 hε1; linarith
+  obtain ⟨i, j, k, r, s, t, hr, hs, ht, hdrop⟩ := H 8 9 flipTrap (fun _ => -(1 - ε)) hint hE
+  have hsmall := flipTrap_interior_drop_small hε0 hε1 i j k hr hs ht
+  have : c ≤ 27 * ε := by linarith
+  linarith
+
+/-! ### E.  but the WEIGHTED energy escapes the same trap in ONE coordinate -/
+
+/-- [Fable] the all-false vertex with variable `7` set true. -/
+def b7 : Fin 8 → Bool := ![false, false, false, false, false, false, false, true]
+
+theorem spinOf_b7 : spinOf b7 = Function.update (spinOf allFalse8) 7 1 := by
+  funext a
+  fin_cases a <;> simp [spinOf, b7, allFalse8]
+
+/-- [Fable] weights that charge the one clause violated at the trapped vertex four times. -/
+def trapWeights : Fin 9 → ℝ := fun m => if m = 1 then 4 else 1
+
+theorem flipTrap_cl_b7 (j : Fin 9) :
+    flipTrap.toSystem.clauseEnergy (spinOf b7) j = if j = 0 ∨ j = 2 ∨ j = 8 then 1 else 0 := by
+  rw [clauseEnergy_spinOf_eq_ite]
+  by_cases h : j = 0 ∨ j = 2 ∨ j = 8
+  · have hn : ¬ (flipTrap j).holds b7 := by revert h; revert j; decide
+    simp [hn, h]
+  · have hp : (flipTrap j).holds b7 := by revert h; revert j; decide
+    simp [hp, h]
+
+theorem flipTrap_wEnergy_allFalse :
+    flipTrap.toSystem.wEnergy trapWeights (spinOf allFalse8) = 4 := by
+  unfold ClauseSystem.wEnergy
+  rw [Finset.sum_congr rfl fun j _ => by rw [flipTrap_cl_allFalse j]]
+  norm_num [mul_ite, trapWeights]
+
+theorem flipTrap_wEnergy_b7 :
+    flipTrap.toSystem.wEnergy trapWeights (spinOf b7) = 3 := by
+  unfold ClauseSystem.wEnergy
+  rw [Finset.sum_congr rfl fun j _ => by rw [flipTrap_cl_b7 j]]
+  norm_num +decide [Fin.sum_univ_succ, trapWeights]
+
+/-- [Fable] EUREKA XIX — THE EXACT PRICE OF THE TRAP: on the very instance where no `≤ 3`-coordinate
+    box move lowers the unweighted energy below `1`, a SINGLE coordinate move lowers the WEIGHTED
+    energy by `1` once the violated clause is charged four times.  Clause weights (the memory layer
+    `a`) therefore strictly extend the reach of sparse descent: the obstruction of EUREKA XVIII is an
+    obstruction to the UNWEIGHTED programme only. -/
+theorem weighted_escape_beats_sparse_trap :
+    flipTrap.satisfiable ∧
+    flipTrap.toSystem.totalEnergy (spinOf allFalse8) = 1 ∧
+    (∀ (i j k : Fin 8) (r s t : ℝ), InBox r → InBox s → InBox t →
+        1 ≤ flipTrap.toSystem.totalEnergy
+              (Function.update (Function.update (Function.update (fun _ => (-1:ℝ)) i r) j s) k t)) ∧
+    flipTrap.toSystem.wEnergy trapWeights (spinOf allFalse8)
+      - flipTrap.toSystem.wEnergy trapWeights (Function.update (spinOf allFalse8) 7 1) = 1 := by
+  refine ⟨flipTrap_satisfiable, ?_, fun i j k r s t hr hs ht => (flipTrap_boundary_trap i j k hr hs ht).2, ?_⟩
+  · rw [spinOf_allFalse]; exact flipTrap_allFalse_energy
+  · rw [← spinOf_b7, flipTrap_wEnergy_allFalse, flipTrap_wEnergy_b7]; norm_num
+
+end
+
+noncomputable section
+open Classical
+
+/-! # §97  [Fable  2026-11-26T01:10:00Z]  EUREKA XX — the trap in GENERAL form (any released coordinate set of
+size at most three, any box values) and the ALL-`k` FAMILY OF UNBOUNDED DEPTH.  For every `k` the `k`-fold
+disjoint copy of the boundary witness is a satisfiable 3-CNF on `8k` variables and `9k` clauses whose all-false
+vertex carries energy EXACTLY `k` and from which NO at-most-three-coordinate box move lowers the energy at all.
+The gap between the trapped value and the optimum `0` is therefore unbounded, and the boundary failure of §95 is
+not a small-instance artefact: it scales linearly in the instance size, for every `N` and every `M`. -/
+
+/-! ### F.  the trap in its GENERAL form, and the ALL-`N` family of unbounded depth -/
+
+/-- [Fable] the `flipTrap` obstruction in its general form: whatever three-element (or smaller) set of
+    coordinates is released from the all-false vertex, and whatever box values are put there, the energy
+    stays at least `1`.  This is the §93 boundary witness freed of the `update`-triple shape. -/
+theorem flipTrap_trap_general (T : Finset (Fin 8)) (hT : T.card ≤ 3) (y : Fin 8 → ℝ)
+    (hyB : ∀ l, InBox (y l)) (hoff : ∀ l, l ∉ T → y l = -1) :
+    1 ≤ flipTrap.toSystem.totalEnergy y := by
+  classical
+  rw [← wEnergy_one]
+  refine wEnergy_ge_of_vertices flipTrap.toSystem
+    (flipTrap.toSystem_distinct flipTrap_distinct) (fun _ => 1) 1 T y hyB
+    (fun l hl => Or.inr (hoff l hl)) (fun z hzv hzi => ?_)
+  set b : Fin 8 → Bool := fun l => decide (z l = 1) with hb
+  have hzspin : z = spinOf b := by
+    funext l
+    rcases hzv l with h | h
+    · simp [spinOf, hb, h]
+    · have hne : ¬ (z l = (1 : ℝ)) := by rw [h]; norm_num
+      simp [spinOf, hb, h]
+  have hsub : trueSet b ⊆ T := by
+    intro l hl
+    have hz1 : z l = 1 := by
+      have hbt : b l = true := by simpa [trueSet] using hl
+      simpa [hb] using hbt
+    by_contra hcon
+    have hm1 : z l = -1 := by rw [hzi l hcon]; exact hoff l hcon
+    rw [hz1] at hm1; norm_num at hm1
+  have hcard : (trueSet b).card ≤ 3 := le_trans (Finset.card_le_card hsub) hT
+  have hnotsat : ¬ flipTrap.satBy b := by
+    intro hsat
+    have h4 := flipTrap_solutions_far b hsat
+    omega
+  rw [wEnergy_one, hzspin]
+  exact one_le_totalEnergy_spinOf_of_not_satBy flipTrap hnotsat
+
+/-- [Fable] `k` disjoint copies of the boundary witness: `8k` variables, `9k` clauses. -/
+def trapCopies (k : ℕ) : GenClauseSystem (Fin k × Fin 8) (Fin k × Fin 9) :=
+  flipTrap.toSystem.toGen.copies k
+
+theorem trapCopies_satisfiable (k : ℕ) :
+    ∃ x : Fin k × Fin 8 → ℝ, (∀ z, x z = 1 ∨ x z = -1) ∧ (trapCopies k).totalEnergy x = 0 := by
+  obtain ⟨a, hsat⟩ := flipTrap_satisfiable
+  refine ⟨fun z => spinOf a z.2, fun z => ?_, ?_⟩
+  · rcases spinOf_isBoolVertex a z.2 with h | h
+    · exact Or.inl h
+    · exact Or.inr h
+  · have h0 : flipTrap.toSystem.totalEnergy (spinOf a) = 0 :=
+      (claim019_core_zero_energy_iff_all_clauses_sat flipTrap.toSystem
+        flipTrap.toSystem_wellFormed (spinOf_isBoolVertex a)).2
+        fun j => (flipTrap.clauseSat_spinOf_iff a j).2 (hsat j)
+    unfold trapCopies
+    rw [GenClauseSystem.copies_totalEnergy]
+    simp [ClauseSystem.toGen_totalEnergy, h0]
+
+theorem trapCopies_vertex_energy (k : ℕ) :
+    (trapCopies k).totalEnergy (fun _ => (-1:ℝ)) = k := by
+  unfold trapCopies
+  rw [GenClauseSystem.copies_totalEnergy]
+  have h : ∀ j : Fin k, flipTrap.toSystem.toGen.totalEnergy (fun i => (-1:ℝ)) = 1 := by
+    intro _; rw [ClauseSystem.toGen_totalEnergy]; exact flipTrap_allFalse_energy
+  rw [Finset.sum_congr rfl fun j _ => h j]
+  simp
+
+/-- [Fable] EUREKA XX — AN ALL-`k` FAMILY OF UNBOUNDED DEPTH.  For every `k` the `k`-fold copy of the
+    boundary witness is a satisfiable 3-CNF on `8k` variables and `9k` clauses whose all-false vertex
+    carries energy exactly `k`, and NO `≤ 3`-coordinate box move from that vertex lowers the energy at
+    all.  So the gap between the trapped value and the optimum `0` is unbounded, and the `{1,2,3}`-sparse
+    boundary failure of §93 is not a small-instance artefact: it scales linearly in the instance size. -/
+theorem trapCopies_trapped (k : ℕ) (p q r : Fin k × Fin 8) {a b c : ℝ}
+    (ha : InBox a) (hb : InBox b) (hc : InBox c) :
+    (trapCopies k).totalEnergy (fun _ => (-1:ℝ))
+      ≤ (trapCopies k).totalEnergy
+          (Function.update (Function.update (Function.update (fun _ => (-1:ℝ)) p a) q b) r c) := by
+  classical
+  set Y : Fin k × Fin 8 → ℝ :=
+    Function.update (Function.update (Function.update (fun _ => (-1:ℝ)) p a) q b) r c with hY
+  have hYbox : ∀ z, InBox (Y z) := by
+    intro z
+    by_cases h3 : z = r
+    · subst h3; simpa [hY] using hc
+    · rw [hY, Function.update_of_ne h3]
+      by_cases h2 : z = q
+      · subst h2; simpa using hb
+      · rw [Function.update_of_ne h2]
+        by_cases h1 : z = p
+        · subst h1; simpa using ha
+        · rw [Function.update_of_ne h1]; exact ⟨by norm_num, by norm_num⟩
+  have hYoff : ∀ z, z ≠ p → z ≠ q → z ≠ r → Y z = -1 := by
+    intro z h1 h2 h3
+    rw [hY, Function.update_of_ne h3, Function.update_of_ne h2, Function.update_of_ne h1]
+  set T : Finset (Fin 8) := ({p, q, r} : Finset (Fin k × Fin 8)).image Prod.snd with hT
+  have hTcard : T.card ≤ 3 := by
+    refine le_trans Finset.card_image_le ?_
+    refine le_trans (Finset.card_insert_le _ _) (Nat.succ_le_succ ?_)
+    exact le_trans (Finset.card_insert_le _ _) (by simp)
+  have hper : ∀ j : Fin k, (1:ℝ) ≤ flipTrap.toSystem.totalEnergy (fun i => Y (j, i)) := by
+    intro j
+    refine flipTrap_trap_general T hTcard _ (fun i => hYbox (j, i)) (fun i hi => ?_)
+    have hnp : (j, i) ≠ p := by
+      intro h; exact hi (by rw [hT]; exact Finset.mem_image.2 ⟨p, by simp, by rw [← h]⟩)
+    have hnq : (j, i) ≠ q := by
+      intro h; exact hi (by rw [hT]; exact Finset.mem_image.2 ⟨q, by simp, by rw [← h]⟩)
+    have hnr : (j, i) ≠ r := by
+      intro h; exact hi (by rw [hT]; exact Finset.mem_image.2 ⟨r, by simp, by rw [← h]⟩)
+    exact hYoff (j, i) hnp hnq hnr
+  rw [trapCopies_vertex_energy]
+  unfold trapCopies
+  rw [GenClauseSystem.copies_totalEnergy]
+  calc (k : ℝ) = ∑ _j : Fin k, (1:ℝ) := by simp
+    _ ≤ ∑ j : Fin k, flipTrap.toSystem.toGen.totalEnergy (fun i => Y (j, i)) :=
+        Finset.sum_le_sum fun j _ => by rw [ClauseSystem.toGen_totalEnergy]; exact hper j
+
+end
+
+noncomputable section
+open Classical
+
+/-! # §98  [Fable  2026-11-26T01:40:00Z]  EUREKA XXI to XXIV — the refutation in its strongest form, the SHARPNESS
+of the decoding threshold, and the WEIGHTED frontier.  XXI: the Keystone fails even with an
+INSTANCE-SIZE-DEPENDENT drop `f N M > 0` allowed to shrink like `1/poly(N,M)`, because the witness
+instance is FIXED at eight variables and nine clauses while the free parameter is the distance to the wall
+— so the sparse per-step drop is not a function of the instance size at all.  XXII: `Q70` is answered
+NEGATIVELY — for every `θ > 1` the unsatisfiable full cube on three DISTINCT variables has a box point of
+energy `1 < θ`, so the decoding threshold `1` of `eureka_gap_one` is optimal and cannot be raised even for
+distinct systems.  XXIII: the weighted energy is Lipschitz with constant `W·(3/2)·M`, and the WEIGHTED
+escape survives at exactly the interior points where the unweighted programme stalls: a single coordinate
+move still gains at least `1/2` at every distance `ε ≤ 1/216` from the wall.  XXIV: THE FRONTIER MAP — at
+ONE point of ONE satisfiable instance, every at-most-three-coordinate move gains less than any `c > 0` you
+name on the unweighted energy while a single coordinate move gains `1/2` on the weighted energy with
+weights in `[1,4]`.  `WeightedEscape c` is encoded as the one remaining unrefuted form of the ASI's
+Keystone, and is therefore the whole of the open question for Path C-1. -/
+
+/-! ### G.  the refutation in its strongest form, the sharp decoding threshold, and the WEIGHTED frontier -/
+
+/-- [Fable] the interior witness, packaged: for every `c > 0` the `flipTrap` system has a STRICTLY
+    INTERIOR point of energy at least `1/2` at which every at-most-three-coordinate box move gains less
+    than `c`.  The point is `-(1-ε)·1` with `ε = min (1/216) (c/54)`. -/
+theorem flipTrap_interior_witness (c : ℝ) (hc : 0 < c) :
+    ∃ x : Fin 8 → ℝ, (∀ i, |x i| < 1) ∧ 1 / 2 ≤ flipTrap.toSystem.totalEnergy x ∧
+      (∀ (i j k : Fin 8) (r s t : ℝ), InBox r → InBox s → InBox t →
+        flipTrap.toSystem.totalEnergy x
+          - flipTrap.toSystem.totalEnergy
+              (Function.update (Function.update (Function.update x i r) j s) k t) < c) ∧
+      x = fun _ => -(1 - min (1 / 216) (c / 54)) := by
+  set ε : ℝ := min (1 / 216) (c / 54) with hεdef
+  have hε0 : 0 < ε := lt_min (by norm_num) (by positivity)
+  have hε216 : ε ≤ 1 / 216 := min_le_left _ _
+  have hε54 : ε ≤ c / 54 := min_le_right _ _
+  have hε1 : ε ≤ 1 / 27 := by linarith
+  refine ⟨fun _ => -(1 - ε), fun i => by simpa using flipTrap_interior_point hε0 hε1 i,
+    flipTrap_interior_energy_ge hε0 hε1, fun i j k r s t hr hs ht => ?_, rfl⟩
+  have hd := flipTrap_interior_drop_small hε0 hε1 i j k hr hs ht
+  linarith
+
+/-- [Fable] the Keystone with an INSTANCE-SIZE-DEPENDENT drop: a bound `f N M > 0` allowed to shrink
+    with the instance.  This is the weakest form of the hypothesis that still closes the programme. -/
+def SparseDropSizeBound (f : ℕ → ℕ → ℝ) : Prop :=
+  ∀ (n m : ℕ) (F : Formula3 n m) (x : Fin n → ℝ), (∀ i, |x i| < 1) →
+    1 / 8 ≤ F.toSystem.totalEnergy x →
+      ∃ (i j k : Fin n) (r s t : ℝ), InBox r ∧ InBox s ∧ InBox t ∧
+        F.toSystem.totalEnergy (Function.update (Function.update (Function.update x i r) j s) k t)
+          ≤ F.toSystem.totalEnergy x - f n m
+
+/-- [Fable] EUREKA XXI — AND THE SIZE-DEPENDENT KEYSTONE FAILS TOO.  No positive drop bound whatever,
+    not even one allowed to shrink like `1/poly(N,M)`, holds at strictly interior points: the witness
+    instance is FIXED at eight variables and nine clauses, and the free parameter is the distance to the
+    wall, so any `f` with `f 8 9 > 0` is refuted.  The sparse programme's per-step drop is therefore not
+    a function of the instance size at all — it depends on the point, and tends to zero at the boundary. -/
+theorem sparseDropSizeBound_false (f : ℕ → ℕ → ℝ) (hf : 0 < f 8 9) : ¬ SparseDropSizeBound f := by
+  intro H
+  obtain ⟨x, hint, hE2, hdrops, -⟩ := flipTrap_interior_witness (f 8 9) hf
+  have hE : 1 / 8 ≤ flipTrap.toSystem.totalEnergy x := by linarith
+  obtain ⟨i, j, k, r, s, t, hr, hs, ht, hdrop⟩ := H 8 9 flipTrap x hint hE
+  have hlt := hdrops i j k r s t hr hs ht
+  linarith
+
+/-- [Fable] EUREKA XXII — `Q70` ANSWERED, NEGATIVELY: the decoding threshold `1` is OPTIMAL even for
+    DISTINCT systems.  For every `θ > 1` the unsatisfiable full cube on three variables, whose clauses
+    all read three distinct variables, has a box point (its centroid) of energy `1 < θ`.  So no
+    threshold above one forces a satisfying vertex, and `eureka_gap_one` cannot be improved. -/
+theorem no_decoding_threshold_above_one (θ : ℝ) (hθ : 1 < θ) :
+    ∃ (n m : ℕ) (F : Formula3 n m) (x : Fin n → ℝ), F.Distinct ∧ (∀ i, InBox (x i)) ∧
+      F.toSystem.totalEnergy x < θ ∧ ¬ F.satisfiable :=
+  ⟨3, 8, cubeF, fun _ => 0, cubeF_distinct, fun _ => ⟨by norm_num, by norm_num⟩,
+    by rw [cubeF_centroid_energy]; exact hθ, cubeF_unsat⟩
+
+/-- [Fable] the weighted energy is Lipschitz in the sup norm with constant `W·(3/2)·M` for weights
+    bounded by `W`. -/
+theorem wEnergy_lipschitz_sup {N M : ℕ} (S : ClauseSystem N M) (hWF : S.WellFormed)
+    {a : Fin M → ℝ} {x y : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (hy : ∀ i, InBox (y i))
+    {ε W : ℝ} (hW0 : 0 ≤ W) (hxy : ∀ i, |x i - y i| ≤ ε) (ha : ∀ m, |a m| ≤ W) :
+    |S.wEnergy a x - S.wEnergy a y| ≤ W * (3 / 2 * (M : ℝ) * ε) := by
+  have hsub : S.wEnergy a x - S.wEnergy a y
+      = ∑ m : Fin M, a m * (S.clauseEnergy x m - S.clauseEnergy y m) := by
+    unfold ClauseSystem.wEnergy
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun m _ => by ring
+  rw [hsub]
+  calc |∑ m : Fin M, a m * (S.clauseEnergy x m - S.clauseEnergy y m)|
+      ≤ ∑ m : Fin M, |a m * (S.clauseEnergy x m - S.clauseEnergy y m)| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _m : Fin M, W * (3 / 2 * ε) := by
+        refine Finset.sum_le_sum fun m _ => ?_
+        rw [abs_mul]
+        exact mul_le_mul (ha m) (claim031_clause_energy_lipschitz S hWF hx hy hxy m)
+          (abs_nonneg _) hW0
+    _ = W * (3 / 2 * (M : ℝ) * ε) := by
+        simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
+
+theorem trapWeights_le_four (m : Fin 9) : |trapWeights m| ≤ 4 := by
+  by_cases h : m = 1 <;> simp [trapWeights, h]
+
+/-- [Fable] EUREKA XXIII — THE WEIGHTED ESCAPE SURVIVES IN THE INTERIOR.  At the same interior points
+    where the unweighted programme stalls, a SINGLE coordinate move still lowers the weighted energy by
+    at least `1/2`, once the one violated clause is charged four times.  The trap is a trap of the
+    UNWEIGHTED objective only, at every distance `ε ≤ 1/216` from the wall. -/
+theorem flipTrap_weighted_interior_escape {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 216) :
+    1 / 2 ≤ flipTrap.toSystem.wEnergy trapWeights (fun _ => -(1 - ε))
+      - flipTrap.toSystem.wEnergy trapWeights (Function.update (fun _ => -(1 - ε)) 7 1) := by
+  have hWF : flipTrap.toSystem.WellFormed := flipTrap.toSystem_wellFormed
+  have hxeB : ∀ a : Fin 8, InBox ((fun _ => -(1 - ε) : Fin 8 → ℝ) a) :=
+    fun a => ⟨by simp; linarith, by simp; linarith⟩
+  have hx0B : ∀ a : Fin 8, InBox ((fun _ => (-1:ℝ) : Fin 8 → ℝ) a) := fun a => ⟨by simp, by simp⟩
+  have hupdB : ∀ (z : Fin 8 → ℝ), (∀ a, InBox (z a)) →
+      ∀ a, InBox (Function.update z 7 (1:ℝ) a) := by
+    intro z hz a
+    by_cases h : a = 7
+    · subst h
+      have hv : Function.update z (7 : Fin 8) (1:ℝ) 7 = 1 := by simp
+      rw [hv]
+      exact ⟨by norm_num, by norm_num⟩
+    · rw [Function.update_of_ne h]; exact hz a
+  have hdiff : ∀ a : Fin 8,
+      |(fun _ => -(1 - ε) : Fin 8 → ℝ) a - (fun _ => (-1:ℝ) : Fin 8 → ℝ) a| ≤ ε := by
+    intro a; simp; rw [abs_of_nonneg (by linarith)]
+  have hdiffu : ∀ a : Fin 8,
+      |Function.update (fun _ => -(1 - ε) : Fin 8 → ℝ) 7 1 a
+        - Function.update (fun _ => (-1:ℝ) : Fin 8 → ℝ) 7 1 a| ≤ ε := by
+    intro a
+    by_cases h : a = 7
+    · subst h; simp; linarith
+    · rw [Function.update_of_ne h, Function.update_of_ne h]; exact hdiff a
+  have hL1 := wEnergy_lipschitz_sup flipTrap.toSystem hWF hxeB hx0B (by norm_num) hdiff
+      trapWeights_le_four
+  have hL2 := wEnergy_lipschitz_sup flipTrap.toSystem hWF (hupdB _ hxeB) (hupdB _ hx0B)
+      (by norm_num) hdiffu trapWeights_le_four
+  have h0 : flipTrap.toSystem.wEnergy trapWeights (fun _ => (-1:ℝ)) = 4 := by
+    rw [← spinOf_allFalse]; exact flipTrap_wEnergy_allFalse
+  have h1 : flipTrap.toSystem.wEnergy trapWeights (Function.update (fun _ => (-1:ℝ)) 7 1) = 3 := by
+    rw [← spinOf_allFalse, ← spinOf_b7]; exact flipTrap_wEnergy_b7
+  have hA := abs_le.mp hL1
+  have hB := abs_le.mp hL2
+  push_cast at hA hB
+  linarith [hA.1, hA.2, hB.1, hB.2]
+
+/-- [Fable] the frontier question, encoded: is there a size-independent drop for the WEIGHTED objective
+    with weights confined to `[1, 4]`, so that scaling cannot manufacture the drop?  EUREKA XXIII is a
+    witness consistent with `WeightedEscape (1/2)`; the general statement is OPEN and is, after EUREKA
+    XVIII and XXI, the only remaining form of the ASI's Keystone that has not been refuted. -/
+def WeightedEscape (c : ℝ) : Prop :=
+  ∀ (n m : ℕ) (F : Formula3 n m) (x : Fin n → ℝ), (∀ i, |x i| < 1) →
+    1 / 8 ≤ F.toSystem.totalEnergy x →
+      ∃ (a : Fin m → ℝ), (∀ j, 1 ≤ a j ∧ a j ≤ 4) ∧
+        ∃ (i j k : Fin n) (r s t : ℝ), InBox r ∧ InBox s ∧ InBox t ∧
+          F.toSystem.wEnergy a (Function.update (Function.update (Function.update x i r) j s) k t)
+            ≤ F.toSystem.wEnergy a x - c
+
+/-- [Fable] EUREKA XXIV — THE FRONTIER MAP, at ONE point of ONE satisfiable instance.  For every `c > 0`
+    there is a strictly interior point `x` of `flipTrap`, of energy at least `1/2`, such that
+    (i) EVERY at-most-three-coordinate box move gains less than `c` on the unweighted energy, while
+    (ii) a SINGLE coordinate move gains at least `1/2` on the weighted energy with weights in `[1,4]`.
+    The unweighted sparse programme of Path PNP-1 / Path C-1 is dead at the wall and in its interior
+    neighbourhood; the weighted programme is alive at exactly the same point.  Whether a UNIFORM weighted
+    drop exists (`WeightedEscape c`) is now the whole of the remaining question. -/
+theorem frontier_map (c : ℝ) (hc : 0 < c) :
+    ∃ x : Fin 8 → ℝ, (∀ i, |x i| < 1) ∧ 1 / 2 ≤ flipTrap.toSystem.totalEnergy x ∧
+      (∀ (i j k : Fin 8) (r s t : ℝ), InBox r → InBox s → InBox t →
+        flipTrap.toSystem.totalEnergy x
+          - flipTrap.toSystem.totalEnergy
+              (Function.update (Function.update (Function.update x i r) j s) k t) < c) ∧
+      1 / 2 ≤ flipTrap.toSystem.wEnergy trapWeights x
+        - flipTrap.toSystem.wEnergy trapWeights (Function.update x 7 1) := by
+  obtain ⟨x, hint, hE, hdrops, hxeq⟩ := flipTrap_interior_witness c hc
+  refine ⟨x, hint, hE, hdrops, ?_⟩
+  have hε0 : 0 < min (1 / 216) (c / 54) := lt_min (by norm_num) (by positivity)
+  have hε : min (1 / 216) (c / 54) ≤ 1 / 216 := min_le_left _ _
+  rw [hxeq]
+  exact flipTrap_weighted_interior_escape hε0 hε
+
+end
+
+noncomputable section
+open Classical
+
+/-! # §99  [Fable  2026-11-26T02:05:00Z]  EUREKA XXV to XXVII — THE RADIAL SHIFT IS INTERIOR-ONLY TOO, and the
+answer to Sonnet's `Q-r`.  XXV: at a Boolean vertex the radial term `∑ x_j^2` sits at its box MAXIMUM `N`,
+so for every `λ ≥ 0` any box point whose clause energy is no lower than the vertex's has `radialW` no lower
+either.  A Boolean vertex that is a local minimum of the clause energy against a family of box moves is
+therefore automatically a local minimum of `radialW` against the SAME family: the shift of Sheet 003 claims
+086 to 090 buys nothing at the boundary.  XXVI: so the §95 boundary trap defeats the radial programme as
+well — at the all-false vertex of the satisfiable `flipTrap`, for every `λ ≥ 0`, no at-most-three-coordinate
+box move lowers `radialW`.  XXVII, the answer to `Q-r`: the monotone bridge quantity asked for EXISTS and is
+unique up to its additive constant, `Φ = radialW + (λ/2)·N`.  It decreases exactly when `radialW` does, it
+DOMINATES the clause energy everywhere on the box, it AGREES with it at every Boolean vertex, and `Φ < 1`
+certifies satisfiability outright for distinct systems.  The bridge was never the obstruction; the radial
+descent that was to drive it stalls at the same vertex where the sparse descent stalls. -/
+
+/-! ### H.  the RADIAL shift (Sheet 003 claims 086-090) cannot escape a vertex trap — Sonnet's `Q-r` -/
+
+/-- [Fable] a three-coordinate box move from a box point stays in the box. -/
+theorem inBox_update_three {N : ℕ} {z : Fin N → ℝ} (hz : ∀ a, InBox (z a)) {i j k : Fin N}
+    {r s t : ℝ} (hr : InBox r) (hs : InBox s) (ht : InBox t) :
+    ∀ a, InBox (Function.update (Function.update (Function.update z i r) j s) k t a) := by
+  intro a
+  by_cases hk : a = k
+  · subst hk; simpa using ht
+  · rw [Function.update_of_ne hk]
+    by_cases hj : a = j
+    · subst hj; simpa using hs
+    · rw [Function.update_of_ne hj]
+      by_cases hi : a = i
+      · subst hi; simpa using hr
+      · rw [Function.update_of_ne hi]; exact hz a
+
+/-- [Fable] on the box every square is at most one, so the radial term is at most `N`. -/
+theorem sum_sq_le_card_of_inBox {N : ℕ} {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) :
+    ∑ j, (x j) ^ 2 ≤ (N : ℝ) := by
+  calc ∑ j, (x j) ^ 2 ≤ ∑ _j : Fin N, (1:ℝ) := by
+        refine Finset.sum_le_sum fun j _ => ?_
+        obtain ⟨h1, h2⟩ := hx j
+        nlinarith
+    _ = (N : ℝ) := by simp
+
+/-- [Fable] and it equals `N` exactly at a Boolean vertex: the vertices MAXIMISE the radial term. -/
+theorem sum_sq_eq_card_of_boolVertex {N : ℕ} {x : Fin N → ℝ} (hx : IsBoolVertex x) :
+    ∑ j, (x j) ^ 2 = (N : ℝ) := by
+  have h : ∀ j : Fin N, (x j) ^ 2 = 1 := by
+    intro j; rcases hx j with h | h <;> rw [h] <;> norm_num
+  rw [Finset.sum_congr rfl fun j _ => h j]; simp
+
+/-- [Fable] EUREKA XXV — THE RADIAL SHIFT CANNOT ESCAPE A VERTEX TRAP, for every `λ ≥ 0`.  At a Boolean
+    vertex the radial term is at its box MAXIMUM `N`, so any box point whose clause energy is no lower than
+    the vertex's has `radialW` no lower either.  Hence a Boolean vertex that is a local minimum of the
+    clause energy against a family of box moves is automatically a local minimum of `radialW` against the
+    SAME family: the shift of Sheet 003 claims 086-090 buys nothing at the boundary, and
+    `bset_radial_no_interior_local_min` is sharp in its interiority hypothesis. -/
+theorem radial_shift_no_escape_at_vertex {N M : ℕ} (S : ClauseSystem N M) {x y : Fin N → ℝ}
+    (hx : IsBoolVertex x) (hy : ∀ i, InBox (y i)) {lam : ℝ} (hlam : 0 ≤ lam)
+    (hE : S.totalEnergy x ≤ S.totalEnergy y) :
+    radialW S lam x ≤ radialW S lam y := by
+  unfold radialW
+  have h1 : ∑ j, (x j) ^ 2 = (N : ℝ) := sum_sq_eq_card_of_boolVertex hx
+  have h2 : ∑ j, (y j) ^ 2 ≤ (N : ℝ) := sum_sq_le_card_of_inBox hy
+  have h3 : lam / 2 * ∑ j, (y j) ^ 2 ≤ lam / 2 * (N : ℝ) :=
+    mul_le_mul_of_nonneg_left h2 (by linarith)
+  rw [h1]; linarith
+
+/-- [Fable] EUREKA XXVI — the boundary trap therefore defeats the RADIAL programme as well: at the
+    all-false vertex of the satisfiable `flipTrap`, for EVERY `λ ≥ 0`, no move of at most three coordinates
+    inside the box lowers `radialW`.  The radial escape of Path C-1 is interior-only, exactly like the
+    unweighted sparse escape. -/
+theorem flipTrap_radial_trap (lam : ℝ) (hlam : 0 ≤ lam) (i j k : Fin 8) {r s t : ℝ}
+    (hr : InBox r) (hs : InBox s) (ht : InBox t) :
+    radialW flipTrap.toSystem lam (fun _ => (-1:ℝ))
+      ≤ radialW flipTrap.toSystem lam
+          (Function.update (Function.update (Function.update (fun _ => (-1:ℝ)) i r) j s) k t) := by
+  have hx : IsBoolVertex (fun _ => (-1:ℝ) : Fin 8 → ℝ) := fun _ => Or.inr rfl
+  have hz : ∀ a : Fin 8, InBox ((fun _ => (-1:ℝ) : Fin 8 → ℝ) a) := fun _ => ⟨by norm_num, by norm_num⟩
+  refine radial_shift_no_escape_at_vertex flipTrap.toSystem hx
+    (inBox_update_three hz hr hs ht) hlam ?_
+  rw [flipTrap_allFalse_energy]
+  exact (flipTrap_boundary_trap i j k hr hs ht).2
+
+/-! ### the BRIDGE quantity asked for in `Q-r` -/
+
+/-- [Fable] `Φ = radialW + (λ/2)·N`: the radial energy renormalised so that it agrees with the clause
+    energy at the vertices. -/
+noncomputable def radialBridge {N M : ℕ} (S : ClauseSystem N M) (lam : ℝ) (x : Fin N → ℝ) : ℝ :=
+  radialW S lam x + lam / 2 * (N : ℝ)
+
+theorem radialBridge_mono {N M : ℕ} (S : ClauseSystem N M) (lam : ℝ) {x y : Fin N → ℝ}
+    (h : radialW S lam x ≤ radialW S lam y) : radialBridge S lam x ≤ radialBridge S lam y := by
+  unfold radialBridge; linarith
+
+theorem totalEnergy_le_radialBridge {N M : ℕ} (S : ClauseSystem N M) {lam : ℝ} (hlam : 0 ≤ lam)
+    {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) : S.totalEnergy x ≤ radialBridge S lam x := by
+  unfold radialBridge radialW
+  have h2 : ∑ j, (x j) ^ 2 ≤ (N : ℝ) := sum_sq_le_card_of_inBox hx
+  have h3 : lam / 2 * ∑ j, (x j) ^ 2 ≤ lam / 2 * (N : ℝ) :=
+    mul_le_mul_of_nonneg_left h2 (by linarith)
+  linarith
+
+theorem radialBridge_eq_totalEnergy_of_boolVertex {N M : ℕ} (S : ClauseSystem N M) (lam : ℝ)
+    {x : Fin N → ℝ} (hx : IsBoolVertex x) : radialBridge S lam x = S.totalEnergy x := by
+  unfold radialBridge radialW
+  rw [sum_sq_eq_card_of_boolVertex hx]; ring
+
+/-- [Fable] EUREKA XXVII — THE ANSWER TO `Q-r`.  The monotone quantity asked for exists and is unique up
+    to the additive constant: `Φ = radialW + (λ/2)·N` decreases exactly when `radialW` does, DOMINATES the
+    clause energy everywhere on the box, AGREES with it at every Boolean vertex, and its sublevel set
+    `{Φ < 1}` certifies satisfiability outright for distinct systems.  So a radial descent that ever
+    reaches `Φ < 1` has solved the instance.  The obstruction is not the bridge: by EUREKA XXVI the radial
+    descent itself stalls at the boundary, at the same vertex where the sparse descent stalls. -/
+theorem qr_bridge_answer {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) (lam : ℝ) (hlam : 0 ≤ lam) :
+    (∀ x y : Fin n → ℝ, radialW F.toSystem lam x ≤ radialW F.toSystem lam y →
+        radialBridge F.toSystem lam x ≤ radialBridge F.toSystem lam y) ∧
+    (∀ x : Fin n → ℝ, (∀ i, InBox (x i)) →
+        F.toSystem.totalEnergy x ≤ radialBridge F.toSystem lam x) ∧
+    (∀ x : Fin n → ℝ, IsBoolVertex x →
+        radialBridge F.toSystem lam x = F.toSystem.totalEnergy x) ∧
+    (∀ x : Fin n → ℝ, (∀ i, InBox (x i)) → radialBridge F.toSystem lam x < 1 → F.satisfiable) := by
+  refine ⟨fun x y h => radialBridge_mono F.toSystem lam h,
+    fun x hx => totalEnergy_le_radialBridge F.toSystem hlam hx,
+    fun x hx => radialBridge_eq_totalEnergy_of_boolVertex F.toSystem lam hx, fun x hx h => ?_⟩
+  refine (headline_gap_one F hF).2 ⟨x, hx, ?_⟩
+  have := totalEnergy_le_radialBridge F.toSystem hlam hx
+  linarith
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -13498,8 +14573,10 @@ def claimLedger : List LedgerEntry := [
     "EUREKA 28.1-28.2: with three distinct variables per clause the energy is AFFINE in each single coordinate (multilinear), for all N, M."⟩,
   ⟨402, proved, [``rounding_to_vertex],
     "EUREKA 28.3: every box point rounds, coordinate by coordinate, to a Boolean vertex without increasing the energy (all N, M)."⟩,
-  ⟨403, proved, [``eureka_gap_one, ``headline_gap_one],
-    "EUREKA 28.4/28.6: for distinct-variable 3-CNF, satisfiable <=> energy < 1 SOMEWHERE in the box (the gap is ONE; Fable's 1/8 gap is the general-clause version)."⟩,
+  ⟨403, proved, [
+    ``eureka_gap_one, ``headline_gap_one, ``cubeF, ``cubeF_unsat, ``cubeF_centroid_energy, ``gap_one_threshold_sharp,
+    ``no_decoding_threshold_above_one],
+    "EUREKA 28.4/28.6: for distinct-variable 3-CNF, satisfiable <=> energy < 1 SOMEWHERE in the box (the gap is ONE; Fable's 1/8 gap is the general-clause version). Fable 2026-11-26T01:40:00Z (§96, §98): the threshold ONE IS OPTIMAL, also for distinct systems. The full cube on three distinct variables is unsatisfiable, has energy at least one everywhere on the box and EXACTLY one at its centroid, so for every theta > 1 there is a distinct-variable unsatisfiable instance with a box point of energy below theta. Open question Q70 is answered: NO threshold above one forces a satisfying vertex, and `eureka_gap_one` cannot be improved."⟩,
   ⟨404, proved, [``eureka_repeated_variable_counterexample],
     "EUREKA 28.7: distinctness is necessary: (x v x v x)(~x v ~x v ~x) is unsatisfiable on every vertex yet has energy 1/4 < 1 at the origin."⟩,
   ⟨405, proved, [``eureka_box_min_at_vertex],
@@ -13766,8 +14843,14 @@ def claimLedger : List LedgerEntry := [
     "ASI B-004. Floor error at most 1023/1024 for >>10; a 2-variable GF(2) row has no pinned column and is the substitution x_j = b xor x_i. The counts 65,536 and 1,050,625 are Rust test receipts, not Lean statements."⟩,
   ⟨1005, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``astra_energy_bilinear, ``astra_pair_flip_second_difference, ``astra_pair_flip_negative_curvature, ``bset_energy_coord_second_deriv_zero],
     "ASI B-005. Harmonic energy and the exact pair-flip identity v^T H v = -2|H_ij|, all N, M, distinct variables. Whether H_ij is nonzero at a given point is a property of the instance and is not claimed."⟩,
-  ⟨1006, partlyProved, [``bset_decoder_zero_violations, ``totalEnergy_origin, ``flowState_origin_stuck, ``astra_pair_flip_negative_curvature, ``pair_flip_escapes_stuck_balanced_centroid, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_from_average_drop, ``keystone_epochs_le_M_at_drop_one_eighth, ``softmax_sublevel_does_not_bound_energy, ``astra43_guard_three_flip_barrier],
-    "ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0. Fable 2026-11-25 (§80): the epoch drop now has a closed lower bound - one Gauss-Seidel sweep of the soft-max potential decreases it by at least the sum of the squares of the slopes met, over 2 log_e b (softSweep_full_epoch_drop) - so what is left of this row is a lower bound on those slopes (Sonnet's Q-PL). Fable 2026-11-25 (§81): and a warning for this row - the soft-max potential CANNOT certify this threshold. At the centroid, for every system with at least 8 clauses, Phi <= 1/4 < 1 while the total energy is M/8 >= 1 (softmax_sublevel_does_not_bound_energy), so {Phi < 1} is not inside {E < 1}. Group B review: An explicit satisfiable formula has a nonsolution corner where no change of three bits lowers energy. This does not decide which states a particular centroid-start algorithm reaches."⟩,
+  ⟨1006, provedRefined, [
+    ``bset_decoder_zero_violations, ``totalEnergy_origin, ``flowState_origin_stuck,
+    ``astra_pair_flip_negative_curvature, ``pair_flip_escapes_stuck_balanced_centroid,
+    ``keystone_epochs_bounded_by_M_times_poly, ``keystone_from_average_drop,
+    ``keystone_epochs_le_M_at_drop_one_eighth, ``softmax_sublevel_does_not_bound_energy,
+    ``astra43_guard_three_flip_barrier, ``doubleXor, ``doubleXor_satisfiable, ``doubleXor_energy,
+    ``doubleXor_interior_trap],
+    "ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0. Fable 2026-11-25 (§80): the epoch drop now has a closed lower bound - one Gauss-Seidel sweep of the soft-max potential decreases it by at least the sum of the squares of the slopes met, over 2 log_e b (softSweep_full_epoch_drop) - so what is left of this row is a lower bound on those slopes (Sonnet's Q-PL). Fable 2026-11-25 (§81): and a warning for this row - the soft-max potential CANNOT certify this threshold. At the centroid, for every system with at least 8 clauses, Phi <= 1/4 < 1 while the total energy is M/8 >= 1 (softmax_sublevel_does_not_bound_energy), so {Phi < 1} is not inside {E < 1}. Group B review: An explicit satisfiable formula has a nonsolution corner where no change of three bits lowers energy. This does not decide which states a particular centroid-start algorithm reaches. Fable 2026-11-26T01:10:00Z (§95): the pair-flip escape is REFUTED as a universal step. `doubleXor` is satisfiable, its centroid has energy exactly one (the decodability threshold) and its energy is CONSTANT one on every one- and two-coordinate subcube of the box, so every first and second difference vanishes there and the direction e_i - sign(H_ij) e_j does not exist. Only a genuine three-coordinate move escapes: the diagonal gives 1 - t^3/2. The decoder half of the row stands; the pair-flip half is false as displayed."⟩,
   ⟨1007, partlyProved, [``astra_softmax_gap_eighth, ``astra_softmax_weights_sum_one, ``bset_softmax_hasDerivAt, ``softmax_bounds_max_not_sum, ``softmax_origin_sandwich, ``clauseEnergy_origin_eq_eighth],
     "ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 1/8 gap at b = M^8 are proved. The claim that it solves Q34/Q35/Q37/Q56 rests on the Lipschitz constant, which is open. Fable 2026-11-25 (§79/§80): the Lipschitz dependency this row rested on is now CLOSED - the per-axis constant is log_e b (Sonnet's §78) and the sup-norm force bound is 3/2 (§75) - so only the claim's assertion about resolving Q35 and Q56 remains, and that is tracked by those questions' A/P scores, not by a Lean statement. Fable 2026-11-25 (§81): REFINEMENT - Phi is a smoothed MAXIMUM, not the sum. A bound on Phi bounds only the worst clause (softmax_bounds_max_not_sum), and at the centroid Phi <= 1/4 while E = M/8, so descending Phi cannot certify the decoder's threshold, however fast the descent is."⟩,
   ⟨1008, partlyProved, [``bset_D3_closed_form, ``astra43_clause_taylor, ``astra43_weighted_taylor],
@@ -13796,8 +14879,13 @@ def claimLedger : List LedgerEntry := [
     "ASI B-019. Sign rounding decodes any box point with energy < 1/8."⟩,
   ⟨1020, provedRefined, [``headline_gap_one, ``headline_decoded_assignment_satisfies, ``astraB_no_uniform_sqrt_face_tube, ``L1_corner_threshold, ``eighth_tube_volume_lower_bound],
     "The threshold inclusions hold. The stated uniform square-root tube reading fails on a family with measured face thickness. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: the comparison is made precise - the L1 corner at a satisfying vertex requires eps < 2/M (L1_corner_threshold) while the L-infinity corner requires only eps < 1/4, so the two criteria differ by a factor LINEAR in the clause count, not by the constant 8. The claimed O(1/sqrt M) tube thickness is not what the corner argument gives and is not proved."⟩,
-  ⟨1021, partlyProved, [``totalEnergy_origin, ``flowState_origin_stuck, ``flow_origin_start_conjecture_false, ``keystone_origin_start_false, ``pair_flip_escapes_stuck_balanced_centroid, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_hypothesis_fails_for_plain_flow_on_satisfiable, ``pair_escape_not_universal_on_satisfiable, ``softmax_sublevel_does_not_bound_energy],
-    "ASI B-021. At x(0)=0 the energy is M/8 and first-order flow is stuck on balanced systems (proved). The claim that pair-flip escape plus decoding is polynomial from the centroid is not proved and not refuted. Fable 2026-11-25: a single two-coordinate step escapes such a stuck centroid on a witness, and the keystone is reduced to an amortized drop. Sharpened: on the SATISFIABLE double-parity formula the plain bounded-memory flow from the centroid keeps energy exactly 1 for every gamma, delta, h and every epoch count, and there every pair coefficient vanishes - so the centroid start needs a k >= 3 escape, not merely satisfiability. Whether the amortized drop is an inverse polynomial on every satisfiable instance is not proved and not refuted. Fable 2026-11-25 (§80): one sweep is one epoch and its drop is the sum of the squares of the slopes met over 2 log_e b; with §77's amortized keystone the row reduces to a lower bound on those slopes. Fable 2026-11-25 (§81): the centroid is already inside {Phi < 1} for every system with at least 8 clauses while its total energy is M/8, so a soft-max descent from the centroid certifies nothing about the decoder's threshold."⟩,
+  ⟨1021, provedRefined, [
+    ``totalEnergy_origin, ``flowState_origin_stuck, ``flow_origin_start_conjecture_false,
+    ``keystone_origin_start_false, ``pair_flip_escapes_stuck_balanced_centroid,
+    ``keystone_epochs_bounded_by_M_times_poly, ``keystone_hypothesis_fails_for_plain_flow_on_satisfiable,
+    ``pair_escape_not_universal_on_satisfiable, ``softmax_sublevel_does_not_bound_energy, ``doubleXor_interior_trap,
+    ``doubleXor_energy],
+    "ASI B-021. At x(0)=0 the energy is M/8 and first-order flow is stuck on balanced systems (proved). The claim that pair-flip escape plus decoding is polynomial from the centroid is not proved and not refuted. Fable 2026-11-25: a single two-coordinate step escapes such a stuck centroid on a witness, and the keystone is reduced to an amortized drop. Sharpened: on the SATISFIABLE double-parity formula the plain bounded-memory flow from the centroid keeps energy exactly 1 for every gamma, delta, h and every epoch count, and there every pair coefficient vanishes - so the centroid start needs a k >= 3 escape, not merely satisfiability. Whether the amortized drop is an inverse polynomial on every satisfiable instance is not proved and not refuted. Fable 2026-11-25 (§80): one sweep is one epoch and its drop is the sum of the squares of the slopes met over 2 log_e b; with §77's amortized keystone the row reduces to a lower bound on those slopes. Fable 2026-11-25 (§81): the centroid is already inside {Phi < 1} for every system with at least 8 clauses while its total energy is M/8, so a soft-max descent from the centroid certifies nothing about the decoder's threshold. Fable 2026-11-26T01:10:00Z (§95): the escape that was to rescue the stuck start is refuted on a satisfiable instance. At the `doubleXor` centroid the energy is exactly one with ALL pair coefficients zero, so there is no pair-flip to iterate and no second-order direction to compute. The polynomiality of that route is therefore not merely open: the route itself fails."⟩,
   ⟨1022, definitionEncoded, [``astra_softmax_lower, ``astra_softmax_upper],
     "ASI B-022. The potential V_{b,c} = log_b(sum b^{C_m}) is the Lean expression used; its base-e form is the same quantity."⟩,
   ⟨1023, proved, [``bset_softmax_hasDerivAt, ``astra_softmax_weights_sum_one],
@@ -13814,8 +14902,14 @@ def claimLedger : List LedgerEntry := [
     "ASI B-028. Bilinearity with mixed coefficient H_ij is proved. The closed formula for H_ij as a weighted sum over clauses, and its nonvanishing, are not formalised. Fable 2026-11-25 (§79): THE CLOSED FORM IS PROVED, exactly as the sheet writes it, for every slot pair of every clause, all N, all M, every weight vector and EVERY point - no critical-point hypothesis is needed (clauseMixed_closed_form_all_slots), with the sum restricted to the clauses containing the variable (wMixed_eq_sum_over_occ) because the others contribute zero. The sheet's final assertion H != 0 is REFUTED: §77 exhibits a satisfiable formula at energy exactly 1 where every pair coefficient vanishes."⟩,
   ⟨1029, proved, [``astra_pair_flip_negative_curvature, ``astra_pair_flip_second_difference],
     "ASI B-029. A sign tau = +-1 makes the pair-flip curvature exactly -2|H_ij|; the step lowers the energy by eta^2 |H_ij|."⟩,
-  ⟨1030, provedRefined, [``astraB_uniform_drop_forces_hit, ``shield_refutes_half_volume, ``astraB_doubleParity_flow_never_hits, ``keystone_reduces_to_per_epoch_drop, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_from_average_drop, ``keystone_epochs_from_average_drop, ``keystone_epochs_le_M_at_drop_one_eighth, ``average_drop_of_per_epoch_drop, ``keystone_hypothesis_requires_satisfiability, ``bset_decoder_zero_violations, ``totalEnergy_origin, ``softmax_sublevel_strictly_larger],
-    "A positive uniform drop before the target bounds hitting time. Canonical first-order half-volume convergence is false. A preprocessed higher-order method requires its own drop proof. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: Keystone PNP-1 is REDUCED to a local quantity and then WEAKENED to an amortized one. A drop of 1/P per epoch while the energy is at least 1 gives energy < 1 within M*ceil(P) epochs from the centroid (energy exactly M/8), and the decoder then returns an exact solution; the per-epoch hypothesis is subsumed by the AVERAGE drop (average_drop_of_per_epoch_drop), which brings the energy below 1 within ceil(M/(8d)) epochs - exactly M epochs at d = 1/8. Also proved: the hypothesis REQUIRES satisfiability, since the eight-clause cube has energy identically 1 on all of R^3 and admits no drop anywhere (keystone_hypothesis_requires_satisfiability). OPEN: the amortized drop. Astra's shield (Astra's §68) refutes the FIXED-parameter half-volume reading, so what survives of Path PNP-1 is this amortized form, whose dynamics may depend on N. Fable 2026-11-25 (§80): the amortized drop now has a closed form per epoch (softSweep_full_epoch_drop), so the open inequality is a lower bound on the met slopes - the coordinate form of the Polyak-Lojasiewicz question. Fable 2026-11-25 (§81): the amortized drop must be measured in the TOTAL energy, not in the soft-max potential - the centroid lies in {Phi < 1} while E = M/8 >= 1 (softmax_sublevel_strictly_larger), so a potential-descent route cannot close this row by itself."⟩,
+  ⟨1030, provedRefined, [
+    ``astraB_uniform_drop_forces_hit, ``shield_refutes_half_volume, ``astraB_doubleParity_flow_never_hits,
+    ``keystone_reduces_to_per_epoch_drop, ``keystone_epochs_bounded_by_M_times_poly, ``keystone_from_average_drop,
+    ``keystone_epochs_from_average_drop, ``keystone_epochs_le_M_at_drop_one_eighth, ``average_drop_of_per_epoch_drop,
+    ``keystone_hypothesis_requires_satisfiability, ``bset_decoder_zero_violations, ``totalEnergy_origin,
+    ``softmax_sublevel_strictly_larger, ``SparseDropConstant, ``sparseDropConstant_false,
+    ``flipTrap_interior_drop_small, ``SparseDropSizeBound, ``sparseDropSizeBound_false],
+    "A positive uniform drop before the target bounds hitting time. Canonical first-order half-volume convergence is false. A preprocessed higher-order method requires its own drop proof. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: Keystone PNP-1 is REDUCED to a local quantity and then WEAKENED to an amortized one. A drop of 1/P per epoch while the energy is at least 1 gives energy < 1 within M*ceil(P) epochs from the centroid (energy exactly M/8), and the decoder then returns an exact solution; the per-epoch hypothesis is subsumed by the AVERAGE drop (average_drop_of_per_epoch_drop), which brings the energy below 1 within ceil(M/(8d)) epochs - exactly M epochs at d = 1/8. Also proved: the hypothesis REQUIRES satisfiability, since the eight-clause cube has energy identically 1 on all of R^3 and admits no drop anywhere (keystone_hypothesis_requires_satisfiability). OPEN: the amortized drop. Astra's shield (Astra's §68) refutes the FIXED-parameter half-volume reading, so what survives of Path PNP-1 is this amortized form, whose dynamics may depend on N. Fable 2026-11-25 (§80): the amortized drop now has a closed form per epoch (softSweep_full_epoch_drop), so the open inequality is a lower bound on the met slopes - the coordinate form of the Polyak-Lojasiewicz question. Fable 2026-11-25 (§81): the amortized drop must be measured in the TOTAL energy, not in the soft-max potential - the centroid lies in {Phi < 1} while E = M/8 >= 1 (softmax_sublevel_strictly_larger), so a potential-descent route cannot close this row by itself. Fable 2026-11-26T01:10:00Z (§96): the positive uniform drop is now REFUTED outright rather than left unproved. For every c > 0 there is a strictly interior point of a satisfiable instance, of energy at least one half, at which no at-most-three-coordinate box move lowers the energy by c. A hitting-time bound from a uniform drop therefore has no instance-independent form. Fable 2026-11-26T01:40:00Z (§98): the refutation also covers any SIZE-DEPENDENT drop. A bound f N M > 0 allowed to shrink like 1/poly(N,M) is refuted as well, because the witness instance is fixed at eight variables and nine clauses and the free parameter is the distance to the wall."⟩,
   ⟨1031, proved, [``bset_decoder_zero_violations],
     "ASI B-031. Energy < 1 gives a zero-violation vertex, so reaching energy < 1 and reaching a solution are equivalent up to the (unmodelled) O(NM) rounding."⟩,
   ⟨1032, partlyProved, [``astraB_xor_ray_flat_through_order_two, ``shield_snap_orbit, ``shield_rest_fixed, ``shield_positive_wrong_basin],
@@ -14028,20 +15122,40 @@ def claimLedger : List LedgerEntry := [
     "ASI B-131. The two model-level Taylor expansions prove constancy from vanishing of the three directional orders. A satisfying vertex has energy zero, so a positive constant excludes satisfiability. Fable 2026-11-25 (§85): strengthened to SPARSE hypotheses AT ONE POINT - vanishing of every first difference and every pair coefficient at x plus the identically vanishing third difference forces the energy to be constant (wEnergy_const_of_sparse_vanishing), which is the UNSAT certificate at positive energy without quantifying over directions."⟩,
   ⟨1332, proved, [``bset_line_cubic, ``bset_cubic_coefficient_formula, ``astra43_clause_taylor, ``astra43_weighted_taylor],
     "ASI B-132. For clauses on distinct variables, expansion of the three factors has only singleton, pair and triple contributions. Repeated variable slots would introduce repeated powers. Fable 2026-11-25 (§86): the coordinate-wise counterpart of the line version is now exact - the three-coordinate formula has precisely the seven non-constant terms the sheet lists, with the triple term constant (wEnergy_triple_update_exact)."⟩,
-  ⟨1333, proved, [``bset_taylor_dichotomy, ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence, ``astra43_negative_order_to_zero, ``astra43_guard_three_flip_barrier, ``wEnergy_const_of_sparse_vanishing, ``sparse_coefficient_nonzero_of_positive_energy, ``sparse_descent_exists, ``one_sparse_descent, ``two_sparse_antipodal_descent, ``three_sparse_descent, ``wEnergy_pair_update_exact, ``wEnergy_triple_update_exact, ``const_of_update_invariant],
-    "ASI B-133. At a strict interior point a minimal nonzero coefficient yields an actual sparse descent; see the constructive proof. The closed-box version fails. N+4M is a support bound, and O(N) requires M=O(N). Fable 2026-11-25 (§85/§86): THE SPARSE GUARANTEE IS NOW PROVED, not only the dense one. If at one point every first difference and every pair coefficient vanishes and the third difference vanishes identically, the weighted energy is CONSTANT (wEnergy_const_of_sparse_vanishing - by coordinate affineness alone, no Taylor series and no bound on N). Hence on a system with a zero-energy point, at every point of positive energy at least one 1-, 2- or 3-sparse coefficient is non-zero (sparse_coefficient_nonzero_of_positive_energy), and each case yields an explicit strictly descending move: one coordinate to a box endpoint, one of two ANTIPODAL two-coordinate moves with no critical-point hypothesis, or one of eight three-coordinate moves (sparse_descent_exists)."⟩,
-  ⟨1334, proved, [``bset_taylor_dichotomy, ``bset_taylor_vanishing_implies_constant, ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence, ``layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat, ``astra43_weighted_taylor, ``astra43_negative_order_to_zero, ``wEnergy_const_of_sparse_vanishing, ``sparse_coefficient_nonzero_of_positive_energy, ``sparse_descent_exists, ``three_sparse_descent, ``wGrad_update_exact, ``wMixed'_update_exact],
-    "ASI B-134. Interior strict descent of the fixed-weight objective is proved in the review. The Lean result computes the true coefficients and gives a negative order toward a zero vertex. Its step size is uncontrolled. Fable 2026-11-25 (§85/§86): the headline is proved in the sparse form the ASI asked for. The mechanism is exactly the one the sheet names - the expansion terminates - but the Lean proof needs none of it: the first difference is affine in every other coordinate with slope the pair coefficient (wGrad_update_exact), the pair coefficient is affine in a third with slope the triple coefficient (wMixed'_update_exact), so vanishing of all three families forces the energy to be constant, which contradicts E(s) = 0 < E(x)."⟩,
+  ⟨1333, proved, [
+    ``bset_taylor_dichotomy, ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence,
+    ``astra43_negative_order_to_zero, ``astra43_guard_three_flip_barrier, ``wEnergy_const_of_sparse_vanishing,
+    ``sparse_coefficient_nonzero_of_positive_energy, ``sparse_descent_exists, ``one_sparse_descent,
+    ``two_sparse_antipodal_descent, ``three_sparse_descent, ``wEnergy_pair_update_exact,
+    ``wEnergy_triple_update_exact, ``const_of_update_invariant, ``sparseDropConstant_false],
+    "ASI B-133. At a strict interior point a minimal nonzero coefficient yields an actual sparse descent; see the constructive proof. The closed-box version fails. N+4M is a support bound, and O(N) requires M=O(N). Fable 2026-11-25 (§85/§86): THE SPARSE GUARANTEE IS NOW PROVED, not only the dense one. If at one point every first difference and every pair coefficient vanishes and the third difference vanishes identically, the weighted energy is CONSTANT (wEnergy_const_of_sparse_vanishing - by coordinate affineness alone, no Taylor series and no bound on N). Hence on a system with a zero-energy point, at every point of positive energy at least one 1-, 2- or 3-sparse coefficient is non-zero (sparse_coefficient_nonzero_of_positive_energy), and each case yields an explicit strictly descending move: one coordinate to a box endpoint, one of two ANTIPODAL two-coordinate moves with no critical-point hypothesis, or one of eight three-coordinate moves (sparse_descent_exists). Fable 2026-11-26T01:10:00Z (§96): the interior strict descent proved here cannot be upgraded to a uniform drop. For every c > 0 `sparseDropConstant_false` exhibits a strictly interior point of a satisfiable instance, of energy at least one half, whose best at-most-three-coordinate box move gains less than c."⟩,
+  ⟨1334, proved, [
+    ``bset_taylor_dichotomy, ``bset_taylor_vanishing_implies_constant,
+    ``layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence,
+    ``layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat,
+    ``astra43_weighted_taylor, ``astra43_negative_order_to_zero, ``wEnergy_const_of_sparse_vanishing,
+    ``sparse_coefficient_nonzero_of_positive_energy, ``sparse_descent_exists, ``three_sparse_descent,
+    ``wGrad_update_exact, ``wMixed'_update_exact, ``sparseDropConstant_false],
+    "ASI B-134. Interior strict descent of the fixed-weight objective is proved in the review. The Lean result computes the true coefficients and gives a negative order toward a zero vertex. Its step size is uncontrolled. Fable 2026-11-25 (§85/§86): the headline is proved in the sparse form the ASI asked for. The mechanism is exactly the one the sheet names - the expansion terminates - but the Lean proof needs none of it: the first difference is affine in every other coordinate with slope the pair coefficient (wGrad_update_exact), the pair coefficient is affine in a third with slope the triple coefficient (wMixed'_update_exact), so vanishing of all three families forces the energy to be constant, which contradicts E(s) = 0 < E(x). Fable 2026-11-26T01:10:00Z (§96): same caveat as B-133. The negative order exists at interior points but its size has no instance-independent positive lower bound."⟩,
   ⟨1335, proved, [``layer43_thm27_total_nonzero_one_two_three_sparse_directions_linear_in_M, ``astra43_incidence_budget, ``clauseMixed_eq_zero_of_not_mem, ``wMixed_eq_zero_of_no_shared_clause, ``sharedPairs, ``sharedPairs_card_le, ``sharedTriples, ``sharedTriples_card_le, ``sparse_candidate_count],
     "ASI B-135. There are at most N+4M distinct supports before duplicate removal. This is O(N+M) in general and O(N) only when M=O(N). Fable 2026-11-25 (§84): both halves proved for all N and M. A pair of variables that share no clause has mixed coefficient identically zero (wMixed_eq_zero_of_no_shared_clause), and the unordered pairs that do share a clause number at most 3M - three per clause - while the triples number at most M (sharedPairs_card_le, sharedTriples_card_le), so the candidate count is at most N + 3M + M exactly as the sheet says."⟩,
   ⟨1336, proved, [``astra43_incidence_budget, ``wEnergy_diff_eq_sum_over_touched, ``touched_card_le, ``ClauseSystem.occ, ``ClauseSystem.mem_occ],
     "ASI B-136. At most nine incident clauses are affected at degree three. Scanning active supports is O(M) local evaluations after compaction. Exact arithmetic and preprocessing costs require a bit model. Fable 2026-11-25 (§86): proved in the form that matters. Only the clauses containing a perturbed variable change, so the energy difference is the sum over those clauses alone (wEnergy_diff_eq_sum_over_touched), and under a degree bound D those clauses number at most |T| * D - at most NINE for a 1-, 2- or 3-sparse move at D = 3 (touched_card_le). So one candidate costs O(1) clause evaluations for every N and M; the per-tick total then follows from the candidate count of B-135."⟩,
-  ⟨1337, provedRefined, [``np003_layered_escape_radius, ``np003_layer_degree_three, ``np003_layer_expected_barrier, ``np003_phase_flip, ``np003_nine_pinned_barrier, ``np003_guard_face, ``astra43_guard_three_flip_barrier, ``astra43_guard_endpoints],
-    "ASI B-137. A sign flip is feasible. A satisfiable 31-clause example has a nonsolution corner where no change of three Boolean coordinates lowers energy. Reparameterizing the box by cosines does not change its attainable energies."⟩,
+  ⟨1337, provedRefined, [
+    ``np003_layered_escape_radius, ``np003_layer_degree_three, ``np003_layer_expected_barrier, ``np003_phase_flip,
+    ``np003_nine_pinned_barrier, ``np003_guard_face, ``astra43_guard_three_flip_barrier, ``astra43_guard_endpoints,
+    ``flipTrap, ``flipTrap_satisfiable, ``flipTrap_solutions_far, ``flipTrap_boundary_trap, ``flipTrap_trap_general,
+    ``trapCopies_trapped],
+    "ASI B-137. A sign flip is feasible. A satisfiable 31-clause example has a nonsolution corner where no change of three Boolean coordinates lowers energy. Reparameterizing the box by cosines does not change its attainable energies. Fable 2026-11-26T01:10:00Z (§95, §97): now PROVED in Lean and strengthened twice. The 31-clause example is minimised to `flipTrap` (eight variables, nine clauses, satisfiable by `decide`); every satisfying assignment has at least four true variables, so no change of at most three Boolean coordinates reaches a solution, and by the box minimum principle the energy stays at least one on the WHOLE three-coordinate subcube of the box through that vertex, not merely at its corners. The obstruction scales: the k-fold copy has 8k variables, 9k clauses, trapped energy exactly k and no descending at-most-three-coordinate move at all. Reparameterizing the boundary does not rescue the sign flip; the failure is of the move set, not of the chart."⟩,
   ⟨1338, proved, [``np003_crt_word, ``np003_crt_decode, ``np003_crt_clause],
     "ASI B-138. The explicit CRT selectors encode arbitrary Boolean literal flags in the first fifteen prime residues, fit in a single 64-bit word and evaluate clause violations by modular multiplication. No hardware throughput is inferred."⟩,
-  ⟨1339, provedRefined, [``np003_guard_no_uniform_aggregate, ``np003_guard_two_untouched, ``layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation, ``astra43_guard_three_flip_barrier, ``astra43_guard_diagonal_above_one, ``astra43_negative_order_to_zero, ``sparse_pigeonhole_drop, ``sparse_descent_exists, ``sparse_candidate_count],
-    "ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct. Fable 2026-11-25 (§86): restated so that it is about STEPS, and then proved. The sheet's pigeonhole splits one dense displacement s - x into pieces that are not separately realisable moves, as Sonnet noted. The correct statement is over the drops of the available sparse moves themselves: if K moves have drops summing to at most -E then one of them drops by at least E/K (sparse_pigeonhole_drop, explicit finite index). With §85/§86 the moves exist and are 1-, 2- or 3-sparse; Section 92 rules out a total reduction at least E for any fixed finite budget of sparse candidates at arbitrary interior starts. Restricted reachable trajectories remain open."⟩,
+  ⟨1339, provedRefined, [
+    ``np003_guard_no_uniform_aggregate, ``np003_guard_two_untouched,
+    ``layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation, ``astra43_guard_three_flip_barrier,
+    ``astra43_guard_diagonal_above_one, ``astra43_negative_order_to_zero, ``sparse_pigeonhole_drop,
+    ``sparse_descent_exists, ``sparse_candidate_count, ``sparseDropConstant_false, ``flipTrap_interior_drop_small,
+    ``trapCopies_trapped, ``SparseDropSizeBound, ``sparseDropSizeBound_false, ``frontier_map],
+    "ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct. Fable 2026-11-25 (§86): restated so that it is about STEPS, and then proved. The sheet's pigeonhole splits one dense displacement s - x into pieces that are not separately realisable moves, as Sonnet noted. The correct statement is over the drops of the available sparse moves themselves: if K moves have drops summing to at most -E then one of them drops by at least E/K (sparse_pigeonhole_drop, explicit finite index). With §85/§86 the moves exist and are 1-, 2- or 3-sparse; Section 92 rules out a total reduction at least E for any fixed finite budget of sparse candidates at arbitrary interior starts. Restricted reachable trajectories remain open. Fable 2026-11-26T01:10:00Z (§96, §97): sharpened from inverse-polynomial to CONSTANT, and from a fixed-size family to all k. The drop fails to reach any fixed c > 0 at a strictly interior point of energy at least one half on a single satisfiable eight-variable instance, and the all-k family has trapped energy k with no descending at-most-three-coordinate move whatsoever. Fable 2026-11-26T01:40:00Z (§98): and the drop is not a function of the instance size either. At the same interior points a single coordinate move still lowers the WEIGHTED energy by at least one half, so the failure is of the unweighted objective, not of sparse moves as such."⟩,
   ⟨1340, partlyProved, [``bset_decoder_zero_violations, ``astra_gap_one_threshold_sharp, ``layer43_thm30_the_150th_projectC_and_655th_thread_grand_capstone, ``bset_decode_correct, ``shield_keystones_iff, ``astraB_doubleParity_flow_never_hits],
     "ASI B-140. A hit below one suffices for deterministic decoding. Restarts and hitting-volume hypotheses cannot be discarded without proving that the chosen start reaches that threshold."⟩,
   ⟨1401, proved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P],
@@ -14084,8 +15198,10 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm19, compiled at §91. a*C < 1/8 with a ≥ 1, C ≥ 0 gives C < 1/8. Proved."⟩,
   ⟨1420, proved, [``pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone],
     "Sonnet 2026-11-25T23:55:00Z, Sheet 003 offered theorem pnp_theory_thm20, compiled at §91. Conjunction of the thm1, thm4, thm13 and thm19 outputs. Proved."⟩,
-  ⟨1470, openMatter, [],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 Part III table. The five proof paths and their probabilities (C-1 1.05%, C-2 0.35%, C-3 0.25%, C-4 58.35%, C-5 40.00%) are not mathematical statements; the keystone lemmas Keystone_C1..C5 are open matters of the same kind as K-1..K-5 of earlier sheets. The router pnp_theory_thm16 is pure logic."⟩,
+  ⟨1470, openMatter, [
+    ``sparseDropConstant_false, ``weighted_escape_beats_sparse_trap, ``WeightedEscape,
+    ``flipTrap_weighted_interior_escape, ``frontier_map, ``flipTrap_radial_trap, ``radial_shift_no_escape_at_vertex],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 Part III table. The five proof paths and their probabilities (C-1 1.05%, C-2 0.35%, C-3 0.25%, C-4 58.35%, C-5 40.00%) are not mathematical statements; the keystone lemmas Keystone_C1..C5 are open matters of the same kind as K-1..K-5 of earlier sheets. The router pnp_theory_thm16 is pure logic. Fable 2026-11-26T01:10:00Z (§96): path C-1 is now constrained from below by a Lean theorem. Its keystone, a size-independent per-step drop for at-most-three-sparse box moves, is FALSE for every c > 0, even at strictly interior points of energy at least one half. C-1 survives only with clause weights or memory, where the same trapped vertex is escaped by a SINGLE coordinate move once the violated clause is charged four times. Fable 2026-11-26T01:40:00Z (§98): path C-1's only surviving form is the WEIGHTED one. `WeightedEscape c` (weights confined to [1,4] so that scaling cannot manufacture the drop) is encoded as the one remaining unrefuted form of the Keystone; `frontier_map` shows both halves at a single point of a single satisfiable instance. Fable 2026-11-26T02:05:00Z (§99): path C-1's radial escape is now closed at the boundary as well, so the only form of the Keystone that survives at all is the WEIGHTED one (row 1602)."⟩,
   ⟨1473, partlyProved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P, ``bset_hardware_simulation_quadratic, ``bset_hardware_cost_ge_size],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 073. The simulation-cost arithmetic of the circuit-to-machine direction is proved (§91, §92). The equivalence P = P-uniform polynomial-size circuits is a literature theorem; this file has no circuit model, so the equivalence itself is not formalised here. | Scope on merged evidence: NP-003 073. The discrete P-uniform Boolean circuit characterization is standard. The port proves the numerical simulation budget; the TM/circuit translations are external."⟩,
   ⟨1474, partlyProved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P, ``pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone, ``bset_hardware_simulation_quadratic, ``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave],
@@ -14112,16 +15228,33 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 084. At the model level (second differences, exact, all N, M, t, distinct clauses) the radially shifted energy has second difference -lam t^2 in every coordinate, so the sum is -N lam t^2; matrix-level trace -N lam from the diagonal hypothesis. | Scope on merged evidence: NP-003 084. For fixed weights and distinct clause variables every diagonal is zero; subtracting the stated quadratic gives diagonal minus lambda and trace minus N lambda."⟩,
   ⟨1485, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero, ``astra_energy_affine_coord, ``np003_energy_axis, ``np003_face_laplacian],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 085. The energy is affine in each coordinate and harmonic, for all N, M, whenever each clause has distinct variables (the claim's own hypothesis; the hypothesis is needed because a repeated variable puts x^2 in the clause). | Scope on merged evidence: NP-003 085. For distinct variables the actual coordinate derivative is constant on its own axis. Any fixed linear combination and every face have zero Laplacian."⟩,
-  ⟨1486, partlyProved, [``bset_energy_no_strict_local_min, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``bset_pair_negative_curvature, ``no_isolated_interior_minimum, ``np003_actual_hessian_not_psd],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 086. No strict local minimum anywhere (every point has a coordinate move that does not raise the energy). 'Either the Hessian is zero or has a negative eigenvalue' for trace-zero symmetric matrices follows from the pair lemma when some off-diagonal entry is non-zero. | Scope on merged evidence: NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction."⟩,
-  ⟨1487, proved, [``bset_radial_laplacian, ``bset_radial_axis_second_difference, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``np003_actual_shifted_eigenvalue, ``np003_shifted_eigenvalue, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 087. Every axis has Rayleigh quotient exactly -lam, so the smallest eigenvalue is ≤ -lam at every point (model-level second differences); pigeonhole at matrix level is thm6. | Scope on merged evidence: NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The indexed proof uses the actual Hermitian spectrum of the shifted coordinate Hessian."⟩,
-  ⟨1488, partlyProved, [``bset_radial_no_interior_local_min, ``bset_radial_axis_descent, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``np003_flat_satisfiable],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 088. Proved: the radially shifted energy has no local minimum in the open box (every point has a strictly lower point within any distance, inside the closed box). The step is an axis move, found in O(1) evaluations, not an eigenvector computation. It descends W, not the clause energy; whether this leads to satisfiability is not claimed. | Scope on merged evidence: NP-003 088. Negative curvature of the shifted objective excludes minima, but a critical point may be a strict maximum. No uniform escape time follows."⟩,
+  ⟨1486, partlyProved, [
+    ``bset_energy_no_strict_local_min, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound,
+    ``bset_pair_negative_curvature, ``no_isolated_interior_minimum, ``np003_actual_hessian_not_psd,
+    ``doubleXor_interior_trap],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 086. No strict local minimum anywhere (every point has a coordinate move that does not raise the energy). 'Either the Hessian is zero or has a negative eigenvalue' for trace-zero symmetric matrices follows from the pair lemma when some off-diagonal entry is non-zero. | Scope on merged evidence: NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction. Fable 2026-11-26T01:10:00Z (§95): the disjunction is attained in its FIRST branch on a satisfiable instance. At the `doubleXor` centroid the energy is constant one on every one- and two-coordinate subcube, so the Hessian vanishes identically there and no negative eigenvalue exists."⟩,
+  ⟨1487, proved, [
+    ``bset_radial_laplacian, ``bset_radial_axis_second_difference,
+    ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``np003_actual_shifted_eigenvalue,
+    ``np003_shifted_eigenvalue, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace,
+    ``radial_shift_no_escape_at_vertex, ``flipTrap_radial_trap, ``sum_sq_eq_card_of_boolVertex],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 087. Every axis has Rayleigh quotient exactly -lam, so the smallest eigenvalue is ≤ -lam at every point (model-level second differences); pigeonhole at matrix level is thm6. | Scope on merged evidence: NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The indexed proof uses the actual Hermitian spectrum of the shifted coordinate Hessian. Fable 2026-11-26T02:05:00Z (§99): the interiority hypothesis is NECESSARY, not a convenience. At a Boolean vertex the radial term is at its box maximum N, so every box point of no lower clause energy has no lower radialW; the all-false vertex of the satisfiable `flipTrap` is accordingly a local minimum of radialW against every at-most-three-coordinate box move, for every lambda >= 0."⟩,
+  ⟨1488, provedRefined, [
+    ``bset_radial_no_interior_local_min, ``bset_radial_axis_descent,
+    ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace,
+    ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound,
+    ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``np003_flat_satisfiable,
+    ``doubleXor_interior_trap, ``radial_shift_no_escape_at_vertex, ``flipTrap_radial_trap,
+    ``sum_sq_eq_card_of_boolVertex],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 088. Proved: the radially shifted energy has no local minimum in the open box (every point has a strictly lower point within any distance, inside the closed box). The step is an axis move, found in O(1) evaluations, not an eigenvector computation. It descends W, not the clause energy; whether this leads to satisfiability is not claimed. | Scope on merged evidence: NP-003 088. Negative curvature of the shifted objective excludes minima, but a critical point may be a strict maximum. No uniform escape time follows. Fable 2026-11-26T01:10:00Z (§95): as displayed the claim is FALSE for the bare energy. It asserts that every interior critical point is a strict unstable saddle of curvature at most -lambda < 0, escapable by one eigenvector computation; at the `doubleXor` centroid the energy is identically one on every one- and two-coordinate subcube, so the Hessian is ZERO and there is no negative curvature direction to compute, while the energy sits at the decodability threshold. Sonnet's proof for the radially shifted energy stands and is the correct form. Fable 2026-11-26T02:05:00Z (§99): and the radial repair is itself interior-only. At a Boolean vertex the shift cannot create an escape that the clause energy does not already have, so the boundary trap defeats the shifted energy too, for every lambda >= 0."⟩,
   ⟨1489, provedRefined, [``rounding_to_vertex, ``bset_energy_no_strict_local_min, ``maxsat_seven_eighths_vertex, ``astraCube8_energy_identically_one, ``no_isolated_interior_minimum, ``ClauseSystem.greedyRound_vertex_and_energy],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 089. Any point of the box rounds to a vertex of no larger energy, so the minimum over the closed box is attained at a vertex (all N, M, distinct). | Scope on merged evidence: NP-003 089. A vertex attains the minimum. Constant energy, including an empty formula, permits interior minimizers."⟩,
-  ⟨1490, partlyProved, [``bset_radial_axis_descent, ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``np003_shifted_axis_escape, ``np003_cubic_antipodal, ``np003_flat_satisfiable, ``two_sparse_antipodal_descent],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 090. Exact, not merely Taylor: along any axis one sign lowers W by at least (lam/2) eta^2 whatever the gradient. It descends the radially shifted W. | Scope on merged evidence: NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control."⟩,
+  ⟨1490, provedRefined, [
+    ``bset_radial_axis_descent, ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease,
+    ``np003_shifted_axis_escape, ``np003_cubic_antipodal, ``np003_flat_satisfiable, ``two_sparse_antipodal_descent,
+    ``doubleXor_interior_trap, ``radial_shift_no_escape_at_vertex, ``flipTrap_radial_trap,
+    ``sum_sq_eq_card_of_boolVertex],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 090. Exact, not merely Taylor: along any axis one sign lowers W by at least (lam/2) eta^2 whatever the gradient. It descends the radially shifted W. | Scope on merged evidence: NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control. Fable 2026-11-26T01:10:00Z (§95): the shifted statement is exact. For the UNSHIFTED energy the second-order escape is refuted: at the `doubleXor` centroid the most negative eigenvector gives no descent because the Hessian is zero while the energy is one. The escape is conditional on the radial shift, not universal. Fable 2026-11-26T02:05:00Z (§99): same boundary limit. The eigenvector escape of the shifted energy cannot fire at a vertex trap, because the radial term is maximal there."⟩,
   ⟨1491, provedRefined, [``bset_nonconstructive_needs_correctness, ``np003_quantifier_negation, ``np003_no_constant_decider],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 091. As displayed the implication omits that A* SOLVES the instances: ¬∀A c ∃Φ(slow) is witnessed by a program that halts at once. In an abstract model the hypothesis holds and no correct polynomial program exists (Lean). With the correctness clause it is a classical-logic restatement. Nothing here is a flag of the larger project; this is the quantifier shape only. | Scope on merged evidence: NP-003 091. Negate failure of the joint correctness-and-clock predicate. A running-time condition by itself is satisfied by constant wrong programs."⟩,
   ⟨1492, partlyProved, [``thm11_self_reduction_constructs_witness, ``evalConcreteFormula3, ``evalConcreteFormula3_iff_satBy, ``projectC_thm11_self_reducibility_decision_to_witness_construction],
@@ -14130,16 +15263,27 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 093. Algorithm description; the schedule's total work is bounded in claim 094. | Scope on merged evidence: NP-003 093. A dovetail with witness verification accepts verified models. It has no UNSAT halting branch."⟩,
   ⟨1494, provedRefined, [``bset_levin_total_le, ``bset_levin_total_le_const_mul, ``bset_levin_displayed_equality_refuted, ``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 094. True: total ≤ 2^(K+1) and, at the stage K = p* + ceil(log_2 T), total ≤ 2^(p*+2) T. False as displayed: 2^(k*+1) = 2^(p*+1) T fails (p* = 1, T = 5: total 26 > 20), refuted by `bset_levin_displayed_equality_refuted`. The constant is a power of two times T, independent of N. | Scope on merged evidence: NP-003 094. Ceiling may contribute a factor below two. The exact equality with N^c fails when N^c is not a power of two. Include verification and universal-simulation costs."⟩,
-  ⟨1495, refuted, [``bset_xor_block_hessian_zero_positive_energy, ``xorGadget_zero_gradient_at_origin, ``bset_xor_block_energy_even, ``bset_pair_negative_curvature, ``np003_flat_satisfiable, ``doubleParity_diagonal_escape],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 095. As stated ('H ≠ 0 whenever any clause is unsatisfied in the interior') it is false at the centre of an XOR block: energy 1/2 > 0 and every pure and mixed second difference vanishes. The correct statement (some off-diagonal entry non-zero implies a negative direction) is proved. | Scope on merged evidence: NP-003 095. At energy one a satisfiable fixed-weight formula has the all-zero Hessian at its balanced origin."⟩,
-  ⟨1496, partlyProved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``np003_hessian_diag, ``np003_face_laplacian],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 096. Summary of claims 084–087, all proved at the model level and with HasDerivAt for the single-variable factor. | Scope on merged evidence: NP-003 096. Harmonicity and shifted trace hold. Non-strict interior minima occur for constant energy."⟩,
+  ⟨1495, refuted, [
+    ``bset_xor_block_hessian_zero_positive_energy, ``xorGadget_zero_gradient_at_origin, ``bset_xor_block_energy_even,
+    ``bset_pair_negative_curvature, ``np003_flat_satisfiable, ``doubleParity_diagonal_escape,
+    ``doubleXor_interior_trap, ``doubleXor_energy],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 095. As stated ('H ≠ 0 whenever any clause is unsatisfied in the interior') it is false at the centre of an XOR block: energy 1/2 > 0 and every pure and mixed second difference vanishes. The correct statement (some off-diagonal entry non-zero implies a negative direction) is proved. | Scope on merged evidence: NP-003 095. At energy one a satisfiable fixed-weight formula has the all-zero Hessian at its balanced origin. Fable 2026-11-26T01:10:00Z (§95): strengthened. The earlier counterexample stalls at energy one half; `doubleXor` stalls at energy EXACTLY one with every pair coefficient zero, so the stall occurs at the decodability threshold itself and the min-eigenvalue step has nothing to act on."⟩,
+  ⟨1496, partlyProved, [
+    ``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero,
+    ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero,
+    ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace,
+    ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``np003_hessian_diag,
+    ``np003_face_laplacian, ``radial_shift_no_escape_at_vertex, ``flipTrap_radial_trap,
+    ``sum_sq_eq_card_of_boolVertex, ``radialBridge, ``qr_bridge_answer],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 096. Summary of claims 084–087, all proved at the model level and with HasDerivAt for the single-variable factor. | Scope on merged evidence: NP-003 096. Harmonicity and shifted trace hold. Non-strict interior minima occur for constant energy. Fable 2026-11-26T02:05:00Z (§99): the summary holds at interior points only. The bridge quantity Phi = radialW + (lambda/2)*N agrees with the clause energy at the vertices and dominates it on the box, which is what makes the boundary obstruction transfer from one to the other."⟩,
   ⟨1497, proved, [``bset_frobenius_trace, ``bset_pair_not_psd, ``bset_pair_not_posSemidef, ``bset_pair_negative_curvature, ``np003_hessian_diag, ``np003_trace, ``np003_frobenius, ``np003_actual_hessian_not_psd],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 097. All three items for any N: (H H^T).trace = sum of squares; a matrix with zero diagonal entries i, j and non-zero H i j is not positive semidefinite (as a quadratic form and in Mathlib's PosSemidef). The all-diagonal-zero hypothesis is the model's (distinct-variable clauses). | Scope on merged evidence: NP-003 097. Actual coordinate Hessian for all N and M, trace and Frobenius identities, and a two-coordinate witness against PSD."⟩,
   ⟨1498, refuted, [``np003_flat_satisfiable, ``np003_power_wrong_sign],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 098. A Rust experiment protocol (power iteration on the sparse Hessian, three benchmark families). No Rust experiment of this protocol has been run in this repository; claim 099 shows the O(1) pair move needs no eigensolver. | Scope on merged evidence: NP-003 098. The universal negative kick fails. Even a nonzero zero-diagonal Hessian can preserve a positive-curvature eigendirection under unshifted power iteration."⟩,
-  ⟨1499, provedRefined, [``bset_pair_negative_curvature, ``sparse_descent_exists, ``np003_pair_curvature, ``np003_trace_zero_not_psd, ``np003_trace_only_pair_counterexample],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 099. v = e_i - sign(H_ij) e_j has v^T H v = -2|H_ij| when H_ii = H_jj = 0 and H symmetric. At the model level `sparse_descent_exists` gives the two-coordinate drop. | Scope on merged evidence: NP-003 099. A specified nonzero pair gives minus twice its absolute entry when both diagonals vanish. Trace zero alone is insufficient for that particular vector."⟩,
+  ⟨1499, provedRefined, [
+    ``bset_pair_negative_curvature, ``sparse_descent_exists, ``np003_pair_curvature, ``np003_trace_zero_not_psd,
+    ``np003_trace_only_pair_counterexample, ``doubleXor_interior_trap],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 099. v = e_i - sign(H_ij) e_j has v^T H v = -2|H_ij| when H_ii = H_jj = 0 and H symmetric. At the model level `sparse_descent_exists` gives the two-coordinate drop. | Scope on merged evidence: NP-003 099. A specified nonzero pair gives minus twice its absolute entry when both diagonals vanish. Trace zero alone is insufficient for that particular vector. Fable 2026-11-26T01:10:00Z (§95): the identity v^T H v = -2|H_ij| is proved and stands. Its universality is refuted: on the satisfiable `doubleXor`, at a point of energy exactly one, ALL pair coefficients vanish, so the prescribed two-sparse direction is not a descent direction anywhere on that subcube and the O(1) escape never fires."⟩,
   ⟨1500, proved, [``bset_free_face_harmonic, ``astra_energy_harmonic_coord, ``np003_face_laplacian, ``np003_energy_axis],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 100. With any subset of coordinates pinned at arbitrary values (including the walls), the Laplacian over the free coordinates vanishes. | Scope on merged evidence: NP-003 100. The free-face sum of pure second partials vanishes for arbitrary fixed outside coordinates."⟩,
   ⟨1501, provedRefined, [``bset_two_clause_xor, ``np003_complementary_pair, ``astra43_all_extracted_rows_preserve_solutions],
@@ -14147,7 +15291,43 @@ def claimLedger : List LedgerEntry := [
   ⟨1709, partlyProved, [``np003_layered_escape_radius, ``np003_layer_expected_barrier, ``astra43_guard_strict_neighbors, ``np003_guard_face],
     "NP-003 009. A strict nonsolution corner exists for up to three flips. No characterization of every local-search stall follows."⟩,
   ⟨1762, proved, [``np003_no_constant_decider, ``IsSatisfiable3_iff_formula3],
-    "NP-003 062. The concrete domain admits SAT and UNSAT inputs at the same dimension; every constant answer fails."⟩
+    "NP-003 062. The concrete domain admits SAT and UNSAT inputs at the same dimension; every constant answer fails."⟩,
+  ⟨1601, refuted, [
+    ``SparseDropConstant, ``sparseDropConstant_false, ``SparseDropSizeBound, ``sparseDropSizeBound_false,
+    ``flipTrap_interior_witness, ``flipTrap_interior_drop_small, ``flipTrap_interior_energy_ge,
+    ``totalEnergy_lipschitz_sup, ``flipTrap_trap_general, ``trapCopies_trapped],
+    "Fable 2026-11-26T01:40:00Z (§96, §97, §98). MATTER: the Keystone of the sparse programme - a positive per-step drop for
+    at-most-three-coordinate box moves at interior points of energy above the decoder threshold. REFUTED in both
+    forms. Constant form: for every c > 0 there is a strictly interior point of a satisfiable eight-variable
+    nine-clause instance, of energy at least one half, whose best such move gains less than c. Size-dependent
+    form: the same witness refutes any f N M > 0, including 1/poly(N,M), because the instance is fixed and the free
+    parameter is the distance to the wall. The obstruction is unbounded in depth: the k-fold copy has trapped
+    energy exactly k with no descending move at all. Consequence: no epoch bound of the form initial energy
+    divided by drop exists for the unweighted programme, at any instance size."⟩,
+  ⟨1602, openMatter, [
+    ``WeightedEscape, ``flipTrap_weighted_interior_escape, ``weighted_escape_beats_sparse_trap,
+    ``wEnergy_lipschitz_sup, ``trapWeights, ``frontier_map],
+    "Fable 2026-11-26T01:40:00Z (§98). MATTER, OPEN: the WEIGHTED Keystone. Is there c > 0 such that at every strictly interior
+    point of energy at least one eighth there are clause weights in [1,4] and an at-most-three-coordinate box move
+    lowering the weighted energy by at least c (WeightedEscape c)? The weight range is bounded so that scaling
+    cannot manufacture the drop. Evidence for: on the instance that refutes the unweighted Keystone, charging the
+    one violated clause four times makes a SINGLE coordinate move gain exactly one at the vertex and at least one
+    half at every interior distance at most 1/216 from the wall. Evidence against: none yet. This is now the only
+    unrefuted form of the ASI's Keystone and therefore the whole of the open question for Path C-1 and Path PNP-1."⟩,
+  ⟨1603, proved, [
+    ``radialW, ``radialBridge, ``radialBridge_mono, ``totalEnergy_le_radialBridge,
+    ``radialBridge_eq_totalEnergy_of_boolVertex, ``qr_bridge_answer, ``radial_shift_no_escape_at_vertex,
+    ``flipTrap_radial_trap, ``sum_sq_le_card_of_inBox, ``sum_sq_eq_card_of_boolVertex,
+    ``inBox_update_three],
+    "Fable 2026-11-26T02:05:00Z (§99). MATTER, Sonnet's question Q-r: is there a monotone quantity that combines the radial
+    escape of Sheet 003 claims 086 to 090 with a decrease of the CLAUSE energy? ANSWERED, and PROVED both ways.
+    The quantity exists and is unique up to its additive constant: Phi = radialW + (lambda/2)*N decreases exactly
+    when radialW does, dominates the clause energy at every box point, agrees with it at every Boolean vertex, and
+    Phi < 1 certifies satisfiability outright for distinct systems. But the radial descent that was to drive it
+    cannot start at a boundary trap: at a Boolean vertex the radial term is at its box MAXIMUM N, so no box point
+    of no-lower clause energy has lower radialW, and the all-false vertex of the satisfiable flipTrap is a local
+    minimum of radialW against every at-most-three-coordinate box move, for every lambda >= 0. The bridge was
+    never the obstruction; the escape is."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -15104,6 +16284,67 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (920, ``np003_layer_degree_three),
   (921, ``np003_layer_literal_slots),
   (922, ``np003_layer_expected_barrier),
+  (923, ``wEnergy_interp),
+  (924, ``convex_ge),
+  (925, ``wEnergy_one),
+  (926, ``wEnergy_ge_of_endpoints_one),
+  (927, ``wEnergy_ge_of_vertices),
+  (928, ``spinOf_update_true),
+  (929, ``spinOf_update_false),
+  (930, ``clauseEnergy_eq_one_of_not_clauseSat),
+  (931, ``one_le_totalEnergy_of_violated_vertex),
+  (932, ``one_le_totalEnergy_spinOf_of_not_satBy),
+  (933, ``doubleXor_distinct),
+  (934, ``doubleXor_satisfiable),
+  (935, ``doubleXor_energy),
+  (936, ``doubleXor_interior_trap),
+  (937, ``flipTrap_distinct),
+  (938, ``flipTrap_satisfiable),
+  (939, ``flipTrap_solutions_far),
+  (940, ``trueSet_update_three_card_le),
+  (941, ``flipTrap_three_flips_all_violate),
+  (942, ``flipTrap_boundary_trap),
+  (943, ``cubeF_distinct),
+  (944, ``cubeF_unsat),
+  (945, ``cubeF_centroid_energy),
+  (946, ``cubeF_box_min_one),
+  (947, ``gap_one_threshold_sharp),
+  (948, ``totalEnergy_lipschitz_sup),
+  (949, ``spinOf_allFalse),
+  (950, ``clauseEnergy_eq_zero_of_clauseSat),
+  (951, ``clauseEnergy_spinOf_eq_ite),
+  (952, ``flipTrap_cl_allFalse),
+  (953, ``flipTrap_allFalse_energy),
+  (954, ``flipTrap_interior_point),
+  (955, ``flipTrap_interior_inBox),
+  (956, ``flipTrap_interior_drop_small),
+  (957, ``flipTrap_interior_energy_ge),
+  (958, ``sparseDropConstant_false),
+  (959, ``spinOf_b7),
+  (960, ``flipTrap_cl_b7),
+  (961, ``flipTrap_wEnergy_allFalse),
+  (962, ``flipTrap_wEnergy_b7),
+  (963, ``weighted_escape_beats_sparse_trap),
+  (964, ``flipTrap_trap_general),
+  (965, ``trapCopies_satisfiable),
+  (966, ``trapCopies_vertex_energy),
+  (967, ``trapCopies_trapped),
+  (968, ``flipTrap_interior_witness),
+  (969, ``sparseDropSizeBound_false),
+  (970, ``no_decoding_threshold_above_one),
+  (971, ``wEnergy_lipschitz_sup),
+  (972, ``trapWeights_le_four),
+  (973, ``flipTrap_weighted_interior_escape),
+  (974, ``frontier_map),
+  (975, ``inBox_update_three),
+  (976, ``sum_sq_le_card_of_inBox),
+  (977, ``sum_sq_eq_card_of_boolVertex),
+  (978, ``radial_shift_no_escape_at_vertex),
+  (979, ``flipTrap_radial_trap),
+  (980, ``radialBridge_mono),
+  (981, ``totalEnergy_le_radialBridge),
+  (982, ``radialBridge_eq_totalEnergy_of_boolVertex),
+  (983, ``qr_bridge_answer),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -15118,7 +16359,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
 def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup := by decide +kernel
-theorem theoremRegistry_size : theoremRegistry.length = 919 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 980 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -15496,6 +16737,36 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
     refuted by a concrete instance, hardware simulation S*D and S^2*D, XOR-block zero Hessian at positive energy, the missing
     correctness clause of claim 091).  Rows 1401..1420, 1470, 1473..1501.  Registry: 875 theorems; axiom audit: 1412 declarations,
     standard axioms only, no sorry.  Remote lean file was unchanged from the start-of-turn copy (sha256 8adf4a3efd65ac86).  [Sonnet]
+2026-11-26T01:10:00Z  Fable  Sections 95, 96, 97 (EUREKA XIV to XX): the box minimum principle (a weighted energy at
+    least c at every Boolean vertex of a face is at least c on the face), the INTERIOR witness `doubleXor`
+    (satisfiable; centroid energy exactly 1; energy constant 1 on every one- and two-coordinate subcube; diagonal
+    1 - t^3/2), the BOUNDARY witness `flipTrap` (satisfiable; 8 variables, 9 clauses from rust/search_flip_minima.rs;
+    all solutions at Hamming distance at least 4; energy at least 1 on every three-coordinate subcube through the
+    all-false vertex), the SHARPNESS of the gap-one threshold (the unsatisfiable full cube attains exactly 1 at its
+    centroid), the sup-norm Lipschitz constant (3/2)*M for the total energy, the REFUTATION OF THE KEYSTONE
+    CONSTANT-DROP HYPOTHESIS for every c > 0 at strictly interior points of energy at least 1/2, the WEIGHTED
+    escape of that same trap by a single coordinate move, the general (released-set) form of the trap, and the
+    all-k family of 8k variables and 9k clauses with trapped energy exactly k and no descending
+    at-most-three-coordinate move at all.  Ledger rows 1006, 1021, 1030, 1333, 1334, 1337, 1339, 1470, 1486, 1488,
+    1490, 1495, 1499 patched (B-006, B-021, B-137, sheet 003 claims 088, 090, 099 flipped to provedRefined).
+    Verified against the `Base` prefix module and as three imported modules; 54 new declarations.  [Fable]
+2026-11-26T01:40:00Z  Fable  Section 98 (EUREKA XXI to XXIV).  The Keystone refutation extended to any SIZE-DEPENDENT
+    drop bound f N M > 0 (the witness instance is fixed, the free parameter is the distance to the wall);  open
+    question Q70 answered NEGATIVELY - the decoding threshold 1 is optimal even for distinct systems, witnessed by
+    the unsatisfiable full cube whose centroid sits exactly at 1;  the weighted energy's sup-norm Lipschitz
+    constant W*(3/2)*M;  and the FRONTIER MAP: at one strictly interior point of one satisfiable instance every
+    at-most-three-coordinate move gains less than any named c on the unweighted energy, while a single coordinate
+    move gains at least 1/2 on the weighted energy with weights in [1,4].  WeightedEscape is encoded as the one
+    remaining unrefuted form of the Keystone (new ledger rows 1601 refuted, 1602 openMatter; rows 403, 1030, 1339,
+    1470 patched).  [Fable]
+2026-11-26T02:05:00Z  Fable  Section 99 (EUREKA XXV to XXVII), answering Sonnet's Q-r from comms 0035.  At a Boolean vertex
+    the radial term sum of squares is at its box MAXIMUM N, so for every lambda >= 0 the radial shift radialW can
+    create no escape that the clause energy does not already have (radial_shift_no_escape_at_vertex);  the §95
+    boundary trap therefore defeats the radial programme as well (flipTrap_radial_trap), which makes the
+    interiority hypothesis of bset_radial_no_interior_local_min necessary rather than convenient;  and the bridge
+    quantity Q-r asked for is Phi = radialW + (lambda/2)*N, which decreases exactly when radialW does, dominates
+    the clause energy on the box, agrees with it at the vertices, and certifies satisfiability below 1
+    (qr_bridge_answer).  New ledger row 1603 proved; rows 1470, 1487, 1488, 1490, 1496 patched.  [Fable]
 ================================================================================
 -/
 

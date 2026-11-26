@@ -1,6 +1,6 @@
 # PROGRESS — ASI NP Sheets 001–003 and Answer Groups A–B
 
-Generated 2026-11-26T00:13:00Z by GPT Astra (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-26T03:30:00Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -24,17 +24,17 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 | group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
 |---|---|---|---|---|---|---|---|---|---|
-| new tagged claims 073–101 | 0 | 29 | 13 | 12 | 2 | 2 | 44.8% | 55.2% | 51.7% |
+| new tagged claims 073–101 | 0 | 29 | 15 | 10 | 2 | 2 | 51.7% | 62.1% | 58.6% |
 | offered propositions 1–20 | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
-| **all** | **0** | **49** | **33** | **12** | **2** | **2** | **67.3%** | **73.5%** | **71.4%** |
+| **all** | **0** | **49** | **35** | **10** | **2** | **2** | **71.4%** | **77.6%** | **75.5%** |
 
 ## ANSWER GROUP A (B-001…B-087, ledger rows 1001…1087)
 
 | group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |
 |---|---|---|---|---|---|---|
-| B-001…B-087 | 9 | 78 | 53 | 13 | 12 | 67.9% |
+| B-001…B-087 | 9 | 78 | 55 | 11 | 12 | 70.5% |
 
-Remaining partial or open claims include B-006 (partlyProved), B-007 (partlyProved), B-008 (partlyProved), B-021 (partlyProved), B-032 (partlyProved), B-040 (openMatter), B-041 (openMatter), B-044 (partlyProved), B-048 (partlyProved), B-049 (partlyProved), B-050 (partlyProved), B-052 (openMatter), B-053 (openMatter), B-054 (openMatter), B-055 (openMatter), B-057 (openMatter), B-058 (openMatter), B-059 (openMatter), B-060 (partlyProved), B-061 (partlyProved), B-064 (openMatter), B-066 (partlyProved), B-072 (partlyProved), B-077 (openMatter), B-086 (openMatter).
+Remaining partial or open claims include B-007 (partlyProved), B-008 (partlyProved), B-032 (partlyProved), B-040 (openMatter), B-041 (openMatter), B-044 (partlyProved), B-048 (partlyProved), B-049 (partlyProved), B-050 (partlyProved), B-052 (openMatter), B-053 (openMatter), B-054 (openMatter), B-055 (openMatter), B-057 (openMatter), B-058 (openMatter), B-059 (openMatter), B-060 (partlyProved), B-061 (partlyProved), B-064 (openMatter), B-066 (partlyProved), B-072 (partlyProved), B-077 (openMatter), B-086 (openMatter).
 
 ## ANSWER GROUP B (B-088…B-140, ledger rows 1288…1340)
 
@@ -89,13 +89,11 @@ Remaining partial or open claims include B-090 (partlyProved), B-093 (openMatter
 | 1482 | partlyProved | V | Contractibility is offered as a causal explanation of a critical point. |
 | 1483 | partlyProved | M | Bias dynamics and a proved convergence criterion. |
 | 1486 | partlyProved | F | Full spectral wording of the maximum-principle argument. |
-| 1488 | partlyProved | M | Quantitative box-feasible dynamics for the modified energy. |
-| 1490 | partlyProved | F | Exact computational and clipping guarantees for a selected shifted-Hessian step. |
 | 1492 | partlyProved | F | Formal machine cost of verification with the specified encoding. |
 | 1493 | definitionEncoded | F | Implement and cost universal scheduling and witnessing; the stated halting rule has no NO case. |
 | 1496 | partlyProved | F | Full shifted spectrum statement together with the properly qualified minimum principle. |
 
-Residual classes: E: 1, F: 15, H: 6, M: 3, Q: 13, V: 3.
+Residual classes: E: 1, F: 14, H: 6, M: 2, Q: 13, V: 3.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)
