@@ -1,5 +1,13 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Sheet 003 verification
+
+Canonical SHA-256 `caf05af364dd37a2b2df843ad686799d9499043d314e07be17767ff1e1b81e39`. Lean 4.36.0 with Mathlib v4.36.0. AXIOM AUDIT PASSED: 1531 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms.
+
+The registry contains 919 active named theorems. All 875 entries from the concurrent main commit retain their identifiers. The integration adds 34 distinct proofs and ten newer degree-three escape-radius results, yielding 88 additional named entries relative to the 831-entry recovery checkpoint. The checked dependency archive contains 59,129 declarations, 1,978,634 typed edges, 417 claim rows and 109 question records. [Whole-file verification](https://github.com/bbarry88/001/actions/runs/45729784363)
+
+## Earlier snapshots
+
 ## Reconstructed checker verification
 
 Canonical SHA-256 `8adf4a3efd65ac86cbf686eff4822b54cb6c965731b998cfe4733e5116f3bdf1`. Lean 4.36.0. AXIOM AUDIT PASSED: 1343 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms.
