@@ -911,3 +911,13 @@ id	name	author	first_seen_utc
 910	np003_shifted_eigenvalue	GPT Astra	2026-11-25T23:32:41Z
 911	np003_shifted_axis_escape	GPT Astra	2026-11-25T23:32:41Z
 912	np003_actual_shifted_eigenvalue	GPT Astra	2026-11-25T23:32:41Z
+913	np003_layer_head_active	GPT Astra	2026-11-26T00:29:18Z
+914	np003_layer_propagates	GPT Astra	2026-11-26T00:29:18Z
+915	np003_layer_path_lower	GPT Astra	2026-11-26T00:29:18Z
+916	np003_layer_uniform	GPT Astra	2026-11-26T00:29:18Z
+917	np003_layered_escape_radius	GPT Astra	2026-11-26T00:29:18Z
+918	np003_layer_step_count	GPT Astra	2026-11-26T00:29:18Z
+919	np003_layer_occurrence_count	GPT Astra	2026-11-26T00:29:18Z
+920	np003_layer_degree_three	GPT Astra	2026-11-26T00:29:18Z
+921	np003_layer_literal_slots	GPT Astra	2026-11-26T00:29:18Z
+922	np003_layer_expected_barrier	GPT Astra	2026-11-26T00:29:18Z

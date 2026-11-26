@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-26T00:13:00Z by GPT Astra (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**909 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-26T00:29:18Z by GPT Astra (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**919 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -1607,6 +1607,60 @@ def np003Hessian {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ)
 ```
 
 ```lean
+abbrev NP003LayerRow := Bool × Bool × Bool
+```
+
+```lean
+def np003LayerWeight (a : NP003LayerRow) : ℕ :=
+  (if a.1 then 1 else 0) + (if a.2.1 then 1 else 0) + (if a.2.2 then 1 else 0)
+```
+
+```lean
+def np003LayerHead (a : NP003LayerRow) : ℕ :=
+  if a.1 || a.2.1 || a.2.2 then 0 else 1
+```
+
+```lean
+def np003LayerGuard (u v w : Bool) : ℕ := if !u || v || w then 0 else 1
+```
+
+```lean
+def np003LayerEdge (a b : NP003LayerRow) : ℕ :=
+  np003LayerGuard a.1 b.1 b.2.1 + np003LayerGuard a.2.1 b.2.1 b.2.2 +
+    np003LayerGuard a.2.2 b.2.2 b.1
+```
+
+```lean
+def np003LayerLinks (a : NP003LayerRow) : List NP003LayerRow → ℕ
+  | [] => 0
+  | b :: bs => np003LayerEdge a b + np003LayerLinks b bs
+```
+
+```lean
+def np003LayerMass : List NP003LayerRow → ℕ
+  | [] => 0
+  | b :: bs => np003LayerWeight b + np003LayerMass bs
+```
+
+```lean
+def np003LayerViolations (a : NP003LayerRow) (bs : List NP003LayerRow) : ℕ :=
+  np003LayerHead a + np003LayerLinks a bs
+```
+
+```lean
+/-- Flatten the three parent/child clauses of one transition in evaluation order. -/
+def np003LayerVarsStep (k : ℕ) : List (ℕ × Fin 3) :=
+  [(k, 0), (k+1, 0), (k+1, 1), (k, 1), (k+1, 1), (k+1, 2),
+   (k, 2), (k+1, 2), (k+1, 0)]
+```
+
+```lean
+def np003LayerVars : ℕ → List (ℕ × Fin 3)
+  | 0 => [(0, 0), (0, 1), (0, 2)]
+  | h + 1 => np003LayerVars h ++ np003LayerVarsStep h
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -2298,7 +2352,7 @@ def claimLedger : List LedgerEntry := [
     "ASI B-135. There are at most N+4M distinct supports before duplicate removal. This is O(N+M) in general and O(N) only when M=O(N). Fable 2026-11-25 (§84): both halves proved for all N and M. A pair of variables that share no clause has mixed coefficient identically zero (wMixed_eq_zero_of_no_shared_clause), and the unordered pairs that do share a clause number at most 3M - three per clause - while the triples number at most M (sharedPairs_card_le, sharedTriples_card_le), so the candidate count is at most N + 3M + M exactly as the sheet says."⟩,
   ⟨1336, proved, [``astra43_incidence_budget, ``wEnergy_diff_eq_sum_over_touched, ``touched_card_le, ``ClauseSystem.occ, ``ClauseSystem.mem_occ],
     "ASI B-136. At most nine incident clauses are affected at degree three. Scanning active supports is O(M) local evaluations after compaction. Exact arithmetic and preprocessing costs require a bit model. Fable 2026-11-25 (§86): proved in the form that matters. Only the clauses containing a perturbed variable change, so the energy difference is the sum over those clauses alone (wEnergy_diff_eq_sum_over_touched), and under a degree bound D those clauses number at most |T| * D - at most NINE for a 1-, 2- or 3-sparse move at D = 3 (touched_card_le). So one candidate costs O(1) clause evaluations for every N and M; the per-tick total then follows from the candidate count of B-135."⟩,
-  ⟨1337, provedRefined, [``np003_phase_flip, ``np003_nine_pinned_barrier, ``np003_guard_face, ``astra43_guard_three_flip_barrier, ``astra43_guard_endpoints],
+  ⟨1337, provedRefined, [``np003_layered_escape_radius, ``np003_layer_degree_three, ``np003_layer_expected_barrier, ``np003_phase_flip, ``np003_nine_pinned_barrier, ``np003_guard_face, ``astra43_guard_three_flip_barrier, ``astra43_guard_endpoints],
     "ASI B-137. A sign flip is feasible. A satisfiable 31-clause example has a nonsolution corner where no change of three Boolean coordinates lowers energy. Reparameterizing the box by cosines does not change its attainable energies."⟩,
   ⟨1338, proved, [``np003_crt_word, ``np003_crt_decode, ``np003_crt_clause],
     "ASI B-138. The explicit CRT selectors encode arbitrary Boolean literal flags in the first fifteen prime residues, fit in a single 64-bit word and evaluate clause violations by modular multiplication. No hardware throughput is inferred."⟩,
@@ -2406,7 +2460,7 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 100. With any subset of coordinates pinned at arbitrary values (including the walls), the Laplacian over the free coordinates vanishes. | Scope on merged evidence: NP-003 100. The free-face sum of pure second partials vanishes for arbitrary fixed outside coordinates."⟩,
   ⟨1501, provedRefined, [``bset_two_clause_xor, ``np003_complementary_pair, ``astra43_all_extracted_rows_preserve_solutions],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 101. (l1 ∨ l2) ∧ (¬l1 ∨ ¬l2) forces l1 ⊕ l2 = 1 (Boolean, exhaustive). The count of backbone variables found in a run (the second sentence) is an experiment and is open. | Scope on merged evidence: NP-003 101. Complementary residual binary clauses give exactly XOR. Shared variables alone give no parity equation. Wall assumptions are local to the face."⟩,
-  ⟨1709, partlyProved, [``astra43_guard_strict_neighbors, ``np003_guard_face],
+  ⟨1709, partlyProved, [``np003_layered_escape_radius, ``np003_layer_expected_barrier, ``astra43_guard_strict_neighbors, ``np003_guard_face],
     "NP-003 009. A strict nonsolution corner exists for up to three flips. No characterization of every local-search stall follows."⟩,
   ⟨1762, proved, [``np003_no_constant_decider, ``IsSatisfiable3_iff_formula3],
     "NP-003 062. The concrete domain admits SAT and UNSAT inputs at the same dimension; every constant answer fails."⟩
@@ -10236,6 +10290,85 @@ theorem np003_actual_shifted_eigenvalue {N M : ℕ} (hn : 0 < N)
     (S : ClauseSystem N M) (h : S.Distinct) (a : Fin M → ℝ) (x : Fin N → ℝ) (lam : ℝ) :
     let A := np003Hessian S a x - Matrix.diagonal (fun _ => lam)
     ∃ hA : A.IsHermitian, ∃ i, hA.eigenvalues i ≤ -lam := …(proof omitted)
+```
+
+### #913 `np003_layer_head_active` — PROVED — GPT Astra
+```lean
+theorem np003_layer_head_active (a : NP003LayerRow) :
+    np003LayerHead a = 0 → 0 < np003LayerWeight a := …(proof omitted)
+```
+
+### #914 `np003_layer_propagates` — PROVED — GPT Astra
+```lean
+theorem np003_layer_propagates (a b : NP003LayerRow) :
+    0 < np003LayerWeight a → np003LayerEdge a b = 0 → 0 < np003LayerWeight b := …(proof omitted)
+```
+
+### #915 `np003_layer_path_lower` — PROVED — GPT Astra
+```lean
+theorem np003_layer_path_lower (a : NP003LayerRow) (bs : List NP003LayerRow)
+    (ha : 0 < np003LayerWeight a) (hz : np003LayerLinks a bs = 0) :
+    bs.length + 1 ≤ np003LayerWeight a + np003LayerMass bs := …(proof omitted)
+```
+
+### #916 `np003_layer_uniform` — PROVED — GPT Astra
+```lean
+theorem np003_layer_uniform (a : NP003LayerRow) (h : ℕ) :
+    np003LayerLinks a (List.replicate h a) = h * np003LayerEdge a a ∧
+    np003LayerMass (List.replicate h a) = h * np003LayerWeight a := …(proof omitted)
+```
+
+### #917 `np003_layered_escape_radius` — PROVED — GPT Astra
+```lean
+/-- The corner violates one clause. Every assignment of weight at most h still violates
+    a clause, and the fixed first lane gives a satisfying assignment of weight h+1. -/
+theorem np003_layered_escape_radius (h : ℕ) :
+    let zero : NP003LayerRow := (false, false, false)
+    let path : NP003LayerRow := (true, false, false)
+    np003LayerViolations zero (List.replicate h zero) = 1 ∧
+    (∀ (a : NP003LayerRow) (bs : List NP003LayerRow), bs.length = h → np003LayerWeight a + np003LayerMass bs ≤ h →
+      1 ≤ np003LayerViolations a bs) ∧
+    np003LayerViolations path (List.replicate h path) = 0 ∧
+    np003LayerWeight path + np003LayerMass (List.replicate h path) = h + 1 := …(proof omitted)
+```
+
+### #918 `np003_layer_step_count` — PROVED — GPT Astra
+```lean
+theorem np003_layer_step_count (k l : ℕ) (i : Fin 3) :
+    (np003LayerVarsStep k).count (l, i) =
+      (if k = l then 1 else 0) + (if k+1 = l then 2 else 0) := …(proof omitted)
+```
+
+### #919 `np003_layer_occurrence_count` — PROVED — GPT Astra
+```lean
+theorem np003_layer_occurrence_count (h l : ℕ) (i : Fin 3) :
+    (np003LayerVars h).count (l, i) =
+      (if l = 0 then 1 else 0) + (if l < h then 1 else 0) +
+        (if 0 < l ∧ l ≤ h then 2 else 0) := …(proof omitted)
+```
+
+### #920 `np003_layer_degree_three` — PROVED — GPT Astra
+```lean
+theorem np003_layer_degree_three (h l : ℕ) (i : Fin 3) :
+    (np003LayerVars h).count (l, i) ≤ 3 := …(proof omitted)
+```
+
+### #921 `np003_layer_literal_slots` — PROVED — GPT Astra
+```lean
+theorem np003_layer_literal_slots (h : ℕ) :
+    (np003LayerVars h).length = 3 * (1 + 3 * h) := …(proof omitted)
+```
+
+### #922 `np003_layer_expected_barrier` — PROVED — GPT Astra
+```lean
+/-- For a real move on a corner face, use the finite distribution from Boolean
+    rounding. Every positive-mass vertex agrees with unchanged coordinates. -/
+theorem np003_layer_expected_barrier {ι : Type*} [Fintype ι] (h : ℕ)
+    (p : ι → ℝ) (hp : ∀ j, 0 ≤ p j) (hprob : ∑ j, p j = 1)
+    (a : ι → NP003LayerRow) (bs : ι → List NP003LayerRow)
+    (hlen : ∀ j, (bs j).length = h)
+    (hsupport : ∀ j, 0 < p j → np003LayerWeight (a j) + np003LayerMass (bs j) ≤ h) :
+    1 ≤ ∑ j, p j * (np003LayerViolations (a j) (bs j) : ℝ) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

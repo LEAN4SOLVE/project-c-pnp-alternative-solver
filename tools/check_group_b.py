@@ -17,6 +17,27 @@ def guards(n):
     return clauses
 
 
+def check_layered_radius():
+    for h in range(5):
+        clauses = [(1, 2, 3)]
+        for layer in range(h):
+            for lane in range(3):
+                parent = 3 * layer + lane + 1
+                row = 3 * (layer + 1)
+                clauses.append((-parent, row + lane + 1, row + (lane + 1) % 3 + 1))
+        variables = 3 * (h + 1)
+        assert len(clauses) == 1 + 3 * h
+        assert all(sum(abs(x) == i for clause in clauses for x in clause) <= 3
+                   for i in range(1, variables + 1))
+        masks = [(sum(1 << (i - 1) for i in c if i > 0),
+                  sum(1 << (-i - 1) for i in c if i < 0)) for c in clauses]
+        def violated(bits):
+            return sum(bits & pos == 0 and bits & neg == neg for pos, neg in masks)
+        assert violated(0) == 1
+        assert min(bits.bit_count() for bits in range(1 << variables) if violated(bits) == 0) == h + 1
+    print("Layered CNF: degree at most three and exact escape radius N/3 checked through 15 variables.")
+
+
 def check_guard_radius():
     for n in range(4, 11):
         formula = guards(n)
@@ -100,6 +121,7 @@ def check_pure_cover():
 
 
 if __name__ == "__main__":
+    check_layered_radius()
     check_guard_radius()
     check_sparse_barrier()
     check_degree_two()
