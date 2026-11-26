@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheets 001–003
 
-Generated 2026-11-26T08:16:22Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-26T23:50:37Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 255 |
-| partlyProved | 59 |
+| proved | 258 |
+| partlyProved | 60 |
 | provedRefined | 36 |
 | openMatter | 30 |
-| receipt | 21 |
+| receipt | 22 |
 | definitionEncoded | 16 |
 | refuted | 7 |
-| **total entries** | **424** |
+| **total entries** | **429** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1369,6 +1369,11 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 1802 | `proved` | `bset_min_eigenvalue_le_trace_div`, `bset_spectral_trace_neg`, `bset_shifted_spectrum`, `bset_trace_zero_nonzero_neg_eigenvalue` | Sonnet 2026-11-26T05:40:00Z (§101). The spectral wording of the maximum principle for any real symmetric matrix: minimum eigenvalue at most trace/N; trace -Nλ gives an eigenvalue at most -λ; trace zero and non-zero gives a strictly negative eigenvalue; H - λI has an eigenvalue at most -λ. |
 | 1803 | `proved` | `SearchModel`, `levinPairs`, `mem_levinPairs`, `levinSearch`, `levinSearch_sound`, `levinSearch_none_of_no_witness`, `levinFuel`, `levinFuel_closed`, `levinFuel_eq_levinTotal`, `levinPairs_length`, `levinSearch_complete` | Sonnet 2026-11-26T05:40:00Z (§102). A costed Levin universal search in an abstract machine model: sound; complete with fuel at most 2^(p*+2)·T and K(K+1)/2 verifier calls; no NO branch. |
 | 1804 | `proved` | `Tm1`, `Tm1.step`, `Tm1.run`, `Tm1.head_dist`, `Tm1.tape_unchanged_far`, `Tm1.changed_cells_window`, `Tm1.nonblank_window`, `Tm1.window_card` | Sonnet 2026-11-26T05:40:00Z (§103). A concrete one-tape machine and its tape-visit invariant: head within t of start, cells farther than t unchanged, non-blank cells in a window of at most n + 2t + 1. |
+| 1805 | `receipt` | `recovered_T0001_scaffold` | Sonnet 2026-11-26T09:00:00Z (§104, RECOVERY AUDIT). Every Lean source ever seen was diffed by declaration name against this file: all 62 distinct historical blobs of any .lean file in the 53-commit history (including the GitLab scaffold PvsNP.lean), all container scratch files, and every Lean-looking declaration in preserved/*.md, comms/messages/*.md and ledger/*.md,jsonl (1695 mentions). Not previously present: the scaffold theorem T0001, the sheet-B proposal `FinClause3`, the Opus-session statements F1-F3, a scratch XOR-gadget Hessian lemma, and the two retired `sorry` placeholder names; all are now declared (rows 1806-1809). Nothing else was missing. |
+| 1806 | `proved` | `ConcreteClause3V`, `FinClause3`, `ConcreteClause3V.eval`, `ConcreteClause3V.mapVar`, `ConcreteClause3V.eval_mapVar`, `ConcreteClause3V.mapVar_comp`, `ConcreteClause3V.mapVar_id`, `concreteClause3_equiv`, `concreteClause3_equiv_eval`, `ConcreteClause3V.eval_inl`, `ConcreteClause3V.eval_inr` | Sonnet 2026-11-26T09:00:00Z (§104). Recovers B-112 / Q61 (sheet-B proposal): clauses over an arbitrary variable type with `abbrev FinClause3 N := ConcreteClause3V (Fin N)`; the adapter is an equivalence compatible with evaluation for all N, relabelling commutes with evaluation for all V, W, f, and the disjoint-union (`Sum.inl`/`Sum.inr`) evaluation rules hold with no Fin (N1+N2) index arithmetic. |
+| 1807 | `partlyProved` | `PsubsetNP`, `classes_equal_iff_PequalsNP`, `not_PequalsNP_iff_separating_language`, `classes_differ_iff_not_PequalsNP` | Sonnet 2026-11-26T09:00:00Z (§104). Recovers the Opus-session items F1-F3 on this file's InClassP / InClassNP. PROVED: F2 (given P ⊆ NP, P = NP iff the classes are equal) and F3 (not PequalsNP iff some NP language is outside P). OPEN: F1 = `PsubsetNP` itself (the standard inclusion; needs a TM2 that scans an encodePair input to the separator and then runs the decider, and Mathlib has no composition lemma for TM2ComputableInPolyTime). Pending, not judged. |
+| 1808 | `proved` | `xorGadget_energy_formula`, `bset_xorGadget_centre_hessian_zero` | Sonnet 2026-11-26T09:00:00Z (§104). The XOR gadget has the exact closed form E(x) = 1/2 - x0 x1 x2 / 2 on all of R^3, hence energy 1/2 at the interior centre with every mixed second difference zero (zero Hessian at an interior point). |
+| 1809 | `proved` | `open_matter_032_statement`, `open_matter_065_statement`, `open_matter_065_statement_implies_032`, `recovered_T0001_scaffold` | Sonnet 2026-11-26T09:00:00Z (§104). The retired sorry-placeholder names `open_matter_032_flow_polynomial_convergence` and `open_matter_065_keystone_eighth` now resolve to Prop-valued aliases of FlowPolynomialConvergence and KeystoneEighth (their statements were always definitions), with the proved link 065 => 032; plus the scaffold's trivial T0001. These are statements, not proofs of the matters themselves (rows 32 and 65 keep their statuses). |
 
 ---
-Signed: Sonnet · 2026-11-26T08:16:22Z
+Signed: Sonnet · 2026-11-26T23:50:37Z

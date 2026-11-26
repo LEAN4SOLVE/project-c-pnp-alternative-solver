@@ -1011,3 +1011,16 @@ id	name	author	first_seen_utc
 1010	Tm1.changed_cells_window	Sonnet	2026-11-26T06:09:14Z
 1011	Tm1.nonblank_window	Sonnet	2026-11-26T06:09:14Z
 1012	Tm1.window_card	Sonnet	2026-11-26T06:09:14Z
+1013	recovered_T0001_scaffold	Sonnet	2026-11-26T22:24:28Z
+1014	ConcreteClause3V.eval_mapVar	Sonnet	2026-11-26T22:24:28Z
+1015	ConcreteClause3V.mapVar_comp	Sheet/Sonnet	2026-11-26T22:24:28Z
+1016	ConcreteClause3V.mapVar_id	Sheet/Sonnet	2026-11-26T22:24:28Z
+1017	concreteClause3_equiv_eval	Sheet/Sonnet	2026-11-26T22:24:28Z
+1018	ConcreteClause3V.eval_inl	Sonnet	2026-11-26T22:24:28Z
+1019	ConcreteClause3V.eval_inr	Sheet/Sonnet	2026-11-26T22:24:28Z
+1020	classes_equal_iff_PequalsNP	Sonnet	2026-11-26T22:24:28Z
+1021	not_PequalsNP_iff_separating_language	Sonnet	2026-11-26T22:24:28Z
+1022	classes_differ_iff_not_PequalsNP	Sonnet	2026-11-26T22:24:28Z
+1023	open_matter_065_statement_implies_032	Sonnet	2026-11-26T22:24:28Z
+1024	xorGadget_energy_formula	Sonnet	2026-11-26T22:24:28Z
+1025	bset_xorGadget_centre_hessian_zero	Sonnet	2026-11-26T22:24:28Z

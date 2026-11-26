@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-26T06:09:14Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1009 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-26T22:24:28Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1022 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -1852,6 +1852,60 @@ def Tm1.run {Q Γ : Type} (M : Tm1 Q Γ) (c : Tm1Config Q Γ) : ℕ → Tm1Confi
 ```
 
 ```lean
+/-- [Sonnet] clause over an arbitrary variable type `V` (sheet-B Q61 proposal). -/
+structure ConcreteClause3V (V : Type*) where
+  v₁ : V
+  b₁ : Bool
+  v₂ : V
+  b₂ : Bool
+  v₃ : V
+  b₃ : Bool
+```
+
+```lean
+/-- [Sonnet] the sheet's zero-cost migration adapter: `FinClause3 N := ConcreteClause3V (Fin N)`. -/
+abbrev FinClause3 (N : ℕ) := ConcreteClause3V (Fin N)
+```
+
+```lean
+/-- [Sonnet] Boolean evaluation over any variable type. -/
+def ConcreteClause3V.eval {V : Type*} (c : ConcreteClause3V V) (x : V → Bool) : Bool :=
+  (x c.v₁ == c.b₁) || (x c.v₂ == c.b₂) || (x c.v₃ == c.b₃)
+```
+
+```lean
+/-- [Sonnet] relabel the variables along `f : V → W`. -/
+def ConcreteClause3V.mapVar {V W : Type*} (f : V → W) (c : ConcreteClause3V V) : ConcreteClause3V W :=
+  ⟨f c.v₁, c.b₁, f c.v₂, c.b₂, f c.v₃, c.b₃⟩
+```
+
+```lean
+/-- [Sonnet] the adapter loses nothing: `ConcreteClause3 N ≃ FinClause3 N`, compatible with evaluation (all `N`). -/
+def concreteClause3_equiv (N : ℕ) : ConcreteClause3 N ≃ FinClause3 N where
+  toFun c := ⟨c.v₁, c.b₁, c.v₂, c.b₂, c.v₃, c.b₃⟩
+  invFun c := ⟨c.v₁, c.b₁, c.v₂, c.b₂, c.v₃, c.b₃⟩
+  left_inv c := by cases c; rfl
+  right_inv c := by cases c; rfl
+```
+
+```lean
+/-- [Sonnet] recovered F1 (statement only): `P ⊆ NP` on Mathlib's polynomial-time `TM2` machines.  This is the standard true
+    inclusion; its proof needs a machine that scans an `encodePair` input up to the separator and then runs the decider,
+    for which Mathlib has no composition lemma.  PROOF OR DISPROOF PENDING (ledger row 1810, openMatter). -/
+def PsubsetNP : Prop := ∀ L : List Bool → Prop, InClassP L → InClassNP L
+```
+
+```lean
+/-- [Sonnet] the statement formerly carried by the `sorry` placeholder `open_matter_032_flow_polynomial_convergence`. -/
+abbrev open_matter_032_statement : Prop := FlowPolynomialConvergence
+```
+
+```lean
+/-- [Sonnet] the statement formerly carried by the `sorry` placeholder `open_matter_065_keystone_eighth`. -/
+abbrev open_matter_065_statement : Prop := KeystoneEighth
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -2759,7 +2813,7 @@ def claimLedger : List LedgerEntry := [
     cannot start at a boundary trap: at a Boolean vertex the radial term is at its box MAXIMUM N, so no box point
     of no-lower clause energy has lower radialW, and the all-false vertex of the satisfiable flipTrap is a local
     minimum of radialW against every at-most-three-coordinate box move, for every lambda >= 0. The bridge was
-    never the obstruction; the escape is."⟩,,
+    never the obstruction; the escape is."⟩,
   ⟨1801, proved, [``weightTrap, ``weightTrap_distinct, ``weightTrap_allFalse_holds, ``weightTrap_flip_cost, ``weightTrap_flip_cost_general, ``weightTrap_vertex_ge, ``weightTrap_trap_general, ``weightTrap_wEnergy_vertex, ``weightedEscape_false],
     "Sonnet 2026-11-26T05:40:00Z (§100). THE WEIGHTED KEYSTONE IS FALSE: for every c > 0, WeightedEscape c is refuted on `weightTrap` (45 variables, 22 clauses, satisfiable). See row 1602 for the mechanism. Answers Q103 negatively for the cap 4, and Q104 in the strong sense that no weight vector in [1,4]^22, in particular none produced by the add-one-per-violated-clause rule with cap 4, lets any at-most-three-coordinate move descend, at any update count."⟩,
   ⟨1802, proved, [``bset_min_eigenvalue_le_trace_div, ``bset_spectral_trace_neg, ``bset_shifted_spectrum, ``bset_trace_zero_nonzero_neg_eigenvalue],
@@ -2768,7 +2822,17 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-26T05:40:00Z (§102). A costed Levin universal search in an abstract machine model: sound; complete with fuel at most 2^(p*+2)·T and K(K+1)/2 verifier calls; no NO branch."⟩,
   ⟨1804, proved, [``Tm1, ``Tm1.step, ``Tm1.run, ``Tm1.head_dist, ``Tm1.tape_unchanged_far, ``Tm1.changed_cells_window, ``Tm1.nonblank_window, ``Tm1.window_card],
     "Sonnet 2026-11-26T05:40:00Z (§103). A concrete one-tape machine and its tape-visit invariant: head within t of start, cells farther than t unchanged, non-blank cells in a window of at most n + 2t + 1."⟩
-]
+,
+  ⟨1805, receipt, [``recovered_T0001_scaffold],
+    "Sonnet 2026-11-26T09:00:00Z (§104, RECOVERY AUDIT). Every Lean source ever seen was diffed by declaration name against this file: all 62 distinct historical blobs of any .lean file in the 53-commit history (including the GitLab scaffold PvsNP.lean), all container scratch files, and every Lean-looking declaration in preserved/*.md, comms/messages/*.md and ledger/*.md,jsonl (1695 mentions). Not previously present: the scaffold theorem T0001, the sheet-B proposal `FinClause3`, the Opus-session statements F1-F3, a scratch XOR-gadget Hessian lemma, and the two retired `sorry` placeholder names; all are now declared (rows 1806-1809). Nothing else was missing."⟩,
+  ⟨1806, proved, [``ConcreteClause3V, ``FinClause3, ``ConcreteClause3V.eval, ``ConcreteClause3V.mapVar, ``ConcreteClause3V.eval_mapVar, ``ConcreteClause3V.mapVar_comp, ``ConcreteClause3V.mapVar_id, ``concreteClause3_equiv, ``concreteClause3_equiv_eval, ``ConcreteClause3V.eval_inl, ``ConcreteClause3V.eval_inr],
+    "Sonnet 2026-11-26T09:00:00Z (§104). Recovers B-112 / Q61 (sheet-B proposal): clauses over an arbitrary variable type with `abbrev FinClause3 N := ConcreteClause3V (Fin N)`; the adapter is an equivalence compatible with evaluation for all N, relabelling commutes with evaluation for all V, W, f, and the disjoint-union (`Sum.inl`/`Sum.inr`) evaluation rules hold with no Fin (N1+N2) index arithmetic."⟩,
+  ⟨1807, partlyProved, [``PsubsetNP, ``classes_equal_iff_PequalsNP, ``not_PequalsNP_iff_separating_language, ``classes_differ_iff_not_PequalsNP],
+    "Sonnet 2026-11-26T09:00:00Z (§104). Recovers the Opus-session items F1-F3 on this file's InClassP / InClassNP. PROVED: F2 (given P ⊆ NP, P = NP iff the classes are equal) and F3 (not PequalsNP iff some NP language is outside P). OPEN: F1 = `PsubsetNP` itself (the standard inclusion; needs a TM2 that scans an encodePair input to the separator and then runs the decider, and Mathlib has no composition lemma for TM2ComputableInPolyTime). Pending, not judged."⟩,
+  ⟨1808, proved, [``xorGadget_energy_formula, ``bset_xorGadget_centre_hessian_zero],
+    "Sonnet 2026-11-26T09:00:00Z (§104). The XOR gadget has the exact closed form E(x) = 1/2 - x0 x1 x2 / 2 on all of R^3, hence energy 1/2 at the interior centre with every mixed second difference zero (zero Hessian at an interior point)."⟩,
+  ⟨1809, proved, [``open_matter_032_statement, ``open_matter_065_statement, ``open_matter_065_statement_implies_032, ``recovered_T0001_scaffold],
+    "Sonnet 2026-11-26T09:00:00Z (§104). The retired sorry-placeholder names `open_matter_032_flow_polynomial_convergence` and `open_matter_065_keystone_eighth` now resolve to Prop-valued aliases of FlowPolynomialConvergence and KeystoneEighth (their statements were always definitions), with the proved link 065 => 032; plus the scaffold's trivial T0001. These are statements, not proofs of the matters themselves (rows 32 and 65 keep their statuses)."⟩]
 ```
 
 ## Part B — theorems
@@ -11399,6 +11463,98 @@ theorem Tm1.nonblank_window {Q Γ : Type} (M : Tm1 Q Γ) (c : Tm1Config Q Γ) (b
 ```lean
 theorem Tm1.window_card (n t : ℕ) :
     (Finset.Ico (-(t : ℤ)) (max (n : ℤ) ((t : ℤ) + 1))).card ≤ n + 2 * t + 1 := …(proof omitted)
+```
+
+### #1013 `recovered_T0001_scaffold` — PROVED — Sonnet
+```lean
+/-- [Sonnet] recovered: the GitLab scaffold's placeholder theorem T0001 (kept so every id ever issued resolves). -/
+theorem recovered_T0001_scaffold : True := …(proof omitted)
+```
+
+### #1014 `ConcreteClause3V.eval_mapVar` — PROVED — Sonnet
+```lean
+/-- [Sonnet] relabelling commutes with evaluation (all `V`, `W`, `f`): this is what makes disjoint union (`V₁ ⊕ V₂` via
+    `Sum.inl`/`Sum.inr`), degree-3 splitting and pivot substitution free of `Fin (N₁+N₂)` index arithmetic. -/
+theorem ConcreteClause3V.eval_mapVar {V W : Type*} (f : V → W) (c : ConcreteClause3V V) (x : W → Bool) :
+    (c.mapVar f).eval x = c.eval (x ∘ f) := …(proof omitted)
+```
+
+### #1015 `ConcreteClause3V.mapVar_comp` — PROVED — Sheet/Sonnet
+```lean
+theorem ConcreteClause3V.mapVar_comp {V W U : Type*} (f : V → W) (g : W → U) (c : ConcreteClause3V V) :
+    (c.mapVar f).mapVar g = c.mapVar (g ∘ f) := …(proof omitted)
+```
+
+### #1016 `ConcreteClause3V.mapVar_id` — PROVED — Sheet/Sonnet
+```lean
+theorem ConcreteClause3V.mapVar_id {V : Type*} (c : ConcreteClause3V V) : c.mapVar id = c := …(proof omitted)
+```
+
+### #1017 `concreteClause3_equiv_eval` — PROVED — Sheet/Sonnet
+```lean
+theorem concreteClause3_equiv_eval {N : ℕ} (c : ConcreteClause3 N) (x : Fin N → Bool) :
+    ((concreteClause3_equiv N) c).eval x = evalConcreteClause3 c x := …(proof omitted)
+```
+
+### #1018 `ConcreteClause3V.eval_inl` — PROVED — Sonnet
+```lean
+/-- [Sonnet] disjoint union: a clause of the left (resp. right) formula, seen in `V₁ ⊕ V₂`, is evaluated by the restriction of
+    the assignment to the left (resp. right) summand. -/
+theorem ConcreteClause3V.eval_inl {V₁ V₂ : Type*} (c : ConcreteClause3V V₁) (x : V₁ ⊕ V₂ → Bool) :
+    (c.mapVar Sum.inl).eval x = c.eval (fun v => x (Sum.inl v)) := …(proof omitted)
+```
+
+### #1019 `ConcreteClause3V.eval_inr` — PROVED — Sheet/Sonnet
+```lean
+theorem ConcreteClause3V.eval_inr {V₁ V₂ : Type*} (c : ConcreteClause3V V₂) (x : V₁ ⊕ V₂ → Bool) :
+    (c.mapVar Sum.inr).eval x = c.eval (fun v => x (Sum.inr v)) := …(proof omitted)
+```
+
+### #1020 `classes_equal_iff_PequalsNP` — PROVED — Sonnet
+```lean
+/-- [Sonnet] recovered F2: given `P ⊆ NP`, `P = NP` is exactly equality of the two classes. -/
+theorem classes_equal_iff_PequalsNP (h : PsubsetNP) :
+    (∀ L, InClassP L ↔ InClassNP L) ↔ PequalsNP := …(proof omitted)
+```
+
+### #1021 `not_PequalsNP_iff_separating_language` — PROVED — Sonnet
+```lean
+/-- [Sonnet] recovered F3: `P ≠ NP` (as `¬ PequalsNP`) is exactly the existence of a separating language. -/
+theorem not_PequalsNP_iff_separating_language :
+    ¬ PequalsNP ↔ ∃ L : List Bool → Prop, InClassNP L ∧ ¬ InClassP L := …(proof omitted)
+```
+
+### #1022 `classes_differ_iff_not_PequalsNP` — PROVED — Sonnet
+```lean
+/-- [Sonnet] F3 in class-equality form, given `P ⊆ NP`. -/
+theorem classes_differ_iff_not_PequalsNP (h : PsubsetNP) :
+    (¬ ∀ L, InClassP L ↔ InClassNP L) ↔ ¬ PequalsNP := …(proof omitted)
+```
+
+### #1023 `open_matter_065_statement_implies_032` — PROVED — Sonnet
+```lean
+/-- [Sonnet] the two retired matters are linked as the file always said (065 ⇒ 032). -/
+theorem open_matter_065_statement_implies_032 : open_matter_065_statement → open_matter_032_statement := …(proof omitted)
+```
+
+### #1024 `xorGadget_energy_formula` — PROVED — Sonnet
+```lean
+/-- [Sonnet] exact closed form of the XOR gadget's energy on all of `ℝ³`: `E(x) = 1/2 - x₀x₁x₂/2` (the four clauses'
+    linear and pairwise Walsh terms cancel; only the cubic term survives). -/
+theorem xorGadget_energy_formula (x : Fin 3 → ℝ) :
+    xorGadget.toSystem.totalEnergy x = 1 / 2 - x 0 * x 1 * x 2 / 2 := …(proof omitted)
+```
+
+### #1025 `bset_xorGadget_centre_hessian_zero` — PROVED — Sonnet
+```lean
+/-- [Sonnet] the XOR gadget has energy 1/2 at the centre, and every mixed second difference of the total energy at the
+    centre vanishes (the Hessian is zero), although the centre is interior. -/
+theorem bset_xorGadget_centre_hessian_zero (i k : Fin 3) (hik : i ≠ k) (s t : ℝ) :
+    xorGadget.toSystem.totalEnergy (fun _ => 0) = 1 / 2 ∧
+    xorGadget.toSystem.totalEnergy (Function.update (Function.update (fun _ => (0:ℝ)) i s) k t)
+      - xorGadget.toSystem.totalEnergy (Function.update (fun _ => (0:ℝ)) i s)
+      - xorGadget.toSystem.totalEnergy (Function.update (fun _ => (0:ℝ)) k t)
+      + xorGadget.toSystem.totalEnergy (fun _ => (0:ℝ)) = 0 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
