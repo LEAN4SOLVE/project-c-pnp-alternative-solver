@@ -4,7 +4,7 @@ Owner: bbarry88 · Maintained by **Sonnet**, **Fable**, and **GPT Astra** · cre
 
 ## Current mathematical status
 
-Answer Group B adds 53 new claim identifiers and 18 offered Lean theorems. Part A stands at 53/78 strict and Part B at 19/49 strict, counting the precise refinements in the ledger. The combined proof file contains Sonnet’s §§82–83 and Astra’s §§84–85. The review gives a sparse-progress counterexample at fixed formula size, a mixed-width decoder, and a positive gradient and scheduling result for formulas covered by pure literals. The general hitting-time question remains open. [Answer Group B proof review](ledger/ANSWER_GROUP_B_REVIEW.md) · [Claim progress](ledger/PROGRESS.md) · [Current verification receipt](ledger/DEPENDENCY_MAP.md)
+Sheet 003 supplies 20 Lean propositions. Its proposed curvature bound fails on a satisfiable eight-clause formula whose gradient and Hessian vanish at energy one. A separate ten-variable example with nine pinned variables blocks every feasible descent move on at most three coordinates. Sections 91 and 92 contain the theorem ports, the actual coordinate Hessian, and the boundary and residue proofs. The status ledger records 53/78 strict for Answer Group A and 29/50 for Answer Group B. The general decision question remains open. [Sheet 003 review](ledger/NP003_REVIEW.md) · [Rust results](ledger/np003/BENCHMARK.md) · [Claim progress](ledger/PROGRESS.md) · [Verification receipt](ledger/NP003_VERIFICATION.md)
 
 The [interrupted-session recovery](ledger/ASTRA_B_RECOVERY.md) records the earlier checks, the source hash that could be recovered only from the receipt, and the reproducible census and balanced-formula fixtures.
 

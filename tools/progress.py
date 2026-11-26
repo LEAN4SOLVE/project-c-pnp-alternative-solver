@@ -20,11 +20,12 @@ def tsv(name):
     return {int(r.split("\t")[0]): r.split("\t")[1:] for r in rows if r.strip()}
 EXC, RES = tsv("EXCLUSIONS.tsv"), tsv("RESIDUALS.tsv")
 SHEETS = [("SHEET 001", [("labeled claims 1-40", range(1, 41)), ("unlabeled assertions 101-113", range(101, 114)), ("sheet theorems 201-212", range(201, 213))]),
-          ("SHEET 002", [("labeled claims 41-72", range(41, 73)), ("sheet theorems 601-620", range(601, 621))])]
+          ("SHEET 002", [("labeled claims 41-72", range(41, 73)), ("sheet theorems 601-620", range(601, 621))]),
+          ("SHEET 003", [("new tagged claims 073–101", range(1473, 1502)), ("offered propositions 1–20", range(1401, 1421))])]
 groups = [g for _, gs in SHEETS for g in gs]
 NOT_LEAN = set("HEV")
 out = []; w = out.append
-w("# PROGRESS — ASI NP Sheet 001 (claims and theorems)"); w("")
+w("# PROGRESS — ASI NP Sheets 001–003 and Answer Groups A–B"); w("")
 w(f"Generated {stamp} by {signer} (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.")
 w("Every number below is recomputed from the ledger; nothing here is typed by hand."); w("")
 # Signed GPT Astra · 2026-11-25T05:40:47Z. Report proved negations separately.
@@ -62,7 +63,7 @@ for sname, gs in SHEETS:
 # --- B-set (ASI Answer Group A, B-001..B-087 = ledger rows 1001..1087).  Added by Fable 2026-11-25.
 # Rows whose status is `definitionEncoded` or `receipt` are not propositions and are not scored,
 # exactly as EXCLUSIONS.tsv treats the sheet items.
-for label, first, last, offset in [("A", 1, 87, 1000), ("B", 88, 140, 1200), ("SHEET 003 CLAIM", 73, 101, 1400)]:
+for label, first, last, offset in [("A", 1, 87, 1000), ("B", 88, 140, 1200)]:
     counts = collections.Counter()
     remaining = []
     for number in range(first, last + 1):
@@ -75,8 +76,8 @@ for label, first, last, offset in [("A", 1, 87, 1000), ("B", 88, 140, 1200), ("S
             counts["strict"] += 1
         else:
             counts["partly" if status == "partlyProved" else "open"] += 1
-            remaining.append(f"{number:03d} ({status})" if label.startswith("SHEET") else f"B-{number:03d} ({status})")
-    title = f"{first:03d}…{last:03d}" if label.startswith("SHEET") else f"B-{first:03d}…B-{last:03d}"
+            remaining.append(f"B-{number:03d} ({status})")
+    title = f"B-{first:03d}…B-{last:03d}"
     w(f"## ANSWER GROUP {label} ({title}, ledger rows {offset + first}…{offset + last})")
     w("")
     w("| group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |")

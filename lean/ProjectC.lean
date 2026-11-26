@@ -12849,6 +12849,348 @@ theorem bset_nonconstructive_needs_correctness :
   · rintro ⟨A, c, h⟩
     exact (h 0).1
 
+/-! # §93 [GPT Astra] Sheet 003 Hessians, guard faces and packed clause evaluation. -/
+
+noncomputable section
+open Real Matrix
+/-- The trace is the sum of the diagonal, including in dimension zero. -/
+theorem np003_trace {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ)
+    (hd : ∀ i, H i i = 0) : H.trace = 0 := by
+  simp [Matrix.trace, Matrix.diag_apply, hd]
+
+theorem np003_frobenius {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ) :
+    (H * H.transpose).trace = ∑ i, ∑ j, H i j ^ 2 := by
+  simp [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, pow_two]
+
+/-- An explicit negative-curvature direction. The branch chooses its second sign. -/
+theorem np003_pair_curvature {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ)
+    (i j : Fin N) (hii : H i i = 0) (hjj : H j j = 0)
+    (hs : H j i = H i j) (hn : H i j ≠ 0) :
+    let s : ℝ := if 0 < H i j then -1 else 1
+    let v := Pi.single i (1 : ℝ) + Pi.single j s
+    v ⬝ᵥ H.mulVec v = -2 * |H i j| ∧ v ⬝ᵥ H.mulVec v < 0 := by
+  dsimp only
+  generalize he : (if 0 < H i j then (-1 : ℝ) else 1) = s
+  have hform : (Pi.single i (1 : ℝ) + Pi.single j s) ⬝ᵥ
+      H.mulVec (Pi.single i 1 + Pi.single j s) = 2 * s * H i j := by
+    simp [Matrix.mulVec_add, add_dotProduct, dotProduct_add, Matrix.mulVec,
+      single_dotProduct, dotProduct_single, hii, hjj, hs] <;> ring
+  rw [hform]
+  by_cases hp : 0 < H i j
+  · simp [hp] at he
+    rw [← he, abs_of_pos hp]
+    constructor <;> linarith
+  · have hm : H i j < 0 := lt_of_le_of_ne (le_of_not_gt hp) hn
+    simp [hp] at he
+    rw [← he, abs_of_neg hm]
+    constructor <;> linarith
+
+theorem np003_hessian_not_psd {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ)
+    (i j : Fin N) (hd : ∀ k, H k k = 0) (hs : H j i = H i j)
+    (hn : H i j ≠ 0) : ¬ H.PosSemidef := by
+  intro h
+  let v : Fin N → ℝ := Pi.single i (1 : ℝ) + Pi.single j (if 0 < H i j then (-1 : ℝ) else 1)
+  have h0 : 0 ≤ v ⬝ᵥ H.mulVec v := by simpa using h.dotProduct_mulVec_nonneg v
+  exact (not_lt_of_ge h0) (np003_pair_curvature H i j (hd i) (hd j) hs hn).2
+
+/-- A complementary residual binary clause pair is exactly a parity constraint. -/
+theorem np003_complementary_pair (p q : Bool) :
+    ((p || q) && (!p || !q)) = (p ^^ q) := by cases p <;> cases q <;> decide
+
+/-- Every one of these feasible candidates leaves two untouched coordinates.
+The probability that both stay false is (1-p)^2. Conditional on that event
+the five-variable guard gadget has at least one violated clause. -/
+theorem np003_guard_sum_budget (L : ℕ) (p : ℝ) (after : Fin L → ℝ)
+    (hlower : ∀ i, (1-p)^2 ≤ after i) :
+    ∑ i, ((1-p)^3 + 30*p*(1-p)^2 - after i) ≤ (L : ℝ)*29*p*(1-p)^2 := by
+  calc
+    _ ≤ ∑ _i : Fin L, (29*p*(1-p)^2) := Finset.sum_le_sum fun i _ => by
+      nlinarith [hlower i]
+    _ = _ := by simp; ring
+
+theorem np003_no_zero_phase_exclusion : Real.cos (Real.pi / 2) = 0 := Real.cos_pi_div_two
+
+/-- The trace-zero matrix with zero diagonal and ones off diagonal maps (1,1,1)
+to twice itself. Ordinary unshifted power iteration can keep positive curvature. -/
+theorem np003_power_wrong_sign (H : Matrix (Fin 3) (Fin 3) ℝ)
+    (h : ∀ i j, H i j = if i = j then 0 else 1) :
+    H.mulVec (fun _ => 1) = fun _ => 2 := by
+  ext i
+  fin_cases i <;> norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, h]
+
+/-- Under the weaker trace-only hypothesis PSD would force every diagonal
+to be zero, so a nonzero off-diagonal is impossible. -/
+theorem np003_trace_zero_not_psd {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ)
+    (i j : Fin N) (ht : H.trace = 0) (hs : H j i = H i j) (hn : H i j ≠ 0) :
+    ¬ H.PosSemidef := by
+  intro hp
+  have hsum : ∑ k, H k k = 0 := ht
+  have hd (k : Fin N) : H k k = 0 := by
+    have hk : H k k ≤ ∑ a, H a a :=
+      Finset.single_le_sum (f := fun a => H a a) (fun a _ => hp.diag_nonneg) (Finset.mem_univ k)
+    exact le_antisymm (hsum ▸ hk) hp.diag_nonneg
+  exact np003_hessian_not_psd H i j hd hs hn hp
+
+theorem np003_trace_only_pair_counterexample :
+    (2:ℝ)+2+(-4)=0 ∧ (2:ℝ)+2-2*|1| > 0 := by norm_num
+
+/-- Antipodal evaluation cancels the odd terms of any cubic on a line. -/
+theorem np003_cubic_antipodal (c g q r s : ℝ) :
+    min (c+g*s+q*s^2+r*s^3) (c-g*s+q*s^2-r*s^3) ≤ c+q*s^2 := by
+  rcases le_total (g*s+r*s^3) 0 with h | h
+  · exact (min_le_left _ _).trans (by linarith)
+  · exact (min_le_right _ _).trans (by linarith)
+theorem np003_phase_flip (t : ℝ) :
+    Real.cos (t + Real.pi) = - Real.cos t ∧ Real.cos t ^ 2 + Real.sin t ^ 2 = 1 := by
+  exact ⟨Real.cos_add_pi t, Real.cos_sq_add_sin_sq t⟩
+
+/-- Averaging the actual real eigenvalues rather than assuming a scalar minimum. -/
+theorem np003_shifted_eigenvalue {N : ℕ} (hn : 0 < N) (A : Matrix (Fin N) (Fin N) ℝ)
+    (hA : A.IsHermitian) (lam : ℝ) (ht : A.trace = -(N : ℝ)*lam) :
+    ∃ i, hA.eigenvalues i ≤ -lam := by
+  have hsum : ∑ i, hA.eigenvalues i = A.trace := by simpa using hA.trace_eq_sum_eigenvalues.symm
+  have hconst : (∑ _i : Fin N, -lam) = -(N : ℝ)*lam := by simp [neg_mul]
+  have nonempty : (Finset.univ : Finset (Fin N)).Nonempty := ⟨⟨0,hn⟩, Finset.mem_univ _⟩
+  obtain ⟨i, _, hi⟩ := Finset.exists_le_of_sum_le nonempty (hsum.trans (ht.trans hconst.symm)).le
+  exact ⟨i, hi⟩
+
+/-- Fifteen independently addressable residues in one unsigned 64-bit word. -/
+def np003Prime : Fin 15 → ℕ := ![2,3,5,7,11,13,17,19,23,29,31,37,41,43,47]
+def np003Modulus : ℕ := 614889782588491410
+def np003Selector : Fin 15 → ℕ := ![307444891294245705,204963260862830470,368933869553094846,175682795025283260,503091640299674790,236496070226342850,108509961633263190,64725240272472780,294077722107539370,21203095951327290,277692159878673540,332372855453238600,59989247081804040,171597148629346440,562558737261811290]
+
+theorem np003_crt_table : ∀ i j : Fin 15,
+    np003Selector j % np003Prime i = (if j = i then 1 else 0) := by decide +kernel
+
+theorem np003_crt_moduli : ∀ i : Fin 15, np003Prime i ∣ np003Modulus ∧ 1 < np003Prime i := by
+  decide +kernel
+
+def np003Pack (bits : Fin 15 → Bool) : ℕ :=
+  (∑ j, if bits j then np003Selector j else 0) % np003Modulus
+
+theorem np003_crt_word (bits : Fin 15 → Bool) : np003Pack bits < 2^64 :=
+  lt_trans (Nat.mod_lt _ (by decide : 0 < np003Modulus)) (by decide)
+
+theorem np003_crt_decode (bits : Fin 15 → Bool) (i : Fin 15) :
+    np003Pack bits % np003Prime i = (bits i).toNat := by
+  let f : Fin 15 → ℕ := fun j => if bits j then np003Selector j else 0
+  have h : (∑ j, f j) ≡ f i [MOD np003Prime i] :=
+    Nat.sum_modEq_single (by simp) (by
+      intro j _ hj
+      change f j % np003Prime i = 0 % np003Prime i
+      cases hjb : bits j <;> simp [f, hjb, np003_crt_table, hj])
+  have proj : ∀ z : ℕ, z % np003Modulus % np003Prime i = z % np003Prime i :=
+    fun z => Nat.mod_mod_of_dvd z (np003_crt_moduli i).1
+  change (∑ j, f j) % np003Modulus % np003Prime i = _
+  rw [proj, show (∑ j, f j) % np003Prime i = f i % np003Prime i from h]
+  cases hb : bits i <;> simp [f, hb, np003_crt_table]
+
+/-- Multiply three packed literal-falsity words modulo the joint modulus.
+One residue gives the violated-clause bit for that particular assignment. -/
+theorem np003_crt_clause (a b c : Fin 15 → Bool) (i : Fin 15) :
+    ((np003Pack a * np003Pack b * np003Pack c) % np003Modulus) % np003Prime i =
+      (a i && b i && c i).toNat := by
+  rw [Nat.mod_mod_of_dvd _ (np003_crt_moduli i).1]
+  have conv (bits : Fin 15 → Bool) : np003Pack bits ≡ (bits i).toNat [MOD np003Prime i] := by
+    change _ = _ % _
+    rw [np003_crt_decode, Nat.mod_eq_of_lt (by cases h : bits i <;> simp [Bool.toNat] <;> have := (np003_crt_moduli i).2 <;> omega)]
+  have he := ((conv a).mul (conv b)).mul (conv c)
+  change _ % np003Prime i = _ % np003Prime i at he
+  rw [he]
+  have hi := (np003_crt_moduli i).2
+  cases ha : a i <;> cases hb : b i <;> cases hc : c i <;> simp [Nat.mod_eq_of_lt hi]
+
+
+/-- Coordinate derivative of the actual fixed-weight energy, at every real input. -/
+theorem np003_energy_axis {N M : ℕ} (S : ClauseSystem N M) (h : S.Distinct)
+    (a : Fin M → ℝ) (x : Fin N → ℝ) (i : Fin N) (t : ℝ) :
+    HasDerivAt (fun u => S.wEnergy a (Function.update x i u)) (wGrad S a x i) t := by
+  simp_rw [wEnergy_update_exact S h a x i]
+  rw [wGrad_eq_neg_force S h]
+  convert (hasDerivAt_const t (S.wEnergy a x)).sub
+    (((hasDerivAt_id t).sub_const (x i)).mul_const (S.force a x i)) using 1 <;> simp <;> funext u <;> rfl
+
+/-- The entry (i,j) differentiates the i-th coordinate derivative in coordinate j. -/
+def np003Hessian {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
+  fun i j => deriv (fun u => wGrad S a (Function.update x j u) i) (x j)
+
+theorem np003_hessian_diag {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) (i : Fin N) : np003Hessian S a x i i = 0 := by
+  simp [np003Hessian, wGrad_update_self]
+
+theorem np003_hessian_offdiag {N M : ℕ} (S : ClauseSystem N M) (h : S.Distinct)
+    (a : Fin M → ℝ) (x : Fin N → ℝ) {i j : Fin N} (hne : j ≠ i) :
+    np003Hessian S a x i j = wMixed' S a x i j := by
+  unfold np003Hessian
+  simp_rw [wGrad_update_exact S h a x hne]
+  have d := (hasDerivAt_const (x j) (wGrad S a x i)).add
+    (((hasDerivAt_id (x j)).sub_const (x j)).mul_const (wMixed' S a x i j))
+  simpa using d.deriv
+
+theorem np003_hessian_symmetric {N M : ℕ} (S : ClauseSystem N M) (h : S.Distinct)
+    (a : Fin M → ℝ) (x : Fin N → ℝ) (i j : Fin N) :
+    np003Hessian S a x j i = np003Hessian S a x i j := by
+  by_cases he : i = j
+  · subst j; rfl
+  rw [np003_hessian_offdiag S h a x he, np003_hessian_offdiag S h a x (Ne.symm he)]
+  unfold wMixed' wGrad
+  simp_rw [Function.update_comm he]
+  ring
+
+theorem np003_actual_hessian_not_psd {N M : ℕ} (S : ClauseSystem N M) (h : S.Distinct)
+    (a : Fin M → ℝ) (x : Fin N → ℝ) (i j : Fin N) (hn : np003Hessian S a x i j ≠ 0) :
+    ¬ (np003Hessian S a x).PosSemidef :=
+  np003_hessian_not_psd _ i j (np003_hessian_diag S a x) (np003_hessian_symmetric S h a x i j) hn
+
+/-- Holding all complementary coordinates fixed gives the same pure second partial
+on free axes. The sum on an arbitrary (also empty) free face is zero. -/
+theorem np003_face_laplacian {N M : ℕ} (S : ClauseSystem N M) (a : Fin M → ℝ)
+    (x : Fin N → ℝ) (free : Finset (Fin N)) :
+    ∑ i ∈ free, np003Hessian S a x i i = 0 := by simp [np003_hessian_diag]
+
+/-- On this concrete SAT input the true gradient and the whole Hessian vanish
+at the origin, above the rounding threshold. -/
+theorem np003_flat_satisfiable :
+    astraB_doubleParity.satisfiable ∧
+    astraB_doubleParity.toSystem.totalEnergy (fun _ => 0) = 1 ∧
+    (∀ i : Fin 3, wGrad astraB_doubleParity.toSystem (fun _ => 1) (fun _ => 0) i = 0) ∧
+    np003Hessian astraB_doubleParity.toSystem (fun _ => 1) (fun _ => 0) = 0 := by
+  have unit : ∀ x, astraB_doubleParity.toSystem.wEnergy (fun _ => 1) x = 1-x 0*x 1*x 2 := by
+    intro x
+    simpa [ClauseSystem.wEnergy, ClauseSystem.totalEnergy] using astraB_doubleParity_energy x
+  refine ⟨astraB_doubleParity_sat, by simp [astraB_doubleParity_energy], ?_, ?_⟩
+  · intro i; fin_cases i <;> norm_num [wGrad, unit, Function.update]
+  · ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [np003Hessian, wGrad, unit, Function.update]
+
+/-- Any distribution supported on the vertices of a three-coordinate face
+at the all-false guard corner strictly increases energy if it leaves the corner
+with positive probability. No product-independence assumption is necessary. -/
+theorem np003_guard_face (w : Fin 32 → ℝ) (hw : ∀ m, 0 ≤ w m) (hs : ∑ m, w m = 1)
+    (hsupp : ∀ m, 3 < astra43ChangedBits m.val → w m = 0) :
+    1 + 2 * (∑ m, if 0 < astra43ChangedBits m.val then w m else 0)
+      ≤ ∑ m, w m * (astra43GuardViolations m.val : ℝ) := by
+  have step (m : Fin 32) :
+      w m + 2*(if 0 < astra43ChangedBits m.val then w m else 0)
+        ≤ w m * (astra43GuardViolations m.val : ℝ) := by
+    by_cases h3 : astra43ChangedBits m.val ≤ 3
+    · by_cases hz : 0 < astra43ChangedBits m.val
+      · rw [if_pos hz]
+        have hb : (3 : ℝ) ≤ astra43GuardViolations m.val := by
+          exact_mod_cast astra43_guard_strict_neighbors m hz h3
+        nlinarith [mul_nonneg (hw m) (sub_nonneg.mpr hb)]
+      · rw [if_neg hz]
+        have hb : (1 : ℝ) ≤ astra43GuardViolations m.val := by exact_mod_cast astra43_guard_three_flip_barrier m h3
+        nlinarith [mul_nonneg (hw m) (sub_nonneg.mpr hb)]
+    · simp [hsupp m (lt_of_not_ge h3)]
+  simpa only [Finset.sum_add_distrib, ← Finset.mul_sum, hs] using
+    (Finset.sum_le_sum (s := Finset.univ) (fun m _ => step m))
+
+/-- The witness-only stopping condition never accepts a candidate for the full cube. -/
+theorem np003_no_witness_stop (candidate : ℕ → Fin 3 → Bool) :
+    ¬ ∃ t, evalConcreteFormula3 cube8 (candidate t) = true := by
+  rintro ⟨t, ht⟩
+  exact cube8_unsatisfiable ⟨candidate t, ht⟩
+
+theorem np003_no_constant_decider (v : Bool) :
+    ¬ (∀ F : List (ConcreteClause3 3), v = true ↔ IsSatisfiable3 F) := by
+  intro h
+  have hv : v = true := (h []).2 ⟨fun _ => false, rfl⟩
+  exact cube8_unsatisfiable ((h cube8).1 hv)
+
+/-- The quantified predicate must include correctness as well as runtime. -/
+theorem np003_quantifier_negation {P X : Type*} (good : P → ℕ → X → Prop) :
+    (¬ ∀ p k, ∃ x, ¬ good p k x) ↔ ∃ p k, ∀ x, good p k x := by
+  classical
+  simp only [Classical.not_forall, not_exists, Classical.not_not]
+
+/-- A four-way conditioning bound for two untouched coordinates. All energy
+values are nonnegative; with both untouched coordinates false the guard costs ≥ 1. -/
+theorem np003_guard_two_untouched (p A B C D : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1)
+    (ha : 1 ≤ A) (hb : 0 ≤ B) (hc : 0 ≤ C) (hd : 0 ≤ D) :
+    (1-p)^2 ≤ (1-p)^2*A + p*(1-p)*B + (1-p)*p*C + p^2*D := by
+  have hp : 0 ≤ 1-p := by linarith
+  nlinarith [mul_nonneg (sq_nonneg (1-p)) (sub_nonneg.mpr ha),
+    mul_nonneg (mul_nonneg h0 hp) hb, mul_nonneg (mul_nonneg hp h0) hc,
+    mul_nonneg (sq_nonneg p) hd]
+
+/-- For any fixed finite candidate budget, choose an interior start close enough
+to the guard corner that all candidate reductions together fall short of its energy. -/
+theorem np003_guard_no_uniform_aggregate (L : ℕ) :
+    ∃ p : ℝ, 0 < p ∧ p ≤ 1/4 ∧
+      ∀ after : Fin L → ℝ, (∀ i, (1-p)^2 ≤ after i) →
+      ∑ i, ((1-p)^3 + 30*p*(1-p)^2 - after i) < (1-p)^3 + 30*p*(1-p)^2 := by
+  let p : ℝ := 1 / (100*((L : ℝ)+1))
+  have hL : 0 ≤ (L : ℝ) := Nat.cast_nonneg _
+  have hden : 0 < 100*((L:ℝ)+1) := by linarith
+  have hpos : 0 < p := one_div_pos.mpr hden
+  have hsmall : p ≤ 1/4 := by
+    dsimp [p]; apply (div_le_iff₀ hden).2; linarith
+  have hprod : p*(100*((L:ℝ)+1)) = 1 := by dsimp [p]; field_simp
+  refine ⟨p,hpos,hsmall,?_⟩
+  intro after ha
+  have ub := np003_guard_sum_budget L p after ha
+  have hfac : (1-p)^2 ≤ 1 := by nlinarith [mul_nonneg hpos.le (show 0 ≤ 2-p by linarith)]
+  have hrate : (L:ℝ)*29*p < 1 := by nlinarith
+  have hnon : 0 ≤ (L:ℝ)*29*p := by positivity
+  exact lt_trans (lt_of_le_of_lt (ub.trans (by simpa using mul_le_mul_of_nonneg_left hfac hnon)) hrate)
+    (astra43_guard_diagonal_above_one p hpos hsmall)
+
+/-- Two disjoint copies give exactly nine pinned spins among ten active spins.
+Start block A on mask 0. In block B pin four true and mix masks 15 and 31.
+Every feasible change of at most three coordinates has the displayed bound;
+the second block may even be replaced by an arbitrary probability distribution. -/
+theorem np003_nine_pinned_barrier (p : ℝ) (w u : Fin 32 → ℝ)
+    (hw : ∀ m, 0 ≤ w m) (hu : ∀ m, 0 ≤ u m) (hs : ∑ m, w m = 1)
+    (hsupp : ∀ m, 3 < astra43ChangedBits m.val → w m = 0) :
+    (astra43GuardViolations 0 : ℝ) + (1-p)*(astra43GuardViolations 15 : ℝ) +
+      p*(astra43GuardViolations 31 : ℝ) ≤
+      ∑ m, w m*(astra43GuardViolations m.val : ℝ) +
+      ∑ m, u m*(astra43GuardViolations m.val : ℝ) := by
+  obtain ⟨h0,h31,h15⟩ := astra43_guard_endpoints
+  rw [h0,h15,h31]
+  have hf := np003_guard_face w hw hs hsupp
+  have hdist : 0 ≤ ∑ m : Fin 32, if 0 < astra43ChangedBits m.val then w m else 0 :=
+    Finset.sum_nonneg (fun m _ => by split <;> first | exact hw m | exact le_rfl)
+  have hsecond : 0 ≤ ∑ m, u m*(astra43GuardViolations m.val : ℝ) :=
+    Finset.sum_nonneg (fun m _ => mul_nonneg (hu m) (Nat.cast_nonneg _))
+  push_cast
+  linarith
+
+/-- On any coordinate line, the radial term outside that coordinate is constant.
+The best of the two realizable antipodal steps lowers the shifted potential by
+at least lam*s²/2 whenever lam>0 and s is nonzero. -/
+theorem np003_shifted_axis_escape {N M : ℕ} (S : ClauseSystem N M) (h : S.Distinct)
+    (a : Fin M → ℝ) (x : Fin N → ℝ) (i : Fin N) (s lam : ℝ) :
+    let U := fun t => S.wEnergy a (Function.update x i t) - lam/2 *
+      ((∑ j ∈ Finset.univ.erase i, (x j)^2) + t^2)
+    min (U (x i + s)) (U (x i - s)) ≤ U (x i) - lam/2*s^2 := by
+  dsimp only
+  simp_rw [wEnergy_update_exact S h a x i]
+  rcases le_total ((S.force a x i + lam * x i)*s) 0 with hs | hs
+  · exact (min_le_right _ _).trans (by nlinarith)
+  · exact (min_le_left _ _).trans (by nlinarith)
+
+/-- The radial shift subtracts lam on each pure second partial. -/
+theorem np003_actual_shifted_eigenvalue {N M : ℕ} (hn : 0 < N)
+    (S : ClauseSystem N M) (h : S.Distinct) (a : Fin M → ℝ) (x : Fin N → ℝ) (lam : ℝ) :
+    let A := np003Hessian S a x - Matrix.diagonal (fun _ => lam)
+    ∃ hA : A.IsHermitian, ∃ i, hA.eigenvalues i ≤ -lam := by
+  dsimp only
+  let A := np003Hessian S a x - Matrix.diagonal (fun _ => lam)
+  have hs : A.IsHermitian := by
+    apply Matrix.IsHermitian.ext
+    intro i j
+    by_cases eq : i = j
+    · subst j; simp [A]
+    · simp [A, Matrix.diagonal_apply_ne, eq, Ne.symm eq, np003_hessian_symmetric S h a x i j]
+  refine ⟨hs, np003_shifted_eigenvalue hn A hs lam ?_⟩
+  simp [A, np003_trace _ (np003_hessian_diag S a x), Matrix.trace_diagonal, neg_mul]
+
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -13544,12 +13886,12 @@ def claimLedger : List LedgerEntry := [
     "ASI B-135. There are at most N+4M distinct supports before duplicate removal. This is O(N+M) in general and O(N) only when M=O(N). Fable 2026-11-25 (§84): both halves proved for all N and M. A pair of variables that share no clause has mixed coefficient identically zero (wMixed_eq_zero_of_no_shared_clause), and the unordered pairs that do share a clause number at most 3M - three per clause - while the triples number at most M (sharedPairs_card_le, sharedTriples_card_le), so the candidate count is at most N + 3M + M exactly as the sheet says."⟩,
   ⟨1336, proved, [``astra43_incidence_budget, ``wEnergy_diff_eq_sum_over_touched, ``touched_card_le, ``ClauseSystem.occ, ``ClauseSystem.mem_occ],
     "ASI B-136. At most nine incident clauses are affected at degree three. Scanning active supports is O(M) local evaluations after compaction. Exact arithmetic and preprocessing costs require a bit model. Fable 2026-11-25 (§86): proved in the form that matters. Only the clauses containing a perturbed variable change, so the energy difference is the sum over those clauses alone (wEnergy_diff_eq_sum_over_touched), and under a degree bound D those clauses number at most |T| * D - at most NINE for a 1-, 2- or 3-sparse move at D = 3 (touched_card_le). So one candidate costs O(1) clause evaluations for every N and M; the per-tick total then follows from the candidate count of B-135."⟩,
-  ⟨1337, partlyProved, [``astra43_guard_three_flip_barrier, ``astra43_guard_endpoints],
+  ⟨1337, provedRefined, [``np003_phase_flip, ``np003_nine_pinned_barrier, ``np003_guard_face, ``astra43_guard_three_flip_barrier, ``astra43_guard_endpoints],
     "ASI B-137. A sign flip is feasible. A satisfiable 31-clause example has a nonsolution corner where no change of three Boolean coordinates lowers energy. Reparameterizing the box by cosines does not change its attainable energies."⟩,
-  ⟨1338, openMatter, [],
-    "ASI B-138. The product of the fifteen primes fits in a 64-bit unsigned word. A representation by residues alone does not implement independent lane tests or certify a speedup."⟩,
-  ⟨1339, provedRefined, [``layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation, ``astra43_guard_three_flip_barrier, ``astra43_guard_diagonal_above_one, ``astra43_negative_order_to_zero, ``sparse_pigeonhole_drop, ``sparse_descent_exists, ``sparse_candidate_count],
-    "ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct. Fable 2026-11-25 (§86): restated so that it is about STEPS, and then proved. The sheet's pigeonhole splits one dense displacement s - x into pieces that are not separately realisable moves, as Sonnet noted. The correct statement is over the drops of the available sparse moves themselves: if K moves have drops summing to at most -E then one of them drops by at least E/K (sparse_pigeonhole_drop, explicit finite index). With §85/§86 the moves exist and are 1-, 2- or 3-sparse; what is still open - and is the Keystone - is that their drops SUM to at most -E, which the dense identity does not give."⟩,
+  ⟨1338, proved, [``np003_crt_word, ``np003_crt_decode, ``np003_crt_clause],
+    "ASI B-138. The explicit CRT selectors encode arbitrary Boolean literal flags in the first fifteen prime residues, fit in a single 64-bit word and evaluate clause violations by modular multiplication. No hardware throughput is inferred."⟩,
+  ⟨1339, provedRefined, [``np003_guard_no_uniform_aggregate, ``np003_guard_two_untouched, ``layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation, ``astra43_guard_three_flip_barrier, ``astra43_guard_diagonal_above_one, ``astra43_negative_order_to_zero, ``sparse_pigeonhole_drop, ``sparse_descent_exists, ``sparse_candidate_count],
+    "ASI B-139. Strict interior descent does not guarantee an inverse-polynomial sparse drop. The accompanying fixed-size family of interior starts rules out a uniform positive drop even with unweighted energy at least one. The split or algorithm-specific question remains distinct. Fable 2026-11-25 (§86): restated so that it is about STEPS, and then proved. The sheet's pigeonhole splits one dense displacement s - x into pieces that are not separately realisable moves, as Sonnet noted. The correct statement is over the drops of the available sparse moves themselves: if K moves have drops summing to at most -E then one of them drops by at least E/K (sparse_pigeonhole_drop, explicit finite index). With §85/§86 the moves exist and are 1-, 2- or 3-sparse; Section 92 rules out a total reduction at least E for any fixed finite budget of sparse candidates at arbitrary interior starts. Restricted reachable trajectories remain open."⟩,
   ⟨1340, partlyProved, [``bset_decoder_zero_violations, ``astra_gap_one_threshold_sharp, ``layer43_thm30_the_150th_projectC_and_655th_thread_grand_capstone, ``bset_decode_correct, ``shield_keystones_iff, ``astraB_doubleParity_flow_never_hits],
     "ASI B-140. A hit below one suffices for deterministic decoding. Restarts and hitting-volume hypotheses cannot be discarded without proving that the chosen start reaches that threshold."⟩,
   ⟨1401, proved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P],
@@ -13595,63 +13937,67 @@ def claimLedger : List LedgerEntry := [
   ⟨1470, openMatter, [],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 Part III table. The five proof paths and their probabilities (C-1 1.05%, C-2 0.35%, C-3 0.25%, C-4 58.35%, C-5 40.00%) are not mathematical statements; the keystone lemmas Keystone_C1..C5 are open matters of the same kind as K-1..K-5 of earlier sheets. The router pnp_theory_thm16 is pure logic."⟩,
   ⟨1473, partlyProved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P, ``bset_hardware_simulation_quadratic, ``bset_hardware_cost_ge_size],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 073. The simulation-cost arithmetic of the circuit-to-machine direction is proved (§91, §92). The equivalence P = P-uniform polynomial-size circuits is a literature theorem; this file has no circuit model, so the equivalence itself is not formalised here."⟩,
-  ⟨1474, partlyProved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P, ``pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone, ``bset_hardware_simulation_quadratic],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 074. T_TM ≤ 2 N^max(c_gen, c_space+c_time) is proved (arithmetic). Claim 074 uses S*D and claim 078 uses S^2*D; both are proved from their stated hypotheses, and either way the exponent is a fixed constant. That a hardware model of the ASI's kind is simulated at those costs depends on the hardware model, which is not formalised."⟩,
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 073. The simulation-cost arithmetic of the circuit-to-machine direction is proved (§91, §92). The equivalence P = P-uniform polynomial-size circuits is a literature theorem; this file has no circuit model, so the equivalence itself is not formalised here. | Scope on merged evidence: NP-003 073. The discrete P-uniform Boolean circuit characterization is standard. The port proves the numerical simulation budget; the TM/circuit translations are external."⟩,
+  ⟨1474, partlyProved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P, ``pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone, ``bset_hardware_simulation_quadratic, ``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 074. T_TM ≤ 2 N^max(c_gen, c_space+c_time) is proved (arithmetic). Claim 074 uses S*D and claim 078 uses S^2*D; both are proved from their stated hypotheses, and either way the exponent is a fixed constant. That a hardware model of the ASI's kind is simulated at those costs depends on the hardware model, which is not formalised. | Scope on merged evidence: NP-003 074. Conditional budget only. Uniform construction, finite-bit evaluation, correctness on YES and NO and a worst-case bound must all be supplied."⟩,
   ⟨1475, openMatter, [],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 075. A list of proof techniques (duality, compactness, the probabilistic method, ...), not a mathematical statement. Nothing to prove or refute."⟩,
-  ⟨1476, partlyProved, [``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm, ``bset_levin_total_le_const_mul, ``bset_levin_total_le, ``thm11_self_reduction_constructs_witness],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 076. The arithmetic of the Levin constant and the dovetailing schedule are proved (with the correction of claim 094). Levin's theorem inside a machine model (correctness of the verifier-gated search for a witness-finder that is known only to exist) is classical; this file has no universal machine, so the machine half is open."⟩,
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 075. A list of proof techniques (duality, compactness, the probabilistic method, ...), not a mathematical statement. Nothing to prove or refute. | Scope on merged evidence: NP-003 075. Examples of proof methods. No quantified existence theorem for SAT is given."⟩,
+  ⟨1476, partlyProved, [``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm, ``bset_levin_total_le_const_mul, ``bset_levin_total_le, ``thm11_self_reduction_constructs_witness, ``np003_no_witness_stop],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 076. The arithmetic of the Levin constant and the dovetailing schedule are proved (with the correction of claim 094). Levin's theorem inside a machine model (correctness of the verifier-gated search for a witness-finder that is known only to exist) is classical; this file has no universal machine, so the machine half is open. | Scope on merged evidence: NP-003 076. Conditional polynomial witness-search overhead; the printed stopping rule never terminates on the unsatisfiable full cube."⟩,
   ⟨1477, partlyProved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 077. Space ≤ time for a machine that writes one cell per step is elementary; no tape model in this file, so only the arithmetic consequence is formalised."⟩,
-  ⟨1478, partlyProved, [``bset_hardware_simulation_quadratic],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 078. The displayed bound Tb + S^2 D ≤ 2 N^max(c_gen, 2 c_space + c_time) is proved exactly. The citation (Pippenger–Fischer) and the model in which a simulation of that cost exists are literature matters."⟩,
-  ⟨1479, partlyProved, [``bset_hardware_cost_ge_size, ``pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost, ``claim029_exp_superpolynomial],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 079. A simulation that touches S components per tick costs at least S (proved); 2^N eventually exceeds every N^c (claim029_exp_superpolynomial). That is a statement about the cost of that simulation, not a proof that the problem is outside P."⟩,
-  ⟨1480, proved, [``force_at_origin_of_balanced, ``xorGadget_zero_gradient_at_origin, ``symmetricF_balanced, ``flowState_origin_stuck],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 080. Balanced systems have zero force at the origin in every coordinate and the flow started there never moves (all N, M, uniform weights). The energy at the origin is M/8 (totalEnergy_origin)."⟩,
-  ⟨1481, proved, [``xorGadget_zero_gradient_at_origin, ``force_at_origin_of_balanced, ``bset_xor_block_hessian_zero_positive_energy],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 081. Interior balanced saddles are not excluded: the XOR gadget has zero gradient at the centre with positive energy 1/2, and the Hessian there vanishes too."⟩,
-  ⟨1482, definitionEncoded, [``bset_circle_lift_nonzero],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 082. Descriptive remark (the interval is contractible and contains 0). No statement to prove beyond the lift of claim 083."⟩,
-  ⟨1483, partlyProved, [``bset_circle_lift_nonzero],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 083. Proved: the lifted spin (cos θ, sin θ) is never the zero point. The lifted dynamics with prime-harmonic bias fields is not defined in the ASI's text, so nothing about its behaviour is claimed."⟩,
-  ⟨1484, proved, [``bset_radial_laplacian, ``bset_radial_axis_second_difference, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``astra_energy_laplacian_zero],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 084. At the model level (second differences, exact, all N, M, t, distinct clauses) the radially shifted energy has second difference -lam t^2 in every coordinate, so the sum is -N lam t^2; matrix-level trace -N lam from the diagonal hypothesis."⟩,
-  ⟨1485, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero, ``astra_energy_affine_coord],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 085. The energy is affine in each coordinate and harmonic, for all N, M, whenever each clause has distinct variables (the claim's own hypothesis; the hypothesis is needed because a repeated variable puts x^2 in the clause)."⟩,
-  ⟨1486, proved, [``bset_energy_no_strict_local_min, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``bset_pair_negative_curvature],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 086. No strict local minimum anywhere (every point has a coordinate move that does not raise the energy). 'Either the Hessian is zero or has a negative eigenvalue' for trace-zero symmetric matrices follows from the pair lemma when some off-diagonal entry is non-zero."⟩,
-  ⟨1487, proved, [``bset_radial_laplacian, ``bset_radial_axis_second_difference, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 087. Every axis has Rayleigh quotient exactly -lam, so the smallest eigenvalue is ≤ -lam at every point (model-level second differences); pigeonhole at matrix level is thm6."⟩,
-  ⟨1488, partlyProved, [``bset_radial_no_interior_local_min, ``bset_radial_axis_descent],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 088. Proved: the radially shifted energy has no local minimum in the open box (every point has a strictly lower point within any distance, inside the closed box). The step is an axis move, found in O(1) evaluations, not an eigenvector computation. It descends W, not the clause energy; whether this leads to satisfiability is not claimed."⟩,
-  ⟨1489, proved, [``rounding_to_vertex, ``bset_energy_no_strict_local_min, ``maxsat_seven_eighths_vertex],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 089. Any point of the box rounds to a vertex of no larger energy, so the minimum over the closed box is attained at a vertex (all N, M, distinct)."⟩,
-  ⟨1490, proved, [``bset_radial_axis_descent, ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 090. Exact, not merely Taylor: along any axis one sign lowers W by at least (lam/2) eta^2 whatever the gradient. It descends the radially shifted W."⟩,
-  ⟨1491, provedRefined, [``bset_nonconstructive_needs_correctness],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 091. As displayed the implication omits that A* SOLVES the instances: ¬∀A c ∃Φ(slow) is witnessed by a program that halts at once. In an abstract model the hypothesis holds and no correct polynomial program exists (Lean). With the correctness clause it is a classical-logic restatement. Nothing here is a flag of the larger project; this is the quantifier shape only."⟩,
-  ⟨1492, partlyProved, [``thm11_self_reduction_constructs_witness, ``evalConcreteFormula3],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 092. Self-reduction is proved (all n). The linear-time verifier is the definition `evalConcreteFormula3`; its cost is not formalised as a Turing-machine time."⟩,
-  ⟨1493, definitionEncoded, [``bset_levin_total_le],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 093. Algorithm description; the schedule's total work is bounded in claim 094."⟩,
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 077. Space ≤ time for a machine that writes one cell per step is elementary; no tape model in this file, so only the arithmetic consequence is formalised. | Scope on merged evidence: NP-003 077. A head visits at most one new cell per transition plus the input and initial tape footprint. Formal machine simulation remains external."⟩,
+  ⟨1478, partlyProved, [``bset_hardware_simulation_quadratic, ``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 078. The displayed bound Tb + S^2 D ≤ 2 N^max(c_gen, 2 c_space + c_time) is proved exactly. The citation (Pippenger–Fischer) and the model in which a simulation of that cost exists are literature matters. | Scope on merged evidence: NP-003 078. Polynomial per-tick digital simulation suffices with a uniform blueprint. An arbitrary physical settling model has no such bit-cost guarantee."⟩,
+  ⟨1479, provedRefined, [``bset_hardware_cost_ge_size, ``pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost, ``claim029_exp_superpolynomial],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 079. A simulation that touches S components per tick costs at least S (proved); 2^N eventually exceeds every N^c (claim029_exp_superpolynomial). That is a statement about the cost of that simulation, not a proof that the problem is outside P. | Scope on merged evidence: NP-003 079. Explicitly touching every active component costs at least its count. This does not lower-bound all algorithms computing the same function."⟩,
+  ⟨1480, proved, [``force_at_origin_of_balanced, ``xorGadget_zero_gradient_at_origin, ``symmetricF_balanced, ``flowState_origin_stuck, ``totalEnergy_origin, ``astraB_doubleParity_balanced, ``np003_flat_satisfiable],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 080. Balanced systems have zero force at the origin in every coordinate and the flow started there never moves (all N, M, uniform weights). The energy at the origin is M/8 (totalEnergy_origin). | Scope on merged evidence: NP-003 080. Each clause is 1/8 at the centroid. Balanced examples have zero force there; two complementary models alone do not imply force cancellation."⟩,
+  ⟨1481, proved, [``xorGadget_zero_gradient_at_origin, ``force_at_origin_of_balanced, ``bset_xor_block_hessian_zero_positive_energy, ``np003_flat_satisfiable, ``doubleParity_diagonal_escape],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 081. Interior balanced saddles are not excluded: the XOR gadget has zero gradient at the centre with positive energy 1/2, and the Hessian there vanishes too. | Scope on merged evidence: NP-003 081. The satisfiable cubic has zero gradient and Hessian at the origin and a strictly descending triple direction."⟩,
+  ⟨1482, partlyProved, [``bset_circle_lift_nonzero, ``np003_no_zero_phase_exclusion],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 082. Descriptive remark (the interval is contractible and contains 0). No statement to prove beyond the lift of claim 083. | Scope on merged evidence: NP-003 082. Contractibility is not a criterion for stationarity. The cosine signal attains zero on the proposed circle."⟩,
+  ⟨1483, partlyProved, [``bset_circle_lift_nonzero, ``np003_no_zero_phase_exclusion],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 083. Proved: the lifted spin (cos θ, sin θ) is never the zero point. The lifted dynamics with prime-harmonic bias fields is not defined in the ASI's text, so nothing about its behaviour is claimed. | Scope on merged evidence: NP-003 083. Unit norm of the phase is compatible with a zero spin projection. Prime bias convergence has no stated proof."⟩,
+  ⟨1484, proved, [``bset_radial_laplacian, ``bset_radial_axis_second_difference, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``astra_energy_laplacian_zero, ``np003_hessian_diag],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 084. At the model level (second differences, exact, all N, M, t, distinct clauses) the radially shifted energy has second difference -lam t^2 in every coordinate, so the sum is -N lam t^2; matrix-level trace -N lam from the diagonal hypothesis. | Scope on merged evidence: NP-003 084. For fixed weights and distinct clause variables every diagonal is zero; subtracting the stated quadratic gives diagonal minus lambda and trace minus N lambda."⟩,
+  ⟨1485, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero, ``astra_energy_affine_coord, ``np003_energy_axis, ``np003_face_laplacian],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 085. The energy is affine in each coordinate and harmonic, for all N, M, whenever each clause has distinct variables (the claim's own hypothesis; the hypothesis is needed because a repeated variable puts x^2 in the clause). | Scope on merged evidence: NP-003 085. For distinct variables the actual coordinate derivative is constant on its own axis. Any fixed linear combination and every face have zero Laplacian."⟩,
+  ⟨1486, partlyProved, [``bset_energy_no_strict_local_min, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``bset_pair_negative_curvature, ``no_isolated_interior_minimum, ``np003_actual_hessian_not_psd],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 086. No strict local minimum anywhere (every point has a coordinate move that does not raise the energy). 'Either the Hessian is zero or has a negative eigenvalue' for trace-zero symmetric matrices follows from the pair lemma when some off-diagonal entry is non-zero. | Scope on merged evidence: NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction."⟩,
+  ⟨1487, proved, [``bset_radial_laplacian, ``bset_radial_axis_second_difference, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``np003_actual_shifted_eigenvalue, ``np003_shifted_eigenvalue, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 087. Every axis has Rayleigh quotient exactly -lam, so the smallest eigenvalue is ≤ -lam at every point (model-level second differences); pigeonhole at matrix level is thm6. | Scope on merged evidence: NP-003 087. Real symmetric shifted Hessians satisfy the eigenvalue bound by averaging. The indexed proof uses the actual Hermitian spectrum of the shifted coordinate Hessian."⟩,
+  ⟨1488, partlyProved, [``bset_radial_no_interior_local_min, ``bset_radial_axis_descent, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``np003_flat_satisfiable],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 088. Proved: the radially shifted energy has no local minimum in the open box (every point has a strictly lower point within any distance, inside the closed box). The step is an axis move, found in O(1) evaluations, not an eigenvector computation. It descends W, not the clause energy; whether this leads to satisfiability is not claimed. | Scope on merged evidence: NP-003 088. Negative curvature of the shifted objective excludes minima, but a critical point may be a strict maximum. No uniform escape time follows."⟩,
+  ⟨1489, provedRefined, [``rounding_to_vertex, ``bset_energy_no_strict_local_min, ``maxsat_seven_eighths_vertex, ``astraCube8_energy_identically_one, ``no_isolated_interior_minimum, ``ClauseSystem.greedyRound_vertex_and_energy],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 089. Any point of the box rounds to a vertex of no larger energy, so the minimum over the closed box is attained at a vertex (all N, M, distinct). | Scope on merged evidence: NP-003 089. A vertex attains the minimum. Constant energy, including an empty formula, permits interior minimizers."⟩,
+  ⟨1490, partlyProved, [``bset_radial_axis_descent, ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``np003_shifted_axis_escape, ``np003_cubic_antipodal, ``np003_flat_satisfiable, ``two_sparse_antipodal_descent],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 090. Exact, not merely Taylor: along any axis one sign lowers W by at least (lam/2) eta^2 whatever the gradient. It descends the radially shifted W. | Scope on merged evidence: NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control."⟩,
+  ⟨1491, provedRefined, [``bset_nonconstructive_needs_correctness, ``np003_quantifier_negation, ``np003_no_constant_decider],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 091. As displayed the implication omits that A* SOLVES the instances: ¬∀A c ∃Φ(slow) is witnessed by a program that halts at once. In an abstract model the hypothesis holds and no correct polynomial program exists (Lean). With the correctness clause it is a classical-logic restatement. Nothing here is a flag of the larger project; this is the quantifier shape only. | Scope on merged evidence: NP-003 091. Negate failure of the joint correctness-and-clock predicate. A running-time condition by itself is satisfied by constant wrong programs."⟩,
+  ⟨1492, partlyProved, [``thm11_self_reduction_constructs_witness, ``evalConcreteFormula3, ``evalConcreteFormula3_iff_satBy, ``projectC_thm11_self_reducibility_decision_to_witness_construction],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 092. Self-reduction is proved (all n). The linear-time verifier is the definition `evalConcreteFormula3`; its cost is not formalised as a Turing-machine time. | Scope on merged evidence: NP-003 092. Three literal inspections per clause with indexed access. The Boolean correctness bridge is proved; cost depends on the input machine model."⟩,
+  ⟨1493, definitionEncoded, [``bset_levin_total_le, ``np003_no_witness_stop],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 093. Algorithm description; the schedule's total work is bounded in claim 094. | Scope on merged evidence: NP-003 093. A dovetail with witness verification accepts verified models. It has no UNSAT halting branch."⟩,
   ⟨1494, provedRefined, [``bset_levin_total_le, ``bset_levin_total_le_const_mul, ``bset_levin_displayed_equality_refuted, ``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 094. True: total ≤ 2^(K+1) and, at the stage K = p* + ceil(log_2 T), total ≤ 2^(p*+2) T. False as displayed: 2^(k*+1) = 2^(p*+1) T fails (p* = 1, T = 5: total 26 > 20), refuted by `bset_levin_displayed_equality_refuted`. The constant is a power of two times T, independent of N."⟩,
-  ⟨1495, provedRefined, [``bset_xor_block_hessian_zero_positive_energy, ``xorGadget_zero_gradient_at_origin, ``bset_xor_block_energy_even, ``bset_pair_negative_curvature],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 095. As stated ('H ≠ 0 whenever any clause is unsatisfied in the interior') it is false at the centre of an XOR block: energy 1/2 > 0 and every pure and mixed second difference vanishes. The correct statement (some off-diagonal entry non-zero implies a negative direction) is proved."⟩,
-  ⟨1496, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 096. Summary of claims 084–087, all proved at the model level and with HasDerivAt for the single-variable factor."⟩,
-  ⟨1497, proved, [``bset_frobenius_trace, ``bset_pair_not_psd, ``bset_pair_not_posSemidef, ``bset_pair_negative_curvature],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 097. All three items for any N: (H H^T).trace = sum of squares; a matrix with zero diagonal entries i, j and non-zero H i j is not positive semidefinite (as a quadratic form and in Mathlib's PosSemidef). The all-diagonal-zero hypothesis is the model's (distinct-variable clauses)."⟩,
-  ⟨1498, openMatter, [],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 098. A Rust experiment protocol (power iteration on the sparse Hessian, three benchmark families). No Rust experiment of this protocol has been run in this repository; claim 099 shows the O(1) pair move needs no eigensolver."⟩,
-  ⟨1499, proved, [``bset_pair_negative_curvature, ``sparse_descent_exists],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 099. v = e_i - sign(H_ij) e_j has v^T H v = -2|H_ij| when H_ii = H_jj = 0 and H symmetric. At the model level `sparse_descent_exists` gives the two-coordinate drop."⟩,
-  ⟨1500, proved, [``bset_free_face_harmonic, ``astra_energy_harmonic_coord],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 100. With any subset of coordinates pinned at arbitrary values (including the walls), the Laplacian over the free coordinates vanishes."⟩,
-  ⟨1501, proved, [``bset_two_clause_xor],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 101. (l1 ∨ l2) ∧ (¬l1 ∨ ¬l2) forces l1 ⊕ l2 = 1 (Boolean, exhaustive). The count of backbone variables found in a run (the second sentence) is an experiment and is open."⟩
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 094. True: total ≤ 2^(K+1) and, at the stage K = p* + ceil(log_2 T), total ≤ 2^(p*+2) T. False as displayed: 2^(k*+1) = 2^(p*+1) T fails (p* = 1, T = 5: total 26 > 20), refuted by `bset_levin_displayed_equality_refuted`. The constant is a power of two times T, independent of N. | Scope on merged evidence: NP-003 094. Ceiling may contribute a factor below two. The exact equality with N^c fails when N^c is not a power of two. Include verification and universal-simulation costs."⟩,
+  ⟨1495, refuted, [``bset_xor_block_hessian_zero_positive_energy, ``xorGadget_zero_gradient_at_origin, ``bset_xor_block_energy_even, ``bset_pair_negative_curvature, ``np003_flat_satisfiable, ``doubleParity_diagonal_escape],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 095. As stated ('H ≠ 0 whenever any clause is unsatisfied in the interior') it is false at the centre of an XOR block: energy 1/2 > 0 and every pure and mixed second difference vanishes. The correct statement (some off-diagonal entry non-zero implies a negative direction) is proved. | Scope on merged evidence: NP-003 095. At energy one a satisfiable fixed-weight formula has the all-zero Hessian at its balanced origin."⟩,
+  ⟨1496, partlyProved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``np003_hessian_diag, ``np003_face_laplacian],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 096. Summary of claims 084–087, all proved at the model level and with HasDerivAt for the single-variable factor. | Scope on merged evidence: NP-003 096. Harmonicity and shifted trace hold. Non-strict interior minima occur for constant energy."⟩,
+  ⟨1497, proved, [``bset_frobenius_trace, ``bset_pair_not_psd, ``bset_pair_not_posSemidef, ``bset_pair_negative_curvature, ``np003_hessian_diag, ``np003_trace, ``np003_frobenius, ``np003_actual_hessian_not_psd],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 097. All three items for any N: (H H^T).trace = sum of squares; a matrix with zero diagonal entries i, j and non-zero H i j is not positive semidefinite (as a quadratic form and in Mathlib's PosSemidef). The all-diagonal-zero hypothesis is the model's (distinct-variable clauses). | Scope on merged evidence: NP-003 097. Actual coordinate Hessian for all N and M, trace and Frobenius identities, and a two-coordinate witness against PSD."⟩,
+  ⟨1498, refuted, [``np003_flat_satisfiable, ``np003_power_wrong_sign],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 098. A Rust experiment protocol (power iteration on the sparse Hessian, three benchmark families). No Rust experiment of this protocol has been run in this repository; claim 099 shows the O(1) pair move needs no eigensolver. | Scope on merged evidence: NP-003 098. The universal negative kick fails. Even a nonzero zero-diagonal Hessian can preserve a positive-curvature eigendirection under unshifted power iteration."⟩,
+  ⟨1499, provedRefined, [``bset_pair_negative_curvature, ``sparse_descent_exists, ``np003_pair_curvature, ``np003_trace_zero_not_psd, ``np003_trace_only_pair_counterexample],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 099. v = e_i - sign(H_ij) e_j has v^T H v = -2|H_ij| when H_ii = H_jj = 0 and H symmetric. At the model level `sparse_descent_exists` gives the two-coordinate drop. | Scope on merged evidence: NP-003 099. A specified nonzero pair gives minus twice its absolute entry when both diagonals vanish. Trace zero alone is insufficient for that particular vector."⟩,
+  ⟨1500, proved, [``bset_free_face_harmonic, ``astra_energy_harmonic_coord, ``np003_face_laplacian, ``np003_energy_axis],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 100. With any subset of coordinates pinned at arbitrary values (including the walls), the Laplacian over the free coordinates vanishes. | Scope on merged evidence: NP-003 100. The free-face sum of pure second partials vanishes for arbitrary fixed outside coordinates."⟩,
+  ⟨1501, provedRefined, [``bset_two_clause_xor, ``np003_complementary_pair, ``astra43_all_extracted_rows_preserve_solutions],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 101. (l1 ∨ l2) ∧ (¬l1 ∨ ¬l2) forces l1 ⊕ l2 = 1 (Boolean, exhaustive). The count of backbone variables found in a run (the second sentence) is an experiment and is open. | Scope on merged evidence: NP-003 101. Complementary residual binary clauses give exactly XOR. Shared variables alone give no parity equation. Wall assumptions are local to the face."⟩,
+  ⟨1709, partlyProved, [``astra43_guard_strict_neighbors, ``np003_guard_face],
+    "NP-003 009. A strict nonsolution corner exists for up to three flips. No characterization of every local-search stall follows."⟩,
+  ⟨1762, proved, [``np003_no_constant_decider, ``IsSatisfiable3_iff_formula3],
+    "NP-003 062. The concrete domain admits SAT and UNSAT inputs at the same dimension; every constant answer fails."⟩
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -14564,6 +14910,40 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (875, ``bset_frobenius_trace),
   (876, ``bset_pair_not_posSemidef),
   (877, ``bset_nonconstructive_needs_correctness),
+  (879, ``np003_trace),
+  (880, ``np003_frobenius),
+  (881, ``np003_pair_curvature),
+  (882, ``np003_hessian_not_psd),
+  (883, ``np003_complementary_pair),
+  (884, ``np003_guard_sum_budget),
+  (885, ``np003_no_zero_phase_exclusion),
+  (886, ``np003_power_wrong_sign),
+  (900, ``np003_trace_zero_not_psd),
+  (901, ``np003_trace_only_pair_counterexample),
+  (902, ``np003_cubic_antipodal),
+  (908, ``np003_phase_flip),
+  (910, ``np003_shifted_eigenvalue),
+  (903, ``np003_crt_table),
+  (904, ``np003_crt_moduli),
+  (905, ``np003_crt_word),
+  (906, ``np003_crt_decode),
+  (907, ``np003_crt_clause),
+  (887, ``np003_energy_axis),
+  (888, ``np003_hessian_diag),
+  (889, ``np003_hessian_offdiag),
+  (890, ``np003_hessian_symmetric),
+  (891, ``np003_actual_hessian_not_psd),
+  (892, ``np003_face_laplacian),
+  (893, ``np003_flat_satisfiable),
+  (894, ``np003_guard_face),
+  (895, ``np003_no_witness_stop),
+  (896, ``np003_no_constant_decider),
+  (897, ``np003_quantifier_negation),
+  (898, ``np003_guard_two_untouched),
+  (899, ``np003_guard_no_uniform_aggregate),
+  (909, ``np003_nine_pinned_barrier),
+  (911, ``np003_shifted_axis_escape),
+  (912, ``np003_actual_shifted_eigenvalue),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -14578,7 +14958,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
 def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup := by decide +kernel
-theorem theoremRegistry_size : theoremRegistry.length = 875 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 909 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

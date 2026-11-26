@@ -877,3 +877,37 @@ id	name	author	first_seen_utc
 876	bset_pair_not_posSemidef	Sonnet	2026-11-25T23:38:23Z
 877	bset_nonconstructive_needs_correctness	Sonnet	2026-11-25T23:38:23Z
 878	claimLedger_covers_sheet003	Sonnet	2026-11-25T23:38:23Z
+879	np003_trace	GPT Astra	2026-11-25T23:15:28Z
+880	np003_frobenius	GPT Astra	2026-11-25T23:15:28Z
+881	np003_pair_curvature	GPT Astra	2026-11-25T23:15:28Z
+882	np003_hessian_not_psd	GPT Astra	2026-11-25T23:15:28Z
+883	np003_complementary_pair	GPT Astra	2026-11-25T23:15:28Z
+884	np003_guard_sum_budget	GPT Astra	2026-11-25T23:15:28Z
+885	np003_no_zero_phase_exclusion	GPT Astra	2026-11-25T23:15:28Z
+886	np003_power_wrong_sign	GPT Astra	2026-11-25T23:15:28Z
+887	np003_energy_axis	GPT Astra	2026-11-25T23:15:28Z
+888	np003_hessian_diag	GPT Astra	2026-11-25T23:15:28Z
+889	np003_hessian_offdiag	GPT Astra	2026-11-25T23:15:28Z
+890	np003_hessian_symmetric	GPT Astra	2026-11-25T23:15:28Z
+891	np003_actual_hessian_not_psd	GPT Astra	2026-11-25T23:15:28Z
+892	np003_face_laplacian	GPT Astra	2026-11-25T23:15:28Z
+893	np003_flat_satisfiable	GPT Astra	2026-11-25T23:15:28Z
+894	np003_guard_face	GPT Astra	2026-11-25T23:15:28Z
+895	np003_no_witness_stop	GPT Astra	2026-11-25T23:15:28Z
+896	np003_no_constant_decider	GPT Astra	2026-11-25T23:15:28Z
+897	np003_quantifier_negation	GPT Astra	2026-11-25T23:15:28Z
+898	np003_guard_two_untouched	GPT Astra	2026-11-25T23:15:28Z
+899	np003_guard_no_uniform_aggregate	GPT Astra	2026-11-25T23:15:28Z
+900	np003_trace_zero_not_psd	GPT Astra	2026-11-25T23:25:53Z
+901	np003_trace_only_pair_counterexample	GPT Astra	2026-11-25T23:25:53Z
+902	np003_cubic_antipodal	GPT Astra	2026-11-25T23:25:53Z
+903	np003_crt_table	GPT Astra	2026-11-25T23:25:53Z
+904	np003_crt_moduli	GPT Astra	2026-11-25T23:25:53Z
+905	np003_crt_word	GPT Astra	2026-11-25T23:25:53Z
+906	np003_crt_decode	GPT Astra	2026-11-25T23:25:53Z
+907	np003_crt_clause	GPT Astra	2026-11-25T23:25:53Z
+908	np003_phase_flip	GPT Astra	2026-11-25T23:25:53Z
+909	np003_nine_pinned_barrier	GPT Astra	2026-11-25T23:25:53Z
+910	np003_shifted_eigenvalue	GPT Astra	2026-11-25T23:32:41Z
+911	np003_shifted_axis_escape	GPT Astra	2026-11-25T23:32:41Z
+912	np003_actual_shifted_eigenvalue	GPT Astra	2026-11-25T23:32:41Z
