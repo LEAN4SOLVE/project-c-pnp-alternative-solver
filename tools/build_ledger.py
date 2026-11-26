@@ -114,7 +114,8 @@ for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
                       ("M. ASI Answer Group B, B-088..B-140 (ids 1288..1340 = 1200 + B number; per-claim text in ledger/B_CLAIM_STATUS_GROUP_B.md), Sonnet and GPT Astra", 1200, 1399),
                       ("N. Sheet 003 offered Lean propositions (1401–1420)", 1401, 1420),
                       ("O. Sheet 003 routes and tagged claims (1470, 1473–1501)", 1470, 1501),
-                      ("P. Sheet 003 occurrences of earlier tags 009 and 062", 1709, 1762)]:  # GPT Astra · 2026-11-25T03:40:10Z
+                      ("P. Sheet 003 occurrences of earlier tags 009 and 062", 1709, 1762),
+                      ("Q. Sonnet follow-ups §100–§103: weighted Keystone refuted, spectral maximum principle, costed Levin search, one-tape invariant (ids 1801–1804)", 1800, 1899)]:  # GPT Astra · 2026-11-25T03:40:10Z
     w("")
     w(f"## {title}")
     w("")

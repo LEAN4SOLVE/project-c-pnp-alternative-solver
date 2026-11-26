@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-26T03:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**980 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-26T06:09:14Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1009 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -1782,6 +1782,76 @@ noncomputable def radialBridge {N M : ℕ} (S : ClauseSystem N M) (lam : ℝ) (x
 ```
 
 ```lean
+/-- [Sonnet] natural numbers as variables of `Fin 45` (reduced mod 45, so the definition is kernel-computable). -/
+def f45 (n : ℕ) : Fin 45 := ⟨n % 45, Nat.mod_lt _ (by norm_num)⟩
+```
+
+```lean
+/-- [Sonnet] clause `0` is `(x0 ∨ x1 ∨ x2)`; clause `1 + 7 i + t` (`i < 3`, `t < 7`) is `(¬x_i ∨ y ∨ z)` with private `y, z`. -/
+def wtClause (j : Fin 22) : Clause3 45 :=
+  if j.val = 0 then (![f45 0, f45 1, f45 2], ![false, false, false])
+  else (![f45 ((j.val - 1) / 7),
+          f45 (3 + 14 * ((j.val - 1) / 7) + 2 * ((j.val - 1) % 7)),
+          f45 (4 + 14 * ((j.val - 1) / 7) + 2 * ((j.val - 1) % 7))],
+        ![true, false, false])
+```
+
+```lean
+def weightTrap : Formula3 45 22 := wtClause
+```
+
+```lean
+structure SearchModel (Inst Wit : Type) where
+  Prog : Type
+  enc : ℕ → Prog
+  run : Prog → Inst → ℕ → Option Wit
+  mono : ∀ p x t t' w, t ≤ t' → run p x t = some w → run p x t' = some w
+  verify : Inst → Wit → Bool
+```
+
+```lean
+/-- [Sonnet] stage/program pairs `(k, p)`, `1 ≤ p ≤ k ≤ K`, in dovetailing order. -/
+def levinPairs (K : ℕ) : List (ℕ × ℕ) :=
+  (List.range K).flatMap fun k => (List.range (k + 1)).map fun p => (k + 1, p + 1)
+```
+
+```lean
+/-- [Sonnet] the search: the first verified output among the dovetailed runs. -/
+def levinSearch {Inst Wit : Type} (M : SearchModel Inst Wit) (K : ℕ) (x : Inst) : Option Wit :=
+  (levinPairs K).findSome? fun kp => (M.run (M.enc kp.2) x (2 ^ (kp.1 - kp.2))).filter (M.verify x)
+```
+
+```lean
+/-- [Sonnet] total fuel spent by the stages up to `K` (stage `k` gives program `p` the budget `2^(k-p)`; with `k = k'+1`, `p = p'+1`). -/
+def levinFuel (K : ℕ) : ℕ := ∑ k ∈ Finset.range K, ∑ p ∈ Finset.range (k + 1), 2 ^ (k - p)
+```
+
+```lean
+structure Tm1 (Q Γ : Type) where
+  δ : Q → Γ → Q × Γ × ℤ
+  hd : ∀ q g, |(δ q g).2.2| ≤ 1
+```
+
+```lean
+structure Tm1Config (Q Γ : Type) where
+  state : Q
+  head : ℤ
+  tape : ℤ → Γ
+```
+
+```lean
+def Tm1.step {Q Γ : Type} (M : Tm1 Q Γ) (c : Tm1Config Q Γ) : Tm1Config Q Γ :=
+  ⟨(M.δ c.state (c.tape c.head)).1, c.head + (M.δ c.state (c.tape c.head)).2.2,
+    Function.update c.tape c.head (M.δ c.state (c.tape c.head)).2.1⟩
+```
+
+```lean
+def Tm1.run {Q Γ : Type} (M : Tm1 Q Γ) (c : Tm1Config Q Γ) : ℕ → Tm1Config Q Γ
+  | 0 => c
+  | t + 1 => M.step (M.run c t)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -2570,10 +2640,10 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 074. T_TM ≤ 2 N^max(c_gen, c_space+c_time) is proved (arithmetic). Claim 074 uses S*D and claim 078 uses S^2*D; both are proved from their stated hypotheses, and either way the exponent is a fixed constant. That a hardware model of the ASI's kind is simulated at those costs depends on the hardware model, which is not formalised. | Scope on merged evidence: NP-003 074. Conditional budget only. Uniform construction, finite-bit evaluation, correctness on YES and NO and a worst-case bound must all be supplied."⟩,
   ⟨1475, openMatter, [],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 075. A list of proof techniques (duality, compactness, the probabilistic method, ...), not a mathematical statement. Nothing to prove or refute. | Scope on merged evidence: NP-003 075. Examples of proof methods. No quantified existence theorem for SAT is given."⟩,
-  ⟨1476, partlyProved, [``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm, ``bset_levin_total_le_const_mul, ``bset_levin_total_le, ``thm11_self_reduction_constructs_witness, ``np003_no_witness_stop],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 076. The arithmetic of the Levin constant and the dovetailing schedule are proved (with the correction of claim 094). Levin's theorem inside a machine model (correctness of the verifier-gated search for a witness-finder that is known only to exist) is classical; this file has no universal machine, so the machine half is open. | Scope on merged evidence: NP-003 076. Conditional polynomial witness-search overhead; the printed stopping rule never terminates on the unsatisfiable full cube."⟩,
-  ⟨1477, partlyProved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 077. Space ≤ time for a machine that writes one cell per step is elementary; no tape model in this file, so only the arithmetic consequence is formalised. | Scope on merged evidence: NP-003 077. A head visits at most one new cell per transition plus the input and initial tape footprint. Formal machine simulation remains external."⟩,
+  ⟨1476, partlyProved, [``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm, ``bset_levin_total_le_const_mul, ``bset_levin_total_le, ``thm11_self_reduction_constructs_witness, ``np003_no_witness_stop, ``levinSearch_sound, ``levinSearch_complete, ``levinSearch_none_of_no_witness, ``levinFuel_closed],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 076. The arithmetic of the Levin constant and the dovetailing schedule are proved (with the correction of claim 094). Levin's theorem inside a machine model (correctness of the verifier-gated search for a witness-finder that is known only to exist) is classical; this file has no universal machine, so the machine half is open. | Scope on merged evidence: NP-003 076. Conditional polynomial witness-search overhead; the printed stopping rule never terminates on the unsatisfiable full cube. | Sonnet 2026-11-26T05:40:00Z: §102 gives the machine-model-independent half: in an abstract model where run p x t is monotone in t and the verifier is any Boolean function, the dovetailed search is sound (`levinSearch_sound`), complete with total fuel at most 2^(p*+2)·T and at most K(K+1)/2 verifier calls when some program p* ≥ 1 outputs a verified witness within T ≥ 1 steps (`levinSearch_complete`), and never answers when no witness exists (`levinSearch_none_of_no_witness`, i.e. it has no NO branch). What remains is a concrete machine (tape layout, step semantics) supplying `run`."⟩,
+  ⟨1477, proved, [``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P, ``Tm1.head_dist, ``Tm1.tape_unchanged_far, ``Tm1.changed_cells_window, ``Tm1.nonblank_window, ``Tm1.window_card],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 077. Space ≤ time for a machine that writes one cell per step is elementary; no tape model in this file, so only the arithmetic consequence is formalised. | Scope on merged evidence: NP-003 077. A head visits at most one new cell per transition plus the input and initial tape footprint. Formal machine simulation remains external. | Sonnet 2026-11-26T05:40:00Z: §103: a concrete one-tape machine model (`Tm1`, head moves by at most one cell). After t steps the head is within t of its start (`Tm1.head_dist`), every cell farther than t from the start is unchanged (`Tm1.tape_unchanged_far`), and with the input on cells [0, n) and blanks elsewhere every non-blank cell lies in [-t, max n (t+1)), a window of at most n + 2t + 1 cells (`Tm1.nonblank_window`, `Tm1.window_card`). Space is at most time plus input, for every machine of the model."⟩,
   ⟨1478, partlyProved, [``bset_hardware_simulation_quadratic, ``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 078. The displayed bound Tb + S^2 D ≤ 2 N^max(c_gen, 2 c_space + c_time) is proved exactly. The citation (Pippenger–Fischer) and the model in which a simulation of that cost exists are literature matters. | Scope on merged evidence: NP-003 078. Polynomial per-tick digital simulation suffices with a uniform blueprint. An arbitrary physical settling model has no such bit-cost guarantee."⟩,
   ⟨1479, provedRefined, [``bset_hardware_cost_ge_size, ``pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost, ``claim029_exp_superpolynomial],
@@ -2590,11 +2660,11 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 084. At the model level (second differences, exact, all N, M, t, distinct clauses) the radially shifted energy has second difference -lam t^2 in every coordinate, so the sum is -N lam t^2; matrix-level trace -N lam from the diagonal hypothesis. | Scope on merged evidence: NP-003 084. For fixed weights and distinct clause variables every diagonal is zero; subtracting the stated quadratic gives diagonal minus lambda and trace minus N lambda."⟩,
   ⟨1485, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero, ``astra_energy_affine_coord, ``np003_energy_axis, ``np003_face_laplacian],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 085. The energy is affine in each coordinate and harmonic, for all N, M, whenever each clause has distinct variables (the claim's own hypothesis; the hypothesis is needed because a repeated variable puts x^2 in the clause). | Scope on merged evidence: NP-003 085. For distinct variables the actual coordinate derivative is constant on its own axis. Any fixed linear combination and every face have zero Laplacian."⟩,
-  ⟨1486, partlyProved, [
+  ⟨1486, proved, [
     ``bset_energy_no_strict_local_min, ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound,
     ``bset_pair_negative_curvature, ``no_isolated_interior_minimum, ``np003_actual_hessian_not_psd,
-    ``doubleXor_interior_trap],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 086. No strict local minimum anywhere (every point has a coordinate move that does not raise the energy). 'Either the Hessian is zero or has a negative eigenvalue' for trace-zero symmetric matrices follows from the pair lemma when some off-diagonal entry is non-zero. | Scope on merged evidence: NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction. Fable 2026-11-26T01:10:00Z (§95): the disjunction is attained in its FIRST branch on a satisfiable instance. At the `doubleXor` centroid the energy is constant one on every one- and two-coordinate subcube, so the Hessian vanishes identically there and no negative eigenvalue exists."⟩,
+    ``doubleXor_interior_trap, ``bset_min_eigenvalue_le_trace_div, ``bset_trace_zero_nonzero_neg_eigenvalue],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 086. No strict local minimum anywhere (every point has a coordinate move that does not raise the energy). 'Either the Hessian is zero or has a negative eigenvalue' for trace-zero symmetric matrices follows from the pair lemma when some off-diagonal entry is non-zero. | Scope on merged evidence: NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction. Fable 2026-11-26T01:10:00Z (§95): the disjunction is attained in its FIRST branch on a satisfiable instance. At the `doubleXor` centroid the energy is constant one on every one- and two-coordinate subcube, so the Hessian vanishes identically there and no negative eigenvalue exists. | Sonnet 2026-11-26T05:40:00Z: §101 supplies the spectral wording for ANY real symmetric matrix: the smallest eigenvalue is at most trace/N (`bset_min_eigenvalue_le_trace_div`), and a symmetric trace-zero matrix that is not zero has a strictly negative eigenvalue (`bset_trace_zero_nonzero_neg_eigenvalue`: otherwise it is positive semidefinite with trace zero, hence zero). The qualification that the minimum is on the vertices is `wEnergy_ge_of_vertices`."⟩,
   ⟨1487, proved, [
     ``bset_radial_laplacian, ``bset_radial_axis_second_difference,
     ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``np003_actual_shifted_eigenvalue,
@@ -2619,10 +2689,10 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 090. Exact, not merely Taylor: along any axis one sign lowers W by at least (lam/2) eta^2 whatever the gradient. It descends the radially shifted W. | Scope on merged evidence: NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control. Fable 2026-11-26T01:10:00Z (§95): the shifted statement is exact. For the UNSHIFTED energy the second-order escape is refuted: at the `doubleXor` centroid the most negative eigenvector gives no descent because the Hessian is zero while the energy is one. The escape is conditional on the radial shift, not universal. Fable 2026-11-26T02:05:00Z (§99): same boundary limit. The eigenvector escape of the shifted energy cannot fire at a vertex trap, because the radial term is maximal there."⟩,
   ⟨1491, provedRefined, [``bset_nonconstructive_needs_correctness, ``np003_quantifier_negation, ``np003_no_constant_decider],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 091. As displayed the implication omits that A* SOLVES the instances: ¬∀A c ∃Φ(slow) is witnessed by a program that halts at once. In an abstract model the hypothesis holds and no correct polynomial program exists (Lean). With the correctness clause it is a classical-logic restatement. Nothing here is a flag of the larger project; this is the quantifier shape only. | Scope on merged evidence: NP-003 091. Negate failure of the joint correctness-and-clock predicate. A running-time condition by itself is satisfied by constant wrong programs."⟩,
-  ⟨1492, partlyProved, [``thm11_self_reduction_constructs_witness, ``evalConcreteFormula3, ``evalConcreteFormula3_iff_satBy, ``projectC_thm11_self_reducibility_decision_to_witness_construction],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 092. Self-reduction is proved (all n). The linear-time verifier is the definition `evalConcreteFormula3`; its cost is not formalised as a Turing-machine time. | Scope on merged evidence: NP-003 092. Three literal inspections per clause with indexed access. The Boolean correctness bridge is proved; cost depends on the input machine model."⟩,
-  ⟨1493, definitionEncoded, [``bset_levin_total_le, ``np003_no_witness_stop],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 093. Algorithm description; the schedule's total work is bounded in claim 094. | Scope on merged evidence: NP-003 093. A dovetail with witness verification accepts verified models. It has no UNSAT halting branch."⟩,
+  ⟨1492, partlyProved, [``thm11_self_reduction_constructs_witness, ``evalConcreteFormula3, ``evalConcreteFormula3_iff_satBy, ``projectC_thm11_self_reducibility_decision_to_witness_construction, ``levinSearch_complete],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 092. Self-reduction is proved (all n). The linear-time verifier is the definition `evalConcreteFormula3`; its cost is not formalised as a Turing-machine time. | Scope on merged evidence: NP-003 092. Three literal inspections per clause with indexed access. The Boolean correctness bridge is proved; cost depends on the input machine model. | Sonnet 2026-11-26T05:40:00Z: §102: the verifier enters `levinSearch_complete` as an arbitrary Boolean function; its cost multiplies the number of calls K(K+1)/2. A bound on the cost of `evalConcreteFormula3` as machine steps is the remaining half."⟩,
+  ⟨1493, definitionEncoded, [``bset_levin_total_le, ``np003_no_witness_stop, ``levinSearch, ``levinSearch_sound, ``levinSearch_complete, ``levinFuel_closed],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 093. Algorithm description; the schedule's total work is bounded in claim 094. | Scope on merged evidence: NP-003 093. A dovetail with witness verification accepts verified models. It has no UNSAT halting branch. | Sonnet 2026-11-26T05:40:00Z: §102 implements the schedule (`levinPairs`, `levinSearch`) and bounds its fuel exactly: levinFuel K + K + 2 = 2^(K+1). Sound, complete under an existence hypothesis, and with no NO branch."⟩,
   ⟨1494, provedRefined, [``bset_levin_total_le, ``bset_levin_total_le_const_mul, ``bset_levin_displayed_equality_refuted, ``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 094. True: total ≤ 2^(K+1) and, at the stage K = p* + ceil(log_2 T), total ≤ 2^(p*+2) T. False as displayed: 2^(k*+1) = 2^(p*+1) T fails (p* = 1, T = 5: total 26 > 20), refuted by `bset_levin_displayed_equality_refuted`. The constant is a power of two times T, independent of N. | Scope on merged evidence: NP-003 094. Ceiling may contribute a factor below two. The exact equality with N^c fails when N^c is not a power of two. Include verification and universal-simulation costs."⟩,
   ⟨1495, refuted, [
@@ -2630,14 +2700,14 @@ def claimLedger : List LedgerEntry := [
     ``bset_pair_negative_curvature, ``np003_flat_satisfiable, ``doubleParity_diagonal_escape,
     ``doubleXor_interior_trap, ``doubleXor_energy],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 095. As stated ('H ≠ 0 whenever any clause is unsatisfied in the interior') it is false at the centre of an XOR block: energy 1/2 > 0 and every pure and mixed second difference vanishes. The correct statement (some off-diagonal entry non-zero implies a negative direction) is proved. | Scope on merged evidence: NP-003 095. At energy one a satisfiable fixed-weight formula has the all-zero Hessian at its balanced origin. Fable 2026-11-26T01:10:00Z (§95): strengthened. The earlier counterexample stalls at energy one half; `doubleXor` stalls at energy EXACTLY one with every pair coefficient zero, so the stall occurs at the decodability threshold itself and the min-eigenvalue step has nothing to act on."⟩,
-  ⟨1496, partlyProved, [
+  ⟨1496, proved, [
     ``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero,
     ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero,
     ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace,
     ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound, ``np003_hessian_diag,
     ``np003_face_laplacian, ``radial_shift_no_escape_at_vertex, ``flipTrap_radial_trap,
-    ``sum_sq_eq_card_of_boolVertex, ``radialBridge, ``qr_bridge_answer],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 096. Summary of claims 084–087, all proved at the model level and with HasDerivAt for the single-variable factor. | Scope on merged evidence: NP-003 096. Harmonicity and shifted trace hold. Non-strict interior minima occur for constant energy. Fable 2026-11-26T02:05:00Z (§99): the summary holds at interior points only. The bridge quantity Phi = radialW + (lambda/2)*N agrees with the clause energy at the vertices and dominates it on the box, which is what makes the boundary obstruction transfer from one to the other."⟩,
+    ``sum_sq_eq_card_of_boolVertex, ``radialBridge, ``qr_bridge_answer, ``bset_shifted_spectrum, ``bset_spectral_trace_neg],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 096. Summary of claims 084–087, all proved at the model level and with HasDerivAt for the single-variable factor. | Scope on merged evidence: NP-003 096. Harmonicity and shifted trace hold. Non-strict interior minima occur for constant energy. Fable 2026-11-26T02:05:00Z (§99): the summary holds at interior points only. The bridge quantity Phi = radialW + (lambda/2)*N agrees with the clause energy at the vertices and dominates it on the box, which is what makes the boundary obstruction transfer from one to the other. | Sonnet 2026-11-26T05:40:00Z: §101: for a symmetric trace-zero H, H - λI is symmetric and has an eigenvalue at most -λ (`bset_shifted_spectrum`); a symmetric matrix of trace -Nλ has an eigenvalue at most -λ (`bset_spectral_trace_neg`). Together with the vertex minimum principle this is the full spectral statement."⟩,
   ⟨1497, proved, [``bset_frobenius_trace, ``bset_pair_not_psd, ``bset_pair_not_posSemidef, ``bset_pair_negative_curvature, ``np003_hessian_diag, ``np003_trace, ``np003_frobenius, ``np003_actual_hessian_not_psd],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 097. All three items for any N: (H H^T).trace = sum of squares; a matrix with zero diagonal entries i, j and non-zero H i j is not positive semidefinite (as a quadratic form and in Mathlib's PosSemidef). The all-diagonal-zero hypothesis is the model's (distinct-variable clauses). | Scope on merged evidence: NP-003 097. Actual coordinate Hessian for all N and M, trace and Frobenius identities, and a two-coordinate witness against PSD."⟩,
   ⟨1498, refuted, [``np003_flat_satisfiable, ``np003_power_wrong_sign],
@@ -2666,16 +2736,16 @@ def claimLedger : List LedgerEntry := [
     parameter is the distance to the wall. The obstruction is unbounded in depth: the k-fold copy has trapped
     energy exactly k with no descending move at all. Consequence: no epoch bound of the form initial energy
     divided by drop exists for the unweighted programme, at any instance size."⟩,
-  ⟨1602, openMatter, [
+  ⟨1602, refuted, [
     ``WeightedEscape, ``flipTrap_weighted_interior_escape, ``weighted_escape_beats_sparse_trap,
-    ``wEnergy_lipschitz_sup, ``trapWeights, ``frontier_map],
+    ``wEnergy_lipschitz_sup, ``trapWeights, ``frontier_map, ``weightedEscape_false, ``weightTrap_trap_general, ``weightTrap_vertex_ge, ``weightTrap_flip_cost_general],
     "Fable 2026-11-26T01:40:00Z (§98). MATTER, OPEN: the WEIGHTED Keystone. Is there c > 0 such that at every strictly interior
     point of energy at least one eighth there are clause weights in [1,4] and an at-most-three-coordinate box move
     lowering the weighted energy by at least c (WeightedEscape c)? The weight range is bounded so that scaling
     cannot manufacture the drop. Evidence for: on the instance that refutes the unweighted Keystone, charging the
     one violated clause four times makes a SINGLE coordinate move gain exactly one at the vertex and at least one
     half at every interior distance at most 1/216 from the wall. Evidence against: none yet. This is now the only
-    unrefuted form of the ASI's Keystone and therefore the whole of the open question for Path C-1 and Path PNP-1."⟩,
+    unrefuted form of the ASI's Keystone and therefore the whole of the open question for Path C-1 and Path PNP-1. | Sonnet 2026-11-26T05:40:00Z: REFUTED (§100). For every c > 0, `WeightedEscape c` is false (`weightedEscape_false`). Witness: `weightTrap`, 45 variables, 22 clauses; the all-false vertex violates only (x0 ∨ x1 ∨ x2); each core variable has seven private support clauses (¬x_i ∨ y ∨ z). A set of at most three flipped variables that repairs the violated clause breaks at least five support clauses (`weightTrap_flip_cost`), so for EVERY weight vector in [1,4]^22 the weighted energy of every vertex of every at-most-three-flip sub-cube is at least a_0 (`weightTrap_vertex_ge`), hence on the whole sub-cube by the box minimum principle (§95), hence within 264·ε of the energy at distance ε from the wall by the weighted Lipschitz bound (§98). The cap 4 is what fails: the support count 7 can be raised to any cap B+3, so a weight cap independent of the instance size cannot give a uniform drop; a cap growing like the support count is not excluded by this theorem."⟩,
   ⟨1603, proved, [
     ``radialW, ``radialBridge, ``radialBridge_mono, ``totalEnergy_le_radialBridge,
     ``radialBridge_eq_totalEnergy_of_boolVertex, ``qr_bridge_answer, ``radial_shift_no_escape_at_vertex,
@@ -2689,7 +2759,15 @@ def claimLedger : List LedgerEntry := [
     cannot start at a boundary trap: at a Boolean vertex the radial term is at its box MAXIMUM N, so no box point
     of no-lower clause energy has lower radialW, and the all-false vertex of the satisfiable flipTrap is a local
     minimum of radialW against every at-most-three-coordinate box move, for every lambda >= 0. The bridge was
-    never the obstruction; the escape is."⟩,
+    never the obstruction; the escape is."⟩,,
+  ⟨1801, proved, [``weightTrap, ``weightTrap_distinct, ``weightTrap_allFalse_holds, ``weightTrap_flip_cost, ``weightTrap_flip_cost_general, ``weightTrap_vertex_ge, ``weightTrap_trap_general, ``weightTrap_wEnergy_vertex, ``weightedEscape_false],
+    "Sonnet 2026-11-26T05:40:00Z (§100). THE WEIGHTED KEYSTONE IS FALSE: for every c > 0, WeightedEscape c is refuted on `weightTrap` (45 variables, 22 clauses, satisfiable). See row 1602 for the mechanism. Answers Q103 negatively for the cap 4, and Q104 in the strong sense that no weight vector in [1,4]^22, in particular none produced by the add-one-per-violated-clause rule with cap 4, lets any at-most-three-coordinate move descend, at any update count."⟩,
+  ⟨1802, proved, [``bset_min_eigenvalue_le_trace_div, ``bset_spectral_trace_neg, ``bset_shifted_spectrum, ``bset_trace_zero_nonzero_neg_eigenvalue],
+    "Sonnet 2026-11-26T05:40:00Z (§101). The spectral wording of the maximum principle for any real symmetric matrix: minimum eigenvalue at most trace/N; trace -Nλ gives an eigenvalue at most -λ; trace zero and non-zero gives a strictly negative eigenvalue; H - λI has an eigenvalue at most -λ."⟩,
+  ⟨1803, proved, [``SearchModel, ``levinPairs, ``mem_levinPairs, ``levinSearch, ``levinSearch_sound, ``levinSearch_none_of_no_witness, ``levinFuel, ``levinFuel_closed, ``levinFuel_eq_levinTotal, ``levinPairs_length, ``levinSearch_complete],
+    "Sonnet 2026-11-26T05:40:00Z (§102). A costed Levin universal search in an abstract machine model: sound; complete with fuel at most 2^(p*+2)·T and K(K+1)/2 verifier calls; no NO branch."⟩,
+  ⟨1804, proved, [``Tm1, ``Tm1.step, ``Tm1.run, ``Tm1.head_dist, ``Tm1.tape_unchanged_far, ``Tm1.changed_cells_window, ``Tm1.nonblank_window, ``Tm1.window_card],
+    "Sonnet 2026-11-26T05:40:00Z (§103). A concrete one-tape machine and its tape-visit invariant: head within t of start, cells farther than t unchanged, non-blank cells in a window of at most n + 2t + 1."⟩
 ]
 ```
 
@@ -11116,6 +11194,211 @@ theorem qr_bridge_answer {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) (lam :
     (∀ x : Fin n → ℝ, IsBoolVertex x →
         radialBridge F.toSystem lam x = F.toSystem.totalEnergy x) ∧
     (∀ x : Fin n → ℝ, (∀ i, InBox (x i)) → radialBridge F.toSystem lam x < 1 → F.satisfiable) := …(proof omitted)
+```
+
+### #984 `weightTrap_distinct` — PROVED — Sonnet
+```lean
+theorem weightTrap_distinct : weightTrap.Distinct := …(proof omitted)
+```
+
+### #985 `weightTrap_allFalse_holds` — PROVED — Sonnet
+```lean
+/-- [Sonnet] the all-false vertex violates exactly clause `0`. -/
+theorem weightTrap_allFalse_holds :
+    ¬ (weightTrap 0).holds (fun _ => false) ∧ ∀ m : Fin 22, m ≠ 0 → (weightTrap m).holds (fun _ => false) := …(proof omitted)
+```
+
+### #986 `weightTrap_flip_cost_0` — PROVED — Sonnet
+```lean
+/-- [Sonnet] the combinatorial core, one lemma per core variable `i`: from the all-false vertex, setting true the core variable `i`
+together with any two other variables `u`, `v` leaves at least five of the 22 clauses violated (the seven support clauses of `i` lose at
+most two rescuers). -/
+theorem weightTrap_flip_cost_0 : ∀ (u v : Fin 45),
+    5 ≤ (Finset.univ.filter fun m : Fin 22 =>
+      ¬ (weightTrap m).holds (fun l => decide (l = f45 0 ∨ l = u ∨ l = v))).card := …(proof omitted)
+```
+
+### #987 `weightTrap_flip_cost_1` — PROVED — Sonnet
+```lean
+theorem weightTrap_flip_cost_1 : ∀ (u v : Fin 45),
+    5 ≤ (Finset.univ.filter fun m : Fin 22 =>
+      ¬ (weightTrap m).holds (fun l => decide (l = f45 1 ∨ l = u ∨ l = v))).card := …(proof omitted)
+```
+
+### #988 `weightTrap_flip_cost_2` — PROVED — Sonnet
+```lean
+theorem weightTrap_flip_cost_2 : ∀ (u v : Fin 45),
+    5 ≤ (Finset.univ.filter fun m : Fin 22 =>
+      ¬ (weightTrap m).holds (fun l => decide (l = f45 2 ∨ l = u ∨ l = v))).card := …(proof omitted)
+```
+
+### #989 `weightTrap_flip_cost` — PROVED — Sonnet
+```lean
+theorem weightTrap_flip_cost (i : Fin 3) (u v : Fin 45) :
+    5 ≤ (Finset.univ.filter fun m : Fin 22 =>
+      ¬ (weightTrap m).holds (fun l => decide (l = f45 i.val ∨ l = u ∨ l = v))).card := …(proof omitted)
+```
+
+### #990 `bool_eq_of_trueSet` — PROVED — Sonnet
+```lean
+theorem bool_eq_of_trueSet {n : ℕ} (b : Fin n → Bool) (i j k : Fin n)
+    (h : trueSet b = {i, j, k}) : b = fun l => decide (l = i ∨ l = j ∨ l = k) := …(proof omitted)
+```
+
+### #991 `weightTrap_flip_cost_general` — PROVED — Sonnet
+```lean
+theorem weightTrap_flip_cost_general (b : Fin 45 → Bool) (hb : (trueSet b).card ≤ 3) :
+    ¬ (weightTrap 0).holds b ∨
+      5 ≤ (Finset.univ.filter fun m : Fin 22 => ¬ (weightTrap m).holds b).card := …(proof omitted)
+```
+
+### #992 `weightTrap_vertex_ge` — PROVED — Sonnet
+```lean
+/-- [Sonnet] at every vertex of a `≤ 3`-flip sub-cube, EVERY weight vector in `[1,4]^22` gives weighted energy at least `a 0`,
+the weighted energy of the all-false vertex. -/
+theorem weightTrap_vertex_ge (a : Fin 22 → ℝ) (ha : ∀ m, 1 ≤ a m ∧ a m ≤ 4) (b : Fin 45 → Bool)
+    (hb : (trueSet b).card ≤ 3) : a 0 ≤ weightTrap.toSystem.wEnergy a (spinOf b) := …(proof omitted)
+```
+
+### #993 `weightTrap_trap_general` — PROVED — Sonnet
+```lean
+theorem weightTrap_trap_general (a : Fin 22 → ℝ) (ha : ∀ m, 1 ≤ a m ∧ a m ≤ 4)
+    (T : Finset (Fin 45)) (hT : T.card ≤ 3) (y : Fin 45 → ℝ)
+    (hyB : ∀ l, InBox (y l)) (hoff : ∀ l, l ∉ T → y l = -1) :
+    a 0 ≤ weightTrap.toSystem.wEnergy a y := …(proof omitted)
+```
+
+### #994 `weightTrap_wEnergy_vertex` — PROVED — Sonnet
+```lean
+/-- [Sonnet] the all-false vertex has weighted energy exactly `a 0` (only clause `0` is violated). -/
+theorem weightTrap_wEnergy_vertex (a : Fin 22 → ℝ) :
+    weightTrap.toSystem.wEnergy a (fun _ => (-1:ℝ)) = a 0 := …(proof omitted)
+```
+
+### #995 `weightedEscape_false` — PROVED — Sonnet
+```lean
+/-- [Sonnet] EUREKA — THE WEIGHTED KEYSTONE IS FALSE.  For every `c > 0`, `WeightedEscape c` fails: on `weightTrap`, at the interior point
+`-(1 - ε)` of energy `≥ 1/8`, for every weight vector in `[1,4]^22` no `≤ 3`-coordinate box move lowers the weighted energy by `c`. -/
+theorem weightedEscape_false (c : ℝ) (hc : 0 < c) : ¬ WeightedEscape c := …(proof omitted)
+```
+
+### #996 `bset_min_eigenvalue_le_trace_div` — PROVED — Sonnet
+```lean
+/-- [Sonnet] the smallest eigenvalue of a real symmetric matrix is at most its mean eigenvalue `trace / N`. -/
+theorem bset_min_eigenvalue_le_trace_div {N : ℕ} (hN : 0 < N) (H : Matrix (Fin N) (Fin N) ℝ)
+    (hH : H.IsHermitian) : ∃ i, hH.eigenvalues i ≤ H.trace / N := …(proof omitted)
+```
+
+### #997 `bset_spectral_trace_neg` — PROVED — Sonnet
+```lean
+/-- [Sonnet] claim 087, spectral form: a symmetric matrix of trace `-N λ` has an eigenvalue `≤ -λ`. -/
+theorem bset_spectral_trace_neg (N : ℕ) (hN : 0 < N) (lam : ℝ) (H : Matrix (Fin N) (Fin N) ℝ)
+    (hH : H.IsHermitian) (htr : H.trace = -(N : ℝ) * lam) : ∃ i, hH.eigenvalues i ≤ -lam := …(proof omitted)
+```
+
+### #998 `bset_shifted_spectrum` — PROVED — Sonnet
+```lean
+/-- [Sonnet] claims 086/087 for the shifted Hessian: if `H` is symmetric with trace `0` (a zero-diagonal Hessian of a multilinear
+function), then `H - λ I` is symmetric and has an eigenvalue `≤ -λ`. -/
+theorem bset_shifted_spectrum (N : ℕ) (hN : 0 < N) (lam : ℝ) (H : Matrix (Fin N) (Fin N) ℝ)
+    (hH : H.IsHermitian) (htr : H.trace = 0) :
+    ∃ h : (H - lam • (1 : Matrix (Fin N) (Fin N) ℝ)).IsHermitian, ∃ i, h.eigenvalues i ≤ -lam := …(proof omitted)
+```
+
+### #999 `bset_trace_zero_nonzero_neg_eigenvalue` — PROVED — Sonnet
+```lean
+/-- [Sonnet] claim 086, qualified form: a symmetric trace-zero matrix that is not zero has a strictly negative eigenvalue
+(otherwise it is positive semidefinite with trace zero, hence zero). -/
+theorem bset_trace_zero_nonzero_neg_eigenvalue {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ) (hH : H.IsHermitian)
+    (htr : H.trace = 0) (hne : H ≠ 0) : ∃ i, hH.eigenvalues i < 0 := …(proof omitted)
+```
+
+### #1000 `mem_levinPairs` — PROVED — Sonnet
+```lean
+theorem mem_levinPairs {K k p : ℕ} : (k, p) ∈ levinPairs K ↔ 1 ≤ p ∧ p ≤ k ∧ k ≤ K := …(proof omitted)
+```
+
+### #1001 `levinSearch_sound` — PROVED — Sonnet
+```lean
+/-- [Sonnet] SOUNDNESS: whatever the search returns is verified, whatever the programs are. -/
+theorem levinSearch_sound {Inst Wit : Type} (M : SearchModel Inst Wit) (K : ℕ) (x : Inst) (w : Wit)
+    (h : levinSearch M K x = some w) : M.verify x w = true := …(proof omitted)
+```
+
+### #1002 `levinSearch_none_of_no_witness` — PROVED — Sonnet
+```lean
+/-- [Sonnet] on an input with no verified witness the search NEVER answers (it has no NO branch: it cannot decide unsatisfiability). -/
+theorem levinSearch_none_of_no_witness {Inst Wit : Type} (M : SearchModel Inst Wit) (x : Inst)
+    (hno : ∀ w, M.verify x w = false) (K : ℕ) : levinSearch M K x = none := …(proof omitted)
+```
+
+### #1003 `levinStage_range` — PROVED — Sonnet
+```lean
+theorem levinStage_range (k : ℕ) : ∑ p ∈ Finset.range (k + 1), 2 ^ (k - p) + 1 = 2 ^ (k + 1) := …(proof omitted)
+```
+
+### #1004 `levinFuel_closed` — PROVED — Sonnet
+```lean
+theorem levinFuel_closed (K : ℕ) : levinFuel K + K + 2 = 2 ^ (K + 1) := …(proof omitted)
+```
+
+### #1005 `levinFuel_eq_levinTotal` — PROVED — Sonnet
+```lean
+theorem levinFuel_eq_levinTotal (K : ℕ) : levinFuel K = levinTotal K := …(proof omitted)
+```
+
+### #1006 `levinPairs_length` — PROVED — Sonnet
+```lean
+theorem levinPairs_length (K : ℕ) : (levinPairs K).length * 2 = K * (K + 1) := …(proof omitted)
+```
+
+### #1007 `levinSearch_complete` — PROVED — Sonnet
+```lean
+/-- [Sonnet] COMPLETENESS WITH COST: if some program `p* ≥ 1` outputs a verified witness within `T ≥ 1` steps, then the search with
+`K = p* + clog_2 T` stages returns a verified witness, spends at most `2^(p*+2) · T` steps of fuel in all, and makes
+at most `K (K+1) / 2` verifier calls (one per dovetailed pair). -/
+theorem levinSearch_complete {Inst Wit : Type} (M : SearchModel Inst Wit) (x : Inst) (pstar T : ℕ)
+    (hp : 1 ≤ pstar) (hT : 1 ≤ T) (w : Wit) (hrun : M.run (M.enc pstar) x T = some w)
+    (hv : M.verify x w = true) :
+    (levinSearch M (pstar + Nat.clog 2 T) x).isSome = true ∧
+    levinFuel (pstar + Nat.clog 2 T) ≤ 2 ^ (pstar + 2) * T ∧
+    (levinPairs (pstar + Nat.clog 2 T)).length * 2 = (pstar + Nat.clog 2 T) * (pstar + Nat.clog 2 T + 1) := …(proof omitted)
+```
+
+### #1008 `Tm1.head_dist` — PROVED — Sonnet
+```lean
+theorem Tm1.head_dist {Q Γ : Type} (M : Tm1 Q Γ) (c : Tm1Config Q Γ) (t : ℕ) :
+    |(M.run c t).head - c.head| ≤ t := …(proof omitted)
+```
+
+### #1009 `Tm1.tape_unchanged_far` — PROVED — Sonnet
+```lean
+theorem Tm1.tape_unchanged_far {Q Γ : Type} (M : Tm1 Q Γ) (c : Tm1Config Q Γ) (t : ℕ) (l : ℤ)
+    (hl : (t : ℤ) < |l - c.head|) : (M.run c t).tape l = c.tape l := …(proof omitted)
+```
+
+### #1010 `Tm1.changed_cells_window` — PROVED — Sonnet
+```lean
+/-- [Sonnet] in `t` steps the machine changes only cells within `t` of the starting head. -/
+theorem Tm1.changed_cells_window {Q Γ : Type} (M : Tm1 Q Γ) (c : Tm1Config Q Γ) (t : ℕ) (l : ℤ)
+    (hchg : (M.run c t).tape l ≠ c.tape l) : |l - c.head| ≤ t := …(proof omitted)
+```
+
+### #1011 `Tm1.nonblank_window` — PROVED — Sonnet
+```lean
+/-- [Sonnet] claim 077, with an input encoding: if the head starts at cell `0` and the tape holds the input on cells `[0, n)` and the
+blank symbol elsewhere, then after `t` steps every non-blank cell lies in `[-t, max n (t+1))`, a window of at most `n + 2 t + 1` cells.
+So a machine that runs `T` steps on an input of length `n` uses at most `n + 2 T + 1` tape cells: space is bounded by time plus input. -/
+theorem Tm1.nonblank_window {Q Γ : Type} (M : Tm1 Q Γ) (c : Tm1Config Q Γ) (blank : Γ) (n t : ℕ)
+    (hc : c.head = 0) (hblank : ∀ l : ℤ, (l < 0 ∨ (n : ℤ) ≤ l) → c.tape l = blank)
+    (l : ℤ) (hl : (M.run c t).tape l ≠ blank) :
+    l ∈ Finset.Ico (-(t : ℤ)) (max (n : ℤ) ((t : ℤ) + 1)) := …(proof omitted)
+```
+
+### #1012 `Tm1.window_card` — PROVED — Sonnet
+```lean
+theorem Tm1.window_card (n t : ℕ) :
+    (Finset.Ico (-(t : ℤ)) (max (n : ℤ) ((t : ℤ) + 1))).card ≤ n + 2 * t + 1 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

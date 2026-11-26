@@ -1,6 +1,6 @@
 # PROGRESS — ASI NP Sheets 001–003 and Answer Groups A–B
 
-Generated 2026-11-26T03:30:00Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-26T08:16:22Z by Sonnet (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -24,9 +24,9 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 | group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
 |---|---|---|---|---|---|---|---|---|---|
-| new tagged claims 073–101 | 0 | 29 | 15 | 10 | 2 | 2 | 51.7% | 62.1% | 58.6% |
+| new tagged claims 073–101 | 0 | 29 | 18 | 7 | 2 | 2 | 62.1% | 72.4% | 69.0% |
 | offered propositions 1–20 | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
-| **all** | **0** | **49** | **35** | **10** | **2** | **2** | **71.4%** | **77.6%** | **75.5%** |
+| **all** | **0** | **49** | **38** | **7** | **2** | **2** | **77.6%** | **83.7%** | **81.6%** |
 
 ## ANSWER GROUP A (B-001…B-087, ledger rows 1001…1087)
 
@@ -84,16 +84,13 @@ Remaining partial or open claims include B-090 (partlyProved), B-093 (openMatter
 | 1474 | partlyProved | Q | A correct uniform polynomial-cost decision procedure for every 3-SAT instance. |
 | 1475 | openMatter | V | List of proof methods without a quantified conclusion. |
 | 1476 | partlyProved | F | Costed universal search, verifier and machine simulation. The printed stopping rule has no NO branch. |
-| 1477 | partlyProved | F | Concrete machine tape-visit invariant with an input encoding. |
 | 1478 | partlyProved | H | Digital step semantics or justified physical bit simulation. |
 | 1482 | partlyProved | V | Contractibility is offered as a causal explanation of a critical point. |
 | 1483 | partlyProved | M | Bias dynamics and a proved convergence criterion. |
-| 1486 | partlyProved | F | Full spectral wording of the maximum-principle argument. |
 | 1492 | partlyProved | F | Formal machine cost of verification with the specified encoding. |
 | 1493 | definitionEncoded | F | Implement and cost universal scheduling and witnessing; the stated halting rule has no NO case. |
-| 1496 | partlyProved | F | Full shifted spectrum statement together with the properly qualified minimum principle. |
 
-Residual classes: E: 1, F: 14, H: 6, M: 2, Q: 13, V: 3.
+Residual classes: E: 1, F: 11, H: 6, M: 2, Q: 13, V: 3.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)
