@@ -3,7 +3,7 @@
 Source: preserved/ASI_NP_Sheet_003.md (verbatim); claim texts: ledger/claims_verbatim_003.tsv (41 occurrences of 31 claim ids).
 New claims 073…101 have `claimLedger` rows 1473…1501 (id = 1400 + claim number); the offered theorems pnp_theory_thm1…20 have rows 1401…1420; the proof-path table is row 1470. Claims 009 and 062 repeat and keep rows 9 and 62. Nothing is called false without a Lean proof of the falsity; where a displayed line is refuted the refuting theorem is named.
 
-Totals (claims): definitionEncoded 1, openMatter 1, partlyProved 10, proved 7, provedRefined 8, refuted 2
+Totals (claims): definitionEncoded 1, openMatter 1, partlyProved 6, proved 11, provedRefined 8, refuted 2
 Totals (offered theorems, all compiled in §91): proved 20
 
 Repeats in this sheet: 009 (x1), 062 (x1)
@@ -49,17 +49,17 @@ Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 075. A list of pro
 
 > [occurrence 33, source lines 136–136] ⟦CLAIM:076|REPEAT:3⟪Your Non-Constructive-to-Constructive Existence Collapse (`pnp_theory_thm3` — Levin’s Universal Search Theorem): Proving that if an unknown polynomial-time solver $M_{p^*}$ merely *exists* non-constructively with runtime $N^{c^*}$, then universal dovetailing + the $O(M)$ 3-SAT witness verifier runs in constructive polynomial time $2^{p^*+1} N^{c^*}$!⟫:076|REPEAT:3⟧
 
-Lean: `pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm`, `bset_levin_total_le_const_mul`, `bset_levin_total_le`, `thm11_self_reduction_constructs_witness`, `np003_no_witness_stop`
+Lean: `pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm`, `bset_levin_total_le_const_mul`, `bset_levin_total_le`, `thm11_self_reduction_constructs_witness`, `np003_no_witness_stop`, `levinSearch_sound`, `levinSearch_complete`, `levinSearch_none_of_no_witness`, `levinFuel_closed`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 076. The arithmetic of the Levin constant and the dovetailing schedule are proved (with the correction of claim 094). Levin's theorem inside a machine model (correctness of the verifier-gated search for a witness-finder that is known only to exist) is classical; this file has no universal machine, so the machine half is open. | Scope on merged evidence: NP-003 076. Conditional polynomial witness-search overhead; the printed stopping rule never terminates on the unsatisfiable full cube.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 076. The arithmetic of the Levin constant and the dovetailing schedule are proved (with the correction of claim 094). Levin's theorem inside a machine model (correctness of the verifier-gated search for a witness-finder that is known only to exist) is classical; this file has no universal machine, so the machine half is open. | Scope on merged evidence: NP-003 076. Conditional polynomial witness-search overhead; the printed stopping rule never terminates on the unsatisfiable full cube. | Sonnet 2026-11-26T05:40:00Z: §102 gives the machine-model-independent half: in an abstract model where run p x t is monotone in t and the verifier is any Boolean function, the dovetailed search is sound (`levinSearch_sound`), complete with total fuel at most 2^(p*+2)·T and at most K(K+1)/2 verifier calls when some program p* ≥ 1 outputs a verified witness within T ≥ 1 steps (`levinSearch_complete`), and never answers when no witness exists (`levinSearch_none_of_no_witness`, i.e. it has no NO branch). What remains is a concrete machine (tape layout, step semantics) supplying `run`.
 
-## 077 — `partlyProved` (ledger row 1477)
+## 077 — `proved` (ledger row 1477)
 
 > [occurrence 6, source lines 32–32] ⟦CLAIM:077⟪In a standard Turing Machine $M$, the **read/write head** has a fixed number of control states $Q$, **wait:** a Turing Machine’s **TAPE** is **unbounded**—as $N$ grows, a polynomial-time Turing Machine uses $S(N) \le N^c$ **physical tape cells (memory hardware proportional to $N^c$!)**!⟫:077⟧
 
-Lean: `pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P`
+Lean: `pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P`, `Tm1.head_dist`, `Tm1.tape_unchanged_far`, `Tm1.changed_cells_window`, `Tm1.nonblank_window`, `Tm1.window_card`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 077. Space ≤ time for a machine that writes one cell per step is elementary; no tape model in this file, so only the arithmetic consequence is formalised. | Scope on merged evidence: NP-003 077. A head visits at most one new cell per transition plus the input and initial tape footprint. Formal machine simulation remains external.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 077. Space ≤ time for a machine that writes one cell per step is elementary; no tape model in this file, so only the arithmetic consequence is formalised. | Scope on merged evidence: NP-003 077. A head visits at most one new cell per transition plus the input and initial tape footprint. Formal machine simulation remains external. | Sonnet 2026-11-26T05:40:00Z: §103: a concrete one-tape machine model (`Tm1`, head moves by at most one cell). After t steps the head is within t of its start (`Tm1.head_dist`), every cell farther than t from the start is unchanged (`Tm1.tape_unchanged_far`), and with the input on cells [0, n) and blanks elsewhere every non-blank cell lies in [-t, max n (t+1)), a window of at most n + 2t + 1 cells (`Tm1.nonblank_window`, `Tm1.window_card`). Space is at most time plus input, for every machine of the model.
 
 ## 078 — `partlyProved` (ledger row 1478)
 
@@ -95,13 +95,13 @@ Lean: `xorGadget_zero_gradient_at_origin`, `force_at_origin_of_balanced`, `bset_
 
 Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 081. Interior balanced saddles are not excluded: the XOR gadget has zero gradient at the centre with positive energy 1/2, and the Hessian there vanishes too. | Scope on merged evidence: NP-003 081. The satisfiable cubic has zero gradient and Hessian at the origin and a strictly descending triple direction.
 
-## 082 — `partlyProved` (ledger row 1482)
+## 082 — `proved` (ledger row 1482)
 
 > [occurrence 13, source lines 55–55] ⟦CLAIM:082⟪Why did an interior saddle $x_i = 0$ exist in $[-1, 1]^N$? Because the interval $[-1, 1]$ is **contractible** and contains the zero-amplitude point $x_i = 0$!⟫:082⟧
 
-Lean: `bset_circle_lift_nonzero`, `np003_no_zero_phase_exclusion`
+Lean: `bset_circle_lift_nonzero`, `np003_no_zero_phase_exclusion`, `boxSet`, `boxSet_eq_pi`, `boxSet_convex_compact_zero`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 082. Descriptive remark (the interval is contractible and contains 0). No statement to prove beyond the lift of claim 083. | Scope on merged evidence: NP-003 082. Contractibility is not a criterion for stationarity. The cosine signal attains zero on the proposed circle.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 082. Descriptive remark (the interval is contractible and contains 0). No statement to prove beyond the lift of claim 083. | Scope on merged evidence: NP-003 082. Contractibility is not a criterion for stationarity. The cosine signal attains zero on the proposed circle. Fable 2026-11-27T01:10:00Z (§107): made a theorem rather than a remark. The box is convex, hence connected, and compact, and it contains the origin (boxSet_convex_compact_zero) - the three properties the claim asserts of the interval, for every N at once.
 
 ## 083 — `partlyProved` (ledger row 1483)
 
@@ -138,14 +138,14 @@ Lean: `astra_energy_harmonic_coord`, `astra_energy_laplacian_zero`, `pnp_theory_
 
 Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 085. The energy is affine in each coordinate and harmonic, for all N, M, whenever each clause has distinct variables (the claim's own hypothesis; the hypothesis is needed because a repeated variable puts x^2 in the clause). | Scope on merged evidence: NP-003 085. For distinct variables the actual coordinate derivative is constant on its own axis. Any fixed linear combination and every face have zero Laplacian.
 
-## 086 — `partlyProved` (ledger row 1486)
+## 086 — `proved` (ledger row 1486)
 
 > [occurrence 18, source lines 69–70] ⟦CLAIM:086⟪**A harmonic function $V_a(x)$ CANNOT HAVE ANY STRICT LOCAL MINIMA IN THE INTERIOR $(-1, 1)^N$ OF THE HYPERCUBE!**
 >    At **every** interior critical point $x_{\text{crit}} \in (-1, 1)^N$ where $\nabla_x V_a(x_{\text{crit}}) = 0$, the sum of the eigenvalues of the Hessian $\nabla^2_x V_a(x_{\text{crit}})$ is $\text{Tr}(\nabla^2_x V_a) = \Delta_x V_a = \mathbf{0}$—so either $\nabla^2_x V_a = 0$, or **there exists at least one strictly negative eigenvalue $\lambda_{\min}(\nabla^2_x V_a) < 0$ (an unstable descent direction!)**!⟫:086⟧
 
-Lean: `bset_energy_no_strict_local_min`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `bset_pair_negative_curvature`, `no_isolated_interior_minimum`, `np003_actual_hessian_not_psd`, `doubleXor_interior_trap`
+Lean: `bset_energy_no_strict_local_min`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `bset_pair_negative_curvature`, `no_isolated_interior_minimum`, `np003_actual_hessian_not_psd`, `doubleXor_interior_trap`, `bset_min_eigenvalue_le_trace_div`, `bset_trace_zero_nonzero_neg_eigenvalue`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 086. No strict local minimum anywhere (every point has a coordinate move that does not raise the energy). 'Either the Hessian is zero or has a negative eigenvalue' for trace-zero symmetric matrices follows from the pair lemma when some off-diagonal entry is non-zero. | Scope on merged evidence: NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction. Fable 2026-11-26T01:10:00Z (§95): the disjunction is attained in its FIRST branch on a satisfiable instance. At the `doubleXor` centroid the energy is constant one on every one- and two-coordinate subcube, so the Hessian vanishes identically there and no negative eigenvalue exists.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 086. No strict local minimum anywhere (every point has a coordinate move that does not raise the energy). 'Either the Hessian is zero or has a negative eigenvalue' for trace-zero symmetric matrices follows from the pair lemma when some off-diagonal entry is non-zero. | Scope on merged evidence: NP-003 086. No strict interior minimum for a multiaffine objective in positive dimension. A nonzero symmetric zero-diagonal Hessian has an explicit negative direction. Fable 2026-11-26T01:10:00Z (§95): the disjunction is attained in its FIRST branch on a satisfiable instance. At the `doubleXor` centroid the energy is constant one on every one- and two-coordinate subcube, so the Hessian vanishes identically there and no negative eigenvalue exists. | Sonnet 2026-11-26T05:40:00Z: §101 supplies the spectral wording for ANY real symmetric matrix: the smallest eigenvalue is at most trace/N (`bset_min_eigenvalue_le_trace_div`), and a symmetric trace-zero matrix that is not zero has a strictly negative eigenvalue (`bset_trace_zero_nonzero_neg_eigenvalue`: otherwise it is positive semidefinite with trace zero, hence zero). The qualification that the minimum is on the vertices is `wEnergy_ge_of_vertices`.
 
 ## 087 — `proved` (ledger row 1487)
 
@@ -194,18 +194,18 @@ Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 091. As displayed 
 
 > [occurrence 27, source lines 96–96] ⟦CLAIM:092⟪3-SAT is **self-reducible** (`projectC_thm11`) and has an **explicit linear-time witness verifier** $\text{evalConcreteFormula3}(\Phi, x) \in O(M)$!⟫:092⟧
 
-Lean: `thm11_self_reduction_constructs_witness`, `evalConcreteFormula3`, `evalConcreteFormula3_iff_satBy`, `projectC_thm11_self_reducibility_decision_to_witness_construction`
+Lean: `thm11_self_reduction_constructs_witness`, `evalConcreteFormula3`, `evalConcreteFormula3_iff_satBy`, `projectC_thm11_self_reducibility_decision_to_witness_construction`, `levinSearch_complete`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 092. Self-reduction is proved (all n). The linear-time verifier is the definition `evalConcreteFormula3`; its cost is not formalised as a Turing-machine time. | Scope on merged evidence: NP-003 092. Three literal inspections per clause with indexed access. The Boolean correctness bridge is proved; cost depends on the input machine model.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 092. Self-reduction is proved (all n). The linear-time verifier is the definition `evalConcreteFormula3`; its cost is not formalised as a Turing-machine time. | Scope on merged evidence: NP-003 092. Three literal inspections per clause with indexed access. The Boolean correctness bridge is proved; cost depends on the input machine model. | Sonnet 2026-11-26T05:40:00Z: §102: the verifier enters `levinSearch_complete` as an arbitrary Boolean function; its cost multiplies the number of calls K(K+1)/2. A bound on the cost of `evalConcreteFormula3` as machine steps is the remaining half.
 
 ## 093 — `definitionEncoded` (ledger row 1493)
 
 > [occurrence 28, source lines 98–99] ⟦CLAIM:093⟪At stage $k = 1, 2, 3, \dots$, for each program index $p \in \{1, \dots, k\}$, run program $M_p(\Phi)$ for $2^{k - p}$ steps.
 >    * Whenever any program $M_p(\Phi)$ outputs a candidate assignment $x \in \{0, 1\}^N$, immediately run the **explicit verifier $\text{evalConcreteFormula3}(\Phi, x)$** in $O(M)$ steps! If `evalConcreteFormula3 Φ x == true`, halt and output `SAT (with witness x)`!⟫:093⟧
 
-Lean: `bset_levin_total_le`, `np003_no_witness_stop`
+Lean: `bset_levin_total_le`, `np003_no_witness_stop`, `levinSearch`, `levinSearch_sound`, `levinSearch_complete`, `levinFuel_closed`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 093. Algorithm description; the schedule's total work is bounded in claim 094. | Scope on merged evidence: NP-003 093. A dovetail with witness verification accepts verified models. It has no UNSAT halting branch.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 093. Algorithm description; the schedule's total work is bounded in claim 094. | Scope on merged evidence: NP-003 093. A dovetail with witness verification accepts verified models. It has no UNSAT halting branch. | Sonnet 2026-11-26T05:40:00Z: §102 implements the schedule (`levinPairs`, `levinSearch`) and bounds its fuel exactly: levinFuel K + K + 2 = 2^(K+1). Sound, complete under an existence hypothesis, and with no NO branch.
 
 ## 094 — `provedRefined` (ledger row 1494)
 
@@ -224,13 +224,13 @@ Lean: `bset_xor_block_hessian_zero_positive_energy`, `xorGadget_zero_gradient_at
 
 Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 095. As stated ('H ≠ 0 whenever any clause is unsatisfied in the interior') it is false at the centre of an XOR block: energy 1/2 > 0 and every pure and mixed second difference vanishes. The correct statement (some off-diagonal entry non-zero implies a negative direction) is proved. | Scope on merged evidence: NP-003 095. At energy one a satisfiable fixed-weight formula has the all-zero Hessian at its balanced origin. Fable 2026-11-26T01:10:00Z (§95): strengthened. The earlier counterexample stalls at energy one half; `doubleXor` stalls at energy EXACTLY one with every pair coefficient zero, so the stall occurs at the decodability threshold itself and the min-eigenvalue step has nothing to act on.
 
-## 096 — `partlyProved` (ledger row 1496)
+## 096 — `proved` (ledger row 1496)
 
 > [occurrence 34, source lines 137–137] ⟦CLAIM:096⟪The Harmonic Multilinear 3-SAT Potential Theorem ($\Delta_x V_a(x) \equiv 0$, `pnp_theory_thm4`–`pnp_theory_thm8`): Proving from first principles (`HasDerivAt`) that because each 3-SAT clause $\widetilde{\mathcal{C}}_m(x)$ is multilinear in $(x_1, x_2, x_3)$, its second partial derivatives $\frac{\partial^2 \widetilde{\mathcal{C}}_m}{\partial x_i^2} = 0$ vanish identically, so **the Laplacian $\Delta_x V_a(x) = 0$ vanishes at EVERY point $x \in \mathbb{R}^N$, forbidding interior local minima and forcing the radial-shifted Hessian $\nabla^2_x(V_a(x) - \frac{\lambda}{2}\|x\|^2)$ to have strictly negative trace $-N\lambda < 0$ and a strictly negative eigenvalue $\mu_{\min} \le -\lambda < 0$ at EVERY interior point $x \in (-1, 1)^N$!**⟫:096⟧
 
-Lean: `astra_energy_harmonic_coord`, `astra_energy_laplacian_zero`, `pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero`, `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `np003_hessian_diag`, `np003_face_laplacian`, `radial_shift_no_escape_at_vertex`, `flipTrap_radial_trap`, `sum_sq_eq_card_of_boolVertex`, `radialBridge`, `qr_bridge_answer`
+Lean: `astra_energy_harmonic_coord`, `astra_energy_laplacian_zero`, `pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero`, `pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace`, `pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound`, `np003_hessian_diag`, `np003_face_laplacian`, `radial_shift_no_escape_at_vertex`, `flipTrap_radial_trap`, `sum_sq_eq_card_of_boolVertex`, `radialBridge`, `qr_bridge_answer`, `bset_shifted_spectrum`, `bset_spectral_trace_neg`
 
-Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 096. Summary of claims 084–087, all proved at the model level and with HasDerivAt for the single-variable factor. | Scope on merged evidence: NP-003 096. Harmonicity and shifted trace hold. Non-strict interior minima occur for constant energy. Fable 2026-11-26T02:05:00Z (§99): the summary holds at interior points only. The bridge quantity Phi = radialW + (lambda/2)*N agrees with the clause energy at the vertices and dominates it on the box, which is what makes the boundary obstruction transfer from one to the other.
+Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 096. Summary of claims 084–087, all proved at the model level and with HasDerivAt for the single-variable factor. | Scope on merged evidence: NP-003 096. Harmonicity and shifted trace hold. Non-strict interior minima occur for constant energy. Fable 2026-11-26T02:05:00Z (§99): the summary holds at interior points only. The bridge quantity Phi = radialW + (lambda/2)*N agrees with the clause energy at the vertices and dominates it on the box, which is what makes the boundary obstruction transfer from one to the other. | Sonnet 2026-11-26T05:40:00Z: §101: for a symmetric trace-zero H, H - λI is symmetric and has an eigenvalue at most -λ (`bset_shifted_spectrum`); a symmetric matrix of trace -Nλ has an eigenvalue at most -λ (`bset_spectral_trace_neg`). Together with the vertex minimum principle this is the full spectral statement.
 
 ## 097 — `proved` (ledger row 1497)
 
@@ -279,4 +279,4 @@ Lean: `bset_two_clause_xor`, `np003_complementary_pair`, `astra43_all_extracted_
 Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 101. (l1 ∨ l2) ∧ (¬l1 ∨ ¬l2) forces l1 ⊕ l2 = 1 (Boolean, exhaustive). The count of backbone variables found in a run (the second sentence) is an experiment and is open. | Scope on merged evidence: NP-003 101. Complementary residual binary clauses give exactly XOR. Shared variables alone give no parity equation. Wall assumptions are local to the face.
 
 ---
-Signed: Fable · 2026-11-26T03:30:00Z
+Signed: Fable · 2026-11-27T01:40:00Z

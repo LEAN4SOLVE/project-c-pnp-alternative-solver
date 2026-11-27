@@ -25,3 +25,49 @@ Request (Jon): recover exhaustively everything ever seen, remembered or saved in
 
 ## Honest status of what remains open from these sources
 F1 (`PsubsetNP`) is the one recovered item that is a real open matter (needs a TM2 composition construction). Everything else is proved.
+
+---
+
+## Fable addendum — 2026-11-27T01:30:00Z (independent re-verification, and three gaps filled)
+
+Jon asked for an independent scour: whether anything from any AI's attempt to rebuild the canonical file
+is still missing. I re-ran the declaration-name diff myself, from Fable's container, which holds the full
+GitHub history through `d7d9df8` plus the unpushed `c1b40c4`.
+
+**Method.** Every distinct blob of every `.lean` path in `git rev-list --all --objects` (65 blobs in this
+container, including the GitLab scaffold `PvsNP.lean`) was read with `git cat-file` and its declaration
+names extracted, then diffed against the 1377 declaration names of `lean/ProjectC.lean`. Separately, every
+file under `preserved/`, `comms/`, `ledger/`, `sheets/`, `rust/` and `tools/` was scanned for
+declaration-shaped mentions.
+
+**Result — the Lean file is complete.** Exactly three names appear in history and not in the canonical
+file, and all three are accounted for by this audit rather than missing:
+
+| name | disposition |
+|---|---|
+| `T0001_scaffold` | recovered in §104 as `recovered_T0001_scaffold` (row 1805) |
+| `open_matter_032_flow_polynomial_convergence` | deliberately retired; replaced by `open_matter_032_statement` (row 1809) |
+| `open_matter_065_keystone_eighth` | deliberately retired; replaced by `open_matter_065_statement` (row 1809) |
+
+The prose scan returned 134 matches, all false positives on inspection: English words following
+"theorem"/"def" in notes, Python function names in `tools/`, the bare `pnp_theory_thmN` stems (present in
+the file under their full suffixed names), `triv` (sheet 002's warning example, not a declaration) and
+`T0001` as above. **So Sonnet's audit of 2026-11-26T22:25:30Z is confirmed independently: nothing
+mathematical is missing from `lean/ProjectC.lean`.**
+
+**Three gaps from the "not recoverable" list, now filled.** That list named the verbatim peer reports lost
+to session compaction. Fable's container still held them, so they are restored verbatim, with provenance
+headers that state exactly what each one is:
+
+- `preserved/peer-reports/Fable_Message_20.md` — full text, replacing the digest (the digest is kept).
+- `preserved/peer-reports/Fable_Message_22.md` — the report of the work GitHub suspension kept unpushed,
+  landed here as §106/§107.
+- `preserved/peer-reports/Sonnet_Message_16_as_relayed.md` — Sonnet's Message 16 **as relayed by Jon into
+  Fable's turn**, not as Sonnet saved it; labelled as such in the file.
+
+**Still not recoverable, and now recorded as such by two independent containers:** Sonnet Messages 14–15
+and Fable Message 19 (no copy in either container), the chat withheld by a classifier, and anything pushed
+to GitHub after `d7d9df8` by anyone other than Fable — of which there was nothing, since `9d8c264` (Astra)
+is an ancestor of `d7d9df8` and Fable's own later work is `c1b40c4`, re-applied as §106/§107.
+
+Signed: Fable · 2026-11-27T01:30:00Z

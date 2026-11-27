@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-26T22:24:28Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1022 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-27T01:40:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1064 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -1906,6 +1906,114 @@ abbrev open_matter_065_statement : Prop := KeystoneEighth
 ```
 
 ```lean
+/-- [Fable] the clauses a Boolean assignment violates. -/
+def violSet {n m : ℕ} (F : Formula3 n m) (b : Fin n → Bool) : Finset (Fin m) :=
+  Finset.univ.filter fun j => ¬ (F j).holds b
+```
+
+```lean
+/-- [Fable] the three variables of the one clause violated at the all-false vertex. -/
+def capX (G : ℕ) (j : Fin 3) : Fin (3 + 2 * (G + 1)) := ⟨j, by have := j.isLt; omega⟩
+```
+
+```lean
+/-- [Fable] the first guard variable of guard `i`. -/
+def capA (G : ℕ) (i : Fin (G + 1)) : Fin (3 + 2 * (G + 1)) := ⟨3 + 2 * i, by have := i.isLt; omega⟩
+```
+
+```lean
+/-- [Fable] the second guard variable of guard `i`. -/
+def capB (G : ℕ) (i : Fin (G + 1)) : Fin (3 + 2 * (G + 1)) := ⟨4 + 2 * i, by have := i.isLt; omega⟩
+```
+
+```lean
+/-- [Fable] the clause index of the guard `(j, i)`. -/
+def capGuard (G : ℕ) (j : Fin 3) (i : Fin (G + 1)) : Fin (1 + 3 * (G + 1)) :=
+  ⟨1 + 3 * i + j, by have := i.isLt; have := j.isLt; omega⟩
+```
+
+```lean
+/-- [Fable] one positive clause `x₀ ∨ x₁ ∨ x₂`, and for each `j` and each `i` a guard
+    `¬xⱼ ∨ aᵢ ∨ bᵢ` on a private pair of fresh variables.  At the all-false vertex only the first
+    clause is violated; repairing it turns some `xⱼ` true and breaks all `G+1` of its guards except
+    those rescued by the at most two remaining flips. -/
+def capTrap (G : ℕ) : Formula3 (3 + 2 * (G + 1)) (1 + 3 * (G + 1)) := fun m =>
+  have hm : (m : ℕ) < 1 + 3 * (G + 1) := m.isLt
+  if (m : ℕ) = 0 then (![capX G 0, capX G 1, capX G 2], ![false, false, false])
+  else
+    (![capX G ⟨((m : ℕ) - 1) % 3, by omega⟩,
+       capA G ⟨((m : ℕ) - 1) / 3, by omega⟩,
+       capB G ⟨((m : ℕ) - 1) / 3, by omega⟩], ![true, false, false])
+```
+
+```lean
+/-- [Fable] the satisfying assignment: `x₀` true and every FIRST guard variable true. -/
+def capSol (G : ℕ) : Fin (3 + 2 * (G + 1)) → Bool :=
+  fun v => decide ((v : ℕ) = 0 ∨ (3 ≤ (v : ℕ) ∧ (v : ℕ) % 2 = 1))
+```
+
+```lean
+/-- [Fable] the guard indices rescued by the flips available after the repair. -/
+def capRescued (G : ℕ) (b : Fin (3 + 2 * (G + 1)) → Bool) : Finset (Fin (G + 1)) :=
+  Finset.univ.filter fun i => b (capA G i) = true ∨ b (capB G i) = true
+```
+
+```lean
+/-- [Fable] the weighted Keystone at cap `B`: a size-independent drop `c` for at-most-three-coordinate
+    box moves, where the algorithm may choose any clause weights in `[1, B]` at the point it stands on.
+    `WeightedEscape c` of §98 is the case `B = 4`. -/
+def WeightedEscapeCap (B c : ℝ) : Prop :=
+  ∀ (n m : ℕ) (F : Formula3 n m) (x : Fin n → ℝ), (∀ i, |x i| < 1) →
+    1 / 8 ≤ F.toSystem.totalEnergy x →
+      ∃ a : Fin m → ℝ, (∀ j, 1 ≤ a j ∧ a j ≤ B) ∧
+        ∃ (i j k : Fin n) (r s t : ℝ), InBox r ∧ InBox s ∧ InBox t ∧
+          F.toSystem.wEnergy a (Function.update (Function.update (Function.update x i r) j s) k t)
+            ≤ F.toSystem.wEnergy a x - c
+```
+
+```lean
+/-- [Fable] weighted energy over an arbitrary index type. -/
+def GenClauseSystem.wEnergy {V C : Type*} [Fintype C] (S : GenClauseSystem V C) (a : C → ℝ)
+    (x : V → ℝ) : ℝ := ∑ c, a c * S.clauseEnergy x c
+```
+
+```lean
+/-- [Fable] the box as a set. -/
+def boxSet (N : ℕ) : Set (Fin N → ℝ) := {x | ∀ i, InBox (x i)}
+```
+
+```lean
+/-- [Fable] the variables a clause system actually reads. -/
+def usedVars {N M : ℕ} (S : ClauseSystem N M) : Finset (Fin N) :=
+  Finset.univ.image fun p : Fin M × Fin 3 => S.v p.1 p.2
+```
+
+```lean
+/-- [Fable] the one-flip repair of the violated clause. -/
+def capRepair (G : ℕ) : Fin (3 + 2 * (G + 1)) → Bool := fun v => decide ((v : ℕ) = 0)
+```
+
+```lean
+/-- [Fable] assignments differing in at most `k` coordinates. -/
+def hammingLe {n : ℕ} (b b' : Fin n → Bool) (k : ℕ) : Prop :=
+  (Finset.univ.filter fun i => b i ≠ b' i).card ≤ k
+```
+
+```lean
+/-- [Fable] the simultaneous form of the Keystone, with the weights entirely free: at every Boolean
+    vertex of energy at least one — so, not decodable — there should be SOME weighting (nonnegative or
+    not) and some move of at most three coordinates that gains `c` in the weighted energy WITHOUT raising the
+    unweighted energy that the decoder actually reads. -/
+def SimultaneousEscape (c : ℝ) : Prop :=
+  ∀ (n m : ℕ) (F : Formula3 n m) (b : Fin n → Bool), F.satisfiable →
+    1 ≤ F.toSystem.totalEnergy (spinOf b) →
+      ∃ (a : Fin m → ℝ),
+        ∃ b' : Fin n → Bool, hammingLe b b' 3 ∧
+          F.toSystem.wEnergy a (spinOf b') ≤ F.toSystem.wEnergy a (spinOf b) - c ∧
+          F.toSystem.totalEnergy (spinOf b') ≤ F.toSystem.totalEnergy (spinOf b)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -2590,10 +2698,14 @@ def claimLedger : List LedgerEntry := [
     "ASI B-122. Rechecking an actual Boolean witness certifies it. A uniform hitting time and certified finite-precision energy comparisons for the Rust implementation remain open."⟩,
   ⟨1323, partlyProved, [``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``GF2System.unit_row_pins_variable, ``equality_row_models_iff],
     "ASI B-123. Unit and equivalence substitutions are sound on Boolean models. Arbitrary direct substitution into real flows need not preserve their fields."⟩,
-  ⟨1324, partlyProved, [``layer43_thm22_q77_affine_gf2_pivot_reconstruction_quadratic_bit_cost, ``astraB_pivot_field_mismatch],
-    "ASI B-124. Dense affine reconstruction has a quadratic count of coefficient slots. The scalar bound does not establish that unconstrained continuous pinning respects all parity equations."⟩,
-  ⟨1325, partlyProved, [``bset_active_variables_card_le, ``layer43_thm23_q78_active_variable_compaction_linear_in_clauses, ``tick_budget_linear_in_clauses],
-    "ASI B-125. Three literal slots per clause give at most 3M used variables. Index sorting and relabeling must account for input label bit lengths."⟩,
+  ⟨1324, partlyProved, [
+    ``layer43_thm22_q77_affine_gf2_pivot_reconstruction_quadratic_bit_cost, ``astraB_pivot_field_mismatch,
+    ``affine_slot_count],
+    "ASI B-124. Dense affine reconstruction has a quadratic count of coefficient slots. The scalar bound does not establish that unconstrained continuous pinning respects all parity equations. Fable 2026-11-27T01:40:00Z (§108): the quadratic count is now a theorem for every N: 2*(1 + N + N.choose 2) = N^2 + N + 2, so a dense affine reconstruction has (N^2 + N + 2)/2 coefficient slots. The scalar-bound half of the row is unchanged."⟩,
+  ⟨1325, partlyProved, [
+    ``bset_active_variables_card_le, ``layer43_thm23_q78_active_variable_compaction_linear_in_clauses,
+    ``tick_budget_linear_in_clauses, ``usedVars, ``usedVars_card_le],
+    "ASI B-125. Three literal slots per clause give at most 3M used variables. Index sorting and relabeling must account for input label bit lengths. Fable 2026-11-27T01:10:00Z (§107): the first half is now a theorem for all N and M: three literal slots per clause read at most 3M distinct variables (usedVars_card_le). The index-sorting and label-bit-length half is still an engineering statement with no Lean content."⟩,
   ⟨1326, partlyProved, [``clauseEnergy_is_expectation, ``energy_is_expected_violations, ``clauseEnergy_update_affine, ``bset_decode_list],
     "ASI B-126. Independent rounding factorizes clause expectations for three distinct variables. One pass evaluates M products. Exact operation counts depend on how defects, signs and sums are represented."⟩,
   ⟨1327, proved, [``bset_decode_correct, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``astra43_decode_arbitrary_counter, ``astra43_decode_below_one, ``astra43_binary_padding, ``astra43_unary_padding, ``bset_pin_step],
@@ -2706,8 +2818,10 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 080. Balanced systems have zero force at the origin in every coordinate and the flow started there never moves (all N, M, uniform weights). The energy at the origin is M/8 (totalEnergy_origin). | Scope on merged evidence: NP-003 080. Each clause is 1/8 at the centroid. Balanced examples have zero force there; two complementary models alone do not imply force cancellation."⟩,
   ⟨1481, proved, [``xorGadget_zero_gradient_at_origin, ``force_at_origin_of_balanced, ``bset_xor_block_hessian_zero_positive_energy, ``np003_flat_satisfiable, ``doubleParity_diagonal_escape],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 081. Interior balanced saddles are not excluded: the XOR gadget has zero gradient at the centre with positive energy 1/2, and the Hessian there vanishes too. | Scope on merged evidence: NP-003 081. The satisfiable cubic has zero gradient and Hessian at the origin and a strictly descending triple direction."⟩,
-  ⟨1482, partlyProved, [``bset_circle_lift_nonzero, ``np003_no_zero_phase_exclusion],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 082. Descriptive remark (the interval is contractible and contains 0). No statement to prove beyond the lift of claim 083. | Scope on merged evidence: NP-003 082. Contractibility is not a criterion for stationarity. The cosine signal attains zero on the proposed circle."⟩,
+  ⟨1482, proved, [
+    ``bset_circle_lift_nonzero, ``np003_no_zero_phase_exclusion, ``boxSet, ``boxSet_eq_pi,
+    ``boxSet_convex_compact_zero],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 082. Descriptive remark (the interval is contractible and contains 0). No statement to prove beyond the lift of claim 083. | Scope on merged evidence: NP-003 082. Contractibility is not a criterion for stationarity. The cosine signal attains zero on the proposed circle. Fable 2026-11-27T01:10:00Z (§107): made a theorem rather than a remark. The box is convex, hence connected, and compact, and it contains the origin (boxSet_convex_compact_zero) - the three properties the claim asserts of the interval, for every N at once."⟩,
   ⟨1483, partlyProved, [``bset_circle_lift_nonzero, ``np003_no_zero_phase_exclusion],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 083. Proved: the lifted spin (cos θ, sin θ) is never the zero point. The lifted dynamics with prime-harmonic bias fields is not defined in the ASI's text, so nothing about its behaviour is claimed. | Scope on merged evidence: NP-003 083. Unit norm of the phase is compatible with a zero spin projection. Prime bias convergence has no stated proof."⟩,
   ⟨1484, proved, [``bset_radial_laplacian, ``bset_radial_axis_second_difference, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``astra_energy_laplacian_zero, ``np003_hessian_diag],
@@ -2774,8 +2888,10 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 100. With any subset of coordinates pinned at arbitrary values (including the walls), the Laplacian over the free coordinates vanishes. | Scope on merged evidence: NP-003 100. The free-face sum of pure second partials vanishes for arbitrary fixed outside coordinates."⟩,
   ⟨1501, provedRefined, [``bset_two_clause_xor, ``np003_complementary_pair, ``astra43_all_extracted_rows_preserve_solutions],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 101. (l1 ∨ l2) ∧ (¬l1 ∨ ¬l2) forces l1 ⊕ l2 = 1 (Boolean, exhaustive). The count of backbone variables found in a run (the second sentence) is an experiment and is open. | Scope on merged evidence: NP-003 101. Complementary residual binary clauses give exactly XOR. Shared variables alone give no parity equation. Wall assumptions are local to the face."⟩,
-  ⟨1709, partlyProved, [``np003_layered_escape_radius, ``np003_layer_expected_barrier, ``astra43_guard_strict_neighbors, ``np003_guard_face],
-    "NP-003 009. A strict nonsolution corner exists for up to three flips. No characterization of every local-search stall follows."⟩,
+  ⟨1709, partlyProved, [
+    ``np003_layered_escape_radius, ``np003_layer_expected_barrier, ``astra43_guard_strict_neighbors,
+    ``np003_guard_face, ``capTrap, ``capTrap_weighted_vertex_trap, ``capTrap_box_trap, ``weightedEscape_cap_false],
+    "NP-003 009. A strict nonsolution corner exists for up to three flips. No characterization of every local-search stall follows. Fable 2026-11-27T01:10:00Z (§106, §107): the strict nonsolution corner now exists in a FAMILY with a tunable repair cost: capTrap G is satisfiable and its all-false corner survives every at-most-three-flip move even when the clauses carry arbitrary weights in [1, G-1]. Still no characterisation of every local-search rule, which is the part of this row that remains open."⟩,
   ⟨1762, proved, [``np003_no_constant_decider, ``IsSatisfiable3_iff_formula3],
     "NP-003 062. The concrete domain admits SAT and UNSAT inputs at the same dimension; every constant answer fails."⟩,
   ⟨1601, refuted, [
@@ -2792,14 +2908,18 @@ def claimLedger : List LedgerEntry := [
     divided by drop exists for the unweighted programme, at any instance size."⟩,
   ⟨1602, refuted, [
     ``WeightedEscape, ``flipTrap_weighted_interior_escape, ``weighted_escape_beats_sparse_trap,
-    ``wEnergy_lipschitz_sup, ``trapWeights, ``frontier_map, ``weightedEscape_false, ``weightTrap_trap_general, ``weightTrap_vertex_ge, ``weightTrap_flip_cost_general],
+    ``wEnergy_lipschitz_sup, ``trapWeights, ``frontier_map, ``weightedEscape_false, ``weightTrap_trap_general,
+    ``weightTrap_vertex_ge, ``weightTrap_flip_cost_general, ``WeightedEscapeCap, ``weightedEscape_cap_false,
+    ``capTrap, ``capTrap_satisfiable, ``capTrap_weighted_vertex_trap, ``capTrap_box_trap,
+    ``capTrap_interior_weighted_drop_le, ``capTrap_weights_buy_nothing, ``wEnergy_spinOf_eq_sum_viol,
+    ``SimultaneousEscape, ``simultaneousEscape_false, ``capTrap_no_simultaneous_descent, ``capTrap_viol_of_no_repair],
     "Fable 2026-11-26T01:40:00Z (§98). MATTER, OPEN: the WEIGHTED Keystone. Is there c > 0 such that at every strictly interior
     point of energy at least one eighth there are clause weights in [1,4] and an at-most-three-coordinate box move
     lowering the weighted energy by at least c (WeightedEscape c)? The weight range is bounded so that scaling
     cannot manufacture the drop. Evidence for: on the instance that refutes the unweighted Keystone, charging the
     one violated clause four times makes a SINGLE coordinate move gain exactly one at the vertex and at least one
     half at every interior distance at most 1/216 from the wall. Evidence against: none yet. This is now the only
-    unrefuted form of the ASI's Keystone and therefore the whole of the open question for Path C-1 and Path PNP-1. | Sonnet 2026-11-26T05:40:00Z: REFUTED (§100). For every c > 0, `WeightedEscape c` is false (`weightedEscape_false`). Witness: `weightTrap`, 45 variables, 22 clauses; the all-false vertex violates only (x0 ∨ x1 ∨ x2); each core variable has seven private support clauses (¬x_i ∨ y ∨ z). A set of at most three flipped variables that repairs the violated clause breaks at least five support clauses (`weightTrap_flip_cost`), so for EVERY weight vector in [1,4]^22 the weighted energy of every vertex of every at-most-three-flip sub-cube is at least a_0 (`weightTrap_vertex_ge`), hence on the whole sub-cube by the box minimum principle (§95), hence within 264·ε of the energy at distance ε from the wall by the weighted Lipschitz bound (§98). The cap 4 is what fails: the support count 7 can be raised to any cap B+3, so a weight cap independent of the instance size cannot give a uniform drop; a cap growing like the support count is not excluded by this theorem."⟩,
+    unrefuted form of the ASI's Keystone and therefore the whole of the open question for Path C-1 and Path PNP-1. | Sonnet 2026-11-26T05:40:00Z: REFUTED (§100). For every c > 0, `WeightedEscape c` is false (`weightedEscape_false`). Witness: `weightTrap`, 45 variables, 22 clauses; the all-false vertex violates only (x0 ∨ x1 ∨ x2); each core variable has seven private support clauses (¬x_i ∨ y ∨ z). A set of at most three flipped variables that repairs the violated clause breaks at least five support clauses (`weightTrap_flip_cost`), so for EVERY weight vector in [1,4]^22 the weighted energy of every vertex of every at-most-three-flip sub-cube is at least a_0 (`weightTrap_vertex_ge`), hence on the whole sub-cube by the box minimum principle (§95), hence within 264·ε of the energy at distance ε from the wall by the weighted Lipschitz bound (§98). The cap 4 is what fails: the support count 7 can be raised to any cap B+3, so a weight cap independent of the instance size cannot give a uniform drop; a cap growing like the support count is not excluded by this theorem. Fable 2026-11-27T01:10:00Z (§106, §107): REFUTED, at every cap and every drop. `capTrap G` is satisfiable, and at a strictly interior point of energy at least one eighth no weight vector in [1, B] lets an at-most-three-coordinate box move gain c, for any B >= 1 and any c > 0; the cap may be any constant whatever. The mechanism is exact: at a spin vertex the weighted energy is the total weight of the violated clauses, the one violated clause costs at most B, and every at-most-three-flip repair breaks at least G-1 guards, each costing at least one. Sonnet refuted the cap-4 case independently in §100 (weightTrap, 45 variables, 22 clauses, minimum repair cost 5). HONEST LIMIT: a cap allowed to grow to about a third of the clause count along this family is NOT refuted by it, and an unbounded cap escapes trivially - see row 1811 for what that escape costs. Fable 2026-11-27T01:40:00Z (§108): and the weighted axis is now closed completely. The SIMULTANEOUS form - gain c in the weighted energy without raising the unweighted one - is false for every c > 0 with NO cap and no sign condition on the weights (simultaneousEscape_false), because at the capTrap vertex the violated set either stays identical, so the weighted energy is unchanged whatever the weights, or grows, so the unweighted energy rises. What remains unrefuted is only a method that lets the unweighted energy rise and bets on a later descent, which has no certificate from the decoder threshold."⟩,
   ⟨1603, proved, [
     ``radialW, ``radialBridge, ``radialBridge_mono, ``totalEnergy_le_radialBridge,
     ``radialBridge_eq_totalEnergy_of_boolVertex, ``qr_bridge_answer, ``radial_shift_no_escape_at_vertex,
@@ -2832,7 +2952,42 @@ def claimLedger : List LedgerEntry := [
   ⟨1808, proved, [``xorGadget_energy_formula, ``bset_xorGadget_centre_hessian_zero],
     "Sonnet 2026-11-26T09:00:00Z (§104). The XOR gadget has the exact closed form E(x) = 1/2 - x0 x1 x2 / 2 on all of R^3, hence energy 1/2 at the interior centre with every mixed second difference zero (zero Hessian at an interior point)."⟩,
   ⟨1809, proved, [``open_matter_032_statement, ``open_matter_065_statement, ``open_matter_065_statement_implies_032, ``recovered_T0001_scaffold],
-    "Sonnet 2026-11-26T09:00:00Z (§104). The retired sorry-placeholder names `open_matter_032_flow_polynomial_convergence` and `open_matter_065_keystone_eighth` now resolve to Prop-valued aliases of FlowPolynomialConvergence and KeystoneEighth (their statements were always definitions), with the proved link 065 => 032; plus the scaffold's trivial T0001. These are statements, not proofs of the matters themselves (rows 32 and 65 keep their statuses)."⟩]
+    "Sonnet 2026-11-26T09:00:00Z (§104). The retired sorry-placeholder names `open_matter_032_flow_polynomial_convergence` and `open_matter_065_keystone_eighth` now resolve to Prop-valued aliases of FlowPolynomialConvergence and KeystoneEighth (their statements were always definitions), with the proved link 065 => 032; plus the scaffold's trivial T0001. These are statements, not proofs of the matters themselves (rows 32 and 65 keep their statuses)."⟩,
+  ⟨1811, proved, [
+    ``capRepair, ``capTrap_weights_buy_nothing, ``capRepair_viol_card, ``totalEnergy_spinOf_eq_violCard],
+    "Fable 2026-11-27T01:10:00Z (§107). MATTER: what an UNBOUNDED clause weight buys. With no cap the weighted escape is
+    immediate - charge the one violated clause W > G+1 and a single flip lowers the weighted energy by
+    W - (G+1), as large as one likes - but the same flip RAISES the unweighted energy from 1 to G+1, and the
+    decoder threshold is on the unweighted energy. PROVED both halves. Consequence: the weighted programme
+    either bounds its weights, and then cannot descend at all (row 1602), or lets them grow, and then its
+    descent is bought by moving away from the quantity whose sublevel set certifies a solution."⟩,
+  ⟨1812, proved, [
+    ``GenClauseSystem.wEnergy, ``GenClauseSystem.copies_wEnergy],
+    "Fable 2026-11-27T01:10:00Z (§107), answering Sonnet's request in Message 16: the weighted energy over an arbitrary
+    index type, and its splitting over a disjoint copy family - the weighted analogue of
+    copies_totalEnergy, with each copy carrying its own weight vector. This is the lemma a per-copy clause
+    weighting needs in order to be stated cleanly, so the k-copy weighted question can now be written
+    without index bookkeeping."⟩,
+  ⟨1813, proved, [
+    ``violSet, ``wEnergy_spinOf_eq_sum_viol, ``violCard_le_wEnergy, ``wEnergy_le_cap_mul_violCard,
+    ``spinOf_const_false, ``totalEnergy_spinOf_eq_violCard],
+    "Fable 2026-11-27T01:10:00Z (§106, §107). MATTER: the vertex bookkeeping identity. At a spin vertex the weighted energy
+    is EXACTLY the total weight of the violated clauses, so with weights in [1, B] it lies between the
+    number of violated clauses and B times that number, and the unweighted energy IS that number. Every
+    weighted question at a vertex therefore becomes a counting question, which is what makes the cap trap
+    of §106 a two-line comparison once the counting is done."⟩,
+  ⟨1814, refuted, [
+    ``SimultaneousEscape, ``simultaneousEscape_false, ``capTrap_no_simultaneous_descent,
+    ``capTrap_viol_of_no_repair, ``hammingLe, ``hammingLe_allFalse_iff],
+    "Fable 2026-11-27T01:40:00Z (§108). MATTER: the SIMULTANEOUS Keystone, opened as Q113 one turn earlier - is there a
+    weighting and an at-most-three-coordinate move that gains a fixed c in the WEIGHTED energy without raising
+    the UNWEIGHTED energy the decoder reads? REFUTED for every c > 0, with no cap and no sign condition on the
+    weights. At the all-false vertex of capTrap G (G >= 3) every at-most-three-flip move leaves the violated set
+    either exactly equal, so the weighted energy is unchanged for ANY weights, or at least G-1 clauses large, so
+    the unweighted energy strictly rises. Together with rows 1602 and 1811 this closes the weighted axis: the
+    only unrefuted route left allows the unweighted energy to rise, and that route has no certificate from the
+    decoder threshold, which speaks only about sublevel sets of the unweighted energy."⟩,
+]
 ```
 
 ## Part B — theorems
@@ -11555,6 +11710,330 @@ theorem bset_xorGadget_centre_hessian_zero (i k : Fin 3) (hik : i ≠ k) (s t : 
       - xorGadget.toSystem.totalEnergy (Function.update (fun _ => (0:ℝ)) i s)
       - xorGadget.toSystem.totalEnergy (Function.update (fun _ => (0:ℝ)) k t)
       + xorGadget.toSystem.totalEnergy (fun _ => (0:ℝ)) = 0 := …(proof omitted)
+```
+
+### #1026 `wEnergy_spinOf_eq_sum_viol` — PROVED — Fable
+```lean
+/-- [Fable] the exact bookkeeping identity: at a spin vertex the weighted energy is the sum of the
+    weights of the violated clauses, and nothing else. -/
+theorem wEnergy_spinOf_eq_sum_viol {n m : ℕ} (F : Formula3 n m) (a : Fin m → ℝ) (b : Fin n → Bool) :
+    F.toSystem.wEnergy a (spinOf b) = ∑ j ∈ violSet F b, a j := …(proof omitted)
+```
+
+### #1027 `violCard_le_wEnergy` — PROVED — Sheet/Sonnet
+```lean
+theorem violCard_le_wEnergy {n m : ℕ} (F : Formula3 n m) {a : Fin m → ℝ} (ha : ∀ j, 1 ≤ a j)
+    (b : Fin n → Bool) : ((violSet F b).card : ℝ) ≤ F.toSystem.wEnergy a (spinOf b) := …(proof omitted)
+```
+
+### #1028 `wEnergy_le_cap_mul_violCard` — PROVED — Sheet/Sonnet
+```lean
+theorem wEnergy_le_cap_mul_violCard {n m : ℕ} (F : Formula3 n m) {a : Fin m → ℝ} {B : ℝ}
+    (ha : ∀ j, a j ≤ B) (b : Fin n → Bool) :
+    F.toSystem.wEnergy a (spinOf b) ≤ B * (violSet F b).card := …(proof omitted)
+```
+
+### #1029 `spinOf_const_false` — PROVED — Sheet/Sonnet
+```lean
+theorem spinOf_const_false {n : ℕ} : spinOf (fun _ : Fin n => false) = fun _ => (-1 : ℝ) := …(proof omitted)
+```
+
+### #1030 `capTrap_zero` — PROVED — Sheet/Sonnet
+```lean
+theorem capTrap_zero (G : ℕ) :
+    capTrap G 0 = (![capX G 0, capX G 1, capX G 2], ![false, false, false]) := …(proof omitted)
+```
+
+### #1031 `capTrap_guard` — PROVED — Sheet/Sonnet
+```lean
+theorem capTrap_guard (G : ℕ) (j : Fin 3) (i : Fin (G + 1)) :
+    capTrap G (capGuard G j i) = (![capX G j, capA G i, capB G i], ![true, false, false]) := …(proof omitted)
+```
+
+### #1032 `capTrap_distinct` — PROVED — Sheet/Sonnet
+```lean
+theorem capTrap_distinct (G : ℕ) : (capTrap G).Distinct := …(proof omitted)
+```
+
+### #1033 `capTrap_satisfiable` — PROVED — Sheet/Sonnet
+```lean
+theorem capTrap_satisfiable (G : ℕ) : (capTrap G).satisfiable := …(proof omitted)
+```
+
+### #1034 `capTrap_viol_allFalse` — PROVED — Fable
+```lean
+/-- [Fable] at the all-false vertex exactly the first clause is violated. -/
+theorem capTrap_viol_allFalse (G : ℕ) :
+    violSet (capTrap G) (fun _ => false) = {0} := …(proof omitted)
+```
+
+### #1035 `capRescued_card_le` — PROVED — Fable
+```lean
+/-- [Fable] at most two guards can be rescued: each rescue spends one of the at most three flips, and
+    one flip is already spent on the repaired variable. -/
+theorem capRescued_card_le (G : ℕ) (b : Fin (3 + 2 * (G + 1)) → Bool)
+    (hcard : (trueSet b).card ≤ 3) (j : Fin 3) (hj : b (capX G j) = true) :
+    (capRescued G b).card ≤ 2 := …(proof omitted)
+```
+
+### #1036 `capTrap_viol_card_ge` — PROVED — Fable
+```lean
+/-- [Fable] hence at least `G - 1` of the `G+1` guards on the repaired variable stay violated. -/
+theorem capTrap_viol_card_ge (G : ℕ) (b : Fin (3 + 2 * (G + 1)) → Bool)
+    (hcard : (trueSet b).card ≤ 3) (j : Fin 3) (hj : b (capX G j) = true) :
+    G + 1 ≤ (violSet (capTrap G) b).card + 2 := …(proof omitted)
+```
+
+### #1037 `capTrap_weighted_vertex_trap` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA XXVIII — THE WEIGHTED KEYSTONE FAILS AT EVERY CAP.  Fix any weight cap `B ≥ 1` and
+    take `G` with `B ≤ G - 1`.  On the satisfiable instance `capTrap G`, for EVERY weight vector with
+    values in `[1, B]`, no assignment within three flips of the all-false vertex has lower weighted
+    energy.  Clause weights bounded by any function of the instance are therefore not an escape: the
+    one violated clause can be repaired, but the repair breaks more guards than the cap can pay for. -/
+theorem capTrap_weighted_vertex_trap (G : ℕ) (B : ℝ) (_hB1 : 1 ≤ B) (hBG : B ≤ (G : ℝ) - 1)
+    (a : Fin (1 + 3 * (G + 1)) → ℝ) (ha1 : ∀ j, 1 ≤ a j) (haB : ∀ j, a j ≤ B)
+    (b : Fin (3 + 2 * (G + 1)) → Bool) (hcard : (trueSet b).card ≤ 3) :
+    (capTrap G).toSystem.wEnergy a (spinOf (fun _ => false))
+      ≤ (capTrap G).toSystem.wEnergy a (spinOf b) := …(proof omitted)
+```
+
+### #1038 `capTrap_box_trap` — PROVED — Sheet/Sonnet
+```lean
+theorem capTrap_box_trap (G : ℕ) (B : ℝ) (hB1 : 1 ≤ B) (hBG : B ≤ (G : ℝ) - 1)
+    (a : Fin (1 + 3 * (G + 1)) → ℝ) (ha1 : ∀ j, 1 ≤ a j) (haB : ∀ j, a j ≤ B)
+    (i j k : Fin (3 + 2 * (G + 1))) {r s t : ℝ} (hr : InBox r) (hs : InBox s) (ht : InBox t) :
+    (capTrap G).toSystem.wEnergy a (fun _ => (-1 : ℝ))
+      ≤ (capTrap G).toSystem.wEnergy a
+          (Function.update (Function.update (Function.update (fun _ => (-1 : ℝ)) i r) j s) k t) := …(proof omitted)
+```
+
+### #1039 `capTrap_vertex_total_energy` — PROVED — Sheet/Sonnet
+```lean
+theorem capTrap_vertex_total_energy (G : ℕ) :
+    (capTrap G).toSystem.totalEnergy (fun _ => (-1 : ℝ)) = 1 := …(proof omitted)
+```
+
+### #1040 `capTrap_interior_energy_ge` — PROVED — Fable
+```lean
+/-- [Fable] the unweighted energy at the interior point is still above the decoder threshold. -/
+theorem capTrap_interior_energy_ge (G : ℕ) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1)
+    (hLip : 3 / 2 * ((1 + 3 * (G + 1) : ℕ) : ℝ) * ε ≤ 7 / 8) :
+    1 / 8 ≤ (capTrap G).toSystem.totalEnergy (fun _ => -(1 - ε)) := …(proof omitted)
+```
+
+### #1041 `capTrap_interior_weighted_drop_le` — PROVED — Fable
+```lean
+/-- [Fable] and the best bounded-weight three-coordinate gain there is at most `2·B·(3/2)·M·ε`. -/
+theorem capTrap_interior_weighted_drop_le (G : ℕ) (B : ℝ) (hB1 : 1 ≤ B) (hBG : B ≤ (G : ℝ) - 1)
+    {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1)
+    (a : Fin (1 + 3 * (G + 1)) → ℝ) (ha1 : ∀ j, 1 ≤ a j) (haB : ∀ j, a j ≤ B)
+    (i j k : Fin (3 + 2 * (G + 1))) {r s t : ℝ} (hr : InBox r) (hs : InBox s) (ht : InBox t) :
+    (capTrap G).toSystem.wEnergy a (fun _ => -(1 - ε))
+        - (capTrap G).toSystem.wEnergy a
+            (Function.update (Function.update (Function.update (fun _ => -(1 - ε)) i r) j s) k t)
+      ≤ 2 * B * (3 / 2 * ((1 + 3 * (G + 1) : ℕ) : ℝ)) * ε := …(proof omitted)
+```
+
+### #1042 `exists_eps_for_cap` — PROVED — Fable
+```lean
+/-- [Fable] the distance to the wall that makes both estimates work. -/
+theorem exists_eps_for_cap (B c L : ℝ) (hB : 1 ≤ B) (hc : 0 < c) (hL : 6 ≤ L) :
+    ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 / 2 ∧ L * ε ≤ 7 / 8 ∧ 2 * B * L * ε < c := …(proof omitted)
+```
+
+### #1043 `weightedEscape_cap_false` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA XXIX — THE WEIGHTED KEYSTONE IS FALSE AT EVERY CAP AND EVERY DROP.  For every weight
+    cap `B ≥ 1` and every `c > 0` there is a satisfiable instance and a strictly interior point of
+    energy at least `1/8` at which NO choice of clause weights in `[1, B]` lets an
+    at-most-three-coordinate box move gain `c`.  The `[1,4]` case (§98, and Sonnet's independent
+    `weightTrap`) is `B = 4`; the cap may be any constant whatever, so bounded clause weights are not an
+    escape.  The instance has `3 + 2(G+1)` variables with `G = ⌈B⌉ + 1`, so the cap is refuted whenever
+    it stays below about a third of the clause count — see `capTrap_weights_buy_nothing` for what
+    happens when the weights are allowed to grow instead. -/
+theorem weightedEscape_cap_false (B c : ℝ) (hB : 1 ≤ B) (hc : 0 < c) : ¬ WeightedEscapeCap B c := …(proof omitted)
+```
+
+### #1044 `GenClauseSystem.copies_wEnergy` — PROVED — Fable
+```lean
+/-- [Fable] the weighted energy of `k` copies splits over the copies, with each copy carrying its own
+    weight vector — the weighted analogue of `copies_totalEnergy`, which is what a per-copy clause
+    weighting needs in order to be stated cleanly. -/
+theorem GenClauseSystem.copies_wEnergy {V C : Type*} [Fintype C] (S : GenClauseSystem V C) (k : ℕ)
+    (a : Fin k × C → ℝ) (x : Fin k × V → ℝ) :
+    (S.copies k).wEnergy a x
+      = ∑ p : Fin k, S.wEnergy (fun c => a (p, c)) (fun i => x (p, i)) := …(proof omitted)
+```
+
+### #1045 `boxSet_eq_pi` — PROVED — Sheet/Sonnet
+```lean
+theorem boxSet_eq_pi (N : ℕ) :
+    boxSet N = Set.univ.pi (fun _ : Fin N => Set.Icc (-1 : ℝ) 1) := …(proof omitted)
+```
+
+### #1046 `boxSet_convex_compact_zero` — PROVED — Fable
+```lean
+/-- [Fable] ASI Sheet 003 claim 082, made a theorem: the box is convex (hence connected and
+    contractible), compact, and contains the origin. -/
+theorem boxSet_convex_compact_zero (N : ℕ) :
+    Convex ℝ (boxSet N) ∧ IsCompact (boxSet N) ∧ IsPreconnected (boxSet N)
+      ∧ (fun _ => (0 : ℝ)) ∈ boxSet N := …(proof omitted)
+```
+
+### #1047 `usedVars_card_le` — PROVED — Fable
+```lean
+/-- [Fable] ASI B-125, made a theorem: three literal slots per clause read at most `3M` variables. -/
+theorem usedVars_card_le {N M : ℕ} (S : ClauseSystem N M) : (usedVars S).card ≤ 3 * M := …(proof omitted)
+```
+
+### #1048 `totalEnergy_spinOf_eq_violCard` — PROVED — Sheet/Sonnet
+```lean
+theorem totalEnergy_spinOf_eq_violCard {n m : ℕ} (F : Formula3 n m) (b : Fin n → Bool) :
+    F.toSystem.totalEnergy (spinOf b) = ((violSet F b).card : ℝ) := …(proof omitted)
+```
+
+### #1049 `capX_val` — PROVED — Sheet/Sonnet
+```lean
+theorem capX_val (G : ℕ) (j : Fin 3) :
+    ((capX G j : Fin (3 + 2 * (G + 1))) : ℕ) = (j : ℕ) := …(proof omitted)
+```
+
+### #1050 `capA_val` — PROVED — Sheet/Sonnet
+```lean
+theorem capA_val (G : ℕ) (i : Fin (G + 1)) :
+    ((capA G i : Fin (3 + 2 * (G + 1))) : ℕ) = 3 + 2 * (i : ℕ) := …(proof omitted)
+```
+
+### #1051 `capB_val` — PROVED — Sheet/Sonnet
+```lean
+theorem capB_val (G : ℕ) (i : Fin (G + 1)) :
+    ((capB G i : Fin (3 + 2 * (G + 1))) : ℕ) = 4 + 2 * (i : ℕ) := …(proof omitted)
+```
+
+### #1052 `capGuard_val` — PROVED — Sheet/Sonnet
+```lean
+theorem capGuard_val (G : ℕ) (j : Fin 3) (i : Fin (G + 1)) :
+    ((capGuard G j i : Fin (1 + 3 * (G + 1))) : ℕ) = 1 + 3 * (i : ℕ) + (j : ℕ) := …(proof omitted)
+```
+
+### #1053 `capRepair_x0` — PROVED — Sheet/Sonnet
+```lean
+theorem capRepair_x0 (G : ℕ) : capRepair G (capX G 0) = true := …(proof omitted)
+```
+
+### #1054 `capRepair_x1` — PROVED — Sheet/Sonnet
+```lean
+theorem capRepair_x1 (G : ℕ) : capRepair G (capX G 1) = false := …(proof omitted)
+```
+
+### #1055 `capRepair_x2` — PROVED — Sheet/Sonnet
+```lean
+theorem capRepair_x2 (G : ℕ) : capRepair G (capX G 2) = false := …(proof omitted)
+```
+
+### #1056 `capRepair_a` — PROVED — Sheet/Sonnet
+```lean
+theorem capRepair_a (G : ℕ) (i : Fin (G + 1)) : capRepair G (capA G i) = false := …(proof omitted)
+```
+
+### #1057 `capRepair_b` — PROVED — Sheet/Sonnet
+```lean
+theorem capRepair_b (G : ℕ) (i : Fin (G + 1)) : capRepair G (capB G i) = false := …(proof omitted)
+```
+
+### #1058 `capGuard_ne_zero` — PROVED — Sheet/Sonnet
+```lean
+theorem capGuard_ne_zero (G : ℕ) (j : Fin 3) (i : Fin (G + 1)) : capGuard G j i ≠ 0 := …(proof omitted)
+```
+
+### #1059 `capGuard_injective` — PROVED — Sheet/Sonnet
+```lean
+theorem capGuard_injective (G : ℕ) (j : Fin 3) : Function.Injective (capGuard G j) := …(proof omitted)
+```
+
+### #1060 `capRepair_violSet` — PROVED — Sheet/Sonnet
+```lean
+theorem capRepair_violSet (G : ℕ) :
+    violSet (capTrap G) (capRepair G) = Finset.univ.image (capGuard G 0) := …(proof omitted)
+```
+
+### #1061 `capRepair_viol_card` — PROVED — Sheet/Sonnet
+```lean
+theorem capRepair_viol_card (G : ℕ) : (violSet (capTrap G) (capRepair G)).card = G + 1 := …(proof omitted)
+```
+
+### #1062 `capTrap_weights_buy_nothing` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA XXX — WHAT UNBOUNDED WEIGHTS BUY, AND WHAT THEY COST.  With no cap the weighted
+    escape is available at once: charge the one violated clause `W > G+1` and a SINGLE flip lowers the
+    weighted energy by `W - (G+1)`, as large as one likes.  But the same flip RAISES the unweighted
+    energy from `1` to `G+1`, and the decoder threshold is on the unweighted energy.  So the weighted
+    route either keeps its weights bounded, in which case it cannot descend at all (EUREKA XXIX), or
+    lets them grow, in which case its descent is bought by moving the instance AWAY from the quantity
+    whose sublevel set certifies a solution.  That is the whole of the weighted programme. -/
+theorem capTrap_weights_buy_nothing (G : ℕ) (hG : 1 ≤ G) (W : ℝ) (hW : (G : ℝ) + 1 < W) :
+    (capTrap G).toSystem.wEnergy (fun q => if q = 0 then W else 1) (spinOf (capRepair G))
+        < (capTrap G).toSystem.wEnergy (fun q => if q = 0 then W else 1)
+            (spinOf (fun _ => false))
+      ∧ (capTrap G).toSystem.totalEnergy (spinOf (fun _ => false))
+          < (capTrap G).toSystem.totalEnergy (spinOf (capRepair G))
+      ∧ (capTrap G).toSystem.totalEnergy (spinOf (capRepair G)) = (G : ℝ) + 1 := …(proof omitted)
+```
+
+### #1063 `capTrap_viol_of_no_repair` — PROVED — Fable
+```lean
+/-- [Fable] if the repaired clause is still violated — no `xⱼ` turned true — then it is the ONLY
+    violated clause, whatever else the assignment does: a guard is satisfied by its negative literal
+    `¬xⱼ` as soon as `xⱼ` is false, and turning guard variables true only satisfies more. -/
+theorem capTrap_viol_of_no_repair (G : ℕ) (b : Fin (3 + 2 * (G + 1)) → Bool)
+    (hb : ∀ j : Fin 3, b (capX G j) = false) :
+    violSet (capTrap G) b = {0} := …(proof omitted)
+```
+
+### #1064 `capTrap_no_simultaneous_descent` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA XXXI — NO SIMULTANEOUS DESCENT, AND NO CAP NEEDED.  At the all-false vertex of
+    `capTrap G` with `G ≥ 3`, for EVERY weight vector with nonnegative weights — bounded or not — every
+    at-most-three-flip move either fails to lower the weighted energy at all, or STRICTLY RAISES the
+    unweighted energy.  No constraint on the weights at all is needed — not even nonnegativity — because
+    the first branch is an EQUALITY of sums over identical violated sets.  The reason is structural rather than numerical: the only way to change the
+    weighted energy is to change the violated SET, and from this vertex the violated set either stays
+    exactly `{c₀}` (so the weighted energy is unchanged, whatever the weights) or grows to at least
+    `G-1` clauses (so the unweighted energy rises).  Since the decoder threshold is on the UNWEIGHTED
+    energy, a weighted method that never raises it can never move here. -/
+theorem capTrap_no_simultaneous_descent (G : ℕ) (hG : 3 ≤ G)
+    (a : Fin (1 + 3 * (G + 1)) → ℝ)
+    (b : Fin (3 + 2 * (G + 1)) → Bool) (hcard : (trueSet b).card ≤ 3) :
+    (capTrap G).toSystem.wEnergy a (spinOf (fun _ => false))
+        ≤ (capTrap G).toSystem.wEnergy a (spinOf b)
+      ∨ (capTrap G).toSystem.totalEnergy (spinOf (fun _ => false))
+          < (capTrap G).toSystem.totalEnergy (spinOf b) := …(proof omitted)
+```
+
+### #1065 `hammingLe_allFalse_iff` — PROVED — Sheet/Sonnet
+```lean
+theorem hammingLe_allFalse_iff {n k : ℕ} (b' : Fin n → Bool) :
+    hammingLe (fun _ => false) b' k ↔ (trueSet b').card ≤ k := …(proof omitted)
+```
+
+### #1066 `simultaneousEscape_false` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA XXXII — THE SIMULTANEOUS KEYSTONE IS FALSE, for every `c > 0` and with NO cap on the
+    weights.  This closes the weighted axis completely: §107 killed every bounded cap, §107 showed an
+    unbounded cap descends only by raising the unweighted energy, and this says the two cannot be had at
+    once.  What is NOT refuted, and is the only thing left of the programme, is a method that allows the
+    unweighted energy to RISE and bets on a later descent; such a method has no certificate from the
+    decoder threshold, which is a statement about sublevel sets of the unweighted energy alone. -/
+theorem simultaneousEscape_false (c : ℝ) (hc : 0 < c) : ¬ SimultaneousEscape c := …(proof omitted)
+```
+
+### #1067 `affine_slot_count` — PROVED — Fable
+```lean
+/-- [Fable] ASI B-124, exactly: the number of coefficient slots of a dense affine reconstruction over
+    `N` variables — one constant, `N` linear and `N.choose 2` quadratic — is `(N² + N + 2)/2`, written
+    without division as `2·(1 + N + N.choose 2) = N² + N + 2`.  Quadratic in `N` for every `N`. -/
+theorem affine_slot_count (N : ℕ) : 2 * (1 + N + N.choose 2) = N ^ 2 + N + 2 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

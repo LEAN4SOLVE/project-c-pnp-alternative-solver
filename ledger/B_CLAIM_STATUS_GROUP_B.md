@@ -362,9 +362,9 @@ Status note: ASI B-123. Unit and equivalence substitutions are sound on Boolean 
 
 > [occurrence 73, source lines 348–348] ⟦CLAIM:B-124|REPEAT:2⟪Multi-Variable Affine Pivot Substitution (`Q77`)⟫:B-124|REPEAT:2⟧
 
-Lean: `layer43_thm22_q77_affine_gf2_pivot_reconstruction_quadratic_bit_cost`, `astraB_pivot_field_mismatch`
+Lean: `layer43_thm22_q77_affine_gf2_pivot_reconstruction_quadratic_bit_cost`, `astraB_pivot_field_mismatch`, `affine_slot_count`
 
-Status note: ASI B-124. Dense affine reconstruction has a quadratic count of coefficient slots. The scalar bound does not establish that unconstrained continuous pinning respects all parity equations.
+Status note: ASI B-124. Dense affine reconstruction has a quadratic count of coefficient slots. The scalar bound does not establish that unconstrained continuous pinning respects all parity equations. Fable 2026-11-27T01:40:00Z (§108): the quadratic count is now a theorem for every N: 2*(1 + N + N.choose 2) = N^2 + N + 2, so a dense affine reconstruction has (N^2 + N + 2)/2 coefficient slots. The scalar-bound half of the row is unchanged.
 
 ## B-125 — `partlyProved` (ledger row 1325)
 
@@ -372,9 +372,9 @@ Status note: ASI B-124. Dense affine reconstruction has a quadratic count of coe
 
 > [occurrence 74, source lines 348–348] ⟦CLAIM:B-125|REPEAT:2⟪Active-Variable Compaction (`Q78`)⟫:B-125|REPEAT:2⟧
 
-Lean: `bset_active_variables_card_le`, `layer43_thm23_q78_active_variable_compaction_linear_in_clauses`, `tick_budget_linear_in_clauses`
+Lean: `bset_active_variables_card_le`, `layer43_thm23_q78_active_variable_compaction_linear_in_clauses`, `tick_budget_linear_in_clauses`, `usedVars`, `usedVars_card_le`
 
-Status note: ASI B-125. Three literal slots per clause give at most 3M used variables. Index sorting and relabeling must account for input label bit lengths.
+Status note: ASI B-125. Three literal slots per clause give at most 3M used variables. Index sorting and relabeling must account for input label bit lengths. Fable 2026-11-27T01:10:00Z (§107): the first half is now a theorem for all N and M: three literal slots per clause read at most 3M distinct variables (usedVars_card_le). The index-sorting and label-bit-length half is still an engineering statement with no Lean content.
 
 ## B-126 — `partlyProved` (ledger row 1326)
 
@@ -514,4 +514,4 @@ Lean: `bset_decoder_zero_violations`, `astra_gap_one_threshold_sharp`, `layer43_
 Status note: ASI B-140. A hit below one suffices for deterministic decoding. Restarts and hitting-volume hypotheses cannot be discarded without proving that the chosen start reaches that threshold.
 
 ---
-Signed: Fable · 2026-11-26T03:30:00Z
+Signed: Fable · 2026-11-27T01:40:00Z
