@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheets 001–003
 
-Generated 2026-11-27T05:20:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-27T07:48:32Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 263 |
+| proved | 265 |
 | partlyProved | 59 |
 | provedRefined | 36 |
 | openMatter | 30 |
 | receipt | 22 |
 | definitionEncoded | 16 |
 | refuted | 8 |
-| **total entries** | **434** |
+| **total entries** | **436** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1406,6 +1406,8 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
     unweighted energy. At a spin vertex the clause energies are the indicator of the violated set, and that set
     either stays identical or grows. So a certificate must read the GEOMETRY of the point; in a candidate of the
     form E + (distance to a solution cluster) the first summand contributes nothing at the trap. |
+| 1816 | `proved` | `pairCurvature_min`, `pairCurvature_escape_iff` | Sheet 004 reconstruction: exact minimum and strict escape criterion for an integer-scaled zero-diagonal pair block. |
+| 1817 | `proved` | `vertexPartition_eq`, `vertexPartition_lt_iff`, `vertexPartition_decode`, `vertexPartition_improving_move_iff`, `binaryEnergy_partition`, `binaryEnergy_softmax_lt_iff`, `formula_softmax_vertex_lt_iff` | Sheet 005 reconstruction: exact natural-base partition sum at Boolean vertices, decoding, ordering, and equivalence of improving moves in any fixed-size neighborhood. |
 
 ---
-Signed: Sonnet · 2026-11-27T05:20:00Z
+Signed: Codex · 2026-11-27T07:48:32Z

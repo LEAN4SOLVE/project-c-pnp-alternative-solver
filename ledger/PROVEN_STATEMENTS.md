@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-27T05:20:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1067 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-27T07:48:32Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1076 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -2014,6 +2014,21 @@ def SimultaneousEscape (c : ℝ) : Prop :=
 ```
 
 ```lean
+/-- Integer-scaled quadratic form of a symmetric two-coordinate block with
+zero diagonal, restricted to directions (1,1) and (1,-1). -/
+def pairCurvature (cross : Int) (sameSign : Bool) : Int :=
+  if sameSign then cross + cross else -(cross + cross)
+```
+
+```lean
+/-- At a Boolean vertex each violated clause contributes the base,
+and each satisfied clause contributes one to the exponential sum. -/
+def vertexPartition (base : Nat) : List Bool → Nat
+  | [] => 0
+  | violated :: rest => (if violated then base else 1) + vertexPartition base rest
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -3000,6 +3015,11 @@ def claimLedger : List LedgerEntry := [
     unweighted energy. At a spin vertex the clause energies are the indicator of the violated set, and that set
     either stays identical or grows. So a certificate must read the GEOMETRY of the point; in a candidate of the
     form E + (distance to a solution cluster) the first summand contributes nothing at the trap."⟩,
+  ⟨1816, proved, [``pairCurvature_min, ``pairCurvature_escape_iff],
+    "Sheet 004 reconstruction: exact minimum and strict escape criterion for an integer-scaled zero-diagonal pair block."⟩,
+  ⟨1817, proved, [``vertexPartition_eq, ``vertexPartition_lt_iff, ``vertexPartition_decode, ``vertexPartition_improving_move_iff,
+    ``binaryEnergy_partition, ``binaryEnergy_softmax_lt_iff, ``formula_softmax_vertex_lt_iff],
+    "Sheet 005 reconstruction: exact natural-base partition sum at Boolean vertices, decoding, ordering, and equivalence of improving moves in any fixed-size neighborhood."⟩,
 ]
 ```
 
@@ -12093,6 +12113,83 @@ theorem no_clause_energy_certificate_exists
         F.toSystem.totalEnergy (spinOf b') ≤ F.toSystem.totalEnergy (spinOf b) →
           Φ m (fun j => F.toSystem.clauseEnergy (spinOf b') j)
             = Φ m (fun j => F.toSystem.clauseEnergy (spinOf b) j) := …(proof omitted)
+```
+
+### #1071 `pairCurvature_min` — PROVED — Codex
+```lean
+theorem pairCurvature_min (cross : Int) :
+    min (pairCurvature cross true) (pairCurvature cross false) =
+      -(2 * (cross.natAbs : Int)) := …(proof omitted)
+```
+
+### #1072 `pairCurvature_escape_iff` — PROVED — Codex
+```lean
+theorem pairCurvature_escape_iff (cross : Int) :
+    (∃ sameSign, pairCurvature cross sameSign < 0) ↔ cross ≠ 0 := …(proof omitted)
+```
+
+### #1073 `vertexPartition_eq` — PROVED — Codex
+```lean
+theorem vertexPartition_eq (extra : Nat) (flags : List Bool) :
+    vertexPartition (extra + 1) flags =
+      flags.length + extra * flags.count true := …(proof omitted)
+```
+
+### #1074 `vertexPartition_lt_iff` — PROVED — Codex
+```lean
+/-- For two assignments of the same formula, comparing partition sums
+compares exactly their violation counts whenever the base exceeds one. -/
+theorem vertexPartition_lt_iff (extra : Nat) (a b : List Bool)
+    (h : a.length = b.length) :
+    vertexPartition (extra + 2) a < vertexPartition (extra + 2) b ↔
+      a.count true < b.count true := …(proof omitted)
+```
+
+### #1075 `vertexPartition_decode` — PROVED — Codex
+```lean
+/-- Exact decoding from the unlogged partition sum at a Boolean vertex. -/
+theorem vertexPartition_decode (extra : Nat) (flags : List Bool) :
+    (vertexPartition (extra + 2) flags - flags.length) / (extra + 1) =
+      flags.count true := …(proof omitted)
+```
+
+### #1076 `vertexPartition_improving_move_iff` — PROVED — Codex
+```lean
+/-- A move in any specified neighborhood strictly improves the vertex score
+exactly when that same neighborhood contains an assignment with fewer violations. -/
+theorem vertexPartition_improving_move_iff (extra : Nat) (start : List Bool)
+    (reachable : List Bool → Prop)
+    (fixedSize : ∀ v, reachable v → v.length = start.length) :
+    (∃ v, reachable v ∧ vertexPartition (extra + 2) v < vertexPartition (extra + 2) start) ↔
+      ∃ v, reachable v ∧ v.count true < start.count true := …(proof omitted)
+```
+
+### #1077 `binaryEnergy_partition` — PROVED — Codex
+```lean
+/-- For a zero-one energy vector the exponential sum is affine in total energy. -/
+theorem binaryEnergy_partition {m : ℕ} (base : ℝ) (E : Fin m → ℝ)
+    (hE : ∀ j, E j = 0 ∨ E j = 1) :
+    (∑ j, base ^ E j) = m + (base - 1) * ∑ j, E j := …(proof omitted)
+```
+
+### #1078 `binaryEnergy_softmax_lt_iff` — PROVED — Codex
+```lean
+theorem binaryEnergy_softmax_lt_iff {m : ℕ} (hm : 0 < m) {base : ℝ}
+    (hb : 1 < base) (E D : Fin m → ℝ)
+    (hE : ∀ j, E j = 0 ∨ E j = 1) (hD : ∀ j, D j = 0 ∨ D j = 1) :
+    Real.logb base (∑ j, base ^ E j) < Real.logb base (∑ j, base ^ D j) ↔
+      (∑ j, E j) < ∑ j, D j := …(proof omitted)
+```
+
+### #1079 `formula_softmax_vertex_lt_iff` — PROVED — Codex
+```lean
+/-- At spin vertices, the actual log-sum-exp potential of the formula orders
+assignments exactly as their unweighted total clause energy does. -/
+theorem formula_softmax_vertex_lt_iff {n m : ℕ} (hm : 0 < m) {base : ℝ}
+    (hb : 1 < base) (F : Formula3 n m) (a b : Fin n → Bool) :
+    Real.logb base (∑ j, base ^ F.toSystem.clauseEnergy (spinOf a) j) <
+      Real.logb base (∑ j, base ^ F.toSystem.clauseEnergy (spinOf b) j) ↔
+      F.toSystem.totalEnergy (spinOf a) < F.toSystem.totalEnergy (spinOf b) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

@@ -15949,6 +15949,109 @@ theorem no_clause_energy_certificate_exists
 
 end
 
+/-! # §110  [Codex] Discrete consequences of the surviving Sheet 004 and 005 references. -/
+
+/-- Integer-scaled quadratic form of a symmetric two-coordinate block with
+zero diagonal, restricted to directions (1,1) and (1,-1). -/
+def pairCurvature (cross : Int) (sameSign : Bool) : Int :=
+  if sameSign then cross + cross else -(cross + cross)
+
+theorem pairCurvature_min (cross : Int) :
+    min (pairCurvature cross true) (pairCurvature cross false) =
+      -(2 * (cross.natAbs : Int)) := by
+  cases cross <;> simp [pairCurvature, Int.natAbs] <;> omega
+
+theorem pairCurvature_escape_iff (cross : Int) :
+    (∃ sameSign, pairCurvature cross sameSign < 0) ↔ cross ≠ 0 := by
+  constructor
+  · rintro ⟨s, hs⟩ rfl
+    cases s <;> simp [pairCurvature] at hs
+  · intro h
+    by_cases hn : cross < 0
+    · exact ⟨true, by simp [pairCurvature]; omega⟩
+    · exact ⟨false, by simp [pairCurvature]; omega⟩
+
+
+/-- At a Boolean vertex each violated clause contributes the base,
+and each satisfied clause contributes one to the exponential sum. -/
+def vertexPartition (base : Nat) : List Bool → Nat
+  | [] => 0
+  | violated :: rest => (if violated then base else 1) + vertexPartition base rest
+
+theorem vertexPartition_eq (extra : Nat) (flags : List Bool) :
+    vertexPartition (extra + 1) flags =
+      flags.length + extra * flags.count true := by
+  induction flags with
+  | nil => simp [vertexPartition]
+  | cons v vs ih =>
+    cases v <;> simp [vertexPartition, ih, Nat.mul_add] <;> omega
+
+/-- For two assignments of the same formula, comparing partition sums
+compares exactly their violation counts whenever the base exceeds one. -/
+theorem vertexPartition_lt_iff (extra : Nat) (a b : List Bool)
+    (h : a.length = b.length) :
+    vertexPartition (extra + 2) a < vertexPartition (extra + 2) b ↔
+      a.count true < b.count true := by
+  rw [vertexPartition_eq (extra + 1), vertexPartition_eq (extra + 1), h]
+  simp
+
+/-- Exact decoding from the unlogged partition sum at a Boolean vertex. -/
+theorem vertexPartition_decode (extra : Nat) (flags : List Bool) :
+    (vertexPartition (extra + 2) flags - flags.length) / (extra + 1) =
+      flags.count true := by
+  rw [vertexPartition_eq (extra + 1)]
+  simp
+
+/-- A move in any specified neighborhood strictly improves the vertex score
+exactly when that same neighborhood contains an assignment with fewer violations. -/
+theorem vertexPartition_improving_move_iff (extra : Nat) (start : List Bool)
+    (reachable : List Bool → Prop)
+    (fixedSize : ∀ v, reachable v → v.length = start.length) :
+    (∃ v, reachable v ∧ vertexPartition (extra + 2) v < vertexPartition (extra + 2) start) ↔
+      ∃ v, reachable v ∧ v.count true < start.count true := by
+  constructor
+  · rintro ⟨v, hv, h⟩
+    exact ⟨v, hv, (vertexPartition_lt_iff extra v start (fixedSize v hv)).mp h⟩
+  · rintro ⟨v, hv, h⟩
+    exact ⟨v, hv, (vertexPartition_lt_iff extra v start (fixedSize v hv)).mpr h⟩
+
+
+
+/-- For a zero-one energy vector the exponential sum is affine in total energy. -/
+theorem binaryEnergy_partition {m : ℕ} (base : ℝ) (E : Fin m → ℝ)
+    (hE : ∀ j, E j = 0 ∨ E j = 1) :
+    (∑ j, base ^ E j) = m + (base - 1) * ∑ j, E j := by
+  calc
+    _ = ∑ j, (1 + (base - 1) * E j) := by
+      apply Finset.sum_congr rfl
+      intro j _
+      rcases hE j with h | h <;> simp [h]
+    _ = _ := by simp [Finset.sum_add_distrib, Finset.mul_sum]
+
+theorem binaryEnergy_softmax_lt_iff {m : ℕ} (hm : 0 < m) {base : ℝ}
+    (hb : 1 < base) (E D : Fin m → ℝ)
+    (hE : ∀ j, E j = 0 ∨ E j = 1) (hD : ∀ j, D j = 0 ∨ D j = 1) :
+    Real.logb base (∑ j, base ^ E j) < Real.logb base (∑ j, base ^ D j) ↔
+      (∑ j, E j) < ∑ j, D j := by
+  let : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  have pos (X : Fin m → ℝ) : 0 < ∑ j, base ^ X j :=
+    Finset.sum_pos (fun j _ => Real.rpow_pos_of_pos (lt_trans zero_lt_one hb) _) Finset.univ_nonempty
+  rw [Real.logb_lt_logb_iff hb (pos E) (pos D), binaryEnergy_partition base E hE,
+    binaryEnergy_partition base D hD, add_lt_add_iff_left, mul_lt_mul_iff_right₀ (sub_pos.mpr hb)]
+
+/-- At spin vertices, the actual log-sum-exp potential of the formula orders
+assignments exactly as their unweighted total clause energy does. -/
+theorem formula_softmax_vertex_lt_iff {n m : ℕ} (hm : 0 < m) {base : ℝ}
+    (hb : 1 < base) (F : Formula3 n m) (a b : Fin n → Bool) :
+    Real.logb base (∑ j, base ^ F.toSystem.clauseEnergy (spinOf a) j) <
+      Real.logb base (∑ j, base ^ F.toSystem.clauseEnergy (spinOf b) j) ↔
+      F.toSystem.totalEnergy (spinOf a) < F.toSystem.totalEnergy (spinOf b) := by
+  have binary (x : Fin n → Bool) (j : Fin m) :
+      F.toSystem.clauseEnergy (spinOf x) j = 0 ∨ F.toSystem.clauseEnergy (spinOf x) j = 1 := by
+    rw [clauseEnergy_spinOf_eq_ite]
+    split <;> simp
+  exact binaryEnergy_softmax_lt_iff hm hb _ _ (binary a) (binary b)
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -16939,6 +17042,11 @@ def claimLedger : List LedgerEntry := [
     unweighted energy. At a spin vertex the clause energies are the indicator of the violated set, and that set
     either stays identical or grows. So a certificate must read the GEOMETRY of the point; in a candidate of the
     form E + (distance to a solution cluster) the first summand contributes nothing at the trap."⟩,
+  ⟨1816, proved, [``pairCurvature_min, ``pairCurvature_escape_iff],
+    "Sheet 004 reconstruction: exact minimum and strict escape criterion for an integer-scaled zero-diagonal pair block."⟩,
+  ⟨1817, proved, [``vertexPartition_eq, ``vertexPartition_lt_iff, ``vertexPartition_decode, ``vertexPartition_improving_move_iff,
+    ``binaryEnergy_partition, ``binaryEnergy_softmax_lt_iff, ``formula_softmax_vertex_lt_iff],
+    "Sheet 005 reconstruction: exact natural-base partition sum at Boolean vertices, decoding, ordering, and equivalence of improving moves in any fixed-size neighborhood."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -18043,6 +18151,15 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1068, ``clauseEnergy_spinOf_congr_of_violSet),
   (1069, ``capTrap_no_clause_energy_certificate),
   (1070, ``no_clause_energy_certificate_exists),
+  (1071, ``pairCurvature_min),
+  (1072, ``pairCurvature_escape_iff),
+  (1073, ``vertexPartition_eq),
+  (1074, ``vertexPartition_lt_iff),
+  (1075, ``vertexPartition_decode),
+  (1076, ``vertexPartition_improving_move_iff),
+  (1077, ``binaryEnergy_partition),
+  (1078, ``binaryEnergy_softmax_lt_iff),
+  (1079, ``formula_softmax_vertex_lt_iff),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -18082,7 +18199,7 @@ theorem idsNoDupB_sound : ∀ (l : List Nat) (m : Nat), idsNoDupB l m = true →
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 1067 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 1076 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -18557,3 +18674,5 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
 -/
 
 -- GPT Astra 2026-11-25T19:15:00Z. Integrated Sonnet §§82–83 and Astra §§84–85; reconciled all Answer Group B proof handles.
+
+-- Codex 2026-11-27 UTC. Integrated §110 and ledger rows 1816–1817.

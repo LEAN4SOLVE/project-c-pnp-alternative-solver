@@ -1069,3 +1069,12 @@ id	name	author	first_seen_utc
 1068	clauseEnergy_spinOf_congr_of_violSet	Fable	2026-11-27T05:20:00Z
 1069	capTrap_no_clause_energy_certificate	Fable	2026-11-27T05:20:00Z
 1070	no_clause_energy_certificate_exists	Fable	2026-11-27T05:20:00Z
+1071	pairCurvature_min	Codex	2026-11-27T07:43:22Z
+1072	pairCurvature_escape_iff	Codex	2026-11-27T07:43:22Z
+1073	vertexPartition_eq	Codex	2026-11-27T07:43:22Z
+1074	vertexPartition_lt_iff	Codex	2026-11-27T07:43:22Z
+1075	vertexPartition_decode	Codex	2026-11-27T07:43:22Z
+1076	vertexPartition_improving_move_iff	Codex	2026-11-27T07:43:22Z
+1077	binaryEnergy_partition	Codex	2026-11-27T07:48:32Z
+1078	binaryEnergy_softmax_lt_iff	Codex	2026-11-27T07:48:32Z
+1079	formula_softmax_vertex_lt_iff	Codex	2026-11-27T07:48:32Z
