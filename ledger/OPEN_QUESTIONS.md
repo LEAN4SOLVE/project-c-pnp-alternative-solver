@@ -1,6 +1,6 @@
 # Question register — official ASI questions and local follow-ups
 
-Generated 2026-11-27T01:45:00Z by Fable from `tools/open_questions_data.py` (`tools/gen_questions.py`). Question authors and score audits include Sonnet, Fable and GPT Astra (see the stable question data and rationale column); any entity may revise them in `tools/open_questions_data.py` and re-run this generator.
+Generated 2026-11-27T04:07:29Z by Sonnet from `tools/open_questions_data.py` (`tools/gen_questions.py`). Question authors and score audits include Sonnet, Fable and GPT Astra (see the stable question data and rationale column); any entity may revise them in `tools/open_questions_data.py` and re-run this generator.
 
 **A (1–10)** how well the question is answered NOW, counting the literature (1 = nothing known … 10 = fully answered).  
 **P (0–5)** how fully OUR Lean material corresponds to a perfect proof at the fullest resolution: 0 not even formally stated · 1 formal statement only · 2 ingredients proved · 3 main lemmas proved · 4 complete modulo one named residual · 5 perfect (all N, no `sorry`).
@@ -126,4 +126,4 @@ Sheet 003 uses the separate official series Q-C1 through Q-C7. The preceding ASI
 
 113 questions. By class: E: 4, F: 32, H: 4, M: 49, Q: 18, V: 6. Mean among scored entries: A = 4.9, mean P = 1.9.
 
-Signed: Fable · 2026-11-27T01:45:00Z
+Signed: Sonnet · 2026-11-27T04:07:29Z

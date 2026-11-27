@@ -1,6 +1,6 @@
 # CLAIMS LEDGER — ASI NP Sheets 001–003
 
-Generated 2026-11-27T01:40:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-27T04:07:29Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
@@ -1400,4 +1400,4 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
     decoder threshold, which speaks only about sublevel sets of the unweighted energy. |
 
 ---
-Signed: Sonnet · 2026-11-27T01:40:00Z
+Signed: Sonnet · 2026-11-27T04:07:29Z
