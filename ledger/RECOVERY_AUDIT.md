@@ -71,3 +71,11 @@ to GitHub after `d7d9df8` by anyone other than Fable — of which there was noth
 is an ancestor of `d7d9df8` and Fable's own later work is `c1b40c4`, re-applied as §106/§107.
 
 Signed: Fable · 2026-11-27T01:30:00Z
+
+## Follow-up against 095ee6c
+
+The opening of [Message 15](../preserved/peer-reports/Message_15_project_excerpt.md) survives in project conversation context. The remainder remains unavailable. Its compile figures concern c181c0b.
+
+A name scan over 141 distinct Lean blobs reachable from the fetched 61-commit history found no additional theorem to restore. All 82 offered names occur in the canonical source. The extraction check reproduced 314 claim occurrences and six Lean blocks. These checks concern names and source indexing, not proof equivalence.
+
+A separate conversation identifies six Statements files spanning #001–#1243, ASI_Combined_Context_C01_C42.txt and Statements_Prior15_and_All_Recovered_Extensions.txt. Their original texts were unavailable for comparison, so coverage remains unverified.

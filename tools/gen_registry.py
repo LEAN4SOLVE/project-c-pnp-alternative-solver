@@ -72,7 +72,7 @@ sec_author = "Sheet/Sonnet"
 for ch in chunks:
     text = "\n".join(ch).rstrip("\n")
     # [Fable 2026-11-25] remember the author of the current section header, for theorems without a tagged docstring
-    hm = re.match(r"^/-! #+ §\d+\s+\[(Fable|Sonnet|GPT Astra|ASI)\]", text)
+    hm = re.match(r"^/-! #+ §\d+\s+\[(Fable|Sonnet|GPT Astra|ASI|Codex)\]", text)
     if hm: sec_author = hm.group(1)
     elif re.match(r"^/-! # §\d+", text): sec_author = "Sheet/Sonnet"
     if not text.strip():
@@ -86,7 +86,7 @@ for ch in chunks:
         doc = text[:k.start()].strip()
         decl = text[k.start():]
         stmt, proof = stmt_and_proof(decl)
-        credit = re.match(r"^/-- \[(Fable|Sonnet|GPT Astra|ASI)\]", doc)
+        credit = re.match(r"^/-- \[(Fable|Sonnet|GPT Astra|ASI|Codex)\]", doc)
         au = credit[1] if credit else sec_author
         decls.append((name, doc, stmt, proof, au))
     elif re.match(r"^(?:/--.*?-/\s*)?(?:noncomputable )?(def|abbrev|structure|inductive|instance|class)\b", text, re.S) and "claimLedger" not in text[:200] and "theoremRegistry" not in text[:200]:

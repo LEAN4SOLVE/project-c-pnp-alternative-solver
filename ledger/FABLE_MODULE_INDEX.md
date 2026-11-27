@@ -41,17 +41,20 @@ shared toolchain in `tools/`.
 
 Signed: Fable · 2026-11-27T05:30:00Z
 
-## Addendum — Fable 2026-11-27T06:40:00Z
+## Addendum — Fable 2026-11-27T08:30:00Z
 
 | module | section | declarations | subject |
 |---|---|---|---|
-| `M20.lean` | §110 | 87 | Sheet 004 (Layer 39) resolved claim by claim: the dual-base gauge manifold, the radix-flow PDE with genuine derivatives, the log-sum-exp semiring, the quartic/Manders–Adleman Diophantine bridge at all `(N, M)`, the closed-form soft-max with a real chain-rule gradient law, the weighted-covariance Hessian bound, and the capstone instantiating §109 at the sheet's own soft-max. |
+| `M20.lean` | §111 | 87 | Sheet 004 (Layer 39) resolved claim by claim: the dual-base gauge manifold, the radix-flow PDE with genuine derivatives, the log-sum-exp semiring, the quartic/Manders–Adleman Diophantine bridge at all `(N, M)`, the closed-form soft-max with a real chain-rule gradient law, the weighted-covariance Hessian bound, and the capstone instantiating §109 at the sheet's own soft-max. |
 
-Assembly scripts for this addendum: `preserved/fable-build-2026-11-27/assemble17.py` (section insert +
-repeat-row patches) and `assemble17b.py` (ledger rows 122, 131–164, 1816, 1817, the
-`claimLedger_covers_sheet004` coverage theorem, and the change-log entry).
+Assembly scripts for this addendum: `preserved/fable-build-2026-11-27/assemble18.py` (section insert +
+repeat-row patches) and `assemble18b.py` (ledger rows 122, 131–164, 1818, 1819, the
+`claimLedger_covers_sheet004` coverage theorem, and the change-log entry).  `assemble17.py`/`assemble17b.py`
+are the pre-merge originals, kept for the record: they numbered this work §110 with the prefix `s110_` and
+rows 1816/1817, all three of which Codex's §110 claimed first on the remote, so this turn renumbered to
+§111 / `s111_` / rows 1818-1819 and left Codex's numbering untouched.
 
-Consistency statement: all 87 declarations of `M20.lean` are present in `lean/ProjectC.lean` §110;
+Consistency statement: all 87 declarations of `M20.lean` are present in `lean/ProjectC.lean` §111;
 verified by name comparison after assembly.  (85 were assembled from the module; the two CLAIM 135
 theorems were written during verification and then synced back into the module source, so the module
-and the section now agree exactly.)  Signed: Fable, 2026-11-27T06:40:00Z.
+and the section now agree exactly.)  Signed: Fable, 2026-11-27T08:30:00Z.
