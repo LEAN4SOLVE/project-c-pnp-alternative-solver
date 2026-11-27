@@ -279,4 +279,4 @@ Lean: `bset_two_clause_xor`, `np003_complementary_pair`, `astra43_all_extracted_
 Status note: Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 101. (l1 ∨ l2) ∧ (¬l1 ∨ ¬l2) forces l1 ⊕ l2 = 1 (Boolean, exhaustive). The count of backbone variables found in a run (the second sentence) is an experiment and is open. | Scope on merged evidence: NP-003 101. Complementary residual binary clauses give exactly XOR. Shared variables alone give no parity equation. Wall assumptions are local to the face.
 
 ---
-Signed: Fable · 2026-11-27T01:40:00Z
+Signed: Fable · 2026-11-27T05:20:00Z

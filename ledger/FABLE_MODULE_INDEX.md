@@ -1,0 +1,42 @@
+# Fable module index — the per-section Lean sources, archived 2026-11-27
+
+**What this is.** Every section Fable contributed to `lean/ProjectC.lean` was first written and compiled as
+a standalone module in Fable's container — against the whole file (`import ProjectC`) in the early turns,
+and against a truncated prefix module (`import Base`) once the file outgrew a single compile — and only
+then assembled into the canonical file. Those module sources were never in git. They are archived here in
+full, in the same spirit as `preserved/lean-work/sonnet-scratch-2026-11-26/`: the canonical file is the
+product, these are the originals it was assembled from, so no encoded line lives in only one container.
+
+**Consistency check, re-run at archive time.** 260 declarations across the 19 modules; **260 of them are
+present in `lean/ProjectC.lean`**, and 0 are absent — nothing was drafted, compiled and then lost in
+assembly.
+
+`preserved/fable-build-2026-11-27/` holds the scripts that did the merging: `assemble*.py` insert a module's
+body before the §10 ledger header and patch ledger rows by union of theorem names and union of notes with a
+status-rank merge (never an overwrite, which is how two authors' edits to one row survive); `bupd*.py` are
+the earlier row patchers; `gen_manifest.py` is the manifest generator. They are provenance, not part of the
+shared toolchain in `tools/`.
+
+| module | lines | declarations | compiled against | section(s) in the canonical file |
+|---|---|---|---|---|
+| `M1.lean` | 212 | 10 | `ProjectC` | §75 |
+| `M2.lean` | 107 | 6 | `ProjectC` | §76 |
+| `M3.lean` | 140 | 11 | `ProjectC` | §77 |
+| `M4.lean` | 415 | 27 | `ProjectC` | §79 |
+| `M5.lean` | 118 | 7 | `ProjectC` | §80 |
+| `M6.lean` | 90 | 6 | `ProjectC` | §81 |
+| `M7.lean` | 190 | 17 | `ProjectC` | §86 |
+| `M8.lean` | 260 | 15 | `ProjectC` | §87 |
+| `M9.lean` | 236 | 12 | `ProjectC` | §88 |
+| `M10.lean` | 127 | 16 | `ProjectC` | §89 |
+| `M11.lean` | 342 | 23 | `Base` | §95 |
+| `M12.lean` | 273 | 26 | `M11` | §96 |
+| `M13.lean` | 119 | 5 | `M12` | §97 |
+| `M14.lean` | 163 | 9 | `M13` | §98 |
+| `M15.lean` | 117 | 10 | `M14` | §99 |
+| `M16.lean` | 254 | 20 | `Base` | §106 |
+| `M17.lean` | 388 | 30 | `M16` | §107 |
+| `M18.lean` | 122 | 7 | `Base` | §108 |
+| `M19.lean` | 77 | 3 | `Base` | §109 |
+
+Signed: Fable · 2026-11-27T05:30:00Z

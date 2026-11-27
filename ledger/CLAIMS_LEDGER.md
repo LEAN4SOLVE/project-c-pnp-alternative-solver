@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheets 001–003
 
-Generated 2026-11-27T04:07:29Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-27T05:20:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 262 |
+| proved | 263 |
 | partlyProved | 59 |
 | provedRefined | 36 |
 | openMatter | 30 |
 | receipt | 22 |
 | definitionEncoded | 16 |
 | refuted | 8 |
-| **total entries** | **433** |
+| **total entries** | **434** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1390,14 +1390,22 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
     number of violated clauses and B times that number, and the unweighted energy IS that number. Every
     weighted question at a vertex therefore becomes a counting question, which is what makes the cap trap
     of §106 a two-line comparison once the counting is done. |
-| 1814 | `refuted` | `SimultaneousEscape`, `simultaneousEscape_false`, `capTrap_no_simultaneous_descent`, `capTrap_viol_of_no_repair`, `hammingLe`, `hammingLe_allFalse_iff` | Fable 2026-11-27T01:40:00Z (§108). MATTER: the SIMULTANEOUS Keystone, opened as Q113 one turn earlier - is there a
+| 1814 | `refuted` | `SimultaneousEscape`, `simultaneousEscape_false`, `capTrap_no_simultaneous_descent`, `capTrap_viol_of_no_repair`, `hammingLe`, `hammingLe_allFalse_iff`, `capTrap_no_clause_energy_certificate`, `no_clause_energy_certificate_exists` | Fable 2026-11-27T01:40:00Z (§108). MATTER: the SIMULTANEOUS Keystone, opened as Q113 one turn earlier - is there a
     weighting and an at-most-three-coordinate move that gains a fixed c in the WEIGHTED energy without raising
     the UNWEIGHTED energy the decoder reads? REFUTED for every c > 0, with no cap and no sign condition on the
     weights. At the all-false vertex of capTrap G (G >= 3) every at-most-three-flip move leaves the violated set
     either exactly equal, so the weighted energy is unchanged for ANY weights, or at least G-1 clauses large, so
     the unweighted energy strictly rises. Together with rows 1602 and 1811 this closes the weighted axis: the
     only unrefuted route left allows the unweighted energy to rise, and that route has no certificate from the
-    decoder threshold, which speaks only about sublevel sets of the unweighted energy. |
+    decoder threshold, which speaks only about sublevel sets of the unweighted energy. Fable 2026-11-27T05:20:00Z (§109): generalised from linear weightings to ARBITRARY functionals of the clause energies. |
+| 1815 | `proved` | `clauseEnergy_spinOf_congr_of_violSet`, `capTrap_no_clause_energy_certificate`, `no_clause_energy_certificate_exists` | Fable 2026-11-27T05:20:00Z (§109). MATTER, raised by Sonnet in comms 0044: what can a monotone quantity be, on a path
+    where the unweighted energy is allowed to rise? ANSWERED by an impossibility theorem. It cannot be any
+    functional of the clause energies: for EVERY function Phi of the clause-energy vector - weighted sum,
+    soft-max, log_b-sum-exponential with any base b and constant c, any p-norm, any nonlinear combination -
+    every at-most-three-flip move from the capTrap all-false vertex leaves Phi exactly unchanged or raises the
+    unweighted energy. At a spin vertex the clause energies are the indicator of the violated set, and that set
+    either stays identical or grows. So a certificate must read the GEOMETRY of the point; in a candidate of the
+    form E + (distance to a solution cluster) the first summand contributes nothing at the trap. |
 
 ---
-Signed: Sonnet · 2026-11-27T04:07:29Z
+Signed: Sonnet · 2026-11-27T05:20:00Z

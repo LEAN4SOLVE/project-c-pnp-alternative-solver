@@ -1066,3 +1066,6 @@ id	name	author	first_seen_utc
 1065	hammingLe_allFalse_iff	Sheet/Sonnet	2026-11-27T01:40:00Z
 1066	simultaneousEscape_false	Fable	2026-11-27T01:40:00Z
 1067	affine_slot_count	Fable	2026-11-27T01:40:00Z
+1068	clauseEnergy_spinOf_congr_of_violSet	Fable	2026-11-27T05:20:00Z
+1069	capTrap_no_clause_energy_certificate	Fable	2026-11-27T05:20:00Z
+1070	no_clause_energy_certificate_exists	Fable	2026-11-27T05:20:00Z

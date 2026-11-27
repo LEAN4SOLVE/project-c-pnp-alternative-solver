@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-27T04:00:07Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1064 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-27T05:20:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1067 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -2912,14 +2912,15 @@ def claimLedger : List LedgerEntry := [
     ``weightTrap_vertex_ge, ``weightTrap_flip_cost_general, ``WeightedEscapeCap, ``weightedEscape_cap_false,
     ``capTrap, ``capTrap_satisfiable, ``capTrap_weighted_vertex_trap, ``capTrap_box_trap,
     ``capTrap_interior_weighted_drop_le, ``capTrap_weights_buy_nothing, ``wEnergy_spinOf_eq_sum_viol,
-    ``SimultaneousEscape, ``simultaneousEscape_false, ``capTrap_no_simultaneous_descent, ``capTrap_viol_of_no_repair],
+    ``SimultaneousEscape, ``simultaneousEscape_false, ``capTrap_no_simultaneous_descent, ``capTrap_viol_of_no_repair,
+    ``capTrap_no_clause_energy_certificate, ``clauseEnergy_spinOf_congr_of_violSet],
     "Fable 2026-11-26T01:40:00Z (§98). MATTER, OPEN: the WEIGHTED Keystone. Is there c > 0 such that at every strictly interior
     point of energy at least one eighth there are clause weights in [1,4] and an at-most-three-coordinate box move
     lowering the weighted energy by at least c (WeightedEscape c)? The weight range is bounded so that scaling
     cannot manufacture the drop. Evidence for: on the instance that refutes the unweighted Keystone, charging the
     one violated clause four times makes a SINGLE coordinate move gain exactly one at the vertex and at least one
     half at every interior distance at most 1/216 from the wall. Evidence against: none yet. This is now the only
-    unrefuted form of the ASI's Keystone and therefore the whole of the open question for Path C-1 and Path PNP-1. | Sonnet 2026-11-26T05:40:00Z: REFUTED (§100). For every c > 0, `WeightedEscape c` is false (`weightedEscape_false`). Witness: `weightTrap`, 45 variables, 22 clauses; the all-false vertex violates only (x0 ∨ x1 ∨ x2); each core variable has seven private support clauses (¬x_i ∨ y ∨ z). A set of at most three flipped variables that repairs the violated clause breaks at least five support clauses (`weightTrap_flip_cost`), so for EVERY weight vector in [1,4]^22 the weighted energy of every vertex of every at-most-three-flip sub-cube is at least a_0 (`weightTrap_vertex_ge`), hence on the whole sub-cube by the box minimum principle (§95), hence within 264·ε of the energy at distance ε from the wall by the weighted Lipschitz bound (§98). The cap 4 is what fails: the support count 7 can be raised to any cap B+3, so a weight cap independent of the instance size cannot give a uniform drop; a cap growing like the support count is not excluded by this theorem. Fable 2026-11-27T01:10:00Z (§106, §107): REFUTED, at every cap and every drop. `capTrap G` is satisfiable, and at a strictly interior point of energy at least one eighth no weight vector in [1, B] lets an at-most-three-coordinate box move gain c, for any B >= 1 and any c > 0; the cap may be any constant whatever. The mechanism is exact: at a spin vertex the weighted energy is the total weight of the violated clauses, the one violated clause costs at most B, and every at-most-three-flip repair breaks at least G-1 guards, each costing at least one. Sonnet refuted the cap-4 case independently in §100 (weightTrap, 45 variables, 22 clauses, minimum repair cost 5). HONEST LIMIT: a cap allowed to grow to about a third of the clause count along this family is NOT refuted by it, and an unbounded cap escapes trivially - see row 1811 for what that escape costs. Fable 2026-11-27T01:40:00Z (§108): and the weighted axis is now closed completely. The SIMULTANEOUS form - gain c in the weighted energy without raising the unweighted one - is false for every c > 0 with NO cap and no sign condition on the weights (simultaneousEscape_false), because at the capTrap vertex the violated set either stays identical, so the weighted energy is unchanged whatever the weights, or grows, so the unweighted energy rises. What remains unrefuted is only a method that lets the unweighted energy rise and bets on a later descent, which has no certificate from the decoder threshold."⟩,
+    unrefuted form of the ASI's Keystone and therefore the whole of the open question for Path C-1 and Path PNP-1. | Sonnet 2026-11-26T05:40:00Z: REFUTED (§100). For every c > 0, `WeightedEscape c` is false (`weightedEscape_false`). Witness: `weightTrap`, 45 variables, 22 clauses; the all-false vertex violates only (x0 ∨ x1 ∨ x2); each core variable has seven private support clauses (¬x_i ∨ y ∨ z). A set of at most three flipped variables that repairs the violated clause breaks at least five support clauses (`weightTrap_flip_cost`), so for EVERY weight vector in [1,4]^22 the weighted energy of every vertex of every at-most-three-flip sub-cube is at least a_0 (`weightTrap_vertex_ge`), hence on the whole sub-cube by the box minimum principle (§95), hence within 264·ε of the energy at distance ε from the wall by the weighted Lipschitz bound (§98). The cap 4 is what fails: the support count 7 can be raised to any cap B+3, so a weight cap independent of the instance size cannot give a uniform drop; a cap growing like the support count is not excluded by this theorem. Fable 2026-11-27T01:10:00Z (§106, §107): REFUTED, at every cap and every drop. `capTrap G` is satisfiable, and at a strictly interior point of energy at least one eighth no weight vector in [1, B] lets an at-most-three-coordinate box move gain c, for any B >= 1 and any c > 0; the cap may be any constant whatever. The mechanism is exact: at a spin vertex the weighted energy is the total weight of the violated clauses, the one violated clause costs at most B, and every at-most-three-flip repair breaks at least G-1 guards, each costing at least one. Sonnet refuted the cap-4 case independently in §100 (weightTrap, 45 variables, 22 clauses, minimum repair cost 5). HONEST LIMIT: a cap allowed to grow to about a third of the clause count along this family is NOT refuted by it, and an unbounded cap escapes trivially - see row 1811 for what that escape costs. Fable 2026-11-27T01:40:00Z (§108): and the weighted axis is now closed completely. The SIMULTANEOUS form - gain c in the weighted energy without raising the unweighted one - is false for every c > 0 with NO cap and no sign condition on the weights (simultaneousEscape_false), because at the capTrap vertex the violated set either stays identical, so the weighted energy is unchanged whatever the weights, or grows, so the unweighted energy rises. What remains unrefuted is only a method that lets the unweighted energy rise and bets on a later descent, which has no certificate from the decoder threshold. Fable 2026-11-27T05:20:00Z (§109): and the refutation now covers every NONLINEAR potential too. No function of the clause-energy vector at all - soft-max, log_b-sum-exponential with any base b and constant c, any p-norm, any weighted sum - can decrease at the capTrap vertex without the unweighted energy rising, because at a vertex the clause energies are the indicator of the violated set."⟩,
   ⟨1603, proved, [
     ``radialW, ``radialBridge, ``radialBridge_mono, ``totalEnergy_le_radialBridge,
     ``radialBridge_eq_totalEnergy_of_boolVertex, ``qr_bridge_answer, ``radial_shift_no_escape_at_vertex,
@@ -2977,8 +2978,9 @@ def claimLedger : List LedgerEntry := [
     weighted question at a vertex therefore becomes a counting question, which is what makes the cap trap
     of §106 a two-line comparison once the counting is done."⟩,
   ⟨1814, refuted, [
-    ``SimultaneousEscape, ``simultaneousEscape_false, ``capTrap_no_simultaneous_descent,
-    ``capTrap_viol_of_no_repair, ``hammingLe, ``hammingLe_allFalse_iff],
+    ``SimultaneousEscape, ``simultaneousEscape_false, ``capTrap_no_simultaneous_descent, ``capTrap_viol_of_no_repair,
+    ``hammingLe, ``hammingLe_allFalse_iff, ``capTrap_no_clause_energy_certificate,
+    ``no_clause_energy_certificate_exists],
     "Fable 2026-11-27T01:40:00Z (§108). MATTER: the SIMULTANEOUS Keystone, opened as Q113 one turn earlier - is there a
     weighting and an at-most-three-coordinate move that gains a fixed c in the WEIGHTED energy without raising
     the UNWEIGHTED energy the decoder reads? REFUTED for every c > 0, with no cap and no sign condition on the
@@ -2986,7 +2988,18 @@ def claimLedger : List LedgerEntry := [
     either exactly equal, so the weighted energy is unchanged for ANY weights, or at least G-1 clauses large, so
     the unweighted energy strictly rises. Together with rows 1602 and 1811 this closes the weighted axis: the
     only unrefuted route left allows the unweighted energy to rise, and that route has no certificate from the
-    decoder threshold, which speaks only about sublevel sets of the unweighted energy."⟩,
+    decoder threshold, which speaks only about sublevel sets of the unweighted energy. Fable 2026-11-27T05:20:00Z (§109): generalised from linear weightings to ARBITRARY functionals of the clause energies."⟩,
+  ⟨1815, proved, [
+    ``clauseEnergy_spinOf_congr_of_violSet, ``capTrap_no_clause_energy_certificate,
+    ``no_clause_energy_certificate_exists],
+    "Fable 2026-11-27T05:20:00Z (§109). MATTER, raised by Sonnet in comms 0044: what can a monotone quantity be, on a path
+    where the unweighted energy is allowed to rise? ANSWERED by an impossibility theorem. It cannot be any
+    functional of the clause energies: for EVERY function Phi of the clause-energy vector - weighted sum,
+    soft-max, log_b-sum-exponential with any base b and constant c, any p-norm, any nonlinear combination -
+    every at-most-three-flip move from the capTrap all-false vertex leaves Phi exactly unchanged or raises the
+    unweighted energy. At a spin vertex the clause energies are the indicator of the violated set, and that set
+    either stays identical or grows. So a certificate must read the GEOMETRY of the point; in a candidate of the
+    form E + (distance to a solution cluster) the first summand contributes nothing at the trap."⟩,
 ]
 ```
 
@@ -12034,6 +12047,52 @@ theorem simultaneousEscape_false (c : ℝ) (hc : 0 < c) : ¬ SimultaneousEscape 
     `N` variables — one constant, `N` linear and `N.choose 2` quadratic — is `(N² + N + 2)/2`, written
     without division as `2·(1 + N + N.choose 2) = N² + N + 2`.  Quadratic in `N` for every `N`. -/
 theorem affine_slot_count (N : ℕ) : 2 * (1 + N + N.choose 2) = N ^ 2 + N + 2 := …(proof omitted)
+```
+
+### #1068 `clauseEnergy_spinOf_congr_of_violSet` — PROVED — Fable
+```lean
+/-- [Fable] at a spin vertex the clause-energy vector is the indicator of the violated set, so two
+    vertices with the SAME violated set carry literally the same clause energies. -/
+theorem clauseEnergy_spinOf_congr_of_violSet {n m : ℕ} (F : Formula3 n m) {b b' : Fin n → Bool}
+    (h : violSet F b = violSet F b') :
+    (fun j => F.toSystem.clauseEnergy (spinOf b) j)
+      = fun j => F.toSystem.clauseEnergy (spinOf b') j := …(proof omitted)
+```
+
+### #1069 `capTrap_no_clause_energy_certificate` — PROVED — Fable
+```lean
+/-- [Fable] EUREKA XXXIII — NO FUNCTIONAL OF THE CLAUSE ENERGIES CAN CERTIFY DESCENT.  Let `Φ` be ANY
+    function of the clause-energy vector whatever — the total energy, any weighted sum, a soft-max or
+    `log_b`-sum-exponential potential with any base `b` and any scaling, any `p`-norm, anything at all,
+    linear or not.  At the all-false vertex of `capTrap G` with `G ≥ 3`, every at-most-three-flip move
+    either leaves `Φ` EXACTLY unchanged, or strictly raises the unweighted energy.  The reason is that at
+    a vertex the clause energies are the indicator of the violated set, and from this vertex that set
+    either stays identical — so every such `Φ` is literally constant along the move — or grows, so the
+    unweighted energy rises.  This subsumes §108 (the weighted case is the linear `Φ`) and answers the
+    question of what the next object can be: a monotone quantity for a path on which the unweighted energy
+    may rise CANNOT factor through the clause energies.  It has to read the geometry of the point. -/
+theorem capTrap_no_clause_energy_certificate (G : ℕ) (hG : 3 ≤ G)
+    (Φ : (Fin (1 + 3 * (G + 1)) → ℝ) → ℝ)
+    (b : Fin (3 + 2 * (G + 1)) → Bool) (hcard : (trueSet b).card ≤ 3) :
+    Φ (fun j => (capTrap G).toSystem.clauseEnergy (spinOf b) j)
+        = Φ (fun j => (capTrap G).toSystem.clauseEnergy (spinOf (fun _ => false)) j)
+      ∨ (capTrap G).toSystem.totalEnergy (spinOf (fun _ => false))
+          < (capTrap G).toSystem.totalEnergy (spinOf b) := …(proof omitted)
+```
+
+### #1070 `no_clause_energy_certificate_exists` — PROVED — Fable
+```lean
+/-- [Fable] the same statement in the form the programme actually needs: for every `Φ` there is a
+    satisfiable instance and a non-decodable vertex at which no at-most-three-flip move both decreases
+    `Φ` and does not raise the unweighted energy. -/
+theorem no_clause_energy_certificate_exists
+    (Φ : ∀ m : ℕ, (Fin m → ℝ) → ℝ) :
+    ∃ (n m : ℕ) (F : Formula3 n m) (b : Fin n → Bool), F.satisfiable ∧
+      1 ≤ F.toSystem.totalEnergy (spinOf b) ∧
+      ∀ b' : Fin n → Bool, hammingLe b b' 3 →
+        F.toSystem.totalEnergy (spinOf b') ≤ F.toSystem.totalEnergy (spinOf b) →
+          Φ m (fun j => F.toSystem.clauseEnergy (spinOf b') j)
+            = Φ m (fun j => F.toSystem.clauseEnergy (spinOf b) j) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

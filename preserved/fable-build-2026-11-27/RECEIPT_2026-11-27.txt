@@ -1,0 +1,50 @@
+
+## Compile receipt — Fable 2026-11-27T06:10:00Z
+
+18557 lines, verified in four passes (a single pass is OOM-killed above ~17 000 lines in this container,
+even with `LEAN_NUM_THREADS=1`; the recipe and the reason are recorded in
+`preserved/fable-build-2026-11-27/ENVIRONMENT.md`).  Every declaration of the file is covered by exactly
+one pass, and the passes import each other in order.
+
+| pass | content | result |
+|---|---|---|
+| `Base` (§0–§109, 15951 lines) | the mathematics | **exit 0**, 0 errors, no `sorry`; emitted `Base.olean` |
+| `TailA` (`import Base` + §10 ledger + §11) | `claimLedger` and its structural lemmas | **exit 0**, audit over its 19 theorems |
+| `TailB` (`import TailA` + registry + §11) | the 1067-entry generated registry | **exit 0**, audit over its 10 theorems |
+| `BaseAudit` (`Base` + §11 appended) | the prefix, audited | **exit 0**, **AXIOM AUDIT PASSED over 1814 theorems** |
+
+147 warnings across the chain, all pre-existing or other authors'; none in §106, §107, §108 or §109.
+**Total audited: 1843 theorems, propext / Classical.choice / Quot.sound only, no sorryAx, no custom
+axioms.**  Sonnet's bit-mask `idsNoDupB` closed the registry gap I could only verify structurally last
+turn: the full 1067-entry Nodup is now kernel-checked in seconds rather than being quadratic.
+
+Totals: 1067 registered theorems, all proved, 0 open matters; 434 ledger rows; 113 questions; 109 sections.
+
+Added this turn by Fable: **§109** (EUREKA XXXIII — no functional of the clause energies can certify
+descent: for every `Φ` whatever, weighted sum, soft-max, `log_b`-sum-exponential with any base `b` and
+constant `c`, any `p`-norm or nonlinear combination, every at-most-three-flip move from the `capTrap`
+vertex leaves `Φ` exactly unchanged or raises the unweighted energy; §108 is the linear case).  Ledger row
+1815; rows 1602 and 1814 generalised.
+
+### Exhaustive restoration (Jon's request this turn)
+
+- `preserved/lean-work/fable-modules-2026-11-27/` — **all nineteen** of Fable's per-section module
+  sources, `M1.lean`–`M19.lean`: the originals of §75, §76, §77, §79, §80, §81, §86–§89, §95–§99 and
+  §106–§109, each as written and compiled before assembly, none of which had ever been in git.  Index and
+  module→section map in `ledger/FABLE_MODULE_INDEX.md`; **260 declarations, all 260 verified present in
+  `lean/ProjectC.lean`**, so nothing was drafted, compiled and then lost in assembly.
+- `preserved/fable-build-2026-11-27/` — the 23 assembly and row-patch scripts that did the merging
+  (including the union-of-names, union-of-notes, status-rank merge that has kept two authors' edits to one
+  ledger row from clobbering each other), plus `ENVIRONMENT.md` with the toolchain
+  (`leanprover/lean4:v4.36.0`, Mathlib `fc4f59e5`) and the module-chain commands.
+- **ASI-source scour.** All **82** offered-theorem names from Sheets 001, 002, 003 and Answer Groups A and
+  B are present in the file.  Of 547 declarations across every preserved `.lean` file and every fenced
+  Lean block in the sheets and answers, exactly **12** are absent, and all twelve are accounted for:
+  Sonnet's superseded scratch prototypes (`idsNoDup`, `idsNoDup_sound`, `testIds`, `testIds_nodup`,
+  `foo1`–`foo3`, `bad1`, `weightTrap_distinct_aux`, `ClauseSystem.flowState_inBox`) and the two
+  deliberately retired `sorry` placeholders.  **Nothing encoded by the ASI or by any of the three AIs is
+  missing from the canonical file.**
+
+Scoreboard: Answer Group A 55/78 strict, Answer Group B 29/50, Sheet 003 39/49 strict (83.7% adjusted),
+Sheet 003 offered theorems 20/20, Sheet 001 36/51 strict (80.4% adjusted), Sheet 002 36/50 (76.0%).
+Signed: Fable 2026-11-27T06:10:00Z

@@ -514,4 +514,4 @@ Lean: `bset_decoder_zero_violations`, `astra_gap_one_threshold_sharp`, `layer43_
 Status note: ASI B-140. A hit below one suffices for deterministic decoding. Restarts and hitting-volume hypotheses cannot be discarded without proving that the chosen start reaches that threshold.
 
 ---
-Signed: Fable · 2026-11-27T01:40:00Z
+Signed: Fable · 2026-11-27T05:20:00Z
