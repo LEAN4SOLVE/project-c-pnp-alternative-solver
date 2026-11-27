@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Maintain the theorem registry of the ONE canonical Lean file.  Signed: Sonnet (UTC stamp passed in).
+Fable 2026-11-27T06:40:00Z: emit `set_option maxRecDepth 40000 in` before `theoremRegistry`; past ~1100
+entries the code generator hit its recursion limit on the literal list.
 
 Usage: python3 -I tools/gen_registry.py <repo_root> <lean_file> <utc_stamp> [--write-lean] [--stripped OUT.lean]
 
@@ -144,6 +146,7 @@ open(os.path.join(root, "ledger", "PROVEN_STATEMENTS.md"), "w", encoding="utf-8"
 ents = ",\n  ".join(f"({reg[d[0]][0]}, ``{d[0]})" for d in decls)
 opens = ", ".join(f"``{d[0]}" for d in decls if is_open[d[0]])
 block = f"""{BEGIN}
+set_option maxRecDepth 40000 in
 /-- Internal identifier numbers (STABLE; see ledger/REGISTRY.tsv).  Double-backtick names are resolved by the
     elaborator, so a missing or renamed theorem breaks compilation. -/
 def theoremRegistry : List (Nat × Lean.Name) := [

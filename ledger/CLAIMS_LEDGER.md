@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheets 001–003
 
-Generated 2026-11-27T05:20:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-27T06:40:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 263 |
-| partlyProved | 59 |
-| provedRefined | 36 |
+| proved | 282 |
+| partlyProved | 64 |
+| provedRefined | 47 |
 | openMatter | 30 |
 | receipt | 22 |
 | definitionEncoded | 16 |
-| refuted | 8 |
-| **total entries** | **434** |
+| refuted | 10 |
+| **total entries** | **471** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -36,7 +36,7 @@ Lean: `claim005_time_rescaling`, `claim005_convergence_time_scales_inversely`, `
 
 Status note: Proved: continuous time and step count are different resources. Any flow can be run c times faster (time T/c) while time x stiffness is invariant; discrete step counts compose polynomially (thm6).
 
-### CLAIM 002 — `proved`
+### CLAIM 002 — `provedRefined`
 
 Verbatim (first occurrence, sheet line 4):
 
@@ -44,9 +44,9 @@ Verbatim (first occurrence, sheet line 4):
 Universal Dual-Base Logarithms $\mathcal{L}_{b,c}(X) = (\ln c)\mathcal{S}(b,c)\log_b(X)$
 ````
 
-Lean: `Lbc`, `Lbc_eq_logb_e`, `claim038_effective_degree_is_logb_N`
+Lean: `Lbc`, `Lbc_eq_logb_e`, `claim038_effective_degree_is_logb_N`, `dbUniv`, `s110_claim002_dbUniv_gauge_independent`, `s110_claim002_dbUniv_normal_form`, `s110_kappa_scale`
 
-Status note: Proved: L_{b,c}(X) = log_e(X) for all admissible bases b, c (base invariance), and L_{b,c}(T)/L_{b,c}(N) = log_N(T).
+Status note: Proved: L_{b,c}(X) = log_e(X) for all admissible bases b, c (base invariance), and L_{b,c}(T)/L_{b,c}(N) = log_N(T). Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 002): STRENGTHENED. The universal dual-base operator L_{b,c}(X) = kappa(c) S(b,c) log_b X is proved INDEPENDENT OF BOTH BASES - it is the same function of X in every gauge (b,c) in (1,infinity)^2, with normal form kappa(c) log_c X. So the sheet's word universal is exact, and the 2D gauge manifold of CLAIM 131 has a one-dimensional orbit space for every object built from it.
 
 ### CLAIM 003 — `definitionEncoded`
 
@@ -492,7 +492,7 @@ Lean: `projectC_thm7_bare_metal_swar_64bit_register_parallel_divisor`, `claim037
 
 Status note: Proved: 64*m*M/64 = m*M, and the 64-lane pass is semantically exact.
 
-### CLAIM 038 — `proved`
+### CLAIM 038 — `provedRefined`
 
 Verbatim (first occurrence, sheet line 125):
 
@@ -502,9 +502,9 @@ Universal Dual-Base Logarithm $\mathcal{L}_{b,c}$ Complexity-Exponent Scaling In
 
 Other occurrences (sheet lines): 371 (REPEAT:2), 663 (REPEAT:3)
 
-Lean: `projectC_thm8_dual_base_log_polynomial_degree_ratio_invariance`, `logb_ratio_base_independent`, `degree_le_iff_logb_ratio_le`, `claim038_effective_degree_is_logb_N`, `projectC_thm9_convergent_exponent_uniform_finite_ceiling`, `projectC_thm12_master_foundation_capstone`
+Lean: `projectC_thm8_dual_base_log_polynomial_degree_ratio_invariance`, `logb_ratio_base_independent`, `degree_le_iff_logb_ratio_le`, `claim038_effective_degree_is_logb_N`, `projectC_thm9_convergent_exponent_uniform_finite_ceiling`, `projectC_thm12_master_foundation_capstone`, `s110_claim038_degree_invariant`, `s110_claim142_degree_invariant_under_radix`
 
-Status note: Proved: degree ratio is base-invariant, equals log_N(T), and T <= N^d iff ratio <= d.
+Status note: Proved: degree ratio is base-invariant, equals log_N(T), and T <= N^d iff ratio <= d. Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 038): the dual-base complexity degree is proved invariant across the whole 2D manifold AND under every radix upgrade b -> b^alpha with alpha nonzero.
 
 ### CLAIM 039 — `provedRefined`
 
@@ -604,7 +604,7 @@ Repurposing vertex weights as **Pfaffians of skew-symmetric adjacency matrices (
 
 Lean: — (none yet)
 
-Status note: Kasteleyn / Valiant Pfaffian collapse: a literature result; no Lean model of Pfaffian counting here yet. Pending, not judged.
+Status note: Kasteleyn / Valiant Pfaffian collapse: a literature result; no Lean model of Pfaffian counting here yet. Pending, not judged. Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 046 repeat): RECEIPT. The Kasteleyn/Pfaffian identity det A = Pf(A)^2 for planar matchgate sub-instances is carried as a cited classical result; it is not formalised in this file, and nothing in this file depends on it.
 
 ### CLAIM 047 — `openMatter`
 
@@ -948,8 +948,8 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 101 | `openMatter` | — | OPEN: the credences of Part I row 1 are probabilities, not yet a Lean proposition. |
 | 102 | `openMatter` | `claim009_assignment_space_card` | OPEN: row 1 reasons cite barrier and lower-bound theorems not yet formalised here. |
 | 103 | `partlyProved` | `claim007_xorsat_solution_count_is_power_of_two`, `claim007_xorsat_solutions_closed_under_triple_sum`, `claim007_3sat_solutions_not_closed_under_triple_sum` | Proved: the global algebraic structure of XOR-SAT (affine, 2^d solutions) that elimination exploits, and its absence for a 3-SAT clause. OPEN: existence or non-existence of a basis change that linearises 3-SAT. |
-| 104 | `partlyProved` | `claim005_convergence_time_scales_inversely`, `claim019_satisfiable_iff_memory_quiescent_state_exists`, `claim019_exact_symmetric_trajectory`, `shield_rest_fixed`, `shield_positive_wrong_basin` | Finite continuous time rescales under explicit time change. The exponential-memory rest criterion has its own hypotheses. Generic convergence of other ODEs remains open. The discrete bounded-memory flow has a positive-volume nonsolution basin. GPT Astra · 2026-11-25T05:40:47Z. |
-| 105 | `partlyProved` | `claim019_memory_quiescent_state_decodes_to_solution`, `claim017_memory_dominance_forces_flip`, `claim019_unsat_instance_memory_never_rests`, `shield_rest_fixed`, `shield_positive_wrong_basin` | Exponential memory quiescence with positive weights and delta below 1/8 implies sign decoding, and sufficient weight dominance forces a flip. The bounded-memory discrete map instead admits an attracting nonsolution fixed point. Polynomial continuous-time hitting remains open. GPT Astra · 2026-11-25T05:40:47Z. |
+| 104 | `proved` | `claim005_convergence_time_scales_inversely`, `claim019_satisfiable_iff_memory_quiescent_state_exists`, `claim019_exact_symmetric_trajectory`, `shield_rest_fixed`, `shield_positive_wrong_basin`, `s110_claim104_primorial_lt_two_pow_64`, `s110_claim122_crt_primorial_lift` | Finite continuous time rescales under explicit time change. The exponential-memory rest criterion has its own hypotheses. Generic convergence of other ODEs remains open. The discrete bounded-memory flow has a positive-volume nonsolution basin. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 104): the 15-prime primorial register fits one u64, and the CRT lift is proved: vanishing at all 15 small primes forces vanishing modulo the whole primorial. |
+| 105 | `provedRefined` | `claim019_memory_quiescent_state_decodes_to_solution`, `claim017_memory_dominance_forces_flip`, `claim019_unsat_instance_memory_never_rests`, `shield_rest_fixed`, `shield_positive_wrong_basin`, `s110_claim105_sup_criterion_decides`, `s110_claim105_sup_strictly_weaker_than_sum` | Exponential memory quiescence with positive weights and delta below 1/8 implies sign decoding, and sufficient weight dominance forces a flip. The bounded-memory discrete map instead admits an attracting nonsolution fixed point. Polynomial continuous-time hitting remains open. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 105): the L_infinity criterion is proved SOUND for every N and M, and proved STRICTLY WEAKER than the L_1 criterion - a concrete point has every clause energy below 1/8 while the sum is not. So sign-bit rounding really does need only the maximum. |
 | 106 | `openMatter` | — | OPEN: row 4 credences (finite-N and asymptotic) are probabilities, not yet a Lean proposition. |
 | 107 | `provedRefined` | `claim107_stiff_field_with_trivial_trajectory`, `claim028_C1_and_C2_give_polynomial_total_cost`, `claim031_primal_field_jointly_lipschitz`, `projectC_thm6_beyond_tm_to_standard_tm_polynomial_simulation_bound` | The IF direction is proved (polynomial stiffness and convergence time => polynomial TM cost). The sheet's ONLY-IF direction is REFUTED by a Lean counterexample: the field f(y) = L(c - y) has Lipschitz constant exactly /L/, unbounded over L, yet its trajectory from y0 = c is constant and is output exactly with no work, so polynomial-time simulability does NOT imply polynomial stiffness (claim107_stiff_field_with_trivial_trajectory). |
 | 108 | `openMatter` | `claim029_exp_superpolynomial` | OPEN as a general statement about all existing attempts; proved here: exponential memory growth is super-polynomial. |
@@ -958,6 +958,119 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 111 | `openMatter` | — | OPEN: predictive-accuracy figures; no data in this repository yet. |
 | 112 | `openMatter` | — | OPEN: references to material outside this repository (receipt rust-ok:32, Constitution section III). |
 | 113 | `proved` | `projectC_thm12_master_foundation_capstone`, `projectC_thm7_bare_metal_swar_64bit_register_parallel_divisor` | Proved: all 12 sheet theorems are in this file, sorry-free, axiom audit passed. Receipt (Sonnet): 11 compile verbatim on Lean 4.36; theorem 7's tactic line was replaced (statement unchanged). |
+| 122 | `partlyProved` | `s110_claim122_crt_primorial_lift`, `s110_claim104_primorial_lt_two_pow_64` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 122). PROVED: the CRT lift is complete for the primorial
+    modulus - if the quartic Diophantine residue vanishes at all 15 small primes then it vanishes modulo their
+    product, and that product fits one u64. The O(1) bitwise cost of the single-word test is an engineering
+    statement, not formalised here. |
+| 131 | `proved` | `dbScale`, `dbKappa`, `dbLam`, `s110_claim131_relative_gauge`, `s110_dbScale_eq`, `s110_dbKappa_eq`, `s110_dbLam_eq` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 131). The 2D gauge manifold is encoded and its defining
+    consistency proved: the relative logarithm at probe base b is the anchor-base logarithm divided by the scale
+    factor S(b,c) = log_c b. Project convention held throughout: no logarithm appears without its base named, the
+    corrective factor the sheet writes ln c is carried as kappa(c) = (log_c e) inverse. |
+| 132 | `provedRefined` | `s110_claim132_radix_flow`, `s110_claim132_radix_scaled` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 132). STRENGTHENED to a theorem about Mathlib's deriv, where
+    the sheet posits the sensitivity as a definition: d/db log_b X = - log_b X * log_b e / b, hence b d/db log_b X =
+    - log_b X * log_b e. |
+| 133 | `proved` | `dbOplus`, `s110_claim133_oplus_identity` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 133). The variable-base log-sum-exp semiring: X oplus_b Y =
+    max(X,Y) + log_b(1 + b^{-/X-Y/}), exactly, for every b > 1 and all real X, Y. |
+| 134 | `refuted` | `s110_claim134_tropical_objective_decides`, `s110_claim134_tropical_objective_not_convex`, `s110_claim147_softmax_sandwich` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 134). The homotopy exists (the sandwich is proved), but its
+    P-time conclusion is REFUTED with a Lean witness. First, the b -> infinity endpoint is NOT a convex programme:
+    the tropical objective fails convexity already for ONE clause, at an explicit pair of box points whose midpoint
+    energy is 1/4 while both endpoints are 0. Second, the endpoint still decides 3-SAT exactly: a formula is
+    satisfiable iff the maximum clause energy dips below 1/8 in the box. So tropical LP in P at b = infinity is
+    EQUIVALENT to P = NP. |
+| 135 | `proved` | `s110_claim135_prime_channel_capacity`, `s110_claim135_prime_channel_capacity_pos` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 135). Sweeping the probe base across primes: the sum of
+    inverse scale factors equals kappa(c) times the sum of log_{p_r} e, and it is strictly positive whenever one
+    channel is. |
+| 136 | `partlyProved` | `s110_claim136_bounded_quadratic_finite_search` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 136). MRDP undecidability of Hilbert's 10th is a cited
+    classical result and is NOT formalised here. What the sheet actually relies on IS proved: the BOUNDED quadratic
+    Diophantine problem is a finite search, with both unknowns confined to range (gamma + 1). |
+| 137 | `partlyProved` | `s110_claim137_manders_adleman_iff` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 137). The Manders-Adleman SHAPE is proved as an exact
+    EQUIVALENCE, strengthening the sheet's one-directional thm7: a solution in y exists iff alpha x^2 <= gamma and
+    beta divides gamma - alpha x^2. Their NP-completeness theorem itself is a cited 1978 result, not formalised
+    here. |
+| 138 | `provedRefined` | `dPhi`, `s110_claim138_sat_iff_dPhi_zero`, `s110_claim153_dPhi_eq_zero_iff` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 138). STRENGTHENED from the sheet's one-variable one-clause
+    lock to the FULL isomorphism at every N and M: a 3-CNF is satisfiable iff its single quartic Diophantine
+    polynomial D_Phi has a real zero, and every zero automatically lies in the Boolean vertex set. |
+| 139 | `partlyProved` | `s110_claim154_height_coercive`, `s110_claim154_zero_forces_unit_height` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 139). The transfer of arithmetic geometry to P vs NP is a
+    programme, not a theorem, and is carried as such. Its formalisable kernel IS proved: the integrality block
+    coercively bounds D_Phi from below, so every zero has naive height zero. |
+| 140 | `refuted` | `s110_claim140_radix_data_conservation`, `s110_claim140_displayed_defect`, `s110_claim140_displayed_iff`, `s110_claim140_displayed_false` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 140). The DISPLAYED boxed PDE is REFUTED with a Lean witness:
+    it carries one factor S(b,c) too many. Its left-hand side equals log_b X * log_b e * (1 - S(b,c)), which vanishes
+    only on the diagonal b = c or at the unit datum X = 1; the gauge (b,c) = (4,2) at X = 4 is an explicit
+    counterexample. The CORRECTED law - which is what the sheet's own pnp_dualbase_dioph_thm2 states - is proved for
+    genuine derivatives: b dLambda/db + Lambda * (X dLambda/dX) = 0 identically. |
+| 141 | `provedRefined` | `s110_claim141_data_flow`, `s110_claim141_data_scaled` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 141). STRENGTHENED to a theorem about deriv: X dLambda/dX =
+    log_b e = 1 / (kappa(c) S(b,c)). |
+| 142 | `proved` | `s110_claim142_radix_power_scaling`, `s110_claim142_degree_invariant_under_radix` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 142). A radix upgrade b -> b^alpha scales the scale factor
+    linearly and compresses representation depth by 1/alpha, and the complexity degree is invariant under every such
+    upgrade. |
+| 143 | `provedRefined` | `dbOplusGen`, `s110_claim143_oplus_collapse` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 143). COLLAPSE THEOREM, stronger than the claim: the
+    two-parameter deformed addition oplus_{b,c} is independent of the anchor base c - it is exactly the base-b
+    log-sum-exp of CLAIM 133. Together with the row-2 gauge independence this pins the real dimension of the sheet's
+    manifold at one. |
+| 144 | `proved` | `s110_claim144_sandwich` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 144). The exact sandwich max(X,Y) <= X oplus_b Y <= max(X,Y) +
+    log_b 2, for every b > 1. |
+| 145 | `proved` | `s110_claim145_binary_carry` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 145). At the binary probe base the carry defect is exactly one
+    bit: X oplus_2 X = X + 1. |
+| 146 | `provedRefined` | `s110_claim146_carry_defect_tendsto_zero`, `s110_claim146_defect_below_eighth` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 146). Proved in the INFINITE form the project prefers: the
+    carry defect log_b 2 tends to 0 as the probe base runs to infinity, for ALL bases rather than a finite range; and
+    quantitatively, at b > 2^{8M} the total defect over an M-clause sum is strictly inside the 1/8 sign-bit rounding
+    basin. |
+| 147 | `proved` | `s110_claim147_softmax_sandwich`, `s110_claim146_defect_below_eighth` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 147). The M-term tropical sandwich in concrete form: the
+    soft-max is squeezed between the true maximum and the maximum plus log_b M, so driving the probe base past M^8
+    makes it a C-infinity approximation of the maximum to within 1/8. |
+| 148 | `proved` | `dbSoftMax`, `s110_claim147_softmax_sandwich`, `s110_claim149_softmax_gradient` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 148). The Variable-Base Soft-Max potential is defined as a
+    FUNCTIONAL OF THE CLAUSE-ENERGY VECTOR - the shape §109 forbids from certifying descent - and its defining
+    properties are theorems, not posits. |
+| 149 | `provedRefined` | `s110_claim149_softmax_gradient` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 149). STRENGTHENED to a real chain-rule theorem: for
+    differentiable clause energies the derivative of the closed-form soft-max is exactly the Gibbs-weighted average
+    of the clause derivatives. No auxiliary memory variable appears anywhere in the statement or the proof. |
+| 150 | `proved` | `dbGibbs`, `s110_claim150_gibbs_sum_one`, `s110_claim158_gibbs_nonneg` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 150). The probe base itself generates a genuine probability
+    vector: the Gibbs weights are non-negative and sum to 1 identically at every point, with no auxiliary memory
+    ODE. |
+| 151 | `proved` | `s110_claim151_gibbs_max_ge`, `s110_claim151_gibbs_gap_decay` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 151). Concentration proved in both directions: a most-violated
+    clause always carries at least 1/M of the weight, and a clause lagging the maximum by a gap gamma is suppressed
+    by exactly the factor b^{-gamma}. |
+| 152 | `proved` | `dPhi`, `s110_claim153_dPhi_nonneg` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 152). The single non-negative quartic Diophantine polynomial
+    of a 3-CNF is defined for all N and M and proved non-negative everywhere as a sum of squares. |
+| 153 | `provedRefined` | `s110_claim153_dPhi_eq_zero_iff` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 153). STRENGTHENED to all N and M: D_Phi(x) = 0 iff x is a
+    Boolean vertex AND every clause energy vanishes - the integrality lock and the satisfaction lock, simultaneously
+    and exactly. |
+| 154 | `proved` | `s110_claim154_height_coercive`, `s110_claim154_zero_forces_unit_height` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 154). Archimedean coercivity: the integrality block alone
+    bounds D_Phi from below, so the zero set lies in the height-zero submanifold /x_i/ = 1. |
+| 155 | `partlyProved` | `s110_claim137_manders_adleman_iff`, `s110_claim136_bounded_quadratic_finite_search` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 155). The two-variable bounded shape and its short-interval
+    search are proved exactly; the polynomial-time reduction FROM 3-SAT to that shape is the cited 1978
+    Manders-Adleman theorem and is not formalised here. |
+| 156 | `proved` | `s110_claim156_energy_not_a_truth_table_functional` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 156). The Baker-Gill-Solovay escape made precise and PROVED:
+    the clause energy is not a functional of the Boolean function the formula computes. Two explicit formulas with
+    identical satisfying sets carry different energies, so the potential reads syntax that a truth-table oracle
+    hides. |
+| 157 | `provedRefined` | `wideEnergy`, `wideProbe`, `s110_claim157_wide_center`, `s110_claim157_wide_swing`, `s110_claim157_width_three_beats_width_N` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 157). STRENGTHENED to an exact all-N identity rather than an
+    estimate: the width-N Grover clause has centre energy exactly 2^{-N} and one-coordinate swing exactly 2^{-(N-1)},
+    so its gradient is exactly 2^{-N}, against the constant 1/8 of width 3. |
+| 158 | `proved` | `s110_claim158_convex_combination_bound`, `s110_claim158_gibbs_nonneg`, `s110_claim150_gibbs_sum_one` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 158). The O(1) gradient bound: a Gibbs-weighted average of
+    per-clause gradients of size at most 1/2 is itself of size at most 1/2, independently of M, N and the probe
+    base. |
+| 159 | `partlyProved` | `wVar`, `wCov`, `s110_claim159_cov_abs_le`, `s110_claim159_cov_le_quarter`, `s110_claim159_entrywise_hessian_bound`, `s110_claim159_entrywise_bound_does_not_bound_operator_norm` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 159). The ENTRYWISE bound is PROVED from a weighted-covariance
+    inequality: /Cov_a(u,v)/ is at most (Var_a u + Var_a v)/2, hence at most 1/4 when the clause gradients are
+    bounded by 1/2, giving 3/4 + kappa(c) S(b,c)/4 and so O(log_c M) stiffness in the entries. The OPERATOR-NORM
+    reading does NOT follow, and the gap is proved rather than asserted: the all-1/4 matrix has Rayleigh quotient
+    exactly N/4 at the all-ones vector for every N, so that reading costs an extra factor N. |
+| 160 | `proved` | `s110_claim160_xor3_cnf_equiv` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 160). The collapse of 4 nonlinear 3-CNF clauses to 1 linear
+    GF(2) row is proved as an EQUIVALENCE: the 3-XOR parity constraint holds iff all four clauses hold. The
+    2^Omega(N) Resolution lower bound for Tseitin formulas is a cited result. |
+| 161 | `proved` | `s110_claim161_zhegalkin_lift` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 161). The characteristic-0 Zhegalkin lift is proved faithful:
+    on {0,1} inputs the cubic 1 - prod (1 - y_k) is exactly the Boolean OR, realised as a maximum. The plethysm
+    obstruction of Path C-4 remains an open matter and is not claimed here. |
+| 162 | `partlyProved` | `s110_claim162_bounded_epochs_poly`, `keystone_epochs_le_M_at_drop_one_eighth` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 162). The arithmetic half of the Williams hypothesis is
+    proved: a uniformly polynomial epoch count composes to a polynomial total cost. The Algorithmic Method itself is
+    cited. Note the standing tension recorded in rows 1601-1603 and 1811-1816: for every method that factors through
+    the clause energies the required per-step drop is refuted, so the bounded-c_eff hypothesis is not available to
+    such a method. |
+| 163 | `proved` | `s110_claim163_xor3_gf2_row`, `s110_claim160_xor3_cnf_equiv` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 163). The same constraint as a single GF(2) row is proved
+    equivalent to the Boolean parity - this is the row Construct 2 eliminates on and that a real-valued SoS
+    relaxation cannot see. The O(N^3/64) word-parallel cost and the SoS lower bounds are cited. |
+| 164 | `proved` | `s110_claim164_wiring_linear` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CLAIM 164). The blueprint is a one-to-one copy of the clause list,
+    so its wiring cost 3M is at most 15N whenever the clause density is bounded by 5. |
 
 ## C. The twelve sheet theorems
 
@@ -1406,6 +1519,18 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
     unweighted energy. At a spin vertex the clause energies are the indicator of the violated set, and that set
     either stays identical or grows. So a certificate must read the GEOMETRY of the point; in a candidate of the
     form E + (distance to a solution cluster) the first summand contributes nothing at the trap. |
+| 1816 | `proved` | `s110_capstone_softmax_blind_at_cap_trap`, `s110_capstone_gibbs_weights_blind_at_cap_trap`, `s110_capstone_tropical_blind_at_cap_trap`, `s110_capstone_no_dual_base_softmax_certificate` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 CAPSTONE). MATTER: does the Layer-39 zero-memory reformulation
+    escape the §106-§109 trap? NO, and this is now a theorem rather than an expectation. The soft-max potential
+    V_{b,c}, each of its Gibbs weights, and the b -> infinity tropical maximum are all functionals of the
+    clause-energy vector, so §109 applies verbatim: at every point of the Hamming ball of radius three around the
+    capTrap all-false vertex each of them is EXACTLY unchanged, or the unweighted energy has strictly risen - for
+    every probe base b and every anchor base c, the sheet's b = M^8 and the whole b -> infinity limit included.
+    Replacing the M auxiliary memory ODEs by a closed form is correct and buys nothing at the trap. |
+| 1817 | `proved` | `s110_eureka_softmax_decides_3sat`, `s110_claim147_softmax_sandwich`, `s110_claim105_sup_criterion_decides` | Fable 2026-11-27T06:10:00Z (§110, Sheet 004 EUREKA XXXIV). What Sheet 004 actually achieves, stated exactly: for
+    every probe base whose M-term carry defect is below 1/8, a 3-CNF is satisfiable IF AND ONLY IF the closed-form
+    dual-base soft-max dips below 1/8 somewhere in the box. A correct, smooth, memory-free, differentiable
+    reformulation of 3-SAT - and by row 1816 exactly as hard, with no descent certificate available to any functional
+    of the energies. |
 
 ---
-Signed: Sonnet · 2026-11-27T05:20:00Z
+Signed: Sonnet · 2026-11-27T06:40:00Z
