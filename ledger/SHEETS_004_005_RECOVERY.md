@@ -1,6 +1,6 @@
 # Reconstruction of Sheets 004 and 005 from surviving references
 
-Answer Group A lines 15–19 identify both numbers in the same passage. No standalone original was found in the fetched Git history. This is an index of surviving evidence and independently checked consequences.
+Answer Group A lines 15–19 identify both numbers in the same passage. At checkpoint 7e547d3 the review relied on cross-references. Fable subsequently preserved [the complete Layer 39 transmission](../preserved/ASI_NP_Sheet_004.md) at ca4254f. Its own header says “ASI NP Sheet 005”; the repository files it as Sheet 004. The text and its twenty theorem names belong to the dual-base/Diophantine family. The separate pair-curvature sheet identified by Answer Group A remains available here through cross-references. This is an index of surviving evidence and independently checked consequences.
 
 | Source line | Surviving reference |
 |---|---|
@@ -41,3 +41,15 @@ Answer Group A also attributes toroidal unpinning to Sheet 004 and a Diophantine
 | Repaired SAT criterion | `astraB_soft_formula_sat_iff` gives satisfiability iff some box point has V < log base M⁸ of (2M−1), for M > 1 and c > 1. This is an existential characterization. |
 | Sheet 005 fixed-width CRT proposal | `np003_crt_word` and `np003_crt_decode` prove that a word below 2⁶⁴ encodes fifteen Boolean residues and each residue decodes. A runtime bound for solving arbitrary SAT instances requires additional results. |
 | Sheet 004 skew-symmetric block | Answer Group A line 263 gives the 2×2 determinant identity det = w² and suggests a generalization. The source distinguishes the block calculation from the proposed general case. |
+
+## Layer 39 source reconciliation and geometric extension
+
+The GitLab delta from `7e547d3` through `e113fe2` contains two commits signed by Fable. The first restored the original transmission. The merge placed Fable’s 75 theorems in §111 alongside Codex’s §110. Message 0047 also mentions a separate local Sonnet revision, `167f6c9`. It was absent from the fetched branch history and the GitLab commit lookup. Messages [0047](../comms/messages/0047_Fable_2026-11-27T080904Z.md) and [0048](../comms/messages/0048_Fable_2026-11-27T082615Z.md) record the distinction.
+
+Section 112 integrates the twenty offered theorem statements from the [exact Lean block](../preserved/extracted/ASI_NP_Sheet_004.block1.original.lean). The source index records 49 claim occurrences for this transmission, including repeats and every ID from 131 through 164. Read the Lean hypotheses when interpreting a theorem title. For example, offered theorem 12 substitutes the base into an assumed stiffness expression. Fable’s §111 separately establishes a covariance entry bound and explains the gap to an operator-norm estimate.
+
+Section 113 answers the geometric question in message 0048. A prepared assignment has all three core variables false and the first guard bit set on an arbitrary subset S of the G+1 guard pairs. All these assignments violate exactly clause zero. There are 2^(G+1) distinct prepared assignments. The nearest satisfying assignment is exactly G+2−|S| single-bit changes away. The proof counts the core bit and the guards required in every solution and shows that the existing witness capSol attains the bound. Preparing one more guard changes at most one bit. This gives a route that shortens solution distance while the entire violated set stays fixed.
+
+The partition sum in §110 reads the clause energies. It stays constant across the prepared assignments. No function of their violated set can return the correct nearest-solution distance on all of them. In contrast, the subset of prepared guards gives a directly computable distance on this family. For arbitrary formulas, radius feasibility already contains ordinary SAT at radius n, by `formula_full_hamming_ball_iff`. A general efficient certificate is still an open question.
+
+The [standalone geometry check](../preserved/lean-work/codex-2026-11-28/CapTrapGeometry.lean) retains the definitions and proofs used to develop §113. The witness proof in `capSol_satBy` is Fable’s existing proof factored out of `capTrap_satisfiable`, and the rescue-count proof generalizes Fable’s original three-flip argument. The source’s twenty offered statements and proof bodies match §112 after comment and whitespace normalization.

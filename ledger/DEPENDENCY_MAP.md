@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Sections 112–113
+
+The dependency archive was regenerated from the compiled ProjectC module at canonical SHA-256 `64453f11d0da78659ab047ed95d0ce1cde7b3201aa35520b145911c70932756e`. It covers 60,215 declarations, 2,038,767 typed edges, 475 claim rows and 113 question records. Queries for `claim:1820` and `claim:1821` resolve to the restored sheet and the trap geometry respectively.
+
 ## Sheet 003 verification
 
 Canonical SHA-256 `caf05af364dd37a2b2df843ad686799d9499043d314e07be17767ff1e1b81e39`. Lean 4.36.0 with Mathlib v4.36.0. AXIOM AUDIT PASSED: 1531 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms.

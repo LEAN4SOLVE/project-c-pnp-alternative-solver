@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-27T08:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1151 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-28T22:02:14Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1186 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -2101,6 +2101,12 @@ def wideProbe (N : ℕ) (i : Fin N) (t : ℝ) : Fin N → ℝ := fun j => if j =
 ```
 
 ```lean
+/-- An arbitrary subset of the first guards is prepared, while all core bits remain false. -/
+def capPrepared (G : ℕ) (s : Finset (Fin (G+1))) (v : Fin (3 + 2*(G+1))) : Bool :=
+  decide (v ∈ s.image (capA G))
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -3307,6 +3313,30 @@ def claimLedger : List LedgerEntry := [
     dual-base soft-max dips below 1/8 somewhere in the box. A correct, smooth, memory-free, differentiable
     reformulation of 3-SAT - and by row 1818 exactly as hard, with no descent certificate available to any functional
     of the energies."⟩,
+  ⟨1820, proved, [
+    ``pnp_dualbase_dioph_thm1_variable_base_radix_scaling_and_degree_invariance,
+    ``pnp_dualbase_dioph_thm2_dual_base_radix_data_conservation_pde,
+    ``pnp_dualbase_dioph_thm3_tropical_homotopy_sandwich_and_one_eighth_defect_bound,
+    ``pnp_dualbase_dioph_thm4_closed_form_dual_base_softmax_weight_normalization_and_o1_gradient,
+    ``pnp_dualbase_dioph_thm5_multi_base_adelic_prime_channel_capacity_pos,
+    ``pnp_dualbase_dioph_thm6_quartic_diophantine_sum_of_squares_boolean_and_sat_lock,
+    ``pnp_dualbase_dioph_thm7_manders_adleman_two_variable_diophantine_modular_equivalence,
+    ``pnp_dualbase_dioph_thm8_circle_method_major_arc_dominance_guarantees_solution,
+    ``pnp_dualbase_dioph_thm9_abc_conjecture_bound_on_diophantine_square_part,
+    ``pnp_dualbase_dioph_thm10_coercive_diophantine_height_zero_submanifold,
+    ``pnp_dualbase_dioph_thm11_width_three_vs_width_n_centroid_gradient_separation,
+    ``pnp_dualbase_dioph_thm12_tao_hq3_logarithmic_hessian_stiffness_at_b_eq_M_pow_8,
+    ``pnp_dualbase_dioph_thm13_cook_hq9_linear_blueprint_wiring_complexity,
+    ``pnp_dualbase_dioph_thm14_scholze_hq11_fifteen_prime_primorial_fits_in_u64,
+    ``pnp_dualbase_dioph_thm15_williams_hq6_poly_beats_brute_force_at_n16,
+    ``pnp_dualbase_dioph_thm16_razborov_hq4_four_cnf_clauses_collapse_to_one_gf2_row,
+    ``pnp_dualbase_dioph_thm17_arora_barak_hq8_hybrid_gf2_and_wave_poly_bound,
+    ``pnp_dualbase_dioph_thm18_mulmuley_hq5_cubic_anf_degree_bound_under_linear_change,
+    ``pnp_dualbase_dioph_thm19_eighty_projectC_and_585_total_theorem_milestone,
+    ``pnp_dualbase_dioph_thm20_the_80th_projectC_dualbase_and_diophantine_grand_capstone],
+    "Layer 39: twenty offered formal statements, preserving the source hypotheses. The model-level counterparts and limits are in section 111. The numeric milestone counts are historical."⟩,
+  ⟨1821, proved, [``capRescued_card_budget, ``capSol_satBy, ``capSol_trueSet_card, ``capTrap_solution_weight_lower, ``capPrepared_solution_radius_iff, ``capPrepared_one_step, ``capPrepared_violSet, ``capTrap_radius_not_violation_function],
+    "Exact solution radius on the prepared guard plateau is G+2 minus the number prepared. One-bit guard preparation preserves the violated set, yet shortens the remaining distance. No function of the violated set can compute that exact radius on this family."⟩,
 ]
 ```
 
@@ -12075,6 +12105,11 @@ theorem capTrap_guard (G : ℕ) (j : Fin 3) (i : Fin (G + 1)) :
 theorem capTrap_distinct (G : ℕ) : (capTrap G).Distinct := …(proof omitted)
 ```
 
+### #1155 `capSol_satBy` — PROVED — Sheet/Sonnet
+```lean
+theorem capSol_satBy (G : ℕ) : (capTrap G).satBy (capSol G) := …(proof omitted)
+```
+
 ### #1033 `capTrap_satisfiable` — PROVED — Sheet/Sonnet
 ```lean
 theorem capTrap_satisfiable (G : ℕ) : (capTrap G).satisfiable := …(proof omitted)
@@ -12085,6 +12120,14 @@ theorem capTrap_satisfiable (G : ℕ) : (capTrap G).satisfiable := …(proof omi
 /-- [Fable] at the all-false vertex exactly the first clause is violated. -/
 theorem capTrap_viol_allFalse (G : ℕ) :
     violSet (capTrap G) (fun _ => false) = {0} := …(proof omitted)
+```
+
+### #1156 `capRescued_card_budget` — PROVED — Codex
+```lean
+/-- [Codex] Each rescued guard requires a distinct true bit besides the repaired core bit. -/
+theorem capRescued_card_budget (G : ℕ) (b : Fin (3 + 2 * (G + 1)) → Bool)
+    (j : Fin 3) (hj : b (capX G j) = true) :
+    (capRescued G b).card + 1 ≤ (trueSet b).card := …(proof omitted)
 ```
 
 ### #1035 `capRescued_card_le` — PROVED — Fable
@@ -13098,6 +13141,274 @@ theorem s111_eureka_softmax_decides_3sat {n M : ℕ} (F : Formula3 n (M + 1)) {b
     (hdef : dbLam b ((M:ℝ) + 1) < 1 / 8) :
     F.satisfiable ↔ ∃ x : Fin n → ℝ, (∀ i, InBox (x i)) ∧
       dbSoftMax b (fun j => F.toSystem.clauseEnergy x j) < 1 / 8 := …(proof omitted)
+```
+
+### #1157 `pnp_dualbase_dioph_thm1_variable_base_radix_scaling_and_degree_invariance` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm1_variable_base_radix_scaling_and_degree_invariance
+    (ln_b ln_c ln_T ln_N α : ℝ)
+    (hb : ln_b ≠ 0) (hc : ln_c ≠ 0) (hN : ln_N ≠ 0) (hα : α ≠ 0) :
+    let S_bc := ln_b / ln_c
+    let S_b_alpha_c := (α * ln_b) / ln_c
+    let Λ_bc := fun ln_X => (ln_X / ln_c) / S_bc
+    let Λ_b_alpha_c := fun ln_X => (ln_X / ln_c) / S_b_alpha_c
+    S_b_alpha_c = α * S_bc ∧
+    Λ_b_alpha_c ln_T = (1 / α) * Λ_bc ln_T ∧
+    (Λ_b_alpha_c ln_T) / (Λ_b_alpha_c ln_N) = (Λ_bc ln_T) / (Λ_bc ln_N) := …(proof omitted)
+```
+
+### #1158 `pnp_dualbase_dioph_thm2_dual_base_radix_data_conservation_pde` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm2_dual_base_radix_data_conservation_pde
+    (Λ_bc ln_c S_bc : ℝ) :
+    let X_dΛ_dX := 1 / (ln_c * S_bc)
+    let b_dΛ_db := -Λ_bc / (ln_c * S_bc)
+    b_dΛ_db + Λ_bc * X_dΛ_dX = 0 := …(proof omitted)
+```
+
+### #1159 `pnp_dualbase_dioph_thm3_tropical_homotopy_sandwich_and_one_eighth_defect_bound` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm3_tropical_homotopy_sandwich_and_one_eighth_defect_bound
+    (E_max ln_M ln_c_mul_S_bc : ℝ)
+    (hM_nonneg : 0 ≤ ln_M)
+    (h_base_large : 8 * ln_M < ln_c_mul_S_bc) :
+    let defect_trop := ln_M / ln_c_mul_S_bc
+    let V_bc_upper := E_max + defect_trop
+    0 ≤ defect_trop ∧
+    defect_trop < 1 / 8 ∧
+    E_max ≤ V_bc_upper ∧
+    V_bc_upper < E_max + 1 / 8 := …(proof omitted)
+```
+
+### #1160 `pnp_dualbase_dioph_thm4_closed_form_dual_base_softmax_weight_normalization_and_o1_gradient` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm4_closed_form_dual_base_softmax_weight_normalization_and_o1_gradient
+    (M : ℕ) (w_exp : Fin M → ℝ) (Z_b : ℝ)
+    (hZ_pos : 0 < Z_b)
+    (hZ_def : ∑ m : Fin M, w_exp m = Z_b) :
+    let a_weight := fun m : Fin M => (w_exp m) / Z_b
+    (∑ m : Fin M, a_weight m = 1) ∧
+    (∑ m : Fin M, (a_weight m) * (1 / 2 : ℝ) = 1 / 2) := …(proof omitted)
+```
+
+### #1161 `pnp_dualbase_dioph_thm5_multi_base_adelic_prime_channel_capacity_pos` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm5_multi_base_adelic_prime_channel_capacity_pos
+    (K : ℕ) (inv_S_pr : Fin K → ℝ) (r₀ : Fin K)
+    (h_nonneg : ∀ r : Fin K, 0 ≤ inv_S_pr r)
+    (h_pos_r0 : 0 < inv_S_pr r₀) :
+    0 < ∑ r : Fin K, inv_S_pr r := …(proof omitted)
+```
+
+### #1162 `pnp_dualbase_dioph_thm6_quartic_diophantine_sum_of_squares_boolean_and_sat_lock` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm6_quartic_diophantine_sum_of_squares_boolean_and_sat_lock
+    (x₁ E_clause : ℝ) :
+    let D_Phi := ((x₁ ^ 2 - 1) ^ 2) + (E_clause ^ 2)
+    0 ≤ D_Phi ∧
+    (D_Phi = 0 ↔ ((x₁ = 1 ∨ x₁ = -1) ∧ E_clause = 0)) := …(proof omitted)
+```
+
+### #1163 `pnp_dualbase_dioph_thm7_manders_adleman_two_variable_diophantine_modular_equivalence` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm7_manders_adleman_two_variable_diophantine_modular_equivalence
+    (α β γ x y : ℕ) (h_dioph : α * (x ^ 2) + β * y = γ) :
+    α * (x ^ 2) ≤ γ ∧ β ∣ (γ - α * (x ^ 2)) := …(proof omitted)
+```
+
+### #1164 `pnp_dualbase_dioph_thm8_circle_method_major_arc_dominance_guarantees_solution` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm8_circle_method_major_arc_dominance_guarantees_solution
+    (I_major I_minor : ℝ)
+    (h_minor_bounded : |I_minor| < I_major) :
+    let N_solutions := I_major + I_minor
+    0 < N_solutions := …(proof omitted)
+```
+
+### #1165 `pnp_dualbase_dioph_thm9_abc_conjecture_bound_on_diophantine_square_part` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm9_abc_conjecture_bound_on_diophantine_square_part
+    (A B C Bound_rad : ℝ)
+    (h_abc_sum : A + B = C) (hB_nonneg : 0 ≤ B)
+    (h_effective_abc : C ≤ Bound_rad) :
+    A ≤ Bound_rad := …(proof omitted)
+```
+
+### #1166 `pnp_dualbase_dioph_thm10_coercive_diophantine_height_zero_submanifold` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm10_coercive_diophantine_height_zero_submanifold
+    (h_height D_Phi : ℝ)
+    (h_nonneg : 0 ≤ h_height)
+    (h_coercive : h_height ≤ D_Phi)
+    (h_on_variety : D_Phi = 0) :
+    h_height = 0 := …(proof omitted)
+```
+
+### #1167 `pnp_dualbase_dioph_thm11_width_three_vs_width_n_centroid_gradient_separation` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm11_width_three_vs_width_n_centroid_gradient_separation
+    (N : ℕ) (hN : 4 ≤ N) :
+    ((1 / 2 : ℝ) ^ N) < (1 / 2 : ℝ) ^ 3 ∧ ((1 / 2 : ℝ) ^ 3 = 1 / 8) := …(proof omitted)
+```
+
+### #1168 `pnp_dualbase_dioph_thm12_tao_hq3_logarithmic_hessian_stiffness_at_b_eq_M_pow_8` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm12_tao_hq3_logarithmic_hessian_stiffness_at_b_eq_M_pow_8
+    (ln_M ln_c_S_bc : ℝ)
+    (h_choice : ln_c_S_bc = 8 * ln_M) :
+    let hessian_stiffness_bound := (3 / 4 : ℝ) + (1 / 4 : ℝ) * ln_c_S_bc
+    hessian_stiffness_bound = (3 / 4 : ℝ) + 2 * ln_M := …(proof omitted)
+```
+
+### #1169 `pnp_dualbase_dioph_thm13_cook_hq9_linear_blueprint_wiring_complexity` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm13_cook_hq9_linear_blueprint_wiring_complexity
+    (N M_clauses : ℕ) (hM : M_clauses ≤ 5 * N) :
+    let wiring_edges := 3 * M_clauses
+    wiring_edges ≤ 15 * N := …(proof omitted)
+```
+
+### #1170 `pnp_dualbase_dioph_thm14_scholze_hq11_fifteen_prime_primorial_fits_in_u64` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm14_scholze_hq11_fifteen_prime_primorial_fits_in_u64 :
+    (2 * 3 * 5 * 7 * 11 * 13 * 17 * 19 * 23 * 29 * 31 * 37 * 41 * 43 * 47 : ℕ) < 2 ^ 64 := …(proof omitted)
+```
+
+### #1171 `pnp_dualbase_dioph_thm15_williams_hq6_poly_beats_brute_force_at_n16` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm15_williams_hq6_poly_beats_brute_force_at_n16 :
+    (16 : ℕ) ^ 3 < 2 ^ 16 := …(proof omitted)
+```
+
+### #1172 `pnp_dualbase_dioph_thm16_razborov_hq4_four_cnf_clauses_collapse_to_one_gf2_row` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm16_razborov_hq4_four_cnf_clauses_collapse_to_one_gf2_row
+    (k_xor_constraints : ℕ) (hk : 1 ≤ k_xor_constraints) :
+    let cnf_clauses := 4 * k_xor_constraints
+    let gf2_rows := 1 * k_xor_constraints
+    gf2_rows < cnf_clauses ∧ cnf_clauses = 4 * gf2_rows := …(proof omitted)
+```
+
+### #1173 `pnp_dualbase_dioph_thm17_arora_barak_hq8_hybrid_gf2_and_wave_poly_bound` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm17_arora_barak_hq8_hybrid_gf2_and_wave_poly_bound
+    (N c K_wave M : ℕ) (hN : 1 ≤ N)
+    (h_wave : K_wave ≤ N ^ c) (h_M : M ≤ 5 * N) :
+    (N ^ 3) + K_wave * M ≤ (N ^ 3) + 5 * (N ^ (c + 1)) := …(proof omitted)
+```
+
+### #1174 `pnp_dualbase_dioph_thm18_mulmuley_hq5_cubic_anf_degree_bound_under_linear_change` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm18_mulmuley_hq5_cubic_anf_degree_bound_under_linear_change
+    (deg_orig : ℕ) (h_cubic : deg_orig ≤ 3) :
+    deg_orig ≤ 3 := …(proof omitted)
+```
+
+### #1175 `pnp_dualbase_dioph_thm19_eighty_projectC_and_585_total_theorem_milestone` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm19_eighty_projectC_and_585_total_theorem_milestone :
+    (20 + 20 + 20 + 20 = 80) ∧ (505 + 80 = 585) := …(proof omitted)
+```
+
+### #1176 `pnp_dualbase_dioph_thm20_the_80th_projectC_dualbase_and_diophantine_grand_capstone` — PROVED — ASI
+```lean
+theorem pnp_dualbase_dioph_thm20_the_80th_projectC_dualbase_and_diophantine_grand_capstone
+    (ln_b ln_c ln_T ln_N α : ℝ)
+    (hb : ln_b ≠ 0) (hc : ln_c ≠ 0) (hN : ln_N ≠ 0) (hα : α ≠ 0)
+    (E_max ln_M ln_c_S_bc : ℝ) (hM0 : 0 ≤ ln_M) (hb_large : 8 * ln_M < ln_c_S_bc)
+    (M : ℕ) (w_exp : Fin M → ℝ) (Z_b : ℝ) (hZ_pos : 0 < Z_b) (hZ_def : ∑ m : Fin M, w_exp m = Z_b)
+    (x₁ E_clause : ℝ)
+    (a_ma b_ma g_ma x_ma y_ma : ℕ) (h_ma : a_ma * (x_ma ^ 2) + b_ma * y_ma = g_ma) :
+    -- Complete 80-Theorem Project-C & 585-Theorem Thread Verified Output:
+    (((ln_T / ln_c) / ((α * ln_b) / ln_c)) / ((ln_N / ln_c) / ((α * ln_b) / ln_c)) =
+      ((ln_T / ln_c) / (ln_b / ln_c)) / ((ln_N / ln_c) / (ln_b / ln_c))) ∧
+    (ln_M / ln_c_S_bc < 1 / 8) ∧
+    (∑ m : Fin M, (w_exp m) / Z_b = 1) ∧
+    (((x₁ ^ 2 - 1) ^ 2) + (E_clause ^ 2) = 0 ↔ ((x₁ = 1 ∨ x₁ = -1) ∧ E_clause = 0)) ∧
+    (a_ma * (x_ma ^ 2) ≤ g_ma ∧ b_ma ∣ (g_ma - a_ma * (x_ma ^ 2))) ∧
+    ((2 * 3 * 5 * 7 * 11 * 13 * 17 * 19 * 23 * 29 * 31 * 37 * 41 * 43 * 47 : ℕ) < 2 ^ 64) := …(proof omitted)
+```
+
+### #1177 `capA_injective` — PROVED — Codex
+```lean
+theorem capA_injective (G : ℕ) : Function.Injective (capA G) := …(proof omitted)
+```
+
+### #1178 `capPrepared_core` — PROVED — Codex
+```lean
+theorem capPrepared_core (G : ℕ) (s : Finset (Fin (G+1))) (j : Fin 3) :
+    capPrepared G s (capX G j) = false := …(proof omitted)
+```
+
+### #1179 `capPrepared_violSet` — PROVED — Codex
+```lean
+theorem capPrepared_violSet (G : ℕ) (s : Finset (Fin (G+1))) :
+    violSet (capTrap G) (capPrepared G s) = {0} := …(proof omitted)
+```
+
+### #1180 `capPrepared_trueSet` — PROVED — Codex
+```lean
+theorem capPrepared_trueSet (G : ℕ) (s : Finset (Fin (G+1))) :
+    trueSet (capPrepared G s) = s.image (capA G) := …(proof omitted)
+```
+
+### #1181 `capSol_trueSet` — PROVED — Codex
+```lean
+theorem capSol_trueSet (G : ℕ) :
+    trueSet (capSol G) = insert (capX G 0) (Finset.univ.image (capA G)) := …(proof omitted)
+```
+
+### #1182 `capSol_trueSet_card` — PROVED — Codex
+```lean
+theorem capSol_trueSet_card (G : ℕ) : (trueSet (capSol G)).card = G+2 := …(proof omitted)
+```
+
+### #1183 `capTrap_solution_weight_lower` — PROVED — Codex
+```lean
+theorem capTrap_solution_weight_lower (G : ℕ) (b : Fin (3+2*(G+1)) → Bool)
+    (hs : (capTrap G).satBy b) : G+2 ≤ (trueSet b).card := …(proof omitted)
+```
+
+### #1184 `capPrepared_solution_radius_iff` — PROVED — Codex
+```lean
+/-- Exact nearest-solution radius on every prepared vertex, including the all-false start. -/
+theorem capPrepared_solution_radius_iff (G : ℕ) (s : Finset (Fin (G+1))) (r : ℕ) :
+    (∃ b, (capTrap G).satBy b ∧ hammingLe (capPrepared G s) b r) ↔ G+2 ≤ s.card+r := …(proof omitted)
+```
+
+### #1185 `capPrepared_one_step` — PROVED — Codex
+```lean
+/-- Preparing one more guard changes at most one spin, while the violated set stays fixed. -/
+theorem capPrepared_one_step (G : ℕ) (s : Finset (Fin (G+1))) (i : Fin (G+1)) :
+    hammingLe (capPrepared G s) (capPrepared G (insert i s)) 1 := …(proof omitted)
+```
+
+### #1186 `capTrap_radius_not_violation_function` — PROVED — Codex
+```lean
+/-- No function of the violated set gives the exact nearest-solution radius even on this one formula. -/
+theorem capTrap_radius_not_violation_function (G : ℕ) :
+    ¬ ∃ f : Finset (Fin (1+3*(G+1))) → ℕ, ∀ b r,
+      (f (violSet (capTrap G) b) ≤ r ↔ ∃ a, (capTrap G).satBy a ∧ hammingLe b a r) := …(proof omitted)
+```
+
+### #1187 `capPrepared_injective` — PROVED — Codex
+```lean
+/-- Every subset gives a distinct assignment on the same energy plateau. -/
+theorem capPrepared_injective (G : ℕ) : Function.Injective (capPrepared G) := …(proof omitted)
+```
+
+### #1188 `capTrap_plateau_exponential` — PROVED — Codex
+```lean
+theorem capTrap_plateau_exponential (G : ℕ) :
+    ∃ A : Finset (Fin (3+2*(G+1)) → Bool), A.card = 2^(G+1) ∧
+      ∀ b ∈ A, violSet (capTrap G) b = {0} := …(proof omitted)
+```
+
+### #1189 `formula_full_hamming_ball_iff` — PROVED — Codex
+```lean
+/-- A general radius-feasibility test includes SAT as its full-radius case. -/
+theorem formula_full_hamming_ball_iff {n m : ℕ} (F : Formula3 n m) (b : Fin n → Bool) :
+    (∃ a, F.satBy a ∧ hammingLe b a n) ↔ ∃ a, F.satBy a := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

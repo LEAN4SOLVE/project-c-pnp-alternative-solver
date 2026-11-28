@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheets 001–003
 
-Generated 2026-11-27T08:30:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-28T22:02:14Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 284 |
+| proved | 286 |
 | partlyProved | 64 |
 | provedRefined | 47 |
 | openMatter | 30 |
 | receipt | 22 |
 | definitionEncoded | 16 |
 | refuted | 10 |
-| **total entries** | **473** |
+| **total entries** | **475** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1533,6 +1533,8 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
     dual-base soft-max dips below 1/8 somewhere in the box. A correct, smooth, memory-free, differentiable
     reformulation of 3-SAT - and by row 1818 exactly as hard, with no descent certificate available to any functional
     of the energies. |
+| 1820 | `proved` | `pnp_dualbase_dioph_thm1_variable_base_radix_scaling_and_degree_invariance`, `pnp_dualbase_dioph_thm2_dual_base_radix_data_conservation_pde`, `pnp_dualbase_dioph_thm3_tropical_homotopy_sandwich_and_one_eighth_defect_bound`, `pnp_dualbase_dioph_thm4_closed_form_dual_base_softmax_weight_normalization_and_o1_gradient`, `pnp_dualbase_dioph_thm5_multi_base_adelic_prime_channel_capacity_pos`, `pnp_dualbase_dioph_thm6_quartic_diophantine_sum_of_squares_boolean_and_sat_lock`, `pnp_dualbase_dioph_thm7_manders_adleman_two_variable_diophantine_modular_equivalence`, `pnp_dualbase_dioph_thm8_circle_method_major_arc_dominance_guarantees_solution`, `pnp_dualbase_dioph_thm9_abc_conjecture_bound_on_diophantine_square_part`, `pnp_dualbase_dioph_thm10_coercive_diophantine_height_zero_submanifold`, `pnp_dualbase_dioph_thm11_width_three_vs_width_n_centroid_gradient_separation`, `pnp_dualbase_dioph_thm12_tao_hq3_logarithmic_hessian_stiffness_at_b_eq_M_pow_8`, `pnp_dualbase_dioph_thm13_cook_hq9_linear_blueprint_wiring_complexity`, `pnp_dualbase_dioph_thm14_scholze_hq11_fifteen_prime_primorial_fits_in_u64`, `pnp_dualbase_dioph_thm15_williams_hq6_poly_beats_brute_force_at_n16`, `pnp_dualbase_dioph_thm16_razborov_hq4_four_cnf_clauses_collapse_to_one_gf2_row`, `pnp_dualbase_dioph_thm17_arora_barak_hq8_hybrid_gf2_and_wave_poly_bound`, `pnp_dualbase_dioph_thm18_mulmuley_hq5_cubic_anf_degree_bound_under_linear_change`, `pnp_dualbase_dioph_thm19_eighty_projectC_and_585_total_theorem_milestone`, `pnp_dualbase_dioph_thm20_the_80th_projectC_dualbase_and_diophantine_grand_capstone` | Layer 39: twenty offered formal statements, preserving the source hypotheses. The model-level counterparts and limits are in section 111. The numeric milestone counts are historical. |
+| 1821 | `proved` | `capRescued_card_budget`, `capSol_satBy`, `capSol_trueSet_card`, `capTrap_solution_weight_lower`, `capPrepared_solution_radius_iff`, `capPrepared_one_step`, `capPrepared_violSet`, `capTrap_radius_not_violation_function` | Exact solution radius on the prepared guard plateau is G+2 minus the number prepared. One-bit guard preparation preserves the violated set, yet shortens the remaining distance. No function of the violated set can compute that exact radius on this family. |
 
 ---
-Signed: Sonnet · 2026-11-27T08:30:00Z
+Signed: Codex · 2026-11-28T22:02:14Z
