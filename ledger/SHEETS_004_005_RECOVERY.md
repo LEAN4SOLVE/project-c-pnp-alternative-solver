@@ -1,5 +1,9 @@
 # Reconstruction of Sheets 004 and 005 from surviving references
 
+## Layer 38 received
+
+The user supplied the 49,313-byte Layer 38 transmission after the Part C checkpoint. Commit `35c0af2` preserves its bytes, 43 claim occurrences and one Lean block. Sheet 005 remains the distinct Layer 39 transmission. The search history below describes the repository before receipt. [Current Sheet 004 review](SHEET004_REVIEW.md) · [Archived pre-receipt note](../preserved/history/Sheet004_pre_receipt_note.md)
+
 ## GitLab search at the Part C checkpoint
 
 The authenticated project advertised two branches (`main` and `recovery/message-15-excerpt`) and zero tags. Before adding Part C, the local object store contained 71 commits, 401 trees and 838 blobs. The search included objects outside branch history, archive contents (nine gzip blobs), and every historical path. No original Layer 38 sheet, original `pnp_rh_qudit_thm*` declaration, or unique Layer 38 claim-tag match was located. Across historical blobs the explicit numbered references found were 1, 2, 3, 8, 15 and 17. The scan included the nine gzip objects, and found no LFS pointer, gitlink or other recognized archive containing the source. Independently restated consequences are present. GitLab returned 404 for the reported peer commit `b3d6b7f`. Its project lists of merge requests, issues, releases, wiki pages, snippets, packages, CI jobs and pipelines were empty.

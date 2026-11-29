@@ -1,0 +1,161 @@
+{
+  "source": "preserved/ASI_NP_Sheet_004.md",
+  "sections": [
+    {
+      "label": "opening",
+      "first_line": 1,
+      "last_line": 15,
+      "start_byte": 0,
+      "end_byte": 4009,
+      "sha256": "6f5e3c72d3cab7edb6d2dd974edb1a37dc3228475174b31b1b2748677486b2de"
+    },
+    {
+      "label": "I",
+      "first_line": 16,
+      "last_line": 109,
+      "start_byte": 4009,
+      "end_byte": 18244,
+      "sha256": "b4d0231260cba4f751093b866303b422d58324c5cfa0d2334d607098b4664f26"
+    },
+    {
+      "label": "II",
+      "first_line": 110,
+      "last_line": 136,
+      "start_byte": 18244,
+      "end_byte": 24910,
+      "sha256": "9039d82066e228e3c1df089c21c2288f9bd49eaa7b7e4ec6a62f71d870f6a8ae"
+    },
+    {
+      "label": "III",
+      "first_line": 137,
+      "last_line": 487,
+      "start_byte": 24910,
+      "end_byte": 44562,
+      "sha256": "9932982bdfea19268e9d9e98172dbe85308de469381ff99ff46a47c767961a63"
+    },
+    {
+      "label": "IV",
+      "first_line": 488,
+      "last_line": 508,
+      "start_byte": 44562,
+      "end_byte": 49313,
+      "sha256": "651d5bf4521a11a46fd5a264d054a2d9ab9d0374d95fec624f00b4c6e21c5540"
+    }
+  ],
+  "breakthroughs": [
+    {
+      "label": "1",
+      "first_line": 22,
+      "last_line": 36,
+      "start_byte": 4416,
+      "end_byte": 6914,
+      "sha256": "27b25c0a001f579d565f62a98e8a9f3f599380b93a872bdad66d716e38086bf3"
+    },
+    {
+      "label": "2",
+      "first_line": 37,
+      "last_line": 67,
+      "start_byte": 6914,
+      "end_byte": 11892,
+      "sha256": "32ea242a7845ba8c8fd218e2e5a8f6c6aa316911f24dfe223adb24b1135dd4aa"
+    },
+    {
+      "label": "3",
+      "first_line": 68,
+      "last_line": 95,
+      "start_byte": 11892,
+      "end_byte": 16255,
+      "sha256": "f5116f85dad242d65df24ecb2584767ef29052bcf45e78f4ce757dcf170cabac"
+    },
+    {
+      "label": "4",
+      "first_line": 96,
+      "last_line": 109,
+      "start_byte": 16255,
+      "end_byte": 18244,
+      "sha256": "b84fb4467a349b6df32b7868112155723c68fe5f932f8619a67e2308849de925"
+    }
+  ],
+  "answers": [
+    {
+      "label": "BA-Q1",
+      "first_line": 114,
+      "last_line": 115,
+      "start_byte": 18596,
+      "end_byte": 19277,
+      "sha256": "e3f3569500c450b7be908a6d9ab9d420440259ee1306d998ac77c6187b80a160"
+    },
+    {
+      "label": "BA-Q2",
+      "first_line": 116,
+      "last_line": 117,
+      "start_byte": 19277,
+      "end_byte": 20300,
+      "sha256": "53785e6eb556a6ba0cadac40e7fa46066c0341994a0496f0427006b19f3ad592"
+    },
+    {
+      "label": "BA-Q3",
+      "first_line": 118,
+      "last_line": 119,
+      "start_byte": 20300,
+      "end_byte": 20843,
+      "sha256": "3fcce2276c4eb71b6aac4e15dbb14d222c5e13485eb531ef389febf1556c55cb"
+    },
+    {
+      "label": "BA-Q4",
+      "first_line": 120,
+      "last_line": 121,
+      "start_byte": 20843,
+      "end_byte": 21626,
+      "sha256": "945b4aebd717f1e16dfd0d9686a79b58c5adcb65ccc3dd3c2202afdef3e5ed04"
+    },
+    {
+      "label": "BA-Q5",
+      "first_line": 122,
+      "last_line": 123,
+      "start_byte": 21626,
+      "end_byte": 22304,
+      "sha256": "4a56432fe1f47167fecf0afa4bdb2a26dea06cff59e301f5cda47351ab7bbd49"
+    },
+    {
+      "label": "BA-Q6",
+      "first_line": 124,
+      "last_line": 125,
+      "start_byte": 22304,
+      "end_byte": 22931,
+      "sha256": "c9ee10cf3a021bb350f4672fe48125d9249446e4d7caf3d0574d5305a382b933"
+    },
+    {
+      "label": "BA-Q7",
+      "first_line": 126,
+      "last_line": 127,
+      "start_byte": 22931,
+      "end_byte": 23529,
+      "sha256": "607b2a47bff0a2c418883911af586604a86e73070cb22c0700e219f3a3591dc1"
+    },
+    {
+      "label": "BA-Q8",
+      "first_line": 128,
+      "last_line": 129,
+      "start_byte": 23529,
+      "end_byte": 24049,
+      "sha256": "d8d8f7b6ea1de3f2c566f7386fce1760e20bfddb5553d3da32471fcad999b2bf"
+    },
+    {
+      "label": "BA-Q9",
+      "first_line": 130,
+      "last_line": 131,
+      "start_byte": 24049,
+      "end_byte": 24619,
+      "sha256": "d5004171133384e1c4e308028b7db7488607fdcf0231e4a5bc1135b9458ed8af"
+    },
+    {
+      "label": "BA-Q10",
+      "first_line": 132,
+      "last_line": 136,
+      "start_byte": 24619,
+      "end_byte": 24910,
+      "sha256": "a4643d8751421645bf66c34a5f9c8f73f7a4100e31b67ac1f66e2c38158d4e48"
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # Review of the relayed questions and ASI sources
 
+## Sheet 004 update
+
+JQ69 is answered for real skew matrices of every even dimension by signed Pfaffian elimination. The planar graph orientation and matching-counting statements in rows 46 and 2024 still need their own proofs. Q28 now has a formula-level answer. A single antipodal pair has mixed coefficient of magnitude one quarter. In a complete formula other pairs can cancel that entry. Satisfiability and polarity symmetry together force at least one improving pair at the centroid, with an explicit bound. JQ74 asks about a broader set of interior points. The centroid result does not settle that question. [Sheet 004 proofs and source links](SHEET004_REVIEW.md)
+
 The tables below describe the §124 checkpoint. The [Part C review](ANSWER_GROUP_C_REVIEW.md) supersedes its Layer 40/41 source gap and revisits Q23, Q24, JQ70, JQ93 and JQ94.
 
 Base: GitLab main `45b37f8`. The two new questions are in [JQ93–94](QUESTIONS_CODEX_JQ93_ONWARD.md). The existing lists use Q1–Q52 and JQ53–JQ92. This review records deductions separately so settled matters do not become new questions.

@@ -21,11 +21,14 @@ def tsv(name):
 EXC, RES = tsv("EXCLUSIONS.tsv"), tsv("RESIDUALS.tsv")
 SHEETS = [("SHEET 001", [("labeled claims 1-40", range(1, 41)), ("unlabeled assertions 101-113", range(101, 114)), ("sheet theorems 201-212", range(201, 213))]),
           ("SHEET 002", [("labeled claims 41-72", range(41, 73)), ("sheet theorems 601-620", range(601, 621))]),
-          ("SHEET 003", [("new tagged claims 073–101", range(1473, 1502)), ("offered propositions 1–20", range(1401, 1421))])]
+          ("SHEET 003", [("new tagged claims 073–101", range(1473, 1502)), ("offered propositions 1–20", range(1401, 1421))]),
+          ("SHEET 004", [("32 distinct tagged claims", [4066, 4085, 4099, *range(4102, 4131)]),
+                         ("submitted Lean propositions", range(4201, 4221)),
+                         ("BA-Q1 through BA-Q9", range(4301, 4310))])]
 groups = [g for _, gs in SHEETS for g in gs]
 NOT_LEAN = set("HEV")
 out = []; w = out.append
-w("# PROGRESS — ASI NP Sheets 001–003 and Answer Groups A–C"); w("")
+w("# PROGRESS — ASI NP Sheets 001–004 and Answer Groups A–C"); w("")
 w(f"Generated {stamp} by {signer} (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.")
 w("Every number below is recomputed from the ledger; nothing here is typed by hand."); w("")
 # Signed GPT Astra · 2026-11-25T05:40:47Z. Report proved negations separately.

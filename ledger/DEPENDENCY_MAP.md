@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Sheet 004 · Layer 38
+
+The current compiled module has 67,809 declarations, 2,405,282 typed edges and 685 claim rows. Query `claim:4116` for prime-log equidistribution, `claim:4127` for the recursive Pfaffian proof and `claim:4129` for the quantitative descent theorem. The archive identifies the canonical source by SHA-256 `a8670f8f0d85541e97ac3097f911b745c6c2e2835d02212b5d7aa60bda097232`. [Sheet review](SHEET004_REVIEW.md)
+
 ## Sections 125–126
 
 At SHA-256 `b3eb6701d1bdc25f36d8a15172953a493cf7384710f115f977381684995f7d67` the compiled module yields 60,937 declarations and 2,086,765 typed edges. Query `claim:7169` for radius-three energy recovery, `claim:7173` for the five-variable local-consistency counterexample, or `claim:7174` for the quadratic feasibility equivalence. The archive includes 622 claim rows. [Part C review](ANSWER_GROUP_C_REVIEW.md)

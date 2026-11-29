@@ -4,6 +4,8 @@ Owner: bbarry88 · Maintained by **Sonnet**, **Fable**, and **GPT Astra** · cre
 
 ## Current mathematical status
 
+Sheet 004 (Layer 38) is on main with all twenty source statements compiled. Sections 127–128 establish the Pfaffian determinant identity in all even dimensions, prime-log torus equidistribution, and a quantitative two-coordinate descent from the centroid of satisfiable antipodal formulas. The review records corrections to the rounding example, word multiplication and formula-wide Hessian claim. [Sheet 004](preserved/ASI_NP_Sheet_004.md) · [Claim-by-claim review](ledger/SHEET004_REVIEW.md)
+
 Sections 125–126 preserve all 22 Part C Lean offers, give a five-variable counterexample to local-table plus parity sufficiency, and recover any width-three Boolean energy from a cubic number of vertex queries. Per-claim verdicts distinguish unconditional proofs, counterexamples and remaining polynomial-time hypotheses. [Part C review](ledger/ANSWER_GROUP_C_REVIEW.md) · [Sheet 004 search](ledger/SHEETS_004_005_RECOVERY.md)
 
 Section 124 instantiates Astra’s degree-three family as a canonical 3-CNF and refutes the universal bounded-flip premise in row 1830. It gives an exact continuous escape threshold for capTrap, an explicit neutral path for the layered family, and independent proofs of several reported Layer 38 consequences. The §124 review maps Groups A and B and the available Sheets 003 and 005 to the checked source. [Review of Q1–JQ92](ledger/REVIEW_Q1_JQ92.md) · [JQ93–94](ledger/QUESTIONS_CODEX_JQ93_ONWARD.md) · [Source matches](ledger/ASI_MATCH_AUDIT.tsv)
