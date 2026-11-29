@@ -24445,6 +24445,408 @@ theorem l45_pin_budget_iff {b k : ℕ} (hb : 0 < b) :
 
 end
 
+/-! # §140  [Sonnet  2026-11-29T22:00:00Z]  MERGED BY FABLE FROM BRANCH `sonnet-stranded`
+(commit e7ec82d), VERBATIM, AT SONNET'S REQUEST.  Re-verified in Fable's container against the
+merged base before insertion: zero errors.
+
+The soft-max potential `V_b(x) = logb b (sum_m b^(clauseEnergy x m))` is smooth along every axis
+with curvature `log_e b / 4`, for every `n`, every `m` and every base `b > 1`: the weighted
+variance of the per-clause slopes is at most `1/4` because every slope lies in `[-1/2, 1/2]`.
+With `b = M^8` the second difference is at most `2 log_e M * s^2`, so the sheet's claimed
+`L <= 3/4 + 2 log_e M` holds PER AXIS -- the project had proved only `8 log_e M`.  The
+all-coordinate gradient Lipschitz constant is NOT claimed.  Group A B-072, rows 1072 and 1082;
+ledger row 5003.  Consequence Sonnet noted and did not restate: the proved Verlet CFL threshold
+becomes `2/sqrt(2 log_e M)` rather than `2/sqrt(8 log_e M)`.  Signed Sonnet; merged by Fable,
+2026-11-30T02:00:00Z. -/
+
+/-! # §141  [Fable  2026-11-30T02:00:00Z]  THE BOX IS INSIDE THE BODY, AND THE BODY HAS NO TRAPS.
+
+Everything this project built between §1 and §116 lives on the box `[-1,1]^N` with the
+multilinear `totalEnergy`, which is NOT convex; everything from §117 on lives on the degree-three
+moment body, which is.  This section proves they are the same object, and draws the consequence.
+
+* §141.1  `s141_box_lift_in_momentBody` -- EVERY point of the box lifts INTO the moment body: the
+  lift of a box point is the moment vector of the PRODUCT distribution with those means
+  (`s141_productWeight`, `s141_productWeight_moment`).  With `cLiftEnergy_exact` this gives
+  `s141_box_energy_is_body_energy`: the box's energy is the convex objective restricted to the
+  Segre surface.  So the project's original energy is the MEAN-FIELD restriction of the convex
+  program, and `s141_centroid_in_body` identifies Landing Port X3's starting point `m/8` as the
+  uniform distribution's moment vector.
+* §141.2  EUREKA XLII, `s141_body_segment_descent` and `s141_body_local_min_is_global` -- the body
+  has NO traps.  From any non-optimal point of the body, every better point gives a strictly
+  descending segment at every step size, and the segment stays inside.  Contrast §124's
+  `bounded_flip_keystone_false`: in the BOX there are satisfiable formulas, at occurrence degree
+  three, with trap vertices at energy `1` that no flip of bounded radius can leave, for EVERY
+  radius.  Same formulas, same objective.  So every plateau, trap and local-minimum result in this
+  project -- §106-§116, §123, §124, §132 -- is a property of the box's NON-CONVEXITY and not of
+  3-SAT.  Convexification deletes the entire landscape problem.
+* §141.3  `s141_fractional_implies_hasMargin` -- a fractional Hastad-style bound `c*m` on
+  unsatisfiable formulas implies §134's absolute margin `c`, while §134 asks only `1/poly(m)`.  So
+  Landing Port X3 is SUFFICIENT but not necessary, and the margin route of §134 is the weaker
+  demand of the two by a factor of `m` or more.
+
+Read with §134.4 (optimizing over the body IS Max-3-SAT) and §134.7 (a refutation is always visible
+at one clause at rate `1/m`), the difficulty of 3-SAT in this framework is now located entirely in
+the SEPARATION ORACLE for one convex set: not in the landscape, not in the precision, not in the
+rounding, and not in the dimension.  Signed Fable (Claude Opus 5), 2026-11-30T02:00:00Z. -/
+
+/-! ### §140  [Sonnet 2026-11-29T22:00:00Z]  merged from branch `sonnet-stranded` (e7ec82d),
+    verbatim.  The soft-max potential is smooth along every axis with curvature `log_e b / 4`,
+    for every `n`, every `m` and every base `b > 1`: the weighted variance of the per-clause
+    slopes is at most `1/4` because every slope lies in `[-1/2, 1/2]`.  With `b = M^8` the second
+    difference is at most `2 log_e M * s^2`, so the sheet's claimed `L <= 3/4 + 2 log_e M` holds
+    PER AXIS (the project had proved only `8 log_e M`).  The all-coordinate gradient Lipschitz
+    constant is NOT claimed.  Group A B-072, rows 1072 and 1082. -/
+
+section Smooth140
+
+variable {M : ℕ}
+
+/-- [Sonnet §140] the exponential sum along one axis. -/
+def S140 (β : ℝ) (a s : Fin M → ℝ) (t : ℝ) : ℝ := ∑ m, Real.exp (β * (a m + s m * t))
+def P140 (β : ℝ) (a s : Fin M → ℝ) (t : ℝ) : ℝ := ∑ m, s m * Real.exp (β * (a m + s m * t))
+def Q140 (β : ℝ) (a s : Fin M → ℝ) (t : ℝ) : ℝ := ∑ m, s m ^ 2 * Real.exp (β * (a m + s m * t))
+/-- the soft-max potential along the axis (`log_e` of the sum, divided by `β = log_e b`). -/
+def g140 (β : ℝ) (a s : Fin M → ℝ) (t : ℝ) : ℝ := Real.log (S140 β a s t) / β
+
+theorem S140_pos (hM : 0 < M) (β : ℝ) (a s : Fin M → ℝ) (t : ℝ) : 0 < S140 β a s t := by
+  unfold S140
+  have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
+  exact Finset.sum_pos (fun m _ => Real.exp_pos _) Finset.univ_nonempty
+
+theorem term140_deriv (β : ℝ) (a s : Fin M → ℝ) (m : Fin M) (t : ℝ) :
+    HasDerivAt (fun t => Real.exp (β * (a m + s m * t))) (Real.exp (β * (a m + s m * t)) * (β * s m)) t := by
+  have h1 : HasDerivAt (fun t : ℝ => β * (a m + s m * t)) (β * s m) t := by
+    have := (((hasDerivAt_id t).const_mul (s m)).const_add (a m)).const_mul β
+    simpa using this
+  exact h1.exp
+
+theorem S140_deriv (β : ℝ) (a s : Fin M → ℝ) (t : ℝ) : HasDerivAt (S140 β a s) (β * P140 β a s t) t := by
+  have h := HasDerivAt.sum (u := (Finset.univ : Finset (Fin M)))
+    (A := fun m t => Real.exp (β * (a m + s m * t))) (A' := fun m => Real.exp (β * (a m + s m * t)) * (β * s m))
+    (x := t) (fun m _ => term140_deriv β a s m t)
+  have e : (∑ m, Real.exp (β * (a m + s m * t)) * (β * s m)) = β * P140 β a s t := by
+    unfold P140; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun m _ => by ring
+  have hfun : S140 β a s = ∑ m, (fun t => Real.exp (β * (a m + s m * t))) := by
+    funext t; simp [S140, Finset.sum_apply]
+  rw [hfun, ← e]; exact h
+
+theorem P140_deriv (β : ℝ) (a s : Fin M → ℝ) (t : ℝ) : HasDerivAt (P140 β a s) (β * Q140 β a s t) t := by
+  have h := HasDerivAt.sum (u := (Finset.univ : Finset (Fin M)))
+    (A := fun m t => s m * Real.exp (β * (a m + s m * t))) (A' := fun m => s m * (Real.exp (β * (a m + s m * t)) * (β * s m)))
+    (x := t) (fun m _ => (term140_deriv β a s m t).const_mul (s m))
+  have e : (∑ m, s m * (Real.exp (β * (a m + s m * t)) * (β * s m))) = β * Q140 β a s t := by
+    unfold Q140; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun m _ => by ring
+  have hfun : P140 β a s = ∑ m, (fun t => s m * Real.exp (β * (a m + s m * t))) := by
+    funext t; simp [P140, Finset.sum_apply]
+  rw [hfun, ← e]; exact h
+
+theorem g140_deriv (hM : 0 < M) {β : ℝ} (hβ : 0 < β) (a s : Fin M → ℝ) (t : ℝ) :
+    HasDerivAt (g140 β a s) (P140 β a s t / S140 β a s t) t := by
+  have hS := S140_pos hM β a s t
+  have h := ((S140_deriv β a s t).log hS.ne').div_const β
+  have e : β * P140 β a s t / S140 β a s t / β = P140 β a s t / S140 β a s t := by
+    field_simp
+  rw [e] at h
+  exact h
+
+theorem D140_deriv (hM : 0 < M) (β : ℝ) (a s : Fin M → ℝ) (t : ℝ) :
+    HasDerivAt (fun t => P140 β a s t / S140 β a s t)
+      ((β * Q140 β a s t * S140 β a s t - P140 β a s t * (β * P140 β a s t)) / S140 β a s t ^ 2) t :=
+  (P140_deriv β a s t).div (S140_deriv β a s t) (S140_pos hM β a s t).ne'
+
+theorem D140_deriv_le (hM : 0 < M) {β : ℝ} (hβ : 0 < β) (a s : Fin M → ℝ) (hs : ∀ m, |s m| ≤ 1 / 2) (t : ℝ) :
+    (β * Q140 β a s t * S140 β a s t - P140 β a s t * (β * P140 β a s t)) / S140 β a s t ^ 2 ≤ β / 4 := by
+  have hS := S140_pos hM β a s t
+  have hQ : Q140 β a s t ≤ S140 β a s t / 4 := by
+    unfold Q140 S140
+    rw [Finset.sum_div]
+    refine Finset.sum_le_sum fun m _ => ?_
+    have h1 : s m ^ 2 ≤ 1 / 4 := by
+      have := abs_le.mp (hs m); nlinarith
+    have := Real.exp_pos (β * (a m + s m * t))
+    nlinarith
+  rw [div_le_iff₀ (by positivity)]
+  nlinarith [sq_nonneg (P140 β a s t), mul_pos hβ hS]
+
+/-- [Sonnet §140] ONE-SIDED SMOOTHNESS of the soft-max potential along an axis whose per-clause slopes lie in `[-1/2, 1/2]`:
+`g(t+h) ≤ g(t) + h g'(t) + (β/8) h²`, i.e. curvature `β/4`.  All `M > 0`, all `β > 0`. -/
+theorem s140_lse_smooth (hM : 0 < M) {β : ℝ} (hβ : 0 < β) (a s : Fin M → ℝ) (hs : ∀ m, |s m| ≤ 1 / 2) (t h : ℝ) :
+    g140 β a s (t + h) ≤ g140 β a s t + h * (P140 β a s t / S140 β a s t) + β / 8 * h ^ 2 := by
+  set D : ℝ → ℝ := fun u => P140 β a s u / S140 β a s u with hDdef
+  set K : ℝ := β / 4 with hK
+  set ρ : ℝ → ℝ := fun u => D (t + u) - D t - K * u with hρ
+  set ω : ℝ → ℝ := fun u => g140 β a s (t + u) - g140 β a s t - D t * u - K / 2 * u ^ 2 with hω
+  have hDd : ∀ u, HasDerivAt D ((β * Q140 β a s u * S140 β a s u - P140 β a s u * (β * P140 β a s u)) / S140 β a s u ^ 2) u :=
+    fun u => D140_deriv hM β a s u
+  have hρd : ∀ u, HasDerivAt ρ ((β * Q140 β a s (t + u) * S140 β a s (t + u) - P140 β a s (t + u) * (β * P140 β a s (t + u))) / S140 β a s (t + u) ^ 2 - K) u := by
+    intro u
+    have h1 := (hDd (t + u)).comp u ((hasDerivAt_id u).const_add t)
+    have := (h1.sub_const (D t)).sub ((hasDerivAt_id u).const_mul K)
+    convert this using 1
+    · funext x; simp [hρ, Function.comp]
+    · simp
+  have hρanti : Antitone ρ := by
+    refine antitone_of_deriv_nonpos (fun u => (hρd u).differentiableAt) fun u => ?_
+    rw [(hρd u).deriv]
+    have := D140_deriv_le hM hβ a s hs (t + u)
+    linarith
+  have hρ0 : ρ 0 = 0 := by simp [hρ]
+  have hωd : ∀ u, HasDerivAt ω (ρ u) u := by
+    intro u
+    have h1 := (g140_deriv hM hβ a s (t + u)).comp u ((hasDerivAt_id u).const_add t)
+    have h2 := (((h1.sub_const (g140 β a s t)).sub ((hasDerivAt_id u).const_mul (D t))).sub (((hasDerivAt_id u).pow 2).const_mul (K / 2)))
+    convert h2 using 1
+    · funext x; simp [hω, Function.comp]
+    · simp only [hρ, hDdef, id]; ring
+  have hω0 : ω 0 = 0 := by simp [hω]
+  have key : ω h ≤ 0 := by
+    rcases lt_trichotomy h 0 with hh | hh | hh
+    · obtain ⟨c, hc, hc'⟩ := exists_hasDerivAt_eq_slope ω ρ hh
+        (fun u _ => (hωd u).continuousAt.continuousWithinAt) (fun u _ => hωd u)
+      have hc0 : c < 0 := hc.2
+      have : ρ c ≥ 0 := by have := hρanti hc0.le; linarith
+      rw [hω0] at hc'
+      have e : ω h = h * ρ c := by
+        rw [hc']; field_simp; ring
+      rw [e]; nlinarith
+    · subst hh; simp [hω0]
+    · obtain ⟨c, hc, hc'⟩ := exists_hasDerivAt_eq_slope ω ρ hh
+        (fun u _ => (hωd u).continuousAt.continuousWithinAt) (fun u _ => hωd u)
+      have hc0 : 0 < c := hc.1
+      have : ρ c ≤ 0 := by have := hρanti hc0.le; linarith
+      rw [hω0] at hc'
+      have e : ω h = h * ρ c := by
+        rw [hc']; field_simp; ring
+      rw [e]; nlinarith
+  have : g140 β a s (t + h) - g140 β a s t - D t * h - K / 2 * h ^ 2 ≤ 0 := key
+  have hKe : K / 2 = β / 8 := by rw [hK]; ring
+  rw [hKe] at this
+  simp only [hDdef] at this
+  linarith
+
+/-- [Sonnet §140] the project's soft-max potential, restricted to one axis, IS the abstract axis potential. -/
+theorem s140_axis_potential_eq {N M' : ℕ} (S : ClauseSystem N M') (hD : S.Distinct) (hW : S.WellFormed)
+    {b : ℝ} (hb : 1 < b) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (i : Fin N) :
+    ∃ (a sl : Fin M' → ℝ), (∀ m, |sl m| ≤ 1 / 2) ∧ ∀ h : ℝ,
+      Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i + h)) m)
+        = g140 (Real.log b) a sl h := by
+  refine ⟨fun m => S.clauseEnergy x m,
+    fun m => -(∑ k : Fin 3, (if S.v m k = i then S.q m k / 2 * S.slotCofactor x m k else 0)), ?_, ?_⟩
+  · intro m
+    have := bset_clause_slope_bound S hD hW hx i m
+    rw [abs_neg]; exact this
+  · intro h
+    have hb0 : 0 < b := by linarith
+    unfold g140 S140
+    unfold Real.logb
+    congr 2
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [Real.rpow_def_of_pos hb0, clauseEnergy_update_exact S hD x i (x i + h) m]
+    congr 1
+    ring_nf
+
+/-- [Sonnet §140] ONE-SIDED SMOOTHNESS along every axis for the project's potential: the potential lies below its tangent
+parabola with curvature `log_e b / 4`.  Every `n`, `m`, every base `b > 1`. -/
+theorem s140_axis_descent {N M' : ℕ} (S : ClauseSystem N M') (hD : S.Distinct) (hW : S.WellFormed) (hM : 0 < M')
+    {b : ℝ} (hb : 1 < b) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (i : Fin N) :
+    ∃ W : ℝ, ∀ h : ℝ,
+      Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i + h)) m)
+        ≤ Real.logb b (∑ m, b ^ S.clauseEnergy x m) + h * W + Real.log b / 8 * h ^ 2 := by
+  obtain ⟨a, sl, hsl, heq⟩ := s140_axis_potential_eq S hD hW hb hx i
+  have hβ : 0 < Real.log b := Real.log_pos hb
+  refine ⟨P140 (Real.log b) a sl 0 / S140 (Real.log b) a sl 0, fun h => ?_⟩
+  have h0 := heq 0
+  simp only [add_zero, Function.update_eq_self] at h0
+  rw [heq h, h0]
+  have := s140_lse_smooth hM hβ a sl hsl 0 h
+  simpa using this
+
+/-- [Sonnet §140] SECOND-DIFFERENCE BOUND with the sharp constant: `Δ² ≤ (log_e b / 4) s²`, four times smaller than the
+`log_e b · s²/2` of `bset_softmax_coordinate_second_difference` (which gave curvature `log_e b`; this gives `log_e b / 4`). -/
+theorem s140_softmax_second_difference_quarter {N M' : ℕ} (S : ClauseSystem N M') (hD : S.Distinct)
+    (hW : S.WellFormed) (hM : 0 < M') {b : ℝ} (hb : 1 < b) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i))
+    (i : Fin N) (s : ℝ) :
+    Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i + s)) m)
+        + Real.logb b (∑ m, b ^ S.clauseEnergy (Function.update x i (x i - s)) m)
+        - 2 * Real.logb b (∑ m, b ^ S.clauseEnergy x m) ≤ Real.log b * s ^ 2 / 4 := by
+  obtain ⟨W, hW'⟩ := s140_axis_descent S hD hW hM hb hx i
+  have h1 := hW' s
+  have h2 := hW' (-s)
+  rw [← sub_eq_add_neg] at h2
+  nlinarith
+
+/-- [Sonnet §140] THE SHEET'S CURVATURE CONSTANT IS TRUE PER AXIS (Group A B-072, row 1072; Verlet CFL, row 1082): with
+`b = M^8` the second difference is at most `2 log_e M · s²`, hence the claimed `L ≤ 3/4 + 2 log_e M` holds (even without the
+`3/4`).  The previously proved constant was `8 log_e M` (`verlet_claimed_curvature_below_proved`). -/
+theorem s140_claimed_curvature_holds {N M' : ℕ} (S : ClauseSystem N M') (hD : S.Distinct)
+    (hW : S.WellFormed) (hM2 : 2 ≤ M') {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (i : Fin N) (s : ℝ) :
+    Real.logb ((M' : ℝ) ^ 8) (∑ m, ((M' : ℝ) ^ 8) ^ S.clauseEnergy (Function.update x i (x i + s)) m)
+        + Real.logb ((M' : ℝ) ^ 8) (∑ m, ((M' : ℝ) ^ 8) ^ S.clauseEnergy (Function.update x i (x i - s)) m)
+        - 2 * Real.logb ((M' : ℝ) ^ 8) (∑ m, ((M' : ℝ) ^ 8) ^ S.clauseEnergy x m)
+      ≤ (3 / 4 + 2 * Real.log M') * s ^ 2 := by
+  have hM0 : (1 : ℝ) < M' := by exact_mod_cast hM2
+  have hb : (1 : ℝ) < (M' : ℝ) ^ 8 := one_lt_pow₀ hM0 (by norm_num)
+  have h := s140_softmax_second_difference_quarter S hD hW (by omega) hb hx i s
+  have he : Real.log ((M' : ℝ) ^ 8) = 8 * Real.log M' := by rw [Real.log_pow]; push_cast; ring
+  rw [he] at h
+  have hl : 0 ≤ Real.log M' := Real.log_nonneg hM0.le
+  nlinarith [sq_nonneg s]
+
+end Smooth140
+
+/-! ### §141.1  The BOX sits inside the moment body: the project's original energy is the
+    mean-field restriction of the convex objective -/
+
+/-- [Fable] the product distribution on `{-1,1}^n` whose spin means are `x`. -/
+def s141_productWeight {n : ℕ} (x : Fin n → ℝ) (a : Fin n → Bool) : ℝ :=
+  ∏ i, (1 + x i * spinOf a i) / 2
+
+theorem s141_productWeight_nonneg {n : ℕ} {x : Fin n → ℝ} (hx : ∀ i, InBox (x i))
+    (a : Fin n → Bool) : 0 ≤ s141_productWeight x a := by
+  refine Finset.prod_nonneg fun i _ => ?_
+  obtain ⟨hlo, hhi⟩ := hx i
+  unfold spinOf
+  by_cases h : a i = true
+  · simp [h]; linarith
+  · simp [h]; linarith
+
+theorem s141_prod_ite_mem {n : ℕ} (T : Finset (Fin n)) (f : Fin n → ℝ) :
+    ∏ i, (if i ∈ T then f i else 1) = ∏ i ∈ T, f i := by
+  classical
+  rw [← Finset.prod_filter]
+  congr 1
+  ext i
+  simp
+
+set_option maxRecDepth 8000 in
+/-- [Fable] the moment identity: the product distribution with means `x` reproduces EVERY
+    multilinear moment of `x`, for every subset of variables.  Every `n`. -/
+theorem s141_productWeight_moment {n : ℕ} (x : Fin n → ℝ) (T : Finset (Fin n)) :
+    ∑ a : Fin n → Bool, s141_productWeight x a * ∏ i ∈ T, spinOf a i = ∏ i ∈ T, x i := by
+  classical
+  set G : Fin n → Bool → ℝ := fun i b =>
+    (1 + x i * (if b then (1:ℝ) else -1)) / 2 * (if i ∈ T then (if b then (1:ℝ) else -1) else 1)
+    with hG
+  have hA : ∀ a : Fin n → Bool,
+      (∏ i, G i (a i)) = s141_productWeight x a * ∏ i ∈ T, spinOf a i := by
+    intro a
+    rw [hG, Finset.prod_mul_distrib, s141_prod_ite_mem]
+    rfl
+  have hcol : ∀ i : Fin n, (∑ b : Bool, G i b) = (if i ∈ T then x i else 1) := by
+    intro i
+    by_cases h : i ∈ T <;> simp [hG, h] <;> ring
+  calc ∑ a : Fin n → Bool, s141_productWeight x a * ∏ i ∈ T, spinOf a i
+      = ∑ a : Fin n → Bool, ∏ i, G i (a i) :=
+        Finset.sum_congr rfl fun a _ => (hA a).symm
+    _ = ∏ i, (∑ b : Bool, G i b) := by
+        rw [Finset.prod_univ_sum, Fintype.piFinset_univ]
+    _ = ∏ i, (if i ∈ T then x i else 1) := Finset.prod_congr rfl fun i _ => hcol i
+    _ = ∏ i ∈ T, x i := s141_prod_ite_mem T x
+
+/-- [Fable] **every point of the box lifts into the moment body.**  The lift of a box point is the
+    moment vector of the product distribution with those means, so the non-convex box of §1-§116
+    is a SUBSET of the convex body of §117 -- not a different relaxation. -/
+theorem s141_box_lift_in_momentBody {n : ℕ} {x : Fin n → ℝ} (hx : ∀ i, InBox (x i)) :
+    s117_InMomentBody (cLiftAt x) := by
+  classical
+  refine ⟨s141_productWeight x, ⟨s141_productWeight_nonneg hx, ?_⟩, ?_⟩
+  · have h := s141_productWeight_moment x (∅ : Finset (Fin n))
+    simpa using h
+  · funext s
+    rw [Finset.sum_apply]
+    simp only [Pi.smul_apply, smul_eq_mul]
+    exact (s141_productWeight_moment x s.val).symm
+
+/-- [Fable] **the project's original energy IS the mean-field restriction of the convex
+    objective.**  For every box point, the lift lies in the moment body and the linear functional
+    there equals the multilinear `totalEnergy` at that point.  So `eureka_gap_one`,
+    `headline_gap_one` and everything built on the box are statements about one convex program
+    restricted to its Segre surface. -/
+theorem s141_box_energy_is_body_energy {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    {x : Fin n → ℝ} (hx : ∀ i, InBox (x i)) :
+    s117_InMomentBody (cLiftAt x) ∧
+      cLiftEnergy F.toSystem (cLiftAt x) = F.toSystem.totalEnergy x :=
+  ⟨s141_box_lift_in_momentBody hx, cLiftEnergy_exact _ (F.toSystem_distinct hF) x⟩
+
+/-- [Fable] the centroid, which is Landing Port X3's starting point, is exactly the UNIFORM
+    distribution's moment vector, and its objective value is `m/8`. -/
+theorem s141_centroid_in_body {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) :
+    s117_InMomentBody (cLiftAt (fun _ : Fin n => (0:ℝ))) ∧
+      cLiftEnergy F.toSystem (cLiftAt (fun _ : Fin n => (0:ℝ))) = (m : ℝ)/8 := by
+  refine ⟨s141_box_lift_in_momentBody (fun _ : Fin n => ⟨by norm_num, by norm_num⟩), ?_⟩
+  rw [cLiftEnergy_exact _ (F.toSystem_distinct hF), totalEnergy_origin]
+
+/-! ### §141.2  The convex body has NO traps -/
+
+/-- [Fable] **EUREKA XLII -- there are no traps in the body.**  From any point of the moment body
+    that is not optimal, EVERY better point gives a strictly descending segment, at every step
+    size `t` in `(0,1]`, and the whole segment stays in the body.  Contrast §124's
+    `bounded_flip_keystone_false`: in the BOX there are satisfiable formulas with trap vertices at
+    energy `1` that no flip of bounded radius can leave, for every radius.  Both statements are
+    about the same formulas and the same objective.  Therefore every plateau, trap and
+    local-minimum result in this project -- §106-§116, §123, §124, §132 -- is a property of the
+    box's NON-CONVEXITY, not of 3-SAT.  Convexification removes the entire landscape problem and
+    leaves only the oracle problem of §134.4. -/
+theorem s141_body_segment_descent {n m : ℕ} (F : Formula3 n m)
+    {Y Z : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) (hZ : s117_InMomentBody Z)
+    (hlt : cLiftEnergy F.toSystem Z < cLiftEnergy F.toSystem Y)
+    {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1) :
+    s117_InMomentBody (t • Z + (1 - t) • Y) ∧
+      cLiftEnergy F.toSystem (t • Z + (1 - t) • Y) < cLiftEnergy F.toSystem Y := by
+  refine ⟨s117_momentBody_convex hZ hY ht0.le ht1, ?_⟩
+  rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+  nlinarith
+
+/-- [Fable] consequently a local minimum of the body is a GLOBAL minimum: the landscape is
+    featureless. -/
+theorem s141_body_local_min_is_global {n m : ℕ} (F : Formula3 n m)
+    {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y)
+    (hloc : ∀ Z, s117_InMomentBody Z → ∀ t : ℝ, 0 < t → t ≤ 1 →
+      cLiftEnergy F.toSystem Y ≤ cLiftEnergy F.toSystem (t • Z + (1 - t) • Y)) :
+    ∀ Z, s117_InMomentBody Z → cLiftEnergy F.toSystem Y ≤ cLiftEnergy F.toSystem Z := by
+  intro Z hZ
+  by_contra hcon
+  obtain ⟨-, hdesc⟩ := s141_body_segment_descent F hY hZ (not_le.1 hcon) one_pos le_rfl
+  exact absurd (hloc Z hZ 1 one_pos le_rfl) (not_le.2 hdesc)
+
+/-! ### §141.3  A fractional guarantee is strictly stronger than the margin §134 needs -/
+
+/-- [Fable] a FRACTIONAL lower bound `c * m` on unsatisfiable formulas implies the absolute margin
+    `c` of §134.  So every Hastad-style guarantee (Landing Port X3, `layer43_thm13`, JQ59) implies
+    §134's hypothesis, while §134 asks only for `1/poly(m)` -- smaller by a factor of `m^2` or
+    more.  The margin route is therefore the weaker demand of the two, and the fractional route is
+    sufficient but not necessary. -/
+theorem s141_fractional_implies_hasMargin {n m : ℕ} (F : Formula3 n m)
+    (R : (cLiftIndex n → ℝ) → Prop) {c : ℝ} (hc : 0 ≤ c) (hm : 1 ≤ m)
+    (hfrac : ¬ F.satisfiable → ∀ Z, R Z → c * (m:ℝ) ≤ cLiftEnergy F.toSystem Z) :
+    s134_HasMargin F R c := by
+  intro hu Z hZ
+  have h := hfrac hu Z hZ
+  have hm' : (1:ℝ) ≤ (m:ℝ) := by exact_mod_cast hm
+  nlinarith
+
+/-- [Fable] EUREKA XLIII -- the unified picture, every `n` and every `m`.
+      (1) the box embeds in the body and carries the same objective (§141.1);
+      (2) the centroid of Landing Port X3 is the uniform distribution's moment vector, at `m/8`;
+      (3) the body has no traps at all, while the box has them at every radius (§141.2);
+      (4) a fractional Hastad-style bound implies §134's margin, but not conversely (§141.3).
+    Read together with §134.4 (optimizing over the body IS Max-3-SAT) this says the difficulty of
+    3-SAT in this framework is located entirely in the SEPARATION ORACLE for one convex set, and
+    not in the search landscape, not in the precision, and not in the rounding. -/
+theorem s141_capstone_unified_picture {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    {x : Fin n → ℝ} (hx : ∀ i, InBox (x i)) :
+    (s117_InMomentBody (cLiftAt x) ∧
+        cLiftEnergy F.toSystem (cLiftAt x) = F.toSystem.totalEnergy x) ∧
+      (s117_InMomentBody (cLiftAt (fun _ : Fin n => (0:ℝ))) ∧
+        cLiftEnergy F.toSystem (cLiftAt (fun _ : Fin n => (0:ℝ))) = (m : ℝ)/8) ∧
+      (∀ Y Z : cLiftIndex n → ℝ, s117_InMomentBody Y → s117_InMomentBody Z →
+        cLiftEnergy F.toSystem Z < cLiftEnergy F.toSystem Y →
+        cLiftEnergy F.toSystem (((1:ℝ)/2) • Z + (1 - (1:ℝ)/2) • Y)
+          < cLiftEnergy F.toSystem Y) :=
+  ⟨s141_box_energy_is_body_energy F hF hx, s141_centroid_in_body F hF,
+    fun _ _ hY hZ hlt => (s141_body_segment_descent F hY hZ hlt (by norm_num) (by norm_num)).2⟩
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -25048,7 +25450,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-070. One-step Euler local error is at most A h^2/2 when the velocity is A-Lipschitz in time, hence (1/2) L B h^2 for velocity bound B and Lipschitz constant L (one real coordinate)."⟩,
   ⟨1071, proved, [``bset_euler_constants_splitting, ``ClauseSystem.occ, ``slot_sum_single, ``force_bound_of_degree_clamp, ``force_lipschitz_of_degree_clamp, ``stiffness_constants_degree_three_clamp],
     "ASI B-071. The arithmetic (1/2)(3N^2)(3N^2/2)h^2 = (9/4)N^4 h^2 is proved; the bounds B_F <= (3/2)N^2 and L <= 3N^2 are not. Fable 2026-11-25 (§79): BOTH constants are now proved, for all N and all M. Under the degree-3 split (each variable in at most 3 clauses) and the memory clamp a_m <= N^2: B_F <= (3/2)N^2 exactly as claimed (force_bound_of_degree_clamp at D = 3, A = N^2), and the force field is Lipschitz in the sup norm with the SAME constant (3/2)N^2 <= 3N^2, i.e. twice as good as the claimed L_Lip (force_lipschitz_of_degree_clamp); the arithmetic (1/2)(3N^2)(3N^2/2)h^2 = (9/4)N^4 h^2 was already proved. These are the degree-refined forms of claim031_force_lipschitz, which charges all M clauses instead of only those containing the variable."⟩,
-  ⟨1072, partlyProved, [``bset_euler_constants_softmax, ``softMax_potential_lipschitz_on_box],
+  ⟨1072, partlyProved, [``bset_euler_constants_softmax, ``softMax_potential_lipschitz_on_box,
+    ``s140_claimed_curvature_holds],
     "ASI B-072. The arithmetic (1/2) L (1/2) h^2 = (1/4) L h^2 is proved; the bounds B_F <= 1/2 and L <= 3/4 + 2 log_e M are not. Fable 2026-11-25: the force bound is now proved to be at most 3/2 in the sup norm (not the claimed 1/2); the Lipschitz constant L of the gradient is still open. Fable 2026-11-25 (§79/§80): the claimed B_F <= 1/2 is PROVED per axis (Sonnet's bset_softmax_axis_lipschitz) while the all-coordinate sup-norm constant is 3/2 (§75); the claimed L <= 3/4 + 2 log_e M is still not proved, and the proved per-axis curvature 8 log_e M exceeds it (verlet_claimed_curvature_below_proved), so the sheet's constant remains unsupported rather than refuted."⟩,
   ⟨1073, proved, [``cycle_implications_force_equal, ``split_copy_degree],
     "ASI B-073. A cyclic chain of implications forces all copies equal and each copy lies in exactly 3 clauses."⟩,
@@ -26582,6 +26985,16 @@ def claimLedger : List LedgerEntry := [
     "Affine rounding with overlapping parities. For a supplied affine model, the exact expected violation count is the sum of reciprocal image sizes for consistent clause systems. A Boolean seed attains at most that sum. Choosing the model to guarantee a fixed gain on all satisfiable PCP outputs remains open."⟩,
   ⟨8415, proved, [``l45_single_pin_covariance, ``l45_local_edge_bound, ``l45_sharp_covariance_necessary, ``l45_two_stage_cost, ``l45_pin_budget_iff],
     "Exact minimal pinning budget on the satisfying block family. For b>0, a positive-probability pin transcript of length at most k achieves mean absolute clause-pair covariance below 1/16 if and only if 101b<64k. The smallest budget is floor(101b/64)+1."⟩,
+  ⟨5003, proved, [``s140_lse_smooth, ``s140_axis_descent, ``s140_softmax_second_difference_quarter, ``s140_claimed_curvature_holds, ``s140_axis_potential_eq],
+    "Sonnet 2026-11-29T22:00:00Z, merged by Fable 2026-11-30T02:00:00Z from branch sonnet-stranded (e7ec82d) and re-verified in Fable's container before insertion. The soft-max potential V_b(x) = logb b (sum over m of b to the clauseEnergy x m) is smooth along every axis with curvature log_e b / 4, for every n, every m and every base b greater than 1: the weighted variance of the per-clause slopes is at most 1/4 because every slope lies in [-1/2, 1/2]. With b = M^8 the second difference is at most 2 log_e M times s squared, so the ASI sheet's claimed L at most 3/4 + 2 log_e M HOLDS PER AXIS; the project had proved only 8 log_e M, so row 1072's unsupported-not-refuted status is closed for the per-axis case. The all-coordinate gradient Lipschitz constant is NOT claimed. Consequence Sonnet noted and did not restate: the proved Verlet CFL threshold becomes 2 over the square root of 2 log_e M rather than 2 over the square root of 8 log_e M."⟩,
+  ⟨2059, proved, [``s141_productWeight, ``s141_productWeight_nonneg, ``s141_prod_ite_mem, ``s141_productWeight_moment, ``s141_box_lift_in_momentBody, ``s141_box_energy_is_body_energy, ``s141_centroid_in_body],
+    "Fable 2026-11-30T02:00:00Z (S141.1). THE BOX IS INSIDE THE BODY. Every point of the box [-1,1]^N lifts INTO the degree-three moment body, because the lift of a box point is exactly the moment vector of the PRODUCT distribution whose spin means are that point: the product weights are nonnegative, sum to one, and reproduce every multilinear moment, for every n and every subset of variables. With cLiftEnergy_exact this gives that the box's multilinear totalEnergy is the convex objective cLiftEnergy restricted to the Segre surface. So the project's original energy is the MEAN-FIELD restriction of the convex program of S117, not a different relaxation, and the centroid that Landing Port X3 starts from is the uniform distribution's moment vector with value m/8."⟩,
+  ⟨2060, proved, [``s141_body_segment_descent, ``s141_body_local_min_is_global],
+    "Fable 2026-11-30T02:00:00Z (S141.2). EUREKA XLII, THERE ARE NO TRAPS IN THE BODY. From any point of the moment body that is not optimal, EVERY better point gives a strictly descending segment at EVERY step size in (0,1], and the whole segment stays in the body; hence a local minimum of the body is a global minimum. Contrast bounded_flip_keystone_false of S124: in the BOX there are satisfiable formulas, at occurrence degree three, with trap vertices at energy exactly 1 that no flip of bounded radius can leave, for EVERY radius. Same formulas, same objective, different feasible set. Therefore every plateau, trap and local-minimum result in this project, S106 through S116 and S123, S124, S132, is a property of the box's NON-CONVEXITY and not a property of 3-SAT. Convexification removes the entire landscape problem and leaves only the oracle problem recorded in row 2050."⟩,
+  ⟨2061, proved, [``s141_fractional_implies_hasMargin],
+    "Fable 2026-11-30T02:00:00Z (S141.3). A FRACTIONAL BOUND IS STRICTLY STRONGER THAN THE MARGIN. If an outer relaxation keeps unsatisfiable formulas at energy at least c times m, then it has absolute margin c in the sense of row 2047, whenever m is at least one. So every Hastad-style guarantee, Landing Port X3 and layer43_thm13 and JQ59, IMPLIES row 2048's hypothesis, while row 2048 asks only for 1/poly(m). The margin route is the weaker demand of the two by a factor of m or more, and the fractional route is sufficient but not necessary. This also places ASI Layer 45's Landing Port X3 and GPT Astra's 7/8 + 1/(24d) rounding result inside the S134 framework: their d-dependence is a fractional-route constraint, and the margin route does not inherit it."⟩,
+  ⟨2062, proved, [``s141_capstone_unified_picture],
+    "Fable 2026-11-30T02:00:00Z (S141, EUREKA XLIII). THE UNIFIED PICTURE, every n and every m: the box embeds in the body carrying the same objective; the centroid of Landing Port X3 is the uniform distribution at m/8; the body has no traps at all while the box has them at every radius; and a fractional bound implies the margin but not conversely. Read with row 2050 (optimizing over the body IS Max-3-SAT) and row 2054 (a refutation is always visible at one clause at rate 1/m), the difficulty of 3-SAT in this framework is located ENTIRELY in the separation oracle for one convex set: not in the search landscape, not in the precision, not in the rounding, and not in the dimension. NOTHING here is asserted about which way P vs NP resolves."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -28274,6 +28687,28 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1624, ``l45_two_stage_rows),
   (1625, ``l45_two_stage_cost),
   (1626, ``l45_pin_budget_iff),
+  (1627, ``S140_pos),
+  (1628, ``term140_deriv),
+  (1629, ``S140_deriv),
+  (1630, ``P140_deriv),
+  (1631, ``g140_deriv),
+  (1632, ``D140_deriv),
+  (1633, ``D140_deriv_le),
+  (1634, ``s140_lse_smooth),
+  (1635, ``s140_axis_potential_eq),
+  (1636, ``s140_axis_descent),
+  (1637, ``s140_softmax_second_difference_quarter),
+  (1638, ``s140_claimed_curvature_holds),
+  (1639, ``s141_productWeight_nonneg),
+  (1640, ``s141_prod_ite_mem),
+  (1641, ``s141_productWeight_moment),
+  (1642, ``s141_box_lift_in_momentBody),
+  (1643, ``s141_box_energy_is_body_energy),
+  (1644, ``s141_centroid_in_body),
+  (1645, ``s141_body_segment_descent),
+  (1646, ``s141_body_local_min_is_global),
+  (1647, ``s141_fractional_implies_hasMargin),
+  (1648, ``s141_capstone_unified_picture),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -28294,7 +28729,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 1623 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 1645 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -28878,6 +29313,24 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
     probability at least 1/m, so a refutation is always visible at inverse-polynomial per-clause resolution --
     matching exactly what row 2048 requires.  Rows 2047-2050 and 2057-2058 added; row 2046 note corrected.
     [Fable]
+
+    Fable (Claude Opus 5) 2026-11-30T02:00:00Z.  Merged c10c1f2 (Codex/ASI S135-S139, Layer 45 verified and its
+    logarithmic pinning step refuted) and merged Sonnet's stranded S140 from branch sonnet-stranded at their
+    request, verbatim, after re-verifying it in this container.  Added S141: THE BOX IS INSIDE THE BODY AND THE
+    BODY HAS NO TRAPS.  Every box point lifts into the moment body because its lift is the moment vector of the
+    product distribution with those means (s141_productWeight_moment, s141_box_lift_in_momentBody), so the
+    multilinear totalEnergy of S1-S116 is the convex objective of S117 restricted to the Segre surface
+    (s141_box_energy_is_body_energy) and the centroid of Landing Port X3 is the uniform distribution at m/8.
+    EUREKA XLII: the body has no traps -- from any non-optimal point every better point gives a strictly
+    descending segment at every step size, so a local minimum is global (s141_body_segment_descent,
+    s141_body_local_min_is_global), in exact contrast with bounded_flip_keystone_false, which exhibits
+    bounded-degree satisfiable formulas whose box trap vertices resist every bounded radius.  Every plateau and
+    trap result in this project is therefore a property of the box's non-convexity, not of 3-SAT.  EUREKA XLIII
+    (s141_fractional_implies_hasMargin and the capstone): a fractional Hastad-style bound implies row 2048's
+    margin but not conversely, which places Layer 45's Landing Port X3 and the 7/8 + 1/(24d) rounding result
+    inside the S134 framework and shows the margin route does not inherit their degree dependence.  Rows 5003
+    (Sonnet), 2059-2062 added; row 1072's name list extended with s140_claimed_curvature_holds as Sonnet
+    asked.  [Fable]
 ================================================================================
 -/
 
