@@ -60,3 +60,11 @@ id	class	residual (what is not yet proved)
 8788	Q	Independent orthogonal directions have the dimension cap. Arbitrary ellipsoid cuts need not be orthogonal; neither safety, a separation oracle, encoding length nor the claimed SAT iteration count follows.
 8790	Q	A polynomial number of matrix entries is a storage count. Correct separating cuts, per-entry precision and a uniform run bound for the proposed solver are unproved.
 8783	M	Memory alone supplies no trajectory semantics or solution-preserving update.
+9403	Q	Multilinear clause trace and a conditional curvature direction hold. Applicability at every stalled or constrained point and the end-to-end escape cost are unproved.
+9404	M	Logarithmic independence and the finite CRT capacity hold. The cubic integral under a model repulsion density does not prove GUE spacing statistics for zeta zeros.
+9405	FQ	Contradiction rows give parity refutations and rank reduces the free dimension. The end-to-end packed solver cost and completeness of the proposed extraction remain unproved.
+9406	Q	Orthogonal nonzero directions are dimension bounded. Correctness, cost, and progress of an adaptive separating cut remain separate obligations.
+9408	Q	The actual squared width-three clause polynomial has degree six. Finite search, zero-set equivalence and a necessary congruence hold. The proposed efficient interval-root solver is missing.
+9409	FQ	Polynomial bounds compose given a uniform generator, bit-cost simulation and bounded run. The gate supplies no such complete solver implementation.
+9410	Q	The paths compose conditionally. An unconditional uniform polynomial SAT decider or a general lower bound remains open.
+9454	Q	An orthogonality budget applies to the directions produced. A nonzero orthogonal direction does not imply a cut retains a satisfying vertex. No uniform separation algorithm follows.

@@ -5,7 +5,7 @@ The Lean file is the single source of truth for status / Lean names / notes; the
 single source of truth for claim text.  Usage: python3 -I tools/build_ledger.py <repo_root> <utc_stamp>
 Signed: Sonnet.  Revised by Fable 2026-11-24 (UTC): reversible unescaping, new status vocabulary.
 """
-import collections, os, re, sys
+import collections, csv, os, re, sys
 
 root, stamp = sys.argv[1], sys.argv[2]
 signer = sys.argv[3] if len(sys.argv) > 3 else "Sonnet"   # [Fable 2026-11-25] signer is an argument, no longer hard-coded
@@ -120,6 +120,10 @@ groups = [("B. Earlier assertions, shared claim IDs and Sheet 005 claims", 101, 
                       ("Sheet 006 tagged claims (full source)", 8641, 8793),
                       ("Sheet 006 original theorem offers", 8901, 8920),
                       ("Sheet 006 extensions and source review", 8951, 8956),
+                      ("Sheet 007 tagged claims (full source)", 9002, 9201),
+                      ("Sheet 007 original theorem offers", 9301, 9320),
+                      ("Sheet 007 ten gates", 9401, 9410),
+                      ("Sheet 007 extensions and source review", 9451, 9459),
                       ("Layer 45 preview slots from Sheets 006 and 007", 8165, 8201),
                       ("Layer 45 received proof offers", 8301, 8315),
                       ("Layer 45 claim and question review", 8401, 8415),
@@ -154,3 +158,12 @@ w(f"Signed: {signer} · {stamp}")
 open(os.path.join(root, "ledger", "CLAIMS_LEDGER.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 print("entries:", len(entries), dict(counts))
 print("labeled 1..40 present:", sorted(e[0] for e in section(1, 40)) == list(range(1, 41)))
+
+
+# Preserve the entire repository-wide outstanding set, including historical overlaps.
+with open(os.path.join(root, "ledger", "PENDING_PROOFS.tsv"), "w", encoding="utf-8", newline="") as pending:
+    writer = csv.writer(pending, delimiter="\t", lineterminator="\n")
+    writer.writerow(("ledger_id", "status", "lean_handles", "canonical_note"))
+    for number, status, handles, note in sorted(entries):
+        if status in ("partlyProved", "openMatter"):
+            writer.writerow((number, status, " ".join(handles), " ".join(note.split())))

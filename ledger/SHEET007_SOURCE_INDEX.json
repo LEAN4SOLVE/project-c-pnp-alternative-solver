@@ -1,0 +1,940 @@
+{
+  "source": "preserved/ASI_NP_Sheet_007.md",
+  "byte_length": 43188,
+  "sha256": "6f58de8409315eed196f80160a0e61a68d43d2acd219200e18c02213c5606c84",
+  "sections": [
+    {
+      "label": "Opening",
+      "first_line": 1,
+      "last_line": 32,
+      "start_byte": 0,
+      "end_byte": 6777,
+      "sha256": "7872c31197921b4f76a4e214323c43b7028c1aa9cd50bbb0017a5250b6f157f7"
+    },
+    {
+      "label": "# PART I: THE FOUR NEW EUREKA DISCOVERIES FOR PRACTICAL PROVING (`Eurekas 41A–41D`)",
+      "first_line": 33,
+      "last_line": 99,
+      "start_byte": 6777,
+      "end_byte": 14776,
+      "sha256": "e41ef6fb52f805f4373ca284d046bfbeeeb532aad706da786ed1ea5d01433d3d"
+    },
+    {
+      "label": "# PART II: COMPLETE 10-GATE PRACTICAL PROOF-PROGRAM DEPENDENCY EXPOSURE (`Gates C-01` THROUGH `Gate C-10`)",
+      "first_line": 100,
+      "last_line": 168,
+      "start_byte": 14776,
+      "end_byte": 20035,
+      "sha256": "f436783484cd12a2a3c3e828d6ece8f1ac11c339b8a553c41786259f75e9e750"
+    },
+    {
+      "label": "# PART III: CHANNEL $\\Pi$ (LEAN 4.34.1) — 20 NEW `sorry`-FREE THEOREMS (`OneUniverse_PvsNP_Layer41_Practical_Gates_And_Segre_Penalty.lean`, THEOREMS #101–#120)",
+      "first_line": 169,
+      "last_line": 530,
+      "start_byte": 20035,
+      "end_byte": 40274,
+      "sha256": "2d7891ba2c579f3b7ca6a1c924b8ad25affe9b5fa21718d32d856ec8bc462991"
+    },
+    {
+      "label": "# PART IV: SUMMARY OF THE RESTORED LAYER-41 (TURN 73) SUBSTANTIATION & 10-GATE EXPOSURE",
+      "first_line": 531,
+      "last_line": 543,
+      "start_byte": 40274,
+      "end_byte": 43188,
+      "sha256": "b9f8f2b4b6b4cd69008edf9d9dc73ec3369c256bd7c33e9803b81621f524a9fb"
+    }
+  ],
+  "gates": [
+    {
+      "label": "[GATE C-01: Universal 2D (b,c) Dual-Base Manifold & Legendre-Fenchel Gibbs Duality]",
+      "citations": "• Theorems: `one_univ_pnp_thm14`, `one_univ_pnp_thm19`, `pnp_dualbase_dioph_thm1`–`5`, `pnp_layer41_thm7`–`10`",
+      "expanded": [
+        "one_univ_pnp_thm14",
+        "one_univ_pnp_thm19",
+        "pnp_dualbase_dioph_thm1",
+        "pnp_dualbase_dioph_thm2",
+        "pnp_dualbase_dioph_thm3",
+        "pnp_dualbase_dioph_thm4",
+        "pnp_dualbase_dioph_thm5",
+        "pnp_layer41_thm7",
+        "pnp_layer41_thm8",
+        "pnp_layer41_thm9",
+        "pnp_layer41_thm10"
+      ],
+      "first_line": 105,
+      "last_line": 108,
+      "start_byte": 15182,
+      "end_byte": 15574,
+      "sha256": "c6fd0f673c91fe4b372d02758792a63dbf489ac0c35accfb7c0cb1248d85473a"
+    },
+    {
+      "label": "[GATE C-02: Non-Vacuous 3-SAT Syntax & The L_∞ < 1/8 Continuous-to-Discrete Sign-Bit Rounding Horizon]",
+      "citations": "• Theorems: `one_univ_pnp_thm1`–`7`, `pnp_rh_qudit_thm8`–`9`, `pnp_theory_thm19`",
+      "expanded": [
+        "one_univ_pnp_thm1",
+        "one_univ_pnp_thm2",
+        "one_univ_pnp_thm3",
+        "one_univ_pnp_thm4",
+        "one_univ_pnp_thm5",
+        "one_univ_pnp_thm6",
+        "one_univ_pnp_thm7",
+        "pnp_rh_qudit_thm8",
+        "pnp_rh_qudit_thm9",
+        "pnp_theory_thm19"
+      ],
+      "first_line": 111,
+      "last_line": 114,
+      "start_byte": 15596,
+      "end_byte": 15998,
+      "sha256": "1e2500d89ed8afcc258bcfd68062978c938570e91062e9951a9f671791177c16"
+    },
+    {
+      "label": "[GATE C-03: Multilinear Harmonic Laplacian (Δ_x V_a ≡ 0), O(1) 2-Sparse Pair Escape & Toroidal Unpinning]",
+      "citations": "• Theorems: `pnp_theory_thm4`–`8`, `pnp_theory_thm12`–`14`, `pnp_rh_qudit_thm1`–`3`, `pnp_rh_qudit_thm15`, `pnp_layer41_thm11`–`12`",
+      "expanded": [
+        "pnp_theory_thm4",
+        "pnp_theory_thm5",
+        "pnp_theory_thm6",
+        "pnp_theory_thm7",
+        "pnp_theory_thm8",
+        "pnp_theory_thm12",
+        "pnp_theory_thm13",
+        "pnp_theory_thm14",
+        "pnp_rh_qudit_thm1",
+        "pnp_rh_qudit_thm2",
+        "pnp_rh_qudit_thm3",
+        "pnp_rh_qudit_thm15",
+        "pnp_layer41_thm11",
+        "pnp_layer41_thm12"
+      ],
+      "first_line": 117,
+      "last_line": 121,
+      "start_byte": 16020,
+      "end_byte": 16558,
+      "sha256": "c62e50fad9bb803a5da17e901a88ff5790b0290f5124f7134f7232f663b4dce5"
+    },
+    {
+      "label": "[GATE C-04: Prime-Logarithm Q-Linear Independence, RH-GUE Cubic Level Repulsion & 15-Prime CRT u64 Qudit]",
+      "citations": "• Theorems: `pnp_rh_qudit_thm4`–`7`, `pnp_rh_qudit_thm14`, `pnp_dualbase_dioph_thm14`",
+      "expanded": [
+        "pnp_rh_qudit_thm4",
+        "pnp_rh_qudit_thm5",
+        "pnp_rh_qudit_thm6",
+        "pnp_rh_qudit_thm7",
+        "pnp_rh_qudit_thm14",
+        "pnp_dualbase_dioph_thm14"
+      ],
+      "first_line": 124,
+      "last_line": 128,
+      "start_byte": 16580,
+      "end_byte": 17127,
+      "sha256": "ece36cc93cfd31e4b88d7ea781346afa0a71ae07cdd1225d30eb6ea329c59e87"
+    },
+    {
+      "label": "[GATE C-05: Construct 2 Bit-Sliced 64-Column GF(2) Parity Backbone & Grigoriev SoS Parity Quotienting]",
+      "citations": "• Theorems: `one_univ_pnp_thm11`, `one_univ_pnp_thm18`, `pnp_rh_qudit_thm12`–`13`, `pnp_dualbase_dioph_thm16`–`17`, `pnp_unified_thm2`, `pnp_unified_thm16`",
+      "expanded": [
+        "one_univ_pnp_thm11",
+        "one_univ_pnp_thm18",
+        "pnp_rh_qudit_thm12",
+        "pnp_rh_qudit_thm13",
+        "pnp_dualbase_dioph_thm16",
+        "pnp_dualbase_dioph_thm17",
+        "pnp_unified_thm2",
+        "pnp_unified_thm16"
+      ],
+      "first_line": 131,
+      "last_line": 134,
+      "start_byte": 17149,
+      "end_byte": 17640,
+      "sha256": "7fdf02dcf6f6dfd7e8d2969386053d4b4b1b60db5a508c66f94bb345d992000c"
+    },
+    {
+      "label": "[GATE C-06: Degree-3 Monomial Linearization D₃(N) = (N³+5N+6)/6 & Krylov Saddle-Deflation O(N³) Cap]",
+      "citations": "• Theorems: `pnp_unified_thm4`–`6`, `pnp_unified_thm11`–`13`, `pnp_layer41_thm11`",
+      "expanded": [
+        "pnp_unified_thm4",
+        "pnp_unified_thm5",
+        "pnp_unified_thm6",
+        "pnp_unified_thm11",
+        "pnp_unified_thm12",
+        "pnp_unified_thm13",
+        "pnp_layer41_thm11"
+      ],
+      "first_line": 137,
+      "last_line": 140,
+      "start_byte": 17662,
+      "end_byte": 18065,
+      "sha256": "5037711d05824c01804a7972095d0ae5eb251445ce8aa7e34b8716c299ad4828"
+    },
+    {
+      "label": "[GATE C-07: 3-Bit (|δ_α| < 1/8) Segre Rank-1 Consistency Decomposition & Explicit μ = 2 Penalty Lock]",
+      "citations": "• Theorems: `pnp_unified_thm7`–`8`, `pnp_layer41_thm1`–`6`",
+      "expanded": [
+        "pnp_unified_thm7",
+        "pnp_unified_thm8",
+        "pnp_layer41_thm1",
+        "pnp_layer41_thm2",
+        "pnp_layer41_thm3",
+        "pnp_layer41_thm4",
+        "pnp_layer41_thm5",
+        "pnp_layer41_thm6"
+      ],
+      "first_line": 143,
+      "last_line": 147,
+      "start_byte": 18087,
+      "end_byte": 18573,
+      "sha256": "7f523c2bfe87691fd3ac5f408e060a790340dc32ba51f8219e2280130a0164a0"
+    },
+    {
+      "label": "[GATE C-08: Coercive Quartic Diophantine D_Φ(x) = 0 & Manders-Adleman 2-Variable Quadratic Diophantine Bridge]",
+      "citations": "• Theorems: `pnp_dualbase_dioph_thm6`–`10`, `pnp_unified_thm1`, `pnp_unified_thm15`, `pnp_layer41_thm15`",
+      "expanded": [
+        "pnp_dualbase_dioph_thm6",
+        "pnp_dualbase_dioph_thm7",
+        "pnp_dualbase_dioph_thm8",
+        "pnp_dualbase_dioph_thm9",
+        "pnp_dualbase_dioph_thm10",
+        "pnp_unified_thm1",
+        "pnp_unified_thm15",
+        "pnp_layer41_thm15"
+      ],
+      "first_line": 150,
+      "last_line": 153,
+      "start_byte": 18595,
+      "end_byte": 19089,
+      "sha256": "5c8a7bd707e95e5e65247b8b0c9b0cc54bcc10ffbedc59a75140458fce709261"
+    },
+    {
+      "label": "[GATE C-09: Single-Reality P-Uniform Polynomial Hardware S(N) ≤ N^{c₁} to Standard Turing-Machine Equivalence]",
+      "citations": "• Theorems: `one_univ_pnp_thm10`–`13`, `pnp_theory_thm1`–`3`, `pnp_unified_thm9`, `pnp_unified_thm14`, `pnp_layer41_thm16`",
+      "expanded": [
+        "one_univ_pnp_thm10",
+        "one_univ_pnp_thm11",
+        "one_univ_pnp_thm12",
+        "one_univ_pnp_thm13",
+        "pnp_theory_thm1",
+        "pnp_theory_thm2",
+        "pnp_theory_thm3",
+        "pnp_unified_thm9",
+        "pnp_unified_thm14",
+        "pnp_layer41_thm16"
+      ],
+      "first_line": 156,
+      "last_line": 159,
+      "start_byte": 19111,
+      "end_byte": 19645,
+      "sha256": "11d8235a877585fd5c46aad9da59b2f71460a3ca75e62ca1f0f1e1a317b851de"
+    },
+    {
+      "label": "[GATE C-10: The 5-Path Single-Universe Master Decision Router & Cook-Levin NP-Complete Closure]",
+      "citations": "• Theorems: `projectC_thm10`–`12`, `one_univ_pnp_thm15`–`17`, `pnp_theory_thm16`, `pnp_unified_thm20`, `pnp_layer41_thm20`",
+      "expanded": [
+        "projectC_thm10",
+        "projectC_thm11",
+        "projectC_thm12",
+        "one_univ_pnp_thm15",
+        "one_univ_pnp_thm16",
+        "one_univ_pnp_thm17",
+        "pnp_theory_thm16",
+        "pnp_unified_thm20",
+        "pnp_layer41_thm20"
+      ],
+      "first_line": 162,
+      "last_line": 164,
+      "start_byte": 19667,
+      "end_byte": 20025,
+      "sha256": "9c980ce805b3d73d7ab0acfae408d2a12e79916d3993f9bc8bf1e0eacee5dcd4"
+    }
+  ],
+  "distinct_gate_citations": 89,
+  "ledger_items": [
+    {
+      "ledger_id": 9002,
+      "spans": [
+        {
+          "first_line": 5,
+          "last_line": 5,
+          "start_byte": 775,
+          "end_byte": 1256,
+          "sha256": "032370e070ac66303f4f16730d36667304a3044c455c83587fae549b0f4f54db"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9099,
+      "spans": [
+        {
+          "first_line": 537,
+          "last_line": 537,
+          "start_byte": 41214,
+          "end_byte": 41745,
+          "sha256": "2ff5c41cb314cf32e8f2090a967f58f6523e8650ab34e307ddef49e208dfb1c0"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9151,
+      "spans": [
+        {
+          "first_line": 72,
+          "last_line": 72,
+          "start_byte": 11440,
+          "end_byte": 11664,
+          "sha256": "5e96c05b6ad786aa6526fa9bd717203e4d967fda02cba8a31c75c3dbc5c33f1b"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9186,
+      "spans": [
+        {
+          "first_line": 9,
+          "last_line": 9,
+          "start_byte": 1962,
+          "end_byte": 2576,
+          "sha256": "1d73c6d64d59f9781644f2ac346dabb7c5fd1b314399ea0ba075f998e776bdc9"
+        },
+        {
+          "first_line": 42,
+          "last_line": 45,
+          "start_byte": 7298,
+          "end_byte": 7947,
+          "sha256": "63dd42a5c71aa5cde9816ca7a2cf7a261ed6a1ece0f41c6e69522c196567a60c"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9193,
+      "spans": [
+        {
+          "first_line": 9,
+          "last_line": 9,
+          "start_byte": 1962,
+          "end_byte": 2576,
+          "sha256": "1d73c6d64d59f9781644f2ac346dabb7c5fd1b314399ea0ba075f998e776bdc9"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9194,
+      "spans": [
+        {
+          "first_line": 13,
+          "last_line": 14,
+          "start_byte": 3174,
+          "end_byte": 3690,
+          "sha256": "c07e3a4ff17d0b6aaee2632ab87e2b621c497871f565b3279896d4ed0dba4696"
+        },
+        {
+          "first_line": 47,
+          "last_line": 51,
+          "start_byte": 8050,
+          "end_byte": 8656,
+          "sha256": "1fa849092dd479de42083d139ba590868dafe528dfd710c7a3638a0b3586c626"
+        },
+        {
+          "first_line": 535,
+          "last_line": 535,
+          "start_byte": 40734,
+          "end_byte": 41024,
+          "sha256": "ad60db29a5af520cf3cbb08872d16c18d7c32d4b29be376ab0b367b342bc563c"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9195,
+      "spans": [
+        {
+          "first_line": 15,
+          "last_line": 17,
+          "start_byte": 3690,
+          "end_byte": 4360,
+          "sha256": "7237c0153a0aa2194dec71229ef398dc7686b7041755d1d501284208a2395d56"
+        },
+        {
+          "first_line": 53,
+          "last_line": 53,
+          "start_byte": 8766,
+          "end_byte": 8945,
+          "sha256": "0cf61e71a2efaf516ec08bf412ecd082f74ccb0b7fe466d3832e5dd237aa1c97"
+        },
+        {
+          "first_line": 58,
+          "last_line": 60,
+          "start_byte": 9482,
+          "end_byte": 10218,
+          "sha256": "c5c378a843822d27a7230042f411da55a6547358d7a7e0fba8f4bc984e1d10c6"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9196,
+      "spans": [
+        {
+          "first_line": 19,
+          "last_line": 21,
+          "start_byte": 4512,
+          "end_byte": 5262,
+          "sha256": "2cba9db9e0b8904ed02aa4a57a287cb571d042436f3d7de6a363266bfa703ae4"
+        },
+        {
+          "first_line": 73,
+          "last_line": 79,
+          "start_byte": 11664,
+          "end_byte": 12803,
+          "sha256": "2b6ec6245b52eed63b70701601599524877dfd369d66d53d01111384bf6b131d"
+        },
+        {
+          "first_line": 535,
+          "last_line": 535,
+          "start_byte": 40734,
+          "end_byte": 41024,
+          "sha256": "ad60db29a5af520cf3cbb08872d16c18d7c32d4b29be376ab0b367b342bc563c"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9197,
+      "spans": [
+        {
+          "first_line": 23,
+          "last_line": 27,
+          "start_byte": 5397,
+          "end_byte": 6453,
+          "sha256": "8c142e81a6ccbbb11b057ebd01cab58a1c9274c007fe5c2eeaf918f871fd436e"
+        },
+        {
+          "first_line": 87,
+          "last_line": 96,
+          "start_byte": 13245,
+          "end_byte": 14770,
+          "sha256": "ca1b7cf0296f85133f8e0597492b92a7aa76ef78cdfae86901f8706287d41d38"
+        },
+        {
+          "first_line": 536,
+          "last_line": 536,
+          "start_byte": 41024,
+          "end_byte": 41214,
+          "sha256": "18fffb9253df60c2f7e7b89cb460f661ec3a0c1f2363168bed96426ba7ded729"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9198,
+      "spans": [
+        {
+          "first_line": 55,
+          "last_line": 55,
+          "start_byte": 9098,
+          "end_byte": 9335,
+          "sha256": "a7f8bc6e5b5f10c274fb4991a83f6dcce21b4a5fb1a00ede78f9f16f1d38f0b1"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9199,
+      "spans": [
+        {
+          "first_line": 68,
+          "last_line": 71,
+          "start_byte": 10798,
+          "end_byte": 11440,
+          "sha256": "95a28ce4713dd26035ef6fa639ca5ec79fe03fb4cc28042b287d2a3e788b033e"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9200,
+      "spans": [
+        {
+          "first_line": 537,
+          "last_line": 537,
+          "start_byte": 41214,
+          "end_byte": 41745,
+          "sha256": "2ff5c41cb314cf32e8f2090a967f58f6523e8650ab34e307ddef49e208dfb1c0"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9201,
+      "spans": [
+        {
+          "first_line": 537,
+          "last_line": 537,
+          "start_byte": 41214,
+          "end_byte": 41745,
+          "sha256": "2ff5c41cb314cf32e8f2090a967f58f6523e8650ab34e307ddef49e208dfb1c0"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9301,
+      "spans": [
+        {
+          "first_line": 201,
+          "last_line": 201,
+          "start_byte": 21906,
+          "end_byte": 21976,
+          "sha256": "f12a1c152dfeca33d224bc69271c55c59600b12c1fecb2e37d4aa4fd842e604b"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9302,
+      "spans": [
+        {
+          "first_line": 223,
+          "last_line": 223,
+          "start_byte": 23242,
+          "end_byte": 23318,
+          "sha256": "bbe60ef641369414561df25375f5ea1acf6647b4b59b46e84a1d8276459071f6"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9303,
+      "spans": [
+        {
+          "first_line": 240,
+          "last_line": 240,
+          "start_byte": 24507,
+          "end_byte": 24578,
+          "sha256": "a0390d036185d9a09d88a828165a1e0607034b9abec92f64b2088473a103c6e5"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9304,
+      "spans": [
+        {
+          "first_line": 257,
+          "last_line": 257,
+          "start_byte": 25521,
+          "end_byte": 25605,
+          "sha256": "e8781f36281025d255306843b016ba0ce27f3d1ed82314d7308df9df7bf9be6d"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9305,
+      "spans": [
+        {
+          "first_line": 273,
+          "last_line": 273,
+          "start_byte": 26353,
+          "end_byte": 26438,
+          "sha256": "118946df0a4f0297c44d4048aa5457e968af86c98f40d02c5207f26634a831e3"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9306,
+      "spans": [
+        {
+          "first_line": 294,
+          "last_line": 294,
+          "start_byte": 27521,
+          "end_byte": 27594,
+          "sha256": "7f0d26a89e0ac249149d71d383d7428ea0d49557429fac9432b36681b7179aef"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9307,
+      "spans": [
+        {
+          "first_line": 324,
+          "last_line": 324,
+          "start_byte": 29334,
+          "end_byte": 29405,
+          "sha256": "2404f0ba1e696047f38b4113063f78d6a7f8be56477f646cf10307cc218f55a7"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9308,
+      "spans": [
+        {
+          "first_line": 343,
+          "last_line": 343,
+          "start_byte": 30270,
+          "end_byte": 30348,
+          "sha256": "2216a896d4672c314c9f3b763b08e288b671eb75a28ba986e4464a1c2bc710c9"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9309,
+      "spans": [
+        {
+          "first_line": 361,
+          "last_line": 361,
+          "start_byte": 31246,
+          "end_byte": 31317,
+          "sha256": "f36d4f8ebb1e1d530daa00aa0fbe87ed16d53454e7a6bc966fe84128b8e01f90"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9310,
+      "spans": [
+        {
+          "first_line": 372,
+          "last_line": 372,
+          "start_byte": 31794,
+          "end_byte": 31867,
+          "sha256": "da33f89a213b2e638007effab00cae5404b8e86cbce68d26d3de09d95a3cd6af"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9311,
+      "spans": [
+        {
+          "first_line": 392,
+          "last_line": 392,
+          "start_byte": 32814,
+          "end_byte": 32897,
+          "sha256": "5c760e4b783a6aa5fc6d52084ea4c6ea1b4b35196bc5a2e29da6651e6206eac5"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9312,
+      "spans": [
+        {
+          "first_line": 406,
+          "last_line": 406,
+          "start_byte": 33583,
+          "end_byte": 33668,
+          "sha256": "8443903f12bad7bfc9d7117a7c0686892a813134f8b19e1238f78f40b1ba0e9c"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9313,
+      "spans": [
+        {
+          "first_line": 426,
+          "last_line": 426,
+          "start_byte": 34583,
+          "end_byte": 34654,
+          "sha256": "c1792a92c4545f7ec2e2b6b477d2389f18560854081c5460a594bef21ad6ace6"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9314,
+      "spans": [
+        {
+          "first_line": 437,
+          "last_line": 437,
+          "start_byte": 35255,
+          "end_byte": 35325,
+          "sha256": "c9bf661ac40f326af0696424b5d4b17688a01fdad9c057e92cd2ebcbdeeb86db"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9315,
+      "spans": [
+        {
+          "first_line": 445,
+          "last_line": 445,
+          "start_byte": 35698,
+          "end_byte": 35774,
+          "sha256": "936b6cafe13c16005a9361e287ffb5e81a6f763411f6bf36d6b37f0f40aea47f"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9316,
+      "spans": [
+        {
+          "first_line": 456,
+          "last_line": 456,
+          "start_byte": 36208,
+          "end_byte": 36281,
+          "sha256": "80648150b896c9211016e98b6141433b8f5ef0d50e31774d69f35265e92f54e8"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9317,
+      "spans": [
+        {
+          "first_line": 465,
+          "last_line": 465,
+          "start_byte": 36678,
+          "end_byte": 36757,
+          "sha256": "0250a83a527afaf2b4191acfe175b207087e49aaf61da80c0b9fe943ec068b63"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9318,
+      "spans": [
+        {
+          "first_line": 475,
+          "last_line": 475,
+          "start_byte": 37159,
+          "end_byte": 37235,
+          "sha256": "e2145763b043a5b714f0afee6f2dee85fc1b4158bebe0b687855e424ccfe4d78"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9319,
+      "spans": [
+        {
+          "first_line": 480,
+          "last_line": 480,
+          "start_byte": 37400,
+          "end_byte": 37488,
+          "sha256": "351d785772593a28d23fb9c0044053808aede0c37358ca57096737c7d12526d6"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9320,
+      "spans": [
+        {
+          "first_line": 489,
+          "last_line": 489,
+          "start_byte": 38024,
+          "end_byte": 38100,
+          "sha256": "fe07bbd693d4ce5c67d9b0aa7b35669f34a403774fec43caeaf910c56f6191e9"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9401,
+      "spans": [
+        {
+          "first_line": 105,
+          "last_line": 108,
+          "start_byte": 15182,
+          "end_byte": 15574,
+          "sha256": "c6fd0f673c91fe4b372d02758792a63dbf489ac0c35accfb7c0cb1248d85473a"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9402,
+      "spans": [
+        {
+          "first_line": 111,
+          "last_line": 114,
+          "start_byte": 15596,
+          "end_byte": 15998,
+          "sha256": "1e2500d89ed8afcc258bcfd68062978c938570e91062e9951a9f671791177c16"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9403,
+      "spans": [
+        {
+          "first_line": 117,
+          "last_line": 121,
+          "start_byte": 16020,
+          "end_byte": 16558,
+          "sha256": "c62e50fad9bb803a5da17e901a88ff5790b0290f5124f7134f7232f663b4dce5"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9404,
+      "spans": [
+        {
+          "first_line": 124,
+          "last_line": 128,
+          "start_byte": 16580,
+          "end_byte": 17127,
+          "sha256": "ece36cc93cfd31e4b88d7ea781346afa0a71ae07cdd1225d30eb6ea329c59e87"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9405,
+      "spans": [
+        {
+          "first_line": 131,
+          "last_line": 134,
+          "start_byte": 17149,
+          "end_byte": 17640,
+          "sha256": "7fdf02dcf6f6dfd7e8d2969386053d4b4b1b60db5a508c66f94bb345d992000c"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9406,
+      "spans": [
+        {
+          "first_line": 137,
+          "last_line": 140,
+          "start_byte": 17662,
+          "end_byte": 18065,
+          "sha256": "5037711d05824c01804a7972095d0ae5eb251445ce8aa7e34b8716c299ad4828"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9407,
+      "spans": [
+        {
+          "first_line": 143,
+          "last_line": 147,
+          "start_byte": 18087,
+          "end_byte": 18573,
+          "sha256": "7f523c2bfe87691fd3ac5f408e060a790340dc32ba51f8219e2280130a0164a0"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9408,
+      "spans": [
+        {
+          "first_line": 150,
+          "last_line": 153,
+          "start_byte": 18595,
+          "end_byte": 19089,
+          "sha256": "5c8a7bd707e95e5e65247b8b0c9b0cc54bcc10ffbedc59a75140458fce709261"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9409,
+      "spans": [
+        {
+          "first_line": 156,
+          "last_line": 159,
+          "start_byte": 19111,
+          "end_byte": 19645,
+          "sha256": "11d8235a877585fd5c46aad9da59b2f71460a3ca75e62ca1f0f1e1a317b851de"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9410,
+      "spans": [
+        {
+          "first_line": 162,
+          "last_line": 164,
+          "start_byte": 19667,
+          "end_byte": 20025,
+          "sha256": "9c980ce805b3d73d7ab0acfae408d2a12e79916d3993f9bc8bf1e0eacee5dcd4"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9451,
+      "spans": [
+        {
+          "first_line": 83,
+          "last_line": 98,
+          "start_byte": 12809,
+          "end_byte": 14775,
+          "sha256": "a26c9157b70254b769f5e582b4260bb3bd1e3414956cfba0a7100a8340c565b6"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9452,
+      "spans": [
+        {
+          "first_line": 64,
+          "last_line": 81,
+          "start_byte": 10224,
+          "end_byte": 12808,
+          "sha256": "6b60d6372530ded2957cc0f7264113879311288b7771a4b6754b3843e4f1fa26"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9453,
+      "spans": [
+        {
+          "first_line": 64,
+          "last_line": 81,
+          "start_byte": 10224,
+          "end_byte": 12808,
+          "sha256": "6b60d6372530ded2957cc0f7264113879311288b7771a4b6754b3843e4f1fa26"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9454,
+      "spans": [
+        {
+          "first_line": 137,
+          "last_line": 140,
+          "start_byte": 17662,
+          "end_byte": 18065,
+          "sha256": "5037711d05824c01804a7972095d0ae5eb251445ce8aa7e34b8716c299ad4828"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9455,
+      "spans": [
+        {
+          "first_line": 531,
+          "last_line": 543,
+          "start_byte": 40274,
+          "end_byte": 43188,
+          "sha256": "b9f8f2b4b6b4cd69008edf9d9dc73ec3369c256bd7c33e9803b81621f524a9fb"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9456,
+      "spans": [
+        {
+          "first_line": 100,
+          "last_line": 166,
+          "start_byte": 14776,
+          "end_byte": 20030,
+          "sha256": "d79edb22072f5835663ca80ec30bfd6f080c727c073e7e1dfc3bfcd40dc90b95"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9457,
+      "spans": [
+        {
+          "first_line": 64,
+          "last_line": 98,
+          "start_byte": 10224,
+          "end_byte": 14775,
+          "sha256": "1d484465b5d5cd2ff80cdbd121fe6cd57e30bc1717ac94195474c593560b534b"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9458,
+      "spans": [
+        {
+          "first_line": 64,
+          "last_line": 98,
+          "start_byte": 10224,
+          "end_byte": 14775,
+          "sha256": "1d484465b5d5cd2ff80cdbd121fe6cd57e30bc1717ac94195474c593560b534b"
+        }
+      ]
+    },
+    {
+      "ledger_id": 9459,
+      "spans": [
+        {
+          "first_line": 64,
+          "last_line": 98,
+          "start_byte": 10224,
+          "end_byte": 14775,
+          "sha256": "1d484465b5d5cd2ff80cdbd121fe6cd57e30bc1717ac94195474c593560b534b"
+        }
+      ]
+    }
+  ]
+}

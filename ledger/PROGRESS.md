@@ -1,6 +1,6 @@
-# PROGRESS — ASI NP Sheets 001–004, 006 and Answer Groups A–C
+# PROGRESS — ASI NP Sheets 001–004, 006–007 and Answer Groups A–C
 
-Generated 2026-11-29T21:33:11Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-29T23:09:06Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -44,6 +44,15 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | 36 distinct tagged claims | 1 | 35 | 16 | 12 | 5 | 2 | 45.7% | 48.6% | 51.4% |
 | 20 offered propositions | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | **all** | **1** | **55** | **36** | **12** | **5** | **2** | **65.5%** | **67.3%** | **69.1%** |
+
+## SHEET 007
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| 13 distinct tagged claims | 0 | 13 | 13 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| 20 offered propositions | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| 10 gate descriptions | 0 | 10 | 3 | 7 | 0 | 0 | 30.0% | 30.0% | 30.0% |
+| **all** | **0** | **43** | **36** | **7** | **0** | **0** | **83.7%** | **83.7%** | **83.7%** |
 
 ## ANSWER GROUP A (B-001…B-087, ledger rows 1001…1087)
 
@@ -139,8 +148,15 @@ Remaining partial or open claims include B-145 (partlyProved), B-146 (partlyProv
 | 8787 | partlyProved | Q | The inequalities become linear in free coordinates. Membership in the set of realizable or consistently factored coordinates is a separate constraint. |
 | 8788 | partlyProved | Q | Independent orthogonal directions have the dimension cap. Arbitrary ellipsoid cuts need not be orthogonal; neither safety, a separation oracle, encoding length nor the claimed SAT iteration count follows. |
 | 8790 | openMatter | Q | A polynomial number of matrix entries is a storage count. Correct separating cuts, per-entry precision and a uniform run bound for the proposed solver are unproved. |
+| 9403 | partlyProved | Q | Multilinear clause trace and a conditional curvature direction hold. Applicability at every stalled or constrained point and the end-to-end escape cost are unproved. |
+| 9404 | partlyProved | M | Logarithmic independence and the finite CRT capacity hold. The cubic integral under a model repulsion density does not prove GUE spacing statistics for zeta zeros. |
+| 9405 | partlyProved | FQ | Contradiction rows give parity refutations and rank reduces the free dimension. The end-to-end packed solver cost and completeness of the proposed extraction remain unproved. |
+| 9406 | partlyProved | Q | Orthogonal nonzero directions are dimension bounded. Correctness, cost, and progress of an adaptive separating cut remain separate obligations. |
+| 9408 | partlyProved | Q | The actual squared width-three clause polynomial has degree six. Finite search, zero-set equivalence and a necessary congruence hold. The proposed efficient interval-root solver is missing. |
+| 9409 | partlyProved | FQ | Polynomial bounds compose given a uniform generator, bit-cost simulation and bounded run. The gate supplies no such complete solver implementation. |
+| 9410 | partlyProved | Q | The paths compose conditionally. An unconditional uniform polynomial SAT decider or a general lower bound remains open. |
 
-Residual classes: ?: 11, E: 1, F: 18, H: 7, M: 5, Q: 17, V: 2.
+Residual classes: ?: 11, E: 1, F: 18, FQ: 2, H: 7, M: 6, Q: 21, V: 2.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)
@@ -165,3 +181,5 @@ Items of class Q entail or equal a P-vs-NP-level question; no honest process can
 | 112 | EXT | refers to material outside this repository |
 | 8769 | REC | Scope of a published circuit-lower-bound barrier. |
 | 8955 | CRED | Historical totals and forecasts without calibration data. |
+| 9455 | RECEIPT | Part IV cites counts, an earlier Rust benchmark and historical reception. The sheet includes no execution log or Rust source for that benchmark. |
+| 9456 | DEF | The index expands the exact citation ranges gate by gate and counts their union; arithmetic on gate totals alone cannot verify coverage of all 120 historical handles. |

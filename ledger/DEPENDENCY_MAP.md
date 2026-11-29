@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Sheet 007 · Gibbs duality, sharp rounding and stationary parity
+
+At canonical SHA-256 `6987867b9cd86e48a6f6f0ccd3321cf1c888eaab84443809a48598f2861233a8`, the graph has 69,742 declarations and 2,503,148 typed edges, with 1,791 active registry entries, 895 claims and 116 questions. Use claim 9452 for the sharp gap, 9453 for the full stationary example, and 9457 for fixed-spin certificates. [Review](SHEET007_REVIEW.md)
+
 ## Sheet 006 · The real decision gap and exact binary decoding
 
 The full canonical module at SHA-256 `88808a45008aad94c2478834e3699ba0f39757df24052bcd4bceb599a90fe066` exports 69,414 declarations, 2,478,920 typed edges, 1,705 active registry entries, 843 claim rows and 115 questions. This refresh includes the merged §§140–141. Query `claim:8951` for the sharp polynomial gap, `claim:8952` for the exact syndrome, `claim:8953` for the compatible states and cost pruning, or `claim:8954` for the corrected lift and projection obstruction. [Source review and scope](SHEET006_REVIEW.md)

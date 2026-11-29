@@ -55,6 +55,8 @@ def claim_ids(source, tag):
         return [7000 + number]
     if tag.startswith("B-"):
         return [(1000 if number <= 87 else 1200) + number]
+    if "Sheet_007" in source:
+        return [9000 + number]
     if "Sheet_006" in source:
         return [8600 + number]
     if "Sheet_004" in source:
@@ -94,6 +96,12 @@ def build():
                 raise ValueError(f"Restored source type differs for {name}")
             output.append((row["source"], row["source_line"], "offered theorem", name,
                            "original log-based signature restored and checked", handle))
+            continue
+        if row["source"].endswith("/ASI_NP_Sheet_007.md") and name.startswith(("pnp_layer41_thm3_", "pnp_layer41_thm5_")):
+            # The earlier canonical versions inline local let-binding expressions.
+            signature(canonical, name)
+            output.append((row["source"], row["source_line"], "offered theorem", name,
+                           "type checked by Sheet 007 kernel probe", name))
             continue
         if row["source"].endswith("/ASI_NP_Sheet_006.md"):
             # Four prior statements expand a local let; offer 17 has an extra hypothesis.

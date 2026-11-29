@@ -125,7 +125,8 @@ def extract(root, check):
                        ("ASI_OFFERED_THEOREMS", theorems), ("ASI_ANSWER_LOCATIONS", answers)):
         outputs[Path("ledger") / (name + ".jsonl")] = "".join(
             json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode()
-    for stem, label in (("ASI_Answer_GroupC", "C"), ("ASI_NP_Sheet_004", "004"), ("ASI_NP_Sheet_006", "006")):
+    for stem, label in (("ASI_Answer_GroupC", "C"), ("ASI_NP_Sheet_004", "004"), ("ASI_NP_Sheet_006", "006"),
+                        ("ASI_NP_Sheet_007", "007")):
         selected = [row for row in claims if Path(row["source"]).stem == stem]
         if not selected:
             continue

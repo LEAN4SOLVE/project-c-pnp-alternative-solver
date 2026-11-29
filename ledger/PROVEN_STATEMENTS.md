@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-29T21:33:11Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1705 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-29T23:09:06Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1791 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -3020,6 +3020,128 @@ def s006CubicANF {n : ℕ} (c : cLiftIndex n → ZMod 2) := s006ANF (fun s => if
 ```
 
 ```lean
+def s007KL {m : ℕ} (p g : Fin m → ℝ) := ∑ i,p i*(Real.log (p i)-Real.log (g i))
+```
+
+```lean
+def s007Simplex {m : ℕ} (p : Fin m → ℝ) := (∀ i,0≤p i) ∧ ∑ i,p i=1
+```
+
+```lean
+def s007Uniform (m : ℕ) (_ : Fin m) : ℝ := (m:ℝ)⁻¹
+```
+
+```lean
+def s007Anneal {m : ℕ} (β : ℝ) (E : Fin m → ℝ) := (l45LogZ β E-Real.log m)/β
+```
+
+```lean
+def s007Coeff (q : Fin 3 → ℝ) (z : ℝ) : Fin 4 → ℝ :=
+  ![q 0*q 1*(1-q 2*z)/8,q 1*q 2/8,q 0*q 2/8,-(q 0*q 1*q 2)/8]
+```
+
+```lean
+def s007LiftScore {n m : ℕ} {A : Type*} (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (x : Fin n → ℝ) (r : A → ℝ) (j : Fin m) :=
+    F.toSystem.clauseEnergy x j + ∑ i,s007Coeff (F.toSystem.q j) (x (F.toSystem.v j 2)) i*r (idx j i)
+```
+
+```lean
+def s007Objective {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (b μ : ℝ) (x : Fin n → ℝ) (r : A → ℝ) :=
+    Real.logb b (∑ j,b^(s007LiftScore F idx x r j)) + μ*∑ a,(r a)^2
+```
+
+```lean
+/-- The four signs of a three-variable parity constraint, in character coordinates. -/
+def s007Walsh (a b c : ℝ) : Fin 4 → ℝ := ![a+b+c,a-b-c,-a+b-c,-a-b+c]
+```
+
+```lean
+def s007ParitySlope (d : Fin 7 → ℝ) (i : Fin 4) : ℝ :=
+  s007Walsh (d 4-d 0) (d 5-d 1) (d 3-d 2) i/8
+```
+
+```lean
+def s007ParityScore (y : Fin 7 → ℝ) (i : Fin 4) : ℝ := (1-y 6)/8+s007ParitySlope y i
+```
+
+```lean
+def s007ParityCost (β : ℝ) (y : Fin 7 → ℝ) : ℝ :=
+  l45LogZ β (s007ParityScore y)/β+2*((y 3-y 0*y 1)^2+(y 4-y 1*y 2)^2+
+    (y 5-y 0*y 2)^2+(y 6-y 3*y 2)^2)
+```
+
+```lean
+def s007ParityRay (d : Fin 7 → ℝ) (t : ℝ) (i : Fin 7) : ℝ :=
+  (if i=6 then 1/32 else 0)+t*d i
+```
+
+```lean
+def s007Poly (B C D t : ℝ) := 63/512+B*t^2+C*t^3+D*t^4
+```
+
+```lean
+def s007PolyD (B C D t : ℝ) := 2*B*t+3*C*t^2+4*D*t^3
+```
+
+```lean
+def s007B (d : Fin 7 → ℝ) := 2*((d 3)^2+(d 4)^2+(d 5)^2+(d 6)^2)-d 3*d 2/8
+```
+
+```lean
+def s007C (d : Fin 7 → ℝ) := -4*(d 3*d 0*d 1+d 4*d 1*d 2+d 5*d 0*d 2+d 6*d 3*d 2)
+```
+
+```lean
+def s007D (d : Fin 7 → ℝ) := 2*((d 0*d 1)^2+(d 1*d 2)^2+(d 0*d 2)^2+(d 3*d 2)^2)
+```
+
+```lean
+def s007Curv (β : ℝ) (d : Fin 7 → ℝ) : ℝ :=
+  β/64*((d 4-d 0)^2+(d 5-d 1)^2+(d 3-d 2)^2)+2*s007B d
+```
+
+```lean
+def s007ParityFormula : Formula3 3 4 := fun j => (id,
+  (![![false,false,false],![false,true,true],![true,false,true],![true,true,false]] : Fin 4 → Fin 3 → Bool) j)
+```
+
+```lean
+/-- At fixed base spins every lifted score is affine in the independent residuals. -/
+def s007Affine (e : Fin m → ℝ) (c : Fin m → A → ℝ) (r : A → ℝ) (j : Fin m) :=
+  e j+∑ a,c j a*r a
+```
+
+```lean
+def s007MeanCoeff (c : Fin m → A → ℝ) (p : Fin m → ℝ) (a : A) := ∑ j,p j*c j a
+```
+
+```lean
+def s007Inner (β μ : ℝ) (e : Fin m → ℝ) (c : Fin m → A → ℝ) (r : A → ℝ) :=
+  l45LogZ β (s007Affine e c r)/β+μ*∑ a,(r a)^2
+```
+
+```lean
+def s007Dual (β μ : ℝ) (e : Fin m → ℝ) (c : Fin m → A → ℝ) (p : Fin m → ℝ) :=
+  l45Free β e p-∑ a,(s007MeanCoeff c p a)^2/(4*μ)
+```
+
+```lean
+def s007RawObjective {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (β μ : ℝ) (x : Fin n → ℝ) (r : A → ℝ) :=
+  l45LogZ β (s007LiftScore F idx x r)+μ*∑ a,(r a)^2
+```
+
+```lean
+def s007Copies (m : ℕ) : Formula3 3 m := fun _ => (id,fun _ => false)
+```
+
+```lean
+def s007HalfResidual : Fin 4 → ℝ := ![-1/2,-1/2,-1/2,1/2]
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -3478,8 +3600,8 @@ def claimLedger : List LedgerEntry := [
     ``astra43_guard_three_flip_barrier, ``doubleXor, ``doubleXor_satisfiable, ``doubleXor_energy,
     ``doubleXor_interior_trap],
     "ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0. Fable 2026-11-25 (§80): the epoch drop now has a closed lower bound - one Gauss-Seidel sweep of the soft-max potential decreases it by at least the sum of the squares of the slopes met, over 2 log_e b (softSweep_full_epoch_drop) - so what is left of this row is a lower bound on those slopes (Sonnet's Q-PL). Fable 2026-11-25 (§81): and a warning for this row - the soft-max potential CANNOT certify this threshold. At the centroid, for every system with at least 8 clauses, Phi <= 1/4 < 1 while the total energy is M/8 >= 1 (softmax_sublevel_does_not_bound_energy), so {Phi < 1} is not inside {E < 1}. Group B review: An explicit satisfiable formula has a nonsolution corner where no change of three bits lowers energy. This does not decide which states a particular centroid-start algorithm reaches. Fable 2026-11-26T01:10:00Z (§95): the pair-flip escape is REFUTED as a universal step. `doubleXor` is satisfiable, its centroid has energy exactly one (the decodability threshold) and its energy is CONSTANT one on every one- and two-coordinate subcube of the box, so every first and second difference vanishes there and the direction e_i - sign(H_ij) e_j does not exist. Only a genuine three-coordinate move escapes: the diagonal gives 1 - t^3/2. The decoder half of the row stands; the pair-flip half is false as displayed."⟩,
-  ⟨1007, partlyProved, [``astra_softmax_gap_eighth, ``astra_softmax_weights_sum_one, ``bset_softmax_hasDerivAt, ``softmax_bounds_max_not_sum, ``softmax_origin_sandwich, ``clauseEnergy_origin_eq_eighth],
-    "ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 1/8 gap at b = M^8 are proved. The claim that it solves Q34/Q35/Q37/Q56 rests on the Lipschitz constant, which is open. Fable 2026-11-25 (§79/§80): the Lipschitz dependency this row rested on is now CLOSED - the per-axis constant is log_e b (Sonnet's §78) and the sup-norm force bound is 3/2 (§75) - so only the claim's assertion about resolving Q35 and Q56 remains, and that is tracked by those questions' A/P scores, not by a Lean statement. Fable 2026-11-25 (§81): REFINEMENT - Phi is a smoothed MAXIMUM, not the sum. A bound on Phi bounds only the worst clause (softmax_bounds_max_not_sum), and at the centroid Phi <= 1/4 while E = M/8, so descending Phi cannot certify the decoder's threshold, however fast the descent is."⟩,
+  ⟨1007, partlyProved, [``astra_softmax_gap_eighth, ``astra_softmax_weights_sum_one, ``bset_softmax_hasDerivAt, ``softmax_bounds_max_not_sum, ``softmax_origin_sandwich, ``clauseEnergy_origin_eq_eighth, ``s007_anneal_mono, ``s007_high_temperature, ``s007_low_temperature, ``s007_two_clause_offset],
+    "ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 1/8 gap at b = M^8 are proved. The claim that it solves Q34/Q35/Q37/Q56 rests on the Lipschitz constant, which is open. Fable 2026-11-25 (§79/§80): the Lipschitz dependency this row rested on is now CLOSED - the per-axis constant is log_e b (Sonnet's §78) and the sup-norm force bound is 3/2 (§75) - so only the claim's assertion about resolving Q35 and Q56 remains, and that is tracked by those questions' A/P scores, not by a Lean statement. Fable 2026-11-25 (§81): REFINEMENT - Phi is a smoothed MAXIMUM, not the sum. A bound on Phi bounds only the worst clause (softmax_bounds_max_not_sum), and at the centroid Phi <= 1/4 while E = M/8, so descending Phi cannot certify the decoder's threshold, however fast the descent is. Sheet 007 independently proves both endpoint limits and shows that closeness to every component in absolute error would fail."⟩,
   ⟨1008, partlyProved, [``bset_D3_closed_form, ``astra43_clause_taylor, ``astra43_weighted_taylor, ``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions],
     "ASI B-008. The degree-three dimension and finite expansion hold. Nonzero orthogonal directions number at most the dimension. An arbitrary orthogonal projection can discard every satisfying witness. An efficient trajectory that supplies valid cuts and reaches the target remains open."⟩,
   ⟨1009, receipt, [],
@@ -3571,10 +3693,10 @@ def claimLedger : List LedgerEntry := [
     "ASI B-046. Exponential growth a0 e^{rt} exceeds any A after time log_e(A/a0)/r (proved). The specific neighbour-weight bounds and ODE of the clause are not formalised. Fable 2026-11-25: both missing pieces are proved. The competing weight at a trapped vertex is at most 3*M*A (so 3*M*N^2 under the sheet's clamp, trap_competing_weight_bound), and the release time is explicit and LOGARITHMIC in that ceiling: B < a0*exp(kappa*T) at T = (L_{b,c}(B/a0) + 1)/kappa, with both the variable base b and the constant base c named."⟩,
   ⟨1047, proved, [``bset_weight_complement_lt, ``layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero, ``astra_weight_above_half_pow8, ``softMax_dominant_weight_quantitative, ``astra_softmax_weights_sum_one],
     "ASI B-047. The weight M^8/(M^8+M-1) is > 1/2 and its complement is < M^-7 for every real M >= 1. Fable 2026-11-25: the sheet's quantitative form is proved too - a* = b/(b + M - 1) >= 1 - M^(-7) at b = M^8, for every real M >= 2."⟩,
-  ⟨1048, partlyProved, [``soft_twin_gradient_bound_fails, ``soft_no_uniform_curvature_bound, ``softMax_potential_lipschitz_on_box, ``softMax_lipschitz, ``softMax_shift_mono, ``claim031_clause_energy_lipschitz, ``claim031_force_lipschitz_three_M_N_sq],
-    "The stated Euclidean soft curvature bound has a two-clause counterexample and curvature can grow with clause count. The degree-reduced full memory Jacobian assertion is separate. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: a force bound for the soft-max potential is now proved - it is 1-Lipschitz in the clause energies (softMax_lipschitz; every base b > 1, no calculus and no Hessian), hence 3/2-Lipschitz in the sup norm on the box. The sheet's constants are NOT what the proof gives: the proved sup-norm constant is 3/2, three times the claimed B_F <= 1/2, and the Hessian bounds (kappa <= 3N^2, and 3/4 + 2 log_e M) remain open."⟩,
-  ⟨1049, partlyProved, [``astraB_precision_over_word, ``astraB_threshold_requires_margin],
-    "The advertised word-size extrapolation has an arithmetic counterexample. Solver-wide precision needs a certified positive force and decoding margin. GPT Astra · 2026-11-25T05:40:47Z."⟩,
+  ⟨1048, partlyProved, [``soft_twin_gradient_bound_fails, ``soft_no_uniform_curvature_bound, ``softMax_potential_lipschitz_on_box, ``softMax_lipschitz, ``softMax_shift_mono, ``claim031_clause_energy_lipschitz, ``claim031_force_lipschitz_three_M_N_sq, ``s007_star_curvature, ``s007_slice_curvature],
+    "The stated Euclidean soft curvature bound has a two-clause counterexample and curvature can grow with clause count. The degree-reduced full memory Jacobian assertion is separate. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: a force bound for the soft-max potential is now proved - it is 1-Lipschitz in the clause energies (softMax_lipschitz; every base b > 1, no calculus and no Hessian), hence 3/2-Lipschitz in the sup norm on the box. The sheet's constants are NOT what the proof gives: the proved sup-norm constant is 3/2, three times the claimed B_F <= 1/2, and the Hessian bounds (kappa <= 3N^2, and 3/4 + 2 log_e M) remain open. Sheet 007 distinguishes raw shared-pair stiffness from the fixed-spin residual coordinates, whose unit-direction curvature is at most 2 mu plus 7 beta/64."⟩,
+  ⟨1049, partlyProved, [``astraB_precision_over_word, ``astraB_threshold_requires_margin, ``s007_decoding_threshold_attained, ``s007_power16_offset],
+    "The advertised word-size extrapolation has an arithmetic counterexample. Solver-wide precision needs a certified positive force and decoding margin. GPT Astra · 2026-11-25T05:40:47Z. The normalized penalized lift has a constant decision gap for a certified global estimate. This does not supply precision or time bounds for every tick."⟩,
   ⟨1050, partlyProved, [``PolynomiallyBoundedPhysicalSystem, ``PolynomiallyBoundedPhysicalSystem.simulation_bound],
     "ASI B-050. The structure is encoded and active*ticks*bits^2 <= N^(c_space+c_time+2c_precision) is proved. Treating that product as the Turing-machine cost is a modelling assumption."⟩,
   ⟨1051, receipt, [],
@@ -4799,8 +4921,8 @@ def claimLedger : List LedgerEntry := [
     "The clause distributions of a satisfying assignment are normalized point masses with zero forbidden mass and all moments consistent. There are 8M local coordinates in addition to the degree-three lift. Input encoding and LP solver bit complexity are separate."⟩,
   ⟨7173, refuted, [``cFive_distinct, ``cFive_unsatisfiable, ``cFive_local_marginals, ``cFive_support_solves_local, ``cFive_no_local_parities, ``cNAE_pair_moment_from_counts],
     "The complete system of NAE triples on five variables is unsatisfiable. Every triple has the same six allowed atoms, consistent pair and singleton marginals and full affine span over GF(2). Extracting all support parities cannot eliminate this LP false positive."⟩,
-  ⟨7174, partlyProved, [``cChained_round, ``cChained_formula_decodes, ``cTubeFeasible_iff_sat, ``cSegre_midpoint, ``pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance],
-    "Chained pair and triple residual bounds plus each lifted clause bound imply ordinary clause energy at most 13/256, hence satisfiability by sign rounding. Feasibility of the displayed constant-tolerance quadratic system is equivalent to satisfiability in both directions. A uniform polynomial-bit method to find such points remains open."⟩,
+  ⟨7174, partlyProved, [``cChained_round, ``cChained_formula_decodes, ``cTubeFeasible_iff_sat, ``cSegre_midpoint, ``pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance, ``s007_sat_iff_penalty, ``s007_inner_error_certificate, ``s007_raw_wrong_as_cheap],
+    "Chained pair and triple residual bounds plus each lifted clause bound imply ordinary clause energy at most 13/256, hence satisfiability by sign rounding. Feasibility of the displayed constant-tolerance quadratic system is equivalent to satisfiability in both directions. A uniform polynomial-bit method to find such points remains open. Sections 149 and 152–154 give a sharp normalized decoding threshold, a fixed-spin error certificate and the exact penalty correction for the natural-log version. Global polynomial bit-time feasibility remains open."⟩,
   ⟨7201, proved, [``pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement],
     "Part C source offer 1. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
   ⟨7202, proved, [``pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction],
@@ -5288,6 +5410,110 @@ def claimLedger : List LedgerEntry := [
     "Sheet 006, Forecasts, attributions and historical counts. Four forecast rows cover five named paths (C-4/C-5 combined). Historical theorem totals, posterior percentages and predictive accuracy are recorded as reported. Calibration data and a probability model were not supplied."⟩,
   ⟨8956, provedRefined, [``s140_claimed_curvature_holds, ``soft_twin_exceeds_claimed_curvature, ``soft_twin_gradient_bound_fails],
     "Sheet 006, Axis and global soft-max constants. The reported Group A B-072 constant is valid on coordinate lines under the hypotheses of §140. Section 72 already refutes its Euclidean all-coordinate reading on an interior two-clause example."⟩,
+  ⟨9002, proved, [``s111_claim002_dbUniv_normal_form],
+    "Sheet 007, CLAIM 002. The two change-of-base factors cancel to the natural logarithm under the admissible-base hypotheses."⟩,
+  ⟨9099, proved, [``pnp_layer41_thm12_actual_matrix_mulvec_two_sparse_hessian_negative_curvature, ``s115_claim099_two_sparse_negative_curvature],
+    "Sheet 007, CLAIM 099. A nonzero off-diagonal entry with zero diagonal and symmetry gives a negative two-coordinate quadratic form."⟩,
+  ⟨9151, proved, [``s007_gibbs_simplex, ``s007_Z_pos],
+    "Sheet 007, CLAIM 151. For every nonempty formula the Gibbs weights are strictly positive and sum to one."⟩,
+  ⟨9186, proved, [``pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension, ``pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space, ``cLiftEnergy_exact],
+    "Sheet 007, CLAIM 186. With the constant coordinate present the lift gives an exact linear clause functional. Exact energy uses consistent monomial coordinates."⟩,
+  ⟨9193, proved, [``pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin, ``pnp_layer41_thm17_quarter_lp_and_quarter_segre_yields_sixteenth_energy, ``s007_decode_penalty],
+    "Sheet 007, CLAIM 193. The two strict half-unit bounds imply clause energy below one eighth. Applied to every clause this certifies sign rounding."⟩,
+  ⟨9194, proved, [``pnp_layer41_thm1_exact_segre_residual_four_term_decomposition, ``s007_lift_expansion],
+    "Sheet 007, CLAIM 194. Expanding the lifted clause gives the exact signed four-term residual. The chained triple representation changes the parent-pair coefficient."⟩,
+  ⟨9195, provedRefined, [``pnp_layer41_thm2_three_bit_segre_residual_triangle_inequality_bound, ``pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps, ``pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin, ``s007_decoding_threshold_attained],
+    "Sheet 007, CLAIM 195. Four residuals strictly below one eighth give total error strictly below one half. Rounding also requires an upper bound on every lifted score. A real tolerance supplies no word-length or iteration guarantee."⟩,
+  ⟨9196, provedRefined, [``pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance, ``s007_pair_penalty_derivative, ``s007_inner_minimizer, ``s007_star_curvature],
+    "Sheet 007, CLAIM 196. The scalar balance implies the proposed bound. A shared pair contributes to its triple penalties. An interior optimum over the four auxiliary coordinates attains pair error one sixteenth. Pair-direction curvature can grow with the number of children."⟩,
+  ⟨9197, provedRefined, [``s007_gibbs_gap, ``s007_free_eq_iff, ``s007_one_kl_term_negative, ``astraB_dual_log_scale_mismatch],
+    "Sheet 007, CLAIM 197. For beta positive, log Z divided by beta equals the maximum of mean energy plus Shannon entropy divided by beta. The Gibbs distribution is its unique maximizer, including boundary competitors. With the sheet’s natural-log gauge the energy coefficient is beta. Individual KL summands can be negative."⟩,
+  ⟨9198, proved, [``pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps, ``s007_lift_expansion],
+    "Sheet 007, CLAIM 198. The direct cubic residual equals the chained residual plus the pair residual times the third spin. Bounding that spin by one gives the triangle inequality."⟩,
+  ⟨9199, provedRefined, [``s007_residual_line, ``s007_weighted_bound, ``s007_stationary_residual_bound, ``s007_pair_penalty_derivative],
+    "Sheet 007, CLAIM 199. The Gibbs directional derivative gives the normalized triple-coordinate balance in the interior. A parent pair has extra derivative terms. Natural-log softmax also rescales the energy gradient by log b."⟩,
+  ⟨9200, proved, [``pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero, ``l45_projection_orthogonal, ``s006_projection_loses_solutions],
+    "Sheet 007, CLAIM 200. Subtracting the orthogonal projection onto a nonzero vector gives a perpendicular residual. The induced cut still requires a separate witness-preservation proof."⟩,
+  ⟨9201, proved, [``pnp_layer41_thm15_manders_adleman_crt_prime_divisor_congruence_lock, ``s111_claim137_manders_adleman_iff, ``s007_prime_power_obstruction],
+    "Sheet 007, CLAIM 201. The equation implies divisibility by every divisor of beta. Testing prime divisors alone misses prime-power congruences."⟩,
+  ⟨9301, proved, [``pnp_layer41_thm1_exact_segre_residual_four_term_decomposition],
+    "Sheet 007, Layer 41 theorem 1. Expansion on seven raw coordinates; no optimizer hypothesis."⟩,
+  ⟨9302, proved, [``pnp_layer41_thm2_three_bit_segre_residual_triangle_inequality_bound],
+    "Sheet 007, Layer 41 theorem 2. Triangle bound from four signed residuals with strict hypotheses."⟩,
+  ⟨9303, proved, [``pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps],
+    "Sheet 007, Layer 41 theorem 3. Direct and chained triple consistency differ by one bounded product."⟩,
+  ⟨9304, proved, [``pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance],
+    "Sheet 007, Layer 41 theorem 4. Scalar balance and the gradient bound are hypotheses."⟩,
+  ⟨9305, proved, [``pnp_layer41_thm5_end_to_end_mu_two_segre_balance_to_one_eighth_sign_rounding],
+    "Sheet 007, Layer 41 theorem 5. Each bound on the four signed errors and the lifted score is assumed."⟩,
+  ⟨9306, proved, [``pnp_layer41_thm6_zero_segre_residuals_give_exact_clause_equality],
+    "Sheet 007, Layer 41 theorem 6. Exact pair and triple identities imply exact clause equality."⟩,
+  ⟨9307, proved, [``pnp_layer41_thm7_legendre_fenchel_gibbs_kl_divergence_identity],
+    "Sheet 007, Layer 41 theorem 7. Assumes the log Gibbs identity and normalization. A proof rewrite handles the nested subtraction."⟩,
+  ⟨9308, proved, [``pnp_layer41_thm8_gibbs_distribution_attains_exact_variational_maximum],
+    "Sheet 007, Layer 41 theorem 8. Attainment follows from the assumed identity at the candidate."⟩,
+  ⟨9309, proved, [``pnp_layer41_thm9_variational_optimality_of_closed_form_softmax],
+    "Sheet 007, Layer 41 theorem 9. Componentwise nonnegativity suffices for the stated implication. Actual KL optimality follows from total nonnegativity in §148."⟩,
+  ⟨9310, proved, [``pnp_layer41_thm10_dual_base_shannon_entropy_scale_transformation],
+    "Sheet 007, Layer 41 theorem 10. The abstract entropy-scale denominator is assumed nonzero."⟩,
+  ⟨9311, proved, [``pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero],
+    "Sheet 007, Layer 41 theorem 11. Scalar orthogonality identity. Gate C-06 also has the vector version."⟩,
+  ⟨9312, proved, [``pnp_layer41_thm12_actual_matrix_mulvec_two_sparse_hessian_negative_curvature],
+    "Sheet 007, Layer 41 theorem 12. The displayed two-by-two matrix produces a negative quadratic form given its sign witness."⟩,
+  ⟨9313, proved, [``pnp_layer41_thm13_actual_matrix_multilinear_hessian_trace_zero],
+    "Sheet 007, Layer 41 theorem 13. The trace vanishes given every diagonal entry vanishes."⟩,
+  ⟨9314, proved, [``pnp_layer41_thm14_monomial_dimension_crossover_at_n3_and_n4],
+    "Sheet 007, Layer 41 theorem 14. Numerical dimensions at three and four variables."⟩,
+  ⟨9315, proved, [``pnp_layer41_thm15_manders_adleman_crt_prime_divisor_congruence_lock],
+    "Sheet 007, Layer 41 theorem 15. Divisibility is necessary under the supplied equation, for every divisor."⟩,
+  ⟨9316, proved, [``pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound],
+    "Sheet 007, Layer 41 theorem 16. Squaring a cubic size bound gives a sixth-power size bound. No machine simulation is in the proposition."⟩,
+  ⟨9317, proved, [``pnp_layer41_thm17_quarter_lp_and_quarter_segre_yields_sixteenth_energy],
+    "Sheet 007, Layer 41 theorem 17. Two one-quarter upper bounds give one-sixteenth true energy."⟩,
+  ⟨9318, proved, [``pnp_layer41_thm18_ten_gate_practical_proof_program_coverage_count],
+    "Sheet 007, Layer 41 theorem 18. Verifies a numerical gate count."⟩,
+  ⟨9319, proved, [``pnp_layer41_thm19_one_hundred_twenty_projectC_and_625_total_theorem_milestone],
+    "Sheet 007, Layer 41 theorem 19. Verifies historical arithmetic. Repository build totals have separate receipts."⟩,
+  ⟨9320, proved, [``pnp_layer41_thm20_the_120th_projectC_practical_gates_grand_capstone],
+    "Sheet 007, Layer 41 theorem 20. Conjunction under the listed stationarity, lifted-energy, residual and sign hypotheses."⟩,
+  ⟨9401, provedRefined, [``s007_free_eq_iff, ``s007_max_bounds, ``s111_claim142_radix_power_scaling],
+    "Sheet 007, Gate C-01. Gauge identities and softmax accuracy hold with the matching temperature normalization."⟩,
+  ⟨9402, proved, [``one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction, ``pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M],
+    "Sheet 007, Gate C-02. Strict per-clause rounding bound for a concrete formula; the maximum bound must hold for every clause."⟩,
+  ⟨9403, partlyProved, [``s115_claim099_two_sparse_negative_curvature, ``pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold, ``bounded_flip_keystone_false, ``s007_parity_hessian],
+    "Sheet 007, Gate C-03. Multilinear clause trace and a conditional curvature direction hold. Applicability at every stalled or constrained point and the end-to-end escape cost are unproved."⟩,
+  ⟨9404, partlyProved, [``pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance, ``pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression, ``s111_claim104_primorial_lt_two_pow_64],
+    "Sheet 007, Gate C-04. Logarithmic independence and the finite CRT capacity hold. The cubic integral under a model repulsion density does not prove GUE spacing statistics for zeta zeros."⟩,
+  ⟨9405, partlyProved, [``pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat, ``pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space, ``s006_syndrome_sat_iff],
+    "Sheet 007, Gate C-05. Contradiction rows give parity refutations and rank reduces the free dimension. The end-to-end packed solver cost and completeness of the proposed extraction remain unproved."⟩,
+  ⟨9406, partlyProved, [``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions, ``pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero],
+    "Sheet 007, Gate C-06. Orthogonal nonzero directions are dimension bounded. Correctness, cost, and progress of an adaptive separating cut remain separate obligations."⟩,
+  ⟨9407, provedRefined, [``s007_decode_penalty, ``s007_sat_iff_penalty, ``s007_inner_minimizer, ``s007_star_curvature, ``s007_parity_ray_min],
+    "Sheet 007, Gate C-07. The normalized objective has a sharp sound rounding threshold for arbitrary box points. The sheet’s common stationary pair bound and dimension-independent stiffness argument omit the triple coupling."⟩,
+  ⟨9408, partlyProved, [``s006_sat_iff_below_eleven, ``s006_diagonal_degree_six, ``s111_claim137_manders_adleman_iff, ``pnp_layer41_thm15_manders_adleman_crt_prime_divisor_congruence_lock, ``s007_prime_power_obstruction],
+    "Sheet 007, Gate C-08. The actual squared width-three clause polynomial has degree six. Finite search, zero-set equivalence and a necessary congruence hold. The proposed efficient interval-root solver is missing."⟩,
+  ⟨9409, partlyProved, [``pnp_unified_thm14_single_reality_physical_to_clay_tm_composition, ``pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound],
+    "Sheet 007, Gate C-09. Polynomial bounds compose given a uniform generator, bit-cost simulation and bounded run. The gate supplies no such complete solver implementation."⟩,
+  ⟨9410, partlyProved, [``pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone, ``s134_capstone_one_inverse_polynomial_scalar, ``s007_sat_iff_penalty],
+    "Sheet 007, Gate C-10. The paths compose conditionally. An unconditional uniform polynomial SAT decider or a general lower bound remains open."⟩,
+  ⟨9451, proved, [``s007_anneal_mono, ``s007_high_temperature, ``s007_low_temperature, ``s007_project_offset, ``s007_two_clause_offset],
+    "Sheet 007, Normalized annealing and endpoint limits. Reconstructs the mathematical result described in Sonnet M34 independently. The normalized softmax increases from mean to maximum. A two-clause vector rules out an absolute one-eighth bound for every clause."⟩,
+  ⟨9452, proved, [``s007_local_minorant, ``s007_uniform_loss, ``s007_loss_attained, ``s007_decode_penalty, ``s007_decoding_threshold_attained, ``s007_sat_iff_penalty, ``s007_power16_offset, ``s007_infimum_decides],
+    "Sheet 007, Sharp penalty decoding and constant decision gap. Completing squares gives a sharp wrong-sign threshold of 15/128. For at least two clauses and b=m^16 a satisfying lift costs 1/16. Unsatisfiable cost is everywhere at least 15/128."⟩,
+  ⟨9453, proved, [``s007_parity_formula, ``s007_parity_is_one_xor, ``s007_parity_raw_score, ``s007_parity_stationary, ``s007_parity_hessian, ``s007_curvature_squares, ``s007_parity_curvature_pos, ``s007_curvature_threshold, ``s007_parity_ray_min, ``s007_parity_better],
+    "Sheet 007, Satisfiable stationary parity example. The explicit parity formula has a point of zero first derivative in all directions. Every nonzero direction has positive second derivative exactly above beta=4/15. A satisfying lift improves its cost by 63/512."⟩,
+  ⟨9454, partlyProved, [``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions, ``s141_body_segment_descent],
+    "Sheet 007, Orthogonal-cut follow-up to Sheet 006 rows 8765, 8783 and 8788. An orthogonality budget applies to the directions produced. A nonzero orthogonal direction does not imply a cut retains a satisfying vertex. No uniform separation algorithm follows."⟩,
+  ⟨9455, receipt, [],
+    "Sheet 007, Reported historical totals, benchmark and reception. Part IV cites counts, an earlier Rust benchmark and historical reception. The sheet includes no execution log or Rust source for that benchmark."⟩,
+  ⟨9456, definitionEncoded, [``pnp_layer41_thm18_ten_gate_practical_proof_program_coverage_count, ``pnp_layer41_thm19_one_hundred_twenty_projectC_and_625_total_theorem_milestone],
+    "Sheet 007, The ten-gate incidence list. The index expands the exact citation ranges gate by gate and counts their union; arithmetic on gate totals alone cannot verify coverage of all 120 historical handles."⟩,
+  ⟨9457, proved, [``s007_affine_free, ``s007_penalty_dual_gap, ``s007_weak_duality, ``s007_inner_global_certificate],
+    "Sheet 007, Certificate for optimizing the auxiliary coordinates. At fixed spins an explicit simplex dual gives a certified lower bound. The exact primal-dual gap splits into scaled relative entropy and a quadratic residual. Satisfying the residual balance at Gibbs weights certifies the global auxiliary optimum with quadratic growth."⟩,
+  ⟨9458, proved, [``s007_raw_scale, ``s007_raw_wrong_cost, ``s007_raw_wrong_as_cheap],
+    "Sheet 007, Literal natural-log penalty and the normalization correction. With fixed raw penalty two, repeated positive clauses have a wrongly rounded point whose cost is log m plus 2 minus beta/8, at most the cost of the satisfying Boolean lift once beta is at least 16. Multiplying the penalty by beta restores equivalence to the normalized objective."⟩,
+  ⟨9459, proved, [``s007_objective_is_inner, ``s007_inner_error_certificate, ``s007_clause_slope_sq, ``s007_variance_range, ``s007_line_variance, ``s007_slice_curvature],
+    "Sheet 007, Fixed-spin error certificate and conditioning. The squared residual gradient divided by four mu upper-bounds fixed-spin global suboptimality. At fixed spins the residual-coordinate curvature lies between 2 mu and 2 mu + 7 beta/64 per unit direction, even with shared auxiliaries."⟩,
 ]
 ```
 
@@ -19873,6 +20099,642 @@ theorem Sheet002.one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_de
     (L_bc (N₂ ^ c_deg) - L_bc (N₁ ^ c_deg)) / (L_bc N₂ - L_bc N₁) = c_deg := …(proof omitted)
 ```
 
+### #1709 `pnp_layer41_thm6_zero_segre_residuals_give_exact_clause_equality` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm6_zero_segre_residuals_give_exact_clause_equality
+    (q₁ q₂ q₃ y₁ y₂ y₃ y₁₂ y₂₃ y₁₃ y₁₂₃ : ℝ)
+    (h12 : y₁₂ - y₁ * y₂ = 0) (h23 : y₂₃ - y₂ * y₃ = 0)
+    (h13 : y₁₃ - y₁ * y₃ = 0) (h123 : y₁₂₃ - y₁ * y₂ * y₃ = 0) :
+    1 - (q₁ * y₁ + q₂ * y₂ + q₃ * y₃) +
+      (q₁ * q₂ * y₁₂ + q₂ * q₃ * y₂₃ + q₁ * q₃ * y₁₃) -
+      (q₁ * q₂ * q₃ * y₁₂₃) =
+    (1 - q₁ * y₁) * (1 - q₂ * y₂) * (1 - q₃ * y₃) := …(proof omitted)
+```
+
+### #1710 `pnp_layer41_thm7_legendre_fenchel_gibbs_kl_divergence_identity` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm7_legendre_fenchel_gibbs_kl_divergence_identity
+    (M : ℕ) (a E_m Λ_a Λ_astar : Fin M → ℝ) (V_bc : ℝ)
+    (h_prob_simplex : ∑ m : Fin M, a m = 1)
+    (h_gibbs_log_def : ∀ m : Fin M, Λ_astar m = E_m m - V_bc) :
+    let F_helmholtz := (∑ m : Fin M, (a m) * (E_m m)) - (∑ m : Fin M, (a m) * (Λ_a m))
+    let D_KL_bc := ∑ m : Fin M, (a m) * (Λ_a m - Λ_astar m)
+    V_bc - F_helmholtz = D_KL_bc := …(proof omitted)
+```
+
+### #1711 `pnp_layer41_thm8_gibbs_distribution_attains_exact_variational_maximum` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm8_gibbs_distribution_attains_exact_variational_maximum
+    (M : ℕ) (astar E_m Λ_astar : Fin M → ℝ) (V_bc : ℝ)
+    (h_prob : ∑ m : Fin M, astar m = 1)
+    (h_gibbs : ∀ m : Fin M, Λ_astar m = E_m m - V_bc) :
+    let F_at_astar := (∑ m : Fin M, (astar m) * (E_m m)) - (∑ m : Fin M, (astar m) * (Λ_astar m))
+    V_bc - F_at_astar = 0 ∧ F_at_astar = V_bc := …(proof omitted)
+```
+
+### #1712 `pnp_layer41_thm9_variational_optimality_of_closed_form_softmax` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm9_variational_optimality_of_closed_form_softmax
+    (M : ℕ) (kl_term : Fin M → ℝ) (V_bc F_a : ℝ)
+    (h_diff : V_bc - F_a = ∑ m : Fin M, kl_term m)
+    (h_term_nonneg : ∀ m : Fin M, 0 ≤ kl_term m) :
+    F_a ≤ V_bc := …(proof omitted)
+```
+
+### #1713 `pnp_layer41_thm10_dual_base_shannon_entropy_scale_transformation` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm10_dual_base_shannon_entropy_scale_transformation
+    (H_nat ln_c S_bc : ℝ) (hc : ln_c ≠ 0) (hS : S_bc ≠ 0) :
+    let H_bc := H_nat / (ln_c * S_bc)
+    (ln_c * S_bc) * H_bc = H_nat := …(proof omitted)
+```
+
+### #1714 `pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero
+    (v_dot_w w_dot_w : ℝ) (hw_nonzero : w_dot_w ≠ 0) :
+    let coeff := v_dot_w / w_dot_w
+    let proj_v_dot_w := v_dot_w - coeff * w_dot_w
+    proj_v_dot_w = 0 := …(proof omitted)
+```
+
+### #1715 `pnp_layer41_thm12_actual_matrix_mulvec_two_sparse_hessian_negative_curvature` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm12_actual_matrix_mulvec_two_sparse_hessian_negative_curvature
+    (H₁₂ s_sign : ℝ) (h_nz : H₁₂ ≠ 0) (h_sign : H₁₂ * s_sign = -|H₁₂|) :
+    let H_sub : Matrix (Fin 2) (Fin 2) ℝ := !![0, H₁₂; H₁₂, 0]
+    let v : Fin 2 → ℝ := ![1, s_sign]
+    dotProduct v (H_sub.mulVec v) = -2 * |H₁₂| ∧
+    dotProduct v (H_sub.mulVec v) < 0 := …(proof omitted)
+```
+
+### #1716 `pnp_layer41_thm13_actual_matrix_multilinear_hessian_trace_zero` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm13_actual_matrix_multilinear_hessian_trace_zero
+    (N : ℕ) (H : Matrix (Fin N) (Fin N) ℝ)
+    (h_zero_diag : ∀ i : Fin N, H i i = 0) :
+    H.trace = 0 := …(proof omitted)
+```
+
+### #1717 `pnp_layer41_thm14_monomial_dimension_crossover_at_n3_and_n4` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm14_monomial_dimension_crossover_at_n3_and_n4 :
+    (1 + 3 + 3 + 1 : ℕ) = 2 ^ 3 ∧
+    (1 + 4 + 6 + 4 : ℕ) = 15 ∧ (15 : ℕ) < 2 ^ 4 := …(proof omitted)
+```
+
+### #1718 `pnp_layer41_thm15_manders_adleman_crt_prime_divisor_congruence_lock` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm15_manders_adleman_crt_prime_divisor_congruence_lock
+    (α β γ p x y k_p : ℕ)
+    (h_dioph : α * (x ^ 2) + β * y = γ)
+    (h_p_div_beta : β = p * k_p) :
+    p ∣ (γ - α * (x ^ 2)) := …(proof omitted)
+```
+
+### #1719 `pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound
+    (N1 D3_N : ℕ) (h_cubic : D3_N ≤ N1 ^ 3) :
+    D3_N ^ 2 ≤ N1 ^ 6 := …(proof omitted)
+```
+
+### #1720 `pnp_layer41_thm17_quarter_lp_and_quarter_segre_yields_sixteenth_energy` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm17_quarter_lp_and_quarter_segre_yields_sixteenth_energy
+    (L_m eight_C_m : ℝ)
+    (h_lp : L_m ≤ 1 / 4)
+    (h_seg : eight_C_m - L_m ≤ 1 / 4) :
+    eight_C_m / 8 ≤ 1 / 16 ∧ eight_C_m / 8 < 1 / 8 := …(proof omitted)
+```
+
+### #1721 `pnp_layer41_thm18_ten_gate_practical_proof_program_coverage_count` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm18_ten_gate_practical_proof_program_coverage_count :
+    (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 : ℕ) = 10 := …(proof omitted)
+```
+
+### #1722 `pnp_layer41_thm19_one_hundred_twenty_projectC_and_625_total_theorem_milestone` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm19_one_hundred_twenty_projectC_and_625_total_theorem_milestone :
+    (20 + 20 + 20 + 20 + 20 + 20 = 120) ∧ (505 + 120 = 625) := …(proof omitted)
+```
+
+### #1723 `pnp_layer41_thm20_the_120th_projectC_practical_gates_grand_capstone` — PROVED — ASI
+```lean
+theorem pnp_layer41_thm20_the_120th_projectC_practical_gates_grand_capstone
+    -- 1. Gate C-07 (`μ = 2` Penalty Lock & 4-Term Segre Rounding):
+    (δ_α grad_sum_α L_m_Y eight_C_m e₁ e₂ e₃ e₄ : ℝ)
+    (h_stat : 2 * (2 : ℝ) * δ_α = grad_sum_α)
+    (h_gibbs_b : |grad_sum_α| ≤ 1 / 8)
+    (h_lp : L_m_Y ≤ 1 / 4)
+    (h_dec : eight_C_m - L_m_Y = e₁ + e₂ + e₃ - e₄)
+    (he1 : |e₁| ≤ 1 / 32) (he2 : |e₂| ≤ 1 / 32)
+    (he3 : |e₃| ≤ 1 / 32) (he4 : |e₄| ≤ 1 / 32)
+    -- 2. Gate C-01 (Legendre-Fenchel Gibbs KL Duality):
+    (M : ℕ) (a E_m Λ_a Λ_astar : Fin M → ℝ) (V_bc : ℝ)
+    (h_simp : ∑ m : Fin M, a m = 1)
+    (h_glog : ∀ m : Fin M, Λ_astar m = E_m m - V_bc)
+    -- 3. Gate C-03 & C-06 (Actual Matrix 2-Sparse Hessian & Krylov Projection):
+    (H₁₂ s_sign v_dot_w w_dot_w : ℝ)
+    (hH_nz : H₁₂ ≠ 0) (h_sgn : H₁₂ * s_sign = -|H₁₂|) (hw_nz : w_dot_w ≠ 0) :
+    let H_sub : Matrix (Fin 2) (Fin 2) ℝ := !![0, H₁₂; H₁₂, 0]
+    let v_pair : Fin 2 → ℝ := ![1, s_sign]
+    -- Complete 120-Theorem Project-C Verified Output:
+    (|δ_α| ≤ 1 / 32 ∧ |δ_α| < 1 / 8) ∧
+    (eight_C_m / 8 < 1 / 8) ∧
+    (V_bc - ((∑ m : Fin M, (a m) * (E_m m)) - (∑ m : Fin M, (a m) * (Λ_a m))) =
+      ∑ m : Fin M, (a m) * (Λ_a m - Λ_astar m)) ∧
+    (dotProduct v_pair (H_sub.mulVec v_pair) = -2 * |H₁₂| ∧
+      dotProduct v_pair (H_sub.mulVec v_pair) < 0) ∧
+    (v_dot_w - (v_dot_w / w_dot_w) * w_dot_w = 0) := …(proof omitted)
+```
+
+### #1724 `s007_uniform` — PROVED — Codex
+```lean
+theorem s007_uniform {m : ℕ} (hm : 0 < m) : s007Simplex (s007Uniform m) := …(proof omitted)
+```
+
+### #1725 `s007_Z_pos` — PROVED — Codex
+```lean
+theorem s007_Z_pos {m : ℕ} (hm : 0 < m) (β : ℝ) (E : Fin m → ℝ) : 0<∑ i, Real.exp (β*E i) := …(proof omitted)
+```
+
+### #1726 `s007_gibbs_simplex` — PROVED — Codex
+```lean
+theorem s007_gibbs_simplex {m : ℕ} (hm : 0 < m) (β : ℝ) (E : Fin m → ℝ) :
+    s007Simplex (l45Gibbs β E) := …(proof omitted)
+```
+
+### #1727 `s007_log_gibbs` — PROVED — Codex
+```lean
+theorem s007_log_gibbs {m : ℕ} (hm : 0 < m) (β : ℝ) (E : Fin m → ℝ) (i : Fin m) :
+    Real.log (l45Gibbs β E i)=β*E i-l45LogZ β E := …(proof omitted)
+```
+
+### #1728 `s007_kl_point` — PROVED — Codex
+```lean
+theorem s007_kl_point {u v : ℝ} (hu : 0≤u) (hv : 0<v) (h : u≠v) :
+    u-v < u*(Real.log u-Real.log v) := …(proof omitted)
+```
+
+### #1729 `s007_kl_zero_iff` — PROVED — Codex
+```lean
+theorem s007_kl_zero_iff {m : ℕ} (p g : Fin m → ℝ) (hp : s007Simplex p) (hg : s007Simplex g) (hpos : ∀ i,0<g i) :
+    s007KL p g=0 ↔ p=g := …(proof omitted)
+```
+
+### #1730 `s007_gibbs_gap` — PROVED — Codex
+```lean
+theorem s007_gibbs_gap {m : ℕ} (hm : 0 < m) {β : ℝ} (hβ : 0<β) (E p : Fin m → ℝ) (hp : s007Simplex p) :
+    l45LogZ β E/β-l45Free β E p=s007KL p (l45Gibbs β E)/β := …(proof omitted)
+```
+
+### #1731 `s007_free_eq_iff` — PROVED — Codex
+```lean
+theorem s007_free_eq_iff {m : ℕ} (hm : 0 < m) {β : ℝ} (hβ : 0<β) (E p : Fin m → ℝ) (hp : s007Simplex p) :
+    l45Free β E p=l45LogZ β E/β ↔ p=l45Gibbs β E := …(proof omitted)
+```
+
+### #1732 `s007_center_free` — PROVED — Codex
+```lean
+theorem s007_center_free {m : ℕ} (β : ℝ) (hb : 0<β) (E p : Fin m → ℝ) (hp : s007Simplex p) :
+    l45Free β E p-Real.log m/β=(∑ i,p i*E i)-s007KL p (s007Uniform m)/β := …(proof omitted)
+```
+
+### #1733 `s007_anneal_test` — PROVED — Codex
+```lean
+theorem s007_anneal_test {m : ℕ} (hm : 0 < m) {β : ℝ} (hb : 0<β) (E p : Fin m → ℝ) (hp : s007Simplex p) :
+    (∑ i,p i*E i)-s007KL p (s007Uniform m)/β ≤ s007Anneal β E := …(proof omitted)
+```
+
+### #1734 `s007_anneal_at_gibbs` — PROVED — Codex
+```lean
+theorem s007_anneal_at_gibbs {m : ℕ} (hm : 0 < m) {β : ℝ} (hb : 0<β) (E : Fin m → ℝ) :
+    s007Anneal β E=(∑ i,l45Gibbs β E i*E i)-s007KL (l45Gibbs β E) (s007Uniform m)/β := …(proof omitted)
+```
+
+### #1735 `s007_anneal_mono` — PROVED — Codex
+```lean
+theorem s007_anneal_mono {m : ℕ} (hm : 0 < m) (E : Fin m → ℝ) {a b : ℝ} (ha : 0<a) (hab : a≤b) :
+    s007Anneal a E ≤ s007Anneal b E := …(proof omitted)
+```
+
+### #1736 `s007_mean_le` — PROVED — Codex
+```lean
+theorem s007_mean_le {m : ℕ} (hm : 0 < m) {β : ℝ} (hb : 0<β) (E : Fin m → ℝ) :
+    (∑ i,E i)/(m:ℝ) ≤ s007Anneal β E := …(proof omitted)
+```
+
+### #1737 `s007_le_gibbs_mean` — PROVED — Codex
+```lean
+theorem s007_le_gibbs_mean {m : ℕ} (hm : 0 < m) {β : ℝ} (hb : 0<β) (E : Fin m → ℝ) :
+    s007Anneal β E ≤ ∑ i,l45Gibbs β E i*E i := …(proof omitted)
+```
+
+### #1738 `s007_max_bounds` — PROVED — Codex
+```lean
+theorem s007_max_bounds {m : ℕ} (hm : 0 < m) {β : ℝ} (hb : 0<β) (E : Fin m → ℝ) (j : Fin m) (h : ∀ i,E i≤E j) :
+    E j-Real.log m/β ≤ s007Anneal β E ∧ s007Anneal β E ≤ E j := …(proof omitted)
+```
+
+### #1739 `s007_high_temperature` — PROVED — Codex
+```lean
+theorem s007_high_temperature {m : ℕ} (hm : 0 < m) (E : Fin m → ℝ) :
+    Tendsto (fun t => s007Anneal t E) (𝓝[>] (0:ℝ)) (𝓝 ((∑ i,E i)/(m:ℝ))) := …(proof omitted)
+```
+
+### #1740 `s007_low_temperature` — PROVED — Codex
+```lean
+theorem s007_low_temperature {m : ℕ} (hm : 0 < m) (E : Fin m → ℝ) (j : Fin m) (hj : ∀ i,E i≤E j) :
+    Tendsto (fun t => s007Anneal t E) atTop (𝓝 (E j)) := …(proof omitted)
+```
+
+### #1741 `s007_project_offset` — PROVED — Codex
+```lean
+theorem s007_project_offset {m : ℕ} {b : ℝ} (hb : 1<b) (E : Fin m → ℝ) :
+    Real.logb b (∑ i,b^E i)=s007Anneal (Real.log b) E+Real.logb b m := …(proof omitted)
+```
+
+### #1742 `s007_two_clause_offset` — PROVED — Codex
+```lean
+/-- The error estimate for the maximum does not give symmetric closeness to the smaller clause. -/
+theorem s007_two_clause_offset :
+    7/8 ≤ s007Anneal (8*Real.log 2) (![0,1] : Fin 2 → ℝ) := …(proof omitted)
+```
+
+### #1743 `s007_one_kl_term_negative` — PROVED — Codex
+```lean
+theorem s007_one_kl_term_negative : (1/4:ℝ)*(Real.log (1/4)-Real.log (1/2)) < 0 := …(proof omitted)
+```
+
+### #1744 `s007_prime_power_obstruction` — PROVED — Codex
+```lean
+theorem s007_prime_power_obstruction :
+    (0:ℕ)^2 % 2=2 % 2 ∧ ∀ x : Fin 4, x.val^2 % 4 ≠ 2 % 4 := …(proof omitted)
+```
+
+### #1745 `s007_lift_expansion` — PROVED — Codex
+```lean
+theorem s007_lift_expansion (q x : Fin 3 → ℝ) (u v w t : ℝ) :
+    (1-(q 0*x 0+q 1*x 1+q 2*x 2)+(q 0*q 1*u+q 1*q 2*v+q 0*q 2*w)-q 0*q 1*q 2*t)/8 =
+    ((1-q 0*x 0)*(1-q 1*x 1)*(1-q 2*x 2))/8+
+      ∑ i,s007Coeff q (x 2) i*(![u-x 0*x 1,v-x 1*x 2,w-x 0*x 2,t-u*x 2] i) := …(proof omitted)
+```
+
+### #1746 `s007_coeff_norm` — PROVED — Codex
+```lean
+theorem s007_coeff_norm (q : Fin 3 → ℝ) (z : ℝ) (h : ∀ k,q k=1 ∨ q k= -1) :
+    (∑ i,(s007Coeff q z i)^2)=((1-q 2*z)^2+3)/64 := …(proof omitted)
+```
+
+### #1747 `s007_square_minorant` — PROVED — Codex
+```lean
+theorem s007_square_minorant (a r μ : ℝ) (hμ : 0 < μ) : -(a^2)/(4*μ) ≤ a*r+μ*r^2 := …(proof omitted)
+```
+
+### #1748 `s007_local_minorant` — PROVED — Codex
+```lean
+theorem s007_local_minorant {A : Type*} [Fintype A] (idx : Fin 4 → A) (hi : Function.Injective idx)
+    (c : Fin 4 → ℝ) (r : A → ℝ) {μ : ℝ} (hμ : 0 < μ) :
+    -(∑ i,(c i)^2)/(4*μ) ≤ (∑ i,c i*r (idx i)) + μ*∑ a,(r a)^2 := …(proof omitted)
+```
+
+### #1749 `s007_clause_majorized` — PROVED — Codex
+```lean
+theorem s007_clause_majorized {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (hi : ∀ j,Function.Injective (idx j)) {b μ : ℝ} (hb : 1<b) (hμ : 0 < μ) (x : Fin n → ℝ) (r : A → ℝ) (j : Fin m) :
+    F.toSystem.clauseEnergy x j-((1-F.toSystem.q j 2*x (F.toSystem.v j 2))^2+3)/(256*μ) ≤
+      s007Objective F idx b μ x r := …(proof omitted)
+```
+
+### #1750 `s007_uniform_loss` — PROVED — Codex
+```lean
+theorem s007_uniform_loss {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (hi : ∀ j,Function.Injective (idx j)) {b μ : ℝ} (hb : 1<b) (hμ : 0 < μ)
+    (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) (r : A → ℝ) (j : Fin m) :
+    F.toSystem.clauseEnergy x j-7/(256*μ) ≤ s007Objective F idx b μ x r := …(proof omitted)
+```
+
+### #1751 `s007_wrong_sign_cost` — PROVED — Codex
+```lean
+theorem s007_wrong_sign_cost (a d t : ℝ) (ha : 1≤a) (hd : 1≤d) (ht : 1≤t) (ht2 : t≤2) :
+    (15:ℝ)/128 ≤ a*d*t/8-(t^2+3)/512 := …(proof omitted)
+```
+
+### #1752 `s007_decode_penalty` — PROVED — Codex
+```lean
+theorem s007_decode_penalty {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (hi : ∀ j,Function.Injective (idx j)) {b : ℝ} (hb : 1<b)
+    (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) (r : A → ℝ)
+    (hit : s007Objective F idx b 2 x r < 15/128) : ∀ j,F.toSystem.ClauseSat (signVertex x) j := …(proof omitted)
+```
+
+### #1753 `s007_sat_iff_penalty` — PROVED — Codex
+```lean
+theorem s007_sat_iff_penalty {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (hi : ∀ j,Function.Injective (idx j)) {b : ℝ} (hb : 1<b) (hoff : Real.logb b m < 15/128) :
+    F.satisfiable ↔ ∃ x r,(∀ i,InBox (x i)) ∧ s007Objective F idx b 2 x r < 15/128 := …(proof omitted)
+```
+
+### #1754 `s007_power16_offset` — PROVED — Codex
+```lean
+theorem s007_power16_offset {m : ℕ} (hm : 2 ≤ m) : Real.logb ((m:ℝ)^16) m=1/16 := …(proof omitted)
+```
+
+### #1755 `s007_loss_attained` — PROVED — Codex
+```lean
+theorem s007_loss_attained :
+    let c := s007Coeff (fun _ => 1) (-1)
+    (∑ i : Fin 4,c i*(-c i/4))+2*∑ i : Fin 4,(-c i/4)^2= -7/512 := …(proof omitted)
+```
+
+### #1756 `s007_weighted_bound` — PROVED — Codex
+```lean
+theorem s007_weighted_bound {m : ℕ} (p z : Fin m → ℝ) (hn : ∀ j,0≤p j) (hs : ∑ j,p j=1)
+    (B : ℝ) (hb : ∀ j,|z j|≤B) : |∑ j,p j*z j|≤B := …(proof omitted)
+```
+
+### #1757 `s007_residual_line` — PROVED — Codex
+```lean
+/-- Along an affine line of residual coordinates the derivative uses the actual Gibbs weights. -/
+theorem s007_residual_line {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (hm : 0 < m)
+    (idx : Fin m → Fin 4 → A) {b : ℝ} (hb : 1<b) (μ : ℝ) (x : Fin n → ℝ) (r d : A → ℝ) :
+    HasDerivAt (fun t => s007Objective F idx b μ x (fun a => r a+t*d a))
+      ((∑ j,astraB_weight b (s007LiftScore F idx x r) j*
+        ∑ i,s007Coeff (F.toSystem.q j) (x (F.toSystem.v j 2)) i*d (idx j i))+
+        μ*∑ a,2*r a*d a) 0 := …(proof omitted)
+```
+
+### #1758 `s007_pair_penalty_derivative` — PROVED — Codex
+```lean
+theorem s007_pair_penalty_derivative (μ x y z u t : ℝ) :
+    HasDerivAt (fun a => μ*((a-x*y)^2+(t-a*z)^2))
+      (2*μ*((u-x*y)-z*(t-u*z))) u := …(proof omitted)
+```
+
+### #1759 `s007_inner_square_identity` — PROVED — Codex
+```lean
+/-- The single clause with base (0,0,-1) has an exact unconstrained minimum in all four lift slots. -/
+theorem s007_inner_square_identity (u v w t : ℝ) :
+    (2+u+v+w-t)/8+2*(u^2+v^2+w^2+(t+u)^2) = 121/512+
+      2*((u+1/16)^2+(v+1/32)^2+(w+1/32)^2+(t+u-1/32)^2) := …(proof omitted)
+```
+
+### #1760 `s007_inner_minimizer` — PROVED — Codex
+```lean
+theorem s007_inner_minimizer :
+    IsLeast {J : ℝ | ∃ u v w t : ℝ, J=(2+u+v+w-t)/8+2*(u^2+v^2+w^2+(t+u)^2)} (121/512) ∧
+    1/32 < |(-1/16:ℝ)| := …(proof omitted)
+```
+
+### #1761 `s007_star_penalty` — PROVED — Codex
+```lean
+/-- One shared pair with k triple children gives stiffness linear in its fan-out. -/
+theorem s007_star_penalty (k : ℕ) (μ u : ℝ) :
+    μ*(u^2+∑ _ : Fin k,(0-u*1)^2)=μ*(1+k)*u^2 := …(proof omitted)
+```
+
+### #1762 `s007_star_curvature` — PROVED — Codex
+```lean
+theorem s007_star_curvature (k : ℕ) (μ A t h : ℝ) :
+    let J := fun u : ℝ => A+u/8+μ*(u^2+∑ _ : Fin k,(0-u*1)^2)
+    J (t+h)+J (t-h)-2*J t=2*μ*(1+k)*h^2 := …(proof omitted)
+```
+
+### #1763 `s007_decoding_threshold_attained` — PROVED — Codex
+```lean
+/-- The strict decoder threshold is attained with an incorrect rounding, even with three distinct variables. -/
+theorem s007_decoding_threshold_attained {b : ℝ} (hb : 1<b) :
+    let F : Formula3 3 1 := fun _ => (id, fun _ => false)
+    let r : Fin 4 → ℝ := ![-1/32,-1/32,-1/32,1/32]
+    s007Objective F (fun _ => id) b 2 (fun _ => 0) r = 15/128 ∧
+      ¬F.toSystem.ClauseSat (signVertex (fun _ => 0)) 0 := …(proof omitted)
+```
+
+### #1764 `s007_stationary_residual_bound` — PROVED — Codex
+```lean
+theorem s007_stationary_residual_bound {m : ℕ} (p c : Fin m → ℝ) (r B : ℝ)
+    (hn : ∀ j,0 ≤ p j) (hs : ∑ j,p j=1) (hB : ∀ j,|c j|≤B)
+    (stat : (∑ j,p j*c j)+4*r=0) : |r|≤B/4 := …(proof omitted)
+```
+
+### #1765 `s007_walsh_sums` — PROVED — Codex
+```lean
+theorem s007_walsh_sums (d : Fin 7 → ℝ) :
+    (∑ i,s007ParitySlope d i)=0 ∧ (∑ i,(s007ParitySlope d i)^2)=
+    ((d 4-d 0)^2+(d 5-d 1)^2+(d 3-d 2)^2)/16 := …(proof omitted)
+```
+
+### #1766 `s007_parity_line` — PROVED — Codex
+```lean
+theorem s007_parity_line {β : ℝ} (hb : 0 < β) (d : Fin 7 → ℝ) (t : ℝ) :
+    s007ParityCost β (s007ParityRay d t) = g140 β (fun _ => 0) (s007ParitySlope d) t+
+      s007Poly (s007B d) (s007C d) (s007D d) t := …(proof omitted)
+```
+
+### #1767 `s007_poly_der` — PROVED — Codex
+```lean
+theorem s007_poly_der (B C D t : ℝ) : HasDerivAt (s007Poly B C D) (s007PolyD B C D t) t := …(proof omitted)
+```
+
+### #1768 `s007_poly_second` — PROVED — Codex
+```lean
+theorem s007_poly_second (B C D : ℝ) : HasDerivAt (s007PolyD B C D) (2*B) 0 := …(proof omitted)
+```
+
+### #1769 `s007_parity_der` — PROVED — Codex
+```lean
+theorem s007_parity_der {β : ℝ} (hb : 0 < β) (d : Fin 7 → ℝ) (t : ℝ) :
+    HasDerivAt (fun h => s007ParityCost β (s007ParityRay d h))
+      (P140 β (fun _ => 0) (s007ParitySlope d) t/S140 β (fun _ => 0) (s007ParitySlope d) t+
+        s007PolyD (s007B d) (s007C d) (s007D d) t) t := …(proof omitted)
+```
+
+### #1770 `s007_parity_stationary` — PROVED — Codex
+```lean
+theorem s007_parity_stationary {β : ℝ} (hb : 0 < β) (d : Fin 7 → ℝ) :
+    HasDerivAt (fun h => s007ParityCost β (s007ParityRay d h)) 0 0 := …(proof omitted)
+```
+
+### #1771 `s007_parity_hessian` — PROVED — Codex
+```lean
+theorem s007_parity_hessian {β : ℝ} (hb : 0 < β) (d : Fin 7 → ℝ) :
+    HasDerivAt (deriv (fun h => s007ParityCost β (s007ParityRay d h))) (s007Curv β d) 0 := …(proof omitted)
+```
+
+### #1772 `s007_curvature_squares` — PROVED — Codex
+```lean
+theorem s007_curvature_squares (β : ℝ) (d : Fin 7 → ℝ) :
+    s007Curv β d = β/64*((d 4-d 0)^2+(d 5-d 1)^2)+4*((d 4)^2+(d 5)^2+(d 6)^2)+
+      (15/4)*(d 3-(d 2-d 3)/30)^2+(β/64-1/240)*(d 2-d 3)^2 := …(proof omitted)
+```
+
+### #1773 `s007_parity_curvature_pos` — PROVED — Codex
+```lean
+theorem s007_parity_curvature_pos {β : ℝ} (hb : 4/15 < β) (d : Fin 7 → ℝ) (hd : d≠0) :
+    0 < s007Curv β d := …(proof omitted)
+```
+
+### #1774 `s007_parity_better` — PROVED — Codex
+```lean
+theorem s007_parity_better {β : ℝ} (hb : 0 < β) :
+    s007ParityCost β (s007ParityRay 0 0) = s007ParityCost β (fun _ => 1)+63/512 := …(proof omitted)
+```
+
+### #1775 `s007_curvature_threshold` — PROVED — Codex
+```lean
+theorem s007_curvature_threshold (β : ℝ) :
+    s007Curv β (![0,0,31,1,0,0,0] : Fin 7 → ℝ) = (225/16)*(β-4/15) := …(proof omitted)
+```
+
+### #1776 `s007_parity_formula` — PROVED — Codex
+```lean
+theorem s007_parity_formula : s007ParityFormula.satBy (fun _ => true) ∧
+    ¬s007ParityFormula.satBy (fun _ => false) := …(proof omitted)
+```
+
+### #1777 `s007_parity_raw_score` — PROVED — Codex
+```lean
+theorem s007_parity_raw_score (y : Fin 7 → ℝ) (j : Fin 4) :
+    let q := s007ParityFormula.toSystem.q j
+    s007ParityScore y j = (1-q 0*y 0-q 1*y 1-q 2*y 2+q 0*q 1*y 3+q 1*q 2*y 4+
+      q 0*q 2*y 5-q 0*q 1*q 2*y 6)/8 := …(proof omitted)
+```
+
+### #1778 `s007_parity_ray_min` — PROVED — Codex
+```lean
+theorem s007_parity_ray_min {β : ℝ} (hb : 4/15 < β) (d : Fin 7 → ℝ) (hd : d≠0) :
+    IsLocalMin (fun t => s007ParityCost β (s007ParityRay d t)) 0 := …(proof omitted)
+```
+
+### #1784 `s007_parity_is_one_xor` — PROVED — Codex
+```lean
+/-- Construct 2 can recognize this particular local obstruction as one affine parity equation. -/
+theorem s007_parity_is_one_xor :
+    ∀ a : Fin 3 → Bool, s007ParityFormula.satBy a ↔ xor (xor (a 0) (a 1)) (a 2)=true := …(proof omitted)
+```
+
+### #1779 `s007_affine_free` — PROVED — Codex
+```lean
+theorem s007_affine_free {β : ℝ} (hb : 0 < β) (e p : Fin m → ℝ) (c : Fin m → A → ℝ) (r : A → ℝ) :
+    l45Free β (s007Affine e c r) p = l45Free β e p+∑ a,s007MeanCoeff c p a*r a := …(proof omitted)
+```
+
+### #1780 `s007_penalty_dual_gap` — PROVED — Codex
+```lean
+/-- Exact primal-dual gap. Both error terms can be evaluated at a candidate pair. -/
+theorem s007_penalty_dual_gap (hm : 0 < m) {β μ : ℝ} (hb : 0 < β) (hμ : 0 < μ)
+    (e p : Fin m → ℝ) (c : Fin m → A → ℝ) (r : A → ℝ) (hp : s007Simplex p) :
+    s007Inner β μ e c r-s007Dual β μ e c p =
+      s007KL p (l45Gibbs β (s007Affine e c r))/β+μ*∑ a,(r a+s007MeanCoeff c p a/(2*μ))^2 := …(proof omitted)
+```
+
+### #1781 `s007_weak_duality` — PROVED — Codex
+```lean
+theorem s007_weak_duality (hm : 0 < m) {β μ : ℝ} (hb : 0 < β) (hμ : 0 < μ) (e p : Fin m → ℝ)
+    (c : Fin m → A → ℝ) (r : A → ℝ) (hp : s007Simplex p) :
+    s007Dual β μ e c p ≤ s007Inner β μ e c r := …(proof omitted)
+```
+
+### #1782 `s007_inner_global_certificate` — PROVED — Codex
+```lean
+theorem s007_inner_global_certificate (hm : 0 < m) {β μ : ℝ} (hb : 0 < β) (hμ : 0 < μ)
+    (e : Fin m → ℝ) (c : Fin m → A → ℝ) (r : A → ℝ)
+    (stat : ∀ a,r a= -s007MeanCoeff c (l45Gibbs β (s007Affine e c r)) a/(2*μ)) :
+    ∀ z,s007Inner β μ e c r+μ*∑ a,(z a-r a)^2 ≤ s007Inner β μ e c z := …(proof omitted)
+```
+
+### #1785 `s007_inner_error_certificate` — PROVED — Codex
+```lean
+/-- The primal-dual gap at the Gibbs distribution is the squared residual gradient. -/
+theorem s007_inner_error_certificate (hm : 0 < m) {β μ : ℝ} (hb : 0 < β) (hμ : 0 < μ)
+    (e : Fin m → ℝ) (c : Fin m → A → ℝ) (r z : A → ℝ) :
+    let p := l45Gibbs β (s007Affine e c r)
+    s007Inner β μ e c r-s007Inner β μ e c z ≤
+      (∑ a,(2*μ*r a+s007MeanCoeff c p a)^2)/(4*μ) := …(proof omitted)
+```
+
+### #1786 `s007_clause_slope_sq` — PROVED — Codex
+```lean
+theorem s007_clause_slope_sq (q : Fin 3 → ℝ) (z : ℝ) (hq : ∀ i,q i=1 ∨ q i= -1)
+    (hz : InBox z) (idx : Fin 4 → A) (hi : Function.Injective idx) (d : A → ℝ) :
+    (∑ i,s007Coeff q z i*d (idx i))^2 ≤ (7/64)*∑ a,(d a)^2 := …(proof omitted)
+```
+
+### #1787 `s007_variance_range` — PROVED — Codex
+```lean
+theorem s007_variance_range (p s : Fin m → ℝ) (hp : s007Simplex p) (B : ℝ) (hB : ∀ i,(s i)^2≤B) :
+    let v := (∑ i,p i*(s i)^2)-(∑ i,p i*s i)^2
+    0≤v ∧ v≤B := …(proof omitted)
+```
+
+### #1788 `s007_line_variance` — PROVED — Codex
+```lean
+/-- The second derivative of the actual log-sum-exp on each line is beta times a variance. -/
+theorem s007_line_variance (hm : 0 < m) {β : ℝ} (hb : 0 < β) (e s : Fin m → ℝ) (t : ℝ) :
+    let p := l45Gibbs β (fun j => e j+s j*t)
+    deriv (deriv (g140 β e s)) t = β*((∑ j,p j*(s j)^2)-(∑ j,p j*s j)^2) := …(proof omitted)
+```
+
+### #1789 `s007_slice_curvature` — PROVED — Codex
+```lean
+/-- Fixed-spin spectral bounds in residual coordinates, including shared coordinates. -/
+theorem s007_slice_curvature {n : ℕ} (F : Formula3 n m) (hm : 0 < m)
+    (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) (idx : Fin m → Fin 4 → A) (hi : ∀ j,Function.Injective (idx j))
+    {β : ℝ} (hb : 0 < β) (μ : ℝ) (e : Fin m → ℝ) (d : A → ℝ) (t : ℝ) :
+    let s := fun j => ∑ i,s007Coeff (F.toSystem.q j) (x (F.toSystem.v j 2)) i*d (idx j i)
+    let n2 := ∑ a,(d a)^2
+    let h := deriv (deriv (g140 β e s)) t+2*μ*n2
+    2*μ*n2≤h ∧ h≤(2*μ+7*β/64)*n2 := …(proof omitted)
+```
+
+### #1790 `s007_objective_is_inner` — PROVED — Codex
+```lean
+/-- Assemble clause coefficients on a shared residual index and identify the dual model with the formula. -/
+theorem s007_objective_is_inner {n : ℕ} (F : Formula3 n m) [DecidableEq A]
+    (idx : Fin m → Fin 4 → A) (x : Fin n → ℝ) {b : ℝ} (hb : 1<b) (μ : ℝ) (r : A → ℝ) :
+    let c := fun j a => ∑ i,if idx j i=a then s007Coeff (F.toSystem.q j) (x (F.toSystem.v j 2)) i else 0
+    s007Objective F idx b μ x r=s007Inner (Real.log b) μ (F.toSystem.clauseEnergy x) c r := …(proof omitted)
+```
+
+### #1791 `s007_raw_scale` — PROVED — Codex
+```lean
+theorem s007_raw_scale {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m)
+    (idx : Fin m → Fin 4 → A) {b : ℝ} (hb : 1<b) (μ : ℝ) (x : Fin n → ℝ) (r : A → ℝ) :
+    s007RawObjective F idx (Real.log b) (Real.log b*μ) x r=Real.log b*s007Objective F idx b μ x r := …(proof omitted)
+```
+
+### #1792 `s007_raw_wrong_cost` — PROVED — Codex
+```lean
+theorem s007_raw_wrong_cost {m : ℕ} (hm : 0 < m) (β : ℝ) :
+    let idx : Fin m → Fin 4 → Fin 4 := fun _ => id
+    s007RawObjective (s007Copies m) idx β 2 (fun _ => 0) s007HalfResidual =
+      Real.log m+2-β/8 ∧
+    s007RawObjective (s007Copies m) idx β 2 (fun _ => 1) (fun _ => 0) = Real.log m ∧
+    ¬(s007Copies m).toSystem.ClauseSat (signVertex (fun _ => 0)) ⟨0,hm⟩ ∧
+    (s007Copies m).satBy (fun _ => true) := …(proof omitted)
+```
+
+### #1793 `s007_raw_wrong_as_cheap` — PROVED — Codex
+```lean
+theorem s007_raw_wrong_as_cheap {m : ℕ} (hm : 0 < m) {β : ℝ} (hb : 16≤β) :
+    let idx : Fin m → Fin 4 → Fin 4 := fun _ => id
+    s007RawObjective (s007Copies m) idx β 2 (fun _ => 0) s007HalfResidual ≤
+      s007RawObjective (s007Copies m) idx β 2 (fun _ => 1) (fun _ => 0) := …(proof omitted)
+```
+
+### #1794 `s007_infimum_decides` — PROVED — Codex
+```lean
+/-- The complete global-precision implication, phrased on the true real infimum. -/
+theorem s007_infimum_decides {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m)
+    (hm : 2 ≤ m) (idx : Fin m → Fin 4 → A) (hi : ∀ j,Function.Injective (idx j))
+    (estimate : ℝ) :
+    let b := (m:ℝ)^16
+    let costs := {v : ℝ | ∃ x r,(∀ i,InBox (x i)) ∧ v=s007Objective F idx b 2 x r}
+    |estimate-sInf costs| < 7/256 → (F.satisfiable ↔ estimate < 23/256) := …(proof omitted)
+```
+
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
 ```lean
 /-- Ledger ids are pairwise distinct. -/
@@ -19985,4 +20847,14 @@ theorem claimLedger_covers_full_sheet006 :
     (∀ i ∈ List.range' 8765 29, i ∈ claimLedger.map LedgerEntry.id) ∧
     (∀ i ∈ List.range' 8901 20, i ∈ claimLedger.map LedgerEntry.id) ∧
     (∀ i ∈ List.range' 8951 6, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
+```
+
+### #1783 `claimLedger_covers_full_sheet007` — PROVED — Codex
+```lean
+/-- [Codex] Complete claim, offer, gate and extension coverage for the received Layer 41 sheet. -/
+theorem claimLedger_covers_full_sheet007 :
+    (∀ i ∈ [9002,9099,9151,9186,9193,9194,9195,9196,9197,9198,9199,9200,9201], i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 9301 20, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 9401 10, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 9451 9, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
 ```
