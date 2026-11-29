@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheets 001–003
 
-Generated 2026-11-28T22:02:14Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-29T00:40:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 286 |
-| partlyProved | 64 |
-| provedRefined | 47 |
-| openMatter | 30 |
-| receipt | 22 |
-| definitionEncoded | 16 |
+| proved | 304 |
+| partlyProved | 78 |
+| provedRefined | 48 |
+| openMatter | 39 |
+| receipt | 27 |
+| definitionEncoded | 20 |
 | refuted | 10 |
-| **total entries** | **475** |
+| **total entries** | **526** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1535,6 +1535,32 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
     of the energies. |
 | 1820 | `proved` | `pnp_dualbase_dioph_thm1_variable_base_radix_scaling_and_degree_invariance`, `pnp_dualbase_dioph_thm2_dual_base_radix_data_conservation_pde`, `pnp_dualbase_dioph_thm3_tropical_homotopy_sandwich_and_one_eighth_defect_bound`, `pnp_dualbase_dioph_thm4_closed_form_dual_base_softmax_weight_normalization_and_o1_gradient`, `pnp_dualbase_dioph_thm5_multi_base_adelic_prime_channel_capacity_pos`, `pnp_dualbase_dioph_thm6_quartic_diophantine_sum_of_squares_boolean_and_sat_lock`, `pnp_dualbase_dioph_thm7_manders_adleman_two_variable_diophantine_modular_equivalence`, `pnp_dualbase_dioph_thm8_circle_method_major_arc_dominance_guarantees_solution`, `pnp_dualbase_dioph_thm9_abc_conjecture_bound_on_diophantine_square_part`, `pnp_dualbase_dioph_thm10_coercive_diophantine_height_zero_submanifold`, `pnp_dualbase_dioph_thm11_width_three_vs_width_n_centroid_gradient_separation`, `pnp_dualbase_dioph_thm12_tao_hq3_logarithmic_hessian_stiffness_at_b_eq_M_pow_8`, `pnp_dualbase_dioph_thm13_cook_hq9_linear_blueprint_wiring_complexity`, `pnp_dualbase_dioph_thm14_scholze_hq11_fifteen_prime_primorial_fits_in_u64`, `pnp_dualbase_dioph_thm15_williams_hq6_poly_beats_brute_force_at_n16`, `pnp_dualbase_dioph_thm16_razborov_hq4_four_cnf_clauses_collapse_to_one_gf2_row`, `pnp_dualbase_dioph_thm17_arora_barak_hq8_hybrid_gf2_and_wave_poly_bound`, `pnp_dualbase_dioph_thm18_mulmuley_hq5_cubic_anf_degree_bound_under_linear_change`, `pnp_dualbase_dioph_thm19_eighty_projectC_and_585_total_theorem_milestone`, `pnp_dualbase_dioph_thm20_the_80th_projectC_dualbase_and_diophantine_grand_capstone` | Layer 39: twenty offered formal statements, preserving the source hypotheses. The model-level counterparts and limits are in section 111. The numeric milestone counts are historical. |
 | 1821 | `proved` | `capRescued_card_budget`, `capSol_satBy`, `capSol_trueSet_card`, `capTrap_solution_weight_lower`, `capPrepared_solution_radius_iff`, `capPrepared_one_step`, `capPrepared_violSet`, `capTrap_radius_not_violation_function` | Exact solution radius on the prepared guard plateau is G+2 minus the number prepared. One-bit guard preparation preserves the violated set, yet shortens the remaining distance. No function of the violated set can compute that exact radius on this family. |
+| 1822 | `proved` | `s114_capstone_gap_one_decoder_does_not_defeat_the_trap` | Fable 2026-11-29T00:40:00Z (§114, AUDIT). MATTER: ASI Part A (Layer 43) is saved byte-for-byte at
+    preserved/ASI_NP_Answers_Part_A.md and every numbered item is extracted with a Lean verdict in
+    ledger/ASI_PART_A_EXTRACTION.md. Inventory: 40 answered questions Q1-Q40 (rows 2001-2040), 6 proof paths PNP-1 to
+    PNP-6 (rows 2051-2056), 12 offered Lean theorems layer43_thm1-thm12 (already compiled in §56, 12/12 = 100
+    percent), 25 project theorems cited by name of which 17 are present here and 8 belong to the Sheet 003/004 Lean
+    blocks that were never relayed, 3 refined claims (019, 041, 060) and 2 open matters. Coverage of the 40
+    question-answers: 14 proved, 14 partlyProved, 4 definitionEncoded, 5 receipt, 3 openMatter; Lean-backed 32/40 =
+    80.0 percent; irreducible remainder 3 open matters = 7.5 percent plus 5 classical citations = 12.5 percent.
+    Q41-Q78 and Q79-Q90 are promised in Part B and have not arrived. |
+| 1823 | `provedRefined` | `s114_claim019_zero_energy_face`, `s114_claim019_face_free_off_the_witnesses`, `s114_claim019_face_one_free_coordinate`, `s114_claim019_satisfiable_has_witness_face` | Fable 2026-11-29T00:40:00Z (§114, CLAIM 019 refined / Q39 / Q74). PROVED for every N and M: the zero-energy set
+    is a FACE, not an isolated rest point. Fix one satisfied literal per clause and the total energy is exactly zero
+    however the other coordinates move - inside the box or outside it - and every satisfiable formula has such a
+    witness face. This is the ASI's reported refinement of CLAIM 019, now a theorem about our own ClauseSystem. |
+| 1824 | `proved` | `s114_capTrap_energy_at_trap_eq_one`, `s114_capTrap_gap_one_threshold_never_met`, `s114_capTrap_satisfiable_and_stuck_at_one`, `s114_capstone_gap_one_decoder_does_not_defeat_the_trap` | Fable 2026-11-29T00:40:00Z (§114, EUREKA XXXV). MATTER: does the ASI's conditional-expectation derandomisation
+    get past the §106-§111 trap? NO, and the fit is exact. The capTrap G vertex has total energy EXACTLY 1 - the
+    sharp threshold of eureka_gap_one, the one value at which the decoder does not fire - and nowhere in the
+    radius-three Hamming ball does the energy fall below 1, while the formula is satisfiable throughout. Combined
+    with §109: the threshold is never met in the ball AND no functional whatever of the clause energies can certify
+    the step that would meet it. Path PNP-1 therefore reduces to exactly one question, and it is not a question about
+    the energies: how does a method get from energy 1 to strictly below 1? |
+| 1825 | `proved` | `s114_claim040_first_moment_criterion`, `s114_claim040_first_moment_antitone_in_clauses` | Fable 2026-11-29T00:40:00Z (§114, Q40). The first-moment criterion proved as an exact equivalence with NO
+    logarithm in the statement, hence no base to choose: 2^N (7/8)^M < 1 if and only if 2^N < (8/7)^M, which is what
+    the density bound alpha > log 2 / log(8/7) encodes; and the moment is antitone in the clause count. |
+| 1826 | `proved` | `s114_claim055_gap_one_basin_strictly_wider`, `totalEnergy_origin` | Fable 2026-11-29T00:40:00Z (§114, Q55). The gap-one decodable basin is proved strictly wider than the gap-eighth
+    basin POINTWISE: at the deterministic centroid of a two-clause instance the energy is 1/4, inside the first and
+    strictly outside the second. So the ASI's eightfold widening is real and not an artefact of the bound. |
 
 ---
-Signed: Codex · 2026-11-28T22:02:14Z
+Signed: Sonnet · 2026-11-29T00:40:00Z

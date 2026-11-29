@@ -1188,3 +1188,16 @@ id	name	author	first_seen_utc
 1187	capPrepared_injective	Codex	2026-11-28T22:02:14Z
 1188	capTrap_plateau_exponential	Codex	2026-11-28T22:02:14Z
 1189	formula_full_hamming_ball_iff	Codex	2026-11-28T22:02:14Z
+1190	s114_upd_ne	Sheet/Sonnet	2026-11-29T00:40:00Z
+1191	s114_claim019_zero_energy_face	Fable	2026-11-29T00:40:00Z
+1192	s114_claim019_face_free_off_the_witnesses	Fable	2026-11-29T00:40:00Z
+1193	s114_claim019_face_one_free_coordinate	Fable	2026-11-29T00:40:00Z
+1194	s114_claim019_satisfiable_has_witness_face	Fable	2026-11-29T00:40:00Z
+1195	s114_claim055_gap_one_basin_strictly_wider	Fable	2026-11-29T00:40:00Z
+1196	s114_claim040_first_moment_criterion	Fable	2026-11-29T00:40:00Z
+1197	s114_claim040_first_moment_antitone_in_clauses	Fable	2026-11-29T00:40:00Z
+1198	s114_capTrap_energy_at_trap_eq_one	Fable	2026-11-29T00:40:00Z
+1199	s114_capTrap_gap_one_threshold_never_met	Fable	2026-11-29T00:40:00Z
+1200	s114_capstone_gap_one_decoder_does_not_defeat_the_trap	Fable	2026-11-29T00:40:00Z
+1201	s114_capTrap_satisfiable_and_stuck_at_one	Fable	2026-11-29T00:40:00Z
+1202	claimLedger_covers_asi_part_a	Fable	2026-11-29T00:40:00Z

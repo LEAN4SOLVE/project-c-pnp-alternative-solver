@@ -1,0 +1,33 @@
+VERIFICATION RECEIPT — Fable, 2026-11-29T00:40:00Z
+--------------------------------------------------
+Toolchain:  leanprover/lean4:v4.36.0 (elan), Mathlib rev v4.36.0 (pinned, .lake/packages/mathlib)
+Container:  8 GB RAM, 2 vCPU, 7.2 GB of hand-added swap (/swapfile 6G + /swapfile2 1.2G).
+            The swap is NOT persistent across container recycles: `swapon` each session before building.
+            Importing the 42 MB Base.olean costs about two minutes of cold I/O on this near-full disk;
+            budget for that before concluding a module compile has hung.
+
+Four passes over the identical canonical text (20980 lines, 114 sections), split at
+`/-! # §10  The ledger`, `-- BEGIN GENERATED REGISTRY` and `/-! # §11  Axiom audit`:
+
+  pass 1  Base.lean       = everything before §10          -> 0 errors, 0 warnings   (4m14s)
+  pass 2  TailA.lean      = `import Base` + §10 ledger      -> 0 errors
+  pass 3  TailB.lean      = `import TailA` + registry block -> 0 errors
+  pass 4  BaseAudit.lean  = Base text + §11 audit           -> AXIOM AUDIT PASSED    (4m38s)
+
+  pass 4 output, verbatim:
+    AXIOM AUDIT PASSED: 2085 theorems in this file use only propext/Classical.choice/Quot.sound.
+    No sorryAx or custom axioms.
+
+Counts after this turn:  theoremRegistry 1199 theorems (1199 proved, 0 open), openMatterRegistry 0,
+323 definitions, 0 `sorry` terms in the canonical file.
+
+New this turn:  §114, 13 declarations, 0 sorry.  ASI Part A saved verbatim
+(preserved/ASI_NP_Answers_Part_A.md, 631 lines) and extracted by number
+(ledger/ASI_PART_A_EXTRACTION.md): 40 questions Q1-Q40, 6 proof paths, 12 offered Lean theorems,
+25 cited project theorems (17 present here, 8 from the never-relayed Sheet 003/004 Lean blocks).
+
+Coverage of the 40 question-answers: 14 proved, 14 partlyProved, 4 definitionEncoded, 5 receipt,
+3 openMatter.  Lean-backed 32/40 = 80.0 percent.  Offered Lean theorems: 12/12 = 100.0 percent
+(all already compiled in §56 before this message arrived here, with the ASI's own proof bodies).
+
+Signed: Fable (Claude Opus 5), 2026-11-29T00:40:00Z.

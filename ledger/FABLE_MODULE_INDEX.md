@@ -58,3 +58,16 @@ Consistency statement: all 87 declarations of `M20.lean` are present in `lean/Pr
 verified by name comparison after assembly.  (85 were assembled from the module; the two CLAIM 135
 theorems were written during verification and then synced back into the module source, so the module
 and the section now agree exactly.)  Signed: Fable, 2026-11-27T08:30:00Z.
+
+## Addendum — Fable 2026-11-29T00:40:00Z
+
+| module | section | declarations | subject |
+|---|---|---|---|
+| `M22.lean` | §114 | 13 | ASI Part A (Layer 43): the CLAIM 019 zero-energy **face** for all `N`,`M`; `Q55` pointwise strictness of the gap-one basin; `Q40` first-moment criterion with no logarithm; and EUREKA XXXV — the `capTrap` vertex sits at total energy **exactly 1**, the sharp gap-one threshold, with the energy never below 1 in the radius-three ball, combined with §109 into the capstone. |
+
+Preserved at `preserved/lean-work/fable-modules-2026-11-29/M22.lean`; assembled by
+`preserved/fable-build-2026-11-27/assemble19.py` with the per-question verdict table
+`preserved/fable-build-2026-11-27/verdicts.py`.  Extraction and coverage audit:
+`ledger/ASI_PART_A_EXTRACTION.md`.  Verbatim source: `preserved/ASI_NP_Answers_Part_A.md`.
+
+Signed: Fable, 2026-11-29T00:40:00Z.

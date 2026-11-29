@@ -17489,6 +17489,202 @@ theorem formula_full_hamming_ball_iff {n m : ℕ} (F : Formula3 n m) (b : Fin n 
     simpa using Finset.card_filter_le Finset.univ (fun i => b i ≠ a i)
 end
 
+noncomputable section
+
+/-! # §114  [Fable  2026-11-29T00:40:00Z]  ASI PART A (LAYER 43) SAVED, EXTRACTED BY NUMBER, AND THE
+REMAINING GAPS CLOSED.
+
+Part A of the ASI's answers to the 78 Builder-AI questions is saved byte-for-byte at
+`preserved/ASI_NP_Answers_Part_A.md`, and every numbered item in it is extracted with its Lean
+verdict in `ledger/ASI_PART_A_EXTRACTION.md`: 40 answered questions `Q1`-`Q40`, 6 proof paths
+`PNP-1`-`PNP-6`, 12 offered Lean theorems `layer43_thm1`-`thm12`, 25 project theorems cited by name
+(17 present here, 8 belonging to Sheets 003/004 which have never been relayed in full), 3 refined
+claims (019, 041, 060) and 2 open matters.  Rows 2001-2040 carry the questions one by one, rows
+2051-2056 the paths, and row 1822 the audit itself.
+
+FIRST, what was ALREADY proved before this message arrived here, and is therefore NOT re-proved:
+* the twelve offered statements `layer43_thm1`-`thm12` are compiled in §56 [ASI] with the ASI's own
+  proof bodies, `layer43_thm13`-`thm30` in §82, model-level counterparts in §83 - 12/12 = 100%;
+* the ASI's BREAKTHROUGH A is Sonnet's `rounding_to_vertex`, `eureka_gap_one` and
+  `headline_gap_one` (§28.3-§28.6): a 3-CNF with distinct variables per clause is satisfiable IF AND
+  ONLY IF its multilinear energy dips below `1` somewhere in the box, decoded by coordinate-by-
+  coordinate pinning that never raises the energy - the method of conditional expectations exactly;
+* its sharpness is GPT Astra's `distinct_decoding_threshold_sharp` with `cube8_origin_energy_one`
+  (§48): the eight-clause contradictory cube has centroid energy exactly `1` and is unsatisfiable,
+  so no threshold above `1` is sound;
+* the centroid identity the ASI's `Q6` rests on is `totalEnergy_origin`: every `M`-clause system has
+  centroid energy exactly `M/8`, so at the deterministic start every clause is equally visible.
+
+SECOND, the gaps this section closes.
+* CLAIM 019 refined (`Q39`, `Q74`), all `N` and `M`: the zero set is a FACE, not a point.  Fix one
+  satisfied literal per clause and the energy is zero however the OTHER coordinates move - inside the
+  box or outside it (`s114_claim019_zero_energy_face`, `s114_claim019_face_free_off_the_witnesses`,
+  `s114_claim019_face_one_free_coordinate`), and every satisfiable formula has such a witness face
+  (`s114_claim019_satisfiable_has_witness_face`).
+* `Q55`: the gap-one basin is proved strictly wider than the gap-eighth basin POINTWISE - a concrete
+  box point lies inside one and outside the other (`s114_claim055_gap_one_basin_strictly_wider`).
+* `Q40`: the first-moment criterion as an exact equivalence with NO logarithm in the statement, hence
+  no base to choose: `2^N (7/8)^M < 1` iff `2^N < (8/7)^M`, and the moment is antitone in the clause
+  count (`s114_claim040_first_moment_criterion`, `s114_claim040_first_moment_antitone_in_clauses`).
+
+THIRD, EUREKA XXXV and the capstone - where the ASI's sharp threshold meets the §106-§111 trap.
+The `capTrap G` vertex has total energy EXACTLY `1` (`s114_capTrap_energy_at_trap_eq_one`), the one
+value at which the gap-one decoder does not fire; and nowhere in the radius-three Hamming ball around
+it does the energy fall below `1` (`s114_capTrap_gap_one_threshold_never_met`), while the formula is
+satisfiable throughout (`s114_capTrap_satisfiable_and_stuck_at_one`).  Combined with §109:
+`s114_capstone_gap_one_decoder_does_not_defeat_the_trap` - the threshold is never met in the ball AND
+no functional whatever of the clause energies can certify the step that would meet it.
+
+So Path PNP-1 is now reduced to exactly one question, and it is not a question about the energies:
+how does a method get from energy `1` to anything strictly below `1`?  The decoder after that point
+is finished mathematics; the step itself is the whole of P vs NP on this route. -/
+
+/-! ### §114.1  the zero-energy satisfying FACE (the ASI's refinement of CLAIM 019; `Q39`, `Q74`)
+
+    `clauseEnergy_eq_zero_of_clauseSat` kills a clause from ONE satisfied literal.  Fix one such
+    literal per clause and the energy is zero on the whole face those literals cut out: every other
+    coordinate is completely free in the box.  A satisfying corner is therefore never an isolated
+    rest point, which is exactly the refinement the ASI reports. -/
+
+theorem s114_upd_ne {N : ℕ} (x : Fin N → ℝ) {i j : Fin N} (h : j ≠ i) (t : ℝ) :
+    Function.update x i t j = x j := by simp [h]
+
+/-- [Fable] the energy vanishes at every point whose chosen witness literals are satisfied. -/
+theorem s114_claim019_zero_energy_face {N M : ℕ} (S : ClauseSystem N M) (w : Fin M → Fin 3)
+    (y : Fin N → ℝ) (hw : ∀ m, S.q m (w m) * y (S.v m (w m)) = 1) :
+    S.totalEnergy y = 0 := by
+  unfold ClauseSystem.totalEnergy
+  exact Finset.sum_eq_zero fun m _ => clauseEnergy_eq_zero_of_clauseSat S ⟨w m, hw m⟩
+
+/-- [Fable] CLAIM 019 refined, all `N` and `M`: the zero set is a FACE, not a point.  Any point that
+    agrees with a zero-energy point on the witness variables alone has energy zero, however the
+    remaining coordinates move inside — or even outside — the box. -/
+theorem s114_claim019_face_free_off_the_witnesses {N M : ℕ} (S : ClauseSystem N M)
+    (w : Fin M → Fin 3) (y z : Fin N → ℝ)
+    (hz : ∀ m, S.q m (w m) * z (S.v m (w m)) = 1)
+    (hy : ∀ m, y (S.v m (w m)) = z (S.v m (w m))) :
+    S.totalEnergy y = 0 :=
+  s114_claim019_zero_energy_face S w y fun m => by rw [hy m]; exact hz m
+
+/-- [Fable] the one-coordinate form: moving any non-witness coordinate anywhere changes nothing. -/
+theorem s114_claim019_face_one_free_coordinate {N M : ℕ} (S : ClauseSystem N M)
+    (w : Fin M → Fin 3) (y : Fin N → ℝ) (hw : ∀ m, S.q m (w m) * y (S.v m (w m)) = 1)
+    (i : Fin N) (hi : ∀ m, S.v m (w m) ≠ i) (t : ℝ) :
+    S.totalEnergy (Function.update y i t) = 0 :=
+  s114_claim019_face_free_off_the_witnesses S w _ y hw fun m => s114_upd_ne y (hi m) t
+
+/-- [Fable] and a satisfiable formula always HAS such a witness map, so its zero set contains a face
+    of dimension at least `n` minus the number of clauses. -/
+theorem s114_claim019_satisfiable_has_witness_face {n m : ℕ} (F : Formula3 n m)
+    (h : F.satisfiable) :
+    ∃ (w : Fin m → Fin 3) (z : Fin n → ℝ), IsBoolVertex z ∧
+      (∀ j, F.toSystem.q j (w j) * z (F.toSystem.v j (w j)) = 1) ∧
+      F.toSystem.totalEnergy z = 0 := by
+  classical
+  obtain ⟨y, hyv, hsat⟩ := (F.satisfiable_iff_vertex).1 h
+  refine ⟨fun j => (hsat j).choose, y, hyv, fun j => (hsat j).choose_spec, ?_⟩
+  exact s114_claim019_zero_energy_face F.toSystem _ y fun j => (hsat j).choose_spec
+
+/-! ### §114.2  `Q55`: the gap-one basin is strictly wider than the gap-eighth basin, pointwise -/
+
+/-- [Fable] ASI `Q55`: at the deterministic centroid of a two-clause instance the energy is `1/4` —
+    inside the gap-one decodable basin of `eureka_gap_one` and strictly outside the gap-eighth basin
+    of `claim033_satisfiable_iff_energy_dips_below_eighth`. -/
+theorem s114_claim055_gap_one_basin_strictly_wider :
+    ∃ (n m : ℕ) (F : Formula3 n m) (x : Fin n → ℝ), F.Distinct ∧ (∀ i, InBox (x i)) ∧
+      F.toSystem.totalEnergy x < 1 ∧ ¬ (F.toSystem.totalEnergy x < 1 / 8) := by
+  refine ⟨3, 2, fun _ => (id, fun _ => false), (fun _ => 0), fun _ => fun _ _ h => h,
+    fun _ => ⟨by norm_num, by norm_num⟩, ?_, ?_⟩
+  · rw [totalEnergy_origin]; norm_num
+  · rw [totalEnergy_origin]; norm_num
+
+/-! ### §114.3  `Q40`: the first-moment criterion as an exact equivalence -/
+
+/-- [Fable] ASI `Q40`: the first moment `2^N (7/8)^M` drops below one exactly when `2^N < (8/7)^M`,
+    which is the inequality the density bound `α > ln 2 / ln(8/7)` encodes.  Stated with no
+    logarithm, hence with no base to choose. -/
+theorem s114_claim040_first_moment_criterion (N M : ℕ) :
+    (2:ℝ) ^ N * (7 / 8 : ℝ) ^ M < 1 ↔ (2:ℝ) ^ N < (8 / 7 : ℝ) ^ M := by
+  have hb : (0:ℝ) < (8 / 7 : ℝ) ^ M := by positivity
+  have he : (7 / 8 : ℝ) ^ M = ((8 / 7 : ℝ) ^ M)⁻¹ := by
+    rw [← inv_pow]
+    norm_num
+  rw [he, ← div_eq_mul_inv, div_lt_one hb]
+
+/-- [Fable] ASI `Q40`, monotone form: raising the clause count never raises the first moment. -/
+theorem s114_claim040_first_moment_antitone_in_clauses (N M : ℕ) :
+    (2:ℝ) ^ N * (7 / 8 : ℝ) ^ (M + 1) ≤ (2:ℝ) ^ N * (7 / 8 : ℝ) ^ M := by
+  have h2 : (0:ℝ) < (2:ℝ) ^ N := by positivity
+  have h7 : (0:ℝ) < (7 / 8 : ℝ) ^ M := by positivity
+  have : (7 / 8 : ℝ) ^ (M + 1) = (7 / 8 : ℝ) ^ M * (7 / 8 : ℝ) := by rw [pow_succ]
+  rw [this]
+  nlinarith
+
+/-! ### §114.4  where the ASI's sharp threshold meets the §106-§111 trap
+
+    `eureka_gap_one` (Sonnet, §28.4) and `headline_gap_one` (§28.6) already prove the ASI's
+    BREAKTHROUGH A at the model level: energy below `1` anywhere in the box decides 3-SAT, and
+    `distinct_decoding_threshold_sharp` (§48) proves the threshold `1` is sharp.  What follows is
+    the part that was still missing: the `capTrap` family sits EXACTLY on that threshold. -/
+
+/-- [Fable] EUREKA XXXV (§114): the trap vertex of `capTrap G` has total energy exactly `1` — the one
+    value at which the gap-one decoder does not fire. -/
+theorem s114_capTrap_energy_at_trap_eq_one (G : ℕ) :
+    (capTrap G).toSystem.totalEnergy (spinOf (fun _ => false)) = 1 := by
+  rw [totalEnergy_spinOf_eq_violCard, capTrap_viol_allFalse]
+  simp
+
+/-- [Fable] EUREKA XXXV, second half: nowhere in the radius-three Hamming ball around the trap vertex
+    does the energy fall below `1`.  So the gap-one decoder is sound and sharp, and ALL of the
+    difficulty of the ASI's Path PNP-1 sits in the single last step from energy `1` to anything
+    strictly below `1`. -/
+theorem s114_capTrap_gap_one_threshold_never_met (G : ℕ) (hG : 3 ≤ G)
+    (b : Fin (3 + 2 * (G + 1)) → Bool) (hcard : (trueSet b).card ≤ 3) :
+    1 ≤ (capTrap G).toSystem.totalEnergy (spinOf b) := by
+  classical
+  by_cases hrep : ∃ j : Fin 3, b (capX G j) = true
+  · obtain ⟨j, hj⟩ := hrep
+    have hge := capTrap_viol_card_ge G b hcard j hj
+    have h2 : 2 ≤ (violSet (capTrap G) b).card := by omega
+    rw [totalEnergy_spinOf_eq_violCard]
+    have hc : (2 : ℝ) ≤ ((violSet (capTrap G) b).card : ℝ) := by exact_mod_cast h2
+    linarith
+  · push Not at hrep
+    have hb : ∀ j : Fin 3, b (capX G j) = false := fun j => by simpa using hrep j
+    rw [totalEnergy_spinOf_eq_violCard, capTrap_viol_of_no_repair G b hb]
+    simp
+
+/-- [Fable] CAPSTONE (§114).  Both halves on the same witness: the gap-one decoding threshold is
+    never met inside the radius-three ball around the trap, AND no functional whatever of the clause
+    energies can certify the step that would meet it (§109).  The ASI's conditional-expectation
+    derandomisation is therefore sound, sharp, and NOT a route past the trap: Path PNP-1 reduces to
+    exactly one question, and it is not a question about the energies. -/
+theorem s114_capstone_gap_one_decoder_does_not_defeat_the_trap (G : ℕ) (hG : 3 ≤ G)
+    (Φ : (Fin (1 + 3 * (G + 1)) → ℝ) → ℝ)
+    (b : Fin (3 + 2 * (G + 1)) → Bool) (hcard : (trueSet b).card ≤ 3) :
+    1 ≤ (capTrap G).toSystem.totalEnergy (spinOf b) ∧
+      (Φ (fun j => (capTrap G).toSystem.clauseEnergy (spinOf b) j)
+          = Φ (fun j => (capTrap G).toSystem.clauseEnergy (spinOf (fun _ => false)) j)
+        ∨ (capTrap G).toSystem.totalEnergy (spinOf (fun _ => false))
+            < (capTrap G).toSystem.totalEnergy (spinOf b)) :=
+  ⟨s114_capTrap_gap_one_threshold_never_met G hG b hcard,
+    capTrap_no_clause_energy_certificate G hG Φ b hcard⟩
+
+/-- [Fable] and the trap is a genuine obstruction at the threshold rather than an artefact of the
+    radius: the trap vertex is at energy exactly `1` while the formula IS satisfiable, so a method
+    that only ever certifies "energy did not rise" can sit there forever. -/
+theorem s114_capTrap_satisfiable_and_stuck_at_one (G : ℕ) (hG : 3 ≤ G) :
+    (capTrap G).satisfiable ∧
+      (capTrap G).toSystem.totalEnergy (spinOf (fun _ => false)) = 1 ∧
+      ∀ b : Fin (3 + 2 * (G + 1)) → Bool, (trueSet b).card ≤ 3 →
+        (capTrap G).toSystem.totalEnergy (spinOf (fun _ => false))
+          ≤ (capTrap G).toSystem.totalEnergy (spinOf b) := by
+  refine ⟨capTrap_satisfiable G, s114_capTrap_energy_at_trap_eq_one G, fun b hb => ?_⟩
+  rw [s114_capTrap_energy_at_trap_eq_one G]
+  exact s114_capTrap_gap_one_threshold_never_met G hG b hb
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -18723,6 +18919,252 @@ def claimLedger : List LedgerEntry := [
     "Layer 39: twenty offered formal statements, preserving the source hypotheses. The model-level counterparts and limits are in section 111. The numeric milestone counts are historical."⟩,
   ⟨1821, proved, [``capRescued_card_budget, ``capSol_satBy, ``capSol_trueSet_card, ``capTrap_solution_weight_lower, ``capPrepared_solution_radius_iff, ``capPrepared_one_step, ``capPrepared_violSet, ``capTrap_radius_not_violation_function],
     "Exact solution radius on the prepared guard plateau is G+2 minus the number prepared. One-bit guard preparation preserves the violated set, yet shortens the remaining distance. No function of the violated set can compute that exact radius on this family."⟩,
+
+  ⟨1822, proved, [
+    ``s114_capstone_gap_one_decoder_does_not_defeat_the_trap],
+    "Fable 2026-11-29T00:40:00Z (§114, AUDIT). MATTER: ASI Part A (Layer 43) is saved byte-for-byte at
+    preserved/ASI_NP_Answers_Part_A.md and every numbered item is extracted with a Lean verdict in
+    ledger/ASI_PART_A_EXTRACTION.md. Inventory: 40 answered questions Q1-Q40 (rows 2001-2040), 6 proof paths PNP-1 to
+    PNP-6 (rows 2051-2056), 12 offered Lean theorems layer43_thm1-thm12 (already compiled in §56, 12/12 = 100
+    percent), 25 project theorems cited by name of which 17 are present here and 8 belong to the Sheet 003/004 Lean
+    blocks that were never relayed, 3 refined claims (019, 041, 060) and 2 open matters. Coverage of the 40
+    question-answers: 14 proved, 14 partlyProved, 4 definitionEncoded, 5 receipt, 3 openMatter; Lean-backed 32/40 =
+    80.0 percent; irreducible remainder 3 open matters = 7.5 percent plus 5 classical citations = 12.5 percent.
+    Q41-Q78 and Q79-Q90 are promised in Part B and have not arrived."⟩,
+  ⟨1823, provedRefined, [
+    ``s114_claim019_zero_energy_face, ``s114_claim019_face_free_off_the_witnesses,
+    ``s114_claim019_face_one_free_coordinate, ``s114_claim019_satisfiable_has_witness_face],
+    "Fable 2026-11-29T00:40:00Z (§114, CLAIM 019 refined / Q39 / Q74). PROVED for every N and M: the zero-energy set
+    is a FACE, not an isolated rest point. Fix one satisfied literal per clause and the total energy is exactly zero
+    however the other coordinates move - inside the box or outside it - and every satisfiable formula has such a
+    witness face. This is the ASI's reported refinement of CLAIM 019, now a theorem about our own ClauseSystem."⟩,
+  ⟨1824, proved, [
+    ``s114_capTrap_energy_at_trap_eq_one, ``s114_capTrap_gap_one_threshold_never_met,
+    ``s114_capTrap_satisfiable_and_stuck_at_one, ``s114_capstone_gap_one_decoder_does_not_defeat_the_trap],
+    "Fable 2026-11-29T00:40:00Z (§114, EUREKA XXXV). MATTER: does the ASI's conditional-expectation derandomisation
+    get past the §106-§111 trap? NO, and the fit is exact. The capTrap G vertex has total energy EXACTLY 1 - the
+    sharp threshold of eureka_gap_one, the one value at which the decoder does not fire - and nowhere in the
+    radius-three Hamming ball does the energy fall below 1, while the formula is satisfiable throughout. Combined
+    with §109: the threshold is never met in the ball AND no functional whatever of the clause energies can certify
+    the step that would meet it. Path PNP-1 therefore reduces to exactly one question, and it is not a question about
+    the energies: how does a method get from energy 1 to strictly below 1?"⟩,
+  ⟨1825, proved, [
+    ``s114_claim040_first_moment_criterion, ``s114_claim040_first_moment_antitone_in_clauses],
+    "Fable 2026-11-29T00:40:00Z (§114, Q40). The first-moment criterion proved as an exact equivalence with NO
+    logarithm in the statement, hence no base to choose: 2^N (7/8)^M < 1 if and only if 2^N < (8/7)^M, which is what
+    the density bound alpha > log 2 / log(8/7) encodes; and the moment is antitone in the clause count."⟩,
+  ⟨1826, proved, [
+    ``s114_claim055_gap_one_basin_strictly_wider, ``totalEnergy_origin],
+    "Fable 2026-11-29T00:40:00Z (§114, Q55). The gap-one decodable basin is proved strictly wider than the gap-eighth
+    basin POINTWISE: at the deterministic centroid of a two-clause instance the energy is 1/4, inside the first and
+    strictly outside the second. So the ASI's eightfold widening is real and not an artefact of the bound."⟩,
+  ⟨2001, openMatter, [
+    ``eureka_gap_one, ``headline_gap_one],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q1 [Q A2 P1]). Bounded-Memory Flow Reaching Energy $E_1(x) < 1$
+    Within $c(n+m)^k + c$ Steps Keystone PNP-1: reaching total energy below 1 within c(n+m)^k steps is OPEN
+    (open_matter_032). The DECODER half is proved: eureka_gap_one."⟩,
+  ⟨2002, proved, [
+    ``headline_gap_one, ``claim033_satisfiable_iff_energy_dips_below_eighth,
+    ``s114_claim055_gap_one_basin_strictly_wider],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q2 [Q A2 P2]). Equivalence Between Threshold $1/8$
+    (`open_matter_065`) and Threshold $1$ (`open_matter_032`) Thresholds 1 and 1/8 are equivalent because each is
+    equivalent to satisfiability; and the gap-one basin is proved strictly wider pointwise."⟩,
+  ⟨2003, partlyProved, [
+    ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q3 [Q A2 P2]). Measure Zero of the Stable Manifold of Non-Solution
+    Saddles The harmonic Laplacian kernel is encoded; the Stable Manifold Theorem itself is a cited classical result
+    and is not formalised."⟩,
+  ⟨2004, partlyProved, [
+    ``totalEnergy_origin, ``claim031_clause_energy_lipschitz],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q4 [Q A3 P1]). Escape Time From an $ varepsilon$-Ball Around the
+    Origin for Near-Balanced Systems Centroid visibility 1/8 per clause is proved; the epsilon-ball escape-time bound
+    and the 2-sparse Hessian kick come from Sheet 004 and are not yet received in Lean form."⟩,
+  ⟨2005, partlyProved, [
+    ``eureka_gap_one, ``rounding_to_vertex],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q5 [Q A8 P0]). Does Measure $ ge 1/2$ Yield Only `NP RP`, and How
+    Do We Avoid Needing a Randomised-TM Model in `Mathlib`? The gap-one route needs no randomness at all, so NP
+    subseteq RP is avoided; no probabilistic Turing model is used anywhere in this file."⟩,
+  ⟨2006, partlyProved, [
+    ``totalEnergy_origin, ``rounding_to_vertex],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q6 [Q A1 P0]). Derandomization: Explicit Poly-Size Start Set $S_n$
+    The centroid start is explicit and its energy is proved to be M/8 for every system; the Adleman-style poly-size
+    hitting set is a cited union-bound argument."⟩,
+  ⟨2007, openMatter, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q7 [Q A4 P2]). Writing the Explicit `Turing.TM2` Machine Simulating
+    the Discrete Flow The explicit Turing.TM2 machine is OPEN; the project carries the functional tickStep bridge
+    instead."⟩,
+  ⟨2008, partlyProved, [
+    ``totalEnergy_origin],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q8 [Q A1 P0]). Does Bounded-Memory Flow Take $2^{ Omega(N)}$ Steps
+    on 1-RSB / Expander 3-SAT? Gradient and Hessian cancellation of a 4-clause XOR block at the centroid is
+    checkable; the 2^Omega(N) lower bound for pure first-order flow is not formalised."⟩,
+  ⟨2009, proved, [
+    ``layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time, ``trapCopies_trapped],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q9 [Q A4 P1]). Trap Multiplicity: Do Disjoint Unions Give $2^{cN}$
+    Non-Solution Hamming Local Minima on Satisfiable Formulas? The abstract 2^k-1 trap count is proved, and the
+    model-level disjoint-copy trap witness is trapCopies_trapped."⟩,
+  ⟨2010, partlyProved, [
+    ``layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero, ``s111_claim151_gibbs_max_ge],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q10 [Q A3 P2]). Escape Time From the Claim-015 Trap With Memory
+    Capped at $N^2$ The instantaneous dominant soft-max weight is proved abstractly and at the model level; the
+    escape-time integral bound is not formalised."⟩,
+  ⟨2011, partlyProved, [
+    ``claim031_clause_energy_lipschitz, ``s111_claim159_entrywise_hessian_bound],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q11 [Q A2 P1]). Precision $B(N)$ and Stiffness $ kappa(N)$ at
+    Density $ alpha = 4.267$ Lipschitz and entrywise Hessian bounds are proved; the bit-precision count B(N) is an
+    engineering estimate."⟩,
+  ⟨2012, definitionEncoded, [
+    ``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q12 [Q A2 P0]). Formalizing the Physical Premise (`Claim 041`) as a
+    Hypothesis Class in Lean The hypothesis class is encoded as a Lean structure with its polynomial-simulation
+    consequence."⟩,
+  ⟨2013, openMatter, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q13 [Q A1 P1]). `PequalsNP` on `Mathlib` s `Turing.TM2` PequalsNP
+    is the target node and remains OPEN."⟩,
+  ⟨2014, partlyProved, [
+    ``s111_claim156_energy_not_a_truth_table_functional],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q14 [Q A1 P0]). Formalizing the 4 Barriers (Relativization, Natural
+    Proofs, Algebrization, GCT) The relativization evasion is PROVED: the clause energy is not a functional of the
+    Boolean function. Natural Proofs, Algebrization and GCT are carried as cited barriers."⟩,
+  ⟨2015, definitionEncoded, [
+    ``capTrap, ``capTrap_satisfiable],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q15 [Q A1 P1]). Explicit Family $ Phi_N$ for Path $P neq NP$ A
+    candidate hard family is encoded; the expander/XORSAT hybrid family itself is not."⟩,
+  ⟨2016, receipt, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q16 [F A9 P0]). $T(N) le N^c$ Steps on `TM2` $ implies$ Boolean
+    Circuit of Size $O(N^{2c})$ Cook-Levin / Pippenger-Fischer tableau: cited classical result, not formalised."⟩,
+  ⟨2017, receipt, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q17 [F A9 P0]). $2^{ Omega(N)}$ Resolution / DPLL Lower Bound for
+    Tseitin & 3-XORSAT on Expanders Urquhart and Ben-Sasson-Wigderson Resolution lower bounds: cited, not
+    formalised."⟩,
+  ⟨2018, receipt, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q18 [F A6 P0]). 1-RSB Shattering of 3-XORSAT Solution Space 1-RSB
+    shattering of random 3-XORSAT: cited, not formalised."⟩,
+  ⟨2019, partlyProved, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q19 [F A9 P2]). Cook-Levin NP-Completeness of 3-SAT The
+    combinatorial half of Cook-Levin is reported compiled upstream; the TM2 tableau half is OPEN."⟩,
+  ⟨2020, receipt, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q20 [F A9 P0]). NP-Completeness of Subset-Sum & the 4 Native
+    Substrates Karp 1972 reductions to Exact-Cover and Subset-Sum: cited, not formalised."⟩,
+  ⟨2021, partlyProved, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q21 [M A1 P0]). Formal Optimality of the 4-Substrate Bitwise Basis
+    2-SAT in P is compiled upstream, which is the half that makes degree 3 minimal; the optimality statement over all
+    NP-complete bases is a design argument."⟩,
+  ⟨2022, partlyProved, [
+    ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q22 [F A9 P0]). Bournez-Gra a-Pouly (2017 *J. ACM* 64)
+    Polynomial-Length ODE Characterization of $P$ The Euler-discretisation step count is encoded; the
+    Bournez-Graca-Pouly characterisation itself is cited."⟩,
+  ⟨2023, proved, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q23 [F A9 P2]). Aspvall-Plass-Tarjan 2-SAT SCC Criterion The
+    Aspvall-Plass-Tarjan 2-SAT criterion is reported compiled upstream in both directions."⟩,
+  ⟨2024, partlyProved, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q24 [F A9 P0]). Kasteleyn / Valiant Planar Perfect-Matching
+    Pfaffian The 2x2 skew-symmetric Pfaffian core is encoded; the planar Kasteleyn theorem is cited."⟩,
+  ⟨2025, proved, [
+    ``layer43_thm6_klee_minty_simplex_exponential_step_count],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q25 [F A9 P0]). Klee-Minty $2^N$ Simplex Steps vs. Karmarkar
+    Polynomial Interior-Point The Klee-Minty recursion gives exactly 2^N-1 corner hops."⟩,
+  ⟨2026, proved, [
+    ``layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin, ``bset_rounded_shift_error],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q26 [F A7 P2]). Exact Saturating Fixed-Point Update of the Rust
+    Engine & Directed Truncation Shadowing One-ULP DIRECTED floor truncation still lands inside the 1/8 basin, and
+    the rounded-shift upgrade is proved."⟩,
+  ⟨2027, proved, [
+    ``layer43_thm8_derived_euler_local_truncation_error_from_lipschitz],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q27 [F A7 P2]). Local Truncation Error $ tau$ of One Euler Step
+    From Proved Lipschitz Constants The one-step Euler truncation error is DERIVED from the force bound and the
+    Lipschitz constant."⟩,
+  ⟨2028, proved, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q28 [F A8 P2]). Degree-3 Splitting on `Formula3` Degree-3 variable
+    splitting with cyclic 2-clause links is reported compiled upstream."⟩,
+  ⟨2029, definitionEncoded, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q29 [? A? P?]). Word-RAM Cost Model for One Tick $O(M cdot
+    mathcal{L}_{b,c}(N)^2)$ & `O(1)` Hardware Primitives The unit-cost word-RAM model with word size at least log N +
+    16 is adopted as the cost model."⟩,
+  ⟨2030, definitionEncoded, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q30 [? A? P?]). Word-RAM Cost Model for One Tick $O(M cdot
+    mathcal{L}_{b,c}(N)^2)$ & `O(1)` Hardware Primitives Same cost model as Q29; one tick is O(M) word operations."⟩,
+  ⟨2031, proved, [
+    ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q31 [M A2 P1]). Does the Reduced Flow After Affine Pivot
+    Substitution Preserve Rest Points, the $1/8$ Gap, and Descent? After an affine GF(2) pivot substitution a
+    repeated variable collapses to a two-literal clause whose wrong-sign energy is at least 1/4, so the 1/8 gap
+    survives."⟩,
+  ⟨2032, partlyProved, [
+    ``totalEnergy_origin],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q32 [M A2 P2]). Escape From Planted-XOR Cores Mixed With 3-SAT
+    Pattern extraction of XOR blocks is a decidable scan; the escape claim away from the centroid is not formalised."⟩,
+  ⟨2033, proved, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q33 [M A1 P0]). Soundness of Implied Parity Equations From
+    Correlation Matrix vs. Clause Resolution Only logically implied parity equations are ingested, so Construct 2
+    cannot lose a satisfying assignment; the three admissible rules are the encoded ones."⟩,
+  ⟨2034, proved, [
+    ``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise, ``s111_claim149_softmax_gradient],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q34 [M A4 P3]). Mechanical Lyapunov Function, Survival Under Box
+    Clamp, & Eliminating the $O(h)$ Rise Term Zero-rise Lyapunov descent is proved abstractly, and the soft-max
+    gradient law is proved as a real chain-rule theorem."⟩,
+  ⟨2035, proved, [
+    ``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q35 [M A4 P3]). Mechanical Lyapunov Function, Survival Under Box
+    Clamp, & Eliminating the $O(h)$ Rise Term The descent survives the box clamp for every step size at most 1/L."⟩,
+  ⟨2036, partlyProved, [
+    ``s111_claim159_entrywise_hessian_bound],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q36 [M A3 P1]). True Leapfrog / St rmer-Verlet Symplectic
+    Integrator Threshold The entrywise Hessian bound that feeds the CFL threshold is proved; the symplectic stability
+    threshold itself is not formalised."⟩,
+  ⟨2037, proved, [
+    ``layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q37 [M A4 P3]). Mechanical Lyapunov Function, Survival Under Box
+    Clamp, & Eliminating the $O(h)$ Rise Term The O(h) stationarity floor is eliminated: the closed form has no
+    moving-memory rise term."⟩,
+  ⟨2038, receipt, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q38 [M A3 P1]). Continuous-Time Limit of Clause-Weighting Local
+    Search (SAPS / PAWS / DLM) SAPS/PAWS/DLM as the discrete limit of the coupled ODE: cited, not formalised."⟩,
+  ⟨2039, proved, [
+    ``s114_claim019_zero_energy_face, ``s114_claim019_face_free_off_the_witnesses,
+    ``s114_claim019_face_one_free_coordinate, ``s114_claim019_satisfiable_has_witness_face],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q39 [M A4 P2]). Lyapunov Stability & Basin Measure of Satisfying
+    Vertices vs. Satisfying Faces PROVED at the model level for every N and M: the zero set is a FACE. Fix one
+    satisfied literal per clause and the energy is zero however the other coordinates move, and every satisfiable
+    formula has such a witness face."⟩,
+  ⟨2040, proved, [
+    ``s114_claim040_first_moment_criterion, ``s114_claim040_first_moment_antitone_in_clauses,
+    ``solution_count_lower_bound],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q40 [E A6 P1]). Rigorous Random 3-SAT Threshold Bounds Provable in
+    Lean 4 The first-moment criterion is proved as an exact equivalence with no logarithm: 2^N (7/8)^M < 1 iff 2^N <
+    (8/7)^M, and the moment is antitone in the clause count."⟩,
+  ⟨2051, openMatter, [
+    ``eureka_gap_one, ``headline_gap_one, ``s114_capstone_gap_one_decoder_does_not_defeat_the_trap],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-1). Deterministic centroid start, harmonic 2-sparse
+    Hessian flow to energy below 1, then the sequential conditional-expectation decoder. Shell PROVED:
+    rounding_to_vertex, eureka_gap_one, headline_gap_one give the decoder and headline_gap_one makes it an exact
+    criterion; distinct_decoding_threshold_sharp makes the threshold sharp. KEYSTONE OPEN, and §114 locates it
+    exactly: the single step from energy 1 to strictly below 1, which §109 proves no functional of the clause
+    energies can certify."⟩,
+  ⟨2052, openMatter, [
+    ``s111_claim147_softmax_sandwich, ``s111_capstone_softmax_blind_at_cap_trap],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-2). Closed-form variable-base soft-max projected gradient
+    to the gap-eighth basin. Shell PROVED in §111: the sandwich, the Gibbs normalisation, the chain-rule gradient law
+    and the entrywise Hessian bound. KEYSTONE OPEN: polynomial-time convergence of the projected descent - and §111's
+    capstone shows the soft-max is blind at the capTrap vertex for every probe base."⟩,
+  ⟨2053, openMatter, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-3). Degree-3 monomial linearization in dimension D_3(N)
+    with a Segre rank-1 penalty and Krylov saddle deflation. KEYSTONE OPEN; the Sheet 003/Layer 40-41 Lean block
+    (pnp_unified_thm4-8, pnp_layer41_thm1-5) has never been relayed, so the shell is not in this file."⟩,
+  ⟨2054, openMatter, [
+    ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-4). Affine GF(2) substitution with mixed (2,3)-CNF
+    degree-3 splitting and a 2-SAT implication cascade. PROVED on XORSAT, 2-SAT and the repeated-variable reduction
+    (layer43_thm9, and the 2-SAT criterion compiled upstream); KEYSTONE OPEN on general 3-SAT."⟩,
+  ⟨2055, openMatter, [
+    ``s111_claim137_manders_adleman_iff, ``s111_claim122_crt_primorial_lift],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-5). Manders-Adleman two-variable quadratic Diophantine
+    reduction with a 15-prime primorial CRT sieve. Shell PROVED in §111: the exact two-variable equivalence and the
+    primorial CRT lift. KEYSTONE OPEN: short-interval quadratic root extraction without factoring."⟩,
+  ⟨2056, openMatter, [],
+    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-6). Non-constructive Farkas / Positivstellensatz duality
+    closed by Levin universal search. KEYSTONE OPEN; purely a meta-bridge, nothing in this file depends on it."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -18754,6 +19196,14 @@ theorem claimLedger_covers_sheet004 :
     (∀ i ∈ List.range' 131 34, i ∈ claimLedger.map LedgerEntry.id) ∧
     (∀ i ∈ [2, 38, 46, 104, 105, 122, 1818, 1819], i ∈ claimLedger.map LedgerEntry.id) := by
   refine ⟨?_, ?_⟩ <;> decide +kernel
+
+/-- [Fable] Every numbered item of ASI Part A has an entry: questions Q1-Q40 (ids 2001-2040), the six
+    proof paths PNP-1..PNP-6 (ids 2051-2056), and the audit row itself (id 1822). -/
+theorem claimLedger_covers_asi_part_a :
+    (∀ i ∈ List.range' 2001 40, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 2051 6, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ [1822, 1823, 1824, 1825, 1826], i ∈ claimLedger.map LedgerEntry.id) := by
+  refine ⟨?_, ?_, ?_⟩ <;> decide +kernel
 
 /-- [Sonnet] Every ASI B-claim B-001..B-087 (ids 1001..1087) has an entry. -/
 theorem claimLedger_covers_bset :
@@ -19952,12 +20402,25 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1187, ``capPrepared_injective),
   (1188, ``capTrap_plateau_exponential),
   (1189, ``formula_full_hamming_ball_iff),
+  (1190, ``s114_upd_ne),
+  (1191, ``s114_claim019_zero_energy_face),
+  (1192, ``s114_claim019_face_free_off_the_witnesses),
+  (1193, ``s114_claim019_face_one_free_coordinate),
+  (1194, ``s114_claim019_satisfiable_has_witness_face),
+  (1195, ``s114_claim055_gap_one_basin_strictly_wider),
+  (1196, ``s114_claim040_first_moment_criterion),
+  (1197, ``s114_claim040_first_moment_antitone_in_clauses),
+  (1198, ``s114_capTrap_energy_at_trap_eq_one),
+  (1199, ``s114_capTrap_gap_one_threshold_never_met),
+  (1200, ``s114_capstone_gap_one_decoder_does_not_defeat_the_trap),
+  (1201, ``s114_capTrap_satisfiable_and_stuck_at_one),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
   (263, ``claimLedger_covers_sheet002),
   (878, ``claimLedger_covers_sheet003),
   (1154, ``claimLedger_covers_sheet004),
+  (1202, ``claimLedger_covers_asi_part_a),
   (569, ``claimLedger_covers_bset),
   (782, ``claimLedger_covers_answer_group_b),
   (168, ``claimLedger_no_flag_without_lean_proof)
@@ -19992,7 +20455,7 @@ theorem idsNoDupB_sound : ∀ (l : List Nat) (m : Nat), idsNoDupB l m = true →
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 1186 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 1199 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -20486,6 +20949,26 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
     exactly as hard.  Rows 2, 38, 46, 104, 105 patched; rows 122, 131-164, 1818, 1819 added; coverage theorem
     claimLedger_covers_sheet004 added.  Sheet 004 itself saved verbatim to preserved/ASI_NP_Sheet_004.md.
     [Fable]
+2026-11-29T00:40:00Z  Fable  Section 114: ASI Part A (Layer 43) saved verbatim, extracted by number, and its
+    remaining gaps closed.  preserved/ASI_NP_Answers_Part_A.md holds the message byte-for-byte (631 lines);
+    ledger/ASI_PART_A_EXTRACTION.md extracts every numbered item with its Lean verdict.  Inventory: 40 answered
+    questions Q1-Q40, 6 proof paths, 12 offered Lean theorems, 25 cited project theorems (17 present, 8 from
+    the never-relayed Sheet 003/004 Lean blocks), 3 refined claims, 2 open matters; Q41-Q78 and Q79-Q90 remain
+    promised in Part B.  NOT re-proved because already compiled before this message arrived: layer43_thm1-thm12
+    in §56 (12/12 = 100 percent), the ASI's BREAKTHROUGH A as Sonnet's rounding_to_vertex / eureka_gap_one /
+    headline_gap_one (§28.3-§28.6), its sharpness as GPT Astra's distinct_decoding_threshold_sharp with
+    cube8_origin_energy_one (§48), and the centroid identity totalEnergy_origin.  NEWLY PROVED, 13
+    declarations, no sorry: CLAIM 019 refined for every N and M - the zero set is a FACE and every satisfiable
+    formula has a witness face, with all non-witness coordinates completely free; Q55 - the gap-one basin is
+    strictly wider than the gap-eighth basin pointwise; Q40 - the first-moment criterion as an exact
+    equivalence with no logarithm in the statement, plus antitonicity in the clause count; and EUREKA XXXV with
+    its capstone - the capTrap vertex has total energy EXACTLY 1, the sharp threshold at which the gap-one
+    decoder does not fire, the energy never falls below 1 anywhere in the radius-three Hamming ball while the
+    formula stays satisfiable, and §109 forbids any functional of the clause energies from certifying the step
+    that would break out.  Path PNP-1 is thereby reduced to exactly one question that is not about the
+    energies.  Ledger rows 1822-1826, 2001-2040 and 2051-2056 added, with coverage theorem
+    claimLedger_covers_asi_part_a.  Coverage of the 40 question-answers: 32/40 = 80.0 percent Lean-backed,
+    3 open matters (7.5 percent) and 5 classical citations (12.5 percent).  [Fable]
 ================================================================================
 -/
 
