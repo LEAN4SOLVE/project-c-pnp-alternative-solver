@@ -37,7 +37,7 @@ def section(lo, hi):
 
 out = []
 w = out.append
-w("# CLAIMS LEDGER — ASI NP Sheets 001–003")
+w("# Claims ledger for the preserved ASI sheets and answer groups")
 w("")
 w(f"Generated {stamp} by {signer} (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.")
 w("Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.")
@@ -100,7 +100,7 @@ for e in section(41, 72):
     w("Lean: " + (", ".join(f"`{n}`" for n in names) if names else "— (none yet)"))
     w("")
     w("Status note: " + note)
-for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
+groups = [("B. Earlier assertions, shared claim IDs and Sheet 005 claims", 101, 199),
                       ("C. The twelve sheet theorems", 200, 299),
                       ("D. The Rust deliverable", 300, 399),
                       ("E. Sonnet eureka theorems (§28) and sandbox receipts", 400, 499),
@@ -114,16 +114,28 @@ for title, lo, hi in [("B. Unlabeled assertions in the sheet", 101, 199),
                       ("M. ASI Answer Group B, B-088..B-140 (ids 1288..1340 = 1200 + B number; per-claim text in ledger/B_CLAIM_STATUS_GROUP_B.md), Sonnet and GPT Astra", 1200, 1399),
                       ("N. Sheet 003 offered Lean propositions (1401–1420)", 1401, 1420),
                       ("O. Sheet 003 routes and tagged claims (1470, 1473–1501)", 1470, 1501),
-                      ("P. Sheet 003 occurrences of earlier tags 009 and 062", 1709, 1762),
-                      ("Q. Sonnet follow-ups §100–§103: weighted Keystone refuted, spectral maximum principle, costed Levin search, one-tape invariant (ids 1801–1804)", 1800, 1899)]:  # GPT Astra · 2026-11-25T03:40:10Z
+                      ("P. Sheet 003 occurrences of earlier tags 009 and 062", 1700, 1799),
+                      ("Q. Follow-ups and peer receipts (1800–1899)", 1800, 1899),
+                      ("R. ASI Part A answers and paths", 2000, 2059),
+                      ("S. Source reconciliation and additional results (§124)", 6000, 6099),
+                      ("T. Direct Sheet 003 claim rows", 73, 100),
+                      ("U. Additional follow-ups", 1600, 1699)]
+assigned = set(range(1, 73))
+for title, lo, hi in groups:
+    assigned.update(range(lo, hi + 1))
+unassigned = [e for e in entries if e[0] not in assigned]
+tables = [(title, section(lo, hi)) for title, lo, hi in groups]
+if unassigned:
+    tables.append(("Other canonical ledger rows", unassigned))
+for title, group in tables:
     w("")
     w(f"## {title}")
     w("")
     w("| id | status | Lean | status note |")
     w("|---|---|---|---|")
-    for i, st, names, note in section(lo, hi):
+    for i, st, names, note in group:
         ln = ", ".join(f"`{n}`" for n in names) if names else "—"
-        w(f"| {i} | `{st}` | {ln} | {note.replace('|', '/')} |")
+        w(f"| {i} | `{st}` | {ln} | {' '.join(note.replace('|', '/').splitlines())} |")
 w("")
 w("---")
 w(f"Signed: {signer} · {stamp}")

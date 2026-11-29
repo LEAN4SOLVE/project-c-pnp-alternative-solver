@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Section 124
+
+The compiled module at SHA-256 `9a850e0eca1a99956054932a5ff32e591700839d1603b92afaf52bac1880fba4` yields 60,698 declarations, 2,070,325 typed edges and 565 claim rows. Query `claim:1830` for the bounded-flip counterexample, `claim:6002` for the continuous escape thresholds and `claim:6006` for the independently reconstructed Layer 38 consequences. [Source and question review](REVIEW_Q1_JQ92.md)
+
 ## Sections 112–113
 
 The dependency archive was regenerated from the compiled ProjectC module at canonical SHA-256 `64453f11d0da78659ab047ed95d0ce1cde7b3201aa35520b145911c70932756e`. It covers 60,215 declarations, 2,038,767 typed edges, 475 claim rows and 113 question records. Queries for `claim:1820` and `claim:1821` resolve to the restored sheet and the trap geometry respectively.

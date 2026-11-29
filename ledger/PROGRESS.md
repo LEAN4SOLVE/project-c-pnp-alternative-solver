@@ -1,6 +1,6 @@
 # PROGRESS — ASI NP Sheets 001–003 and Answer Groups A–B
 
-Generated 2026-11-29T17:00:00Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-29T04:24:55Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -32,17 +32,17 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 | group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |
 |---|---|---|---|---|---|---|
-| B-001…B-087 | 9 | 78 | 55 | 11 | 12 | 70.5% |
+| B-001…B-087 | 9 | 78 | 55 | 12 | 11 | 70.5% |
 
-Remaining partial or open claims include B-007 (partlyProved), B-008 (partlyProved), B-032 (partlyProved), B-040 (openMatter), B-041 (openMatter), B-044 (partlyProved), B-048 (partlyProved), B-049 (partlyProved), B-050 (partlyProved), B-052 (openMatter), B-053 (openMatter), B-054 (openMatter), B-055 (openMatter), B-057 (openMatter), B-058 (openMatter), B-059 (openMatter), B-060 (partlyProved), B-061 (partlyProved), B-064 (openMatter), B-066 (partlyProved), B-072 (partlyProved), B-077 (openMatter), B-086 (openMatter).
+Remaining partial or open claims include B-007 (partlyProved), B-008 (partlyProved), B-032 (partlyProved), B-040 (openMatter), B-041 (openMatter), B-044 (partlyProved), B-048 (partlyProved), B-049 (partlyProved), B-050 (partlyProved), B-052 (openMatter), B-053 (openMatter), B-054 (openMatter), B-055 (openMatter), B-057 (openMatter), B-058 (openMatter), B-059 (openMatter), B-060 (partlyProved), B-061 (partlyProved), B-064 (partlyProved), B-066 (partlyProved), B-072 (partlyProved), B-077 (openMatter), B-086 (openMatter).
 
 ## ANSWER GROUP B (B-088…B-140, ledger rows 1288…1340)
 
 | group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |
 |---|---|---|---|---|---|---|
-| B-088…B-140 | 3 | 50 | 29 | 18 | 3 | 58.0% |
+| B-088…B-140 | 3 | 50 | 29 | 19 | 2 | 58.0% |
 
-Remaining partial or open claims include B-090 (partlyProved), B-093 (openMatter), B-094 (openMatter), B-095 (openMatter), B-097 (partlyProved), B-101 (partlyProved), B-102 (partlyProved), B-105 (partlyProved), B-113 (partlyProved), B-114 (partlyProved), B-117 (partlyProved), B-118 (partlyProved), B-119 (partlyProved), B-120 (partlyProved), B-121 (partlyProved), B-122 (partlyProved), B-123 (partlyProved), B-124 (partlyProved), B-125 (partlyProved), B-126 (partlyProved), B-140 (partlyProved).
+Remaining partial or open claims include B-090 (partlyProved), B-093 (partlyProved), B-094 (openMatter), B-095 (openMatter), B-097 (partlyProved), B-101 (partlyProved), B-102 (partlyProved), B-105 (partlyProved), B-113 (partlyProved), B-114 (partlyProved), B-117 (partlyProved), B-118 (partlyProved), B-119 (partlyProved), B-120 (partlyProved), B-121 (partlyProved), B-122 (partlyProved), B-123 (partlyProved), B-124 (partlyProved), B-125 (partlyProved), B-126 (partlyProved), B-140 (partlyProved).
 
 
 *Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.

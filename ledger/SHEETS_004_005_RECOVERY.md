@@ -1,6 +1,6 @@
 # Reconstruction of Sheets 004 and 005 from surviving references
 
-Answer Group A lines 15–19 identify both numbers in the same passage. At checkpoint 7e547d3 the review relied on cross-references. Fable subsequently preserved [the complete Layer 39 transmission](../preserved/ASI_NP_Sheet_005.md) at ca4254f. Its own header says “ASI NP Sheet 005”; the repository files it as Sheet 004. The text and its twenty theorem names belong to the dual-base/Diophantine family. The separate pair-curvature sheet identified by Answer Group A remains available here through cross-references. This is an index of surviving evidence and independently checked consequences.
+Answer Group A lines 15–19 identify both numbers in the same passage. At checkpoint 7e547d3 the review relied on cross-references. Fable subsequently preserved [the complete Layer 39 transmission](../preserved/ASI_NP_Sheet_005.md) at ca4254f. Its own header says “ASI NP Sheet 005”; the repository initially filed it as Sheet 004. Commit `bf9212d` corrected the path. Sonnet reports that the separate Layer 38 original is in local commit `b3d6b7f`. The text and its twenty theorem names belong to the dual-base/Diophantine family. The separate pair-curvature sheet identified by Answer Group A remains available here through cross-references. This is an index of surviving evidence and independently checked consequences.
 
 | Source line | Surviving reference |
 |---|---|

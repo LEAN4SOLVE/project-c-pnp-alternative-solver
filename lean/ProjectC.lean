@@ -18154,6 +18154,658 @@ theorem s116_vertex_two_flip_feasible_and_exact {N M : ℕ} (S : ClauseSystem N 
 
 end
 
+noncomputable section
+
+/-! # §124 [Codex] Linear escape radius at occurrence degree three. -/
+
+/-- Three variables per level. Each true parent requires one of two children on the next level. -/
+def layerVar (d : ℕ) (l : Fin (d+1)) (j : Fin 3) : Fin (3*(d+1)) :=
+  ⟨3*l.val+j.val, by have := l.isLt; have := j.isLt; omega⟩
+
+def layerTrap (d : ℕ) : Formula3 (3*(d+1)) (1+3*d) := fun q =>
+  if h : q.val = 0 then (fun j => layerVar d 0 j, fun _ => false)
+  else
+    have hq := q.isLt
+    let l : Fin d := ⟨(q.val-1)/3, by omega⟩
+    let j : Fin 3 := ⟨(q.val-1)%3, by omega⟩
+    (![layerVar d l.castSucc j, layerVar d l.succ j,
+        layerVar d l.succ ⟨(j.val+1)%3, by omega⟩], ![true,false,false])
+
+theorem layerTrap_distinct (d : ℕ) : (layerTrap d).Distinct := by
+  intro q i j hEq
+  by_cases h : q.val = 0
+  · simpa [layerTrap, h, layerVar, Fin.ext_iff] using hEq
+  · have hq := q.isLt
+    simp only [layerTrap, dite_eq_right h] at hEq
+    have hv := congrArg Fin.val hEq
+    fin_cases i <;> fin_cases j <;> simp [layerVar] at hv ⊢ <;> omega
+
+/-- A variable appears in at most one outgoing guard and at most two incoming guards.
+In level zero the initial clause takes the place of the incoming guards. -/
+theorem layerTrap_degree (d : ℕ) (v : Fin (3*(d+1))) : ((layerTrap d).occurrences v).card ≤ 3 := by
+  classical
+  let slot (q : Fin (1+3*d)) : Fin 3 :=
+    if q.val = v.val+1 then 0 else if q.val = 0 ∨ q.val+2 = v.val then 1 else 2
+  have classify (q : Fin (1+3*d)) (hq : q ∈ (layerTrap d).occurrences v) :
+      (q.val = v.val+1) ∨ (q.val = 0 ∧ v.val < 3) ∨
+      (q.val > 0 ∧ q.val+2 = v.val) ∨
+      (q.val > 0 ∧ q.val ≠ v.val+1 ∧ q.val+2 ≠ v.val ∧
+        (q.val-1)/3+1 = v.val/3 ∧ ((q.val-1)%3+1)%3 = v.val%3) := by
+    obtain ⟨k, _, hk⟩ := (Finset.mem_image.mp (Finset.mem_filter.mp hq).2)
+    have he := congrArg Fin.val hk
+    by_cases h : q.val = 0
+    · simp [layerTrap,h,layerVar] at he
+      have := k.isLt
+      omega
+    · fin_cases k <;> simp [layerTrap,h,layerVar] at he <;> omega
+  have inj : ∀ q ∈ (layerTrap d).occurrences v, ∀ q' ∈ (layerTrap d).occurrences v,
+      slot q = slot q' → q = q' := by
+    intro q hq q' hq' he
+    have a := classify q hq
+    have b := classify q' hq'
+    apply Fin.ext
+    simp only [slot] at he
+    split_ifs at he <;> norm_num at he <;> omega
+  simpa using Finset.card_le_card_of_injOn (t := Finset.univ) slot (by simp) inj
+
+theorem layerTrap_live (d : ℕ) (a : Fin (3*(d+1)) → Bool) (hs : (layerTrap d).satBy a) :
+    ∀ l : Fin (d+1), ∃ j, a (layerVar d l j) = true := by
+  intro l
+  induction l using Fin.induction with
+  | zero =>
+    obtain ⟨k,h⟩ := hs 0
+    exact ⟨k, by simpa [layerTrap] using h⟩
+  | succ l ih =>
+    obtain ⟨j,hj⟩ := ih
+    let q : Fin (1+3*d) := ⟨1+3*l.val+j.val, by have := l.isLt; have := j.isLt; omega⟩
+    obtain ⟨k,hk⟩ := hs q
+    have hjlt := j.isLt
+    have hn : q.val ≠ 0 := by simp [q]
+    have hl : (q.val-1)/3 = l.val := by dsimp [q]; omega
+    have hc : (q.val-1)%3 = j.val := by dsimp [q]; omega
+    fin_cases k
+    · simp [layerTrap,hn,hl,hc,hj] at hk
+    · exact ⟨j, by simpa [layerTrap,hn,hl,hc] using hk⟩
+    · exact ⟨⟨(j.val+1)%3, by omega⟩, by simpa [layerTrap,hn,hl,hc] using hk⟩
+
+theorem layerTrap_solution_weight (d : ℕ) (a : Fin (3*(d+1)) → Bool) (hs : (layerTrap d).satBy a) :
+    d+1 ≤ (trueSet a).card := by
+  classical
+  choose col hc using layerTrap_live d a hs
+  let f := fun l => layerVar d l (col l)
+  have hinj : Function.Injective f := by
+    intro x y h
+    have he := congrArg Fin.val h
+    have := (col x).isLt
+    have := (col y).isLt
+    simp only [f, layerVar] at he
+    exact Fin.ext (by omega)
+  have sub : Finset.univ.image f ⊆ trueSet a := by
+    intro x hx
+    obtain ⟨l, _, rfl⟩ := Finset.mem_image.mp hx
+    simpa [trueSet, f] using hc l
+  simpa [Finset.card_image_of_injective _ hinj] using Finset.card_le_card sub
+
+def layerWitness (d : ℕ) (v : Fin (3*(d+1))) : Bool := decide (v.val % 3 = 0)
+
+theorem layerTrap_witness (d : ℕ) : (layerTrap d).satBy (layerWitness d) := by
+  intro q
+  by_cases h : q.val = 0
+  · exact ⟨0, by simp [layerTrap,h,layerWitness,layerVar]⟩
+  · by_cases j : (q.val-1)%3 = 0
+    · exact ⟨1, by simp [layerTrap,h,layerWitness,layerVar,j]⟩
+    · exact ⟨0, by simp [layerTrap,h,layerWitness,layerVar,j]⟩
+
+theorem layerWitness_card (d : ℕ) : (trueSet (layerWitness d)).card = d+1 := by
+  let f := fun l : Fin (d+1) => layerVar d l 0
+  have hi : Function.Injective f := by
+    intro x y h
+    have := congrArg Fin.val h
+    simp [f,layerVar] at this
+    exact Fin.ext (by omega)
+  have he : trueSet (layerWitness d) = Finset.univ.image f := by
+    ext v
+    simp only [trueSet, layerWitness, Finset.mem_filter, Finset.mem_univ, true_and,
+      decide_eq_true_eq, Finset.mem_image]
+    constructor
+    · intro h
+      have := v.isLt
+      exact ⟨⟨v.val/3, by omega⟩, Fin.ext (by simp [f,layerVar]; omega)⟩
+    · rintro ⟨l, rfl⟩
+      simp [f,layerVar]
+  rw [he, Finset.card_image_of_injective _ hi]
+  simp
+
+theorem layerTrap_origin_viol (d : ℕ) : violSet (layerTrap d) (fun _ => false) = {0} := by
+  ext q
+  simp only [violSet, Finset.mem_filter, Finset.mem_univ,true_and,Finset.mem_singleton]
+  by_cases h : q.val = 0
+  · have he : q = 0 := Fin.ext h
+    simp [he,layerTrap,Clause3.holds]
+  · have hq : q ≠ 0 := fun e => h (congrArg Fin.val e)
+    simp only [hq, iff_false, not_not]
+    exact ⟨0, by simp [layerTrap,h]⟩
+
+/-- Prepare the first lane from the last level backwards. -/
+def layerSuffix (d start : ℕ) (v : Fin (3*(d+1))) : Bool :=
+  decide (v.val % 3 = 0 ∧ start ≤ v.val/3)
+
+theorem layerSuffix_endpoints (d : ℕ) :
+    layerSuffix d (d+1) = (fun _ => false) ∧ layerSuffix d 0 = layerWitness d := by
+  constructor <;> funext v
+  · have := v.isLt
+    simp [layerSuffix]; omega
+  · simp [layerSuffix,layerWitness]
+
+theorem layerSuffix_one_flip (d : ℕ) (l : Fin (d+1)) :
+    layerSuffix d l.val = Function.update (layerSuffix d (l.val+1)) (layerVar d l 0) true := by
+  funext v
+  by_cases hv : v = layerVar d l 0
+  · subst v
+    simp [layerSuffix,layerVar]
+  · rw [Function.update_of_ne hv]
+    have hn : v.val ≠ 3*l.val := by
+      intro h
+      apply hv
+      exact Fin.ext (by simpa [layerVar] using h)
+    simp only [layerSuffix, decide_eq_decide]
+    omega
+
+/-- The explicit path has exactly one violation at every intermediate stage. -/
+theorem layerSuffix_viol (d start : ℕ) :
+    violSet (layerTrap d) (layerSuffix d start) = if start = 0 then ∅ else {0} := by
+  classical
+  by_cases hs : start = 0
+  · subst start
+    rw [ite_eq_left rfl, (layerSuffix_endpoints d).2]
+    ext q
+    simp [violSet, layerTrap_witness d q]
+  · rw [ite_eq_right hs]
+    ext q
+    simp only [violSet,Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_singleton]
+    by_cases h : q.val = 0
+    · have hq : q = 0 := Fin.ext h
+      subst q
+      simp [layerTrap,Clause3.holds,layerSuffix,layerVar,hs,Fin.exists_fin_succ]
+    · have hq : q ≠ 0 := fun e => h (congrArg Fin.val e)
+      simp only [hq, iff_false, not_not]
+      by_cases hparent : (q.val-1)%3 = 0 ∧ start ≤ (q.val-1)/3
+      · refine ⟨1,?_⟩
+        simp [layerTrap,h,layerSuffix,layerVar,hparent.1] <;> omega
+      · refine ⟨0,?_⟩
+        simp [layerTrap,h,layerSuffix,layerVar] <;> omega
+
+/-- Strict vertex improvements have an integer gap. -/
+theorem vertex_drop_at_least_one {n m : ℕ} (F : Formula3 n m) (a b : Fin n → Bool)
+    (h : F.toSystem.totalEnergy (spinOf a) < F.toSystem.totalEnergy (spinOf b)) :
+    F.toSystem.totalEnergy (spinOf a) + 1 ≤ F.toSystem.totalEnergy (spinOf b) := by
+  simp only [totalEnergy_spinOf_eq_violCard] at *
+  exact_mod_cast Nat.succ_le_of_lt (show (violSet F a).card < (violSet F b).card by exact_mod_cast h)
+
+/-- A run of strict vertex improvements can take at most m steps. -/
+theorem vertex_descent_length_le {n m : ℕ} (F : Formula3 n m) (a : ℕ → Fin n → Bool) (t : ℕ)
+    (h : ∀ k < t, F.toSystem.totalEnergy (spinOf (a (k+1))) < F.toSystem.totalEnergy (spinOf (a k))) :
+    t ≤ m := by
+  have aux : ∀ k ≤ t, (violSet F (a k)).card + k ≤ (violSet F (a 0)).card := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      intro hk
+      have hh := h k (by omega)
+      simp only [totalEnergy_spinOf_eq_violCard, Nat.cast_lt] at hh
+      have := ih (by omega)
+      omega
+  have hc := aux t (le_refl t)
+  have hmax := Finset.card_le_univ (violSet F (a 0))
+  simp only [Fintype.card_fin] at hmax
+  omega
+
+theorem vertex_subunit_iff_satBy {n m : ℕ} (F : Formula3 n m) (a : Fin n → Bool) :
+    F.toSystem.totalEnergy (spinOf a) < 1 ↔ F.satBy a := by
+  rw [totalEnergy_spinOf_eq_violCard]
+  constructor
+  · intro h j
+    by_contra bad
+    have hm : j ∈ violSet F a := by simpa [violSet] using bad
+    have hp := Finset.card_pos.mpr ⟨j,hm⟩
+    exact_mod_cast (show ¬ (violSet F a).card < 1 by omega) (by exact_mod_cast h)
+  · intro h
+    have he : violSet F a = ∅ := by
+      ext j
+      simp [violSet,h j]
+    simp [he]
+
+/-- On a face through a spin vertex, a subunit box point exists iff some satisfying
+vertex lies on the same face. The budget counts coordinates allowed to change. -/
+theorem sparse_box_subunit_iff {n m : ℕ} (F : Formula3 n m) (hD : F.Distinct)
+    (a : Fin n → Bool) (r : ℕ) :
+    (∃ (T : Finset (Fin n)) (x : Fin n → ℝ), T.card ≤ r ∧ (∀ i, InBox (x i)) ∧
+      (∀ i ∉ T, x i = spinOf a i) ∧ F.toSystem.totalEnergy x < 1) ↔
+    ∃ b, F.satBy b ∧ hammingLe a b r := by
+  classical
+  constructor
+  · rintro ⟨T,x,hr,hbox,hpin,hlow⟩
+    by_contra hno
+    apply (not_le.mpr hlow)
+    rw [← wEnergy_one]
+    apply wEnergy_ge_of_vertices _ (F.toSystem_distinct hD) _ _ T _ hbox
+    · intro i hi
+      rw [hpin i hi]
+      simp only [spinOf]
+      split <;> simp
+    · intro z hz hfix
+      let b i := decide (z i = 1)
+      have hspin : spinOf b = z := by
+        funext i
+        rcases hz i with h|h <;> norm_num [spinOf,b,h]
+      have hsub : (Finset.univ.filter fun i => a i ≠ b i) ⊆ T := by
+        intro i hi
+        by_contra hn
+        have he := (congrFun hspin i).trans ((hfix i hn).trans (hpin i hn))
+        have hh := (Finset.mem_filter.mp hi).2
+        cases h1 : a i <;> cases h2 : b i <;> norm_num [spinOf,h1,h2] at he <;> simp [h1,h2] at hh
+      rw [wEnergy_one, ← hspin]
+      apply le_of_not_gt
+      intro h
+      exact hno ⟨b, (vertex_subunit_iff_satBy F b).mp h,(Finset.card_le_card hsub).trans hr⟩
+  · rintro ⟨b,hs,hd⟩
+    refine ⟨Finset.univ.filter (fun i => a i ≠ b i), spinOf b, hd, ?_, ?_,
+      (vertex_subunit_iff_satBy F b).mpr hs⟩
+    · intro i
+      unfold spinOf
+      split <;> constructor <;> norm_num
+    · intro i hi
+      have he : a i = b i := by simpa using hi
+      simp [spinOf,he]
+
+theorem capPrepared_box_escape_iff (G : ℕ) (s : Finset (Fin (G+1))) (r : ℕ) :
+    (∃ (T : Finset _) (x : Fin (3+2*(G+1)) → ℝ), T.card ≤ r ∧ (∀ i, InBox (x i)) ∧
+      (∀ i ∉ T, x i = spinOf (capPrepared G s) i) ∧ (capTrap G).toSystem.totalEnergy x < 1) ↔
+      G+2 ≤ s.card+r :=
+  (sparse_box_subunit_iff _ (capTrap_distinct G) _ r).trans (capPrepared_solution_radius_iff G s r)
+
+theorem layerTrap_box_escape_iff (d r : ℕ) :
+    (∃ (T : Finset _) (x : Fin (3*(d+1)) → ℝ), T.card ≤ r ∧ (∀ i, InBox (x i)) ∧
+      (∀ i ∉ T, x i = spinOf (fun _ => false) i) ∧ (layerTrap d).toSystem.totalEnergy x < 1) ↔ d+1 ≤ r := by
+  rw [sparse_box_subunit_iff _ (layerTrap_distinct d)]
+  constructor
+  · rintro ⟨b,hs,hr⟩
+    exact (layerTrap_solution_weight d b hs).trans ((hammingLe_allFalse_iff _).mp hr)
+  · intro h
+    exact ⟨layerWitness d, layerTrap_witness d, (hammingLe_allFalse_iff _).mpr (by rwa [layerWitness_card])⟩
+
+/-- An additive approximation with error strictly below one half to an attained
+box minimum decides SAT by one threshold comparison. -/
+theorem box_min_half_approx_decides {n m : ℕ} (F : Formula3 n m) (hD : F.Distinct)
+    (v estimate : ℝ) (hmin : ∀ x, (∀ i, InBox (x i)) → v ≤ F.toSystem.totalEnergy x)
+    (hatt : ∃ x, (∀ i, InBox (x i)) ∧ F.toSystem.totalEnergy x = v)
+    (herr : |estimate-v| < 1/2) : F.satisfiable ↔ estimate < 1/2 := by
+  obtain ⟨he₁,he₂⟩ := abs_lt.mp herr
+  constructor
+  · rintro ⟨a,ha⟩
+    have hempty : violSet F a = ∅ := by ext j; simp [violSet,ha j]
+    have h := hmin (spinOf a) (by intro i; simp only [spinOf]; split <;> constructor <;> norm_num)
+    rw [totalEnergy_spinOf_eq_violCard, hempty] at h
+    simp only [Finset.card_empty,Nat.cast_zero] at h
+    linarith
+  · intro h
+    obtain ⟨x,hx,hval⟩ := hatt
+    exact (headline_gap_one F hD).2 ⟨x,hx,by linarith⟩
+
+/-- Every fixed flip budget fails already on satisfiable, degree-three exact 3-CNF. -/
+theorem bounded_flip_keystone_false (k : ℕ) :
+    ∃ (n m : ℕ) (F : Formula3 n m) (a : Fin n → Bool),
+      F.Distinct ∧ (∀ i, (F.occurrences i).card ≤ 3) ∧ F.satisfiable ∧
+      F.toSystem.totalEnergy (spinOf a) = 1 ∧
+      ∀ b, hammingLe a b k → F.toSystem.totalEnergy (spinOf a) ≤ F.toSystem.totalEnergy (spinOf b) := by
+  let F := layerTrap k
+  let a : Fin (3*(k+1)) → Bool := fun _ => false
+  have he : F.toSystem.totalEnergy (spinOf a) = 1 := by
+    rw [totalEnergy_spinOf_eq_violCard, layerTrap_origin_viol]
+    simp
+  refine ⟨_,_,F,a,layerTrap_distinct k,layerTrap_degree k,⟨_,layerTrap_witness k⟩,he,?_⟩
+  intro b hb
+  rw [he]
+  by_contra! h
+  have lower := layerTrap_solution_weight k b ((vertex_subunit_iff_satBy F b).1 h)
+  have upper := (hammingLe_allFalse_iff _).mp hb
+  omega
+
+/-- Index the cap formula by its core clause and its guarded core literals. -/
+def capClauseEquiv (G : ℕ) : Option (Fin 3 × Fin (G+1)) ≃ Fin (1+3*(G+1)) where
+  toFun
+    | none => 0
+    | some (j,i) => capGuard G j i
+  invFun q := if h : q.val = 0 then none else
+    some (⟨(q.val-1)%3,by omega⟩,⟨(q.val-1)/3,by have := q.isLt; omega⟩)
+  left_inv q := by
+    rcases q with _ | ⟨j,i⟩
+    · simp
+    · have hn : (capGuard G j i).val ≠ 0 := by dsimp [capGuard]; omega
+      dsimp only
+      rw [dite_eq_right hn, Option.some.injEq, Prod.mk.injEq]
+      exact ⟨Fin.ext (by dsimp [capGuard]; have := j.isLt; omega),
+        Fin.ext (by dsimp [capGuard]; have := j.isLt; omega)⟩
+  right_inv q := by
+    dsimp only
+    by_cases h : q.val = 0
+    · rw [dite_eq_left h]
+      exact Fin.ext h.symm
+    · rw [dite_eq_right h]
+      apply Fin.ext
+      dsimp [capGuard]
+      omega
+
+/-- Exact factorization in true-bit probability coordinates. -/
+theorem capTrap_energy_probability (G : ℕ) (p : Fin (3+2*(G+1)) → ℝ) :
+    (capTrap G).toSystem.totalEnergy (fun v => 2*p v-1) =
+      (∏ j, (1-p (capX G j))) +
+      (∑ j, p (capX G j)) * ∑ i, (1-p (capA G i))*(1-p (capB G i)) := by
+  classical
+  let E := fun q => (capTrap G).toSystem.clauseEnergy (fun v => 2*p v-1) q
+  change (∑ q, E q) = _
+  rw [← (capClauseEquiv G).sum_comp E, Fintype.sum_option]
+  have root : E 0 = ∏ j, (1-p (capX G j)) := by
+    simp [E, ClauseSystem.clauseEnergy, Formula3.toSystem, capTrap_zero, literalDefect, Fin.prod_univ_three] <;> ring
+  have guard (j : Fin 3) (i : Fin (G+1)) :
+      E (capGuard G j i) = p (capX G j) * ((1-p (capA G i))*(1-p (capB G i))) := by
+    simp [E, ClauseSystem.clauseEnergy, Formula3.toSystem, capTrap_guard, literalDefect, Fin.prod_univ_three] <;> ring
+  simp only [capClauseEquiv, Equiv.coe_fn_mk, root, Fintype.sum_prod_type, guard, ← Finset.mul_sum,
+    ← Finset.sum_mul]
+
+/-- All coordinates can vary at once. While each guard's true probability is at most r
+and the combined guard penalty is at least one, energy cannot fall below one. -/
+theorem capTrap_dense_box_barrier (G : ℕ) (p : Fin (3+2*(G+1)) → ℝ) (r : ℝ)
+    (hr : r ≤ 1) (hp : ∀ v, 0 ≤ p v ∧ p v ≤ r)
+    (hbar : 1 ≤ ((G:ℝ)+1)*(1-r)^2) :
+    1 ≤ (capTrap G).toSystem.totalEnergy (fun v => 2*p v-1) := by
+  rw [capTrap_energy_probability]
+  have guards : 1 ≤ ∑ i, (1-p (capA G i))*(1-p (capB G i)) := by
+    calc
+      1 ≤ ((G:ℝ)+1)*(1-r)^2 := hbar
+      _ = ∑ _ : Fin (G+1), (1-r)*(1-r) := by simp [pow_two]
+      _ ≤ _ := Finset.sum_le_sum fun i _ => mul_le_mul (by linarith [(hp (capA G i)).2])
+        (by linarith [(hp (capB G i)).2]) (by linarith) (by linarith [(hp (capA G i)).2])
+  have pc (j : Fin 3) := hp (capX G j)
+  have hu : 1 ≤ (∏ j, (1-p (capX G j))) + ∑ j, p (capX G j) := by
+    rw [Fin.prod_univ_three, Fin.sum_univ_three]
+    nlinarith [mul_nonneg (pc 0).1 (pc 1).1, mul_nonneg (pc 0).1 (pc 2).1,
+      mul_nonneg (mul_nonneg (pc 1).1 (pc 2).1) (show 0 ≤ 1-p (capX G 0) by linarith [(pc 0).2])]
+  exact hu.trans (add_le_add_right (le_mul_of_one_le_right (Finset.sum_nonneg fun j _ => (pc j).1) guards) _)
+
+/-- The guard bound is sharp. Put probability r on every guard, r on the first
+core literal, and zero on the other two. -/
+theorem capTrap_dense_box_escape_iff (G : ℕ) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
+    (∃ p : Fin (3+2*(G+1)) → ℝ, (∀ v, 0 ≤ p v ∧ p v ≤ r) ∧
+      (capTrap G).toSystem.totalEnergy (fun v => 2*p v-1) < 1) ↔
+    ((G:ℝ)+1)*(1-r)^2 < 1 := by
+  constructor
+  · rintro ⟨p,hp,h⟩
+    by_contra! hn
+    exact (not_le.mpr h) (capTrap_dense_box_barrier G p r hr1 hp hn)
+  · intro h
+    have hr : 0 < r := by
+      by_contra! hn
+      have he : r = 0 := by linarith
+      rw [he] at h
+      norm_num at h
+      exact (Nat.cast_nonneg G).not_gt h
+    let p (v : Fin (3+2*(G+1))) : ℝ := if v.val = 1 ∨ v.val = 2 then 0 else r
+    refine ⟨p, fun v => by dsimp [p]; split <;> simp [hr0], ?_⟩
+    have ha (i : Fin (G+1)) : p (capA G i) = r := by
+      simp [p,capA] <;> omega
+    have hb (i : Fin (G+1)) : p (capB G i) = r := by
+      simp [p,capB] <;> omega
+    rw [capTrap_energy_probability]
+    simp only [ha,hb,Finset.sum_const,Finset.card_univ,Fintype.card_fin, nsmul_eq_mul, Nat.cast_succ]
+    simp [Fin.prod_univ_three, Fin.sum_univ_three, p,capX] <;>
+      nlinarith [mul_pos hr (sub_pos.mpr h)]
+
+/-- Seven of the eight sign clauses give a pure cubic defect at the all-false corner. -/
+theorem sevenClause_energy_exact (x : Fin 3 → ℝ) :
+    bsetCube7.toSystem.totalEnergy x = 1 - (1+x 0)*(1+x 1)*(1+x 2)/8 := by
+  norm_num [ClauseSystem.totalEnergy, ClauseSystem.clauseEnergy, Formula3.toSystem,
+    bsetCube7, astraCube8, literalDefect, Fin.sum_univ_succ, Fin.prod_univ_three] <;> ring
+
+theorem sevenClause_flat_pair_faces (x : Fin 3 → ℝ) (hx : ∃ k, x k = -1) :
+    bsetCube7.toSystem.totalEnergy x = 1 := by
+  obtain ⟨k,hk⟩ := hx
+  rw [sevenClause_energy_exact]
+  fin_cases k <;> simp_all
+
+theorem sevenClause_diagonal_gain (t : ℝ) :
+    bsetCube7.toSystem.totalEnergy (fun _ => -1+t) = 1-t^3/8 := by
+  rw [sevenClause_energy_exact]
+  ring
+
+/-- Q7. Eight coefficients suffice on an entire three-coordinate slice. -/
+theorem totalEnergy_update3_trilinear {n m : ℕ} (S : ClauseSystem n m) (hD : S.Distinct)
+    (x : Fin n → ℝ) {i j k : Fin n} (hij : i ≠ j) (hki : k ≠ i) (hkj : k ≠ j) :
+    ∃ p a b c ab ac bc abc : ℝ, ∀ u v w : ℝ,
+      S.totalEnergy (Function.update (Function.update (Function.update x k w) i u) j v) =
+        p + a*u + b*v + c*w + ab*u*v + ac*u*w + bc*v*w + abc*u*v*w := by
+  obtain ⟨p,a,b,ab,h0⟩ := s116_totalEnergy_update2_bilinear S hD (Function.update x k 0) hij
+  obtain ⟨q,A,B,AB,h1⟩ := s116_totalEnergy_update2_bilinear S hD (Function.update x k 1) hij
+  refine ⟨p,a,b,q-p,ab,A-a,B-b,AB-ab,?_⟩
+  intro u v w
+  let V (t : ℝ) := S.totalEnergy (Function.update (Function.update (Function.update x k t) i u) j v)
+  have hf : V w = V 0 + w*(V 1 - V 0) := by
+    obtain ⟨l,s,hs⟩ := totalEnergy_update_affine S hD (Function.update (Function.update x i u) j v) k
+    simp only [V, Function.update_comm hki, Function.update_comm hkj, hs]
+    ring
+  change V w = _
+  rw [hf]
+  dsimp only [V]
+  rw [h0,h1]
+  ring
+
+/-- Four distinct triples. Each of the six variables occurs twice. -/
+def parityCycleVars : Fin 4 → Fin 3 → Fin 6 :=
+  ![![0,1,2], ![0,3,4], ![1,3,5], ![2,4,5]]
+
+def parityOfTriple (u : Fin 3 → Bool) : Bool := (u 0 ^^ u 1) ^^ u 2
+
+/-- No global Boolean assignment realizes these four parity marginals. -/
+theorem parityCycle_inconsistent :
+    ∀ a : Fin 6 → Bool, ¬ ∀ j : Fin 4,
+      parityOfTriple (fun k => a (parityCycleVars j k)) = decide (j = 3) := by decide
+
+/-- Clearing denominator four, each target parity has four allowed local
+atoms. Every assignment to any two distinct positions has mass one. -/
+theorem tripleParity_uniform_pair_marginals :
+    ∀ target : Bool,
+      (Finset.univ.filter (fun u : Fin 3 → Bool => parityOfTriple u = target)).card = 4 ∧
+      ∀ (i j : Fin 3), i ≠ j → ∀ a b : Bool,
+        (Finset.univ.filter (fun u : Fin 3 → Bool =>
+          parityOfTriple u = target ∧ u i = a ∧ u j = b)).card = 1 := by decide
+
+theorem parityCycle_local_global_gap :
+    (∀ i j : Fin 4, i ≠ j →
+        ((Finset.univ.image (parityCycleVars i)) ∩ (Finset.univ.image (parityCycleVars j))).card ≤ 2) ∧
+    (∀ j : Fin 4, ∀ i k : Fin 3, i ≠ k → ∀ b c : Bool,
+      (Finset.univ.filter (fun u : Fin 3 → Bool =>
+        parityOfTriple u = decide (j = 3) ∧ u i = b ∧ u k = c)).card = 1) ∧
+    ¬ ∃ a : Fin 6 → Bool, ∀ j : Fin 4,
+      parityOfTriple (fun k => a (parityCycleVars j k)) = decide (j = 3) := by
+  refine ⟨by decide, fun j => (tripleParity_uniform_pair_marginals _).2, ?_⟩
+  rintro ⟨a,ha⟩
+  exact parityCycle_inconsistent a ha
+
+/-- B-093: the extreme points of the fractional assignment polytope. -/
+theorem assignment_extreme_iff {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
+    X ∈ Set.extremePoints ℝ (doublyStochastic ℝ (Fin n)) ↔
+      ∃ σ : Equiv.Perm (Fin n), σ.permMatrix ℝ = X := by
+  rw [extremePoints_doublyStochastic]
+  rfl
+
+/-- Any fractional assignment admits a permutation of no greater cost,
+for every real linear cost. This includes dimension zero. -/
+theorem assignment_integral_cost {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ)
+    (hX : X ∈ doublyStochastic ℝ (Fin n))
+    (cost : Matrix (Fin n) (Fin n) ℝ →ₗ[ℝ] ℝ) :
+    ∃ σ : Equiv.Perm (Fin n), cost (σ.permMatrix ℝ) ≤ cost X := by
+  rw [← SetLike.mem_coe, doublyStochastic_eq_convexHull_permMatrix] at hX
+  obtain ⟨_, ⟨σ, rfl⟩, h⟩ := (cost.concaveOn (convex_univ)).exists_le_of_mem_convexHull (by simp) hX
+  exact ⟨σ,h⟩
+
+/-- A degree-one variable linked cyclically to itself has a tautological Boolean
+implication but a non-affine displayed link energy. The other literals of its
+original positive 3-clause may be pinned true, making its clause energy zero. -/
+theorem single_copy_link_not_affine :
+    ¬ ∃ p q : ℝ, ∀ x : ℝ, InBox x → ((1+x)/2)*((1-x)/2) = p+q*x := by
+  rintro ⟨p,q,h⟩
+  have ha := h (-1) (by constructor <;> norm_num)
+  have hb := h 1 (by constructor <;> norm_num)
+  have hc := h 0 (by constructor <;> norm_num)
+  linarith
+
+/-- In a positive three-literal clause with two spins pinned at -1, the remaining
+clause defect is (1-x)/2. The cosine lift has a stationary angle at the wrong wall. -/
+theorem cosine_lift_stationary_at_nonminimum :
+    HasDerivAt (fun θ : ℝ => (1 - Real.cos θ)/2) 0 Real.pi ∧
+    (∀ x : ℝ, -1 < x → x ≤ 1 → (1-x)/2 < (1-(-1:ℝ))/2) := by
+  constructor
+  · simpa using (((hasDerivAt_const Real.pi (1:ℝ)).sub (Real.hasDerivAt_cos Real.pi)).div_const 2)
+  · intro x hx _
+    linarith
+
+/-- Instrument the multiplication that extends a product of literal factors. -/
+def countedFactorMul (v : ℝ × ℕ) (a : ℝ) : ℝ × ℕ := (v.1*a,v.2+1)
+
+/-- Inputs are the three already formed literal defects for each clause. -/
+def countedEnergy : List (Fin 3 → ℝ) → ℝ × ℕ
+  | [] => (0,0)
+  | f :: fs =>
+    let p := countedFactorMul (countedFactorMul (countedFactorMul (1,0) (f 0)) (f 1)) (f 2)
+    let tail := countedEnergy fs
+    (p.1+tail.1, p.2+tail.2)
+
+theorem countedEnergy_spec (fs : List (Fin 3 → ℝ)) :
+    countedEnergy fs = ((fs.map (fun f => ∏ j, f j)).sum,3*fs.length) := by
+  induction fs with
+  | nil => simp [countedEnergy]
+  | cons f fs ih =>
+    simp [countedEnergy, countedFactorMul, ih, Fin.prod_univ_three, Nat.mul_add, add_comm,
+      mul_assoc]
+
+theorem countedEnergy_formula {n m : ℕ} (S : ClauseSystem n m) (x : Fin n → ℝ) :
+    countedEnergy (List.ofFn (fun j k => literalDefect (S.q j k) (x (S.v j k)))) =
+      (S.totalEnergy x,3*m) := by
+  rw [countedEnergy_spec]
+  simp [ClauseSystem.totalEnergy, ClauseSystem.clauseEnergy, List.map_ofFn, List.sum_ofFn, Function.comp_def]
+
+/-- Euler ordinate at time k*h for t'=1, y'=y-t²+2t, starting at (0,0). -/
+def quadraticEuler (h : ℝ) : ℕ → ℝ
+  | 0 => 0
+  | k+1 => let y := quadraticEuler h k; y + h*(y-(k*h)^2+2*(k*h))
+
+theorem quadraticTrajectory_solves (t : ℝ) :
+    HasDerivAt (fun u : ℝ => u^2) (t^2-t^2+2*t) t := by
+  simpa using hasDerivAt_pow 2 t
+
+theorem quadraticEuler_exact_error (h : ℝ) (k : ℕ) :
+    (k*h)^2-quadraticEuler h k = h*((1+h)^k-1) := by
+  induction k with
+  | zero => simp [quadraticEuler]
+  | succ k ih =>
+    rw [quadraticEuler, Nat.cast_succ, pow_succ]
+    have hy : quadraticEuler h k = (k*h)^2 - h*((1+h)^k-1) := by linarith
+    rw [hy]
+    ring
+
+/-- K equal Euler steps per unit of time. The error at time T is at least
+(2^T-1)/K even though the exact trajectory and its derivative are polynomials. -/
+theorem quadraticEuler_block_lower (K T : ℕ) (hK : 0 < K) :
+    ((2:ℝ)^T-1)/K ≤ ((K*T:ℕ)*(1/(K:ℝ)))^2 - quadraticEuler (1/K) (K*T) := by
+  rw [quadraticEuler_exact_error, pow_mul]
+  have hp : (0:ℝ) < K := by exact_mod_cast hK
+  have h := one_add_mul_le_pow (a := 1/(K:ℝ)) (by linarith [one_div_pos.mpr hp] : -2 ≤ 1/(K:ℝ)) K
+  have htwo : (2:ℝ) ≤ (1+1/(K:ℝ))^K := by
+    calc
+      (2:ℝ) = 1 + K*(1/(K:ℝ)) := by field_simp <;> ring
+      _ ≤ _ := h
+  have hpows := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2) htwo T
+  rw [div_eq_mul_inv, one_div, mul_comm (K:ℝ)⁻¹]
+  simpa only [one_div] using mul_le_mul_of_nonneg_right (sub_le_sub_right hpows 1) (inv_nonneg.mpr hp.le)
+
+open Matrix in
+/-- Orthogonality of a vector to its image under a real skew-symmetric matrix. -/
+theorem skew_real_quadratic_zero {ι : Type*} [Fintype ι] (A : Matrix ι ι ℝ)
+    (hA : A.transpose = -A) (x : ι → ℝ) : x ⬝ᵥ A *ᵥ x = 0 := by
+  have he := dotProduct_transpose_mulVec A x x
+  rw [hA, neg_mulVec, dotProduct_neg] at he
+  linarith
+
+open Matrix in
+/-- A real skew-symmetric determinant is nonnegative in every finite dimension. -/
+theorem skew_real_det_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A : Matrix ι ι ℝ) (hA : A.transpose = -A) : 0 ≤ A.det := by
+  let B (t : ℝ) := (1-t) • (1 : Matrix ι ι ℝ) + t • A
+  let f := fun t => (B t).det
+  have h0 : f 0 = 1 := by simp [f,B]
+  have h1 : f 1 = A.det := by simp [f,B]
+  have hc : Continuous f := by dsimp [f,B]; fun_prop
+  by_contra! hn
+  have hz : 0 ∈ Set.Icc (f 1) (f 0) := ⟨by linarith,by linarith⟩
+  obtain ⟨t,ht,he⟩ := intermediate_value_Icc' (by norm_num : (0:ℝ) ≤ 1) hc.continuousOn hz
+  have hne : t ≠ 1 := by rintro rfl; linarith
+  obtain ⟨x,hx,hker⟩ := (Matrix.exists_mulVec_eq_zero_iff (M := B t)).2 he
+  have hdot := congrArg (fun v => x ⬝ᵥ v) hker
+  simp only [B, add_mulVec, smul_mulVec, one_mulVec, dotProduct_add, dotProduct_smul,
+    skew_real_quadratic_zero A hA x, smul_eq_mul, mul_zero, add_zero, dotProduct_zero] at hdot
+  exact hx (dotProduct_self_eq_zero.mp ((mul_eq_zero.mp hdot).resolve_left (by intro h; apply hne; linarith)))
+
+open Matrix in
+theorem skew_real_det_odd {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ)
+    (hA : A.transpose = -A) (ho : Odd (Fintype.card ι)) : A.det = 0 := by
+  have h := congrArg Matrix.det hA
+  rw [det_transpose, det_neg, ho.neg_one_pow] at h
+  linarith
+
+/-- Distinct primes have no common positive log-frequency return on any circle
+of positive circumference. Times and the circumference are real. -/
+theorem distinct_prime_logs_no_common_return {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hne : p ≠ q) {L t : ℝ} (hL : 0 < L) (ht : 0 < t) :
+    ¬ ((↑(t*Real.log p) : AddCircle L) = 0 ∧ (↑(t*Real.log q) : AddCircle L) = 0) := by
+  rintro ⟨h1,h2⟩
+  obtain ⟨a,ha⟩ := (AddCircle.coe_eq_zero_iff L).mp h1
+  obtain ⟨b,hb⟩ := (AddCircle.coe_eq_zero_iff L).mp h2
+  simp only [zsmul_eq_mul] at ha hb
+  have hpl : 0 < Real.log p := Real.log_pos (by exact_mod_cast hp.one_lt)
+  have hql : 0 < Real.log q := Real.log_pos (by exact_mod_cast hq.one_lt)
+  have ha' : (0:ℝ) < a := pos_of_mul_pos_left (ha.symm ▸ mul_pos ht hpl) hL.le
+  have hb' : (0:ℝ) < b := pos_of_mul_pos_left (hb.symm ▸ mul_pos ht hql) hL.le
+  have hai : 0 < a := by exact_mod_cast ha'
+  have hbi : 0 < b := by exact_mod_cast hb'
+  have hlog : (b:ℝ)*Real.log p = (a:ℝ)*Real.log q := by
+    apply (mul_left_cancel₀ ht.ne')
+    calc
+      t*((b:ℝ)*Real.log p) = b*(t*Real.log p) := by ring
+      _ = a*(t*Real.log q) := by rw [← ha, ← hb]; ring
+      _ = _ := by ring
+  have hp0 : (0:ℝ) < p := by exact_mod_cast hp.pos
+  have hq0 : (0:ℝ) < q := by exact_mod_cast hq.pos
+  have hca : (a.toNat:ℝ) = a := by exact_mod_cast Int.toNat_of_nonneg hai.le
+  have hcb : (b.toNat:ℝ) = b := by exact_mod_cast Int.toNat_of_nonneg hbi.le
+  have he : (p:ℝ)^b.toNat = (q:ℝ)^a.toNat := by
+    apply (Real.strictMonoOn_log.injOn (by exact pow_pos hp0 _) (by exact pow_pos hq0 _))
+    simpa only [Real.log_pow, hca, hcb] using hlog
+  have heN : p^b.toNat = q^a.toNat := by exact_mod_cast he
+  have hd : p ∣ q^a.toNat := heN ▸ dvd_pow_self p (by omega)
+  exact hne ((Nat.prime_dvd_prime_iff_eq hp hq).mp (hp.dvd_of_dvd_pow hd))
+
+/-- The four-dimensional Pfaffian formula for the entries of any real skew matrix. -/
+theorem skew_four_det_pfaffian_square (A : Matrix (Fin 4) (Fin 4) ℝ) (hA : A.transpose = -A) :
+    A.det = (A 0 1*A 2 3 - A 0 2*A 1 3 + A 0 3*A 1 2)^2 := by
+  have hs (i j : Fin 4) : A j i = -A i j := congrFun (congrFun hA i) j
+  have hd (i : Fin 4) : A i i = 0 := by linarith [hs i i]
+  rw [Matrix.det_succ_row_zero]
+  simp [Fin.sum_univ_succ, Matrix.det_fin_three, Matrix.submatrix, Fin.succAbove,
+    hd, hs 0 1, hs 0 2, hs 0 3, hs 1 2, hs 1 3, hs 2 3] <;> ring
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -18739,10 +19391,10 @@ def claimLedger : List LedgerEntry := [
     "Binary clauses admit an SCC characterization. Ternary SAT has an equisatisfiable quadratic GF(2) encoding with auxiliary variables, refuting degree-three minimality in that encoding class. The linear and quadratic systems must be distinguished. GPT Astra · 2026-11-25T05:40:47Z."⟩,
   ⟨1063, provedRefined, [``degree_two_always_satisfiable, ``degree_two_decision_is_constant, ``astra_tovey_hall, ``Formula3.occurrences],
     "ASI B-063. OPEN: formulas with every variable in at most two clauses reduce to 2-SAT or cycles; not formalised. Fable 2026-11-25 (§79): PROVED IN A STRONGER FORM than claimed. A distinct-variable 3-CNF in which every variable occurs in at most TWO clauses is not merely reducible to 2-SAT - it is ALWAYS SATISFIABLE (degree_two_always_satisfiable, from Tovey/Hall at degree 3), so the decision problem on that class is the constant predicate True (degree_two_decision_is_constant) and needs no reduction and no search. The remaining sentence of the claim - that width 3 with degree 3 simultaneously minimises the polynomial degree and the local stiffness across ALL NP-complete representations - is a comparison over representations, not a proposition about this model, and is not formalised."⟩,
-  ⟨1064, openMatter, [],
-    "ASI B-064. OPEN: the Bournez-Graca-Pouly characterisation of P by polynomial-length ODEs is not in Lean."⟩,
-  ⟨1065, proved, [``bset_skew_det_two],
-    "ASI B-065. The 2x2 skew-symmetric determinant is w^2; the general Kasteleyn/Valiant statement is not formalised."⟩,
+  ⟨1064, partlyProved, [``quadraticTrajectory_solves, ``quadraticEuler_exact_error, ``quadraticEuler_block_lower],
+    "B-064. For a clock-augmented polynomial ODE with exact trajectory y=t squared, K explicit Euler steps per unit time have final ordinate error at least (2^T-1)/K. A polynomial-length exact trajectory and polynomial Jacobian bounds along its slab do not alone establish the asserted uniform Euler shadowing bound. This does not address other simulation algorithms or establish the complexity of the particular SAT flow."⟩,
+  ⟨1065, proved, [``bset_skew_det_two, ``skew_real_det_nonneg, ``skew_real_det_odd, ``skew_four_det_pfaffian_square],
+    "ASI B-065. The 2x2 skew-symmetric determinant is w^2; the general Kasteleyn/Valiant statement is not formalised. Section 124 also proves sign in all finite dimensions and the four-dimensional identity. Planar counting remains separate."⟩,
   ⟨1066, partlyProved, [``layer43_thm6_klee_minty_simplex_exponential_step_count],
     "ASI B-066. The recurrence S(N+1) = 2 S(N) + 1 with S(0)=0 gives S(N)+1 = 2^N (proved). The Klee-Minty polytope and the Dantzig pivot path are not formalised."⟩,
   ⟨1067, proved, [``astra_floor_div_error, ``astra_shift10_error, ``q10_energy_truncation],
@@ -18805,16 +19457,16 @@ def claimLedger : List LedgerEntry := [
     "ASI B-091. The displayed zero must be one for satisfaction. The section 83 OR counterexample also proves the nonaffineness conclusion via failure of ternary XOR closure."⟩,
   ⟨1292, proved, [``bset_clause_monomial_expansion, ``bset_line_cubic, ``bset_cubic_coefficient_formula, ``astraB_dimension_degree_three, ``astra43_clause_taylor],
     "ASI B-092. Section 83 gives the explicit linear functional on the lifted monomials. Rank-one consistency recovers their products. The consistency constraints remain nonlinear."⟩,
-  ⟨1293, openMatter, [],
-    "ASI B-093. The perfect-matching formulation concerns the specified assignment polytope. This repository has no formal integrality theorem or certified algorithm for that polytope."⟩,
+  ⟨1293, partlyProved, [``assignment_extreme_iff, ``assignment_integral_cost],
+    "B-093. Extreme points of the doubly stochastic assignment polytope are precisely permutation matrices. Every fractional point admits a permutation of no greater linear cost, hence zero integrality gap. The cubic-time matching algorithm and its machine-level cost remain unverified here."⟩,
   ⟨1294, openMatter, [],
     "ASI B-094. Counting monomials does not prove orthogonal deflation at successive steps or a bound on solver time. The proposed exponents remain conjectural."⟩,
   ⟨1295, openMatter, [],
     "ASI B-095. The relevant approximation lower bound is a promise-gap distinction. The literature theorem has no Lean reduction in this module."⟩,
   ⟨1296, proved, [``bset_decode_correct, ``bset_decoder_zero_violations, ``rounding_to_vertex, ``bset_pin_step],
     "ASI B-096. The pinning decoder is monotone for every box start and returns zero violations after a hit. Reaching the threshold with the advertised dynamics is a hypothesis."⟩,
-  ⟨1297, partlyProved, [``bset_decoder_zero_violations, ``force_at_origin_of_balanced, ``flowState_origin_stuck, ``xorGadget_zero_gradient_at_origin, ``bset_PL_fails_in_degree_two_class, ``bset_decode_correct, ``astra43_guard_three_flip_barrier],
-    "ASI B-097. The decoder works after a hit. Vanishing first and second coefficients is not a complete criterion for failure of a boxed dynamics. Fable 2026-11-25 (§85/§86): the stall case is now bounded. If the gradient and every pair coefficient vanish at a point of positive energy on a satisfiable system, some triple coefficient must be non-zero (sparse_coefficient_nonzero_of_positive_energy) and the corresponding three-coordinate move strictly descends (three_sparse_descent). So the pipeline cannot stall at a point where only the first two orders vanish; what is not proved is the sheet's identification of that case with pure XOR cores."⟩,
+  ⟨1297, partlyProved, [``bset_decoder_zero_violations, ``force_at_origin_of_balanced, ``flowState_origin_stuck, ``xorGadget_zero_gradient_at_origin, ``bset_PL_fails_in_degree_two_class, ``bset_decode_correct, ``astra43_guard_three_flip_barrier, ``sevenClause_energy_exact, ``sevenClause_flat_pair_faces, ``sevenClause_diagonal_gain],
+    "ASI B-097. The decoder works after a hit. Vanishing first and second coefficients is not a complete criterion for failure of a boxed dynamics. Fable 2026-11-25 (§85/§86): the stall case is now bounded. If the gradient and every pair coefficient vanish at a point of positive energy on a satisfiable system, some triple coefficient must be non-zero (sparse_coefficient_nonzero_of_positive_energy) and the corresponding three-coordinate move strictly descends (three_sparse_descent). So the pipeline cannot stall at a point where only the first two orders vanish; what is not proved is the sheet's identification of that case with pure XOR cores. The seven-clause instance gives a noncentroid flat vertex: all pair faces are constant and a triple direction strictly improves. This refutes the unrestricted only-at-the-centroid degeneracy assertion; it does not show a particular flow reaches that point."⟩,
   ⟨1298, proved, [``layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time, ``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``naive_flow_rest_vertex_iff_hamming_local_min, ``astraB_trapCopies_count_nonsolutions, ``no_isolated_interior_minimum],
     "ASI B-098. The canonical construction has exponentially many positive strict one-flip minima. A nonconstant multiaffine energy has no strict interior local minimum."⟩,
   ⟨1299, definitionEncoded, [``gf2_word_operation_count, ``packed_xor_one_word_op, ``swar_majority_lane, ``one_univ_pnp_thm12_swar_64_lane_majority_gate_speedup],
@@ -18861,8 +19513,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-119. The three displayed numbers are rational for N positive, with bit lengths logarithmic in N and M. Writing them down does not establish convergence."⟩,
   ⟨1320, partlyProved, [``layer43_thm20_q74_neutral_face_transverse_finite_time_landing, ``bset_unit_clause_force, ``bset_decoder_zero_violations, ``astra43_unit_force_cancellation],
     "ASI B-120. Under constant net restoring force the specified distance and travel time multiply correctly. Forces from other occurrences, clipping and discrete rounding require their own hypotheses."⟩,
-  ⟨1321, partlyProved, [``bset_cyclic_implications_force_equal, ``layer43_thm21_q75_off_diagonal_degree3_split_transfers_to_equal_copy_solution, ``astra43_decode_below_one, ``cyclic_binary_links_equal, ``occurrence_split_equisatisfiable],
-    "ASI B-121. Zero total Boolean violations forces every cyclic implication link and every original clause to hold. The general decoder establishes the zero-count implication for the violation counter. The construction of the mixed-width split remains a separate formal step."⟩,
+  ⟨1321, partlyProved, [``bset_cyclic_implications_force_equal, ``layer43_thm21_q75_off_diagonal_degree3_split_transfers_to_equal_copy_solution, ``astra43_decode_below_one, ``cyclic_binary_links_equal, ``occurrence_split_equisatisfiable, ``single_copy_link_not_affine],
+    "ASI B-121. Zero total Boolean violations forces every cyclic implication link and every original clause to hold. The general decoder establishes the zero-count implication for the violation counter. The construction of the mixed-width split remains a separate formal step. With one occurrence, a cyclic self-link is tautological on bits but its displayed continuous term is not affine. Removing these self-links before treating the remaining split energy as multilinear is necessary for that argument."⟩,
   ⟨1322, partlyProved, [``layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin, ``bset_decode_correct, ``claim035_vertex_energy_counts_violated_clauses],
     "ASI B-122. Rechecking an actual Boolean witness certifies it. A uniform hitting time and certified finite-precision energy comparisons for the Rust implementation remain open."⟩,
   ⟨1323, partlyProved, [``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``GF2System.unit_row_pins_variable, ``equality_row_models_iff],
@@ -18875,8 +19527,8 @@ def claimLedger : List LedgerEntry := [
     ``bset_active_variables_card_le, ``layer43_thm23_q78_active_variable_compaction_linear_in_clauses,
     ``tick_budget_linear_in_clauses, ``usedVars, ``usedVars_card_le],
     "ASI B-125. Three literal slots per clause give at most 3M used variables. Index sorting and relabeling must account for input label bit lengths. Fable 2026-11-27T01:10:00Z (§107): the first half is now a theorem for all N and M: three literal slots per clause read at most 3M distinct variables (usedVars_card_le). The index-sorting and label-bit-length half is still an engineering statement with no Lean content."⟩,
-  ⟨1326, partlyProved, [``clauseEnergy_is_expectation, ``energy_is_expected_violations, ``clauseEnergy_update_affine, ``bset_decode_list],
-    "ASI B-126. Independent rounding factorizes clause expectations for three distinct variables. One pass evaluates M products. Exact operation counts depend on how defects, signs and sums are represented."⟩,
+  ⟨1326, partlyProved, [``clauseEnergy_is_expectation, ``energy_is_expected_violations, ``clauseEnergy_update_affine, ``bset_decode_list, ``countedEnergy_spec, ``countedEnergy_formula],
+    "ASI B-126. Independent rounding factorizes clause expectations for three distinct variables. One pass evaluates M products. Exact operation counts depend on how defects, signs and sums are represented. The explicit product accumulator returns the exact score using 3M counted factor multiplications including multiplication by the initial unit. Forming literal factors, performing sums, and bit costs are outside that count."⟩,
   ⟨1327, proved, [``bset_decode_correct, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``astra43_decode_arbitrary_counter, ``astra43_decode_below_one, ``astra43_binary_padding, ``astra43_unary_padding, ``bset_pin_step],
     "ASI B-127. The smaller conditional expectation pins each coordinate without raising an arbitrary nonnegative integer-valued violation counter. Energy below one yields a zero-violation assignment. Width-one and width-two padding identities and the factorization in the review specialize the result to mixed-width clauses on distinct variables."⟩,
   ⟨1328, provedRefined, [``clauseEnergy_update_affine, ``astra_energy_laplacian_zero, ``astraB_soft_doubleParity_no_pair_descent, ``wMixed_eq_sum_over_occ],
@@ -18991,8 +19643,8 @@ def claimLedger : List LedgerEntry := [
     ``bset_circle_lift_nonzero, ``np003_no_zero_phase_exclusion, ``boxSet, ``boxSet_eq_pi,
     ``boxSet_convex_compact_zero],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 082. Descriptive remark (the interval is contractible and contains 0). No statement to prove beyond the lift of claim 083. | Scope on merged evidence: NP-003 082. Contractibility is not a criterion for stationarity. The cosine signal attains zero on the proposed circle. Fable 2026-11-27T01:10:00Z (§107): made a theorem rather than a remark. The box is convex, hence connected, and compact, and it contains the origin (boxSet_convex_compact_zero) - the three properties the claim asserts of the interval, for every N at once."⟩,
-  ⟨1483, partlyProved, [``bset_circle_lift_nonzero, ``np003_no_zero_phase_exclusion],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 083. Proved: the lifted spin (cos θ, sin θ) is never the zero point. The lifted dynamics with prime-harmonic bias fields is not defined in the ASI's text, so nothing about its behaviour is claimed. | Scope on merged evidence: NP-003 083. Unit norm of the phase is compatible with a zero spin projection. Prime bias convergence has no stated proof."⟩,
+  ⟨1483, partlyProved, [``bset_circle_lift_nonzero, ``np003_no_zero_phase_exclusion, ``s116_claim083_circle_lift_decides_iff, ``cosine_lift_stationary_at_nonminimum],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 083. Proved: the lifted spin (cos θ, sin θ) is never the zero point. The lifted dynamics with prime-harmonic bias fields is not defined in the ASI's text, so nothing about its behaviour is claimed. | Scope on merged evidence: NP-003 083. Unit norm of the phase is compatible with a zero spin projection. Prime bias convergence has no stated proof. The existential decision criterion transfers; stationarity need not. This does not formalize the proposed forced dynamics."⟩,
   ⟨1484, proved, [``bset_radial_laplacian, ``bset_radial_axis_second_difference, ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``astra_energy_laplacian_zero, ``np003_hessian_diag],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 084. At the model level (second differences, exact, all N, M, t, distinct clauses) the radially shifted energy has second difference -lam t^2 in every coordinate, so the sum is -N lam t^2; matrix-level trace -N lam from the diagonal hypothesis. | Scope on merged evidence: NP-003 084. For fixed weights and distinct clause variables every diagonal is zero; subtracting the stated quadratic gives diagonal minus lambda and trace minus N lambda."⟩,
   ⟨1485, proved, [``astra_energy_harmonic_coord, ``astra_energy_laplacian_zero, ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero, ``astra_energy_affine_coord, ``np003_energy_axis, ``np003_face_laplacian],
@@ -19624,13 +20276,13 @@ def claimLedger : List LedgerEntry := [
     Lean 4 The first-moment criterion is proved as an exact equivalence with no logarithm: 2^N (7/8)^M < 1 iff 2^N <
     (8/7)^M, and the moment is antitone in the clause count."⟩,
   ⟨2051, openMatter, [
-    ``eureka_gap_one, ``headline_gap_one, ``s114_capstone_gap_one_decoder_does_not_defeat_the_trap],
+    ``eureka_gap_one, ``headline_gap_one, ``s114_capstone_gap_one_decoder_does_not_defeat_the_trap, ``bounded_flip_keystone_false, ``sparse_box_subunit_iff],
     "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-1). Deterministic centroid start, harmonic 2-sparse
     Hessian flow to energy below 1, then the sequential conditional-expectation decoder. Shell PROVED:
     rounding_to_vertex, eureka_gap_one, headline_gap_one give the decoder and headline_gap_one makes it an exact
     criterion; distinct_decoding_threshold_sharp makes the threshold sharp. KEYSTONE OPEN, and §114 locates it
     exactly: the single step from energy 1 to strictly below 1, which §109 proves no functional of the clause
-    energies can certify."⟩,
+    energies can certify. Section 124 refutes the universal bounded-support descent variant, including sparse box moves through a vertex at energy one. Neutral walks, general interior starts and dense trajectories still require separate analysis."⟩,
   ⟨2052, openMatter, [
     ``s111_claim147_softmax_sandwich, ``s111_capstone_softmax_blind_at_cap_trap],
     "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-2). Closed-form variable-base soft-max projected gradient
@@ -19711,15 +20363,10 @@ def claimLedger : List LedgerEntry := [
   ⟨82, receipt, [],
     "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 082). The interval [-1,1] is contractible and contains zero,
     which is why an interior saddle can sit at the origin. Topological remark, not formalised."⟩,
-  ⟨83, proved, [
+  ⟨83, provedRefined, [
     ``s116_claim083_lift_amplitude_never_zero, ``s116_claim083_lift_into_box, ``s116_claim083_lift_covers_box,
-    ``s116_claim083_circle_lift_decides_iff],
-    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 083). OPEN: lifting each spin to the unit circle with an
-    incommensurate prime-harmonic bias field is not encoded anywhere in this file. Nothing else here depends on it.
-    Fable 2026-11-29T17:00:00Z (§116, Sheet 003 CLAIM 083): CLOSED, and the honest verdict is that the lift changes
-    nothing decidable. The amplitude is identically 1 so the zero-amplitude point really is removed; but cos lands in
-    the box and arccos covers it, so the lifted problem decides 3-SAT if and only if the box criterion does. The S^1
-    flow can neither create nor destroy a rest point. This was the last open matter in Sheet 003."⟩,
+    ``s116_claim083_circle_lift_decides_iff, ``cosine_lift_stationary_at_nonminimum],
+    "Sheet 003 claim 083: unit amplitude and surjectivity of the cosine projection preserve the existential box decision criterion. The inference that all stationary points are preserved fails: the cosine pullback of a single pinned affine clause defect has zero derivative at pi even though every inward move lowers that defect. No theorem about an additional prime-driven bias field is implied."⟩,
   ⟨84, proved, [
     ``s115_claim084_radial_shift_pure_second_derivative_eq_neg_lambda,
     ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace],
@@ -19848,19 +20495,10 @@ def claimLedger : List LedgerEntry := [
     exact change (-2 x_i) D_i + (-2 x_j) D_j + 4 x_i x_j D_ij. This is the accounting §106-§115 lacked: Path PNP-1
     now reduces to ONE quantitative question in three numbers per pair, with every object in it defined and
     computable in this file - see row 1830."⟩,
-  ⟨1830, openMatter, [
+  ⟨1830, refuted, [
     ``s116_exact_two_flip_identity, ``s116_vertex_two_flip_feasible_and_exact,
-    ``capTrap_no_clause_energy_certificate, ``s114_capTrap_gap_one_threshold_never_met],
-    "Fable 2026-11-29T17:00:00Z (§116, THE KEYSTONE RESTATED EXACTLY). OPEN MATTER, and after §116 this is the whole
-    of Path PNP-1: at a one-flip-local-minimum vertex x of a SATISFIABLE instance with totalEnergy x at least 1, is
-    there always a pair (i,j) whose mixed coefficient D_ij outweighs its two first-order defects by at least 1 over a
-    polynomial - that is, with (-2 x_i) D_i + (-2 x_j) D_j + 4 x_i x_j D_ij at most -1/poly(N,M)? If YES, iterating
-    two-flips reaches energy below 1 in polynomially many steps and eureka_gap_one decodes, giving P = NP. If NO, the
-    witness family is a two-flip-local-minimum plateau above the sharp threshold and the next question is the same
-    one for k-flips, k = 3, 4, ... capTrap G answers the k = 3 case NEGATIVELY for clause-energy functionals (§109)
-    and sits exactly at energy 1 (§114), so the family that would settle this is a capTrap-like construction whose
-    plateau survives every bounded k. Nothing in Sheets 001-005 or ASI Parts A and B addresses this question, and no
-    flag of falsity is made here."⟩,
+    ``capTrap_no_clause_energy_certificate, ``s114_capTrap_gap_one_threshold_never_met, ``bounded_flip_keystone_false, ``layerTrap_box_escape_iff, ``vertex_drop_at_least_one, ``vertex_descent_length_le],
+    "The proposed universal strict two-flip improvement fails: take depth two in the degree-three layered formula. Its one violated clause can be eliminated only by changing at least three bits. For every fixed k the depth-k family refutes the k-flip variant; each genuine strict vertex drop is at least one. No inference about P versus NP follows."⟩,
   ⟨1831, receipt, [],
     "Fable 2026-11-29T17:00:00Z (§116, INTEGRITY NOTE, correcting row 1828). Sonnet reports in their Message 29 that
     the GENUINE Sheet 004 (Layer 38) WAS relayed to them by Jon and is saved verbatim in their LOCAL commit b3d6b7f,
@@ -19870,6 +20508,18 @@ def claimLedger : List LedgerEntry := [
     one credential. preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md has been rewritten to say so and to ask for the token
     rather than for the sheet. The Layer 40/41 pnp_unified block remains genuinely unreceived and is the one to
     request from the ASI."⟩,
+  ⟨6001, proved, [``layerTrap_degree, ``layerTrap_distinct, ``layerTrap_witness, ``layerTrap_origin_viol, ``layerTrap_solution_weight, ``layerWitness_card, ``bounded_flip_keystone_false, ``layerSuffix_one_flip, ``layerSuffix_viol],
+    "The §94 layer construction instantiated as Formula3 has first strict escape radius N/3 at an energy-one vertex, despite occurrence degree at most three. Its backward preparation path uses one bit per step and stays at one until reaching zero."⟩,
+  ⟨6002, proved, [``sparse_box_subunit_iff, ``capPrepared_box_escape_iff, ``layerTrap_box_escape_iff, ``capTrap_energy_probability, ``capTrap_dense_box_escape_iff],
+    "Face-feasible subunit energy equals Hamming-ball solution feasibility, with exact radii for both families. For capTrap in true-probability coordinates, a subunit point exists in [0,r]^N exactly when (G+1)(1-r)^2 < 1."⟩,
+  ⟨6003, proved, [``totalEnergy_update3_trilinear, ``sevenClause_energy_exact, ``sevenClause_flat_pair_faces, ``sevenClause_diagonal_gain],
+    "Eight-term three-coordinate expansion and a satisfiable pure cubic corner where every pair face is flat."⟩,
+  ⟨6004, proved, [``parityCycle_local_global_gap, ``parityCycle_inconsistent],
+    "Locally compatible parity triple tables can fail to admit a global assignment. This only excludes the indicated local relaxation."⟩,
+  ⟨6006, proved, [``skew_real_det_nonneg, ``skew_real_det_odd, ``skew_four_det_pfaffian_square, ``distinct_prime_logs_no_common_return],
+    "Independent proofs of reported Layer 38 consequences: determinant nonnegativity, odd-dimensional vanishing, the four-dimensional Pfaffian-square identity and no common return for distinct log-prime circle frequencies. These handles do not assert a source-signature match."⟩,
+  ⟨6005, proved, [``box_min_half_approx_decides],
+    "Any value with additive error strictly less than one half from the attained box minimum decides satisfiability via the one-half threshold."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -21148,6 +21798,48 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1224, ``s116_exact_two_flip_identity),
   (1225, ``s116_two_flip_escape_is_exactly_the_mixed_term),
   (1226, ``s116_vertex_two_flip_feasible_and_exact),
+  (1227, ``layerTrap_distinct),
+  (1228, ``layerTrap_degree),
+  (1229, ``layerTrap_live),
+  (1230, ``layerTrap_solution_weight),
+  (1231, ``layerTrap_witness),
+  (1232, ``layerWitness_card),
+  (1233, ``layerTrap_origin_viol),
+  (1258, ``layerSuffix_endpoints),
+  (1259, ``layerSuffix_one_flip),
+  (1260, ``layerSuffix_viol),
+  (1234, ``vertex_drop_at_least_one),
+  (1235, ``vertex_descent_length_le),
+  (1236, ``vertex_subunit_iff_satBy),
+  (1237, ``sparse_box_subunit_iff),
+  (1238, ``capPrepared_box_escape_iff),
+  (1239, ``layerTrap_box_escape_iff),
+  (1240, ``box_min_half_approx_decides),
+  (1241, ``bounded_flip_keystone_false),
+  (1261, ``capTrap_energy_probability),
+  (1262, ``capTrap_dense_box_barrier),
+  (1263, ``capTrap_dense_box_escape_iff),
+  (1242, ``sevenClause_energy_exact),
+  (1243, ``sevenClause_flat_pair_faces),
+  (1244, ``sevenClause_diagonal_gain),
+  (1245, ``totalEnergy_update3_trilinear),
+  (1246, ``parityCycle_inconsistent),
+  (1247, ``tripleParity_uniform_pair_marginals),
+  (1248, ``parityCycle_local_global_gap),
+  (1249, ``assignment_extreme_iff),
+  (1250, ``assignment_integral_cost),
+  (1251, ``single_copy_link_not_affine),
+  (1252, ``cosine_lift_stationary_at_nonminimum),
+  (1253, ``countedEnergy_spec),
+  (1254, ``countedEnergy_formula),
+  (1255, ``quadraticTrajectory_solves),
+  (1256, ``quadraticEuler_exact_error),
+  (1257, ``quadraticEuler_block_lower),
+  (1264, ``skew_real_quadratic_zero),
+  (1265, ``skew_real_det_nonneg),
+  (1266, ``skew_real_det_odd),
+  (1267, ``distinct_prime_logs_no_common_return),
+  (1268, ``skew_four_det_pfaffian_square),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -21190,7 +21882,7 @@ theorem idsNoDupB_sound : ∀ (l : List Nat) (m : Nat), idsNoDupB l m = true →
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 1223 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 1265 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -21748,3 +22440,5 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
 -- Codex 2026-11-27 UTC. Integrated §110 and ledger rows 1816–1817.
 
 -- Codex 2026-11-28 UTC. Added §§112–113 and ledger rows 1820–1821.
+
+-- Codex §124: bounded-degree strict-escape obstruction, source reconciliation and additional claim checks.

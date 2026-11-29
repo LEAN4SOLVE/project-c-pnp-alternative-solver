@@ -1,0 +1,126 @@
+"""Cross-reference the available answer groups and Sheets 003 and 005 with canonical Lean.
+
+Run tools/extract_asi.py --check first. The output preserves repeated tags, source lines,
+partial verdicts, and the distinction between a submitted theorem and its surrounding prose.
+"""
+import argparse
+import csv
+import io
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LEDGER = ROOT / "ledger"
+SOURCES = {
+    "ASI_Answer_GroupA.md", "ASI_Answer_GroupB.md", "ASI_NP_Answers_Part_A.md",
+    "ASI_NP_Sheet_003.md", "ASI_NP_Sheet_005.md",
+}
+BINDERS = {"lam_rep": "lam", "λ_rep": "lam", "λ₁": "mu1", "λ₂": "mu2", "hλ": "hlam"}
+
+
+def indexed(stem):
+    rows = map(json.loads, (LEDGER / (stem + ".jsonl")).read_text().splitlines())
+    return [row for row in rows if Path(row["source"]).name in SOURCES]
+
+
+def signature(text, name):
+    start = re.search(r"^theorem\s+" + re.escape(name) + r"\b", text, re.M)
+    if not start:
+        raise ValueError(f"Missing declaration {name}")
+    tail = re.sub(r"--[^\n]*", "", text[start.start():])
+    depth = 0
+    local_bindings = 0
+    for token in re.finditer(r"[({⟨\[]|[)}⟩\]]|\blet\b|:=|^theorem\b", tail, re.M):
+        value = token.group()
+        if value == "theorem" and token.start() > 0:
+            raise ValueError(f"Missing proof boundary for {name}")
+        if value in ("(", "{", "⟨", "["):
+            depth += 1
+        elif value in (")", "}", "⟩", "]"):
+            depth -= 1
+        elif depth == 0 and value == "let":
+            local_bindings += 1
+        elif depth == 0 and value == ":=":
+            if local_bindings == 0:
+                break
+            local_bindings -= 1
+    else:
+        raise ValueError(f"Missing proof boundary for {name}")
+    statement = tail[:token.start()]
+    for source, canonical in BINDERS.items():
+        statement = re.sub(r"(?<!\w)" + source + r"(?!\w)", canonical, statement)
+    return "".join(statement.split())
+
+
+def claim_ids(source, tag):
+    number = int(tag.split("-")[-1])
+    if tag.startswith("B-"):
+        return [(1000 if number <= 87 else 1200) + number]
+    if "Sheet_003" in source:
+        return [{9: 1709, 62: 1762}.get(number, 1400 + number), number]
+    return [number]
+
+
+def build():
+    canonical = (ROOT / "lean/ProjectC.lean").read_text()
+    body = canonical.split("def claimLedger :", 1)[1].split("/-- Ledger ids", 1)[0]
+    entries = {
+        int(i): (status, tuple(re.findall(r"``([\w.]+)", names)))
+        for i, status, names in re.findall(r'⟨(\d+),\s*(\w+),\s*\[(.*?)\],\s*"', body, re.S)
+    }
+    def mapped(ids):
+        return (" | ".join(f"{i} {entries[i][0]}" for i in ids),
+                " | ".join(" ".join(entries[i][1]) or "—" for i in ids) or "—")
+
+    output = []
+    claims = indexed("ASI_CLAIM_OCCURRENCES")
+    for row in claims:
+        source, tag = row["source"], row["claim"]
+        label = " ".join(filter(None, (tag, row["repeat"])))
+        output.append((source, row["first_line"], "claim", label, *mapped(claim_ids(source, tag))))
+
+    offers = indexed("ASI_OFFERED_THEOREMS")
+    for row in offers:
+        name = row["name"]
+        if signature((ROOT / row["block"]).read_text(), name) != signature(canonical, name):
+            raise ValueError(f"Signature mismatch for {name} at {row['source']}:{row['source_line']}")
+        output.append((row["source"], row["source_line"], "offered theorem", name,
+                       "signature matches after spacing and binder normalization", name))
+
+    answers = indexed("ASI_ANSWER_LOCATIONS")
+    for row in answers:
+        source, line, question = row["source"], row["source_line"], row["question"]
+        number = int(question[1:])
+        i = (2000 if number <= 40 else 3000) + number
+        if i in entries:
+            result = mapped([i])
+        else:
+            # Jointly headed questions share a source span. These are the actual cited
+            # claims within it, not a reconstructed verdict for the whole answer.
+            end = min((a["source_line"] for a in answers
+                       if a["source"] == source and a["source_line"] > line), default=10**9)
+            ids = sorted({j for c in claims if c["source"] == source and line <= c["first_line"] < end
+                          for j in claim_ids(source, c["claim"])})
+            status, names = mapped(ids)
+            result = ("per-question peer row absent; tagged claims in answer span: " + (status or "none"), names)
+        output.append((source, line, "ASI answer", question, *result))
+    stream = io.StringIO()
+    writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+    writer.writerow(("source", "line", "kind", "item", "ledger row and status or match", "declarations"))
+    writer.writerows(sorted(output))
+    return stream.getvalue(), (len(claims), len(offers), len({r["name"] for r in offers}), len(answers))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    content, counts = build()
+    target = LEDGER / "ASI_MATCH_AUDIT.tsv"
+    if args.check:
+        if target.read_text() != content:
+            raise SystemExit("Stale ASI_MATCH_AUDIT.tsv")
+    else:
+        target.write_text(content)
+    print("%d claim occurrences, %d matching theorem signatures (%d distinct), %d answer locations" % counts)

@@ -1,0 +1,5 @@
+# Questions continuing JQ53–JQ92
+
+**JQ93.** When strict local descent stalls, how can an algorithm choose which variables to prepare with neutral or uphill moves? Give a single deterministic rule using the input formula and its current state, and a proof that, from any nonsolution vertex of a satisfiable distinct-variable 3-CNF, the rule reaches a vertex with fewer violations within a polynomial number of bit operations. What progress measure bounds the preparation even when the violation count and all pairwise gains stay unchanged?
+
+**JQ94.** Which constraints on the degree-three lift in PNP-3 enforce global Boolean consistency at its decision threshold? Give a polynomial-bit construction that includes a lifted feasible point for every satisfying assignment and either excludes false positives or rounds every accepted point to a checkable satisfying assignment. How does the algorithm enforce those constraints within polynomial bit complexity, including the precision needed at the decision threshold, on instances where all shared pair marginals agree but the parity triples are globally inconsistent?
