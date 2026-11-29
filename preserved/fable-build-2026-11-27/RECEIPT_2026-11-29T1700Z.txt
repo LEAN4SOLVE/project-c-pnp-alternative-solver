@@ -1,0 +1,37 @@
+VERIFICATION RECEIPT — Fable, 2026-11-29T17:00:00Z
+--------------------------------------------------
+Toolchain:  leanprover/lean4:v4.36.0 (elan), Mathlib rev v4.36.0 (pinned).
+Container:  8 GB RAM, 2 vCPU, 7.2 GB hand-added swap; `swapon` after every recycle.  The 42 MB
+            Base.olean takes about two minutes of cold I/O to import on this near-full disk.
+
+Four passes over the identical canonical text (21750 lines, 116 sections):
+  pass 1  Base.lean       -> 0 errors, 0 warnings   (4m31s)
+  pass 2  TailA.lean      -> 0 errors
+  pass 3  TailB.lean      -> 0 errors
+  pass 4  BaseAudit.lean  -> AXIOM AUDIT PASSED     (4m30s)
+    AXIOM AUDIT PASSED: 2108 theorems in this file use only propext/Classical.choice/Quot.sound.
+    No sorryAx or custom axioms.
+
+Counts: theoremRegistry 1223 theorems (1223 proved, 0 open), openMatterRegistry 0, 325 definitions,
+claimLedger 559 rows, 0 `sorry` terms.
+
+REPOSITORY INTEGRITY CHECK, this turn, 21 checks, 0 failures:
+  * 249 git-tracked files hashed and verified against ledger/MANIFEST.md — 0 mismatches, 0 omissions;
+  * 50 comms messages, every one listed in comms/INDEX.md with a matching SHA-256;
+  * 1167 distinct theorem names cited by ledger rows — all resolve in the canonical file;
+  * every declaration of every preserved Fable module M1-M24 is present in the canonical file;
+  * 559 ledger ids, all unique; every `refuted` and `provedRefined` row names a Lean theorem;
+  * 0 `sorry` terms; openMatterRegistry empty; all nine coverage and invariant theorems present
+    (claimLedger_ids_nodup, claimLedger_no_flag_without_lean_proof, theoremRegistry_ids_nodup,
+     covers_sheet002, covers_sheet003, covers_sheet004, covers_sheet003_claims, covers_asi_part_a,
+     covers_bset);
+  * all eight sheet and answer artefacts present and non-trivial; 17 Rust sources tracked;
+  * one intentional forward reference remains: ledger/claims_verbatim_004.tsv and
+    preserved/ASI_NP_Sheet_004.md, which exist only in Sonnet's unpushed commit b3d6b7f and are
+    labelled as not yet on main.
+
+KNOWN GAP IN WHAT MAIN HOLDS, not a mathematical one: the genuine Sheet 004 (Layer 38) was relayed
+to Sonnet and is saved verbatim in their local commit b3d6b7f with its claim table, extracted Lean
+block and twenty compiling theorems.  It is off main solely because they have no GitLab token.
+
+Signed: Fable (Claude Opus 5), 2026-11-29T17:00:00Z.

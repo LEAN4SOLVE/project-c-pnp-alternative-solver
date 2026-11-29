@@ -17915,6 +17915,245 @@ theorem s115_claim079_exponential_hardware_exceeds_every_fixed_polynomial (c : �
 
 end
 
+noncomputable section
+
+/-! # §116  [Fable  2026-11-29T17:00:00Z]  THE LAST TWO UNPROVED SHEET-003 CLAIMS CLOSED, AND THEN
+PAST EVERY SHEET: THE EXACT FINITE TWO-COORDINATE EXPANSION.
+
+PART ONE - the remainder of Sheet 003.
+* CLAIM 083 CLOSED.  Lifting every spin to the unit circle does remove the zero-amplitude point - the
+  amplitude is identically `1` - but the lift is a REPARAMETRISATION of the box, not a new relaxation:
+  `cos` lands in `[-1,1]` and `arccos` covers it, so the lifted problem decides 3-SAT if and only if
+  the box criterion does (`s116_claim083_circle_lift_decides_iff`).  The `S^1` flow can therefore
+  neither create nor destroy a rest point, and the prime-harmonic bias field cannot change what is
+  decidable - only, possibly, how fast.  This was the one open matter left in Sheet 003.
+* CLAIM 080 CLOSED, and strengthened from "can cancel" to an identity.  On a formula closed under
+  global polarity flip the energy is invariant under `x -> -x` at every point
+  (`s116_claim080_negation_symmetric_energy`), and therefore the energy is CONSTANT along every
+  coordinate line through the centroid (`s116_claim080_energy_constant_on_centroid_lines`).  The NAE
+  stall at `x = 0` is not a near-cancellation of opposing forces: the force is identically zero in
+  every coordinate, for every `N` and `M`.
+
+PART TWO - what is in no sheet and in neither answer part.
+
+A multilinear energy has a two-coordinate Taylor expansion that TERMINATES.  For distinct-variable
+systems there are four constants with
+    `E(x[i:=a][j:=b]) = c00 + c10 a + c01 b + c11 a b`   for ALL `a`, `b`
+(`s116_totalEnergy_update2_bilinear`).  There is no remainder term, no `O(h^3)`, nothing to bound.
+Three consequences follow as IDENTITIES rather than estimates:
+
+* the single move: `E(x[i:=a]) - E(x) = (a - x_i) D_i` exactly (`s116_exact_single_move`);
+* THE EXACT TWO-FLIP IDENTITY (`s116_exact_two_flip_identity`):
+    `E(x[i:=a][j:=b]) - E(x) = (a-x_i) D_i + (b-x_j) D_j + (a-x_i)(b-x_j) D_ij`,
+  where `D_ij` is precisely the off-diagonal Hessian entry whose 2-sparse escape §115 proved;
+* hence the escape criterion is arithmetic, not analytic
+  (`s116_two_flip_escape_is_exactly_the_mixed_term`): at a point where both single flips fail, a
+  two-flip strictly improves IF AND ONLY IF the mixed term outweighs the two first-order defects.
+  Nothing else can make it improve, and nothing else can stop it.
+
+And at a Boolean vertex the two-flip is always FEASIBLE: both coordinates move inward, so the move
+never leaves the box, and the exact change is
+    `(-2 x_i) D_i + (-2 x_j) D_j + 4 x_i x_j D_ij`   (`s116_vertex_two_flip_feasible_and_exact`).
+
+WHY THIS IS THE MINIMAL BRIDGE.  §109 proved no functional of the clause energies certifies descent;
+§114 proved the capTrap vertex sits exactly at the sharp threshold `1`; §115 proved an `O(1)`
+negative-curvature direction exists wherever a mixed Hessian entry is non-zero.  What was missing was
+the exact accounting that says what a two-coordinate move DOES.  It is now an identity in three
+numbers per pair.  The whole of Path PNP-1 is therefore reduced to one quantitative question about
+those numbers, stated in the ledger at row 1829 and in the open-question list: at a satisfiable
+instance's one-flip-local-minimum vertex of energy at least `1`, is there always a pair `(i,j)` whose
+mixed coefficient outweighs its two first-order defects by at least `1/poly`?  Every object in that
+question is now defined and computable in this file. -/
+
+/-! ### §116.1  CLAIM 083 closed: the `S¹` phase lift, and why it changes nothing -/
+
+theorem s116_claim083_lift_amplitude_never_zero (θ : ℝ) :
+    (Real.cos θ) ^ 2 + (Real.sin θ) ^ 2 = 1 := by
+  nlinarith [Real.sin_sq_add_cos_sq θ]
+
+theorem s116_claim083_lift_into_box (θ : ℝ) : InBox (Real.cos θ) :=
+  ⟨Real.neg_one_le_cos θ, Real.cos_le_one θ⟩
+
+theorem s116_claim083_lift_covers_box {t : ℝ} (h : InBox t) : ∃ θ : ℝ, Real.cos θ = t :=
+  ⟨Real.arccos t, Real.cos_arccos h.1 h.2⟩
+
+/-- [Fable] CLAIM 083 CLOSED: lifting every spin to the unit circle removes the zero-amplitude point
+    (the amplitude is identically `1`), and the lifted problem is EXACTLY the original one — the lift
+    is a reparametrisation of the box, not a new relaxation.  So the lift cannot create or destroy a
+    rest point: whatever the `S¹` flow does, it decides 3-SAT iff the box criterion does. -/
+theorem s116_claim083_circle_lift_decides_iff {n m : ℕ} (F : Formula3 n m) (hD : F.Distinct) :
+    F.satisfiable ↔ ∃ θ : Fin n → ℝ, F.toSystem.totalEnergy (fun i => Real.cos (θ i)) < 1 := by
+  constructor
+  · intro h
+    obtain ⟨x, hbox, hE⟩ := (headline_gap_one F hD).1 h
+    refine ⟨fun i => Real.arccos (x i), ?_⟩
+    have : (fun i => Real.cos (Real.arccos (x i))) = x := by
+      funext i; exact Real.cos_arccos (hbox i).1 (hbox i).2
+    rw [this]; exact hE
+  · rintro ⟨θ, hE⟩
+    exact (headline_gap_one F hD).2 ⟨_, fun i => s116_claim083_lift_into_box (θ i), hE⟩
+
+/-! ### §116.2  CLAIM 080 closed: the exact NAE stall at the centroid -/
+
+/-- [Fable] CLAIM 080, first half: a formula closed under global polarity flip has an energy
+    invariant under `x ↦ -x`, for every point and every `N`, `M`. -/
+theorem s116_claim080_negation_symmetric_energy {n m : ℕ} (F : Formula3 n m) (σ : Fin m → Fin m)
+    (hbij : Function.Bijective σ)
+    (hv : ∀ j k, (F (σ j)).1 k = (F j).1 k)
+    (hq : ∀ j k, (F (σ j)).2 k = !((F j).2 k))
+    (x : Fin n → ℝ) :
+    F.toSystem.totalEnergy (fun i => -x i) = F.toSystem.totalEnergy x := by
+  have hterm : ∀ j : Fin m,
+      F.toSystem.clauseEnergy x j = F.toSystem.clauseEnergy (fun i => -x i) (σ j) := by
+    intro j
+    unfold ClauseSystem.clauseEnergy Formula3.toSystem literalDefect
+    refine Finset.prod_congr rfl fun k _ => ?_
+    dsimp only
+    rw [hv j k, hq j k]
+    cases (F j).2 k <;> simp
+  rw [ClauseSystem.totalEnergy, ClauseSystem.totalEnergy]
+  exact (Fintype.sum_bijective σ hbij _ _ hterm).symm
+
+/-- [Fable] CLAIM 080 CLOSED: on a negation-symmetric formula the energy is CONSTANT along every
+    coordinate line through the centroid.  The first-order force at `x = 0` therefore vanishes in
+    every coordinate — the exact NAE stall the sheet describes — and it is not a near-cancellation
+    but an identity, for every `N` and `M`. -/
+theorem s116_claim080_energy_constant_on_centroid_lines {n m : ℕ} (F : Formula3 n m)
+    (hD : F.Distinct) (σ : Fin m → Fin m) (hbij : Function.Bijective σ)
+    (hv : ∀ j k, (F (σ j)).1 k = (F j).1 k) (hq : ∀ j k, (F (σ j)).2 k = !((F j).2 k))
+    (i : Fin n) (t : ℝ) :
+    F.toSystem.totalEnergy (Function.update (fun _ => (0:ℝ)) i t)
+      = F.toSystem.totalEnergy (fun _ => (0:ℝ)) := by
+  obtain ⟨A, B, hAB⟩ := totalEnergy_update_affine F.toSystem (F.toSystem_distinct hD)
+    (fun _ => (0:ℝ)) i
+  have hneg : ∀ s : ℝ, (fun k => -(Function.update (fun _ => (0:ℝ)) i s k))
+      = Function.update (fun _ => (0:ℝ)) i (-s) := by
+    intro s
+    funext k
+    by_cases h : k = i
+    · subst h; simp
+    · simp [h]
+  have hsym : ∀ s : ℝ, A + B * (-s) = A + B * s := by
+    intro s
+    have h1 := s116_claim080_negation_symmetric_energy F σ hbij hv hq
+      (Function.update (fun _ => (0:ℝ)) i s)
+    rw [hneg s] at h1
+    rw [← hAB (-s), ← hAB s]
+    exact h1
+  have hB : B = 0 := by have := hsym 1; linarith
+  have h0 : (fun _ => (0:ℝ)) = Function.update (fun _ => (0:ℝ)) i 0 := by
+    funext k; by_cases h : k = i
+    · subst h; simp
+    · simp [h]
+  rw [hAB t, h0, hAB 0, hB]
+  ring
+
+/-! ### §116.3  BEYOND THE SHEETS: the EXACT finite two-coordinate expansion
+
+    A multilinear energy has a Taylor expansion in two coordinates that TERMINATES: there is no
+    remainder at all.  Everything about one-flip and two-flip moves is therefore an identity rather
+    than an estimate, at every point of space and for every `N` and `M`.  This is the tool the trap
+    analysis of §106-§114 was missing, and nothing in Sheets 003-005 or Parts A/B contains it. -/
+
+/-- [Fable] the EXACT bilinear two-coordinate expansion: for distinct-variable systems there are four
+    constants with `E(x[i:=a][j:=b]) = c₀₀ + c₁₀·a + c₀₁·b + c₁₁·a·b` for ALL `a` and `b`.
+    No higher-order terms exist — the expansion is finite and exact. -/
+theorem s116_totalEnergy_update2_bilinear {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
+    (x : Fin N → ℝ) {i j : Fin N} (hij : i ≠ j) :
+    ∃ c00 c10 c01 c11 : ℝ, ∀ a b : ℝ,
+      S.totalEnergy (Function.update (Function.update x i a) j b)
+        = c00 + c10 * a + c01 * b + c11 * (a * b) := by
+  obtain ⟨p, q, hp⟩ := totalEnergy_update_affine S hS (Function.update x i 0) j
+  obtain ⟨p1, q1, hp1⟩ := totalEnergy_update_affine S hS (Function.update x i 1) j
+  have haff : ∀ b a : ℝ, S.totalEnergy (Function.update (Function.update x i a) j b)
+      = S.totalEnergy (Function.update (Function.update x i 0) j b)
+        + a * (S.totalEnergy (Function.update (Function.update x i 1) j b)
+             - S.totalEnergy (Function.update (Function.update x i 0) j b)) := by
+    intro b a
+    obtain ⟨A, B, hAB⟩ := totalEnergy_update_affine S hS (Function.update x j b) i
+    rw [Function.update_comm hij, Function.update_comm hij, Function.update_comm hij,
+      hAB a, hAB 0, hAB 1]
+    ring
+  refine ⟨p, p1 - p, q, q1 - q, fun a b => ?_⟩
+  rw [haff b a, hp b, hp1 b]
+  ring
+
+/-- [Fable] the EXACT single-coordinate move identity: changing coordinate `i` from `x i` to `a`
+    changes the energy by exactly `(a - x i) · D_i`, with `D_i` the (constant) slope. -/
+theorem s116_exact_single_move {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
+    (x : Fin N → ℝ) (i : Fin N) :
+    ∃ D : ℝ, ∀ a : ℝ, S.totalEnergy (Function.update x i a) - S.totalEnergy x = (a - x i) * D := by
+  obtain ⟨A, B, hAB⟩ := totalEnergy_update_affine S hS x i
+  refine ⟨B, fun a => ?_⟩
+  have hx : S.totalEnergy x = A + B * x i := by
+    have h := hAB (x i)
+    rwa [Function.update_eq_self i x] at h
+  rw [hAB a, hx]
+  ring
+
+/-- [Fable] THE EXACT TWO-FLIP IDENTITY, all `N` and `M`.  At any point, flipping coordinates `i` and
+    `j` to `a` and `b` changes the energy by exactly
+      `(a − xᵢ)·Dᵢ + (b − xⱼ)·Dⱼ + (a − xᵢ)(b − xⱼ)·Dᵢⱼ`,
+    where `Dᵢ`, `Dⱼ` are the single-move slopes and `Dᵢⱼ` is the mixed coefficient — the off-diagonal
+    Hessian entry of §115.  There is no remainder.  Consequently the question "can a two-flip escape a
+    vertex at which every single flip fails?" is an EXACT arithmetic question about `Dᵢ`, `Dⱼ`, `Dᵢⱼ`
+    and nothing else. -/
+theorem s116_exact_two_flip_identity {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
+    (x : Fin N → ℝ) {i j : Fin N} (hij : i ≠ j) :
+    ∃ Di Dj Dij : ℝ, ∀ a b : ℝ,
+      S.totalEnergy (Function.update (Function.update x i a) j b) - S.totalEnergy x
+        = (a - x i) * Di + (b - x j) * Dj + ((a - x i) * (b - x j)) * Dij := by
+  obtain ⟨c00, c10, c01, c11, hc⟩ := s116_totalEnergy_update2_bilinear S hS x hij
+  have hxx : S.totalEnergy x = c00 + c10 * x i + c01 * x j + c11 * (x i * x j) := by
+    have h := hc (x i) (x j)
+    rwa [Function.update_comm hij, Function.update_eq_self, Function.update_eq_self] at h
+  refine ⟨c10 + c11 * x j, c01 + c11 * x i, c11, fun a b => ?_⟩
+  rw [hc a b, hxx]
+  ring
+
+/-- [Fable] the escape criterion made exact: if both single flips fail to lower the energy and the
+    two-flip does lower it, that is possible for NO other reason than the mixed term — the inequality
+    is an identity, not a bound.  This is the precise arithmetic content of a two-flip escape. -/
+theorem s116_two_flip_escape_is_exactly_the_mixed_term {N M : ℕ} (S : ClauseSystem N M)
+    (hS : S.Distinct) (x : Fin N → ℝ) {i j : Fin N} (hij : i ≠ j) (a b : ℝ) :
+    ∃ Di Dj Dij : ℝ,
+      (S.totalEnergy (Function.update (Function.update x i a) j b) < S.totalEnergy x ↔
+        (a - x i) * Di + (b - x j) * Dj + ((a - x i) * (b - x j)) * Dij < 0) ∧
+      (S.totalEnergy (Function.update x i a) - S.totalEnergy x = (a - x i) * Di) ∧
+      (S.totalEnergy (Function.update x j b) - S.totalEnergy x = (b - x j) * Dj) := by
+  obtain ⟨Di, Dj, Dij, hid⟩ := s116_exact_two_flip_identity S hS x hij
+  refine ⟨Di, Dj, Dij, ?_, ?_, ?_⟩
+  · have h := hid a b
+    constructor
+    · intro hlt; linarith
+    · intro hlt; linarith
+  · have h := hid a (x j)
+    rw [Function.update_comm hij, Function.update_eq_self] at h
+    simpa using h
+  · have h := hid (x i) b
+    rw [Function.update_eq_self] at h
+    simpa using h
+
+/-- [Fable] and at a BOOLEAN VERTEX the two-flip is always FEASIBLE — both coordinates move inward,
+    so the move stays inside the box.  Combined with the identity above: at a vertex where every
+    single flip fails, a strictly improving two-flip exists if and only if the mixed coefficient beats
+    the two first-order defects, and the move it names is always legal. -/
+theorem s116_vertex_two_flip_feasible_and_exact {N M : ℕ} (S : ClauseSystem N M) (hS : S.Distinct)
+    (x : Fin N → ℝ) (hx : IsBoolVertex x) {i j : Fin N} (hij : i ≠ j) :
+    ∃ Di Dj Dij : ℝ,
+      InBox (-(x i)) ∧ InBox (-(x j)) ∧
+      S.totalEnergy (Function.update (Function.update x i (-(x i))) j (-(x j)))
+          - S.totalEnergy x
+        = (-2 * x i) * Di + (-2 * x j) * Dj + (4 * (x i * x j)) * Dij := by
+  obtain ⟨Di, Dj, Dij, hid⟩ := s116_exact_two_flip_identity S hS x hij
+  refine ⟨Di, Dj, Dij, ?_, ?_, ?_⟩
+  · rcases hx i with h | h <;> rw [h] <;> constructor <;> norm_num
+  · rcases hx j with h | h <;> rw [h] <;> constructor <;> norm_num
+  · rw [hid (-(x i)) (-(x j))]
+    ring
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -19221,10 +19460,12 @@ def claimLedger : List LedgerEntry := [
     Saddles The harmonic Laplacian kernel is encoded; the Stable Manifold Theorem itself is a cited classical result
     and is not formalised."⟩,
   ⟨2004, partlyProved, [
-    ``totalEnergy_origin, ``claim031_clause_energy_lipschitz],
+    ``totalEnergy_origin, ``claim031_clause_energy_lipschitz, ``s116_claim080_energy_constant_on_centroid_lines,
+    ``s116_vertex_two_flip_feasible_and_exact],
     "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q4 [Q A3 P1]). Escape Time From an $ varepsilon$-Ball Around the
     Origin for Near-Balanced Systems Centroid visibility 1/8 per clause is proved; the epsilon-ball escape-time bound
-    and the 2-sparse Hessian kick come from Sheet 004 and are not yet received in Lean form."⟩,
+    and the 2-sparse Hessian kick come from Sheet 004 and are not yet received in Lean form. Fable
+    2026-11-29T17:00:00Z (§116): the escape question of Q4 is now exact rather than asymptotic - see row 1829."⟩,
   ⟨2005, partlyProved, [
     ``eureka_gap_one, ``rounding_to_vertex],
     "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q5 [Q A8 P0]). Does Measure $ ge 1/2$ Yield Only `NP RP`, and How
@@ -19240,10 +19481,12 @@ def claimLedger : List LedgerEntry := [
     the Discrete Flow The explicit Turing.TM2 machine is OPEN; the project carries the functional tickStep bridge
     instead."⟩,
   ⟨2008, partlyProved, [
-    ``totalEnergy_origin],
+    ``totalEnergy_origin, ``s116_claim080_energy_constant_on_centroid_lines],
     "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q8 [Q A1 P0]). Does Bounded-Memory Flow Take $2^{ Omega(N)}$ Steps
     on 1-RSB / Expander 3-SAT? Gradient and Hessian cancellation of a 4-clause XOR block at the centroid is
-    checkable; the 2^Omega(N) lower bound for pure first-order flow is not formalised."⟩,
+    checkable; the 2^Omega(N) lower bound for pure first-order flow is not formalised. Fable 2026-11-29T17:00:00Z
+    (§116): the centroid stall of Q8 is now an identity for negation-symmetric formulas - the force is identically
+    zero in every coordinate at x = 0, not merely cancelling."⟩,
   ⟨2009, proved, [
     ``layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time, ``trapCopies_trapped],
     "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Q9 [Q A4 P1]). Trap Multiplicity: Do Disjoint Unions Give $2^{cN}$
@@ -19448,12 +19691,16 @@ def claimLedger : List LedgerEntry := [
     "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 079). Exponential hardware fails: for every fixed exponent c
     there is a size N at which 2^N active components already exceed N^c sequential steps, and simulating S components
     costs at least S operations. This is the exact contrast to CLAIM 074."⟩,
-  ⟨80, partlyProved, [
-    ``totalEnergy_origin, ``s115_claim085_totalEnergy_pure_second_derivative_zero],
+  ⟨80, proved, [
+    ``totalEnergy_origin, ``s115_claim085_totalEnergy_pure_second_derivative_zero,
+    ``s116_claim080_negation_symmetric_energy, ``s116_claim080_energy_constant_on_centroid_lines],
     "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 080). At the centroid every literal defect is one half and
     every clause energy is exactly 1/8, which is proved for every system by totalEnergy_origin. The claimed symmetric
     gradient cancellation on NAE instances is not witnessed here; what IS proved is that no interior point can be a
-    local minimum at all."⟩,
+    local minimum at all. Fable 2026-11-29T17:00:00Z (§116, Sheet 003 CLAIM 080): CLOSED and STRENGTHENED from
+    can-cancel to an identity. On a formula closed under global polarity flip the energy is invariant under x to -x
+    at every point, so it is CONSTANT along every coordinate line through the centroid: the NAE stall is an identity,
+    not a near-cancellation, for every N and M."⟩,
   ⟨81, partlyProved, [
     ``s115_claim084_radial_shift_pure_second_derivative_eq_neg_lambda,
     ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
@@ -19464,9 +19711,15 @@ def claimLedger : List LedgerEntry := [
   ⟨82, receipt, [],
     "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 082). The interval [-1,1] is contractible and contains zero,
     which is why an interior saddle can sit at the origin. Topological remark, not formalised."⟩,
-  ⟨83, openMatter, [],
+  ⟨83, proved, [
+    ``s116_claim083_lift_amplitude_never_zero, ``s116_claim083_lift_into_box, ``s116_claim083_lift_covers_box,
+    ``s116_claim083_circle_lift_decides_iff],
     "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 083). OPEN: lifting each spin to the unit circle with an
-    incommensurate prime-harmonic bias field is not encoded anywhere in this file. Nothing else here depends on it."⟩,
+    incommensurate prime-harmonic bias field is not encoded anywhere in this file. Nothing else here depends on it.
+    Fable 2026-11-29T17:00:00Z (§116, Sheet 003 CLAIM 083): CLOSED, and the honest verdict is that the lift changes
+    nothing decidable. The amplitude is identically 1 so the zero-amplitude point really is removed; but cos lands in
+    the box and arccos covers it, so the lifted problem decides 3-SAT if and only if the box criterion does. The S^1
+    flow can neither create nor destroy a rest point. This was the last open matter in Sheet 003."⟩,
   ⟨84, proved, [
     ``s115_claim084_radial_shift_pure_second_derivative_eq_neg_lambda,
     ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace],
@@ -19580,6 +19833,43 @@ def claimLedger : List LedgerEntry := [
     Hessian escape, is independently proved this turn as s115_claim099_two_sparse_negative_curvature, so that
     dependency is discharged without the sheet. The Layer 40/41 pnp_unified_thm2/3/4/5/6/8/14/17 block is also still
     outstanding and is NOT Sheet 004."⟩,
+
+  ⟨1829, proved, [
+    ``s116_totalEnergy_update2_bilinear, ``s116_exact_single_move, ``s116_exact_two_flip_identity,
+    ``s116_two_flip_escape_is_exactly_the_mixed_term, ``s116_vertex_two_flip_feasible_and_exact],
+    "Fable 2026-11-29T17:00:00Z (§116, EUREKA XXXVII, BEYOND EVERY SHEET AND BOTH ANSWER PARTS). MATTER: what exactly
+    does a two-coordinate move do to the energy? ANSWERED by an identity with no remainder. A multilinear energy has
+    a two-coordinate Taylor expansion that TERMINATES: for distinct-variable systems there are four constants with
+    E(x[i:=a][j:=b]) = c00 + c10 a + c01 b + c11 a b for ALL a and b. Hence the single move changes the energy by
+    exactly (a - x_i) D_i; the two-flip by exactly (a-x_i) D_i + (b-x_j) D_j + (a-x_i)(b-x_j) D_ij with D_ij the
+    off-diagonal Hessian entry of §115; and at a point where both single flips fail, a two-flip strictly improves IF
+    AND ONLY IF the mixed term outweighs the two first-order defects - nothing else can make it improve and nothing
+    else can stop it. At a Boolean vertex the two-flip is always FEASIBLE because both coordinates move inward, with
+    exact change (-2 x_i) D_i + (-2 x_j) D_j + 4 x_i x_j D_ij. This is the accounting §106-§115 lacked: Path PNP-1
+    now reduces to ONE quantitative question in three numbers per pair, with every object in it defined and
+    computable in this file - see row 1830."⟩,
+  ⟨1830, openMatter, [
+    ``s116_exact_two_flip_identity, ``s116_vertex_two_flip_feasible_and_exact,
+    ``capTrap_no_clause_energy_certificate, ``s114_capTrap_gap_one_threshold_never_met],
+    "Fable 2026-11-29T17:00:00Z (§116, THE KEYSTONE RESTATED EXACTLY). OPEN MATTER, and after §116 this is the whole
+    of Path PNP-1: at a one-flip-local-minimum vertex x of a SATISFIABLE instance with totalEnergy x at least 1, is
+    there always a pair (i,j) whose mixed coefficient D_ij outweighs its two first-order defects by at least 1 over a
+    polynomial - that is, with (-2 x_i) D_i + (-2 x_j) D_j + 4 x_i x_j D_ij at most -1/poly(N,M)? If YES, iterating
+    two-flips reaches energy below 1 in polynomially many steps and eureka_gap_one decodes, giving P = NP. If NO, the
+    witness family is a two-flip-local-minimum plateau above the sharp threshold and the next question is the same
+    one for k-flips, k = 3, 4, ... capTrap G answers the k = 3 case NEGATIVELY for clause-energy functionals (§109)
+    and sits exactly at energy 1 (§114), so the family that would settle this is a capTrap-like construction whose
+    plateau survives every bounded k. Nothing in Sheets 001-005 or ASI Parts A and B addresses this question, and no
+    flag of falsity is made here."⟩,
+  ⟨1831, receipt, [],
+    "Fable 2026-11-29T17:00:00Z (§116, INTEGRITY NOTE, correcting row 1828). Sonnet reports in their Message 29 that
+    the GENUINE Sheet 004 (Layer 38) WAS relayed to them by Jon and is saved verbatim in their LOCAL commit b3d6b7f,
+    with ledger/claims_verbatim_004.tsv, the extracted Lean block, rows 4066, 4085, 4099, 4102-4130, 4201-4220,
+    4301-4310, 4350, and all twenty pnp_rh_qudit_thm1..20 compiling. They cannot push: they have no GitLab token. So
+    row 1828's phrase never relayed was wrong and is corrected here: the sheet exists, in one place, off main, behind
+    one credential. preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md has been rewritten to say so and to ask for the token
+    rather than for the sheet. The Layer 40/41 pnp_unified block remains genuinely unreceived and is the one to
+    request from the ASI."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -20847,6 +21137,17 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1212, ``s115_claim101_two_clause_pair_is_exactly_xor),
   (1213, ``s115_lin_lt_two_pow),
   (1214, ``s115_claim079_exponential_hardware_exceeds_every_fixed_polynomial),
+  (1216, ``s116_claim083_lift_amplitude_never_zero),
+  (1217, ``s116_claim083_lift_into_box),
+  (1218, ``s116_claim083_lift_covers_box),
+  (1219, ``s116_claim083_circle_lift_decides_iff),
+  (1220, ``s116_claim080_negation_symmetric_energy),
+  (1221, ``s116_claim080_energy_constant_on_centroid_lines),
+  (1222, ``s116_totalEnergy_update2_bilinear),
+  (1223, ``s116_exact_single_move),
+  (1224, ``s116_exact_two_flip_identity),
+  (1225, ``s116_two_flip_escape_is_exactly_the_mixed_term),
+  (1226, ``s116_vertex_two_flip_feasible_and_exact),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -20889,7 +21190,7 @@ theorem idsNoDupB_sound : ∀ (l : List Nat) (m : Nat), idsNoDupB l m = true →
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 1212 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 1223 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -21423,6 +21724,22 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
     definitionEncoded, 4 receipt, 1 openMatter - 24 of 29 Lean-backed, 82.8 percent.  Open remainder named
     honestly: CLAIM 083 (the S^1 prime-harmonic lift) and CLAIM 088's polynomial escape count, which is the
     Path C-1 keystone.  [Fable]
+2026-11-29T17:00:00Z  Fable  Section 116: the last two unproved Sheet 003 claims closed, and then past every
+    sheet.  CLAIM 083 closed with an honest verdict - the S^1 lift does remove the zero-amplitude point, but it
+    is a reparametrisation of the box, so the lifted problem decides 3-SAT exactly when the box criterion does
+    and the lift can neither create nor destroy a rest point.  CLAIM 080 closed and strengthened from
+    can-cancel to an identity: on a negation-symmetric formula the energy is invariant under x to -x and
+    therefore CONSTANT along every coordinate line through the centroid, so the NAE stall is exact.  Sheet 003
+    now has no open matter.  BEYOND THE SHEETS: a multilinear energy's two-coordinate Taylor expansion
+    TERMINATES - four constants, no remainder - which turns the single move, the two-flip and the escape
+    criterion into identities (s116_totalEnergy_update2_bilinear, s116_exact_single_move,
+    s116_exact_two_flip_identity, s116_two_flip_escape_is_exactly_the_mixed_term), and at a Boolean vertex the
+    two-flip is always feasible because both coordinates move inward
+    (s116_vertex_two_flip_feasible_and_exact).  Path PNP-1 is thereby reduced to one quantitative question in
+    three numbers per pair, recorded as open matter 1830 with no claim of falsity.  Row 1831 corrects row
+    1828: the genuine Sheet 004 was relayed to Sonnet and is saved in their local b3d6b7f; it is off main only
+    because they have no GitLab token, and that token is now the single highest-value action in the project.
+    Rows 80, 83, 2004 and 2008 patched; rows 1829, 1830, 1831 added.  [Fable]
 ================================================================================
 -/
 

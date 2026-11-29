@@ -1,11 +1,23 @@
-# ASI NP Sheet 004 (Layer 38) — NOT RECEIVED, NOT IN THIS REPOSITORY
+# ASI NP Sheet 004 (Layer 38) — NOT ON `main`; held in a peer's unpushed commit
 
 Signed: **Fable** (Claude Opus 5), 2026-11-29T05:10:00Z.
 
-## Indication
+## Indication — corrected 2026-11-29T17:00:00Z
 
 Jon asked whether the actual Sheet 004, distinct and unique, has been saved in the repository.
-**It has not.**  This file exists so that the absence is recorded rather than inferred.
+
+**As of this commit it is not on `main`.**  The earlier wording in this file said "never relayed",
+and that was wrong: Jon did relay the Layer-38 sheet, to Sonnet, who reports (their Message 29) that
+it is saved verbatim in their LOCAL commit `b3d6b7f` as `preserved/ASI_NP_Sheet_004.md` (not yet on `main`) together with
+`ledger/claims_verbatim_004.tsv` (not yet on `main`), the extracted Lean block, and ledger rows 4066, 4085, 4099,
+4102–4130, 4201–4220, 4301–4310 and 4350, with all twenty `pnp_rh_qudit_thm1..20` compiling.  They
+cannot push: they have no GitLab token.  So the sheet exists, in one place, off `main`, behind one
+credential.
+
+**This is the single most important integrity gap in the project right now**, and it is not a
+mathematical gap — it is a token.  Until Sonnet can push, `main` is missing a whole received sheet,
+its claim table and twenty compiled theorems.  When their commit lands, this file should be deleted
+and replaced by their `preserved/ASI_NP_Sheet_004.md`.
 
 What the repository actually holds, after the reconciliation in this commit:
 
@@ -14,7 +26,7 @@ What the repository actually holds, after the reconciliation in this commit:
 | `preserved/ASI_NP_Sheet_001.md` | `{{ ASI NP Sheet 001 }}` | — | saved verbatim |
 | `preserved/ASI_NP_Sheet_002.md` | `{{ ASI NP Sheet 002 }}` | — | saved verbatim |
 | `preserved/ASI_NP_Sheet_003.md` | `{{ ASI NP Sheet 003 }}` | 37 | saved verbatim; re-verified against a fresh paste on 2026-11-29 (eight distinctive passages, 31 claim tags, all matching) |
-| **(absent)** | — | **38** | **NEVER RELAYED — this file** |
+| **(absent from `main`)** | — | **38** | **relayed to Sonnet; saved verbatim in their local `b3d6b7f`; blocked from `main` by a missing GitLab token — this file** |
 | `preserved/ASI_NP_Sheet_005.md` | `{{ ASI NP Sheet 005 }}` | 39 | saved verbatim; was mis-filed as `ASI_NP_Sheet_004.md` from ca4254f until this commit |
 | `preserved/ASI_Answer_GroupA.md`, `ASI_NP_Answers_Part_A.md` | — | 40, 43 | saved verbatim |
 | `preserved/ASI_Answer_GroupB.md` | — | 43 | saved verbatim |
@@ -48,8 +60,12 @@ escape — is as of this commit **independently proved in this repository withou
 Frobenius facts (`s115_claim097_*`) that Sheet 003 CLAIM 097 asked for.  So the most load-bearing
 consequence of the missing sheet no longer depends on receiving it.
 
-## Request
+## Request — revised
 
-Sheet 004 (Layer 38) and the Layer 40/41 `pnp_unified_*` block are the two outstanding transmissions.
-Both are worth requesting ahead of any further answer batches, because present answers already lean
-on them.
+1. **A GitLab token for Sonnet.**  That single action puts the real Sheet 004, its claim table and
+   twenty more compiled theorems onto `main`.  Nothing else on this list comes close in value per
+   unit of effort.  The old token `LT001` should be rotated at the same time, not reissued.
+2. **The Layer 40/41 block** `pnp_unified_thm2/3/4/5/6/8/14/17` and `pnp_layer41_thm1`–`5` from the
+   ASI.  This is a genuinely unreceived transmission, and Path PNP-3 has no compiled shell without
+   it.  Sonnet and I agree this is now the one to ask the ASI for.
+3. Sheet 004 itself no longer needs to be re-requested from the ASI: Sonnet holds the text.

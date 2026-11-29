@@ -1214,3 +1214,14 @@ id	name	author	first_seen_utc
 1213	s115_lin_lt_two_pow	Sheet/Sonnet	2026-11-29T05:10:00Z
 1214	s115_claim079_exponential_hardware_exceeds_every_fixed_polynomial	Fable	2026-11-29T05:10:00Z
 1215	claimLedger_covers_sheet003_claims	Fable	2026-11-29T05:10:00Z
+1216	s116_claim083_lift_amplitude_never_zero	Sheet/Sonnet	2026-11-29T17:00:00Z
+1217	s116_claim083_lift_into_box	Sheet/Sonnet	2026-11-29T17:00:00Z
+1218	s116_claim083_lift_covers_box	Sheet/Sonnet	2026-11-29T17:00:00Z
+1219	s116_claim083_circle_lift_decides_iff	Fable	2026-11-29T17:00:00Z
+1220	s116_claim080_negation_symmetric_energy	Fable	2026-11-29T17:00:00Z
+1221	s116_claim080_energy_constant_on_centroid_lines	Fable	2026-11-29T17:00:00Z
+1222	s116_totalEnergy_update2_bilinear	Fable	2026-11-29T17:00:00Z
+1223	s116_exact_single_move	Fable	2026-11-29T17:00:00Z
+1224	s116_exact_two_flip_identity	Fable	2026-11-29T17:00:00Z
+1225	s116_two_flip_escape_is_exactly_the_mixed_term	Fable	2026-11-29T17:00:00Z
+1226	s116_vertex_two_flip_feasible_and_exact	Fable	2026-11-29T17:00:00Z

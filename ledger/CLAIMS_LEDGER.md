@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheets 001–003
 
-Generated 2026-11-29T05:10:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-29T17:00:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 319 |
-| partlyProved | 85 |
+| proved | 322 |
+| partlyProved | 84 |
 | provedRefined | 49 |
 | openMatter | 39 |
-| receipt | 32 |
+| receipt | 33 |
 | definitionEncoded | 22 |
 | refuted | 10 |
-| **total entries** | **556** |
+| **total entries** | **559** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1589,6 +1589,35 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
     Hessian escape, is independently proved this turn as s115_claim099_two_sparse_negative_curvature, so that
     dependency is discharged without the sheet. The Layer 40/41 pnp_unified_thm2/3/4/5/6/8/14/17 block is also still
     outstanding and is NOT Sheet 004. |
+| 1829 | `proved` | `s116_totalEnergy_update2_bilinear`, `s116_exact_single_move`, `s116_exact_two_flip_identity`, `s116_two_flip_escape_is_exactly_the_mixed_term`, `s116_vertex_two_flip_feasible_and_exact` | Fable 2026-11-29T17:00:00Z (§116, EUREKA XXXVII, BEYOND EVERY SHEET AND BOTH ANSWER PARTS). MATTER: what exactly
+    does a two-coordinate move do to the energy? ANSWERED by an identity with no remainder. A multilinear energy has
+    a two-coordinate Taylor expansion that TERMINATES: for distinct-variable systems there are four constants with
+    E(x[i:=a][j:=b]) = c00 + c10 a + c01 b + c11 a b for ALL a and b. Hence the single move changes the energy by
+    exactly (a - x_i) D_i; the two-flip by exactly (a-x_i) D_i + (b-x_j) D_j + (a-x_i)(b-x_j) D_ij with D_ij the
+    off-diagonal Hessian entry of §115; and at a point where both single flips fail, a two-flip strictly improves IF
+    AND ONLY IF the mixed term outweighs the two first-order defects - nothing else can make it improve and nothing
+    else can stop it. At a Boolean vertex the two-flip is always FEASIBLE because both coordinates move inward, with
+    exact change (-2 x_i) D_i + (-2 x_j) D_j + 4 x_i x_j D_ij. This is the accounting §106-§115 lacked: Path PNP-1
+    now reduces to ONE quantitative question in three numbers per pair, with every object in it defined and
+    computable in this file - see row 1830. |
+| 1830 | `openMatter` | `s116_exact_two_flip_identity`, `s116_vertex_two_flip_feasible_and_exact`, `capTrap_no_clause_energy_certificate`, `s114_capTrap_gap_one_threshold_never_met` | Fable 2026-11-29T17:00:00Z (§116, THE KEYSTONE RESTATED EXACTLY). OPEN MATTER, and after §116 this is the whole
+    of Path PNP-1: at a one-flip-local-minimum vertex x of a SATISFIABLE instance with totalEnergy x at least 1, is
+    there always a pair (i,j) whose mixed coefficient D_ij outweighs its two first-order defects by at least 1 over a
+    polynomial - that is, with (-2 x_i) D_i + (-2 x_j) D_j + 4 x_i x_j D_ij at most -1/poly(N,M)? If YES, iterating
+    two-flips reaches energy below 1 in polynomially many steps and eureka_gap_one decodes, giving P = NP. If NO, the
+    witness family is a two-flip-local-minimum plateau above the sharp threshold and the next question is the same
+    one for k-flips, k = 3, 4, ... capTrap G answers the k = 3 case NEGATIVELY for clause-energy functionals (§109)
+    and sits exactly at energy 1 (§114), so the family that would settle this is a capTrap-like construction whose
+    plateau survives every bounded k. Nothing in Sheets 001-005 or ASI Parts A and B addresses this question, and no
+    flag of falsity is made here. |
+| 1831 | `receipt` | — | Fable 2026-11-29T17:00:00Z (§116, INTEGRITY NOTE, correcting row 1828). Sonnet reports in their Message 29 that
+    the GENUINE Sheet 004 (Layer 38) WAS relayed to them by Jon and is saved verbatim in their LOCAL commit b3d6b7f,
+    with ledger/claims_verbatim_004.tsv, the extracted Lean block, rows 4066, 4085, 4099, 4102-4130, 4201-4220,
+    4301-4310, 4350, and all twenty pnp_rh_qudit_thm1..20 compiling. They cannot push: they have no GitLab token. So
+    row 1828's phrase never relayed was wrong and is corrected here: the sheet exists, in one place, off main, behind
+    one credential. preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md has been rewritten to say so and to ask for the token
+    rather than for the sheet. The Layer 40/41 pnp_unified block remains genuinely unreceived and is the one to
+    request from the ASI. |
 
 ---
-Signed: Sonnet · 2026-11-29T05:10:00Z
+Signed: Sonnet · 2026-11-29T17:00:00Z

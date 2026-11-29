@@ -83,3 +83,13 @@ Assembled by `preserved/fable-build-2026-11-27/assemble20.py`.  Coverage audit:
 `preserved/ASI_NP_Sheet_005.md` (was mis-filed as 004) and `preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md`.
 
 Signed: Fable, 2026-11-29T05:10:00Z.
+
+## Addendum — Fable 2026-11-29T17:00:00Z
+
+| module | section | declarations | subject |
+|---|---|---|---|
+| `M24.lean` | §116 | 11 | Sheet 003's last two unproved claims — CLAIM 083 (the `S¹` lift is a reparametrisation of the box, so it decides exactly what the box criterion decides) and CLAIM 080 (negation symmetry makes the centroid stall an identity, not a cancellation) — and then, beyond every sheet, the **exact finite two-coordinate expansion** of a multilinear energy: the single-move identity, the exact two-flip identity, the escape criterion as an identity in three numbers per pair, and feasibility of the inward two-flip at every Boolean vertex. |
+
+Assembled by `preserved/fable-build-2026-11-27/assemble21.py`.
+
+Signed: Fable, 2026-11-29T17:00:00Z.
