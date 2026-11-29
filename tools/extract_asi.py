@@ -125,6 +125,14 @@ def extract(root, check):
                        ("ASI_OFFERED_THEOREMS", theorems), ("ASI_ANSWER_LOCATIONS", answers)):
         outputs[Path("ledger") / (name + ".jsonl")] = "".join(
             json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode()
+    part_c = [r for r in claims if Path(r["source"]).stem == "ASI_Answer_GroupC"]
+    if part_c:
+        fields = ("occurrence", "claim", "repeat", "first_line", "last_line", "start_byte", "end_byte")
+        lines = ["\t".join((*fields, "verbatim_json"))]
+        for row in part_c:
+            lines.append("\t".join([str(row[k]) for k in fields] +
+                                   [json.dumps(row["verbatim"], ensure_ascii=False)]))
+        outputs[Path("ledger/claims_verbatim_C.tsv")] = ("\n".join(lines) + "\n").encode()
     for path, value in outputs.items():
         dest = root / path
         if check:

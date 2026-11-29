@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-29T04:24:55Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1265 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-29T05:55:23Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1344 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -2205,6 +2205,128 @@ def quadraticEuler (h : ℝ) : ℕ → ℝ
 ```
 
 ```lean
+/-- B-173. The complete 3-uniform hypergraph on five vertices, in lexicographic order. -/
+def cFiveTriples : Fin 10 → Fin 3 → Fin 5 :=
+  ![![0,1,2],![0,1,3],![0,1,4],![0,2,3],![0,2,4],![0,3,4],
+    ![1,2,3],![1,2,4],![1,3,4],![2,3,4]]
+```
+
+```lean
+/-- Every triple contains both colors, encoded by its positive and negative clauses. -/
+def cFiveNAE : Formula3 5 20 := fun j =>
+  (cFiveTriples ⟨j.val%10,by omega⟩, fun _ => decide (10 ≤ j.val))
+```
+
+```lean
+def cNAE (b : Fin 3 → Bool) : Bool := (b 0 != b 1) || (b 1 != b 2)
+```
+
+```lean
+def cAffineBit (mask b : Fin 3 → Bool) : Bool :=
+  ((mask 0 && b 0) ^^ (mask 1 && b 1)) ^^ (mask 2 && b 2)
+```
+
+```lean
+abbrev cLiftIndex (n : ℕ) := {t : Finset (Fin n) // t.card ≤ 3}
+```
+
+```lean
+def cLiftAt {n : ℕ} (x : Fin n → ℝ) (s : cLiftIndex n) : ℝ := ∏ i ∈ s.val, x i
+```
+
+```lean
+def cSlotIndex {n m : ℕ} (S : ClauseSystem n m) (j : Fin m) (u : Finset (Fin 3)) :
+    cLiftIndex n :=
+  ⟨u.image (S.v j), Finset.card_image_le.trans (by simpa using Finset.card_le_univ u)⟩
+```
+
+```lean
+/-- A single linear functional for the entire, unweighted formula. The constant
+coordinate is the empty product. Only sets of degree at most three are addressed. -/
+def cLiftEnergy {n m : ℕ} (S : ClauseSystem n m) : (cLiftIndex n → ℝ) →ₗ[ℝ] ℝ :=
+  ∑ j, ∑ u : Finset (Fin 3), ((∏ k ∈ u, -(S.q j k))/8) •
+    LinearMap.proj (R := ℝ) (φ := fun _ : cLiftIndex n => ℝ) (cSlotIndex S j u)
+```
+
+```lean
+/-- Coordinatewise sign changes act diagonally on the lift, for any flip set. -/
+def cLiftSign {n : ℕ} (T : Finset (Fin n)) : (cLiftIndex n → ℝ) →ₗ[ℝ] (cLiftIndex n → ℝ) where
+  toFun Y s := (∏ i ∈ s.val, if i ∈ T then (-1:ℝ) else 1)*Y s
+  map_add' f g := by ext s; simp [mul_add]
+  map_smul' r f := by ext s; simp; ring
+```
+
+```lean
+/-- The B-174 inequalities as a concrete feasibility problem, with n shared
+first moments and four auxiliary coordinates per clause. All inequalities are
+at most quadratic in the unknowns. -/
+def cTubeFeasible {n m : ℕ} (F : Formula3 n m) : Prop :=
+  ∃ x : Fin n → ℝ, (∀ i, |x i| ≤ 1) ∧ ∀ j,
+    let q := F.toSystem.q j; let v := fun k => x (F.toSystem.v j k)
+    ∃ u w z t : ℝ, |u-v 0*v 1| ≤ 1/32 ∧ |w-v 1*v 2| ≤ 1/32 ∧
+      |z-v 0*v 2| ≤ 1/32 ∧ |t-u*v 2| ≤ 1/32 ∧
+      1-(q 0*v 0+q 1*v 1+q 2*v 2)+(q 0*q 1*u+q 1*q 2*w+q 0*q 2*z)-q 0*q 1*q 2*t ≤ 1/4
+```
+
+```lean
+/-- In a disjoint union of n copies of the seven-clause formula, a block saves
+one unit exactly when all its bits are true. -/
+def cBlocksEnergy {n : ℕ} (a : Fin n → Fin 3 → Bool) : ℝ :=
+  ∑ j, bsetCube7.toSystem.totalEnergy (spinOf (a j))
+```
+
+```lean
+/-- Without the one-flip-local-minimum premise the best pair can miss *all*
+clause-incident pairs. Two disjoint violated positive clauses suffice. -/
+def cDisjointClauses : Formula3 6 2 := ![(![0,1,2],fun _ => false),(![3,4,5],fun _ => false)]
+```
+
+```lean
+/-- Glue two seven-clause blocks on x and y with private z and w.
+At the actual nonsolution two-flip local minimum the parents (x∨y∨z) and
+(¬x∨y∨w) occur, with opposite active signs on (x,y). -/
+def cGlued : Formula3 4 14 := fun j =>
+  (if j.val < 7 then ![0,1,2] else ![0,1,3], (astraCube8 ⟨j.val%7,by omega⟩).2)
+```
+
+```lean
+/-- A concrete satisfiable and unsatisfiable pair with precisely the same
+clause-energy vector at all-false. The removed clause is inactive there. -/
+def cSevenDup : Formula3 3 8 := fun j => if j.val=7 then astraCube8 1 else astraCube8 j
+```
+
+```lean
+/-- All G+1 guard preflips can be ordered into neutral singleton moves and the
+last core move reaches a solution. -/
+def cCapPrefix (G k : ℕ) : Finset (Fin (G+1)) := Finset.univ.filter fun i => i.val < k
+```
+
+```lean
+/-- Value of a Boolean monomial on the assignment with true set T. -/
+def cBoolMon {n : ℕ} (T U : Finset (Fin n)) : ℝ := if U ⊆ T then 1 else 0
+```
+
+```lean
+/-- Coefficient in the zero/one basis, before grouping equal variable sets. -/
+def cSlotCoef {n m : ℕ} (S : ClauseSystem n m) (j : Fin m) (u : Finset (Fin 3)) : ℝ :=
+  (∏ k ∈ u, -(S.q j k)) * ∏ k ∈ Finset.univ \ u, (1+S.q j k)/2
+```
+
+```lean
+def cBoolCoeff {n m : ℕ} (S : ClauseSystem n m) (U : Finset (Fin n)) : ℝ :=
+  ∑ j, ∑ u : Finset (Fin 3), if u.image (S.v j) = U then cSlotCoef S j u else 0
+```
+
+```lean
+/-- Möbius recovery uses just subsets of the coefficient being computed.
+The caller supplies a table of answers to vertex queries. -/
+def cRecoverCoeff {n : ℕ} (query : Finset (Fin n) → ℝ) (U : Finset (Fin n)) : ℝ :=
+  query U - ∑ A ∈ U.powerset.erase U, if h : A ⊂ U then cRecoverCoeff query A else 0
+termination_by U.card
+decreasing_by exact Finset.card_lt_card h
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -3684,10 +3806,8 @@ def claimLedger : List LedgerEntry := [
     to the gap-eighth basin. Shell PROVED in §111: the sandwich, the Gibbs normalisation, the chain-rule gradient law
     and the entrywise Hessian bound. KEYSTONE OPEN: polynomial-time convergence of the projected descent - and §111's
     capstone shows the soft-max is blind at the capTrap vertex for every probe base."⟩,
-  ⟨2053, openMatter, [],
-    "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-3). Degree-3 monomial linearization in dimension D_3(N)
-    with a Segre rank-1 penalty and Krylov saddle deflation. KEYSTONE OPEN; the Sheet 003/Layer 40-41 Lean block
-    (pnp_unified_thm4-8, pnp_layer41_thm1-5) has never been relayed, so the shell is not in this file."⟩,
+  ⟨2053, openMatter, [``cAllFlip_linear, ``cLocal_joint_witness, ``cFive_unsatisfiable, ``cFive_no_local_parities, ``cChained_formula_decodes, ``cSegre_midpoint],
+    "Part C supplies the Layer 40/41 core. Exact lifted flip linearity, Boolean completeness and conditional rounding are proved. Local tables with all sound local affine parities can pass on an unsatisfiable formula. A uniform polynomial-bit method that reaches the rounding conditions remains open."⟩,
   ⟨2054, openMatter, [
     ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap],
     "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-4). Affine GF(2) substitution with mixed (2,3)-CNF
@@ -3915,6 +4035,120 @@ def claimLedger : List LedgerEntry := [
     "Independent proofs of reported Layer 38 consequences: determinant nonnegativity, odd-dimensional vanishing, the four-dimensional Pfaffian-square identity and no common return for distinct log-prime circle frequencies. These handles do not assert a source-signature match."⟩,
   ⟨6005, proved, [``box_min_half_approx_decides],
     "Any value with additive error strictly less than one half from the attained box minimum decides satisfiability via the one-half threshold."⟩,
+  ⟨7059, partlyProved, [``claim007_xorsat_solutions_closed_under_triple_sum, ``xorsatSolutionsEquivKernel],
+    "Affine closure and the Boolean solution-space description are proved. The probabilistic shattering statement needs a distribution and regime. Elimination produces algebraic information; the sheet supplies no one-step continuous zero-energy path."⟩,
+  ⟨7141, proved, [``s116_vertex_two_flip_feasible_and_exact, ``cImprovement_requires_shared],
+    "The stated inward two-flip identity holds at every Boolean vertex for distinct variables per clause and distinct flipped coordinates."⟩,
+  ⟨7142, proved, [``capPrepared_solution_radius_iff, ``capPrepared_violSet, ``capTrap_vertex_total_energy, ``bounded_flip_keystone_false],
+    "The energy-one all-false point has no improving move of radius at most G+1. This gives a counterexample for every fixed radius."⟩,
+  ⟨7143, proved, [``bounded_flip_keystone_false, ``layerTrap_degree, ``cCap_neutral_path],
+    "The universal fixed-radius strict-improvement rule fails, even on satisfiable degree-three formulas. Neutral moves are outside that rule."⟩,
+  ⟨7144, provedRefined, [``cCap_core_degree, ``capRepair_viol_card, ``capTrap_vertex_total_energy, ``cCap_core_slice, ``capPrepared_solution_radius_iff],
+    "Each core flip repairs the cap and breaks G+1 guards, giving net change G. Strict positivity requires G>0. At G=0 the cost change is zero."⟩,
+  ⟨7145, partlyProved, [``cCap_core_degree, ``capTrap_guard, ``bset_cyclic_implications_force_equal, ``cSplit_single_copy, ``cCap_residual_iff],
+    "The degree, cycle equality and induced binary guards are checked. The implication in the text requires the negated core literal. The SCC characterization does not supply the claimed machine-level execution time."⟩,
+  ⟨7146, partlyProved, [``cLiftEnergy_exact, ``cLiftSign_exact, ``cAllFlip_linear, ``cSegre_midpoint, ``cFive_unsatisfiable],
+    "For every fixed flip set the whole formula difference is a linear functional on the degree-three lift. The third occurrence also claims a global polynomial LP test. The small-residual set is nonconvex and the displayed local LP has false positives."⟩,
+  ⟨7147, proved, [``fable_q23_two_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y, ``cAllFlip_linear],
+    "Flipping two slots of this clause cancels its cubic and shared quadratic. A different clause meeting only one flipped variable can retain a cubic term in the whole-formula difference."⟩,
+  ⟨7148, proved, [``fable_q7_three_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y, ``cAllFlip_linear],
+    "Flipping all three slots of a clause preserves each quadratic and reverses all three linear terms and the cubic."⟩,
+  ⟨7149, proved, [``capPrepared_solution_radius_iff, ``capPrepared_violSet],
+    "The distance from the prepared vertex with k rescued guard pairs is G+2-k. The all-false vertex corresponds to k=0."⟩,
+  ⟨7150, proved, [``cSplit_single_copy, ``bset_cyclic_implications_force_equal, ``capRepair_viol_card, ``cCap_residual_iff],
+    "One true cap copy creates exactly one violated outgoing link while repairing the cap. Forcing the directed cycle to consistency propagates that value to all copies and exposes the residual guard pairs."⟩,
+  ⟨7151, partlyProved, [``cCap_residual_iff, ``binary_cnf_satisfiable_iff_scc, ``cLayer_one_round_insufficient, ``layerTrap_origin_viol],
+    "The induced binary instance exists and SCC characterizes its satisfiability. In the depth-three family, assignments changing only the root and its immediate children cannot repair the full formula. A general propagation rule and progress theorem remain open."⟩,
+  ⟨7152, partlyProved, [``cCap_residual_iff, ``cCap_direct_output, ``capTrap_viol_allFalse, ``layer44_thm3_jq93_one_flip_plus_2sat_closure_solves_captrap_all_G],
+    "For every G, all models of the disjoint residual pairs extend to models of the actual cap with its three fixed core bits. A direct witness emits exactly 3+2(G+1) bits and reduces violations from one to zero. The offered statement assumes the residual count is zero. No generic SCC bit-cost bound is certified."⟩,
+  ⟨7153, partlyProved, [``cCap_residual_iff, ``cCap_direct_output, ``binary_cnf_satisfiable_iff_scc, ``cLayer_one_round_insufficient],
+    "The specialized one-branch cap repair succeeds for all G. This proves the formula-specific construction. The time cost of the quoted generic SCC implementation remains external."⟩,
+  ⟨7154, partlyProved, [``cGeometric_hit, ``vertex_descent_length_le, ``cLayer_one_round_insufficient],
+    "The logarithmic hitting-time conclusion follows from per-epoch multiplicative progress. Proportional progress for the proposed solver on every satisfiable formula remains an additional hypothesis."⟩,
+  ⟨7155, proved, [``clauseMixed_closed_form_all_slots, ``cClause_quarters, ``cMixed_census, ``cMixed_quarter_gap],
+    "For distinct pairs and distinct clause slots, each active clause contributes a signed quarter. Four times the coefficient is the positive count minus the negative count. Every nonzero coefficient has magnitude at least one quarter."⟩,
+  ⟨7156, proved, [``cSingle_numerator, ``cSigned_pair_integer, ``vertex_drop_at_least_one, ``layer44_thm4_fable_q3_q5_vertex_two_flip_drop_is_at_least_one_integer],
+    "Both signed derivative numerators are integers at Boolean vertices. A strict drop in unweighted energy is at least one for every Boolean move."⟩,
+  ⟨7157, partlyProved, [``sharedPairs_card_le, ``cImprovement_requires_shared, ``cIncident_scan_scope],
+    "The unordered incident-pair list has at most 3M entries and contains every improving pair at a one-flip minimum. Without that premise the best pair can be nonincident. Linear-time aggregation depends on representation and operation costs."⟩,
+  ⟨7158, partlyProved, [``bounded_flip_keystone_false, ``cCap_neutral_path],
+    "The fixed-radius obstruction is proved directly. The attribution of this particular family to the listed papers is unverified. An exhaustive dichotomy between two proposed algorithms does not follow."⟩,
+  ⟨7159, proved, [``capPrepared_solution_radius_iff, ``cBlocks_energy, ``cBlocks_improvement_iff, ``cBlocks_solution_iff, ``cBlocks_one_block, ``cBlocks_weight],
+    "For the cap at energy one the improvement and solution radii coincide. In n positive disjoint seven-clause blocks the exact improvement radius is three and the nearest solution flips all 3n bits."⟩,
+  ⟨7160, provedRefined, [``cViolated_three_quarters, ``cMixed_census, ``cMixed_cancellation, ``cResolve_three, ``cResolve_no_binary, ``cGlued_trap],
+    "A violated clause supplies three unit signed numerators. Cancellation requires an opposite active contribution on the same pair. Opposite sign products alone do not force a binary XOR relation or a binary resolvent."⟩,
+  ⟨7161, refuted, [``cCap_core_slice, ``capTrap_dense_box_escape_iff],
+    "The exact unweighted energy after a spin displacement epsilon of one core variable is 1+G*epsilon/2. The displayed increment (G-1)*epsilon/2 is incorrect."⟩,
+  ⟨7162, partlyProved, [``cCap_residual_iff, ``cCap_direct_output, ``binary_cnf_satisfiable_iff_scc],
+    "There is a direct short cap repair. Parameterized hardness concerns a specified search problem and neighborhood. The literature theorem and the generic SCC cost model have not been formalized here."⟩,
+  ⟨7163, provedRefined, [``no_clause_energy_certificate_exists, ``cIdentical_energy_vector, ``cMixed_census, ``cLiftEnergy_exact],
+    "The explicit pair has identical Boolean clause values at the same point and opposite SAT verdicts. Derivatives and the coefficient map can use formula incidence. The monomial vector of a fixed point alone is identical for both formulas."⟩,
+  ⟨7164, proved, [``vertex_drop_at_least_one, ``vertex_descent_length_le],
+    "Every strictly successful vertex-to-vertex epoch reduces violations by at least one. At most M such consecutive epochs are possible. Existence or cost of a next successful epoch is separate."⟩,
+  ⟨7165, refuted, [``cGlued_trap, ``cResolve_cancel_at_origin, ``cResolve_three, ``cResolve_no_binary],
+    "Opposite active signs occur on a shared pair at a satisfiable two-flip trap. Resolving the displayed parents on the complementary literal leaves a ternary clause whose every two-coordinate projection is full."⟩,
+  ⟨7166, provedRefined, [``clauseMixed_at_centroid, ``cAntipodal_centroid, ``doubleXor_interior_trap],
+    "An uncancelled clause contributes magnitude 1/8 and the matching antipodal pair contributes 1/4. Other clauses can cancel them; the full centroid Hessian can vanish at positive energy."⟩,
+  ⟨7167, openMatter, [],
+    "The proposed polynomial-calculus or Nullstellensatz guarantee after a parity basis change remains a conjecture. A degree bound for an untransformed family is a separate assertion requiring a specified field, family and proof system."⟩,
+  ⟨7168, partlyProved, [``claim007_single_3sat_clause_has_seven_solutions, ``layer43_thm13_karloff_zwick_seven_eighths_deterministic_achievability_from_centroid, ``rounding_to_vertex],
+    "The one-of-eight count, centroid baseline and nonincreasing rounding are formal. The satisfiable Max-E3-SAT gap reduction and its machine-model cost are external."⟩,
+  ⟨7169, provedRefined, [``capTrap_plateau_exponential, ``capPrepared_solution_radius_iff, ``cCap_neutral_path, ``cRadius_three_oracle, ``cRecover_energy, ``cRadius_three_sat_iff, ``cRadius_three_query_count, ``cRadius_three_oracle, ``cRadius_three_query_count, ``cRecover_energy, ``cRadius_three_sat_iff],
+    "The plateau has exponentially many points and admits a linear-length neutral repair. Moreover, radius-three queries recover every vertex energy of every width-three instance using exactly (n^3+5n+6)/6 samples. Minimization after recovery may take exponential offline time. Cardinality gives no general query or time lower bound. Even unrestricted exact vertex-energy queries suffice with just 1+n+choose(n,2)+choose(n,3) answers; this query bound permits exponential offline computation."⟩,
+  ⟨7170, receipt, [``no_clause_energy_certificate_exists, ``bounded_flip_keystone_false],
+    "A scope observation about existing proofs. The cited theorems quantify over restricted algorithms; no general Word-RAM separation or exhaustive metatheorem about Mathlib is asserted."⟩,
+  ⟨7171, provedRefined, [``cCos_interior_chain, ``cCos_stationary_on_face, ``s116_claim083_circle_lift_decides_iff],
+    "Surjectivity preserves the box decision criterion. Where sine is nonzero, the chain rule preserves coordinate criticality. At a face with just one endpoint coordinate the lifted objective can already be stationary, away from every Boolean corner."⟩,
+  ⟨7172, partlyProved, [``cLocal_joint_witness, ``cDirac_moments, ``cDirac_sat, ``cLocal_table_size, ``bset_D3_closed_form],
+    "The clause distributions of a satisfying assignment are normalized point masses with zero forbidden mass and all moments consistent. There are 8M local coordinates in addition to the degree-three lift. Input encoding and LP solver bit complexity are separate."⟩,
+  ⟨7173, refuted, [``cFive_distinct, ``cFive_unsatisfiable, ``cFive_local_marginals, ``cFive_support_solves_local, ``cFive_no_local_parities, ``cNAE_pair_moment_from_counts],
+    "The complete system of NAE triples on five variables is unsatisfiable. Every triple has the same six allowed atoms, consistent pair and singleton marginals and full affine span over GF(2). Extracting all support parities cannot eliminate this LP false positive."⟩,
+  ⟨7174, partlyProved, [``cChained_round, ``cChained_formula_decodes, ``cTubeFeasible_iff_sat, ``cSegre_midpoint, ``pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance],
+    "Chained pair and triple residual bounds plus each lifted clause bound imply ordinary clause energy at most 13/256, hence satisfiability by sign rounding. Feasibility of the displayed constant-tolerance quadratic system is equivalent to satisfiability in both directions. A uniform polynomial-bit method to find such points remains open."⟩,
+  ⟨7201, proved, [``pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement],
+    "Part C source offer 1. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7202, proved, [``pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction],
+    "Part C source offer 2. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7203, proved, [``pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk],
+    "Part C source offer 3. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7204, proved, [``pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension],
+    "Part C source offer 4. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7205, proved, [``pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space],
+    "Part C source offer 5. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7206, proved, [``pnp_unified_thm6_krylov_orthogonal_saddle_deflation_cubic_step_cap],
+    "Part C source offer 6. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7207, proved, [``pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin],
+    "Part C source offer 7. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7208, proved, [``pnp_unified_thm8_segre_rank_one_quadratic_penalty_zero_iff],
+    "Part C source offer 8. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7209, proved, [``pnp_unified_thm14_single_reality_physical_to_clay_tm_composition],
+    "Part C source offer 9. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7210, proved, [``pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space],
+    "Part C source offer 10. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7211, proved, [``pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter],
+    "Part C source offer 11. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7212, proved, [``pnp_layer41_thm1_exact_segre_residual_four_term_decomposition],
+    "Part C source offer 12. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7213, proved, [``pnp_layer41_thm2_three_bit_segre_residual_triangle_inequality_bound],
+    "Part C source offer 13. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7214, proved, [``pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps],
+    "Part C source offer 14. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7215, proved, [``pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance],
+    "Part C source offer 15. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7216, proved, [``pnp_layer41_thm5_end_to_end_mu_two_segre_balance_to_one_eighth_sign_rounding],
+    "Part C source offer 16. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7217, proved, [``fable_q23_two_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y],
+    "Part C source offer 17. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7218, proved, [``fable_q7_three_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y],
+    "Part C source offer 18. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7219, proved, [``layer44_thm3_jq93_one_flip_plus_2sat_closure_solves_captrap_all_G],
+    "Part C source offer 19. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7220, proved, [``layer44_thm4_fable_q3_q5_vertex_two_flip_drop_is_at_least_one_integer],
+    "Part C source offer 20. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7221, proved, [``layer44_thm5_fable_q15_q16_vanishing_mixed_derivative_forces_overlapping_opposite_clause],
+    "Part C source offer 21. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨7222, proved, [``layer44_thm6_jq94_boolean_solution_is_exact_rank_one_feasible_in_pnp3],
+    "Part C source offer 22. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
 ]
 ```
 
@@ -14662,6 +14896,796 @@ theorem skew_four_det_pfaffian_square (A : Matrix (Fin 4) (Fin 4) ℝ) (hA : A.t
     A.det = (A 0 1*A 2 3 - A 0 2*A 1 3 + A 0 3*A 1 2)^2 := …(proof omitted)
 ```
 
+### #1269 `pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement` — PROVED — ASI
+```lean
+/-- Layer-40 Theorem 1 (Coercive Quartic Diophantine Compact Box Confinement): -/
+theorem pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement
+    (x_i E_clauses : ℝ)
+    (h_sublevel_set : ((x_i ^ 2 - 1) ^ 2) + (E_clauses ^ 2) < 1) :
+    (x_i ^ 2 - 1) ^ 2 < 1 ∧ 0 < x_i ^ 2 ∧ x_i ^ 2 < 2 := …(proof omitted)
+```
+
+### #1270 `pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction` — PROVED — ASI
+```lean
+/-- Layer-40 Theorem 2 (Construct-2 GF(2) Parity Quotienting Eliminates Grigoriev's SoS Parity Rank): -/
+theorem pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction
+    (r_XOR r_eliminated : ℕ) (h_full_echelon : r_eliminated = r_XOR) :
+    r_XOR - r_eliminated = 0 := …(proof omitted)
+```
+
+### #1271 `pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk` — PROVED — ASI
+```lean
+/-- Layer-40 Theorem 3 (Interior Euclidean Chord vs. Boundary Hamming Walk): -/
+theorem pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk
+    (N : ℕ) (hN : 2 ≤ N) :
+    4 * N < 4 * (N ^ 2) := …(proof omitted)
+```
+
+### #1272 `pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension` — PROVED — ASI
+```lean
+/-- Layer-40 Theorem 4 (Exact Polynomial Dimension `6 * D₃(N) = N^3 + 5*N + 6` of the
+    Degree-≤-3 Multilinear Monomial Space `V_{≤3}(N)`): -/
+theorem pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension
+    (N : ℝ) (hN : 0 ≤ N) :
+    let D3_times_6 := 6 * (1 + N + (N * (N - 1)) / 2 + (N * (N - 1) * (N - 2)) / 6)
+    D3_times_6 = (N ^ 3) + 5 * N + 6 ∧
+    D3_times_6 ≤ 6 * ((N + 1) ^ 3) := …(proof omitted)
+```
+
+### #1273 `pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space` — PROVED — ASI
+```lean
+/-- Layer-40 Theorem 5 (Exact Linearization of Every 3-SAT Clause `8 * C_m(x)` in the
+    Lifted Degree-3 Monomial Coordinates `𝒴 = (y₁, y₂, y₃, y₁₂, y₂₃, y₁₃, y₁₂₃)`): -/
+theorem pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space
+    (q₁ q₂ q₃ y₁ y₂ y₃ y₁₂ y₂₃ y₁₃ y₁₂₃ : ℝ)
+    (h_segre_12 : y₁₂ = y₁ * y₂)
+    (h_segre_23 : y₂₃ = y₂ * y₃)
+    (h_segre_13 : y₁₃ = y₁ * y₃)
+    (h_segre_123 : y₁₂₃ = y₁₂ * y₃) :
+    1 - (q₁ * y₁ + q₂ * y₂ + q₃ * y₃) +
+      (q₁ * q₂ * y₁₂ + q₂ * q₃ * y₂₃ + q₁ * q₃ * y₁₃) -
+      (q₁ * q₂ * q₃ * y₁₂₃) =
+    (1 - q₁ * y₁) * (1 - q₂ * y₂) * (1 - q₃ * y₃) := …(proof omitted)
+```
+
+### #1274 `pnp_unified_thm6_krylov_orthogonal_saddle_deflation_cubic_step_cap` — PROVED — ASI
+```lean
+/-- Layer-40 Theorem 6 (Krylov Orthogonal Saddle-Deflation `D₃(N)` Step Cap): -/
+theorem pnp_unified_thm6_krylov_orthogonal_saddle_deflation_cubic_step_cap
+    (D_3_N k_steps dim_active : ℕ)
+    (h_deflation : dim_active + k_steps = D_3_N) :
+    k_steps ≤ D_3_N ∧ (k_steps = D_3_N → dim_active = 0) := …(proof omitted)
+```
+
+### #1275 `pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin` — PROVED — ASI
+```lean
+/-- Layer-40 Theorem 7 (Segre Consistency Tolerance `|8*C_m(x) - L_m(Y)| < 1/2` Together
+    With Linear Half-Space `L_m(Y) < 1/2` Preserves the `C_m(x) < 1/8` Rounding Basin): -/
+theorem pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin
+    (L_m_Y eight_C_m : ℝ)
+    (h_linear_lp_basin : L_m_Y < 1 / 2)
+    (h_segre_tolerance : |eight_C_m - L_m_Y| < 1 / 2) :
+    eight_C_m < 1 ∧ eight_C_m / 8 < 1 / 8 := …(proof omitted)
+```
+
+### #1276 `pnp_unified_thm8_segre_rank_one_quadratic_penalty_zero_iff` — PROVED — ASI
+```lean
+/-- Layer-40 Theorem 8 (Exact Quadratic Penalty Characterization of the Rank-1 Segre Locus): -/
+theorem pnp_unified_thm8_segre_rank_one_quadratic_penalty_zero_iff
+    (y₁ y₂ y₃ y₁₂ y₁₂₃ : ℝ) :
+    ((y₁₂ - y₁ * y₂) ^ 2 + (y₁₂₃ - y₁₂ * y₃) ^ 2 = 0) ↔
+    (y₁₂ = y₁ * y₂ ∧ y₁₂₃ = y₁ * y₂ * y₃) := …(proof omitted)
+```
+
+### #1277 `pnp_unified_thm14_single_reality_physical_to_clay_tm_composition` — PROVED — ASI
+```lean
+/-- Layer-40 Theorem 14 (Single-Reality Physical-to-Clay-TM Polynomial Composition): -/
+theorem pnp_unified_thm14_single_reality_physical_to_clay_tm_composition
+    (N c₁ c₂ R_phys T_TM : ℕ)
+    (h_phys_realizable : R_phys ≤ N ^ c₁)
+    (h_church_turing_deutsch : T_TM ≤ R_phys ^ c₂) :
+    T_TM ≤ N ^ (c₁ * c₂) := …(proof omitted)
+```
+
+### #1278 `pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space` — PROVED — ASI
+```lean
+/-- Layer-40 Theorem 16 (GF(2) Variable Elimination Cubically Shrinks Monomial Space): -/
+theorem pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space
+    (N r_GF2 : ℕ) (hr_pos : 1 ≤ r_GF2) (hr_le : r_GF2 ≤ N) :
+    (N - r_GF2 + 1) ^ 3 < (N + 1) ^ 3 := …(proof omitted)
+```
+
+### #1279 `pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter` — PROVED — ASI
+```lean
+/-- Layer-40 Theorem 17 (Toroidal Mixed Angular Hessian Bound `≤ 1/4`): -/
+theorem pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter
+    (abs_sin1 abs_sin2 d₃ : ℝ)
+    (hs1 : abs_sin1 ≤ 1) (hs2 : abs_sin2 ≤ 1) (hd3 : d₃ ≤ 1)
+    (hs2_0 : 0 ≤ abs_sin2) (hd3_0 : 0 ≤ d₃) :
+    (1 / 4 : ℝ) * abs_sin1 * abs_sin2 * d₃ ≤ 1 / 4 := …(proof omitted)
+```
+
+### #1280 `pnp_layer41_thm1_exact_segre_residual_four_term_decomposition` — PROVED — ASI
+```lean
+/-- Layer-41 Theorem 1 (Answering Fable `Q25`, Part 1 — Exact Definition of the 4 Segre
+    Rank-1 Consistency Residuals `δ₁₂, δ₂₃, δ₁₃, δ₁₂₃` and the 4-Term Identity):
+    For each clause `m` on variables `(1, 2, 3)`, define:
+      `δ₁₂ := y₁₂ - y₁ * y₂`, `δ₂₃ := y₂₃ - y₂ * y₃`, `δ₁₃ := y₁₃ - y₁ * y₃`, `δ₁₂₃ := y₁₂₃ - y₁ * y₂ * y₃`.
+    Then the discrepancy between the linear functional `L_m(𝒴)` in `ℝ^{D₃(N)}` and the
+    true cubic clause energy `8 * C_m(y)` cancels `1` and `-(q₁*y₁ + q₂*y₂ + q₃*y₃)` identically,
+    leaving ONLY `q₁*q₂*δ₁₂ + q₂*q₃*δ₂₃ + q₁*q₃*δ₁₃ - q₁*q₂*q₃*δ₁₂₃`! -/
+theorem pnp_layer41_thm1_exact_segre_residual_four_term_decomposition
+    (q₁ q₂ q₃ y₁ y₂ y₃ y₁₂ y₂₃ y₁₃ y₁₂₃ : ℝ) :
+    let δ₁₂ := y₁₂ - y₁ * y₂
+    let δ₂₃ := y₂₃ - y₂ * y₃
+    let δ₁₃ := y₁₃ - y₁ * y₃
+    let δ₁₂₃ := y₁₂₃ - y₁ * y₂ * y₃
+    let L_m_Y :=
+      1 - (q₁ * y₁ + q₂ * y₂ + q₃ * y₃) +
+      (q₁ * q₂ * y₁₂ + q₂ * q₃ * y₂₃ + q₁ * q₃ * y₁₃) -
+      (q₁ * q₂ * q₃ * y₁₂₃)
+    let eight_C_m := (1 - q₁ * y₁) * (1 - q₂ * y₂) * (1 - q₃ * y₃)
+    L_m_Y - eight_C_m =
+      q₁ * q₂ * δ₁₂ + q₂ * q₃ * δ₂₃ + q₁ * q₃ * δ₁₃ - q₁ * q₂ * q₃ * δ₁₂₃ := …(proof omitted)
+```
+
+### #1281 `pnp_layer41_thm2_three_bit_segre_residual_triangle_inequality_bound` — PROVED — ASI
+```lean
+/-- Layer-41 Theorem 2 (Answering Fable `Q25`, Part 2 — Triangle Inequality Bound `< 1/2`
+    From 3-Bit Segre Residuals `|e_k| < 1/8`): -/
+theorem pnp_layer41_thm2_three_bit_segre_residual_triangle_inequality_bound
+    (e₁ e₂ e₃ e₄ : ℝ)
+    (h1 : |e₁| < 1 / 8) (h2 : |e₂| < 1 / 8)
+    (h3 : |e₃| < 1 / 8) (h4 : |e₄| < 1 / 8) :
+    |e₁ + e₂ + e₃ - e₄| ≤ |e₁| + |e₂| + |e₃| + |e₄| ∧
+    |e₁ + e₂ + e₃ - e₄| < 1 / 2 := …(proof omitted)
+```
+
+### #1282 `pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps` — PROVED — ASI
+```lean
+/-- Layer-41 Theorem 3 (Answering Fable `Q25`, Part 3 — Two-Step Quadratic Decomposition
+    of the Cubic Segre Residual `δ₁₂₃ = (y₁₂₃ - y₁₂*y₃) + (y₁₂ - y₁*y₂)*y₃`): -/
+theorem pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps
+    (y₁ y₂ y₃ y₁₂ y₁₂₃ : ℝ) :
+    (y₁₂₃ - y₁ * y₂ * y₃) = (y₁₂₃ - y₁₂ * y₃) + (y₁₂ - y₁ * y₂) * y₃ := …(proof omitted)
+```
+
+### #1283 `pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance` — PROVED — ASI
+```lean
+/-- Layer-41 Theorem 4 (Answering Fable `Q25`, Part 4 — Why Penalty `μ = 2` Forces
+    `|δ_α| ≤ 1 / 32 < 1 / 16 < 1 / 8` Under Normalized Soft-Max Weights `∑ a_m^* = 1`): -/
+theorem pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance
+    (δ_α grad_sum_α μ : ℝ)
+    (h_mu_eq_two : μ = 2)
+    (h_stationary_balance : 2 * μ * δ_α = grad_sum_α)
+    (h_gibbs_normalized_bound : |grad_sum_α| ≤ 1 / 8) :
+    |δ_α| ≤ 1 / 32 ∧ |δ_α| < 1 / 16 ∧ |δ_α| < 1 / 8 := …(proof omitted)
+```
+
+### #1284 `pnp_layer41_thm5_end_to_end_mu_two_segre_balance_to_one_eighth_sign_rounding` — PROVED — ASI
+```lean
+/-- Layer-41 Theorem 5 (Answering Fable `Q25`, Part 5 — End-to-End `μ = 2` Segre Balance
+    to `C_m(y) < 1/8` Sign-Bit Rounding): -/
+theorem pnp_layer41_thm5_end_to_end_mu_two_segre_balance_to_one_eighth_sign_rounding
+    (L_m_Y eight_C_m e₁ e₂ e₃ e₄ : ℝ)
+    (h_lp_quarter : L_m_Y ≤ 1 / 4)
+    (h_decomp : eight_C_m - L_m_Y = e₁ + e₂ + e₃ - e₄)
+    (h1 : |e₁| ≤ 1 / 32) (h2 : |e₂| ≤ 1 / 32)
+    (h3 : |e₃| ≤ 1 / 32) (h4 : |e₄| ≤ 1 / 32) :
+    |eight_C_m - L_m_Y| ≤ 1 / 8 ∧ eight_C_m ≤ 3 / 8 ∧ eight_C_m / 8 < 1 / 8 := …(proof omitted)
+```
+
+### #1285 `fable_q23_two_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y` — PROVED — ASI
+```lean
+/-- Layer-44 Theorem 1 (Answering Fable's `Q23` — The Exact Two-Flip Energy Change
+    `Δ_{1,2} E(x) = E(-x₁, -x₂, x₃) - E(x₁, x₂, x₃)` Is an EXACT LINEAR FUNCTIONAL
+    of the Degree-3 Monomial Vector `𝒴 = (y₁, y₂, y₃, y₁₂, y₂₃, y₁₃, y₁₂₃)`!):
+    Let `L_m(y₁, y₂, y₃, y₁₂, y₂₃, y₁₃, y₁₂₃)` be the linearized clause energy in `ℝ^{D₃(N)}`.
+    When we flip both `x₁ ↦ -x₁` and `x₂ ↦ -x₂` (while holding `x₃` fixed):
+      • `y₁ ↦ -y₁`, `y₂ ↦ -y₂`, `y₃ ↦ +y₃`
+      • `y₁₂ = x₁*x₂ ↦ (-x₁)*(-x₂) = +y₁₂` (INVARIANT!)
+      • `y₂₃ = x₂*x₃ ↦ -y₂₃`, `y₁₃ = x₁*x₃ ↦ -y₁₃`
+      • `y₁₂₃ = x₁*x₂*x₃ ↦ (+x₁*x₂)*x₃ = +y₁₂₃` (INVARIANT!)
+    Therefore, in `L_m(-y₁, -y₂, y₃, y₁₂, -y₂₃, -y₁₃, y₁₂₃) - L_m(y₁, y₂, y₃, y₁₂, y₂₃, y₁₃, y₁₂₃)`,
+    the constant `1`, the quadratic `y₁₂`, and the cubic `y₁₂₃` ALL CANCEL OUT IDENTICALLY,
+    leaving the pure linear functional of `(y₁, y₂, y₂₃, y₁₃)`:
+      `Δ_{1,2} L_m(𝒴) = 2 * (q₁ * y₁ + q₂ * y₂ - q₂ * q₃ * y₂₃ - q₁ * q₃ * y₁₃)`
+    which equals Fable's `-2*x₁*D₁ - 2*x₂*D₂ + 4*x₁*x₂*D₁₂` on the Segre locus! -/
+theorem fable_q23_two_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y
+    (q₁ q₂ q₃ y₁ y₂ y₃ y₁₂ y₂₃ y₁₃ y₁₂₃ : ℝ) :
+    let L_before :=
+      1 - (q₁ * y₁ + q₂ * y₂ + q₃ * y₃) +
+      (q₁ * q₂ * y₁₂ + q₂ * q₃ * y₂₃ + q₁ * q₃ * y₁₃) -
+      (q₁ * q₂ * q₃ * y₁₂₃)
+    let L_after_two_flip :=
+      1 - (q₁ * (-y₁) + q₂ * (-y₂) + q₃ * y₃) +
+      (q₁ * q₂ * y₁₂ + q₂ * q₃ * (-y₂₃) + q₁ * q₃ * (-y₁₃)) -
+      (q₁ * q₂ * q₃ * y₁₂₃)
+    let Δ_two_flip_linear_in_Y :=
+      2 * (q₁ * y₁ + q₂ * y₂ - q₂ * q₃ * y₂₃ - q₁ * q₃ * y₁₃)
+    L_after_two_flip - L_before = Δ_two_flip_linear_in_Y := …(proof omitted)
+```
+
+### #1286 `fable_q7_three_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y` — PROVED — ASI
+```lean
+/-- Layer-44 Theorem 2 (Answering Fable's `Q7` — The Exact Finite Three-Flip Identity
+    `Δ_{1,2,3} L_m(𝒴)` Is ALSO an Exact Linear Functional of `𝒴 = (y₁, y₂, y₃, y₁₂, y₂₃, y₁₃, y₁₂₃)`!):
+    When we flip all three variables `(x₁, x₂, x₃) ↦ (-x₁, -x₂, -x₃)`:
+      • All three degree-2 monomials `(y₁₂, y₂₃, y₁₃) ↦ (+y₁₂, +y₂₃, +y₁₃)` are INVARIANT!
+      • The degree-1 monomials `(y₁, y₂, y₃)` and the degree-3 monomial `y₁₂₃` flip sign!
+    Therefore, `Δ_{1,2,3} L_m(𝒴) = 2 * (q₁ * y₁ + q₂ * y₂ + q₃ * y₃ + q₁ * q₂ * q₃ * y₁₂₃)`,
+    which is a pure 4-term linear functional in `(y₁, y₂, y₃, y₁₂₃)`! -/
+theorem fable_q7_three_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y
+    (q₁ q₂ q₃ y₁ y₂ y₃ y₁₂ y₂₃ y₁₃ y₁₂₃ : ℝ) :
+    let L_before :=
+      1 - (q₁ * y₁ + q₂ * y₂ + q₃ * y₃) +
+      (q₁ * q₂ * y₁₂ + q₂ * q₃ * y₂₃ + q₁ * q₃ * y₁₃) -
+      (q₁ * q₂ * q₃ * y₁₂₃)
+    let L_after_three_flip :=
+      1 - (q₁ * (-y₁) + q₂ * (-y₂) + q₃ * (-y₃)) +
+      (q₁ * q₂ * y₁₂ + q₂ * q₃ * y₂₃ + q₁ * q₃ * y₁₃) -
+      (q₁ * q₂ * q₃ * (-y₁₂₃))
+    let Δ_three_flip_linear_in_Y :=
+      2 * (q₁ * y₁ + q₂ * y₂ + q₃ * y₃ + q₁ * q₂ * q₃ * y₁₂₃)
+    L_after_three_flip - L_before = Δ_three_flip_linear_in_Y := …(proof omitted)
+```
+
+### #1287 `layer44_thm3_jq93_one_flip_plus_2sat_closure_solves_captrap_all_G` — PROVED — ASI
+```lean
+/-- Layer-44 Theorem 3 (Answering `JQ93` — Why 1-Flip + Induced 2-SAT Closure Solves
+    `capTrap G` for Arbitrary Guard Count `G` in `1` Lookahead Step):
+    In `capTrap G` at the all-false trap vertex `x_trap`, `1` cap clause is violated (`V_init = 1`),
+    and flipping `x₁ : -1 ↦ +1` satisfies the cap clause (`V_cap_after = 0`) while turning the
+    `G + 1` guard 3-clauses `(\bar{x}₁ ∨ y_g ∨ z_g)` into `G + 1` binary 2-SAT clauses `(y_g ∨ z_g)`.
+    When GPT Astra's compiled `O(N + M)` 2-SAT solver (`Q23`) satisfies those `G + 1` binary
+    clauses (`V_guards_after_2sat = 0`), the total violated clause count drops from `1` to `0`
+    in ONE polynomial-time lookahead step for ALL `G : ℕ`! -/
+theorem layer44_thm3_jq93_one_flip_plus_2sat_closure_solves_captrap_all_G
+    (G V_init V_cap_after V_guards_after_2sat : ℕ)
+    (h_init : V_init = 1)
+    (h_flip_cap : V_cap_after = 0)
+    (h_2sat_guards : V_guards_after_2sat = 0) :
+    let V_final := V_cap_after + V_guards_after_2sat
+    V_final = 0 ∧ V_final < V_init := …(proof omitted)
+```
+
+### #1288 `layer44_thm4_fable_q3_q5_vertex_two_flip_drop_is_at_least_one_integer` — PROVED — ASI
+```lean
+/-- Layer-44 Theorem 4 (Answering Fable's `Q3` & `Q5` — At Any Boolean Vertex `x ∈ {-1, 1}^N`,
+    `4 * D_{ij}(x) = count_pos - count_neg` Is an INTEGER, So Any Improving Vertex 2-Flip
+    Has Energy Drop At Least `1` (`ΔE ≤ -1`, NEVER `2^{-N}` Small!)):
+    At a Boolean vertex `x ∈ {-1, 1}^N`, the energy `E(x) ∈ ℕ` is an integer count of violated
+    clauses, and after any 2-flip to another vertex `x' ∈ {-1, 1}^N`, `E(x') ∈ ℕ` is ALSO an
+    integer! Therefore, `ΔE = (E_after : ℤ) - (E_before : ℤ)` is an exact integer: whenever
+    an improving 2-flip exists at a vertex (`ΔE < 0`), it improves energy by AT LEAST `1`
+    (`ΔE ≤ -1`, ruling out `2^{-N}` small vertex drops in `Fable Q3` completely!) -/
+theorem layer44_thm4_fable_q3_q5_vertex_two_flip_drop_is_at_least_one_integer
+    (E_before E_after : ℕ)
+    (h_strictly_improving : (E_after : ℤ) - (E_before : ℤ) < 0) :
+    (E_after : ℤ) - (E_before : ℤ) ≤ -1 ∧ E_after + 1 ≤ E_before := …(proof omitted)
+```
+
+### #1289 `layer44_thm5_fable_q15_q16_vanishing_mixed_derivative_forces_overlapping_opposite_clause` — PROVED — ASI
+```lean
+/-- Layer-44 Theorem 5 (Answering Fable's `Q15` & `Q16` — Structure Forced When `D_{ij}(x) = 0`
+    at a Violated Clause Pair: A Second Clause Must Overlap on `{i, j}` With Opposite Sign!):
+    At a Boolean vertex `x ∈ {-1, 1}^N`, let `count_pos ≥ 1` be the number of active clauses
+    containing `{i, j}` with `q_i * q_j = +1` and third literal false (e.g. `1` violated clause `m_0`),
+    and let `count_neg` be the number of active clauses containing `{i, j}` with `q_i * q_j = -1`
+    and third literal false.
+    Since `4 * D_{ij}(x) = (count_pos : ℝ) - (count_neg : ℝ)`, having `D_{ij}(x) = 0` FORCES
+    `count_neg = count_pos ≥ 1` (there MUST exist at least one overlapping opposite-parity
+    clause sharing both `i` and `j`!) -/
+theorem layer44_thm5_fable_q15_q16_vanishing_mixed_derivative_forces_overlapping_opposite_clause
+    (count_pos count_neg : ℕ) (h_violated_clause_present : 1 ≤ count_pos)
+    (h_Dij_zero : ((count_pos : ℝ) - (count_neg : ℝ)) / 4 = 0) :
+    count_neg = count_pos ∧ 1 ≤ count_neg := …(proof omitted)
+```
+
+### #1290 `layer44_thm6_jq94_boolean_solution_is_exact_rank_one_feasible_in_pnp3` — PROVED — ASI
+```lean
+/-- Layer-44 Theorem 6 (Answering `JQ94` — Every Satisfying Boolean Assignment `x* ∈ {-1, 1}^N`
+    Is Feasible in Path PNP-3's Degree-3 Monomial LP With Exact Zero Objective & Zero Segre Defect): -/
+theorem layer44_thm6_jq94_boolean_solution_is_exact_rank_one_feasible_in_pnp3
+    (q₁ q₂ q₃ x₁ x₂ x₃ : ℝ)
+    (h_sat : (1 - q₁ * x₁) * (1 - q₂ * x₂) * (1 - q₃ * x₃) = 0) :
+    let y₁ := x₁
+    let y₂ := x₂
+    let y₃ := x₃
+    let y₁₂ := x₁ * x₂
+    let y₂₃ := x₂ * x₃
+    let y₁₃ := x₁ * x₃
+    let y₁₂₃ := x₁ * x₂ * x₃
+    let L_m_Y :=
+      1 - (q₁ * y₁ + q₂ * y₂ + q₃ * y₃) +
+      (q₁ * q₂ * y₁₂ + q₂ * q₃ * y₂₃ + q₁ * q₃ * y₁₃) -
+      (q₁ * q₂ * q₃ * y₁₂₃)
+    (y₁₂ - y₁ * y₂ = 0) ∧ (y₁₂₃ - y₁₂ * y₃ = 0) ∧ L_m_Y = 0 := …(proof omitted)
+```
+
+### #1291 `cFive_distinct` — PROVED — Codex
+```lean
+theorem cFive_distinct : cFiveNAE.Distinct := …(proof omitted)
+```
+
+### #1292 `cFive_unsatisfiable` — PROVED — Codex
+```lean
+theorem cFive_unsatisfiable : ¬ cFiveNAE.satisfiable := …(proof omitted)
+```
+
+### #1293 `cFive_local_marginals` — PROVED — Codex
+```lean
+/-- Each allowed atom has mass 1/6. These counts give all singleton and pair
+marginals, independent of the ordering of a triple or the containing clause. -/
+theorem cFive_local_marginals :
+    (Finset.univ.filter (fun b : Fin 3 → Bool => cNAE b = true)).card = 6 ∧
+    (∀ (i : Fin 3) (v : Bool),
+      (Finset.univ.filter (fun b : Fin 3 → Bool => cNAE b = true ∧ b i = v)).card = 3) ∧
+    ∀ (i j : Fin 3), i ≠ j → ∀ u v : Bool,
+      (Finset.univ.filter (fun b : Fin 3 → Bool => cNAE b = true ∧ b i = u ∧ b j = v)).card =
+        if u = v then 1 else 2 := …(proof omitted)
+```
+
+### #1294 `cFive_support_solves_local` — PROVED — Codex
+```lean
+theorem cFive_support_solves_local : ∀ (j : Fin 20) (b : Fin 3 → Bool), cNAE b = true →
+    ∃ k : Fin 3, b k = !(cFiveNAE j).2 k := …(proof omitted)
+```
+
+### #1295 `cFive_no_local_parities` — PROVED — Codex
+```lean
+/-- Even extracting *every* affine parity equation valid on each support yields
+only tautologies. The six-element support spans the entire affine Boolean cube. -/
+theorem cFive_no_local_parities : ∀ mask : Fin 3 → Bool, ∀ rhs : Bool,
+    (∀ b : Fin 3 → Bool, cNAE b = true → cAffineBit mask b = rhs) →
+      ∀ b, cAffineBit mask b = rhs := …(proof omitted)
+```
+
+### #1296 `cResolve_three` — PROVED — Codex
+```lean
+/-- B-165. Eliminating the complementary parent literal leaves a genuine ternary
+resolvent. Every assignment of any pair of the three remaining bits extends. -/
+theorem cResolve_three (y z w : Bool) :
+    (∃ x : Bool, (x || y || z) = true ∧ (!x || y || w) = true) ↔
+    (y || z || w) = true := …(proof omitted)
+```
+
+### #1297 `cResolve_no_binary` — PROVED — Codex
+```lean
+theorem cResolve_no_binary : ∀ (i j : Fin 3), i ≠ j → ∀ u v : Bool,
+    ∃ b : Fin 3 → Bool, b i = u ∧ b j = v ∧ (b 0 || b 1 || b 2) = true := …(proof omitted)
+```
+
+### #1298 `cResolve_cancel_at_origin` — PROVED — Codex
+```lean
+theorem cResolve_cancel_at_origin :
+    let F : Formula3 4 2 := ![(![0,1,2],![false,false,false]),(![0,1,3],![true,false,false])]
+    wMixed F.toSystem (fun _ => 1) (fun _ => -1) 0 1 = 0 ∧
+      (violSet F (fun _ => false)).card = 1 := …(proof omitted)
+```
+
+### #1299 `cSplit_single_copy` — PROVED — Codex
+```lean
+/-- B-150. One true copy on a directed cycle of length at least two violates
+exactly its outgoing implication. The cap clause has simultaneously been repaired. -/
+theorem cSplit_single_copy (G : ℕ) :
+    (Finset.univ.filter (fun i : Fin (G+2) => i = 0 ∧ i+1 ≠ 0)).card = 1 := …(proof omitted)
+```
+
+### #1300 `cCos_stationary_on_face` — PROVED — Codex
+```lean
+/-- B-171. A boundary face can have stationary lifts away from Boolean corners.
+Both terms of this derivative are zero, at a point projecting to (-1,0). -/
+theorem cCos_stationary_on_face :
+    HasDerivAt (fun t : ℝ => (1-Real.cos t)/2) 0 Real.pi ∧
+    HasDerivAt (fun _ : ℝ => (1-Real.cos Real.pi)/2) 0 (Real.pi/2) ∧
+    Real.cos Real.pi = -1 ∧ Real.cos (Real.pi/2) = 0 := …(proof omitted)
+```
+
+### #1301 `cCap_residual_iff` — PROVED — Codex
+```lean
+/-- Fixing the first core spin true and the other two false makes the *entire*
+canonical cap formula equivalent to disjoint binary guard clauses. -/
+theorem cCap_residual_iff (G : ℕ) (a : Fin (3+2*(G+1)) → Bool)
+    (hc : ∀ j : Fin 3, a (capX G j) = decide (j = 0)) :
+    (capTrap G).satBy a ↔ ∀ i, a (capA G i) = true ∨ a (capB G i) = true := …(proof omitted)
+```
+
+### #1302 `cCap_core_slice` — PROVED — Codex
+```lean
+/-- B-144/161. When just one core coordinate moves by epsilon in spin units,
+the exact energy is 1 + G*epsilon/2. This includes G=0. -/
+theorem cCap_core_slice (G : ℕ) (ε : ℝ) :
+    let p (v : Fin (3+2*(G+1))) := if v.val = 0 then ε/2 else 0
+    (capTrap G).toSystem.totalEnergy (fun v => 2*p v-1) = 1 + G*ε/2 := …(proof omitted)
+```
+
+### #1303 `cLayer_one_round_insufficient` — PROVED — Codex
+```lean
+/-- B-151. A first-layer repair need not reach deeper clauses. In this actual
+degree-three formula, every repair changing only root and first-level variables
+fails, even if all of their incident first-layer guard clauses are satisfied. -/
+theorem cLayer_one_round_insufficient (a : Fin (3*(3+1)) → Bool)
+    (hrest : ∀ v, 6 ≤ v.val → a v = false) : ¬ (layerTrap 3).satBy a := …(proof omitted)
+```
+
+### #1304 `cGeometric_hit` — PROVED — Codex
+```lean
+/-- B-154. Conditional proportional progress gives a logarithmic hitting time.
+Any epoch with E≥1 must meet the stated progress hypothesis. -/
+theorem cGeometric_hit (E : ℕ → ℝ) (V P : ℝ) (hP : 1 ≤ P) (hV : 0 < V)
+    (h0 : E 0 ≤ V) (step : ∀ n, E (n+1) ≤ (1-1/P)*E n)
+    (t : ℕ) (ht : P*Real.log V < t) : E t < 1 := …(proof omitted)
+```
+
+### #1305 `cLiftEnergy_exact` — PROVED — Codex
+```lean
+theorem cLiftEnergy_exact {n m : ℕ} (S : ClauseSystem n m) (hd : S.Distinct) (x : Fin n → ℝ) :
+    cLiftEnergy S (cLiftAt x) = S.totalEnergy x := …(proof omitted)
+```
+
+### #1306 `cLiftSign_exact` — PROVED — Codex
+```lean
+theorem cLiftSign_exact {n : ℕ} (T : Finset (Fin n)) (x : Fin n → ℝ) :
+    cLiftSign T (cLiftAt x) = cLiftAt (fun i => if i ∈ T then -x i else x i) := …(proof omitted)
+```
+
+### #1307 `cAllFlip_linear` — PROVED — Codex
+```lean
+theorem cAllFlip_linear {n m : ℕ} (S : ClauseSystem n m) (hd : S.Distinct)
+    (T : Finset (Fin n)) : ∃ L : (cLiftIndex n → ℝ) →ₗ[ℝ] ℝ, ∀ x : Fin n → ℝ,
+    L (cLiftAt x) = S.totalEnergy (fun i => if i ∈ T then -x i else x i) - S.totalEnergy x := …(proof omitted)
+```
+
+### #1308 `cDirac_moments` — PROVED — Codex
+```lean
+/-- All moments of every local point mass agree with the same global assignment. -/
+theorem cDirac_moments {α : Type*} [Fintype α] [DecidableEq α] (a : α) (f : α → ℝ) :
+    (∑ z : α, (if z = a then (1:ℝ) else 0)) = 1 ∧
+    (∑ z : α, (if z = a then (1:ℝ) else 0)*f z) = f a := …(proof omitted)
+```
+
+### #1309 `cDirac_sat` — PROVED — Codex
+```lean
+/-- A satisfying Boolean witness gives zero mass to the forbidden pattern in every clause. -/
+theorem cDirac_sat {n m : ℕ} (F : Formula3 n m) (a : Fin n → Bool) (hs : F.satBy a) (j : Fin m) :
+    (fun k => a ((F j).1 k)) ≠ (F j).2 := …(proof omitted)
+```
+
+### #1310 `cChained_round` — PROVED — Codex
+```lean
+/-- Rounding with chained residuals. The cubic error can be 2r because the
+third-order coordinate is measured relative to y12*y3, not y1*y2*y3. -/
+theorem cChained_round (a b c A B C D x y z u v w t : ℝ)
+    (ha : |a| = 1) (hb : |b| = 1) (hc : |c| = 1) (hz : |z| ≤ 1)
+    (hA : A = a*b) (hB : B = b*c) (hC : C = a*c) (hD : D = a*b*c)
+    (hu : |u-x*y| ≤ 1/32) (hv : |v-y*z| ≤ 1/32) (hw : |w-x*z| ≤ 1/32)
+    (ht : |t-u*z| ≤ 1/32)
+    (hL : 1-(a*x+b*y+c*z)+(A*u+B*v+C*w)-D*t ≤ 1/4) :
+    (1-a*x)*(1-b*y)*(1-c*z) ≤ 13/32 := …(proof omitted)
+```
+
+### #1311 `cChained_formula_decodes` — PROVED — Codex
+```lean
+/-- A certificate for the full formula uses one shared first-moment vector.
+The per-clause four residual bounds and objective bound are hypotheses. -/
+theorem cChained_formula_decodes {n m : ℕ} (F : Formula3 n m) (x : Fin n → ℝ)
+    (hx : ∀ i, |x i| ≤ 1)
+    (cert : ∀ j, let q := F.toSystem.q j; let v := fun k => x (F.toSystem.v j k)
+      ∃ u w z t : ℝ, |u-v 0*v 1| ≤ 1/32 ∧ |w-v 1*v 2| ≤ 1/32 ∧ |z-v 0*v 2| ≤ 1/32 ∧
+        |t-u*v 2| ≤ 1/32 ∧
+        1-(q 0*v 0+q 1*v 1+q 2*v 2)+(q 0*q 1*u+q 1*q 2*w+q 0*q 2*z)-q 0*q 1*q 2*t ≤ 1/4) :
+    F.satisfiable := …(proof omitted)
+```
+
+### #1347 `cTubeFeasible_iff_sat` — PROVED — Codex
+```lean
+/-- Exact satisfiability equivalence for the nonconvex tube, even if auxiliary
+moments of different clauses are not identified. Satisfying instances have an
+exact Boolean spin witness. The implication from a feasible point is rounding. -/
+theorem cTubeFeasible_iff_sat {n m : ℕ} (F : Formula3 n m) : cTubeFeasible F ↔ F.satisfiable := …(proof omitted)
+```
+
+### #1312 `cClause_quarters` — PROVED — Codex
+```lean
+/-- At a vertex each clause's contribution to four times an off-diagonal mixed
+coefficient is an integer in {-1,0,1}. Signs and the inactive third literal
+are accounted for before any cancellation across clauses. -/
+theorem cClause_quarters {n m : ℕ} (F : Formula3 n m) (hd : F.toSystem.Distinct)
+    (a : Fin n → Bool) (l : Fin m) (i j : Fin n) (hne : i ≠ j) :
+    let z := 4 * clauseMixed F.toSystem (spinOf a) l i j
+    z = 0 ∨ z = 1 ∨ z = -1 := …(proof omitted)
+```
+
+### #1313 `cMixed_census` — PROVED — Codex
+```lean
+/-- Positive active clause counts minus negative active clause counts, including
+their multiplicities, give the exact signed numerator. -/
+theorem cMixed_census {n m : ℕ} (F : Formula3 n m) (hd : F.toSystem.Distinct)
+    (a : Fin n → Bool) (i j : Fin n) (hne : i ≠ j) :
+    let t := fun l => 4 * clauseMixed F.toSystem (spinOf a) l i j
+    4*wMixed F.toSystem (fun _ => 1) (spinOf a) i j =
+      (((Finset.univ.filter fun l => t l = 1).card : ℝ) -
+       ((Finset.univ.filter fun l => t l = -1).card : ℝ)) := …(proof omitted)
+```
+
+### #1314 `cMixed_quarter_gap` — PROVED — Codex
+```lean
+theorem cMixed_quarter_gap {n m : ℕ} (F : Formula3 n m) (hd : F.toSystem.Distinct)
+    (a : Fin n → Bool) (i j : Fin n) (hne : i ≠ j)
+    (h : wMixed F.toSystem (fun _ => 1) (spinOf a) i j ≠ 0) :
+    1/4 ≤ |wMixed F.toSystem (fun _ => 1) (spinOf a) i j| := …(proof omitted)
+```
+
+### #1315 `cMixed_cancellation` — PROVED — Codex
+```lean
+/-- A zero total with a positive contributor requires a negative contributor
+(and conversely). The two clauses must be different. -/
+theorem cMixed_cancellation {n m : ℕ} (F : Formula3 n m) (hd : F.toSystem.Distinct)
+    (a : Fin n → Bool) (i j : Fin n) (hne : i ≠ j)
+    (hzero : wMixed F.toSystem (fun _ => 1) (spinOf a) i j = 0) :
+    let t := fun l => 4 * clauseMixed F.toSystem (spinOf a) l i j
+    (∃ l, t l = 1) ↔ ∃ l, t l = -1 := …(proof omitted)
+```
+
+### #1316 `cSingle_numerator` — PROVED — Codex
+```lean
+/-- Integer first derivative numerator, with its sign in the project's spin convention. -/
+theorem cSingle_numerator {n m : ℕ} (F : Formula3 n m) (hd : F.toSystem.Distinct)
+    (a : Fin n → Bool) (i : Fin n) :
+    ∃ z : ℤ, (z:ℝ) = 2*spinOf a i*wGrad F.toSystem (fun _ => 1) (spinOf a) i := …(proof omitted)
+```
+
+### #1317 `cViolated_three_quarters` — PROVED — Codex
+```lean
+/-- Every pair in a violated clause contributes a full signed quarter, for
+all three unordered slot pairs. -/
+theorem cViolated_three_quarters {n m : ℕ} (F : Formula3 n m) (hd : F.toSystem.Distinct)
+    (a : Fin n → Bool) (l : Fin m) (hv : ¬ (F l).holds a) :
+    let S := F.toSystem; let x := spinOf a; let v := S.v l
+    |clauseMixed S x l (v 0) (v 1)| = 1/4 ∧ |clauseMixed S x l (v 0) (v 2)| = 1/4 ∧
+      |clauseMixed S x l (v 1) (v 2)| = 1/4 := …(proof omitted)
+```
+
+### #1318 `cSigned_pair_integer` — PROVED — Codex
+```lean
+theorem cSigned_pair_integer {n m : ℕ} (F : Formula3 n m) (hd : F.toSystem.Distinct)
+    (a : Fin n → Bool) (i j : Fin n) (hne : i ≠ j) :
+    ∃ z : ℤ, (z:ℝ) = 4*spinOf a i*spinOf a j*wMixed F.toSystem (fun _ => 1) (spinOf a) i j := …(proof omitted)
+```
+
+### #1319 `cImprovement_requires_shared` — PROVED — Codex
+```lean
+/-- At a one-move local minimum, every improving two-coordinate update has a
+shared incident clause. Thus restricting the candidate list preserves every
+strict improvement. This lemma also applies to non-Boolean target coordinates. -/
+theorem cImprovement_requires_shared {n m : ℕ} (S : ClauseSystem n m) (hd : S.Distinct)
+    (x : Fin n → ℝ) (i j : Fin n) (hne : i ≠ j) (a b : ℝ)
+    (hi : S.totalEnergy x ≤ S.totalEnergy (Function.update x i a))
+    (hj : S.totalEnergy x ≤ S.totalEnergy (Function.update x j b))
+    (drop : S.totalEnergy (Function.update (Function.update x i a) j b) < S.totalEnergy x) :
+    ∃ l k t, S.v l k = i ∧ S.v l t = j := …(proof omitted)
+```
+
+### #1320 `cBlocks_energy` — PROVED — Codex
+```lean
+theorem cBlocks_energy {n : ℕ} (a : Fin n → Fin 3 → Bool) :
+    cBlocksEnergy a = n - ((Finset.univ.filter fun j => ∀ k, a j k = true).card : ℝ) := …(proof omitted)
+```
+
+### #1321 `cBlocks_improvement_iff` — PROVED — Codex
+```lean
+theorem cBlocks_improvement_iff {n : ℕ} (a : Fin n → Fin 3 → Bool) :
+    cBlocksEnergy a < n ↔ ∃ j, ∀ k, a j k = true := …(proof omitted)
+```
+
+### #1322 `cBlocks_solution_iff` — PROVED — Codex
+```lean
+theorem cBlocks_solution_iff {n : ℕ} (a : Fin n → Fin 3 → Bool) :
+    cBlocksEnergy a = 0 ↔ ∀ j k, a j k = true := …(proof omitted)
+```
+
+### #1323 `cBlocks_one_block` — PROVED — Codex
+```lean
+theorem cBlocks_one_block (n : ℕ) (j : Fin n) :
+    let a (l : Fin n) (_ : Fin 3) := decide (l = j)
+    cBlocksEnergy a < n ∧ (Finset.univ.filter (fun p : Fin n × Fin 3 => a p.1 p.2)).card = 3 := …(proof omitted)
+```
+
+### #1324 `cBlocks_weight` — PROVED — Codex
+```lean
+theorem cBlocks_weight {n : ℕ} (a : Fin n → Fin 3 → Bool) :
+    (cBlocksEnergy a < n → 3 ≤ (Finset.univ.filter (fun p : Fin n × Fin 3 => a p.1 p.2)).card) ∧
+    (cBlocksEnergy a = 0 → (Finset.univ.filter (fun p : Fin n × Fin 3 => a p.1 p.2)).card = 3*n) := …(proof omitted)
+```
+
+### #1325 `cCap_neutral_finish` — PROVED — Codex
+```lean
+theorem cCap_neutral_finish (G : ℕ) :
+    ∃ b, (capTrap G).satBy b ∧ hammingLe (capPrepared G Finset.univ) b 1 := …(proof omitted)
+```
+
+### #1326 `cCos_interior_chain` — PROVED — Codex
+```lean
+theorem cCos_interior_chain {f : ℝ → ℝ} {θ d : ℝ} (hf : HasDerivAt f d (Real.cos θ))
+    (hs : Real.sin θ ≠ 0) :
+    HasDerivAt (fun t => f (Real.cos t)) (d * (-Real.sin θ)) θ ∧
+    (d * (-Real.sin θ) = 0 ↔ d = 0) := …(proof omitted)
+```
+
+### #1327 `cSegre_midpoint` — PROVED — Codex
+```lean
+/-- Midpoints of exact product lifts can violate the 1/32 pair tolerance.
+In the coordinates claimed for the LP, this condition defines a nonconvex set. -/
+theorem cSegre_midpoint :
+    |(1:ℝ)-1*1| ≤ 1/32 ∧ |(1:ℝ)-(-1)*(-1)| ≤ 1/32 ∧
+    1/32 < |((1:ℝ)+1)/2-((1+(-1))/2)*((1+(-1))/2)| := …(proof omitted)
+```
+
+### #1328 `cNAE_pair_moment_from_counts` — PROVED — Codex
+```lean
+/-- The local probability table in B-173 has zero first moments and pair spin
+moment -1/3. It fails the additional nonlinear tolerance in B-174. -/
+theorem cNAE_pair_moment_from_counts :
+    ((1+1:ℝ)-(2+2))/6 = -1/3 ∧ 1/32 < |(-1/3:ℝ)-0*0| := …(proof omitted)
+```
+
+### #1329 `cCap_direct_output` — PROVED — Codex
+```lean
+/-- Counts the guard choices emitted by the direct cap repair, one true first
+guard per pair. Writing the full assignment costs 3+2(G+1) Boolean output slots. -/
+theorem cCap_direct_output (G : ℕ) :
+    (capTrap G).satBy (capSol G) ∧
+      (∀ i : Fin (G+1), capSol G (capA G i) = true ∧ capSol G (capB G i) = false) ∧
+      (List.ofFn (capSol G)).length = 3+2*(G+1) := …(proof omitted)
+```
+
+### #1330 `cIncident_scan_scope` — PROVED — Codex
+```lean
+theorem cIncident_scan_scope :
+    cDisjointClauses.satBy (fun i => decide (i=0 ∨ i=3)) ∧
+    ∀ (j : Fin 2) (k l : Fin 3),
+      ¬ cDisjointClauses.satBy (fun i => decide (i=(cDisjointClauses j).1 k ∨ i=(cDisjointClauses j).1 l)) := …(proof omitted)
+```
+
+### #1331 `cGlued_trap` — PROVED — Codex
+```lean
+theorem cGlued_trap :
+    (violSet cGlued (fun _ => false)).card = 2 ∧
+    cGlued.satBy (fun _ => true) ∧
+    (∀ a : Fin 4 → Bool, (trueSet a).card ≤ 2 → 2 ≤ (violSet cGlued a).card) ∧
+    (∀ k : Fin 3, (cGlued 0).1 k = ![0,1,2] k ∧ (cGlued 0).2 k = false ∧
+                   (cGlued 8).1 k = ![0,1,3] k ∧ (cGlued 8).2 k = ![true,false,false] k) := …(proof omitted)
+```
+
+### #1332 `cAntipodal_centroid` — PROVED — Codex
+```lean
+/-- B-166. Both clauses of an antipodal pair contribute with the same sign at
+zero. Other pairs can still cancel their contribution to the formula Hessian. -/
+theorem cAntipodal_centroid (a b : ℝ) (ha : |a|=1) (hb : |b|=1) :
+    |a*b/8+(-a)*(-b)/8| = 1/4 := …(proof omitted)
+```
+
+### #1333 `cCap_core_degree` — PROVED — Codex
+```lean
+/-- Each core variable appears in the target and in exactly its G+1 guards. -/
+theorem cCap_core_degree (G : ℕ) (j : Fin 3) :
+    ((capTrap G).occurrences (capX G j)).card = G+2 := …(proof omitted)
+```
+
+### #1334 `cIdentical_energy_vector` — PROVED — Codex
+```lean
+theorem cIdentical_energy_vector :
+    ¬ astraCube8.satisfiable ∧ cSevenDup.satBy (fun _ => true) ∧
+    ∀ j, (astraCube8 j).holds (fun _ => false) ↔ (cSevenDup j).holds (fun _ => false) := …(proof omitted)
+```
+
+### #1335 `cCap_neutral_path` — PROVED — Codex
+```lean
+theorem cCap_neutral_path (G : ℕ) :
+    cCapPrefix G 0 = ∅ ∧ cCapPrefix G (G+1) = Finset.univ ∧
+    (∀ k, violSet (capTrap G) (capPrepared G (cCapPrefix G k)) = {0}) ∧
+    (∀ k < G+1, hammingLe (capPrepared G (cCapPrefix G k)) (capPrepared G (cCapPrefix G (k+1))) 1) ∧
+    ∃ b, (capTrap G).satBy b ∧ hammingLe (capPrepared G (cCapPrefix G (G+1))) b 1 := …(proof omitted)
+```
+
+### #1336 `cLocal_table_size` — PROVED — Codex
+```lean
+/-- Number of local probability variables; every clause contributes exactly
+eight atoms, regardless of its polarities. -/
+theorem cLocal_table_size (n m : ℕ) :
+    Fintype.card (Fin m × (Fin 3 → Bool)) = 8*m ∧
+    Fintype.card (Fin m × (Fin 3 → Bool)) + (1+n+n.choose 2+n.choose 3) =
+      8*m + (1+n+n.choose 2+n.choose 3) := …(proof omitted)
+```
+
+### #1337 `cLocal_joint_witness` — PROVED — Codex
+```lean
+/-- One common assignment induces a normalized nonnegative distribution on
+every clause, agrees on every moment and gives zero mass to its forbidden atom. -/
+theorem cLocal_joint_witness {n m : ℕ} (F : Formula3 n m) (a : Fin n → Bool) (hs : F.satBy a) :
+    ∃ p : Fin m → (Fin 3 → Bool) → ℝ, ∀ j,
+      (∀ b, 0 ≤ p j b) ∧ (∑ b, p j b) = 1 ∧ p j (F j).2 = 0 ∧
+      ∀ f : (Fin 3 → Bool) → ℝ, (∑ b, p j b * f b) = f (fun k => a ((F j).1 k)) := …(proof omitted)
+```
+
+### #1338 `cBoolCoeff_large` — PROVED — Codex
+```lean
+theorem cBoolCoeff_large {n m : ℕ} (S : ClauseSystem n m) (U : Finset (Fin n)) (h : 3 < U.card) :
+    cBoolCoeff S U = 0 := …(proof omitted)
+```
+
+### #1339 `cBoolCoeff_eval` — PROVED — Codex
+```lean
+/-- Vertex energy is the subset sum of its Boolean coefficients. This holds
+even for repeated clause variables because assignments are Boolean. -/
+theorem cBoolCoeff_eval {n m : ℕ} (S : ClauseSystem n m) (T : Finset (Fin n)) :
+    S.totalEnergy (fun i => if i ∈ T then 1 else -1) = ∑ U ∈ T.powerset, cBoolCoeff S U := …(proof omitted)
+```
+
+### #1340 `cRadius_three_coefficients` — PROVED — Codex
+```lean
+/-- A coefficient of degree at most three is uniquely determined by the
+energy on that subset and its proper subsets. -/
+theorem cRadius_three_coefficients {n m r : ℕ} (S : ClauseSystem n m) (R : ClauseSystem n r)
+    (h : ∀ T : Finset (Fin n), T.card ≤ 3 →
+      S.totalEnergy (fun i => if i ∈ T then 1 else -1) =
+      R.totalEnergy (fun i => if i ∈ T then 1 else -1)) :
+    ∀ U, cBoolCoeff S U = cBoolCoeff R U := …(proof omitted)
+```
+
+### #1341 `cRadius_three_oracle` — PROVED — Codex
+```lean
+/-- Unrestricted exact vertex-energy queries of radius at most three from the
+origin determine the energy at every Boolean vertex. Computation between queries
+is unrestricted; minimizing the recovered cubic remains a separate task. -/
+theorem cRadius_three_oracle {n m r : ℕ} (S : ClauseSystem n m) (R : ClauseSystem n r)
+    (h : ∀ T : Finset (Fin n), T.card ≤ 3 →
+      S.totalEnergy (fun i => if i ∈ T then 1 else -1) =
+      R.totalEnergy (fun i => if i ∈ T then 1 else -1)) (T : Finset (Fin n)) :
+    S.totalEnergy (fun i => if i ∈ T then 1 else -1) =
+      R.totalEnergy (fun i => if i ∈ T then 1 else -1) := …(proof omitted)
+```
+
+### #1342 `cRadius_three_query_count` — PROVED — Codex
+```lean
+/-- The complete query set, counted with multiplicity one even for n<3. -/
+theorem cRadius_three_query_count (n : ℕ) :
+    6*(Finset.univ.filter (fun U : Finset (Fin n) => U.card ≤ 3)).card = n^3+5*n+6 := …(proof omitted)
+```
+
+### #1343 `cRecoverCoeff_spec` — PROVED — Codex
+```lean
+theorem cRecoverCoeff_spec {n m : ℕ} (S : ClauseSystem n m) (query : Finset (Fin n) → ℝ)
+    (h : ∀ U : Finset (Fin n), U.card ≤ 3 → query U =
+      S.totalEnergy (fun i => if i ∈ U then 1 else -1)) (U : Finset (Fin n)) (hu : U.card ≤ 3) :
+    cRecoverCoeff query U = cBoolCoeff S U := …(proof omitted)
+```
+
+### #1344 `cRecover_energy` — PROVED — Codex
+```lean
+/-- Offline evaluation at any truth set after collecting the degree-three
+table. The summand ignores all other query entries. -/
+theorem cRecover_energy {n m : ℕ} (S : ClauseSystem n m) (query : Finset (Fin n) → ℝ)
+    (h : ∀ U : Finset (Fin n), U.card ≤ 3 → query U =
+      S.totalEnergy (fun i => if i ∈ U then 1 else -1)) (T : Finset (Fin n)) :
+    (∑ U ∈ T.powerset, if U.card ≤ 3 then cRecoverCoeff query U else 0) =
+      S.totalEnergy (fun i => if i ∈ T then 1 else -1) := …(proof omitted)
+```
+
+### #1345 `cRadius_three_sat_iff` — PROVED — Codex
+```lean
+/-- A decision predicate using only the finite table of radius-three answers.
+The existential over truth sets can be tested by exhaustive offline search. -/
+theorem cRadius_three_sat_iff {n m : ℕ} (F : Formula3 n m)
+    (table : {U : Finset (Fin n) // U.card ≤ 3} → ℝ)
+    (correct : ∀ U h, table ⟨U,h⟩ =
+      F.toSystem.totalEnergy (fun i => if i ∈ U then 1 else -1)) :
+    let query := fun U => if h : U.card ≤ 3 then table ⟨U,h⟩ else 0
+    F.satisfiable ↔ ∃ T : Finset (Fin n), (∑ U ∈ T.powerset,
+      if U.card ≤ 3 then cRecoverCoeff query U else 0) = 0 := …(proof omitted)
+```
+
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
 ```lean
 /-- Ledger ids are pairwise distinct. -/
@@ -14745,4 +15769,13 @@ theorem claimLedger_covers_answer_group_b :
     nothing is ever flagged without a Lean proof attached. -/
 theorem claimLedger_no_flag_without_lean_proof :
     ∀ e ∈ claimLedger, (e.status = ClaimStatus.refuted ∨ e.status = ClaimStatus.provedRefined) → e.lean ≠ [] := …(proof omitted)
+```
+
+### #1346 `claimLedger_covers_answer_group_c` — PROVED — Codex
+```lean
+/-- [Codex] All 35 tagged Part C claim identities and all 22 actual offers are recorded. -/
+theorem claimLedger_covers_answer_group_c :
+    7059 ∈ claimLedger.map LedgerEntry.id ∧
+    (∀ i ∈ List.range' 7141 34, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 7201 22, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
 ```

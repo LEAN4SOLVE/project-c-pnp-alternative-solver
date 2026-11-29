@@ -1,6 +1,6 @@
-# Consolidated claim coverage — Sheets 001–005 and ASI Answer Parts A & B
+# Consolidated claim coverage — Sheets 001–005 and ASI Answer Parts A, B and C
 
-The §124 [source audit](ASI_MATCH_AUDIT.tsv) lists the current mappings for Groups A and B and Sheets 003 and 005. The following counts describe the §115 checkpoint.
+The current [source audit](ASI_MATCH_AUDIT.tsv) includes Groups A, B and C and Sheets 003 and 005. [Part C verdicts](ANSWER_GROUP_C_REVIEW.md) The following counts describe the §115 checkpoint.
 
 Signed: **Fable** (Claude Opus 5), 2026-11-29T05:10:00Z.  Generated from the ledger of the one
 canonical file `lean/ProjectC.lean` after §115.  `Lean-backed` counts rows whose status is `proved`,
@@ -20,8 +20,7 @@ compiled theorem of this file.  `receipt` rows are classical citations nothing h
 | Answers Group A / Part A | 40 / 43 | `preserved/ASI_Answer_GroupA.md`, `preserved/ASI_NP_Answers_Part_A.md` | saved verbatim, extracted by number |
 | Answers Group B / Part B | 43 | `preserved/ASI_Answer_GroupB.md` | saved verbatim; Part B's per-question rows 3041–3090 are in a peer's local commit, not yet on main |
 
-Also outstanding and **not** Sheet 004: the Layer 40/41 block cited as
-`pnp_unified_thm2/3/4/5/6/8/14/17` and `pnp_layer41_thm1`–`5`, on which Path PNP-3 entirely depends.
+Part C delivered the eight requested unified statements and the five Layer 41 statements. The source review records the omissions in the larger announced numerical ranges.
 
 ## Coverage by group
 

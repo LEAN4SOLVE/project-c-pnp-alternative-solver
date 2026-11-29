@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "ledger"
 SOURCES = {
-    "ASI_Answer_GroupA.md", "ASI_Answer_GroupB.md", "ASI_NP_Answers_Part_A.md",
+    "ASI_Answer_GroupA.md", "ASI_Answer_GroupB.md", "ASI_Answer_GroupC.md", "ASI_NP_Answers_Part_A.md",
     "ASI_NP_Sheet_003.md", "ASI_NP_Sheet_005.md",
 }
 BINDERS = {"lam_rep": "lam", "λ_rep": "lam", "λ₁": "mu1", "λ₂": "mu2", "hλ": "hlam"}
@@ -55,6 +55,8 @@ def signature(text, name):
 
 def claim_ids(source, tag):
     number = int(tag.split("-")[-1])
+    if "GroupC" in source:
+        return [7000 + number]
     if tag.startswith("B-"):
         return [(1000 if number <= 87 else 1200) + number]
     if "Sheet_003" in source:

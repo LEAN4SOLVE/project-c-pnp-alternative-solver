@@ -25,7 +25,7 @@ SHEETS = [("SHEET 001", [("labeled claims 1-40", range(1, 41)), ("unlabeled asse
 groups = [g for _, gs in SHEETS for g in gs]
 NOT_LEAN = set("HEV")
 out = []; w = out.append
-w("# PROGRESS — ASI NP Sheets 001–003 and Answer Groups A–B"); w("")
+w("# PROGRESS — ASI NP Sheets 001–003 and Answer Groups A–C"); w("")
 w(f"Generated {stamp} by {signer} (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.")
 w("Every number below is recomputed from the ledger; nothing here is typed by hand."); w("")
 # Signed GPT Astra · 2026-11-25T05:40:47Z. Report proved negations separately.
@@ -63,7 +63,7 @@ for sname, gs in SHEETS:
 # --- B-set (ASI Answer Group A, B-001..B-087 = ledger rows 1001..1087).  Added by Fable 2026-11-25.
 # Rows whose status is `definitionEncoded` or `receipt` are not propositions and are not scored,
 # exactly as EXCLUSIONS.tsv treats the sheet items.
-for label, first, last, offset in [("A", 1, 87, 1000), ("B", 88, 140, 1200)]:
+for label, first, last, offset in [("A", 1, 87, 1000), ("B", 88, 140, 1200), ("C", 141, 174, 7000)]:
     counts = collections.Counter()
     remaining = []
     for number in range(first, last + 1):

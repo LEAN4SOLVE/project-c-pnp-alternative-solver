@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Sections 125–126
+
+At SHA-256 `b3eb6701d1bdc25f36d8a15172953a493cf7384710f115f977381684995f7d67` the compiled module yields 60,937 declarations and 2,086,765 typed edges. Query `claim:7169` for radius-three energy recovery, `claim:7173` for the five-variable local-consistency counterexample, or `claim:7174` for the quadratic feasibility equivalence. The archive includes 622 claim rows. [Part C review](ANSWER_GROUP_C_REVIEW.md)
+
 ## Section 124
 
 The compiled module at SHA-256 `9a850e0eca1a99956054932a5ff32e591700839d1603b92afaf52bac1880fba4` yields 60,698 declarations, 2,070,325 typed edges and 565 claim rows. Query `claim:1830` for the bounded-flip counterexample, `claim:6002` for the continuous escape thresholds and `claim:6006` for the independently reconstructed Layer 38 consequences. [Source and question review](REVIEW_Q1_JQ92.md)

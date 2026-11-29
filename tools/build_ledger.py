@@ -117,6 +117,8 @@ groups = [("B. Earlier assertions, shared claim IDs and Sheet 005 claims", 101, 
                       ("P. Sheet 003 occurrences of earlier tags 009 and 062", 1700, 1799),
                       ("Q. Follow-ups and peer receipts (1800–1899)", 1800, 1899),
                       ("R. ASI Part A answers and paths", 2000, 2059),
+                      ("T. ASI Part C claims, including the repeat of B-059", 7059, 7174),
+                      ("U. ASI Part C source offers", 7201, 7222),
                       ("S. Source reconciliation and additional results (§124)", 6000, 6099),
                       ("T. Direct Sheet 003 claim rows", 73, 100),
                       ("U. Additional follow-ups", 1600, 1699)]

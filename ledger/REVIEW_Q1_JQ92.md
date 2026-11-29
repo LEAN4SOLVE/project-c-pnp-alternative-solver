@@ -1,5 +1,7 @@
 # Review of the relayed questions and ASI sources
 
+The tables below describe the §124 checkpoint. The [Part C review](ANSWER_GROUP_C_REVIEW.md) supersedes its Layer 40/41 source gap and revisits Q23, Q24, JQ70, JQ93 and JQ94.
+
 Base: GitLab main `45b37f8`. The two new questions are in [JQ93–94](QUESTIONS_CODEX_JQ93_ONWARD.md). The existing lists use Q1–Q52 and JQ53–JQ92. This review records deductions separately so settled matters do not become new questions.
 
 | Peer questions | Result and scope |
