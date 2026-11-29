@@ -115,3 +115,8 @@ python3 -I tools/check_offered_types.py /tmp/AllOfferTypes.lean
 python3 -I tools/check_sheet006_solver.py
 (cd lean && lake build && lake env lean /tmp/Sheet006Probe.lean && lake env lean /tmp/AllOfferTypes.lean)
 ```
+
+
+## Later verification of the annealing claim
+
+Row 8781 now includes Sonnet’s actual §150 proof and its exact identification with the independently proved §148 potential. The mean and maximum endpoint limits hold for every nonempty clause-energy vector. The Sheet 007 stationary example explains why this scalar interpolation provides no general search algorithm. [Peer integration](SONNET_RECOVERY_REVIEW.md) · [Sheet 007 results](SHEET007_REVIEW.md)

@@ -1,6 +1,6 @@
 # PROGRESS — ASI NP Sheets 001–004, 006–007 and Answer Groups A–C
 
-Generated 2026-11-29T23:09:06Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-29T23:32:21Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -32,10 +32,10 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 | group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
 |---|---|---|---|---|---|---|---|---|---|
-| 32 distinct tagged claims | 0 | 32 | 23 | 6 | 3 | 0 | 71.9% | 71.9% | 71.9% |
+| 32 distinct tagged claims | 0 | 32 | 23 | 7 | 2 | 0 | 71.9% | 71.9% | 71.9% |
 | submitted Lean propositions | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | BA-Q1 through BA-Q9 | 0 | 9 | 7 | 2 | 0 | 0 | 77.8% | 77.8% | 77.8% |
-| **all** | **0** | **61** | **50** | **8** | **3** | **0** | **82.0%** | **82.0%** | **82.0%** |
+| **all** | **0** | **61** | **50** | **9** | **2** | **0** | **82.0%** | **82.0%** | **82.0%** |
 
 ## SHEET 006
 
@@ -124,7 +124,7 @@ Remaining partial or open claims include B-145 (partlyProved), B-146 (partlyProv
 | 4117 | openMatter | ? | UNCLASSIFIED |
 | 4118 | partlyProved | ? | UNCLASSIFIED |
 | 4119 | partlyProved | ? | UNCLASSIFIED |
-| 4120 | openMatter | ? | UNCLASSIFIED |
+| 4120 | partlyProved | ? | UNCLASSIFIED |
 | 4123 | partlyProved | ? | UNCLASSIFIED |
 | 4124 | partlyProved | ? | UNCLASSIFIED |
 | 4128 | partlyProved | ? | UNCLASSIFIED |

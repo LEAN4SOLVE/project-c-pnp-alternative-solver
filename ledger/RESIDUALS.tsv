@@ -55,7 +55,7 @@ id	class	residual (what is not yet proved)
 8776	F	Gaussian elimination can use explicit parity constraints in polynomial time. Hierarchy lower bounds concern their formal proof systems and distributions. They do not assert that XOR satisfiability is hard.
 8777	M	Eliminating supplied independent equations decreases the number of free bits. With no XOR constraints, arbitrary 3-SAT remains. Substituting parities in a spin monomial may increase its degree in free signs.
 8778	F	Shattering theorems depend on clause model, width, density and asymptotic quantifiers. The quoted numerical 3-SAT window and claims about all search algorithms receive no proof here.
-8781	M	Linear interpolation stays between its endpoints. The claimed convexification and universal shortcut for the actual annealed landscape do not follow from the interpolation lemma.
+8781	Q	Both scalar endpoints and monotonicity are proved. A uniform trajectory that crosses the SAT threshold, with verified precision and polynomial bit cost, remains open.
 8787	Q	The inequalities become linear in free coordinates. Membership in the set of realizable or consistently factored coordinates is a separate constraint.
 8788	Q	Independent orthogonal directions have the dimension cap. Arbitrary ellipsoid cuts need not be orthogonal; neither safety, a separation oracle, encoding length nor the claimed SAT iteration count follows.
 8790	Q	A polynomial number of matrix entries is a storage count. Correct separating cuts, per-entry precision and a uniform run bound for the proposed solver are unproved.

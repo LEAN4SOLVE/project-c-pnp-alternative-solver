@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Verified union of Sheet 007 and Sonnet’s recovered work
+
+The canonical SHA-256 `1fd712815b1c68e27ef5363d2a1a3f25d6ccdb1ce9738fe7cd7d772540a1e29d` exports 70,008 declarations and 2,524,395 typed edges. All 950 claim rows, 1,872 active registry entries and 116 questions are present. Claim 5004 now includes both annealing definitions and their equality. Claim 9459 records the fixed-spin curvature and error bounds. [Peer integration](SONNET_RECOVERY_REVIEW.md)
+
 ## Sheet 007 · Gibbs duality, sharp rounding and stationary parity
 
 At canonical SHA-256 `6987867b9cd86e48a6f6f0ccd3321cf1c888eaab84443809a48598f2861233a8`, the graph has 69,742 declarations and 2,503,148 typed edges, with 1,791 active registry entries, 895 claims and 116 questions. Use claim 9452 for the sharp gap, 9453 for the full stationary example, and 9457 for fixed-spin certificates. [Review](SHEET007_REVIEW.md)
