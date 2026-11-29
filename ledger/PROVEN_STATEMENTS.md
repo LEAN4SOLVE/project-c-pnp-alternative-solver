@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-29T05:55:23Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1344 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-29T20:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1380 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -2327,6 +2327,45 @@ decreasing_by exact Finset.card_lt_card h
 ```
 
 ```lean
+/-- [Fable] a convex weight on the Boolean cube. -/
+def s117_IsWeight {n : ℕ} (w : (Fin n → Bool) → ℝ) : Prop :=
+  (∀ a, 0 ≤ w a) ∧ ∑ a, w a = 1
+```
+
+```lean
+/-- [Fable] the degree-`≤ 3` moment body: the convex hull of the lifted Boolean vertices
+    `cLiftAt (spinOf a)`.  Membership is the only non-linear ingredient anywhere in the
+    reformulation below. -/
+def s117_InMomentBody {n : ℕ} (Y : cLiftIndex n → ℝ) : Prop :=
+  ∃ w : (Fin n → Bool) → ℝ, s117_IsWeight w ∧ Y = ∑ a, w a • cLiftAt (spinOf a)
+```
+
+```lean
+/-- [Fable] flip every variable of `S`, leave the rest. -/
+def s117_flipOn {n : ℕ} (S : Finset (Fin n)) (a : Fin n → Bool) : Fin n → Bool :=
+  fun i => if i ∈ S then !(a i) else a i
+```
+
+```lean
+/-- [Fable] the slots of clause `j` whose literal is TRUE at `a`. -/
+def s117_trueSlots {n m : ℕ} (F : Formula3 n m) (j : Fin m) (a : Fin n → Bool) : Finset (Fin 3) :=
+  Finset.univ.filter fun k => a ((F j).1 k) = !((F j).2 k)
+```
+
+```lean
+/-- [Fable] the variables on which two assignments disagree. -/
+def s117_disagree {n : ℕ} (a b : Fin n → Bool) : Finset (Fin n) :=
+  Finset.univ.filter fun i => a i ≠ b i
+```
+
+```lean
+/-- [Fable] the lift coordinates the objective actually reads: one per clause and per subset of
+    its three slots. -/
+def s117_slotCoords {n m : ℕ} (S : ClauseSystem n m) : Finset (cLiftIndex n) :=
+  Finset.univ.image (fun p : Fin m × Finset (Fin 3) => cSlotIndex S p.1 p.2)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -4148,7 +4187,21 @@ def claimLedger : List LedgerEntry := [
   ⟨7221, proved, [``layer44_thm5_fable_q15_q16_vanishing_mixed_derivative_forces_overlapping_opposite_clause],
     "Part C source offer 21. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
   ⟨7222, proved, [``layer44_thm6_jq94_boolean_solution_is_exact_rank_one_feasible_in_pnp3],
-    "Part C source offer 22. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+    "Part C source offer 22. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,  ⟨1832, proved, [``s117_sat_iff_momentBody_zero, ``s117_momentBody_convex, ``s117_momentBody_energy_ge_min, ``s117_momentBody_min_attained, ``s117_momentBody_isLeast, ``s117_capstone_sat_is_linear_feasibility_over_a_convex_body],
+    "Fable 2026-11-29T20:30:00Z (S117.1, S117.6). THE KEYSTONE MADE CONVEX. 3-SAT is exactly: does the fixed linear functional cLiftEnergy attain 0 on the degree-three moment body, the convex hull of the lifted Boolean vertices? Proved both directions for every n and every m. The body is CONVEX (s117_momentBody_convex), in exact contrast with cTubeFeasible whose constraint set cSegre_midpoint shows is not. The linear minimum over the body EQUALS the minimum number of violated clauses and is attained at a lifted Boolean vertex, so the relaxation has no integrality gap (s117_momentBody_isLeast). This is the first convex statement of the keystone in the project."⟩,
+  ⟨2041, proved, [``s117_momentBody_energy_ge_one_of_unsat, ``s117_half_precision_decides_sat, ``s117_capstone_convex_program_with_unit_margin, ``s117_min_violCard_exists],
+    "Fable 2026-11-29T20:30:00Z (S117.6). EUREKA XXXVIII, THE UNIT GAP. On an unsatisfiable formula cLiftEnergy is at least 1 on the WHOLE convex body; on a satisfiable one the minimum is 0. So knowing the minimum to additive error strictly below one half decides satisfiability, for every n and every m. The bit-precision question left open for the non-convex tube in B-174, and the 1/32 Segre tolerance of pnp_layer41_thm4 and thm5, do not arise in the convex formulation at all: the margin is a constant."⟩,
+  ⟨2042, proved, [``s117_cLiftEnergy_congr_on_slots, ``s117_slotCoords_card_le, ``s117_capstone_objective_blind_outside_linear_many_coordinates],
+    "Fable 2026-11-29T20:30:00Z (S117.7). EUREKA XXXIX, THE DIMENSION IS LINEAR NOT CUBIC. The objective reads at most 8m of the lift coordinates and is blind to every other one, so only the projection of the moment body onto those coordinates can matter and the convex set whose separation oracle would decide 3-SAT sits in dimension at most 8m, linear in the number of clauses. The D3(N) = (N^3+5N+6)/6 count carried through B-146, B-172 and pnp_unified_thm4 is the ambient space, not the dimension of the question. Per clause the projection is exactly the eight local probabilities of cLocal_joint_witness, so all that remains is CONSISTENCY of those tables across clauses, which is where cFive_unsatisfiable shows local parity extraction admits a false positive."⟩,
+  ⟨2043, proved, [``s117_viol_after_flip_iff, ``s117_violated_repaired_of_touch, ``s117_two_true_slots_survive_single_flip, ``s117_critical_other_slots_false, ``s117_no_critical_implies_strict_descent, ``s117_strict_descent_everywhere_implies_sat],
+    "Fable 2026-11-29T20:30:00Z (S117.2). THE EXACT LAW OF A VERTEX MOVE, every flip set and no bound on its size: clause j is violated after flipping S precisely when S holds the variable of each TRUE slot of j and of no FALSE slot. Every n, every m. Both trap mechanisms in the project are corollaries. It follows that the WHOLE obstruction to one-flip descent is one local condition, clauses held up by a single literal: where every satisfied clause has two true literals on different variables, flipping any variable of any violated clause strictly lowers the violated count, and a strict descent available at every non-solution vertex implies satisfiability. bounded_flip_keystone_false of S124 is exactly the statement that that hypothesis can fail, even at occurrence degree three."⟩,
+  ⟨2044, proved, [``s117_every_solution_far, ``s117_no_solution_within_radius, ``s117_solution_differs_on_violated, ``s117_violCard_le_sum_occurrences, ``s117_violSet_subset_biUnion],
+    "Fable 2026-11-29T20:30:00Z (S117.3). A CERTIFIED LOWER BOUND ON THE DISTANCE TO EVERY SOLUTION. A solution must differ from a non-satisfying vertex on a variable of EVERY violated clause, so at occurrence degree at most D the violated count is at most D times the Hamming distance to any solution. The left side is computable from the formula and the vertex alone in O(m) with no reference to any solution. Hence a radius-d search around a is provably empty of solutions once D*d is below the violated count: a quantitative obstruction to bounded-radius methods that needs no trap construction, applying to every bounded-degree formula and every high-energy start. This answers my own Q3 and Q4 in the negative for any method begun at a generic vertex."⟩,
+  ⟨2045, provedRefined, [``s117_induced_binary_always_satisfiable, ``s117_false_slot_flipped_satisfies],
+    "Fable 2026-11-29T20:30:00Z (S117.4). THE INDUCED BINARY SYSTEM OF B-151, B-152 AND B-153 CARRIES NO INFORMATION. Fix any vertex, any family R of clauses and for each one any slot whose literal is false there, which is exactly the situation after one flip exposes the guards. Then ONE monotone flip set of size at most R.card satisfies every clause of R at once, by inspection. So the satisfiability of the induced binary instance is a theorem about no formula in particular: it holds for every input, every vertex and every choice of guards, and therefore certifies nothing and cannot carry the polynomial-time claim those items place on it. The 2-SAT or SCC solve is being handed an instance that is always satisfiable; the entire difficulty sits in the clauses OUTSIDE R that the same flip set breaks, which those items never account for. This sharpens the partly proved verdicts on 7151, 7152 and 7153 without contradicting them."⟩,
+  ⟨2046, openMatter, [],
+    "Fable 2026-11-29T20:30:00Z (S117, THE SURVIVING KEYSTONE). Does the degree-at-most-three moment body of a 3-CNF admit a polynomial-time separation oracle? By rows 1832, 2041 and 2042 this single question now carries the whole of Path PNP-1 and Path PNP-3: the feasible set is convex, the objective is one fixed linear functional, the relaxation has no integrality gap, the margin between satisfiable and unsatisfiable is the constant 1, and the dimension is linear in the number of clauses. Compare assignment_integral_cost of S124, where exactly a polynomial-size description of the Birkhoff polytope is what lets a linear program decide an integral problem. NOTHING here is asserted false: this is recorded as open."⟩,
+
 ]
 ```
 
@@ -15684,6 +15737,374 @@ theorem cRadius_three_sat_iff {n m : ℕ} (F : Formula3 n m)
     let query := fun U => if h : U.card ≤ 3 then table ⟨U,h⟩ else 0
     F.satisfiable ↔ ∃ T : Finset (Fin n), (∑ U ∈ T.powerset,
       if U.card ≤ 3 then cRecoverCoeff query U else 0) = 0 := …(proof omitted)
+```
+
+### #1348 `s117_violSet_eq_empty_iff` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_violSet_eq_empty_iff {n m : ℕ} (F : Formula3 n m) (a : Fin n → Bool) :
+    violSet F a = ∅ ↔ F.satBy a := …(proof omitted)
+```
+
+### #1349 `s117_violCard_eq_zero_iff` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_violCard_eq_zero_iff {n m : ℕ} (F : Formula3 n m) (a : Fin n → Bool) :
+    (violSet F a).card = 0 ↔ F.satBy a := …(proof omitted)
+```
+
+### #1350 `s117_momentBody_energy` — PROVED — Fable
+```lean
+/-- [Fable] the energy of a moment point is the `w`-average of the violated-clause counts.
+    Exact, every `n`, every `m`. -/
+theorem s117_momentBody_energy {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (w : (Fin n → Bool) → ℝ) :
+    cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a))
+      = ∑ a, w a * ((violSet F a).card : ℝ) := …(proof omitted)
+```
+
+### #1351 `s117_momentBody_energy_nonneg` — PROVED — Fable
+```lean
+/-- [Fable] the objective is nonnegative on the whole body. -/
+theorem s117_momentBody_energy_nonneg {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    {w : (Fin n → Bool) → ℝ} (hw : ∀ a, 0 ≤ w a) :
+    0 ≤ cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a)) := …(proof omitted)
+```
+
+### #1352 `s117_sat_iff_momentBody_zero` — PROVED — Fable
+```lean
+/-- [Fable] **the convex keystone.**  3-SAT is exactly the question whether the fixed linear
+    functional `cLiftEnergy` attains the value `0` on the convex moment body.  Both directions,
+    every `n`, every `m`, no tolerance and no penalty parameter. -/
+theorem s117_sat_iff_momentBody_zero {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) :
+    F.satisfiable ↔ ∃ Y, s117_InMomentBody Y ∧ cLiftEnergy F.toSystem Y = 0 := …(proof omitted)
+```
+
+### #1353 `s117_momentBody_convex` — PROVED — Fable
+```lean
+/-- [Fable] the moment body is CONVEX.  This is the exact point of contrast with
+    `cSegre_midpoint`: the small-residual "tube" of Part C is not convex, so the Khachiyan /
+    Karmarkar appeal in B-146 does not reach it, while the body below is closed under convex
+    combination by construction. -/
+theorem s117_momentBody_convex {n : ℕ} {Y Z : cLiftIndex n → ℝ}
+    (hY : s117_InMomentBody Y) (hZ : s117_InMomentBody Z) {t : ℝ}
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : s117_InMomentBody (t • Y + (1 - t) • Z) := …(proof omitted)
+```
+
+### #1354 `s117_momentBody_energy_ge_min` — PROVED — Fable
+```lean
+/-- [Fable] every point of the body has objective at least the minimum violated count.  With the
+    vertex that attains it, this says the linear minimum over the convex body EQUALS the minimum
+    number of violated clauses -- the relaxation is exact, with no integrality gap. -/
+theorem s117_momentBody_energy_ge_min {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    {w : (Fin n → Bool) → ℝ} (hw0 : ∀ a, 0 ≤ w a) (hw1 : ∑ a, w a = 1)
+    (a0 : Fin n → Bool) (hmin : ∀ a, (violSet F a0).card ≤ (violSet F a).card) :
+    ((violSet F a0).card : ℝ) ≤ cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a)) := …(proof omitted)
+```
+
+### #1355 `s117_momentBody_min_attained` — PROVED — Fable
+```lean
+/-- [Fable] and the minimum IS attained inside the body, at a lifted vertex. -/
+theorem s117_momentBody_min_attained {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (a0 : Fin n → Bool) :
+    s117_InMomentBody (cLiftAt (spinOf a0)) ∧
+      cLiftEnergy F.toSystem (cLiftAt (spinOf a0)) = ((violSet F a0).card : ℝ) := …(proof omitted)
+```
+
+### #1356 `s117_flipOn_mem` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_flipOn_mem {n : ℕ} {S : Finset (Fin n)} {a : Fin n → Bool} {i : Fin n}
+    (h : i ∈ S) : s117_flipOn S a i = !(a i) := …(proof omitted)
+```
+
+### #1357 `s117_flipOn_not_mem` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_flipOn_not_mem {n : ℕ} {S : Finset (Fin n)} {a : Fin n → Bool} {i : Fin n}
+    (h : i ∉ S) : s117_flipOn S a i = a i := …(proof omitted)
+```
+
+### #1358 `s117_holds_iff_trueSlots_nonempty` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_holds_iff_trueSlots_nonempty {n m : ℕ} (F : Formula3 n m) (j : Fin m)
+    (a : Fin n → Bool) : (F j).holds a ↔ (s117_trueSlots F j a).Nonempty := …(proof omitted)
+```
+
+### #1359 `s117_viol_after_flip_iff` — PROVED — Fable
+```lean
+/-- [Fable] **the exact law of a vertex move.**  Clause `j` is violated after flipping the set `S`
+    precisely when `S` contains the variable of each TRUE slot and of no FALSE slot.  Every `n`,
+    every `m`, every `S` -- no bound on `S.card`.  Both trap mechanisms in the project are
+    corollaries: a violated clause is repaired by any `S` that touches it, and a satisfied clause
+    can only be broken by flipping ALL of its true literals and none of its false ones. -/
+theorem s117_viol_after_flip_iff {n m : ℕ} (F : Formula3 n m) (S : Finset (Fin n))
+    (a : Fin n → Bool) (j : Fin m) :
+    ¬ (F j).holds (s117_flipOn S a) ↔
+      ∀ k, (a ((F j).1 k) = !((F j).2 k) ↔ (F j).1 k ∈ S) := …(proof omitted)
+```
+
+### #1360 `s117_violated_repaired_of_touch` — PROVED — Fable
+```lean
+/-- [Fable] a violated clause is repaired by ANY flip set that touches one of its variables. -/
+theorem s117_violated_repaired_of_touch {n m : ℕ} (F : Formula3 n m) (S : Finset (Fin n))
+    (a : Fin n → Bool) (j : Fin m) (hviol : ¬ (F j).holds a)
+    {k : Fin 3} (hk : (F j).1 k ∈ S) : (F j).holds (s117_flipOn S a) := …(proof omitted)
+```
+
+### #1361 `s117_two_true_slots_survive_single_flip` — PROVED — Fable
+```lean
+/-- [Fable] a clause satisfied by two slots on DIFFERENT variables survives every single flip. -/
+theorem s117_two_true_slots_survive_single_flip {n m : ℕ} (F : Formula3 n m)
+    (a : Fin n → Bool) (j : Fin m) (i : Fin n) {k₁ k₂ : Fin 3}
+    (h₁ : a ((F j).1 k₁) = !((F j).2 k₁)) (h₂ : a ((F j).1 k₂) = !((F j).2 k₂))
+    (hne : (F j).1 k₁ ≠ (F j).1 k₂) : (F j).holds (s117_flipOn {i} a) := …(proof omitted)
+```
+
+### #1362 `s117_critical_other_slots_false` — PROVED — Fable
+```lean
+/-- [Fable] a clause satisfied by exactly one slot has both other literals false.  This is the
+    "critically satisfied" guard, and §117.2 shows it is the ONLY thing that can stop a one-flip
+    descent. -/
+theorem s117_critical_other_slots_false {n m : ℕ} (F : Formula3 n m) (a : Fin n → Bool)
+    (j : Fin m) {k₀ : Fin 3} (hone : s117_trueSlots F j a = {k₀}) {k : Fin 3} (hk : k ≠ k₀) :
+    a ((F j).1 k) = (F j).2 k := …(proof omitted)
+```
+
+### #1363 `s117_no_critical_implies_strict_descent` — PROVED — Fable
+```lean
+/-- [Fable] **no critical clause implies strict one-flip descent.**  If at the vertex `a` every
+    satisfied clause is satisfied twice over, then flipping any variable of any violated clause
+    strictly lowers the violated count.  Every `n`, every `m`.  Together with
+    `s117_critical_other_slots_false` this isolates the entire obstruction to local search in a
+    single local condition: clauses held up by one literal only. -/
+theorem s117_no_critical_implies_strict_descent {n m : ℕ} (F : Formula3 n m)
+    (a : Fin n → Bool) (j₀ : Fin m) (hj₀ : ¬ (F j₀).holds a)
+    (hdouble : ∀ j, (F j).holds a → ∃ k₁ k₂, a ((F j).1 k₁) = !((F j).2 k₁) ∧
+      a ((F j).1 k₂) = !((F j).2 k₂) ∧ (F j).1 k₁ ≠ (F j).1 k₂) :
+    (violSet F (s117_flipOn {(F j₀).1 0} a)).card < (violSet F a).card := …(proof omitted)
+```
+
+### #1364 `s117_strict_descent_everywhere_implies_sat` — PROVED — Fable
+```lean
+/-- [Fable] if a strict one-flip descent is available at every non-solution vertex then the formula
+    is satisfiable.  This is the formal content of "local search works"; §124's
+    `bounded_flip_keystone_false` is exactly the statement that the hypothesis can fail, even at
+    occurrence degree three. -/
+theorem s117_strict_descent_everywhere_implies_sat {n m : ℕ} (F : Formula3 n m)
+    (hstep : ∀ b : Fin n → Bool, ¬ F.satBy b →
+      ∃ i, (violSet F (s117_flipOn {i} b)).card < (violSet F b).card) :
+    F.satisfiable := …(proof omitted)
+```
+
+### #1365 `s117_hammingLe_iff_disagree` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_hammingLe_iff_disagree {n : ℕ} (a b : Fin n → Bool) (k : ℕ) :
+    hammingLe a b k ↔ (s117_disagree a b).card ≤ k := …(proof omitted)
+```
+
+### #1366 `s117_solution_differs_on_violated` — PROVED — Fable
+```lean
+/-- [Fable] a solution must differ from a non-satisfying vertex on a variable of EVERY violated
+    clause. -/
+theorem s117_solution_differs_on_violated {n m : ℕ} (F : Formula3 n m) {a b : Fin n → Bool}
+    (hb : F.satBy b) {j : Fin m} (hj : j ∈ violSet F a) :
+    ∃ k, (F j).1 k ∈ s117_disagree a b := …(proof omitted)
+```
+
+### #1367 `s117_mem_varsOf` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_mem_varsOf {n m : ℕ} (F : Formula3 n m) (j : Fin m) (k : Fin 3) :
+    (F j).1 k ∈ F.varsOf j := …(proof omitted)
+```
+
+### #1368 `s117_mem_occurrences` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_mem_occurrences {n m : ℕ} (F : Formula3 n m) (j : Fin m) (k : Fin 3) :
+    j ∈ F.occurrences ((F j).1 k) := …(proof omitted)
+```
+
+### #1369 `s117_violSet_subset_biUnion` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_violSet_subset_biUnion {n m : ℕ} (F : Formula3 n m) {a b : Fin n → Bool}
+    (hb : F.satBy b) :
+    violSet F a ⊆ (s117_disagree a b).biUnion (fun i => F.occurrences i) := …(proof omitted)
+```
+
+### #1370 `s117_violCard_le_sum_occurrences` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_violCard_le_sum_occurrences {n m : ℕ} (F : Formula3 n m) {a b : Fin n → Bool}
+    (hb : F.satBy b) :
+    (violSet F a).card ≤ ∑ i ∈ s117_disagree a b, (F.occurrences i).card := …(proof omitted)
+```
+
+### #1371 `s117_every_solution_far` — PROVED — Fable
+```lean
+/-- [Fable] **the distance bound.**  With occurrence degree at most `D`, EVERY solution lies at
+    Hamming distance at least `(violated count)/D` from `a`.  The left side is computable from the
+    formula and `a` alone in `O(m)`, with no reference to any solution -- the project's first
+    certified lower bound on the distance to the whole solution set.  Every `n`, every `m`. -/
+theorem s117_every_solution_far {n m : ℕ} (F : Formula3 n m) {a b : Fin n → Bool}
+    (hb : F.satBy b) {D : ℕ} (hD : ∀ i, (F.occurrences i).card ≤ D) :
+    (violSet F a).card ≤ D * (s117_disagree a b).card := …(proof omitted)
+```
+
+### #1372 `s117_no_solution_within_radius` — PROVED — Fable
+```lean
+/-- [Fable] hence a radius-`d` search around `a` is provably empty of solutions as soon as
+    `D * d < violated count`.  This is a quantitative obstruction to bounded-radius methods that
+    needs no trap construction at all: it applies to every bounded-degree formula and every
+    starting vertex of high energy. -/
+theorem s117_no_solution_within_radius {n m : ℕ} (F : Formula3 n m) (a : Fin n → Bool)
+    {D d : ℕ} (hD : ∀ i, (F.occurrences i).card ≤ D) (hlt : D * d < (violSet F a).card) :
+    ∀ b, hammingLe a b d → ¬ F.satBy b := …(proof omitted)
+```
+
+### #1373 `s117_false_slot_flipped_satisfies` — PROVED — Fable
+```lean
+/-- [Fable] a clause with a FALSE literal whose variable is flipped holds after the flip. -/
+theorem s117_false_slot_flipped_satisfies {n m : ℕ} (F : Formula3 n m) (S : Finset (Fin n))
+    (a : Fin n → Bool) (j : Fin m) {k : Fin 3}
+    (hfalse : a ((F j).1 k) = (F j).2 k) (hmem : (F j).1 k ∈ S) :
+    (F j).holds (s117_flipOn S a) := …(proof omitted)
+```
+
+### #1374 `s117_induced_binary_always_satisfiable` — PROVED — Fable
+```lean
+/-- [Fable] **the induced binary system carries no information.**  Fix any vertex `a`, any family
+    `R` of clauses, and for each one any slot whose literal is false at `a` -- exactly the
+    situation after one flip exposes the guards in B-151, where every remaining guard literal is
+    false.  Then one monotone flip set, of size at most `R.card`, satisfies EVERY clause of `R` at
+    once.  So "the induced binary instance is satisfiable" is a theorem about no formula in
+    particular: it holds for every input, every vertex and every choice of guards, and therefore
+    certifies nothing.  The 2-SAT / SCC solve that B-152 and B-153 place at the centre of their
+    polynomial-time claim is being handed an instance that is always satisfiable, by inspection;
+    the entire difficulty sits in the clauses OUTSIDE `R` that the same flip set breaks, which
+    those claims never account for. -/
+theorem s117_induced_binary_always_satisfiable {n m : ℕ} (F : Formula3 n m)
+    (a : Fin n → Bool) (R : Finset (Fin m)) (slot : Fin m → Fin 3)
+    (hfalse : ∀ j ∈ R, a ((F j).1 (slot j)) = (F j).2 (slot j)) :
+    ∃ S : Finset (Fin n), (∀ j ∈ R, (F j).holds (s117_flipOn S a)) ∧ S.card ≤ R.card := …(proof omitted)
+```
+
+### #1375 `s117_capstone_sat_is_linear_feasibility_over_a_convex_body` — PROVED — Fable
+```lean
+/-- [Fable] **the keystone in convex form, every `n` and every `m`.**  3-SAT is exactly the
+    question whether the fixed linear functional `cLiftEnergy F.toSystem` attains `0` on the
+    degree-three moment body; and that body is convex.  With
+    `s117_momentBody_energy_ge_min` and `s117_momentBody_min_attained` the relaxation has NO
+    integrality gap and its minimum is attained at a lifted Boolean vertex.  That is the same
+    shape as §124's `assignment_integral_cost` on the Birkhoff polytope, where a polynomial-size
+    description of the polytope is exactly what makes the linear program decide the integral
+    problem.  So in this framework `P = NP` reduces to one question about one convex set: does the
+    degree-`≤ 3` moment body of a 3-CNF admit a polynomial-time separation oracle?  No tolerance,
+    no penalty parameter and nothing non-convex survives in the statement -- in contrast to
+    `cTubeFeasible`, whose constraint set `cSegre_midpoint` shows is not convex. -/
+theorem s117_capstone_sat_is_linear_feasibility_over_a_convex_body
+    {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) :
+    (F.satisfiable ↔ ∃ Y, s117_InMomentBody Y ∧ cLiftEnergy F.toSystem Y = 0) ∧
+    (∀ Y Z : cLiftIndex n → ℝ, s117_InMomentBody Y → s117_InMomentBody Z →
+      ∀ t : ℝ, 0 ≤ t → t ≤ 1 → s117_InMomentBody (t • Y + (1 - t) • Z)) := …(proof omitted)
+```
+
+### #1376 `s117_min_violCard_exists` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_min_violCard_exists {n m : ℕ} (F : Formula3 n m) :
+    ∃ a0 : Fin n → Bool, ∀ a, (violSet F a0).card ≤ (violSet F a).card := …(proof omitted)
+```
+
+### #1377 `s117_momentBody_isLeast` — PROVED — Fable
+```lean
+/-- [Fable] the linear minimum over the convex moment body IS the minimum number of violated
+    clauses.  The relaxation is EXACT: no integrality gap, every `n`, every `m`. -/
+theorem s117_momentBody_isLeast {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    {a0 : Fin n → Bool} (hmin : ∀ a, (violSet F a0).card ≤ (violSet F a).card) :
+    IsLeast {z : ℝ | ∃ Y, s117_InMomentBody Y ∧ cLiftEnergy F.toSystem Y = z}
+      ((violSet F a0).card : ℝ) := …(proof omitted)
+```
+
+### #1378 `s117_momentBody_energy_ge_one_of_unsat` — PROVED — Fable
+```lean
+/-- [Fable] **the unit gap.**  On an unsatisfiable formula the linear functional is at least `1`
+    on the WHOLE convex body.  So separating satisfiable from unsatisfiable inputs is a
+    constant-margin question: no `1/32` tolerance, no instance-dependent precision, nothing to
+    extrapolate -- in contrast to the chained residual budget of B-174. -/
+theorem s117_momentBody_energy_ge_one_of_unsat {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (hunsat : ¬ F.satisfiable) {w : (Fin n → Bool) → ℝ}
+    (hw0 : ∀ a, 0 ≤ w a) (hw1 : ∑ a, w a = 1) :
+    1 ≤ cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a)) := …(proof omitted)
+```
+
+### #1379 `s117_half_precision_decides_sat` — PROVED — Fable
+```lean
+/-- [Fable] **constant precision suffices.**  Knowing the minimum of the linear functional over the
+    convex body to additive error strictly below `1/2` decides satisfiability.  Every `n`, every
+    `m`: the bit-precision question left open for the non-convex tube in B-174 does not arise in
+    the convex formulation at all. -/
+theorem s117_half_precision_decides_sat {n m : ℕ} (F : Formula3 n m)
+    (v : ℝ) {a0 : Fin n → Bool} (hmin : ∀ a, (violSet F a0).card ≤ (violSet F a).card)
+    (herr : |v - ((violSet F a0).card : ℝ)| < 1/2) :
+    F.satisfiable ↔ v < 1/2 := …(proof omitted)
+```
+
+### #1380 `s117_capstone_convex_program_with_unit_margin` — PROVED — Fable
+```lean
+/-- [Fable] **EUREKA XXXVIII -- the keystone is now a convex program with a constant margin.**
+    For every `n`, every `m` and every 3-CNF with distinct variables per clause:
+      (1) the minimum of the fixed linear functional `cLiftEnergy F.toSystem` over the moment body
+          equals the minimum number of violated clauses, so the relaxation is EXACT;
+      (2) that minimum is `0` exactly when `F` is satisfiable;
+      (3) on an unsatisfiable formula the functional is at least `1` on the entire body.
+    With `s117_momentBody_convex` the feasible set is convex and with
+    `s117_half_precision_decides_sat` additive accuracy `1/2` decides the instance.  So in this
+    framework `P = NP` is exactly one question about one convex set -- does the degree-`≤ 3`
+    moment body of a 3-CNF admit a polynomial-time separation oracle? -- and nothing
+    non-convex, no tolerance parameter and no instance-dependent precision survives in the
+    statement.  Contrast `cTubeFeasible`, whose constraint set `cSegre_midpoint` shows is not
+    convex, and §124's `assignment_integral_cost`, where a polynomial-size description of the
+    Birkhoff polytope is exactly what makes the linear program decide the integral problem. -/
+theorem s117_capstone_convex_program_with_unit_margin {n m : ℕ} (F : Formula3 n m)
+    (hF : F.Distinct) {a0 : Fin n → Bool}
+    (hmin : ∀ a, (violSet F a0).card ≤ (violSet F a).card) :
+    IsLeast {z : ℝ | ∃ Y, s117_InMomentBody Y ∧ cLiftEnergy F.toSystem Y = z}
+        ((violSet F a0).card : ℝ) ∧
+      (F.satisfiable ↔ ((violSet F a0).card : ℝ) = 0) ∧
+      (¬ F.satisfiable → ∀ w : (Fin n → Bool) → ℝ, (∀ a, 0 ≤ w a) → (∑ a, w a = 1) →
+        1 ≤ cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a))) := …(proof omitted)
+```
+
+### #1381 `s117_cLiftEnergy_congr_on_slots` — PROVED — Fable
+```lean
+/-- [Fable] the objective reads ONLY the clause-slot coordinates: two lift vectors that agree
+    there have the same energy, whatever they do on the other `D₃(N)` coordinates. -/
+theorem s117_cLiftEnergy_congr_on_slots {n m : ℕ} (S : ClauseSystem n m)
+    (Y Z : cLiftIndex n → ℝ)
+    (h : ∀ (j : Fin m) (u : Finset (Fin 3)), Y (cSlotIndex S j u) = Z (cSlotIndex S j u)) :
+    cLiftEnergy S Y = cLiftEnergy S Z := …(proof omitted)
+```
+
+### #1382 `s117_slotCoords_card_le` — PROVED — Sheet/Sonnet
+```lean
+theorem s117_slotCoords_card_le {n m : ℕ} (S : ClauseSystem n m) :
+    (s117_slotCoords S).card ≤ 8 * m := …(proof omitted)
+```
+
+### #1383 `s117_capstone_objective_blind_outside_linear_many_coordinates` — PROVED — Fable
+```lean
+/-- [Fable] **EUREKA XXXIX -- the dimension of the surviving question is `O(m)`, not `O(n³)`.**
+    The objective is a linear functional that reads at most `8m` of the lift coordinates
+    (`s117_slotCoords_card_le`), and it is blind to all the others
+    (`s117_cLiftEnergy_congr_on_slots`).  So only the projection of the convex moment body onto
+    those coordinates can matter, and the convex set whose separation oracle would decide 3-SAT
+    sits in dimension at most `8m` -- LINEAR in the number of clauses.  The
+    `D₃(N) = (N³+5N+6)/6` coordinate count that Path PNP-3 carries through B-146, B-172 and
+    `pnp_unified_thm4` is therefore not the dimension of the real question; it is an upper bound on
+    an ambient space that the objective never looks at.  Per clause the projection is exactly the
+    eight local probabilities of `cLocal_joint_witness`, so the entire content of the remaining
+    problem is the CONSISTENCY of those per-clause tables across clauses -- which is precisely
+    where §126's `cFive_unsatisfiable` shows that local parity extraction admits a false
+    positive. -/
+theorem s117_capstone_objective_blind_outside_linear_many_coordinates {n m : ℕ}
+    (F : Formula3 n m) (Y Z : cLiftIndex n → ℝ)
+    (h : ∀ s ∈ s117_slotCoords F.toSystem, Y s = Z s) :
+    cLiftEnergy F.toSystem Y = cLiftEnergy F.toSystem Z ∧
+      (s117_slotCoords F.toSystem).card ≤ 8 * m := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

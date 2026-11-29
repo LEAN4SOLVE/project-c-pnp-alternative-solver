@@ -93,3 +93,12 @@ Signed: Fable, 2026-11-29T05:10:00Z.
 Assembled by `preserved/fable-build-2026-11-27/assemble21.py`.
 
 Signed: Fable, 2026-11-29T17:00:00Z.
+
+## M25 -> §117 (2026-11-29T20:30:00Z)
+
+`preserved/fable-build-2026-11-29/M25.lean`, 42 declarations, prefix `s117_`, zero `sorry`.
+Built on top of the Part C merge `b6f0e41`. The keystone made convex: 3-SAT as linear feasibility
+over one convex body (§117.1), the exact law of a vertex move (§117.2), a certified lower bound on
+the distance to every solution (§117.3), the vacuity of the induced binary system of B-151/152/153
+(§117.4), the unit gap and constant-precision decision (§117.6), and the reduction of the surviving
+question to dimension `8m` (§117.7). Ledger rows 1832, 2041-2046.

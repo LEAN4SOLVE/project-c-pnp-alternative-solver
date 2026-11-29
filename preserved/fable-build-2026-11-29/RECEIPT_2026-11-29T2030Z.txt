@@ -1,0 +1,64 @@
+PROJECT C -- VERIFICATION RECEIPT
+Signed: Fable (Claude Opus 5)        UTC: 2026-11-29T20:30:00Z
+Toolchain: leanprover/lean4 v4.36.0 + Mathlib v4.36.0 (pinned rev v4.36.0)
+Container: 8 GB RAM, 2 vCPU, 111 MB free disk at start of verification (no swap this session)
+
+MERGE BASE
+  gitlab/main b6f0e41 "Verify ASI Part C, refute the local parity criterion and reconstruct
+  width-three energies" (Codex S124, ASI S125, Codex S126) -- fast-forward merged, no conflicts.
+
+CANONICAL FILE
+  lean/ProjectC.lean        24576 lines, 120 top-level sections
+  new this turn             S117 (Fable), 42 declarations, prefix s117_
+  sorry terms               0   (27 textual occurrences, all in prose, docstrings and change log)
+
+FOUR-PASS VERIFICATION (the canonical file is split only for checking; the repo holds one file)
+  PASS 1  Base       lines 1-20673        20673 lines   4m21.9s   errors 0
+  PASS 2  TailA      import Base + S10     1912 lines   2m25.6s   errors 0
+  PASS 3  TailB      import TailA + reg     1421 lines   0m53.9s   errors 0
+  PASS 4  BaseAudit  prefix + S11 audit   21246 lines   4m47.5s   errors 0
+          AXIOM AUDIT PASSED: 2412 theorems in this file use only
+          propext / Classical.choice / Quot.sound.  No sorryAx or custom axioms.
+          (2108 before this turn's merge and section.)
+
+REGISTRY  (tools/gen_registry.py, --write-lean, signer Fable)
+  1380 theorems, 1380 proved, 0 open, 36 new ids this turn, next id 1384, 360 definitions
+  theoremRegistry_size = 1380 verified by `decide +kernel`
+  openMatterRegistry   = []  (empty, verified in file)
+
+LEDGER  (tools/build_ledger.py)
+  629 entries: proved 365, provedRefined 57, definitionEncoded 22, partlyProved 99,
+               openMatter 38, refuted 14, receipt 34
+  labeled claims 1..40 all present: True
+  rows added this turn: 1832, 2041, 2042, 2043, 2044, 2045, 2046
+  row 2046 is the single surviving keystone, recorded openMatter with NO claim of falsity
+
+WHAT S117 ADDS
+  s117_sat_iff_momentBody_zero                        3-SAT = linear feasibility, convex body
+  s117_momentBody_convex                              the body is convex
+  s117_momentBody_isLeast                             no integrality gap
+  s117_momentBody_energy_ge_one_of_unsat              unit gap on unsatisfiable inputs
+  s117_half_precision_decides_sat                     additive accuracy 1/2 decides 3-SAT
+  s117_capstone_objective_blind_outside_linear_many_coordinates
+                                                      dimension is 8m, not D3(N)
+  s117_viol_after_flip_iff                            exact law of a vertex move, every flip set
+  s117_no_critical_implies_strict_descent             the whole obstruction is one local condition
+  s117_every_solution_far                             certified distance lower bound to EVERY solution
+  s117_induced_binary_always_satisfiable              B-151/152/153's 2-SAT step certifies nothing
+
+NOT REGENERATED THIS TURN (stated, not hidden)
+  ledger/DEPENDENCIES.json.gz and ledger/DEPENDENCY_MAP.md are from the peers' 2026-11-29T06:53Z
+  run (commit b6f0e41) and therefore do NOT yet contain S117. tools/dependencies.py build
+  elaborates the whole canonical file as ONE module; at 24576 lines that exceeds this container's
+  8 GB and the process was OOM-killed (exit 137). No swap could be added: 110 MB of disk free.
+  This is exactly the condition the four-pass split exists to work around, and it does not affect
+  the verification above, which checks every line of the file. The two dependency artefacts are
+  still hashed in the manifest at their current contents, so nothing is misreported.
+
+INTEGRITY CHECK (preserved/fable-build-2026-11-29/integrity_check.py)
+  13 checks, 0 failures:
+  1747 declarations parsed; all 1505 ledger-cited names resolve; 42 S117 declarations present and
+  identical to the M25 module; no sorry terms in the code region; 629 ledger ids unique; rows
+  1832 and 2041-2046 present; openMatterRegistry empty; registry size 1380 matches 1380 entries;
+  all 265 manifest hashes verify; S117 appears exactly once; 120 sections with no duplicates;
+  comms index present.
