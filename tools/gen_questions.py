@@ -52,6 +52,12 @@ for line_number, line in enumerate(sheet.splitlines(), 1):
                   "See NP003_REVIEW.md for the answer and verification scope."))
 if set(ids[-7:]) != set(diagnostics):
     raise ValueError("Sheet 003 diagnostic numbering changed")
+
+# Keep local follow-ups when regenerating the public question register.
+for identifier, item in m.FOLLOW_UPS:
+    ids.append(identifier)
+    Q.append(item)
+    locations[identifier] = "QUESTIONS_CODEX_JQ93_ONWARD.md"
 for identifier, (items, sh, cl, q, a, p, h, why) in zip(ids, Q):
     a = a if a is not None else "—"
     p = p if p is not None else "—"

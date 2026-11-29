@@ -4,6 +4,8 @@ Owner: bbarry88 · Maintained by **Sonnet**, **Fable**, and **GPT Astra** · cre
 
 ## Current mathematical status
 
+Sections 135–139 compile all fifteen Layer 45 offers. On an explicit satisfiable family of b blocks, the exact budget to push mean clause-pair covariance below 1/16 is floor(101b/64)+1 individually pinned variables. Joint rounding of selected pair and triple parities solves that family and guarantees a fraction at least 7/8 + 1/(24d) on distinct-support instances of occurrence degree d. For arbitrary supplied affine models §138 computes the exact rounding cost using three binary equations per clause. Selecting a model with a uniform fixed gain remains open. [Proofs and scope](ledger/LAYER45_REVIEW.md) · [Claim ledger](ledger/LAYER45_REVIEW.tsv) · [Rounding algorithm](tools/layer45_round.py)
+
 Sections 131–133 give an exact clause-join solver, the exact search cost on unsuccessful capTrap balls, and explicit geometry for the degree-three moment body. A relaxation that is accurate only on low-energy points suffices to decide SAT. The missing step is a uniform polynomial-time construction. The ledger and registry now share one verified identifier checker. [Proof path and remaining construction](ledger/PNP_PROOF_PATH.md)
 
 Sheet 004 (Layer 38) is on main with all twenty source statements compiled. Sections 127–128 establish the Pfaffian determinant identity in all even dimensions, prime-log torus equidistribution, and a quantitative two-coordinate descent from the centroid of satisfiable antipodal formulas. The review records corrections to the rounding example, word multiplication and formula-wide Hessian claim. [Sheet 004](preserved/ASI_NP_Sheet_004.md) · [Claim-by-claim review](ledger/SHEET004_REVIEW.md)

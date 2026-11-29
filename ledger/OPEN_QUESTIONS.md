@@ -1,6 +1,6 @@
 # Question register — official ASI questions and local follow-ups
 
-Generated 2026-11-29T17:00:00Z by Fable from `tools/open_questions_data.py` (`tools/gen_questions.py`). Question authors and score audits include Sonnet, Fable and GPT Astra (see the stable question data and rationale column); any entity may revise them in `tools/open_questions_data.py` and re-run this generator.
+Generated 2026-11-29T20:15:30Z by Codex from `tools/open_questions_data.py` (`tools/gen_questions.py`). Question authors and score audits include Sonnet, Fable and GPT Astra (see the stable question data and rationale column); any entity may revise them in `tools/open_questions_data.py` and re-run this generator.
 
 **A (1–10)** how well the question is answered NOW, counting the literature (1 = nothing known … 10 = fully answered).  
 **P (0–5)** how fully OUR Lean material corresponds to a perfect proof at the fullest resolution: 0 not even formally stated · 1 formal statement only · 2 ingredients proved · 3 main lemmas proved · 4 complete modulo one named residual · 5 perfect (all N, no `sorry`).
@@ -123,7 +123,9 @@ Sheet 003 uses the separate official series Q-C1 through Q-C7. The preceding ASI
 | [Q-C5](../preserved/ASI_NP_Sheet_003.md#L604) | 062 | 3 | F | — | — | Non-Vacuity Audit of Project C | np003_no_constant_decider; np003_no_witness_stop | See NP003_REVIEW.md for the answer and verification scope. |
 | [Q-C6](../preserved/ASI_NP_Sheet_003.md#L605) | 095,098 | 3 | E | — | — | Keystone C-1 vs. Keystone C-5 Bottleneck Detection | np003_flat_satisfiable | See NP003_REVIEW.md for the answer and verification scope. |
 | [Q-C7](../preserved/ASI_NP_Sheet_003.md#L606) | 002,003 | 3 | H | — | — | BSD + Project C Repository Integration |  | See NP003_REVIEW.md for the answer and verification scope. |
+| [JQ95](QUESTIONS_CODEX_JQ93_ONWARD.md) | 8001,8002,8003,8004 | Part C follow-up | Q | — | — | Which uniform representation and join order keep compatible join, projection, and root acceptance polynomial in total bit operations on every input? | ClauseMessages.run_exact; ClauseMessages.root_decides; joinGuard_exponential_table | Exact local semantics and an explicit-table obstruction are proved. Uniform polynomial total bit cost remains open. |
+| [JQ96](QUESTIONS_CODEX_JQ93_ONWARD.md) | 8403,8404,8407,8414 | Layer 45 | Q | — | — | Can a uniform polynomial-time algorithm choose an affine Boolean model for every satisfiable output of the perfect-completeness Max-E3-SAT gap reduction so that the sum of its clause-failure probabilities is at most (1/8−δ)m for one fixed δ > 0? | l45_affine_expected_cost; l45_affine_round_le; l45_gap_decider | The clause risk and its deterministic rounding are proved for a supplied affine map. Uniform selection achieving a fixed worst-case gain remains open. |
 
-113 questions. By class: E: 4, F: 32, H: 4, M: 49, Q: 18, V: 6. Mean among scored entries: A = 4.9, mean P = 1.9.
+115 questions. By class: E: 4, F: 32, H: 4, M: 49, Q: 20, V: 6. Mean among scored entries: A = 4.9, mean P = 1.9.
 
-Signed: Fable · 2026-11-29T17:00:00Z
+Signed: Codex · 2026-11-29T20:15:30Z

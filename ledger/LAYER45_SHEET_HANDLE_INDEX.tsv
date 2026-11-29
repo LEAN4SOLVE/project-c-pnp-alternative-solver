@@ -1,0 +1,41 @@
+sheet	ordinal	prefix	individually_named_in_preview	exact_canonical_name	original_body_in_this_attachment
+006	1	pnp_unified_thm1	True	pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement	False
+006	2	pnp_unified_thm2	True	pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction	False
+006	3	pnp_unified_thm3	True	pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk	False
+006	4	pnp_unified_thm4	True	pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension	False
+006	5	pnp_unified_thm5	True	pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space	False
+006	6	pnp_unified_thm6	True	pnp_unified_thm6_krylov_orthogonal_saddle_deflation_cubic_step_cap	False
+006	7	pnp_unified_thm7	True	pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin	False
+006	8	pnp_unified_thm8	True	pnp_unified_thm8_segre_rank_one_quadratic_penalty_zero_iff	False
+006	9	pnp_unified_thm9	False		False
+006	10	pnp_unified_thm10	False		False
+006	11	pnp_unified_thm11	False		False
+006	12	pnp_unified_thm12	False		False
+006	13	pnp_unified_thm13	True		False
+006	14	pnp_unified_thm14	True	pnp_unified_thm14_single_reality_physical_to_clay_tm_composition	False
+006	15	pnp_unified_thm15	False		False
+006	16	pnp_unified_thm16	True	pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space	False
+006	17	pnp_unified_thm17	False	pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter	False
+006	18	pnp_unified_thm18	False		False
+006	19	pnp_unified_thm19	False		False
+006	20	pnp_unified_thm20	False		False
+007	1	pnp_layer41_thm1	True	pnp_layer41_thm1_exact_segre_residual_four_term_decomposition	False
+007	2	pnp_layer41_thm2	True	pnp_layer41_thm2_three_bit_segre_residual_triangle_inequality_bound	False
+007	3	pnp_layer41_thm3	True	pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps	False
+007	4	pnp_layer41_thm4	True	pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance	False
+007	5	pnp_layer41_thm5	True	pnp_layer41_thm5_end_to_end_mu_two_segre_balance_to_one_eighth_sign_rounding	False
+007	6	pnp_layer41_thm6	True		False
+007	7	pnp_layer41_thm7	True		False
+007	8	pnp_layer41_thm8	True		False
+007	9	pnp_layer41_thm9	True		False
+007	10	pnp_layer41_thm10	True		False
+007	11	pnp_layer41_thm11	True		False
+007	12	pnp_layer41_thm12	True		False
+007	13	pnp_layer41_thm13	True		False
+007	14	pnp_layer41_thm14	False		False
+007	15	pnp_layer41_thm15	True		False
+007	16	pnp_layer41_thm16	False		False
+007	17	pnp_layer41_thm17	True		False
+007	18	pnp_layer41_thm18	False		False
+007	19	pnp_layer41_thm19	False		False
+007	20	pnp_layer41_thm20	False		False

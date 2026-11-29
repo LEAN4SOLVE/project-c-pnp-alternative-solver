@@ -252,3 +252,27 @@ Q.append(('030,032,094,139', '1+2+3', 'M', 'SIMULTANEOUS DESCENT, the one form o
 
 # Fable · 2026-11-27T01:45:00Z (UTC).  §108 answers the question opened one turn earlier.
 _fable_audit(113, 10, 5, '[Fable audit 2026-11-27] A -> 10, P -> 5: ANSWERED, NEGATIVELY, and with no cap or sign condition on the weights. simultaneousEscape_false: for every c > 0 there is no weighting and no at-most-three-coordinate move that gains c in the weighted energy without raising the unweighted energy. At the all-false vertex of capTrap G (G >= 3) every at-most-three-flip move leaves the violated SET either exactly equal - so the weighted energy is literally unchanged, whatever the weights - or at least G-1 clauses large, so the unweighted energy strictly rises (capTrap_no_simultaneous_descent, capTrap_viol_of_no_repair). Together with Q103 this finishes the cap axis in both directions: bounded weights cannot descend, unbounded weights descend only uphill in the quantity the decoder reads. The only route left is a method that allows the unweighted energy to rise, which has no certificate from the decoder threshold.')
+
+# Local questions keep their independent JQ numbering across regenerations.
+FOLLOW_UPS = [
+    (
+        'JQ95',
+        (
+            '8001,8002,8003,8004', 'Part C follow-up', 'Q',
+            'Which uniform representation and join order keep compatible join, projection, and root acceptance polynomial in total bit operations on every input?',
+            None, None,
+            'ClauseMessages.run_exact; ClauseMessages.root_decides; joinGuard_exponential_table',
+            'Exact local semantics and an explicit-table obstruction are proved. Uniform polynomial total bit cost remains open.',
+        ),
+    ),
+    (
+        'JQ96',
+        (
+            '8403,8404,8407,8414', 'Layer 45', 'Q',
+            'Can a uniform polynomial-time algorithm choose an affine Boolean model for every satisfiable output of the perfect-completeness Max-E3-SAT gap reduction so that the sum of its clause-failure probabilities is at most (1/8−δ)m for one fixed δ > 0?',
+            None, None,
+            'l45_affine_expected_cost; l45_affine_round_le; l45_gap_decider',
+            'The clause risk and its deterministic rounding are proved for a supplied affine map. Uniform selection achieving a fixed worst-case gain remains open.',
+        ),
+    ),
+]

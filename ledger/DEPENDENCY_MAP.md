@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Layer 45 · Conditioning and parity rounding
+
+The compiled canonical module at SHA-256 `562bf623009fa8c90cc44b3e60384e984568a227ca6b372f0986d7c707a933d4` exports 68,495 declarations, 2,441,613 typed edges, 1,623 active registry entries, 776 claim rows and 115 registered questions. Query `claim:8403` for the first lower bound on individual pins, `claim:8415` for the sharp threshold, `claim:8407` for disjoint pair and triple rounding, `claim:8414` for exact overlapping-affine risk, and `JQ96` for the remaining uniform selection problem. [Layer 45 review](LAYER45_REVIEW.md)
+
 ## Clause interfaces, radius search and projected moments
 
 The whole-file build includes Fable’s §117 and the additions in §§131–133. The exported graph has 68,171 declarations, 2,420,975 typed edges, 703 claim rows and 114 question records. Canonical SHA-256 `079a9992deaedbbc0cebbaf74028043a9b144a41412e758a50c8d5709f973ea3`. Query `claim:2041` for Fable’s gap theorem, `claim:8006` for the exact failed search cost, `claim:8011` for the sufficient relaxation accuracy, and `JQ95` for the remaining algorithm question. [Refined proof path](PNP_PROOF_PATH.md)

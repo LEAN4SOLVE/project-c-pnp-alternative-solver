@@ -1,0 +1,2034 @@
+{
+  "source": "preserved/ASI_Layer_045_Sheets_006_007_Preview.md",
+  "sha256": "bd037dc8817c7cadef23973f86c67311c2b64931fea0e2b45f71dc7252dfc0e4",
+  "byte_length": 45359,
+  "sections": [
+    {
+      "label": "Source framing and discoveries",
+      "first_line": 1,
+      "last_line": 22,
+      "start_byte": 0,
+      "end_byte": 4633,
+      "sha256": "67c720414e1a8b5ce60c31f6f66b08ed1be56d2782569cf1dc72372ed29027ac"
+    },
+    {
+      "label": "Layer 40 and 41 preview",
+      "first_line": 23,
+      "last_line": 65,
+      "start_byte": 4633,
+      "end_byte": 12255,
+      "sha256": "1d4376cede91e390f10e6c5419351f239916b9e847ae76abda6d9b0c17274d23"
+    },
+    {
+      "label": "Pillars and conditional implications",
+      "first_line": 66,
+      "last_line": 158,
+      "start_byte": 12255,
+      "end_byte": 21121,
+      "sha256": "1d28e5f27416cccad34d644cfaf7b266771e832eeb8b26b5ab39e179f33330d3"
+    },
+    {
+      "label": "Predictions and scope",
+      "first_line": 159,
+      "last_line": 178,
+      "start_byte": 21121,
+      "end_byte": 24840,
+      "sha256": "408d97f5910af7507bc84098c4c761efebc89877c4b7fb80eeef845f9807ee59"
+    },
+    {
+      "label": "Layer 45 submissions",
+      "first_line": 179,
+      "last_line": 483,
+      "start_byte": 24840,
+      "end_byte": 42650,
+      "sha256": "4220c1ed9ad7f6db637fafc317af55e04e3b7666b5fe4f1b15718cf84820b4e0"
+    },
+    {
+      "label": "Historical summary and questions",
+      "first_line": 484,
+      "last_line": 497,
+      "start_byte": 42650,
+      "end_byte": 45359,
+      "sha256": "14c1dcfbf3a2e9bb848c8748f80e1bf0a640394b7cfdefa32ceb6154eb33cc22"
+    }
+  ],
+  "items": [
+    {
+      "row": 8165,
+      "spans": [
+        {
+          "first_line": 23,
+          "last_line": 32,
+          "start_byte": 4633,
+          "end_byte": 5685,
+          "sha256": "3b984cd4e754ba70cab3c5532c7471b21cbf19af1305f7737f09c71e27f3fa87"
+        }
+      ]
+    },
+    {
+      "row": 8166,
+      "spans": [
+        {
+          "first_line": 23,
+          "last_line": 32,
+          "start_byte": 4633,
+          "end_byte": 5685,
+          "sha256": "3b984cd4e754ba70cab3c5532c7471b21cbf19af1305f7737f09c71e27f3fa87"
+        }
+      ]
+    },
+    {
+      "row": 8167,
+      "spans": [
+        {
+          "first_line": 33,
+          "last_line": 35,
+          "start_byte": 5685,
+          "end_byte": 6367,
+          "sha256": "308844f895c2304dd7c3782ed026c158c62ca011f02576ecd7095999688719e5"
+        }
+      ]
+    },
+    {
+      "row": 8168,
+      "spans": [
+        {
+          "first_line": 33,
+          "last_line": 35,
+          "start_byte": 5685,
+          "end_byte": 6367,
+          "sha256": "308844f895c2304dd7c3782ed026c158c62ca011f02576ecd7095999688719e5"
+        }
+      ]
+    },
+    {
+      "row": 8169,
+      "spans": [
+        {
+          "first_line": 33,
+          "last_line": 35,
+          "start_byte": 5685,
+          "end_byte": 6367,
+          "sha256": "308844f895c2304dd7c3782ed026c158c62ca011f02576ecd7095999688719e5"
+        }
+      ]
+    },
+    {
+      "row": 8170,
+      "spans": [
+        {
+          "first_line": 33,
+          "last_line": 35,
+          "start_byte": 5685,
+          "end_byte": 6367,
+          "sha256": "308844f895c2304dd7c3782ed026c158c62ca011f02576ecd7095999688719e5"
+        }
+      ]
+    },
+    {
+      "row": 8171,
+      "spans": [
+        {
+          "first_line": 33,
+          "last_line": 35,
+          "start_byte": 5685,
+          "end_byte": 6367,
+          "sha256": "308844f895c2304dd7c3782ed026c158c62ca011f02576ecd7095999688719e5"
+        }
+      ]
+    },
+    {
+      "row": 8172,
+      "spans": [
+        {
+          "first_line": 33,
+          "last_line": 35,
+          "start_byte": 5685,
+          "end_byte": 6367,
+          "sha256": "308844f895c2304dd7c3782ed026c158c62ca011f02576ecd7095999688719e5"
+        }
+      ]
+    },
+    {
+      "row": 8173,
+      "spans": [
+        {
+          "first_line": 33,
+          "last_line": 35,
+          "start_byte": 5685,
+          "end_byte": 6367,
+          "sha256": "308844f895c2304dd7c3782ed026c158c62ca011f02576ecd7095999688719e5"
+        }
+      ]
+    },
+    {
+      "row": 8174,
+      "spans": [
+        {
+          "first_line": 33,
+          "last_line": 35,
+          "start_byte": 5685,
+          "end_byte": 6367,
+          "sha256": "308844f895c2304dd7c3782ed026c158c62ca011f02576ecd7095999688719e5"
+        }
+      ]
+    },
+    {
+      "row": 8175,
+      "spans": [
+        {
+          "first_line": 36,
+          "last_line": 38,
+          "start_byte": 6367,
+          "end_byte": 7243,
+          "sha256": "5aae3153f6cdddbbdfde8437d4c0c57acbd22fbb9a1ff1a7ec7c0dca6f2af2ee"
+        }
+      ]
+    },
+    {
+      "row": 8176,
+      "spans": [
+        {
+          "first_line": 36,
+          "last_line": 38,
+          "start_byte": 6367,
+          "end_byte": 7243,
+          "sha256": "5aae3153f6cdddbbdfde8437d4c0c57acbd22fbb9a1ff1a7ec7c0dca6f2af2ee"
+        }
+      ]
+    },
+    {
+      "row": 8177,
+      "spans": [
+        {
+          "first_line": 36,
+          "last_line": 38,
+          "start_byte": 6367,
+          "end_byte": 7243,
+          "sha256": "5aae3153f6cdddbbdfde8437d4c0c57acbd22fbb9a1ff1a7ec7c0dca6f2af2ee"
+        }
+      ]
+    },
+    {
+      "row": 8178,
+      "spans": [
+        {
+          "first_line": 36,
+          "last_line": 38,
+          "start_byte": 6367,
+          "end_byte": 7243,
+          "sha256": "5aae3153f6cdddbbdfde8437d4c0c57acbd22fbb9a1ff1a7ec7c0dca6f2af2ee"
+        }
+      ]
+    },
+    {
+      "row": 8179,
+      "spans": [
+        {
+          "first_line": 36,
+          "last_line": 38,
+          "start_byte": 6367,
+          "end_byte": 7243,
+          "sha256": "5aae3153f6cdddbbdfde8437d4c0c57acbd22fbb9a1ff1a7ec7c0dca6f2af2ee"
+        }
+      ]
+    },
+    {
+      "row": 8180,
+      "spans": [
+        {
+          "first_line": 36,
+          "last_line": 38,
+          "start_byte": 6367,
+          "end_byte": 7243,
+          "sha256": "5aae3153f6cdddbbdfde8437d4c0c57acbd22fbb9a1ff1a7ec7c0dca6f2af2ee"
+        }
+      ]
+    },
+    {
+      "row": 8181,
+      "spans": [
+        {
+          "first_line": 36,
+          "last_line": 38,
+          "start_byte": 6367,
+          "end_byte": 7243,
+          "sha256": "5aae3153f6cdddbbdfde8437d4c0c57acbd22fbb9a1ff1a7ec7c0dca6f2af2ee"
+        }
+      ]
+    },
+    {
+      "row": 8182,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8183,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8184,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8185,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8186,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8187,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8188,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8189,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8190,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8191,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8192,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8193,
+      "spans": [
+        {
+          "first_line": 39,
+          "last_line": 42,
+          "start_byte": 7243,
+          "end_byte": 8644,
+          "sha256": "103df0202b5208b4350405eb70ddf05066e78fada7125a8787a274167ea20cd3"
+        }
+      ]
+    },
+    {
+      "row": 8194,
+      "spans": [
+        {
+          "first_line": 50,
+          "last_line": 53,
+          "start_byte": 9156,
+          "end_byte": 10103,
+          "sha256": "67a5253ae579d9182b7d78503718b84e4f6588f35645ee312aaea536c9ec77a2"
+        }
+      ]
+    },
+    {
+      "row": 8195,
+      "spans": [
+        {
+          "first_line": 50,
+          "last_line": 53,
+          "start_byte": 9156,
+          "end_byte": 10103,
+          "sha256": "67a5253ae579d9182b7d78503718b84e4f6588f35645ee312aaea536c9ec77a2"
+        }
+      ]
+    },
+    {
+      "row": 8196,
+      "spans": [
+        {
+          "first_line": 54,
+          "last_line": 56,
+          "start_byte": 10103,
+          "end_byte": 10972,
+          "sha256": "ef38b0f6ac418e05304e3450bedc38b1b4a66699713998380d9ecd59db463619"
+        }
+      ]
+    },
+    {
+      "row": 8197,
+      "spans": [
+        {
+          "first_line": 57,
+          "last_line": 59,
+          "start_byte": 10972,
+          "end_byte": 11705,
+          "sha256": "45925e586515813db686ea4437287bae9164c53eddaabbb4c0c61fdbb53b33e0"
+        }
+      ]
+    },
+    {
+      "row": 8198,
+      "spans": [
+        {
+          "first_line": 50,
+          "last_line": 53,
+          "start_byte": 9156,
+          "end_byte": 10103,
+          "sha256": "67a5253ae579d9182b7d78503718b84e4f6588f35645ee312aaea536c9ec77a2"
+        }
+      ]
+    },
+    {
+      "row": 8199,
+      "spans": [
+        {
+          "first_line": 54,
+          "last_line": 56,
+          "start_byte": 10103,
+          "end_byte": 10972,
+          "sha256": "ef38b0f6ac418e05304e3450bedc38b1b4a66699713998380d9ecd59db463619"
+        }
+      ]
+    },
+    {
+      "row": 8200,
+      "spans": [
+        {
+          "first_line": 60,
+          "last_line": 61,
+          "start_byte": 11705,
+          "end_byte": 11925,
+          "sha256": "cd6a4b5bede6fb81a438baaa8b8edd5cb647986830f4ae0329b3b9ef9be08357"
+        }
+      ]
+    },
+    {
+      "row": 8201,
+      "spans": [
+        {
+          "first_line": 60,
+          "last_line": 61,
+          "start_byte": 11705,
+          "end_byte": 11925,
+          "sha256": "cd6a4b5bede6fb81a438baaa8b8edd5cb647986830f4ae0329b3b9ef9be08357"
+        }
+      ]
+    },
+    {
+      "row": 8301,
+      "spans": [
+        {
+          "first_line": 204,
+          "last_line": 223,
+          "start_byte": 26519,
+          "end_byte": 27850,
+          "sha256": "3ad1a7bb8ed534eb0d868cceb327b1f93bf81d85dcb79c6077b24155ca56f51d"
+        }
+      ]
+    },
+    {
+      "row": 8302,
+      "spans": [
+        {
+          "first_line": 225,
+          "last_line": 242,
+          "start_byte": 27851,
+          "end_byte": 29040,
+          "sha256": "a552d9780780f107112b23bac572539591a0c60e5c5f3a077fcf1e956ca1ec3f"
+        }
+      ]
+    },
+    {
+      "row": 8303,
+      "spans": [
+        {
+          "first_line": 251,
+          "last_line": 271,
+          "start_byte": 29374,
+          "end_byte": 30719,
+          "sha256": "660c5de1519eccd0b34ad136b641e270aabcceae4a9d7d21e5baab251cfb0342"
+        }
+      ]
+    },
+    {
+      "row": 8304,
+      "spans": [
+        {
+          "first_line": 273,
+          "last_line": 287,
+          "start_byte": 30720,
+          "end_byte": 31775,
+          "sha256": "4f496f8710fd2b439093358bf9ba2b5a522c1236dd7998168960b801d2f940c4"
+        }
+      ]
+    },
+    {
+      "row": 8305,
+      "spans": [
+        {
+          "first_line": 296,
+          "last_line": 326,
+          "start_byte": 32111,
+          "end_byte": 34080,
+          "sha256": "1a64aecfcea9b9b55655480c22e486a795078c91c62a57d6e8fd01ad9eba38df"
+        }
+      ]
+    },
+    {
+      "row": 8306,
+      "spans": [
+        {
+          "first_line": 328,
+          "last_line": 343,
+          "start_byte": 34081,
+          "end_byte": 35173,
+          "sha256": "87f2b2868f5f21779c005bd456457d0d0e5e0d1e0b914ea89a101416c622aecb"
+        }
+      ]
+    },
+    {
+      "row": 8307,
+      "spans": [
+        {
+          "first_line": 345,
+          "last_line": 359,
+          "start_byte": 35174,
+          "end_byte": 36065,
+          "sha256": "58e5a5c2750ebd982caa2e33e75a290dcf8f78772019764243a8d42f57cd67b9"
+        }
+      ]
+    },
+    {
+      "row": 8308,
+      "spans": [
+        {
+          "first_line": 361,
+          "last_line": 376,
+          "start_byte": 36066,
+          "end_byte": 36871,
+          "sha256": "44dc942ac3f9b87e085a160ee25ca9b70d380c8b1c09c2d694c4a76c24afb10e"
+        }
+      ]
+    },
+    {
+      "row": 8309,
+      "spans": [
+        {
+          "first_line": 378,
+          "last_line": 394,
+          "start_byte": 36872,
+          "end_byte": 37785,
+          "sha256": "cc8fabb921f7f09f3b289d50784a7658c3194097f3e245996697e34212b3f95f"
+        }
+      ]
+    },
+    {
+      "row": 8310,
+      "spans": [
+        {
+          "first_line": 396,
+          "last_line": 406,
+          "start_byte": 37786,
+          "end_byte": 38418,
+          "sha256": "3e18627bdd3e79e6cf793fcbfe73a81b62165ebacc9f0bd03a6a69ff4fd8bdb0"
+        }
+      ]
+    },
+    {
+      "row": 8311,
+      "spans": [
+        {
+          "first_line": 408,
+          "last_line": 423,
+          "start_byte": 38419,
+          "end_byte": 39336,
+          "sha256": "7512344ec15ffee3a8f35ec43101a2ee624c92606163adb193aebbd1b21b87ed"
+        }
+      ]
+    },
+    {
+      "row": 8312,
+      "spans": [
+        {
+          "first_line": 425,
+          "last_line": 429,
+          "start_byte": 39337,
+          "end_byte": 39619,
+          "sha256": "bc7257c262ff5650b3eefdcd27f934dd2bb806e165020e05dc85623484f7b2ef"
+        }
+      ]
+    },
+    {
+      "row": 8313,
+      "spans": [
+        {
+          "first_line": 431,
+          "last_line": 439,
+          "start_byte": 39620,
+          "end_byte": 40203,
+          "sha256": "642671776415d02abbeff42da62da28dac99a64307c8c40dc1b5a8925e45d8df"
+        }
+      ]
+    },
+    {
+      "row": 8314,
+      "spans": [
+        {
+          "first_line": 441,
+          "last_line": 450,
+          "start_byte": 40204,
+          "end_byte": 40810,
+          "sha256": "59061160e54d7a264029eb2efeab71910ca28baaff47de37e628c73aa8c9007c"
+        }
+      ]
+    },
+    {
+      "row": 8315,
+      "spans": [
+        {
+          "first_line": 452,
+          "last_line": 479,
+          "start_byte": 40811,
+          "end_byte": 42640,
+          "sha256": "9276939e4cb12e6f264ba502c16aea28d3a9e349e9a7cdf55ddde555d3daafe3"
+        }
+      ]
+    },
+    {
+      "row": 8401,
+      "spans": [
+        {
+          "first_line": 7,
+          "last_line": 12,
+          "start_byte": 1806,
+          "end_byte": 3157,
+          "sha256": "4670d6f3b90d1d94db6b36739e36e7d540a2c566a393bb4c8339390edbb403ac"
+        },
+        {
+          "first_line": 77,
+          "last_line": 87,
+          "start_byte": 13204,
+          "end_byte": 14150,
+          "sha256": "4e8641a4bd937db781f57dcd1bc6bd78f6ad24bd33fcf21ef75b96cdb14b7812"
+        },
+        {
+          "first_line": 119,
+          "last_line": 123,
+          "start_byte": 16616,
+          "end_byte": 17084,
+          "sha256": "529cafea58181b2b3af32370277f8020f04aed09d7494a6f6aacd40a6fc5ff0b"
+        }
+      ]
+    },
+    {
+      "row": 8402,
+      "spans": [
+        {
+          "first_line": 13,
+          "last_line": 20,
+          "start_byte": 3157,
+          "end_byte": 4628,
+          "sha256": "4c31da175b1f62ad4dc5412e42dff9b7973c1c21ea20d257cb4271b2b1fb8653"
+        },
+        {
+          "first_line": 114,
+          "last_line": 118,
+          "start_byte": 16139,
+          "end_byte": 16616,
+          "sha256": "1ea052cb8052824e281bb7628a50b627c13dea68dd74abee66b24dd6df6f871f"
+        }
+      ]
+    },
+    {
+      "row": 8403,
+      "spans": [
+        {
+          "first_line": 125,
+          "last_line": 130,
+          "start_byte": 17095,
+          "end_byte": 17619,
+          "sha256": "1c8228037186b40ae2dc883dd85c4aac2097dfd9d1ff2a5d73a79e3a2d1b6499"
+        },
+        {
+          "first_line": 148,
+          "last_line": 155,
+          "start_byte": 19677,
+          "end_byte": 21115,
+          "sha256": "ac54d64e9ee1dbdb4173cdfceb4ec2abfc6bab65965333bca1a11190212a681f"
+        },
+        {
+          "first_line": 169,
+          "last_line": 175,
+          "start_byte": 22980,
+          "end_byte": 24834,
+          "sha256": "b626656fd7f6e026e583ee8da9dc08c42fca0d13a2a0907b3c7c04508d7df5a2"
+        }
+      ]
+    },
+    {
+      "row": 8404,
+      "spans": [
+        {
+          "first_line": 95,
+          "last_line": 113,
+          "start_byte": 14698,
+          "end_byte": 16139,
+          "sha256": "e6a0d7df7639f05ffe3b906c0bef5d9b3f0dfa91343d71dbf9c82a2526e575f8"
+        },
+        {
+          "first_line": 138,
+          "last_line": 146,
+          "start_byte": 17845,
+          "end_byte": 19676,
+          "sha256": "46bca9ef2a27a2a001ad8a32d11fda3095a7401f77ab253dd2e41b5f39f2ff15"
+        }
+      ]
+    },
+    {
+      "row": 8405,
+      "spans": [
+        {
+          "first_line": 85,
+          "last_line": 90,
+          "start_byte": 13891,
+          "end_byte": 14428,
+          "sha256": "5ac345b7ff367ce4283cb8ff5f89626465008d9c31716e5baf21d89c9e50ce4b"
+        },
+        {
+          "first_line": 119,
+          "last_line": 123,
+          "start_byte": 16616,
+          "end_byte": 17084,
+          "sha256": "529cafea58181b2b3af32370277f8020f04aed09d7494a6f6aacd40a6fc5ff0b"
+        },
+        {
+          "first_line": 138,
+          "last_line": 144,
+          "start_byte": 17845,
+          "end_byte": 19238,
+          "sha256": "31145bebe4fff685516af76fc727fbd7d3a758da2dfaa4550b6ff186afabed04"
+        },
+        {
+          "first_line": 490,
+          "last_line": 492,
+          "start_byte": 43554,
+          "end_byte": 43989,
+          "sha256": "eca672d7002b9426fa76e8b0ee0a48038c4d4f60d65f41dba5d21bb2bf906da4"
+        }
+      ]
+    },
+    {
+      "row": 8406,
+      "spans": [
+        {
+          "first_line": 148,
+          "last_line": 155,
+          "start_byte": 19677,
+          "end_byte": 21115,
+          "sha256": "ac54d64e9ee1dbdb4173cdfceb4ec2abfc6bab65965333bca1a11190212a681f"
+        },
+        {
+          "first_line": 169,
+          "last_line": 175,
+          "start_byte": 22980,
+          "end_byte": 24834,
+          "sha256": "b626656fd7f6e026e583ee8da9dc08c42fca0d13a2a0907b3c7c04508d7df5a2"
+        }
+      ]
+    },
+    {
+      "row": 8407,
+      "spans": [
+        {
+          "first_line": 13,
+          "last_line": 20,
+          "start_byte": 3157,
+          "end_byte": 4628,
+          "sha256": "4c31da175b1f62ad4dc5412e42dff9b7973c1c21ea20d257cb4271b2b1fb8653"
+        },
+        {
+          "first_line": 114,
+          "last_line": 130,
+          "start_byte": 16139,
+          "end_byte": 17619,
+          "sha256": "15bd4fd2bccb0a6ec66d27e1753b07e5627a823698eccaec605ea878f2cc17d3"
+        },
+        {
+          "first_line": 172,
+          "last_line": 175,
+          "start_byte": 23442,
+          "end_byte": 24834,
+          "sha256": "e92e18544b407c1c5e0e71cdbdbf5a470f3bffe8049a3f7341b80e509476755d"
+        }
+      ]
+    },
+    {
+      "row": 8408,
+      "spans": [
+        {
+          "first_line": 7,
+          "last_line": 12,
+          "start_byte": 1806,
+          "end_byte": 3157,
+          "sha256": "4670d6f3b90d1d94db6b36739e36e7d540a2c566a393bb4c8339390edbb403ac"
+        },
+        {
+          "first_line": 119,
+          "last_line": 123,
+          "start_byte": 16616,
+          "end_byte": 17084,
+          "sha256": "529cafea58181b2b3af32370277f8020f04aed09d7494a6f6aacd40a6fc5ff0b"
+        },
+        {
+          "first_line": 167,
+          "last_line": 175,
+          "start_byte": 22256,
+          "end_byte": 24834,
+          "sha256": "db505bbee2735bd054f127ba916201418fc639b8e2ff0a0fe585d19b08a9f447"
+        }
+      ]
+    },
+    {
+      "row": 8409,
+      "spans": [
+        {
+          "first_line": 29,
+          "last_line": 42,
+          "start_byte": 5107,
+          "end_byte": 8644,
+          "sha256": "0cd0f804679cd8f93e2e1742e33cb3b3f7046b1ed145b8970d880671305cf8e5"
+        }
+      ]
+    },
+    {
+      "row": 8410,
+      "spans": [
+        {
+          "first_line": 76,
+          "last_line": 104,
+          "start_byte": 13109,
+          "end_byte": 15478,
+          "sha256": "87f4b1afcbecb9937b212c4610544e7779839c01499e371aa3a0d67afa472a9a"
+        },
+        {
+          "first_line": 159,
+          "last_line": 175,
+          "start_byte": 21121,
+          "end_byte": 24834,
+          "sha256": "ea14c421d1dbb398459cae4847f3500867e13167322c19feca47ea55bc467ea2"
+        },
+        {
+          "first_line": 363,
+          "last_line": 407,
+          "start_byte": 36242,
+          "end_byte": 38419,
+          "sha256": "811031d2331eac4dbe12f641893b4a725a45459f3331fe690b6aca79baab6fd8"
+        },
+        {
+          "first_line": 427,
+          "last_line": 442,
+          "start_byte": 39512,
+          "end_byte": 40399,
+          "sha256": "593bd0b1fbb105a5a81340323da2045740303e536576495cb7895cbb2799b431"
+        }
+      ]
+    },
+    {
+      "row": 8411,
+      "spans": [
+        {
+          "first_line": 159,
+          "last_line": 175,
+          "start_byte": 21121,
+          "end_byte": 24834,
+          "sha256": "ea14c421d1dbb398459cae4847f3500867e13167322c19feca47ea55bc467ea2"
+        },
+        {
+          "first_line": 486,
+          "last_line": 495,
+          "start_byte": 42727,
+          "end_byte": 45325,
+          "sha256": "0a4188d95c618d832705aaf137157f3490b66c4f7b2d717d4b20e99c39c5bb8a"
+        }
+      ]
+    },
+    {
+      "row": 8412,
+      "spans": [
+        {
+          "first_line": 46,
+          "last_line": 61,
+          "start_byte": 8650,
+          "end_byte": 11925,
+          "sha256": "c7c2a1de775df63280a4699e16bf3df5e31c3e546edabe0b7c195a0fb424ab34"
+        }
+      ]
+    },
+    {
+      "row": 8413,
+      "spans": [
+        {
+          "first_line": 3,
+          "last_line": 6,
+          "start_byte": 33,
+          "end_byte": 1806,
+          "sha256": "7c8f61e5519118e46f6abd1f9cb10554720a5309144dbddacef093a75e0444da"
+        },
+        {
+          "first_line": 21,
+          "last_line": 32,
+          "start_byte": 4628,
+          "end_byte": 5685,
+          "sha256": "f3ced459f249de6d32f94b9d59948a9c4b795905355032367019670568a91a41"
+        },
+        {
+          "first_line": 159,
+          "last_line": 175,
+          "start_byte": 21121,
+          "end_byte": 24834,
+          "sha256": "ea14c421d1dbb398459cae4847f3500867e13167322c19feca47ea55bc467ea2"
+        },
+        {
+          "first_line": 484,
+          "last_line": 497,
+          "start_byte": 42650,
+          "end_byte": 45359,
+          "sha256": "14c1dcfbf3a2e9bb848c8748f80e1bf0a640394b7cfdefa32ceb6154eb33cc22"
+        }
+      ]
+    },
+    {
+      "row": 8414,
+      "spans": [
+        {
+          "first_line": 13,
+          "last_line": 20,
+          "start_byte": 3157,
+          "end_byte": 4628,
+          "sha256": "4c31da175b1f62ad4dc5412e42dff9b7973c1c21ea20d257cb4271b2b1fb8653"
+        },
+        {
+          "first_line": 114,
+          "last_line": 130,
+          "start_byte": 16139,
+          "end_byte": 17619,
+          "sha256": "15bd4fd2bccb0a6ec66d27e1753b07e5627a823698eccaec605ea878f2cc17d3"
+        },
+        {
+          "first_line": 172,
+          "last_line": 175,
+          "start_byte": 23442,
+          "end_byte": 24834,
+          "sha256": "e92e18544b407c1c5e0e71cdbdbf5a470f3bffe8049a3f7341b80e509476755d"
+        }
+      ]
+    },
+    {
+      "row": 8415,
+      "spans": [
+        {
+          "first_line": 125,
+          "last_line": 130,
+          "start_byte": 17095,
+          "end_byte": 17619,
+          "sha256": "1c8228037186b40ae2dc883dd85c4aac2097dfd9d1ff2a5d73a79e3a2d1b6499"
+        },
+        {
+          "first_line": 148,
+          "last_line": 155,
+          "start_byte": 19677,
+          "end_byte": 21115,
+          "sha256": "ac54d64e9ee1dbdb4173cdfceb4ec2abfc6bab65965333bca1a11190212a681f"
+        },
+        {
+          "first_line": 169,
+          "last_line": 175,
+          "start_byte": 22980,
+          "end_byte": 24834,
+          "sha256": "b626656fd7f6e026e583ee8da9dc08c42fca0d13a2a0907b3c7c04508d7df5a2"
+        }
+      ]
+    }
+  ],
+  "mentions": [
+    {
+      "text": "CLAIM:165",
+      "start_byte": 1373,
+      "end_byte": 1382,
+      "line": 5
+    },
+    {
+      "text": "CLAIM:193",
+      "start_byte": 1387,
+      "end_byte": 1396,
+      "line": 5
+    },
+    {
+      "text": "pnp_unified_thm1",
+      "start_byte": 1400,
+      "end_byte": 1416,
+      "line": 5
+    },
+    {
+      "text": "CLAIM:194",
+      "start_byte": 1461,
+      "end_byte": 1470,
+      "line": 5
+    },
+    {
+      "text": "CLAIM:201",
+      "start_byte": 1475,
+      "end_byte": 1484,
+      "line": 5
+    },
+    {
+      "text": "pnp_layer41_thm1",
+      "start_byte": 1488,
+      "end_byte": 1504,
+      "line": 5
+    },
+    {
+      "text": "JQ93",
+      "start_byte": 1719,
+      "end_byte": 1723,
+      "line": 6
+    },
+    {
+      "text": "JQ93",
+      "start_byte": 1848,
+      "end_byte": 1852,
+      "line": 7
+    },
+    {
+      "text": "Q23",
+      "start_byte": 2941,
+      "end_byte": 2944,
+      "line": 11
+    },
+    {
+      "text": "pnp_unified_thm5",
+      "start_byte": 3182,
+      "end_byte": 3198,
+      "line": 13
+    },
+    {
+      "text": "pnp_layer41_thm1",
+      "start_byte": 3203,
+      "end_byte": 3219,
+      "line": 13
+    },
+    {
+      "text": "layer45_thm1",
+      "start_byte": 4015,
+      "end_byte": 4027,
+      "line": 16
+    },
+    {
+      "text": "layer45_thm1",
+      "start_byte": 4530,
+      "end_byte": 4542,
+      "line": 19
+    },
+    {
+      "text": "layer45_thm15",
+      "start_byte": 4553,
+      "end_byte": 4566,
+      "line": 19
+    },
+    {
+      "text": "CLAIM:165",
+      "start_byte": 4862,
+      "end_byte": 4871,
+      "line": 25
+    },
+    {
+      "text": "CLAIM:201",
+      "start_byte": 4882,
+      "end_byte": 4891,
+      "line": 25
+    },
+    {
+      "text": "CLAIM:165",
+      "start_byte": 5179,
+      "end_byte": 5188,
+      "line": 29
+    },
+    {
+      "text": "CLAIM:193",
+      "start_byte": 5193,
+      "end_byte": 5202,
+      "line": 29
+    },
+    {
+      "text": "pnp_unified_thm1",
+      "start_byte": 5215,
+      "end_byte": 5231,
+      "line": 29
+    },
+    {
+      "text": "pnp_unified_thm14",
+      "start_byte": 5383,
+      "end_byte": 5400,
+      "line": 31
+    },
+    {
+      "text": "CLAIM:167",
+      "start_byte": 5465,
+      "end_byte": 5474,
+      "line": 31
+    },
+    {
+      "text": "CLAIM:183",
+      "start_byte": 5479,
+      "end_byte": 5488,
+      "line": 31
+    },
+    {
+      "text": "CLAIM:184",
+      "start_byte": 5598,
+      "end_byte": 5607,
+      "line": 31
+    },
+    {
+      "text": "CLAIM:193",
+      "start_byte": 5612,
+      "end_byte": 5621,
+      "line": 31
+    },
+    {
+      "text": "CLAIM:167",
+      "start_byte": 5693,
+      "end_byte": 5702,
+      "line": 33
+    },
+    {
+      "text": "pnp_unified_thm1",
+      "start_byte": 6295,
+      "end_byte": 6311,
+      "line": 35
+    },
+    {
+      "text": "CLAIM:175",
+      "start_byte": 6375,
+      "end_byte": 6384,
+      "line": 36
+    },
+    {
+      "text": "pnp_unified_thm2",
+      "start_byte": 6855,
+      "end_byte": 6871,
+      "line": 37
+    },
+    {
+      "text": "pnp_unified_thm16",
+      "start_byte": 6987,
+      "end_byte": 7004,
+      "line": 37
+    },
+    {
+      "text": "pnp_unified_thm3",
+      "start_byte": 7135,
+      "end_byte": 7151,
+      "line": 37
+    },
+    {
+      "text": "pnp_unified_thm2",
+      "start_byte": 7183,
+      "end_byte": 7199,
+      "line": 38
+    },
+    {
+      "text": "pnp_unified_thm3",
+      "start_byte": 7203,
+      "end_byte": 7219,
+      "line": 38
+    },
+    {
+      "text": "pnp_unified_thm16",
+      "start_byte": 7223,
+      "end_byte": 7240,
+      "line": 38
+    },
+    {
+      "text": "CLAIM:182",
+      "start_byte": 7251,
+      "end_byte": 7260,
+      "line": 39
+    },
+    {
+      "text": "pnp_unified_thm4",
+      "start_byte": 7730,
+      "end_byte": 7746,
+      "line": 40
+    },
+    {
+      "text": "pnp_unified_thm13",
+      "start_byte": 7842,
+      "end_byte": 7859,
+      "line": 40
+    },
+    {
+      "text": "pnp_unified_thm5",
+      "start_byte": 8277,
+      "end_byte": 8293,
+      "line": 42
+    },
+    {
+      "text": "pnp_unified_thm8",
+      "start_byte": 8297,
+      "end_byte": 8313,
+      "line": 42
+    },
+    {
+      "text": "pnp_unified_thm6",
+      "start_byte": 8456,
+      "end_byte": 8472,
+      "line": 42
+    },
+    {
+      "text": "pnp_unified_thm7",
+      "start_byte": 8624,
+      "end_byte": 8640,
+      "line": 42
+    },
+    {
+      "text": "CLAIM:194",
+      "start_byte": 8722,
+      "end_byte": 8731,
+      "line": 46
+    },
+    {
+      "text": "CLAIM:201",
+      "start_byte": 8736,
+      "end_byte": 8745,
+      "line": 46
+    },
+    {
+      "text": "pnp_layer41_thm1",
+      "start_byte": 8758,
+      "end_byte": 8774,
+      "line": 46
+    },
+    {
+      "text": "CLAIM:194",
+      "start_byte": 9164,
+      "end_byte": 9173,
+      "line": 50
+    },
+    {
+      "text": "pnp_layer41_thm1",
+      "start_byte": 10131,
+      "end_byte": 10147,
+      "line": 54
+    },
+    {
+      "text": "pnp_layer41_thm2",
+      "start_byte": 10151,
+      "end_byte": 10167,
+      "line": 54
+    },
+    {
+      "text": "pnp_layer41_thm3",
+      "start_byte": 10171,
+      "end_byte": 10187,
+      "line": 54
+    },
+    {
+      "text": "pnp_layer41_thm6",
+      "start_byte": 10191,
+      "end_byte": 10207,
+      "line": 54
+    },
+    {
+      "text": "CLAIM:196",
+      "start_byte": 10218,
+      "end_byte": 10227,
+      "line": 55
+    },
+    {
+      "text": "pnp_layer41_thm4",
+      "start_byte": 11000,
+      "end_byte": 11016,
+      "line": 57
+    },
+    {
+      "text": "pnp_layer41_thm5",
+      "start_byte": 11020,
+      "end_byte": 11036,
+      "line": 57
+    },
+    {
+      "text": "pnp_layer41_thm17",
+      "start_byte": 11040,
+      "end_byte": 11057,
+      "line": 57
+    },
+    {
+      "text": "CLAIM:197",
+      "start_byte": 11068,
+      "end_byte": 11077,
+      "line": 58
+    },
+    {
+      "text": "pnp_layer41_thm7",
+      "start_byte": 11733,
+      "end_byte": 11749,
+      "line": 60
+    },
+    {
+      "text": "pnp_layer41_thm8",
+      "start_byte": 11753,
+      "end_byte": 11769,
+      "line": 60
+    },
+    {
+      "text": "pnp_layer41_thm9",
+      "start_byte": 11773,
+      "end_byte": 11789,
+      "line": 60
+    },
+    {
+      "text": "pnp_layer41_thm10",
+      "start_byte": 11793,
+      "end_byte": 11810,
+      "line": 60
+    },
+    {
+      "text": "CLAIM:200",
+      "start_byte": 11821,
+      "end_byte": 11830,
+      "line": 61
+    },
+    {
+      "text": "pnp_layer41_thm11",
+      "start_byte": 11953,
+      "end_byte": 11970,
+      "line": 62
+    },
+    {
+      "text": "pnp_layer41_thm12",
+      "start_byte": 12069,
+      "end_byte": 12086,
+      "line": 62
+    },
+    {
+      "text": "pnp_layer41_thm13",
+      "start_byte": 12145,
+      "end_byte": 12162,
+      "line": 62
+    },
+    {
+      "text": "pnp_layer41_thm15",
+      "start_byte": 12182,
+      "end_byte": 12199,
+      "line": 62
+    },
+    {
+      "text": "Q23",
+      "start_byte": 13639,
+      "end_byte": 13642,
+      "line": 82
+    },
+    {
+      "text": "Q53",
+      "start_byte": 13647,
+      "end_byte": 13650,
+      "line": 82
+    },
+    {
+      "text": "pnp_unified_thm2",
+      "start_byte": 13655,
+      "end_byte": 13671,
+      "line": 82
+    },
+    {
+      "text": "JQ61",
+      "start_byte": 15431,
+      "end_byte": 15435,
+      "line": 104
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 15537,
+      "end_byte": 15541,
+      "line": 106
+    },
+    {
+      "text": "JQ60",
+      "start_byte": 15542,
+      "end_byte": 15546,
+      "line": 106
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 15733,
+      "end_byte": 15737,
+      "line": 108
+    },
+    {
+      "text": "JQ94",
+      "start_byte": 16378,
+      "end_byte": 16382,
+      "line": 116
+    },
+    {
+      "text": "pnp_layer41_thm1",
+      "start_byte": 16390,
+      "end_byte": 16406,
+      "line": 116
+    },
+    {
+      "text": "JQ93",
+      "start_byte": 16969,
+      "end_byte": 16973,
+      "line": 122
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 17763,
+      "end_byte": 17767,
+      "line": 136
+    },
+    {
+      "text": "JQ60",
+      "start_byte": 17768,
+      "end_byte": 17772,
+      "line": 136
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 17862,
+      "end_byte": 17866,
+      "line": 138
+    },
+    {
+      "text": "JQ61",
+      "start_byte": 17871,
+      "end_byte": 17875,
+      "line": 138
+    },
+    {
+      "text": "JQ61",
+      "start_byte": 17902,
+      "end_byte": 17906,
+      "line": 139
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 18043,
+      "end_byte": 18047,
+      "line": 140
+    },
+    {
+      "text": "layer45_thm1",
+      "start_byte": 18231,
+      "end_byte": 18243,
+      "line": 141
+    },
+    {
+      "text": "layer45_thm2",
+      "start_byte": 18248,
+      "end_byte": 18260,
+      "line": 141
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 18641,
+      "end_byte": 18645,
+      "line": 144
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 19332,
+      "end_byte": 19336,
+      "line": 146
+    },
+    {
+      "text": "layer45_thm3",
+      "start_byte": 19780,
+      "end_byte": 19792,
+      "line": 148
+    },
+    {
+      "text": "layer45_thm3",
+      "start_byte": 20367,
+      "end_byte": 20379,
+      "line": 151
+    },
+    {
+      "text": "layer45_thm3",
+      "start_byte": 20602,
+      "end_byte": 20614,
+      "line": 153
+    },
+    {
+      "text": "Q23",
+      "start_byte": 22177,
+      "end_byte": 22180,
+      "line": 165
+    },
+    {
+      "text": "Q53",
+      "start_byte": 22184,
+      "end_byte": 22187,
+      "line": 165
+    },
+    {
+      "text": "JQ93",
+      "start_byte": 22485,
+      "end_byte": 22489,
+      "line": 168
+    },
+    {
+      "text": "JQ93",
+      "start_byte": 22922,
+      "end_byte": 22926,
+      "line": 168
+    },
+    {
+      "text": "layer45_thm3",
+      "start_byte": 23150,
+      "end_byte": 23162,
+      "line": 171
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 24117,
+      "end_byte": 24121,
+      "line": 174
+    },
+    {
+      "text": "layer45_thm1",
+      "start_byte": 25090,
+      "end_byte": 25102,
+      "line": 181
+    },
+    {
+      "text": "layer45_thm15",
+      "start_byte": 25113,
+      "end_byte": 25126,
+      "line": 181
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 25161,
+      "end_byte": 25165,
+      "line": 182
+    },
+    {
+      "text": "JQ60",
+      "start_byte": 25170,
+      "end_byte": 25174,
+      "line": 182
+    },
+    {
+      "text": "layer45_thm1",
+      "start_byte": 25222,
+      "end_byte": 25234,
+      "line": 182
+    },
+    {
+      "text": "layer45_thm2",
+      "start_byte": 25239,
+      "end_byte": 25251,
+      "line": 182
+    },
+    {
+      "text": "layer45_thm3",
+      "start_byte": 25508,
+      "end_byte": 25520,
+      "line": 183
+    },
+    {
+      "text": "layer45_thm4",
+      "start_byte": 25525,
+      "end_byte": 25537,
+      "line": 183
+    },
+    {
+      "text": "layer45_thm5",
+      "start_byte": 25848,
+      "end_byte": 25860,
+      "line": 184
+    },
+    {
+      "text": "layer45_thm15",
+      "start_byte": 25865,
+      "end_byte": 25878,
+      "line": 184
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 26269,
+      "end_byte": 26273,
+      "line": 199
+    },
+    {
+      "text": "JQ60",
+      "start_byte": 26274,
+      "end_byte": 26278,
+      "line": 199
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 26553,
+      "end_byte": 26557,
+      "line": 204
+    },
+    {
+      "text": "JQ60",
+      "start_byte": 26559,
+      "end_byte": 26563,
+      "line": 204
+    },
+    {
+      "text": "JQ61",
+      "start_byte": 26565,
+      "end_byte": 26569,
+      "line": 204
+    },
+    {
+      "text": "JQ61",
+      "start_byte": 27090,
+      "end_byte": 27094,
+      "line": 210
+    },
+    {
+      "text": "layer45_thm1",
+      "start_byte": 27235,
+      "end_byte": 27247,
+      "line": 212
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 28491,
+      "end_byte": 28495,
+      "line": 231
+    },
+    {
+      "text": "layer45_thm2",
+      "start_byte": 28546,
+      "end_byte": 28558,
+      "line": 232
+    },
+    {
+      "text": "layer45_thm3",
+      "start_byte": 30168,
+      "end_byte": 30180,
+      "line": 261
+    },
+    {
+      "text": "layer45_thm4",
+      "start_byte": 31385,
+      "end_byte": 31397,
+      "line": 280
+    },
+    {
+      "text": "JQ70",
+      "start_byte": 32000,
+      "end_byte": 32004,
+      "line": 292
+    },
+    {
+      "text": "layer45_thm5",
+      "start_byte": 32693,
+      "end_byte": 32705,
+      "line": 304
+    },
+    {
+      "text": "JQ70",
+      "start_byte": 34123,
+      "end_byte": 34127,
+      "line": 328
+    },
+    {
+      "text": "layer45_thm6",
+      "start_byte": 34761,
+      "end_byte": 34773,
+      "line": 336
+    },
+    {
+      "text": "layer45_thm6",
+      "start_byte": 35216,
+      "end_byte": 35228,
+      "line": 345
+    },
+    {
+      "text": "JQ93",
+      "start_byte": 35403,
+      "end_byte": 35407,
+      "line": 347
+    },
+    {
+      "text": "layer45_thm7",
+      "start_byte": 35493,
+      "end_byte": 35505,
+      "line": 349
+    },
+    {
+      "text": "JQ86",
+      "start_byte": 36108,
+      "end_byte": 36112,
+      "line": 361
+    },
+    {
+      "text": "layer45_thm8",
+      "start_byte": 36250,
+      "end_byte": 36262,
+      "line": 363
+    },
+    {
+      "text": "JQ88",
+      "start_byte": 36914,
+      "end_byte": 36918,
+      "line": 378
+    },
+    {
+      "text": "layer45_thm9",
+      "start_byte": 37121,
+      "end_byte": 37133,
+      "line": 381
+    },
+    {
+      "text": "JQ89",
+      "start_byte": 37829,
+      "end_byte": 37833,
+      "line": 396
+    },
+    {
+      "text": "layer45_thm10",
+      "start_byte": 37997,
+      "end_byte": 38010,
+      "line": 398
+    },
+    {
+      "text": "layer45_thm11",
+      "start_byte": 38605,
+      "end_byte": 38618,
+      "line": 410
+    },
+    {
+      "text": "layer45_thm12",
+      "start_byte": 39520,
+      "end_byte": 39533,
+      "line": 427
+    },
+    {
+      "text": "JQ67",
+      "start_byte": 39663,
+      "end_byte": 39667,
+      "line": 431
+    },
+    {
+      "text": "layer45_thm13",
+      "start_byte": 39799,
+      "end_byte": 39812,
+      "line": 433
+    },
+    {
+      "text": "JQ69",
+      "start_byte": 40247,
+      "end_byte": 40251,
+      "line": 441
+    },
+    {
+      "text": "JQ69",
+      "start_byte": 40457,
+      "end_byte": 40461,
+      "line": 443
+    },
+    {
+      "text": "layer45_thm14",
+      "start_byte": 40475,
+      "end_byte": 40488,
+      "line": 444
+    },
+    {
+      "text": "Q23",
+      "start_byte": 40994,
+      "end_byte": 40997,
+      "line": 453
+    },
+    {
+      "text": "JQ93",
+      "start_byte": 41051,
+      "end_byte": 41055,
+      "line": 454
+    },
+    {
+      "text": "layer45_thm15",
+      "start_byte": 41164,
+      "end_byte": 41177,
+      "line": 456
+    },
+    {
+      "text": "Q3",
+      "start_byte": 42099,
+      "end_byte": 42101,
+      "line": 470
+    },
+    {
+      "text": "Q5",
+      "start_byte": 42102,
+      "end_byte": 42104,
+      "line": 470
+    },
+    {
+      "text": "layer45_thm5",
+      "start_byte": 42175,
+      "end_byte": 42187,
+      "line": 472
+    },
+    {
+      "text": "layer45_thm3",
+      "start_byte": 42371,
+      "end_byte": 42383,
+      "line": 475
+    },
+    {
+      "text": "CLAIM:165",
+      "start_byte": 42867,
+      "end_byte": 42876,
+      "line": 486
+    },
+    {
+      "text": "CLAIM:201",
+      "start_byte": 42881,
+      "end_byte": 42890,
+      "line": 486
+    },
+    {
+      "text": "pnp_unified_thm1",
+      "start_byte": 42949,
+      "end_byte": 42965,
+      "line": 486
+    },
+    {
+      "text": "pnp_layer41_thm1",
+      "start_byte": 42979,
+      "end_byte": 42995,
+      "line": 486
+    },
+    {
+      "text": "Q23",
+      "start_byte": 43035,
+      "end_byte": 43038,
+      "line": 486
+    },
+    {
+      "text": "Q7",
+      "start_byte": 43043,
+      "end_byte": 43045,
+      "line": 486
+    },
+    {
+      "text": "Q1",
+      "start_byte": 43250,
+      "end_byte": 43252,
+      "line": 487
+    },
+    {
+      "text": "Q52",
+      "start_byte": 43255,
+      "end_byte": 43258,
+      "line": 487
+    },
+    {
+      "text": "JQ53",
+      "start_byte": 43276,
+      "end_byte": 43280,
+      "line": 487
+    },
+    {
+      "text": "JQ94",
+      "start_byte": 43283,
+      "end_byte": 43287,
+      "line": 487
+    },
+    {
+      "text": "layer45_thm6",
+      "start_byte": 43536,
+      "end_byte": 43548,
+      "line": 489
+    },
+    {
+      "text": "JQ93",
+      "start_byte": 43594,
+      "end_byte": 43598,
+      "line": 490
+    },
+    {
+      "text": "layer45_thm7",
+      "start_byte": 43619,
+      "end_byte": 43631,
+      "line": 490
+    },
+    {
+      "text": "Q23",
+      "start_byte": 43732,
+      "end_byte": 43735,
+      "line": 490
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 43772,
+      "end_byte": 43776,
+      "line": 491
+    },
+    {
+      "text": "JQ60",
+      "start_byte": 43777,
+      "end_byte": 43781,
+      "line": 491
+    },
+    {
+      "text": "layer45_thm1",
+      "start_byte": 43840,
+      "end_byte": 43852,
+      "line": 491
+    },
+    {
+      "text": "layer45_thm3",
+      "start_byte": 43914,
+      "end_byte": 43926,
+      "line": 491
+    },
+    {
+      "text": "CLAIM:165",
+      "start_byte": 44255,
+      "end_byte": 44264,
+      "line": 495
+    },
+    {
+      "text": "CLAIM:201",
+      "start_byte": 44269,
+      "end_byte": 44278,
+      "line": 495
+    },
+    {
+      "text": "layer45_thm1",
+      "start_byte": 44502,
+      "end_byte": 44514,
+      "line": 495
+    },
+    {
+      "text": "layer45_thm15",
+      "start_byte": 44525,
+      "end_byte": 44538,
+      "line": 495
+    },
+    {
+      "text": "JQ59",
+      "start_byte": 44695,
+      "end_byte": 44699,
+      "line": 495
+    },
+    {
+      "text": "JQ61",
+      "start_byte": 44700,
+      "end_byte": 44704,
+      "line": 495
+    },
+    {
+      "text": "layer45_thm1",
+      "start_byte": 44854,
+      "end_byte": 44866,
+      "line": 495
+    },
+    {
+      "text": "layer45_thm3",
+      "start_byte": 44936,
+      "end_byte": 44948,
+      "line": 495
+    },
+    {
+      "text": "layer45_thm5",
+      "start_byte": 45212,
+      "end_byte": 45224,
+      "line": 495
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 The most economical target we found is an efficiently optimizable outer relaxation with a guarantee **only on low-energy points**. Section 133 proves the accuracy that would suffice for this target. Section 131 independently gives an exact algorithm for assembling globally compatible clause assignments and a cost in terms of the tables it creates. Uniform polynomial bit complexity for general instances remains open.
 
+A second route now has a constructive guarantee for restricted inputs. Joint parity rounding earns a precisely counted gain, and logarithmic covers allow exact branching. Extending the gain to a fixed fraction on every satisfiable output of the PCP reduction would suffice to decide SAT. [Layer 45 proof and limitations](LAYER45_REVIEW.md)
+
 ## 1. The decision gap
 
 Let a clause have three distinct variables and let the Boolean variables take spin values in `{-1,+1}`. Take the convex hull of the degree-at-most-three spin monomials evaluated at every Boolean assignment. For a formula with $m$ clauses, project this hull to the monomials appearing in the objective. Fix the constant monomial at one and deduplicate the other coordinates. Call the resulting polytope $K$, its dimension $d$, and the affine clause objective $E$.

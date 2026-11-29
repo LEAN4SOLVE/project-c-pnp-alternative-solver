@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-29T23:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1547 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-29T20:15:30Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1623 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -2717,6 +2717,166 @@ def s134_witEmpty : cLiftIndex 3 := ⟨∅, by simp⟩
 ```
 
 ```lean
+/-- A block row selects its minority position and its minority Boolean value. -/
+abbrev L45Row := Fin 3 × Bool
+```
+
+```lean
+def l45Bit (r : L45Row) (j : Fin 3) : Bool := if j = r.1 then r.2 else !r.2
+```
+
+```lean
+def l45Spin (r : L45Row) (j : Fin 3) : ℚ := if l45Bit r j then 1 else -1
+```
+
+```lean
+def l45Mean (A : Finset L45Row) (f : L45Row → ℚ) : ℚ := (∑ r ∈ A, f r) / A.card
+```
+
+```lean
+def l45Cov (A : Finset L45Row) (i j : Fin 3) : ℚ :=
+  l45Mean A (fun r => l45Spin r i*l45Spin r j) -
+    l45Mean A (fun r => l45Spin r i)*l45Mean A (fun r => l45Spin r j)
+```
+
+```lean
+def l45Prob (A : Finset L45Row) (j : Fin 3) : ℚ :=
+  l45Mean A (fun r => if l45Bit r j then 1 else 0)
+```
+
+```lean
+def l45NAEcost (p : Fin 3 → ℚ) : ℚ := (∏ j, p j) + ∏ j, (1-p j)
+```
+
+```lean
+abbrev L45Pin (b : ℕ) := (Fin b × Fin 3) × Bool
+```
+
+```lean
+def l45Touched {b : ℕ} (pins : List (L45Pin b)) := (pins.map (fun p => p.1.1)).toFinset
+```
+
+```lean
+def l45Rows {b : ℕ} (pins : List (L45Pin b)) (i : Fin b) : Finset L45Row :=
+  Finset.univ.filter (fun r => ∀ p ∈ pins, p.1.1 = i → l45Bit r p.1.2 = p.2)
+```
+
+```lean
+def l45Edges (A : Finset L45Row) : ℚ := |l45Cov A 0 1|+|l45Cov A 0 2|+|l45Cov A 1 2|
+```
+
+```lean
+def l45LogZ {m : ℕ} (θ : ℝ) (E : Fin m → ℝ) := Real.log (∑ i,Real.exp (θ*E i))
+```
+
+```lean
+def l45Gibbs {m : ℕ} (θ : ℝ) (E : Fin m → ℝ) (i : Fin m) := Real.exp (θ*E i)/(∑ j,Real.exp (θ*E j))
+```
+
+```lean
+def l45Free {m : ℕ} (θ : ℝ) (E p : Fin m → ℝ) := (∑ i,p i*(θ*E i-Real.log (p i)))/θ
+```
+
+```lean
+/-- The block obstruction as an actual indexed 3-CNF, with no repeated variable
+in any clause. The two clauses on a block exclude its two constant rows. -/
+def l45NAEFormula (b : ℕ) : Formula3 (b*3) (b*2) := fun j =>
+  let p : Fin b × Fin 2 := finProdFinEquiv.symm j
+  (fun k => finProdFinEquiv (p.1,k),fun _ => decide (p.2=0))
+```
+
+```lean
+def L45Packing {n : ℕ} (D : Finset (cLiftIndex n)) : Prop :=
+  (∀ s ∈ D, s.val.card = 3) ∧ ∀ s ∈ D, ∀ t ∈ D, s ≠ t → Disjoint s.val t.val
+```
+
+```lean
+/-- Pair and triple parities can be imposed simultaneously on disjoint blocks. -/
+def L45SmallPacking {n : ℕ} (D : Finset (cLiftIndex n)) : Prop :=
+  (∀ s ∈ D, 2 ≤ s.val.card) ∧ ∀ s ∈ D, ∀ t ∈ D, s ≠ t → Disjoint s.val t.val
+```
+
+```lean
+def l45PackedMoment {n : ℕ} (D : Finset (cLiftIndex n)) (z : cLiftIndex n → ℝ) (r : cLiftIndex n) : ℝ :=
+  if r = pnpEmpty n then 1 else if r ∈ D then z r else 0
+```
+
+```lean
+def l45Support {n m : ℕ} (F : Formula3 n m) (j : Fin m) := cSlotIndex F.toSystem j Finset.univ
+```
+
+```lean
+def l45Coeff {n m : ℕ} (F : Formula3 n m) (j : Fin m) : ℝ := ∏ k, -(F.toSystem.q j k)
+```
+
+```lean
+def l45Bias {n m : ℕ} (F : Formula3 n m) (s : cLiftIndex n) : ℝ :=
+  ∑ j, if l45Support F j = s then l45Coeff F j else 0
+```
+
+```lean
+def l45Greedy {n : ℕ} : List (cLiftIndex n) → Finset (cLiftIndex n)
+  | [] => ∅
+  | s::ss => let D := l45Greedy ss
+             if ∀ t ∈ D, Disjoint s.val t.val then insert s D else D
+```
+
+```lean
+def l45Cover {n : ℕ} (D : Finset (cLiftIndex n)) := D.biUnion Subtype.val
+```
+
+```lean
+def l45Residual {n m : ℕ} (F : Formula3 n m) (B : Finset (Fin n)) (p : B → Bool)
+    (a : Fin n → Bool) (j : Fin m) : Prop :=
+  (∃ k, ∃ h : (F j).1 k ∈ B, p ⟨_,h⟩ = !((F j).2 k)) ∨
+  ∃ k, (F j).1 k ∉ B ∧ a ((F j).1 k) = !((F j).2 k)
+```
+
+```lean
+/-- Spin coefficient before dividing the objective by eight. A pair receives
+contributions from every clause containing it, including intersecting clauses. -/
+def l45SpinCoeff {n m : ℕ} (F : Formula3 n m) (s : cLiftIndex n) : ℝ :=
+  ∑ j, ∑ u : Finset (Fin 3), if cSlotIndex F.toSystem j u = s then
+    ∏ k ∈ u, -(F.toSystem.q j k) else 0
+```
+
+```lean
+def l45ClauseMap {n : ℕ} (A : Fin n → V →+ ZMod 2) (c : Clause3 n) :
+    V →+ (Fin 3 → ZMod 2) where
+  toFun s k := A (c.1 k) s
+  map_zero' := by ext; simp
+  map_add' x y := by ext; simp
+```
+
+```lean
+def l45AffineModel {n : ℕ} (A : Fin n → V →+ ZMod 2) (t : Fin n → ZMod 2) (s : V) (i : Fin n) : Bool :=
+  decide (A i s + t i = 1)
+```
+
+```lean
+def l45Forbidden {n : ℕ} (t : Fin n → ZMod 2) (c : Clause3 n) (k : Fin 3) : ZMod 2 :=
+  (if c.2 k then 1 else 0) - t (c.1 k)
+
+omit [Fintype V] in
+```
+
+```lean
+def l45AffineRisk (f : V →+ (Fin 3 → ZMod 2)) (y : Fin 3 → ZMod 2) : ℚ := by
+  classical
+  exact if y ∈ Set.range f then 1/(Nat.card f.range : ℚ) else 0
+```
+
+```lean
+def l45BlockPins {b : ℕ} (pins : List (L45Pin b)) (i : Fin b) :=
+  pins.filter (fun p => decide (p.1.1=i))
+```
+
+```lean
+def l45TwoStagePins {b : ℕ} (D : Finset (Fin b)) : List (L45Pin b) :=
+  (List.finRange b).map (fun i => ((i,0),true)) ++ D.toList.map (fun i => ((i,1),false))
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -4710,10 +4870,144 @@ def claimLedger : List LedgerEntry := [
     "Fable 2026-11-29T23:30:00Z (S134.3). S133's GEOMETRIC REPAIR CONDITION IS SUFFICIENT BUT STRICTLY STRONGER. Its hypothesis implies margin 1/2, so pnpLowEnergy_relaxation_decides is the delta = 1/2 instance of row 2048. The converse FAILS, with a witness: for a satisfiable formula the trivial relaxation has margin delta for every delta and the threshold test still decides, yet the zero vector lies in it with energy 0 and sits at distance exactly 1 from EVERY point of the moment body on the constant slot coordinate, so the repair hypothesis fails outright. Row 2048 therefore reaches relaxations S133 cannot. Nothing in S133 is contradicted; it is subsumed."⟩,
   ⟨2050, provedRefined, [``s134_body_min_le_iff_exists_assignment, ``s134_capstone_one_inverse_polynomial_scalar],
     "Fable 2026-11-29T23:30:00Z (S134.4). AN HONEST CORRECTION TO MY OWN ROW 2046. For every threshold k the moment body contains a point of energy at most k exactly when some assignment violates at most k clauses. So optimizing the fixed linear functional over the convex body IS Max-3-SAT, and by the equivalence of separation and optimization a polynomial-time separation oracle for the body cannot exist unless P = NP. Row 2046 is therefore EQUIVALENT to P = NP, not a weakening of it. What S117 bought is a convex, constant-margin, linear-dimension statement of the same problem, which is worth having, but it is not progress on the hardness. Row 2048 is where the requirement genuinely weakens, because only an inverse-polynomial margin is needed there. Recording this against my own earlier framing rather than leaving it to be discovered."⟩,
-  ⟨2053, proved, [``s134_energy_eq_sum_clause_probs, ``s134_solution_mass_ge_one_sub_energy, ``s134_conditioning_monovariant, ``s134_decoder_correct, ``s134_energy_chain_le],
+  ⟨2057, proved, [``s134_energy_eq_sum_clause_probs, ``s134_solution_mass_ge_one_sub_energy, ``s134_conditioning_monovariant, ``s134_decoder_correct, ``s134_energy_chain_le],
     "Fable 2026-11-29T23:30:00Z (S134.5, S134.7). WHAT THE OBJECTIVE MEASURES, AND THE COST OF DECODING. The energy of a moment point equals the sum over clauses of the probability that the clause is violated, exactly. The weight on SATISFYING assignments is at least one minus the energy, so a point of energy 1 - delta certifies that a sample is a solution with probability at least delta: the convex objective measures progress rather than proxying for it, and S117.6's unit gap is precisely the statement that this guarantee goes vacuous exactly when F is unsatisfiable. At any point and any variable one bit can be fixed with positive mass and without the objective rising, stated division-free. Hence any monotone run from below energy 1 to a point mass ends at a solution, whatever the representation: decoding costs n steps of two sums each and cannot fail. All the difficulty of the convex route is in FINDING a low-energy point; none of it is in rounding one."⟩,
-  ⟨2054, proved, [``s134_some_clause_violated_with_prob_ge_one_over_m],
+  ⟨2058, proved, [``s134_some_clause_violated_with_prob_ge_one_over_m],
     "Fable 2026-11-29T23:30:00Z (S134.7). EUREKA XLI, A REFUTATION IS ALWAYS VISIBLE AT A SINGLE CLAUSE AT RATE 1/m. On an unsatisfiable formula, EVERY point of the moment body has some single clause whose violation probability is at least 1/m. Every n, every m greater than zero. The m clause violation probabilities must sum to at least 1 by the unit gap, so by pigeonhole one of them is already 1/m large: the information that refutes a formula is never spread thin across the clauses, it is always concentrated on one of them at an inverse-polynomial rate. Matched against row 2048, which needs only an inverse-polynomial margin, this closes the accuracy budget on both sides: per-clause resolution 1/m suffices to decide, and per-clause resolution 1/m is always enough to see the failure."⟩,
+  ⟨8165, receipt, [],
+    "preview 165. Only the range is supplied. No individual proposition is stated for this ID."⟩,
+  ⟨8166, receipt, [],
+    "preview 166. Only the range is supplied. No individual proposition is stated for this ID."⟩,
+  ⟨8167, receipt, [],
+    "preview 167. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate."⟩,
+  ⟨8168, receipt, [],
+    "preview 168. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate."⟩,
+  ⟨8169, receipt, [],
+    "preview 169. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate."⟩,
+  ⟨8170, receipt, [],
+    "preview 170. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate."⟩,
+  ⟨8171, receipt, [],
+    "preview 171. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate."⟩,
+  ⟨8172, receipt, [],
+    "preview 172. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate."⟩,
+  ⟨8173, receipt, [],
+    "preview 173. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate."⟩,
+  ⟨8174, receipt, [],
+    "preview 174. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate."⟩,
+  ⟨8175, receipt, [],
+    "preview 175. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8176, receipt, [],
+    "preview 176. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8177, receipt, [],
+    "preview 177. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8178, receipt, [],
+    "preview 178. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8179, receipt, [],
+    "preview 179. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8180, receipt, [],
+    "preview 180. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8181, receipt, [],
+    "preview 181. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8182, receipt, [],
+    "preview 182. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8183, receipt, [],
+    "preview 183. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8184, receipt, [],
+    "preview 184. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8185, receipt, [],
+    "preview 185. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8186, receipt, [],
+    "preview 186. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8187, receipt, [],
+    "preview 187. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8188, receipt, [],
+    "preview 188. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8189, receipt, [],
+    "preview 189. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8190, receipt, [],
+    "preview 190. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8191, receipt, [],
+    "preview 191. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8192, receipt, [],
+    "preview 192. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8193, receipt, [],
+    "preview 193. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID."⟩,
+  ⟨8194, receipt, [],
+    "preview 194. Four signed residuals and a triangle inequality under four bounds. Pairwise control alone is insufficient."⟩,
+  ⟨8195, receipt, [],
+    "preview 195. Four signed residuals and a triangle inequality under four bounds. Pairwise control alone is insufficient."⟩,
+  ⟨8196, receipt, [],
+    "preview 196. Penalty estimates require the stated coordinate balance. Computing a suitable stationary point remains a separate problem."⟩,
+  ⟨8197, provedRefined, [``l45_gibbs_variational],
+    "preview 197. Finite Gibbs variational principle with inverse temperature theta>0 and zero-mass terms. Entropy must use the matching normalization."⟩,
+  ⟨8198, receipt, [],
+    "preview 198. Four signed residuals and a triangle inequality under four bounds. Pairwise control alone is insufficient."⟩,
+  ⟨8199, receipt, [],
+    "preview 199. Penalty estimates require the stated coordinate balance. Computing a suitable stationary point remains a separate problem."⟩,
+  ⟨8200, receipt, [],
+    "preview 200. Grouped projection, Hessian, trace and CRT references. The attachment supplies no exact one-to-one statement for these IDs."⟩,
+  ⟨8201, receipt, [],
+    "preview 201. Grouped projection, Hessian, trace and CRT references. The attachment supplies no exact one-to-one statement for these IDs."⟩,
+  ⟨8301, proved, [``layer45_thm1_jq59_jq61_captrap_energy_one_already_below_hastad_fraction_for_large_M],
+    "Layer 45 offer 1. Large-size scalar inequality. Row 8405 instantiates the actual capTrap with 1+3(G+1) clauses."⟩,
+  ⟨8302, proved, [``layer45_thm2_landing_port_X3_fractional_energy_drop_beats_hastad_seven_eighths],
+    "Layer 45 offer 2. Transfers an assumed energy and rounding bound to an assignment fraction. PCP soundness is external."⟩,
+  ⟨8303, proved, [``layer45_thm3_landing_port_X1_correlation_pinning_variance_drop_lower_bound],
+    "Layer 45 offer 3. The arithmetic quotient exceeds squared covariance for variance in (0,1]. The actual binary law is proved in row 8403."⟩,
+  ⟨8304, proved, [``layer45_thm4_landing_port_X1_high_covariance_pinning_step_cap],
+    "Layer 45 offer 4. Divides an assumed telescoped budget by a positive threshold. Its N-dependent bound does not give logarithmic depth."⟩,
+  ⟨8305, proved, [``layer45_thm5_bidirectional_rung_ladder_X1_to_X4_complete_chain],
+    "Layer 45 offer 5. The hypotheses explicitly include total energy below one and a rounded-count upper bound. Per-clause residual estimates alone do not imply this hypothesis."⟩,
+  ⟨8306, proved, [``layer45_thm6_jq70_unpropagated_vertex_k_flip_stalls_on_captrap],
+    "Layer 45 offer 6. Uses an assumed bound on every permitted move. The concrete family and exact radius are already formalized."⟩,
+  ⟨8307, proved, [``layer45_thm7_jq93_one_flip_2sat_strictly_beats_unpropagated_k_flip_on_captrap],
+    "Layer 45 offer 7. Computes the drop from assumed endpoint counts. Formula-level justification for the cap family is separate."⟩,
+  ⟨8308, proved, [``layer45_thm8_jq86_six_paths_converge_on_landing_port_X4],
+    "Layer 45 offer 8. Combines six assumed implications by cases. Logical sufficiency is one-way and the six concrete hypotheses are absent."⟩,
+  ⟨8309, proved, [``layer45_thm9_jq88_explicit_rational_parameters_zero_nonuniform_advice],
+    "Layer 45 offer 9. Proves positivity of four displayed parameters. Circuit uniformity and the cost of an entire algorithm are separate properties."⟩,
+  ⟨8310, proved, [``layer45_thm10_jq89_certified_polylog_bit_precision_preserves_poly_bit_complexity],
+    "Layer 45 offer 10. Fixed finite arithmetic caps. Row 8410 supplies an asymptotic product bound, conditional on step and word bounds."⟩,
+  ⟨8311, proved, [``layer45_thm11_dual_base_log_pinning_count_bound],
+    "Layer 45 offer 11. Reduces the dual-base expression to natural logarithm. An inequality for logs of K additionally needs K positive and the bound on K."⟩,
+  ⟨8312, proved, [``layer45_thm12_repository_2108_plus_relayed_milestone],
+    "Layer 45 offer 12. Verifies only 2108+38=2146. Current build and historical registry counts have separate receipts."⟩,
+  ⟨8313, proved, [``layer45_thm13_jq67_small_instruction_register_tableau_size],
+    "Layer 45 offer 13. Bounds a product assuming at most 32 gates per cell. No transition relation or tableau reduction is constructed here."⟩,
+  ⟨8314, proved, [``layer45_thm14_jq69_four_by_four_skew_symmetric_pfaffian_square_nonneg],
+    "Layer 45 offer 14. The displayed determinant is defined to be a square. Actual det=Pf² is separately proved in the repository."⟩,
+  ⟨8315, proved, [``layer45_thm15_the_678th_thread_theorem_grand_bidirectional_rung_ladder_capstone],
+    "Layer 45 offer 15. Conjunction of the earlier conditional implications. The subunit-energy and improving-move premises are inputs."⟩,
+  ⟨8401, provedRefined, [``l45_hits_shrink, ``l45_greedy_fraction_or_backdoor, ``binary_cnf_satisfiable_iff_scc, ``cCap_residual_iff],
+    "45A and Krom backdoors. Pinning a false literal shortens that clause. To bound every residual width all uncovered clauses must be handled. A cover meeting every three-variable support suffices for every assignment on it. Empty residual clauses must be rejected."⟩,
+  ⟨8402, refuted, [``l45_pair_independence_triple_failure, ``l45_parity_clause_counterexample, ``pnp_layer41_thm1_exact_segre_residual_four_term_decomposition],
+    "45B and X2-A. Zero pairwise covariance need not give a joint product law. A satisfying parity distribution has all three pair covariances zero and a unit third-order discrepancy. Its independent mean rounding remains at the centroid rate."⟩,
+  ⟨8403, refuted, [``l45_total_variance_binary, ``l45_weighted_variance_drop, ``l45_clause_covariance_requires_linear_pins, ``l45_product_law, ``l45_pinned_product_normalized, ``l45_NAE_all_samples_satisfy],
+    "Binary pinning and X1. The variance identity is an expectation over the pin. The universal sparse-edge conclusion fails on a product of satisfying NAE blocks. Every transcript reaching average absolute clause-edge covariance below 1/16 pins more than 13B/16 variables on B blocks."⟩,
+  ⟨8404, partlyProved, [``l45_gap_decider, ``bset_decode_correct, ``l45_fraction_needs_many_pins],
+    "X3 fractional gap and X4. Håstad perfect-completeness gap plus a uniform worst-case fixed gain would decide SAT. The decoder is checked. The PCP reduction and a uniformly sufficient gain are outside the supplied Lean proofs."⟩,
+  ⟨8405, provedRefined, [``l45_actual_cap_fraction, ``cCap_direct_output, ``radiusSolve_cap_full, ``capPrepared_solution_radius_iff],
+    "capTrap and local search. The actual family has 1+3(G+1) clauses and one violation at the trap. Its strict-descent barrier concerns a particular method. Choosing a core repair with its compatible guard changes solves this family."⟩,
+  ⟨8406, proved, [``l45_block_full_pairs, ``l45_block_full_affine_span, ``l45_block_statistics, ``l45_product_law, ``l45_cross_block_independence, ``l45_edge_pinning_lower, ``l45_fraction_needs_many_pins],
+    "Dense versus active pairs. Across blocks covariance is zero; inside an untouched block each pair has covariance -1/3. Every pair pattern occurs and every nonempty parity varies. Independent means require at least 8δB pins to gain δ on B blocks."⟩,
+  ⟨8407, proved, [``l45_packed_moment_realizable, ``l45_packed_objective, ``l45_parity_packing_gain, ``l45_mixed_objective, ``l45_mixed_packing_gain, ``l45_full_gain_solves, ``l45_NAE_pair_rounding],
+    "Parity-aware block rounding. Disjoint pair or triple parities admit a genuine joint law with no other nonconstant moments through degree three. Choosing signs by aggregate forbidden-parity imbalance gains its absolute sum divided by eight in expected violated clauses."⟩,
+  ⟨8408, proved, [``l45_greedy_spec, ``l45_cover_card, ``l45_degree_cover, ``l45_greedy_fraction_or_backdoor, ``l45_bounded_occurrence_advantage, ``l45_restriction_equivalence, ``l45_backdoor_branches],
+    "Greedy packing and cover. With distinct supports, a greedy matching of k triples improves the random baseline by k/8 and yields a strong Krom backdoor of size at most 3k. If occurrence degree is d then m≤3kd. Repeated supports are handled by the bias theorem in row 8407."⟩,
+  ⟨8409, provedRefined, [``l45_dimension_64, ``pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement, ``pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension, ``cLiftEnergy_exact],
+    "Sheet 006 numeric and energy corrections. The square-free dimension at 64 is 43,745; 274,625 is the cubic upper bound. Strict sublevel confinement does not give polynomial search. Squaring an actual cubic clause can give degree six over the reals."⟩,
+  ⟨8410, partlyProved, [``l45_fixed_budget_asymptotic, ``layer45_thm8_jq86_six_paths_converge_on_landing_port_X4, ``layer45_thm13_jq67_small_instruction_register_tableau_size, ``s134_capstone_one_inverse_polynomial_scalar],
+    "PT accounting and the six routes. The standard implication uses a uniform bit-time solver and Cook–Levin. An SCC criterion, gate-count multiplication, positive parameters and six assumed implications leave the machine simulation, uniform costs and general algorithm open."⟩,
+  ⟨8411, partlyProved, [``ClauseJoin.candidate_bound, ``sheet004_gauss_correct, ``radiusSolve_cap_full, ``l45_clause_covariance_requires_linear_pins],
+    "Structured families and claimed separation. Bounded-width joins and pure XOR are meaningful restrictions. Arbitrary mixed 3-CNF plus XOR already includes 3-SAT when the XOR list is empty. A lower bound on a restricted method does not separate the complexity classes."⟩,
+  ⟨8412, provedRefined, [``l45_gibbs_variational, ``l45_relative_entropy_nonneg, ``l45_projection_orthogonal, ``s115_two_sparse_quadratic_form, ``s115_claim097_trace_zero_of_zero_diag, ``s111_claim137_manders_adleman_iff],
+    "Gibbs normalization and named geometric kernels. Gibbs weights exp(theta E) require entropy divided by theta. The corrected finite variational theorem covers zero weights. Projection uses a nonzero norm; Hessian and CRT results require their own hypotheses."⟩,
+  ⟨8413, receipt, [],
+    "Forecasts, historical counts and missing material. Historical counts and the reported 6.40%, 93.60%, 99.984999% and calibration claims are source metadata. No probability model or held-out data is supplied. This is a preview with a single fenced Lean block. Range labels do not constitute the 40 original sheet declarations or individual answers to 94 questions."⟩,
+  ⟨8414, proved, [``l45_affine_falsifies_iff, ``l45_affine_fiber_cost, ``l45_affine_total_cost, ``l45_affine_expected_cost, ``l45_affine_round_le],
+    "Affine rounding with overlapping parities. For a supplied affine model, the exact expected violation count is the sum of reciprocal image sizes for consistent clause systems. A Boolean seed attains at most that sum. Choosing the model to guarantee a fixed gain on all satisfiable PCP outputs remains open."⟩,
+  ⟨8415, proved, [``l45_single_pin_covariance, ``l45_local_edge_bound, ``l45_sharp_covariance_necessary, ``l45_two_stage_cost, ``l45_pin_budget_iff],
+    "Exact minimal pinning budget on the satisfying block family. For b>0, a positive-probability pin transcript of length at most k achieves mean absolute clause-pair covariance below 1/16 if and only if 101b<64k. The smallest budget is floor(101b/64)+1."⟩,
 ]
 ```
 
@@ -17999,6 +18293,665 @@ theorem s134_some_clause_violated_with_prob_ge_one_over_m {n m : ℕ} (F : Formu
     {w : (Fin n → Bool) → ℝ} (hw0 : ∀ a, 0 ≤ w a) (hw1 : ∑ a, w a = 1) :
     ∃ j : Fin m, (1:ℝ)/(m:ℝ)
       ≤ ∑ a ∈ Finset.univ.filter (fun a : Fin n → Bool => ¬ (F j).holds a), w a := …(proof omitted)
+```
+
+### #1551 `layer45_thm1_jq59_jq61_captrap_energy_one_already_below_hastad_fraction_for_large_M` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 1 (Sonnet's `JQ59, JQ60, JQ61` — Why `capTrap G` With `E = 1`
+    Already Satisfies the Macroscopic Fraction Target `E ≤ (1/8 - δ) * M` For All `M > 1 / (1/8 - δ)`):
+    In `capTrap G`, the trap vertex has `E_trap = 1` (only the single cap clause is violated!).
+    For any fixed constant `0 < δ < 1 / 8` (say `δ = 1 / 16`), as soon as the formula size
+    `M = G + 2` satisfies `1 / (1 / 8 - δ) ≤ M` (e.g., `M ≥ 16` for `δ = 1 / 16`),
+    the `capTrap G` vertex ALREADY has `E_trap = 1 ≤ (1 / 8 - δ) * M`!
+    This proves Sonnet's `JQ61` insight: `capTrap G` is purely an integer `E = 1 → 0` endgame
+    obstruction, NOT a fractional `(1/8 - δ) * M` obstruction! -/
+theorem layer45_thm1_jq59_jq61_captrap_energy_one_already_below_hastad_fraction_for_large_M
+    (M δ : ℝ) (hδ_pos : 0 < δ) (hδ_lt : δ < 1 / 8)
+    (hM_large : 1 / (1 / 8 - δ) ≤ M) :
+    let E_captrap : ℝ := 1
+    E_captrap ≤ (1 / 8 - δ) * M ∧ (1 / 8 - δ) * M < (1 / 8 : ℝ) * M := …(proof omitted)
+```
+
+### #1552 `layer45_thm2_landing_port_X3_fractional_energy_drop_beats_hastad_seven_eighths` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 2 (Landing Port X₃ → X₄ — Combining `layer43_thm1` Conditional-Expectation
+    Rounding With Any Fractional Drop `E₁(x) ≤ (1/8 - δ) * M` Yields a Deterministic Boolean
+    Assignment Violating At Most `⌊(1/8 - δ) * M⌋` Clauses (Satisfying `≥ (7/8 + δ) * M` Clauses!)):
+    Proves that if our continuous/LP flow reduces `E₁(x)` from the centroid value `M / 8`
+    to `(1 / 8 - δ) * M`, then Sequential Conditional-Expectation Pinning (`layer43_thm1`)
+    deterministically outputs a Boolean vertex `s* ∈ {-1, 1}^N` satisfying `≥ (7/8 + δ) * M`
+    clauses (which by Håstad's PCP reduction `JQ59` is NP-complete and implies `P = NP`!) -/
+theorem layer45_thm2_landing_port_X3_fractional_energy_drop_beats_hastad_seven_eighths
+    (M δ E_interior v_rounded : ℝ)
+    (h_flow_drop : E_interior ≤ (1 / 8 - δ) * M)
+    (h_cond_exp_pin : v_rounded ≤ E_interior) :
+    let sat_rounded := M - v_rounded
+    v_rounded ≤ (1 / 8 - δ) * M ∧
+    (7 / 8 + δ) * M ≤ sat_rounded := …(proof omitted)
+```
+
+### #1553 `layer45_thm3_landing_port_X1_correlation_pinning_variance_drop_lower_bound` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 3 (Landing Port X₁, Part A — The Law of Total Variance / Correlation
+    Pinning Identity for the Segre Residual `δ_{ij} = y_{ij} - y_i * y_j`):
+    In Path PNP-3's local probability distribution on `{-1, 1}^N`, the variance of spin `X_j`
+    is `Var_j = 1 - y_j^2 ∈ [0, 1]`, and the covariance between `X_i` and `X_j` is the
+    exact Segre residual `δ_{ij} = y_{ij} - y_i * y_j`!
+    When we condition (pin) variable `X_i`, the expected conditional variance of `X_j` drops
+    by `ΔVar_j = δ_{ij}^2 / (1 - y_i^2)`.
+    Since `0 < 1 - y_i^2 ≤ 1` for any unpinned interior variable `y_i ∈ (-1, 1)`, we have
+    `δ_{ij}^2 ≤ δ_{ij}^2 / (1 - y_i^2) = ΔVar_j`, proving that pinning `X_i` reduces the
+    variance of `X_j` by AT LEAST `δ_{ij}^2`! -/
+theorem layer45_thm3_landing_port_X1_correlation_pinning_variance_drop_lower_bound
+    (δ_ij var_i : ℝ)
+    (h_unpinned_pos : 0 < var_i) (h_var_le_one : var_i ≤ 1) :
+    let ΔVar_j := (δ_ij ^ 2) / var_i
+    δ_ij ^ 2 ≤ ΔVar_j ∧ 0 ≤ ΔVar_j := …(proof omitted)
+```
+
+### #1554 `layer45_thm4_landing_port_X1_high_covariance_pinning_step_cap` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 4 (Landing Port X₁, Part B — Telescoping Bound on High-Covariance
+    Pinning Steps: Total Variance `∑_{j=1}^N (1 - y_j^2) ≤ N` Caps the Number of Steps `K`
+    With Sum-of-Squared-Covariances `∑_j δ_{i_k, j}^2 ≥ ε_cov^2` at `K ≤ N / ε_cov^2`!):
+    Because total variance across all `N` variables starts at `V_tot(0) ≤ N`, cannot drop
+    below `0` (`0 ≤ V_tot(K)`), and drops by at least `ε_cov^2 > 0` at every step where
+    `∑_j δ_{i, j}^2 ≥ ε_cov^2`, at most `N / (ε_cov^2)` such high-covariance pinning steps
+    can EVER occur! (For `ε_cov = 1 / 32`, `1 / ε_cov^2 = 1024`, so `K ≤ 1024 * N`!) -/
+theorem layer45_thm4_landing_port_X1_high_covariance_pinning_step_cap
+    (N_real V_final ε_cov_sq K_steps : ℝ)
+    (h_final_nonneg : 0 ≤ V_final)
+    (h_eps_pos : 0 < ε_cov_sq)
+    (h_var_telescoped : V_final + K_steps * ε_cov_sq ≤ N_real) :
+    K_steps ≤ N_real / ε_cov_sq := …(proof omitted)
+```
+
+### #1555 `layer45_thm5_bidirectional_rung_ladder_X1_to_X4_complete_chain` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 5 (Complete Bidirectional Rung-Ladder `X₁ → X₂ → X₃ → X₄ → Sat`
+    in One Unbroken Theorem):
+    Chains:
+      (1) Landing Port X₁ (`|δ_α| ≤ 1/32` from Correlation Pinning / `μ = 2` Penalty),
+      (2) Landing Port X₂ (`|8*C_m(y) - L_m(Y)| ≤ 4 * (1/32) = 1/8` from 4-Term Decomposition),
+      (3) Landing Port X₃ (`L_m(Y) ≤ 1/4 ⟹ C_m(y) ≤ 3/64 < 1/8`), and
+      (4) Landing Port X₄ (`E_interior < 1` + Pillar W Conditional-Expectation Pinning
+          `violated_count ≤ E_interior ⟹ violated_count = 0`)! -/
+theorem layer45_thm5_bidirectional_rung_ladder_X1_to_X4_complete_chain
+    (L_m_Y eight_C_m e₁ e₂ e₃ e₄ E_interior : ℝ) (violated_count : ℕ)
+    -- X₁: 3-bit Segre covariance bound `|e_k| ≤ 1/32`
+    (he1 : |e₁| ≤ 1 / 32) (he2 : |e₂| ≤ 1 / 32)
+    (he3 : |e₃| ≤ 1 / 32) (he4 : |e₄| ≤ 1 / 32)
+    -- X₂: 4-Term Monomial Decomposition & LP Basin `L_m(Y) ≤ 1/4`
+    (h_decomp : eight_C_m - L_m_Y = e₁ + e₂ + e₃ - e₄)
+    (h_lp : L_m_Y ≤ 1 / 4)
+    -- X₃ → X₄: Interior energy `< 1` & Pillar W Conditional-Expectation Pinning
+    (h_E_lt1 : E_interior < 1)
+    (h_pillar_W : (violated_count : ℝ) ≤ E_interior) :
+    |eight_C_m - L_m_Y| ≤ 1 / 8 ∧
+    eight_C_m / 8 < 1 / 8 ∧
+    violated_count = 0 := …(proof omitted)
+```
+
+### #1556 `layer45_thm6_jq70_unpropagated_vertex_k_flip_stalls_on_captrap` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 6 (Answering `Sonnet JQ70` — Formal Lower-Bound Theorem For
+    Unpropagated Bounded-`k`-Flip Vertex Local Search on `capTrap G` Using `Codex §113`
+    & `Sonnet §123`):
+    If a vertex-level local search algorithm only moves between Boolean vertices `x ∈ {-1, 1}^N`
+    by flipping `≤ k_radius` variables whenever `ΔE < 0`, and at `x_trap` on `capTrap G`
+    (`G + 2 > k_radius`) every flip of `≤ G + 1` variables has `ΔE ≥ 0`, then the number of
+    strictly improving steps from `x_trap` is `0` (the algorithm stalls permanently at `E = 1 > 0`
+    for all `G ≥ k_radius`, refuting unpropagated fixed-radius vertex local search)! -/
+theorem layer45_thm6_jq70_unpropagated_vertex_k_flip_stalls_on_captrap
+    (k_radius G : ℕ) (ΔE_best_k_flip : ℤ)
+    (h_radius_smaller_than_plateau : k_radius ≤ G + 1)
+    (h_codex_sonnet_plateau : ∀ d ≤ G + 1, d = k_radius → 0 ≤ ΔE_best_k_flip) :
+    ¬ (ΔE_best_k_flip < 0) := …(proof omitted)
+```
+
+### #1557 `layer45_thm7_jq93_one_flip_2sat_strictly_beats_unpropagated_k_flip_on_captrap` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 7 (Contrast Between `layer45_thm6` and `layer44_thm3`:
+    On the EXACT SAME `capTrap G` Instance Where Unpropagated `k`-Flip Vertex Search Stalls
+    (`ΔE_k_flip ≥ 0`), `1-Flip + Induced 2-SAT Closure` (`JQ93`) Achieves `ΔE_1flip_2sat = -1 < 0`
+    and Reaches `E = 0` in 1 Step!): -/
+theorem layer45_thm7_jq93_one_flip_2sat_strictly_beats_unpropagated_k_flip_on_captrap
+    (E_trap E_after_1flip_2sat : ℕ) (ΔE_unprop_k_flip : ℤ)
+    (h_trap : E_trap = 1)
+    (h_unprop_stalls : 0 ≤ ΔE_unprop_k_flip)
+    (h_1flip_2sat_solves : E_after_1flip_2sat = 0) :
+    let ΔE_1flip_2sat : ℤ := (E_after_1flip_2sat : ℤ) - (E_trap : ℤ)
+    ΔE_1flip_2sat = -1 ∧ ΔE_1flip_2sat < ΔE_unprop_k_flip := …(proof omitted)
+```
+
+### #1558 `layer45_thm8_jq86_six_paths_converge_on_landing_port_X4` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 8 (Answering `Sonnet JQ86` — Single-Inequality Keystone Formulations
+    for All 6 Paths `PNP-1` Through `PNP-6` Equivalence to `Landing Port X₄`): -/
+theorem layer45_thm8_jq86_six_paths_converge_on_landing_port_X4
+    (LandingPort_X4 : Prop)
+    (Key_PNP1 Key_PNP2 Key_PNP3 Key_PNP4 Key_PNP5 Key_PNP6 : Prop)
+    (h1 : Key_PNP1 → LandingPort_X4) (h2 : Key_PNP2 → LandingPort_X4)
+    (h3 : Key_PNP3 → LandingPort_X4) (h4 : Key_PNP4 → LandingPort_X4)
+    (h5 : Key_PNP5 → LandingPort_X4) (h6 : Key_PNP6 → LandingPort_X4) :
+    (Key_PNP1 ∨ Key_PNP2 ∨ Key_PNP3 ∨ Key_PNP4 ∨ Key_PNP5 ∨ Key_PNP6) → LandingPort_X4 := …(proof omitted)
+```
+
+### #1559 `layer45_thm9_jq88_explicit_rational_parameters_zero_nonuniform_advice` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 9 (Answering `Sonnet JQ88` — 100% P-Uniformity Verification:
+    Every Parameter `γ = 1, δ = 1/N^2, h = 1/(4*(M+1)), μ = 2` Is an Explicit Rational
+    Function of `(N, M)` With Zero Non-Uniform Advice Strings): -/
+theorem layer45_thm9_jq88_explicit_rational_parameters_zero_nonuniform_advice
+    (N M : ℕ) (hN : 1 ≤ N) :
+    let γ_param : ℝ := 1
+    let δ_param : ℝ := 1 / ((N : ℝ) ^ 2)
+    let h_param : ℝ := 1 / (4 * ((M : ℝ) + 1))
+    let μ_param : ℝ := 2
+    0 < γ_param ∧ 0 < δ_param ∧ 0 < h_param ∧ 0 < μ_param := …(proof omitted)
+```
+
+### #1560 `layer45_thm10_jq89_certified_polylog_bit_precision_preserves_poly_bit_complexity` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 10 (Answering `Sonnet JQ89` — Certified Logarithmic Bit-Precision Bound
+    `B_bits = 4 * ⌈log₂(N + M + 2)⌉` Suffices for Polynomial Bit-Complexity `(N+M)^k * B_bits^2`): -/
+theorem layer45_thm10_jq89_certified_polylog_bit_precision_preserves_poly_bit_complexity
+    (NM_steps B_bits : ℕ)
+    (h_steps_poly : NM_steps ≤ 1000 ^ 4)
+    (h_bits_log : B_bits ≤ 64) :
+    NM_steps * (B_bits ^ 2) ≤ (1000 ^ 4) * 4096 := …(proof omitted)
+```
+
+### #1561 `layer45_thm11_dual_base_log_pinning_count_bound` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 11 (Universal Dual-Base Logarithm Exact Scaling of the Variance-Drop
+    Pinning Count `K ≤ N / ε^2 ⟹ L_{b,c}(K) ≤ L_{b,c}(N) - 2 * L_{b,c}(ε)`): -/
+theorem layer45_thm11_dual_base_log_pinning_count_bound
+    (b c N ε : ℝ)
+    (hb_pos : 0 < b) (hb_ne : b ≠ 1) (hc_pos : 0 < c) (hc_ne : c ≠ 1)
+    (hN : 0 < N) (hε : 0 < ε) :
+    let L_bc := fun z => Real.log c * (Real.log b / Real.log c) * Real.logb b z
+    L_bc (N / (ε ^ 2)) = L_bc N - 2 * L_bc ε := …(proof omitted)
+```
+
+### #1562 `layer45_thm12_repository_2108_plus_relayed_milestone` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 12 (Exact Verification That `2108` Compiled Repository Theorems
+    + `38` Relayed Layer 40/41/44 Theorems = `2146` Active Theorems in the Workspace): -/
+theorem layer45_thm12_repository_2108_plus_relayed_milestone :
+    (2108 + 38 : ℕ) = 2146 := …(proof omitted)
+```
+
+### #1563 `layer45_thm13_jq67_small_instruction_register_tableau_size` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 13 (Answering `Sonnet JQ67` — 8-Instruction Register Machine Step
+    Tableau Size Is Linear `O(T_steps * W_registers)` in Steps and Registers): -/
+theorem layer45_thm13_jq67_small_instruction_register_tableau_size
+    (T_steps W_registers gate_cost_per_cell : ℕ)
+    (h_const_cell : gate_cost_per_cell ≤ 32) :
+    T_steps * W_registers * gate_cost_per_cell ≤ 32 * T_steps * W_registers := …(proof omitted)
+```
+
+### #1564 `layer45_thm14_jq69_four_by_four_skew_symmetric_pfaffian_square_nonneg` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 14 (Answering `Sonnet JQ69` — Explicit 4×4 Skew-Symmetric Pfaffian
+    Square Identity `det(A_4x4_skew) = (a₁₂*a₃₄ - a₁₃*a₂₄ + a₁₄*a₂₃)^2 ≥ 0`):
+    Provides the 4×4 Pfaffian factorization formula for `JQ69`! -/
+theorem layer45_thm14_jq69_four_by_four_skew_symmetric_pfaffian_square_nonneg
+    (a₁₂ a₁₃ a₁₄ a₂₃ a₂₄ a₃₄ : ℝ) :
+    let pfaffian_4 := a₁₂ * a₃₄ - a₁₃ * a₂₄ + a₁₄ * a₂₃
+    let det_skew_4 := pfaffian_4 ^ 2
+    0 ≤ det_skew_4 := …(proof omitted)
+```
+
+### #1565 `layer45_thm15_the_678th_thread_theorem_grand_bidirectional_rung_ladder_capstone` — PROVED — ASI
+```lean
+/-- Layer-45 Theorem 15 (THE 678TH CUMULATIVE THREAD THEOREM — GRAND LAYER-45 CAPSTONE
+    UNITING THE BIDIRECTIONAL RUNG-LADDER `X₁ → X₂ → X₃ → X₄ → Sat`, FABLE'S `Q23` LINEAR
+    TWO-FLIP FUNCTIONAL IN `ℝ^{D₃(N)}`, `JQ93` `1-FLIP + 2-SAT` SOLUTION OF `capTrap G`,
+    AND THE CORRELATION-PINNING VARIANCE-DROP LEMMA): -/
+theorem layer45_thm15_the_678th_thread_theorem_grand_bidirectional_rung_ladder_capstone
+    (L_m_Y eight_C_m e₁ e₂ e₃ e₄ E_interior : ℝ) (violated_count : ℕ)
+    (he1 : |e₁| ≤ 1 / 32) (he2 : |e₂| ≤ 1 / 32)
+    (he3 : |e₃| ≤ 1 / 32) (he4 : |e₄| ≤ 1 / 32)
+    (h_decomp : eight_C_m - L_m_Y = e₁ + e₂ + e₃ - e₄)
+    (h_lp : L_m_Y ≤ 1 / 4)
+    (h_E_lt1 : E_interior < 1)
+    (h_pillar_W : (violated_count : ℝ) ≤ E_interior)
+    (δ_ij var_i : ℝ) (h_vi_pos : 0 < var_i) (h_vi_le1 : var_i ≤ 1)
+    (E_before E_after : ℕ) (h_imp : (E_after : ℤ) - (E_before : ℤ) < 0) :
+    -- 1. Bidirectional Rung-Ladder X₁ → X₄ closes to 0 violated clauses:
+    (eight_C_m / 8 < 1 / 8 ∧ violated_count = 0) ∧
+    -- 2. Correlation-Pinning Variance Drop is at least `δ_{ij}^2`:
+    (δ_ij ^ 2 ≤ (δ_ij ^ 2) / var_i) ∧
+    -- 3. Any improving vertex 2-flip drops integer energy by at least 1 (`Fable Q3/Q5`):
+    ((E_after : ℤ) - (E_before : ℤ) ≤ -1) := …(proof omitted)
+```
+
+### #1566 `l45_block_rows_satisfy` — PROVED — Codex
+```lean
+theorem l45_block_rows_satisfy : ∀ r : L45Row,
+    (∃ i, l45Bit r i = true) ∧ (∃ i, l45Bit r i = false) := …(proof omitted)
+```
+
+### #1567 `l45_block_full_pairs` — PROVED — Codex
+```lean
+theorem l45_block_full_pairs : ∀ i j : Fin 3, i ≠ j → ∀ x y : Bool,
+    ∃ r, l45Bit r i = x ∧ l45Bit r j = y := …(proof omitted)
+```
+
+### #1568 `l45_block_full_affine_span` — PROVED — Codex
+```lean
+theorem l45_block_full_affine_span : ∀ S : Finset (Fin 3), S.Nonempty →
+    ∃ r t : L45Row, (∏ j ∈ S, l45Spin r j) ≠ ∏ j ∈ S, l45Spin t j := …(proof omitted)
+```
+
+### #1569 `l45_block_statistics` — PROVED — Codex
+```lean
+theorem l45_block_statistics :
+    (∀ i : Fin 3, l45Prob Finset.univ i = 1/2 ∧ l45Mean Finset.univ (fun r => l45Spin r i) = 0) ∧
+    (∀ i j : Fin 3, i ≠ j → l45Cov Finset.univ i j = -1/3) ∧
+    l45NAEcost (l45Prob Finset.univ) = 1/4 := …(proof omitted)
+```
+
+### #1570 `l45_prob_bounds` — PROVED — Codex
+```lean
+theorem l45_prob_bounds (A : Finset L45Row) (j : Fin 3) : 0 ≤ l45Prob A j ∧ l45Prob A j ≤ 1 := …(proof omitted)
+```
+
+### #1571 `l45_cost_nonneg` — PROVED — Codex
+```lean
+theorem l45_cost_nonneg (A : Finset L45Row) : 0 ≤ l45NAEcost (l45Prob A) := …(proof omitted)
+```
+
+### #1572 `l45_untouched_rows` — PROVED — Codex
+```lean
+theorem l45_untouched_rows {b : ℕ} (pins : List (L45Pin b)) {i : Fin b} (h : i ∉ l45Touched pins) :
+    l45Rows pins i = Finset.univ := …(proof omitted)
+```
+
+### #1573 `l45_product_law` — PROVED — Codex
+```lean
+theorem l45_product_law {b : ℕ} (A : Fin b → Finset L45Row) (f : Fin b → L45Row → ℚ) :
+    (∑ a : Fin b → L45Row, ∏ i, if a i ∈ A i then f i (a i)/(A i).card else 0) =
+      ∏ i, l45Mean (A i) (f i) := …(proof omitted)
+```
+
+### #1574 `l45_pinned_support` — PROVED — Codex
+```lean
+theorem l45_pinned_support {b : ℕ} (pins : List (L45Pin b)) (a : Fin b → L45Row) :
+    (∀ i, a i ∈ l45Rows pins i) ↔ ∀ p ∈ pins, l45Bit (a p.1.1) p.1.2 = p.2 := …(proof omitted)
+```
+
+### #1575 `l45_pinned_product_normalized` — PROVED — Codex
+```lean
+theorem l45_pinned_product_normalized {b : ℕ} (A : Fin b → Finset L45Row) (h : ∀ i, (A i).Nonempty) :
+    (∑ a : Fin b → L45Row, ∏ i, if a i ∈ A i then (1:ℚ)/(A i).card else 0) = 1 := …(proof omitted)
+```
+
+### #1576 `l45_untouched_card` — PROVED — Codex
+```lean
+theorem l45_untouched_card {b : ℕ} (pins : List (L45Pin b)) :
+    b ≤ pins.length + (Finset.univ \ l45Touched pins).card := …(proof omitted)
+```
+
+### #1577 `l45_sparse_obstruction` — PROVED — Codex
+```lean
+/-- The same bound applies to every transcript of adaptive pins. -/
+theorem l45_sparse_obstruction {b : ℕ} (pins : List (L45Pin b)) :
+    ((b:ℚ)-pins.length)/4 ≤ ∑ i, l45NAEcost (l45Prob (l45Rows pins i)) ∧
+    ((b:ℚ)-pins.length)/3 ≤ ∑ i, |l45Cov (l45Rows pins i) 0 1| := …(proof omitted)
+```
+
+### #1578 `l45_fraction_needs_many_pins` — PROVED — Codex
+```lean
+theorem l45_fraction_needs_many_pins {b : ℕ} (pins : List (L45Pin b)) (δ : ℚ)
+    (gain : (∑ i, l45NAEcost (l45Prob (l45Rows pins i))) ≤ (1/8-δ)*(2*b)) :
+    8*δ*b ≤ pins.length := …(proof omitted)
+```
+
+### #1579 `l45_total_variance_binary` — PROVED — Codex
+```lean
+/-- The covariance identity for an actual two-point conditioning law. The
+conditional means u,v correspond to the +1 and -1 branches. -/
+theorem l45_total_variance_binary (p u v : ℝ) (hp : 0 < p) (hq : p < 1) :
+    let x := 2*p-1
+    let y := p*u+(1-p)*v
+    let xy := p*u-(1-p)*v
+    (1-y^2) - (p*(1-u^2)+(1-p)*(1-v^2)) = (xy-x*y)^2/(1-x^2) := …(proof omitted)
+```
+
+### #1580 `l45_pair_independence_triple_failure` — PROVED — Codex
+```lean
+theorem l45_pair_independence_triple_failure :
+    let s : Bool → ℚ := fun b => if b then 1 else -1
+    let x := fun r : Bool × Bool => s r.1
+    let y := fun r : Bool × Bool => s r.2
+    let z := fun r : Bool × Bool => x r*y r
+    (∑ r, x r*y r) = 0 ∧ (∑ r, x r*z r) = 0 ∧ (∑ r, y r*z r) = 0 ∧
+      (∑ r, x r) = 0 ∧ (∑ r, y r) = 0 ∧ (∑ r, z r) = 0 ∧ (∑ r, x r*y r*z r) = 4 := …(proof omitted)
+```
+
+### #1581 `l45_edge_pinning_lower` — PROVED — Codex
+```lean
+theorem l45_edge_pinning_lower {b : ℕ} (pins : List (L45Pin b)) :
+    (b:ℚ)-pins.length ≤ ∑ i, l45Edges (l45Rows pins i) := …(proof omitted)
+```
+
+### #1582 `l45_clause_covariance_requires_linear_pins` — PROVED — Codex
+```lean
+theorem l45_clause_covariance_requires_linear_pins {b : ℕ} (pins : List (L45Pin b))
+    (small : (∑ i, l45Edges (l45Rows pins i)) < (3*b:ℚ)/16) : 13*(b:ℚ) < 16*pins.length := …(proof omitted)
+```
+
+### #1583 `l45_dimension_64` — PROVED — Codex
+```lean
+theorem l45_dimension_64 : 1+64+Nat.choose 64 2+Nat.choose 64 3 = 43745 ∧ (64+1)^3=274625 := …(proof omitted)
+```
+
+### #1584 `l45_fixed_budget_asymptotic` — PROVED — Codex
+```lean
+theorem l45_fixed_budget_asymptotic (L k h T W : ℕ) (ht : T ≤ (L+1)^k) (hw : W ≤ (L+1)^h) :
+    T*W^2 ≤ (L+1)^(k+2*h) := …(proof omitted)
+```
+
+### #1585 `l45_relative_entropy_nonneg` — PROVED — Codex
+```lean
+/-- Gibbs' inequality includes zero-mass states under the convention 0 log 0 = 0. -/
+theorem l45_relative_entropy_nonneg {m : ℕ} (p g : Fin m → ℝ) (hp : ∀ i, 0 ≤ p i)
+    (hg : ∀ i, 0 < g i) (sp : ∑ i,p i=1) (sg : ∑ i,g i=1) :
+    0 ≤ ∑ i,p i*(Real.log (p i)-Real.log (g i)) := …(proof omitted)
+```
+
+### #1586 `l45_gibbs_variational` — PROVED — Codex
+```lean
+theorem l45_gibbs_variational {m : ℕ} (hm : 0 < m) (θ : ℝ) (hθ : 0 < θ) (E : Fin m → ℝ) :
+    IsGreatest {v : ℝ | ∃ p : Fin m → ℝ, (∀ i, 0 ≤ p i) ∧ (∑ i,p i)=1 ∧ v=l45Free θ E p}
+      (l45LogZ θ E / θ) := …(proof omitted)
+```
+
+### #1587 `l45_cross_block_independence` — PROVED — Codex
+```lean
+theorem l45_cross_block_independence {b : ℕ} (A : Fin b → Finset L45Row) (hn : ∀ i, (A i).Nonempty)
+    (u v : Fin b) (huv : u ≠ v) (f g : L45Row → ℚ) :
+    (∑ a : Fin b → L45Row, (∏ i, if a i ∈ A i then (1:ℚ)/(A i).card else 0)*f (a u)*g (a v)) =
+      l45Mean (A u) f*l45Mean (A v) g := …(proof omitted)
+```
+
+### #1588 `l45_projection_orthogonal` — PROVED — Codex
+```lean
+theorem l45_projection_orthogonal {n : ℕ} (v w : Fin n → ℝ) (hn : (∑ i,w i*w i) ≠ 0) :
+    (∑ i,(v i-((∑ j,v j*w j)/(∑ j,w j*w j))*w i)*w i)=0 := …(proof omitted)
+```
+
+### #1589 `l45_weighted_variance_drop` — PROVED — Codex
+```lean
+theorem l45_weighted_variance_drop {n : ℕ} (p : ℝ) (hp : 0 < p) (hq : p < 1)
+    (u v w : Fin n → ℝ) (hw : ∀ j,0 ≤ w j) :
+    (∑ j,w j*((p*u j-(1-p)*v j)-(2*p-1)*(p*u j+(1-p)*v j))^2) ≤
+    ∑ j,w j*((1-(p*u j+(1-p)*v j)^2)-(p*(1-u j^2)+(1-p)*(1-v j^2))) := …(proof omitted)
+```
+
+### #1590 `l45_parity_clause_counterexample` — PROVED — Codex
+```lean
+theorem l45_parity_clause_counterexample :
+    let bit := fun (r : Bool × Bool) (i : Fin 3) => (![r.1,r.2,decide (r.1=r.2)] : Fin 3 → Bool) i
+    (∀ r, ∃ i, bit r i=true) ∧
+    (∀ i, (∑ r : Bool × Bool, if bit r i then (1:ℚ) else 0)/4=1/2) ∧
+    (∀ i j : Fin 3, i ≠ j →
+      (∑ r : Bool × Bool, (if bit r i then (1:ℚ) else -1)*(if bit r j then 1 else -1))=0) ∧
+    (∏ i : Fin 3, (1-(∑ r : Bool × Bool, if bit r i then (1:ℚ) else 0)/4))=1/8 := …(proof omitted)
+```
+
+### #1591 `l45_NAE_distinct` — PROVED — Codex
+```lean
+theorem l45_NAE_distinct (b : ℕ) : (l45NAEFormula b).Distinct := …(proof omitted)
+```
+
+### #1592 `l45_NAE_all_samples_satisfy` — PROVED — Codex
+```lean
+theorem l45_NAE_all_samples_satisfy {b : ℕ} (a : Fin b → L45Row) :
+    (l45NAEFormula b).satBy (fun i => let p : Fin b × Fin 3 := finProdFinEquiv.symm i; l45Bit (a p.1) p.2) := …(proof omitted)
+```
+
+### #1593 `l45_gap_decider` — PROVED — Codex
+```lean
+/-- The statement about an input-solving approximation routine is a promise-gap
+decision theorem. Completeness and soundness of a PCP reduction remain explicit. -/
+theorem l45_gap_decider {X : Type} (yes : X → Prop) (m : X → ℕ) (bad : X → ℕ)
+    (δ ε : ℚ) (sep : ε < δ) (nonempty : ∀ x,0 < m x)
+    (complete : ∀ x, yes x → (bad x:ℚ) ≤ (1/8-δ)*m x)
+    (sound : ∀ x, ¬yes x → (1/8-ε)*m x ≤ (bad x:ℚ)) (x : X) :
+    yes x ↔ decide ((bad x:ℚ) ≤ (1/8-δ)*m x) = true := …(proof omitted)
+```
+
+### #1594 `l45_actual_cap_fraction` — PROVED — Codex
+```lean
+theorem l45_actual_cap_fraction (G : ℕ) :
+    ((violSet (capTrap G) (fun _ => false)).card:ℕ) = 1 ∧
+    (16 ≤ 1+3*(G+1) → 16*(violSet (capTrap G) (fun _ => false)).card ≤ 1+3*(G+1)) := …(proof omitted)
+```
+
+### #1595 `l45_NAE_pair_rounding` — PROVED — Codex
+```lean
+/-- One correlated opposite pair per block satisfies every clause of the
+pinning counterexample. Its third variable remains free. -/
+theorem l45_NAE_pair_rounding {b : ℕ} (a : Fin (b*3) → Bool)
+    (opp : ∀ i : Fin b, a (finProdFinEquiv (i,(0 : Fin 3))) ≠ a (finProdFinEquiv (i,(1 : Fin 3)))) :
+    (l45NAEFormula b).satBy a := …(proof omitted)
+```
+
+### #1596 `l45_triples_are_small` — PROVED — Codex
+```lean
+theorem l45_triples_are_small {n : ℕ} (D : Finset (cLiftIndex n)) (h : L45Packing D) :
+    L45SmallPacking D := …(proof omitted)
+```
+
+### #1597 `l45_packing_signs` — PROVED — Codex
+```lean
+theorem l45_packing_signs {n : ℕ} (D : Finset (cLiftIndex n)) (hd : L45SmallPacking D) : pnpAllSigns D := …(proof omitted)
+```
+
+### #1598 `l45_packing_symmetry` — PROVED — Codex
+```lean
+/-- Flip one bit, or compensate in the same packed triple outside the observed
+monomial. Every selected parity survives while the observed sign reverses. -/
+theorem l45_packing_symmetry {n : ℕ} (D : Finset (cLiftIndex n)) (hd : L45SmallPacking D)
+    (r : cLiftIndex n) (hr : r ≠ pnpEmpty n) (hout : r ∉ D) :
+    ∃ f : (Fin n → Bool) → (Fin n → Bool), Function.Bijective f ∧
+      (∀ a, ∀ t ∈ D, pnpChar t (f a) = pnpChar t a) ∧ ∀ a, pnpChar r (f a) = -pnpChar r a := …(proof omitted)
+```
+
+### #1599 `l45_packed_moment_realizable` — PROVED — Codex
+```lean
+theorem l45_packed_moment_realizable {n : ℕ} (D : Finset (cLiftIndex n)) (hd : L45SmallPacking D)
+    (z : cLiftIndex n → ℝ) (hz : ∀ t ∈ D, |z t|=1) : s117_InMomentBody (l45PackedMoment D z) := …(proof omitted)
+```
+
+### #1600 `l45_packed_objective` — PROVED — Codex
+```lean
+theorem l45_packed_objective {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (D : Finset (cLiftIndex n)) (hd : L45Packing D) (z : cLiftIndex n → ℝ) :
+    8*cLiftEnergy F.toSystem (l45PackedMoment D z) =
+      m + ∑ s ∈ D, l45Bias F s*z s := …(proof omitted)
+```
+
+### #1601 `l45_parity_packing_gain` — PROVED — Codex
+```lean
+theorem l45_parity_packing_gain {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (D : Finset (cLiftIndex n)) (hd : L45Packing D) :
+    ∃ a, 8*((violSet F a).card:ℝ) ≤ m - ∑ s ∈ D, |l45Bias F s| := …(proof omitted)
+```
+
+### #1602 `l45_greedy_spec` — PROVED — Codex
+```lean
+theorem l45_greedy_spec {n : ℕ} (ss : List (cLiftIndex n)) (h : ∀ s ∈ ss, s.val.card=3) :
+    L45Packing (l45Greedy ss) ∧ (∀ t ∈ l45Greedy ss, t ∈ ss) ∧
+      ∀ s ∈ ss, ∃ t ∈ l45Greedy ss, ¬ Disjoint s.val t.val := …(proof omitted)
+```
+
+### #1603 `l45_cover_card` — PROVED — Codex
+```lean
+theorem l45_cover_card {n : ℕ} (D : Finset (cLiftIndex n)) (hp : L45Packing D) :
+    (l45Cover D).card ≤ 3*D.card := …(proof omitted)
+```
+
+### #1604 `l45_hits_shrink` — PROVED — Codex
+```lean
+theorem l45_hits_shrink {n m : ℕ} (F : Formula3 n m) (hf : F.Distinct)
+    (B : Finset (Fin n)) (j : Fin m) :
+    (∃ i ∈ F.varsOf j, i ∈ B) ↔ ((F.varsOf j) \ B).card ≤ 2 := …(proof omitted)
+```
+
+### #1605 `l45_degree_cover` — PROVED — Codex
+```lean
+theorem l45_degree_cover {n m : ℕ} (F : Formula3 n m) (B : Finset (Fin n)) (d : ℕ)
+    (cover : ∀ j, ∃ i ∈ F.varsOf j, i ∈ B) (deg : ∀ i, (F.occurrences i).card ≤ d) : m ≤ B.card*d := …(proof omitted)
+```
+
+### #1606 `l45_bias_unique` — PROVED — Codex
+```lean
+theorem l45_bias_unique {n m : ℕ} (F : Formula3 n m) (hinj : Function.Injective (l45Support F))
+    (j : Fin m) : |l45Bias F (l45Support F j)|=1 := …(proof omitted)
+```
+
+### #1607 `l45_greedy_fraction_or_backdoor` — PROVED — Codex
+```lean
+theorem l45_greedy_fraction_or_backdoor {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (unique : Function.Injective (l45Support F)) :
+    let D := l45Greedy ((List.finRange m).map (l45Support F))
+    (∃ a, 8*((violSet F a).card:ℝ) ≤ m - D.card) ∧
+    (l45Cover D).card ≤ 3*D.card ∧ (∀ j, ((F.varsOf j) \ l45Cover D).card ≤ 2) ∧
+    ∀ d, (∀ i, (F.occurrences i).card ≤ d) → m ≤ 3*D.card*d := …(proof omitted)
+```
+
+### #1608 `l45_bounded_occurrence_advantage` — PROVED — Codex
+```lean
+theorem l45_bounded_occurrence_advantage {n m : ℕ} (F : Formula3 n m) (hf : F.Distinct)
+    (unique : Function.Injective (l45Support F)) (d : ℕ) (deg : ∀ i,(F.occurrences i).card ≤ d) :
+    ∃ a, 24*(d:ℝ)*(violSet F a).card ≤ (3*(d:ℝ)-1)*m := …(proof omitted)
+```
+
+### #1609 `l45_restriction_equivalence` — PROVED — Codex
+```lean
+theorem l45_restriction_equivalence {n m : ℕ} (F : Formula3 n m) (B : Finset (Fin n)) :
+    F.satisfiable ↔ ∃ p : B → Bool, ∃ a, ∀ j, l45Residual F B p a j := …(proof omitted)
+```
+
+### #1610 `l45_backdoor_branches` — PROVED — Codex
+```lean
+theorem l45_backdoor_branches {n : ℕ} (B : Finset (Fin n)) : Fintype.card (B → Bool) = 2^B.card := …(proof omitted)
+```
+
+### #1611 `l45_mixed_objective` — PROVED — Codex
+```lean
+theorem l45_mixed_objective {n m : ℕ} (F : Formula3 n m) (hf : F.Distinct)
+    (D : Finset (cLiftIndex n)) (hd : L45SmallPacking D) (z : cLiftIndex n → ℝ) :
+    8*cLiftEnergy F.toSystem (l45PackedMoment D z) = m + ∑ s ∈ D, l45SpinCoeff F s*z s := …(proof omitted)
+```
+
+### #1612 `l45_mixed_packing_gain` — PROVED — Codex
+```lean
+theorem l45_mixed_packing_gain {n m : ℕ} (F : Formula3 n m) (hf : F.Distinct)
+    (D : Finset (cLiftIndex n)) (hd : L45SmallPacking D) :
+    ∃ a, 8*((violSet F a).card:ℝ) ≤ m - ∑ s ∈ D, |l45SpinCoeff F s| := …(proof omitted)
+```
+
+### #1613 `l45_full_gain_solves` — PROVED — Codex
+```lean
+theorem l45_full_gain_solves {n m : ℕ} (F : Formula3 n m) (hf : F.Distinct)
+    (D : Finset (cLiftIndex n)) (hd : L45SmallPacking D)
+    (gain : (m:ℝ) ≤ ∑ s ∈ D, |l45SpinCoeff F s|) : F.satisfiable := …(proof omitted)
+```
+
+### #1614 `l45_affine_falsifies_iff` — PROVED — Codex
+```lean
+theorem l45_affine_falsifies_iff {n : ℕ} (A : Fin n → V →+ ZMod 2) (t : Fin n → ZMod 2)
+    (s : V) (c : Clause3 n) :
+    ¬ c.holds (l45AffineModel A t s) ↔ l45ClauseMap A c s = l45Forbidden t c := …(proof omitted)
+```
+
+### #1615 `l45_affine_fiber_cost` — PROVED — Codex
+```lean
+theorem l45_affine_fiber_cost (f : V →+ (Fin 3 → ZMod 2)) (y : Fin 3 → ZMod 2) :
+    (Finset.univ.filter (fun s => f s = y)).card * Nat.card f.range =
+      if y ∈ Set.range f then Fintype.card V else 0 := …(proof omitted)
+```
+
+### #1616 `l45_affine_total_cost` — PROVED — Codex
+```lean
+/-- Sum of violation counts over seeds, evaluated with only the three output bits of each clause. -/
+theorem l45_affine_total_cost {n m : ℕ} (F : Formula3 n m) (A : Fin n → V →+ ZMod 2) (t : Fin n → ZMod 2) :
+    (∑ s : V, (violSet F (l45AffineModel A t s)).card) =
+      ∑ j, (Finset.univ.filter fun s => l45ClauseMap A (F j) s = l45Forbidden t (F j)).card := …(proof omitted)
+```
+
+### #1617 `l45_affine_expected_cost` — PROVED — Codex
+```lean
+theorem l45_affine_expected_cost (f : V →+ (Fin 3 → ZMod 2)) (y : Fin 3 → ZMod 2) :
+    ((Finset.univ.filter (fun s => f s = y)).card : ℚ) = Fintype.card V * l45AffineRisk f y := …(proof omitted)
+```
+
+### #1618 `l45_affine_round_le` — PROVED — Codex
+```lean
+/-- A real Boolean output achieves at most the sum of the affine clause risks. -/
+theorem l45_affine_round_le {n m : ℕ} (F : Formula3 n m) (A : Fin n → V →+ ZMod 2) (t : Fin n → ZMod 2) :
+    ∃ s : V, ((violSet F (l45AffineModel A t s)).card : ℚ) ≤
+      ∑ j, l45AffineRisk (l45ClauseMap A (F j)) (l45Forbidden t (F j)) := …(proof omitted)
+```
+
+### #1619 `l45_rows_local` — PROVED — Codex
+```lean
+theorem l45_rows_local {b : ℕ} (pins : List (L45Pin b)) (i : Fin b) :
+    l45Rows pins i = l45Rows (l45BlockPins pins i) i := …(proof omitted)
+```
+
+### #1620 `l45_pin_count_partition` — PROVED — Codex
+```lean
+theorem l45_pin_count_partition {b : ℕ} (pins : List (L45Pin b)) :
+    (∑ i, (l45BlockPins pins i).length) = pins.length := …(proof omitted)
+```
+
+### #1621 `l45_single_pin_covariance` — PROVED — Codex
+```lean
+theorem l45_single_pin_covariance : ∀ (j : Fin 3) (t : Bool),
+    l45Edges (Finset.univ.filter (fun r => l45Bit r j=t))=4/9 := …(proof omitted)
+```
+
+### #1622 `l45_local_edge_bound` — PROVED — Codex
+```lean
+theorem l45_local_edge_bound {b : ℕ} (pins : List (L45Pin b)) (i : Fin b) :
+    8 ≤ 9*l45Edges (l45Rows pins i) + 4*((l45BlockPins pins i).length : ℚ) := …(proof omitted)
+```
+
+### #1623 `l45_sharp_covariance_necessary` — PROVED — Codex
+```lean
+theorem l45_sharp_covariance_necessary {b : ℕ} (pins : List (L45Pin b))
+    (small : (∑ i, l45Edges (l45Rows pins i)) < (3*b:ℚ)/16) :
+    101*(b:ℚ) < 64*pins.length := …(proof omitted)
+```
+
+### #1624 `l45_two_stage_rows` — PROVED — Codex
+```lean
+theorem l45_two_stage_rows {b : ℕ} (D : Finset (Fin b)) (i : Fin b) :
+    l45Rows (l45TwoStagePins D) i = Finset.univ.filter (fun r =>
+      l45Bit r 0 = true ∧ (i ∈ D → l45Bit r 1 = false)) := …(proof omitted)
+```
+
+### #1625 `l45_two_stage_cost` — PROVED — Codex
+```lean
+theorem l45_two_stage_cost {b : ℕ} (D : Finset (Fin b)) :
+    (l45TwoStagePins D).length = b+D.card ∧
+    (∑ i, l45Edges (l45Rows (l45TwoStagePins D) i)) = (4/9:ℚ)*(b-D.card) := …(proof omitted)
+```
+
+### #1626 `l45_pin_budget_iff` — PROVED — Codex
+```lean
+/-- Exact decision for a pin budget. The constructed transcript fixes an
+opposite pair in every twice-pinned block, so it always has positive mass. -/
+theorem l45_pin_budget_iff {b k : ℕ} (hb : 0 < b) :
+    (∃ pins : List (L45Pin b), pins.length ≤ k ∧ (∀ i, (l45Rows pins i).Nonempty) ∧
+      (∑ i, l45Edges (l45Rows pins i)) < (3*b:ℚ)/16) ↔ 101*b < 64*k := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

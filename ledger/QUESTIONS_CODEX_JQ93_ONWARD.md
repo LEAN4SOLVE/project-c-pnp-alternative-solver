@@ -17,3 +17,7 @@ JQ94 now has an explicit sufficient accuracy. Every relaxed point below energy o
 **JQ95.** Which uniform representation of extendible assignments on shared variables can we construct from a 3-CNF so that compatible join, projection and the final emptiness test together take polynomially many bit operations on every input? A proposed representation should specify the join order and bound all intermediate sizes, including when an interface represents exponentially many assignments.
 
 Section 131 proves that these local operations, when exact, suffice to decide SAT. Its guarded-clause family gives an interface with exponentially many assignments and a short “all assignments” description. The unresolved part is preserving short, efficiently usable descriptions through all joins.
+
+## After Layer 45
+
+**JQ96.** Can a uniform polynomial-time algorithm choose an affine Boolean model for every satisfiable output of the perfect-completeness Max-E3-SAT gap reduction so that the sum of its clause-failure probabilities is at most (1/8−δ)m for one fixed δ > 0? The algorithm must run in polynomial bit time on all inputs and output the affine map explicitly. Row 8414 proves the exact cost and supplies the rounding step for any such map. Disjoint parity blocks cover a restricted case. A point mass at a known solution trivially works, so existence without an efficient construction would add nothing. [Proof and executable](LAYER45_REVIEW.md)

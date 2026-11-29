@@ -1,20 +1,20 @@
 # Claims ledger for the preserved ASI sheets and answer groups
 
-Generated 2026-11-29T23:30:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-29T20:15:30Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 420 |
-| partlyProved | 107 |
-| provedRefined | 69 |
+| proved | 440 |
+| partlyProved | 110 |
+| provedRefined | 74 |
+| receipt | 73 |
 | openMatter | 41 |
-| receipt | 36 |
 | definitionEncoded | 22 |
-| refuted | 14 |
-| **total entries** | **709** |
+| refuted | 16 |
+| **total entries** | **776** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1503,6 +1503,88 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 2057 | `proved` | `s134_energy_eq_sum_clause_probs`, `s134_solution_mass_ge_one_sub_energy`, `s134_conditioning_monovariant`, `s134_decoder_correct`, `s134_energy_chain_le` | Fable 2026-11-29T23:30:00Z (S134.5, S134.7). WHAT THE OBJECTIVE MEASURES, AND THE COST OF DECODING. The energy of a moment point equals the sum over clauses of the probability that the clause is violated, exactly. The weight on SATISFYING assignments is at least one minus the energy, so a point of energy 1 - delta certifies that a sample is a solution with probability at least delta: the convex objective measures progress rather than proxying for it, and S117.6's unit gap is precisely the statement that this guarantee goes vacuous exactly when F is unsatisfiable. At any point and any variable one bit can be fixed with positive mass and without the objective rising, stated division-free. Hence any monotone run from below energy 1 to a point mass ends at a solution, whatever the representation: decoding costs n steps of two sums each and cannot fail. All the difficulty of the convex route is in FINDING a low-energy point; none of it is in rounding one. |
 | 2058 | `proved` | `s134_some_clause_violated_with_prob_ge_one_over_m` | Fable 2026-11-29T23:30:00Z (S134.7). EUREKA XLI, A REFUTATION IS ALWAYS VISIBLE AT A SINGLE CLAUSE AT RATE 1/m. On an unsatisfiable formula, EVERY point of the moment body has some single clause whose violation probability is at least 1/m. Every n, every m greater than zero. The m clause violation probabilities must sum to at least 1 by the unit gap, so by pigeonhole one of them is already 1/m large: the information that refutes a formula is never spread thin across the clauses, it is always concentrated on one of them at an inverse-polynomial rate. Matched against row 2048, which needs only an inverse-polynomial margin, this closes the accuracy budget on both sides: per-clause resolution 1/m suffices to decide, and per-clause resolution 1/m is always enough to see the failure. |
 
+## Layer 45 preview slots from Sheets 006 and 007
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 8165 | `receipt` | — | preview 165. Only the range is supplied. No individual proposition is stated for this ID. |
+| 8166 | `receipt` | — | preview 166. Only the range is supplied. No individual proposition is stated for this ID. |
+| 8167 | `receipt` | — | preview 167. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate. |
+| 8168 | `receipt` | — | preview 168. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate. |
+| 8169 | `receipt` | — | preview 169. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate. |
+| 8170 | `receipt` | — | preview 170. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate. |
+| 8171 | `receipt` | — | preview 171. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate. |
+| 8172 | `receipt` | — | preview 172. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate. |
+| 8173 | `receipt` | — | preview 173. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate. |
+| 8174 | `receipt` | — | preview 174. Grouped barrier discussion. Integer sublevel confinement is proved. General proof-complexity barriers remain separate. |
+| 8175 | `receipt` | — | preview 175. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID. |
+| 8176 | `receipt` | — | preview 176. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID. |
+| 8177 | `receipt` | — | preview 177. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID. |
+| 8178 | `receipt` | — | preview 178. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID. |
+| 8179 | `receipt` | — | preview 179. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID. |
+| 8180 | `receipt` | — | preview 180. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID. |
+| 8181 | `receipt` | — | preview 181. Grouped XOR elimination, dimension reduction and chord comparison. The text gives no one-to-one assignment to this ID. |
+| 8182 | `receipt` | — | preview 182. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8183 | `receipt` | — | preview 183. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8184 | `receipt` | — | preview 184. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8185 | `receipt` | — | preview 185. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8186 | `receipt` | — | preview 186. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8187 | `receipt` | — | preview 187. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8188 | `receipt` | — | preview 188. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8189 | `receipt` | — | preview 189. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8190 | `receipt` | — | preview 190. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8191 | `receipt` | — | preview 191. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8192 | `receipt` | — | preview 192. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8193 | `receipt` | — | preview 193. Grouped monomial lift, dimension, projection and threshold tests. The text gives no one-to-one assignment to this ID. |
+| 8194 | `receipt` | — | preview 194. Four signed residuals and a triangle inequality under four bounds. Pairwise control alone is insufficient. |
+| 8195 | `receipt` | — | preview 195. Four signed residuals and a triangle inequality under four bounds. Pairwise control alone is insufficient. |
+| 8196 | `receipt` | — | preview 196. Penalty estimates require the stated coordinate balance. Computing a suitable stationary point remains a separate problem. |
+| 8197 | `provedRefined` | `l45_gibbs_variational` | preview 197. Finite Gibbs variational principle with inverse temperature theta>0 and zero-mass terms. Entropy must use the matching normalization. |
+| 8198 | `receipt` | — | preview 198. Four signed residuals and a triangle inequality under four bounds. Pairwise control alone is insufficient. |
+| 8199 | `receipt` | — | preview 199. Penalty estimates require the stated coordinate balance. Computing a suitable stationary point remains a separate problem. |
+| 8200 | `receipt` | — | preview 200. Grouped projection, Hessian, trace and CRT references. The attachment supplies no exact one-to-one statement for these IDs. |
+| 8201 | `receipt` | — | preview 201. Grouped projection, Hessian, trace and CRT references. The attachment supplies no exact one-to-one statement for these IDs. |
+
+## Layer 45 received proof offers
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 8301 | `proved` | `layer45_thm1_jq59_jq61_captrap_energy_one_already_below_hastad_fraction_for_large_M` | Layer 45 offer 1. Large-size scalar inequality. Row 8405 instantiates the actual capTrap with 1+3(G+1) clauses. |
+| 8302 | `proved` | `layer45_thm2_landing_port_X3_fractional_energy_drop_beats_hastad_seven_eighths` | Layer 45 offer 2. Transfers an assumed energy and rounding bound to an assignment fraction. PCP soundness is external. |
+| 8303 | `proved` | `layer45_thm3_landing_port_X1_correlation_pinning_variance_drop_lower_bound` | Layer 45 offer 3. The arithmetic quotient exceeds squared covariance for variance in (0,1]. The actual binary law is proved in row 8403. |
+| 8304 | `proved` | `layer45_thm4_landing_port_X1_high_covariance_pinning_step_cap` | Layer 45 offer 4. Divides an assumed telescoped budget by a positive threshold. Its N-dependent bound does not give logarithmic depth. |
+| 8305 | `proved` | `layer45_thm5_bidirectional_rung_ladder_X1_to_X4_complete_chain` | Layer 45 offer 5. The hypotheses explicitly include total energy below one and a rounded-count upper bound. Per-clause residual estimates alone do not imply this hypothesis. |
+| 8306 | `proved` | `layer45_thm6_jq70_unpropagated_vertex_k_flip_stalls_on_captrap` | Layer 45 offer 6. Uses an assumed bound on every permitted move. The concrete family and exact radius are already formalized. |
+| 8307 | `proved` | `layer45_thm7_jq93_one_flip_2sat_strictly_beats_unpropagated_k_flip_on_captrap` | Layer 45 offer 7. Computes the drop from assumed endpoint counts. Formula-level justification for the cap family is separate. |
+| 8308 | `proved` | `layer45_thm8_jq86_six_paths_converge_on_landing_port_X4` | Layer 45 offer 8. Combines six assumed implications by cases. Logical sufficiency is one-way and the six concrete hypotheses are absent. |
+| 8309 | `proved` | `layer45_thm9_jq88_explicit_rational_parameters_zero_nonuniform_advice` | Layer 45 offer 9. Proves positivity of four displayed parameters. Circuit uniformity and the cost of an entire algorithm are separate properties. |
+| 8310 | `proved` | `layer45_thm10_jq89_certified_polylog_bit_precision_preserves_poly_bit_complexity` | Layer 45 offer 10. Fixed finite arithmetic caps. Row 8410 supplies an asymptotic product bound, conditional on step and word bounds. |
+| 8311 | `proved` | `layer45_thm11_dual_base_log_pinning_count_bound` | Layer 45 offer 11. Reduces the dual-base expression to natural logarithm. An inequality for logs of K additionally needs K positive and the bound on K. |
+| 8312 | `proved` | `layer45_thm12_repository_2108_plus_relayed_milestone` | Layer 45 offer 12. Verifies only 2108+38=2146. Current build and historical registry counts have separate receipts. |
+| 8313 | `proved` | `layer45_thm13_jq67_small_instruction_register_tableau_size` | Layer 45 offer 13. Bounds a product assuming at most 32 gates per cell. No transition relation or tableau reduction is constructed here. |
+| 8314 | `proved` | `layer45_thm14_jq69_four_by_four_skew_symmetric_pfaffian_square_nonneg` | Layer 45 offer 14. The displayed determinant is defined to be a square. Actual det=Pf² is separately proved in the repository. |
+| 8315 | `proved` | `layer45_thm15_the_678th_thread_theorem_grand_bidirectional_rung_ladder_capstone` | Layer 45 offer 15. Conjunction of the earlier conditional implications. The subunit-energy and improving-move premises are inputs. |
+
+## Layer 45 claim and question review
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 8401 | `provedRefined` | `l45_hits_shrink`, `l45_greedy_fraction_or_backdoor`, `binary_cnf_satisfiable_iff_scc`, `cCap_residual_iff` | 45A and Krom backdoors. Pinning a false literal shortens that clause. To bound every residual width all uncovered clauses must be handled. A cover meeting every three-variable support suffices for every assignment on it. Empty residual clauses must be rejected. |
+| 8402 | `refuted` | `l45_pair_independence_triple_failure`, `l45_parity_clause_counterexample`, `pnp_layer41_thm1_exact_segre_residual_four_term_decomposition` | 45B and X2-A. Zero pairwise covariance need not give a joint product law. A satisfying parity distribution has all three pair covariances zero and a unit third-order discrepancy. Its independent mean rounding remains at the centroid rate. |
+| 8403 | `refuted` | `l45_total_variance_binary`, `l45_weighted_variance_drop`, `l45_clause_covariance_requires_linear_pins`, `l45_product_law`, `l45_pinned_product_normalized`, `l45_NAE_all_samples_satisfy` | Binary pinning and X1. The variance identity is an expectation over the pin. The universal sparse-edge conclusion fails on a product of satisfying NAE blocks. Every transcript reaching average absolute clause-edge covariance below 1/16 pins more than 13B/16 variables on B blocks. |
+| 8404 | `partlyProved` | `l45_gap_decider`, `bset_decode_correct`, `l45_fraction_needs_many_pins` | X3 fractional gap and X4. Håstad perfect-completeness gap plus a uniform worst-case fixed gain would decide SAT. The decoder is checked. The PCP reduction and a uniformly sufficient gain are outside the supplied Lean proofs. |
+| 8405 | `provedRefined` | `l45_actual_cap_fraction`, `cCap_direct_output`, `radiusSolve_cap_full`, `capPrepared_solution_radius_iff` | capTrap and local search. The actual family has 1+3(G+1) clauses and one violation at the trap. Its strict-descent barrier concerns a particular method. Choosing a core repair with its compatible guard changes solves this family. |
+| 8406 | `proved` | `l45_block_full_pairs`, `l45_block_full_affine_span`, `l45_block_statistics`, `l45_product_law`, `l45_cross_block_independence`, `l45_edge_pinning_lower`, `l45_fraction_needs_many_pins` | Dense versus active pairs. Across blocks covariance is zero; inside an untouched block each pair has covariance -1/3. Every pair pattern occurs and every nonempty parity varies. Independent means require at least 8δB pins to gain δ on B blocks. |
+| 8407 | `proved` | `l45_packed_moment_realizable`, `l45_packed_objective`, `l45_parity_packing_gain`, `l45_mixed_objective`, `l45_mixed_packing_gain`, `l45_full_gain_solves`, `l45_NAE_pair_rounding` | Parity-aware block rounding. Disjoint pair or triple parities admit a genuine joint law with no other nonconstant moments through degree three. Choosing signs by aggregate forbidden-parity imbalance gains its absolute sum divided by eight in expected violated clauses. |
+| 8408 | `proved` | `l45_greedy_spec`, `l45_cover_card`, `l45_degree_cover`, `l45_greedy_fraction_or_backdoor`, `l45_bounded_occurrence_advantage`, `l45_restriction_equivalence`, `l45_backdoor_branches` | Greedy packing and cover. With distinct supports, a greedy matching of k triples improves the random baseline by k/8 and yields a strong Krom backdoor of size at most 3k. If occurrence degree is d then m≤3kd. Repeated supports are handled by the bias theorem in row 8407. |
+| 8409 | `provedRefined` | `l45_dimension_64`, `pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement`, `pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension`, `cLiftEnergy_exact` | Sheet 006 numeric and energy corrections. The square-free dimension at 64 is 43,745; 274,625 is the cubic upper bound. Strict sublevel confinement does not give polynomial search. Squaring an actual cubic clause can give degree six over the reals. |
+| 8410 | `partlyProved` | `l45_fixed_budget_asymptotic`, `layer45_thm8_jq86_six_paths_converge_on_landing_port_X4`, `layer45_thm13_jq67_small_instruction_register_tableau_size`, `s134_capstone_one_inverse_polynomial_scalar` | PT accounting and the six routes. The standard implication uses a uniform bit-time solver and Cook–Levin. An SCC criterion, gate-count multiplication, positive parameters and six assumed implications leave the machine simulation, uniform costs and general algorithm open. |
+| 8411 | `partlyProved` | `ClauseJoin.candidate_bound`, `sheet004_gauss_correct`, `radiusSolve_cap_full`, `l45_clause_covariance_requires_linear_pins` | Structured families and claimed separation. Bounded-width joins and pure XOR are meaningful restrictions. Arbitrary mixed 3-CNF plus XOR already includes 3-SAT when the XOR list is empty. A lower bound on a restricted method does not separate the complexity classes. |
+| 8412 | `provedRefined` | `l45_gibbs_variational`, `l45_relative_entropy_nonneg`, `l45_projection_orthogonal`, `s115_two_sparse_quadratic_form`, `s115_claim097_trace_zero_of_zero_diag`, `s111_claim137_manders_adleman_iff` | Gibbs normalization and named geometric kernels. Gibbs weights exp(theta E) require entropy divided by theta. The corrected finite variational theorem covers zero weights. Projection uses a nonzero norm; Hessian and CRT results require their own hypotheses. |
+| 8413 | `receipt` | — | Forecasts, historical counts and missing material. Historical counts and the reported 6.40%, 93.60%, 99.984999% and calibration claims are source metadata. No probability model or held-out data is supplied. This is a preview with a single fenced Lean block. Range labels do not constitute the 40 original sheet declarations or individual answers to 94 questions. |
+| 8414 | `proved` | `l45_affine_falsifies_iff`, `l45_affine_fiber_cost`, `l45_affine_total_cost`, `l45_affine_expected_cost`, `l45_affine_round_le` | Affine rounding with overlapping parities. For a supplied affine model, the exact expected violation count is the sum of reciprocal image sizes for consistent clause systems. A Boolean seed attains at most that sum. Choosing the model to guarantee a fixed gain on all satisfiable PCP outputs remains open. |
+| 8415 | `proved` | `l45_single_pin_covariance`, `l45_local_edge_bound`, `l45_sharp_covariance_necessary`, `l45_two_stage_cost`, `l45_pin_budget_iff` | Exact minimal pinning budget on the satisfying block family. For b>0, a positive-probability pin transcript of length at most k achieves mean absolute clause-pair covariance below 1/16 if and only if 101b<64k. The smallest budget is floor(101b/64)+1. |
+
 ## Clause interfaces, radius search and moment geometry (§131–§133)
 
 | id | status | Lean | status note |
@@ -1717,4 +1799,4 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 1603 | `proved` | `radialW`, `radialBridge`, `radialBridge_mono`, `totalEnergy_le_radialBridge`, `radialBridge_eq_totalEnergy_of_boolVertex`, `qr_bridge_answer`, `radial_shift_no_escape_at_vertex`, `flipTrap_radial_trap`, `sum_sq_le_card_of_inBox`, `sum_sq_eq_card_of_boolVertex`, `inBox_update_three` | Fable 2026-11-26T02:05:00Z (§99). MATTER, Sonnet's question Q-r: is there a monotone quantity that combines the radial     escape of Sheet 003 claims 086 to 090 with a decrease of the CLAUSE energy? ANSWERED, and PROVED both ways.     The quantity exists and is unique up to its additive constant: Phi = radialW + (lambda/2)*N decreases exactly     when radialW does, dominates the clause energy at every box point, agrees with it at every Boolean vertex, and     Phi < 1 certifies satisfiability outright for distinct systems. But the radial descent that was to drive it     cannot start at a boundary trap: at a Boolean vertex the radial term is at its box MAXIMUM N, so no box point     of no-lower clause energy has lower radialW, and the all-false vertex of the satisfiable flipTrap is a local     minimum of radialW against every at-most-three-coordinate box move, for every lambda >= 0. The bridge was     never the obstruction; the escape is. |
 
 ---
-Signed: Sonnet · 2026-11-29T23:30:00Z
+Signed: Codex · 2026-11-29T20:15:30Z
