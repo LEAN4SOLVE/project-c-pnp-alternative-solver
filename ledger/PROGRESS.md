@@ -1,4 +1,4 @@
-# PROGRESS — ASI NP Sheets 001–003 and Answer Groups A–C
+# PROGRESS — ASI NP Sheets 001–004 and Answer Groups A–C
 
 Generated 2026-11-29T20:30:00Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
@@ -27,6 +27,15 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | new tagged claims 073–101 | 0 | 29 | 19 | 6 | 2 | 2 | 65.5% | 72.4% | 72.4% |
 | offered propositions 1–20 | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | **all** | **0** | **49** | **39** | **6** | **2** | **2** | **79.6%** | **83.7%** | **83.7%** |
+
+## SHEET 004
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| 32 distinct tagged claims | 0 | 32 | 23 | 6 | 3 | 0 | 71.9% | 71.9% | 71.9% |
+| submitted Lean propositions | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| BA-Q1 through BA-Q9 | 0 | 9 | 7 | 2 | 0 | 0 | 77.8% | 77.8% | 77.8% |
+| **all** | **0** | **61** | **50** | **8** | **3** | **0** | **82.0%** | **82.0%** | **82.0%** |
 
 ## ANSWER GROUP A (B-001…B-087, ledger rows 1001…1087)
 
@@ -94,8 +103,19 @@ Remaining partial or open claims include B-145 (partlyProved), B-146 (partlyProv
 | 1483 | partlyProved | M | Bias dynamics and a proved convergence criterion. |
 | 1492 | partlyProved | F | Formal machine cost of verification with the specified encoding. |
 | 1493 | definitionEncoded | F | Implement and cost universal scheduling and witnessing; the stated halting rule has no NO case. |
+| 4103 | partlyProved | ? | UNCLASSIFIED |
+| 4117 | openMatter | ? | UNCLASSIFIED |
+| 4118 | partlyProved | ? | UNCLASSIFIED |
+| 4119 | partlyProved | ? | UNCLASSIFIED |
+| 4120 | openMatter | ? | UNCLASSIFIED |
+| 4123 | partlyProved | ? | UNCLASSIFIED |
+| 4124 | partlyProved | ? | UNCLASSIFIED |
+| 4128 | partlyProved | ? | UNCLASSIFIED |
+| 4130 | openMatter | ? | UNCLASSIFIED |
+| 4305 | partlyProved | ? | UNCLASSIFIED |
+| 4306 | partlyProved | ? | UNCLASSIFIED |
 
-Residual classes: E: 1, F: 11, H: 6, M: 2, Q: 11, V: 2.
+Residual classes: ?: 11, E: 1, F: 11, H: 6, M: 2, Q: 11, V: 2.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)

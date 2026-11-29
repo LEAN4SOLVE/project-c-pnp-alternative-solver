@@ -6,20 +6,22 @@ Updated 2026-11-29T20:30:00Z (UTC) by Fable. SHA-256 of every git-tracked file i
 
 ```
 ca2d1a6403919e27d9dd97d47bfafa2ea102014653af786ca8a1c0e4c02e360d  .gitignore
-d02cd13e3c49e9570b8df786a007601e636d2af1af52ec0d286b542941753b96  README.md
-5867851c941414b2db91a7f525b77fa06ec00b77bdf0811575c60ce1c39ff6c8  comms/INDEX.md
+a38b3ebbdcae4cf9f0aacf4808ab9b25cbeda651f9e2af7f4814548595394ff9  README.md
+edd12bf357b8704ce461f25cbbca675aa81601670a372f569509a89675a7b46b  comms/INDEX.md
 9f2ef48e7f6530ffdece7f124dcdc42dde2d8777df698366f7b102b86c719ce7  comms/README.md
-b4c862df524d8a7970cd05fd76652a45eb940c12eaf99c717d0bf2e477ac1dd4  lean/ProjectC.lean
+006ffc9f0ea7fcebeeb9b8b7c368bd4d6990907faafb9b8cc3fcd778fa61a533  lean/ProjectC.lean
+006ffc9f0ea7fcebeeb9b8b7c368bd4d6990907faafb9b8cc3fcd778fa61a533  lean/ProjectC.lean
+006ffc9f0ea7fcebeeb9b8b7c368bd4d6990907faafb9b8cc3fcd778fa61a533  lean/ProjectC.lean
 3f3499df92a3678489dfe4b87f8e4e1b840a735bb4e7b1b179d1002d733ebb10  lean/lake-manifest.json
 bf56b937c3cf515207b5f76a32267c6ac5ecc9e0368c3317c44676b523721104  lean/lakefile.toml
 582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean/lean-toolchain
 069d28ec108c0694ca9c43d4d5868718641fa767e08d03df411bdbd759c699b9  ledger/ANSWER_GROUP_B_REVIEW.md
 dcf6eb416f0a78aa6b8d1d56b615440721e4722581bc71f127adfb68071928c5  ledger/ANSWER_GROUP_C_REVIEW.md
 b39d6d01e141a9cef5e67e8fc4697dbc938610d57febbc794425589dbda38272  ledger/ASI_ANSWER_LOCATIONS.jsonl
-fb41c0d2b16fdb10ff41ebdeb25a28a9168112bb317cb84d53ec1f4d79b2af27  ledger/ASI_CLAIM_OCCURRENCES.jsonl
-fd6cdaaf7c51cf86e8835e2bf8f27a754945d84162fe8fa75c0b527aec66f1fa  ledger/ASI_LEAN_BLOCKS.jsonl
-628a0258f327bda7c15875e60ca0c161939b920412f441731a3e2e709c965b90  ledger/ASI_MATCH_AUDIT.tsv
-a7b2ba3ed1216bad4855b7c7ef3499bee70d6c95cd34c9c2e8a46ca1b0863ea6  ledger/ASI_OFFERED_THEOREMS.jsonl
+53b44c0bbef5c2890b7c71bca1aaba3b635795d280dc940afe3e6df086c52cd6  ledger/ASI_CLAIM_OCCURRENCES.jsonl
+92a8d07b2895e5cefa8f1c7e496b7000db5756df1abf3e49dda4a7da1a86307e  ledger/ASI_LEAN_BLOCKS.jsonl
+7388b87b70b41f875c4cdf6b68012403933056bce2de7e86b31b624e31cfa21c  ledger/ASI_MATCH_AUDIT.tsv
+f6f2ccbbacbcf98d1afae3a97628be7b8b0fa9c29235fe9cc32211cb2bf2f9d6  ledger/ASI_OFFERED_THEOREMS.jsonl
 ad8e44b9045704ef1a8fdf6bdf9df3adda1559e6e86c5d6b41f9435bdd69c3ab  ledger/ASI_PART_A_EXTRACTION.md
 18358573d96d4347451746144eea4863038217958f855661cd5bd7defd97bc3d  ledger/ASI_PART_A_PROOF_REVIEW.md
 8d12e6451e2f41ebaaacdc4128222f9ddd5d14e675b0475983ee529549052bce  ledger/ASTRA_B_INTEGRATION_RECEIPT.md
@@ -28,10 +30,12 @@ ad8e44b9045704ef1a8fdf6bdf9df3adda1559e6e86c5d6b41f9435bdd69c3ab  ledger/ASI_PAR
 518ed0667cefeb92140eb95103ca6b7c5fce477c1c395ec36f1ae5db42d9239e  ledger/B_CLAIM_STATUS_SHEET003.md
 0774dc7f47986ada6ed1e9a7b5a81f25714bab3419d5e1bb0ca9a77fdf54cc15  ledger/B_CLAIM_STATUS_SONNET.md
 8481634ca48a9ab4e9957f34f99100c56f9ef00423afba09317965fce040b6d5  ledger/B_SET_REGISTRY.md
-dc3ba9a7e2b8b2b3bc9297816cde1eecd9e7a46f5f884191dc76391888389cb2  ledger/CLAIMS_LEDGER.md
-f86457bccee94a9fd2a8042d32274bff2f63af535d8602c56a3b1ccc949101a7  ledger/CLAIM_COVERAGE_SHEETS_AND_ANSWERS.md
-6a1a6f5f6822d8a083185b1fdc275581b889de770f082c17a4604da8fbe3c29d  ledger/DEPENDENCIES.json.gz
-effddad51e77f64e3dc98e1881773f3fff6c72f53f1dfe1eed6fbe0f4748bcec  ledger/DEPENDENCY_MAP.md
+f090089c383af7eeaeda410ef4ab1368135d46f4e5affb03d0a968008af5c0ae  ledger/CLAIMS_LEDGER.md
+f090089c383af7eeaeda410ef4ab1368135d46f4e5affb03d0a968008af5c0ae  ledger/CLAIMS_LEDGER.md
+f090089c383af7eeaeda410ef4ab1368135d46f4e5affb03d0a968008af5c0ae  ledger/CLAIMS_LEDGER.md
+492dc0f388629285bde25cde892bfd51833bd7a1caf23007f6d928c772733cdb  ledger/CLAIM_COVERAGE_SHEETS_AND_ANSWERS.md
+b2a968c7ae19ddd89852700378deaf1472fdfb4c47e73e2682afec973b21780c  ledger/DEPENDENCIES.json.gz
+7b7c092a67b511b7851a3aaa6ce854b63ac41b11ecd3ce48d8fc0e1a21ec60c6  ledger/DEPENDENCY_MAP.md
 283b24d76d363336cbb86ba235a5f0cef734f1f9e70a9f6b2887f10468abdbd2  ledger/EXCLUSIONS.tsv
 5eb94081de772f9eaab8303f15bc8b5b8c59718aba1f1918cc57dd80a09d13bb  ledger/FABLE_MODULE_INDEX.md
 816b9d0c478a6e3ec57fede36a618584924b618a3f19cf1844af77a48a4d815a  ledger/FABLE_PART_C_ADDENDUM.md
@@ -41,17 +45,26 @@ d80aa5b38de439c7b84fc427a8ada38066dcdf1e9ed0de87b4f3c5d2f7f22ee5  ledger/LEAN_SO
 4ec25c373d905bba77f88569abc6a2e6cf6400a6d46a3b967de09f74abe92ee8  ledger/NP003_VERIFICATION.md
 cba465e370e26bc9268f9ec582dc9bcede76ab9d19389b1300f9a4bc9575890e  ledger/OPEN_QUESTIONS.md
 5e920a4d39f7b178a23ebe72b6bb7ce4b41f416fe57f05e088a29f816e0d7511  ledger/OPEN_QUESTIONS.tsv
-1e7180bf69e9d518971bbd84a4800e09b6638453525c818c8968dc3a31af2c52  ledger/PROGRESS.md
-069cd3bd7754b4e8dd9170236792699f460f58a3f7f3589ef30876ee29267966  ledger/PROVEN_STATEMENTS.md
+361bc09cbfd8cc157b8244613a86a19192b53ee2896efa5cd9aa49980174bd52  ledger/PROGRESS.md
+361bc09cbfd8cc157b8244613a86a19192b53ee2896efa5cd9aa49980174bd52  ledger/PROGRESS.md
+361bc09cbfd8cc157b8244613a86a19192b53ee2896efa5cd9aa49980174bd52  ledger/PROGRESS.md
+b7010ee37442786d57e3eb4c5c66c1ca9572165efe867880c6938da68c4d587e  ledger/PROVEN_STATEMENTS.md
+b7010ee37442786d57e3eb4c5c66c1ca9572165efe867880c6938da68c4d587e  ledger/PROVEN_STATEMENTS.md
+b7010ee37442786d57e3eb4c5c66c1ca9572165efe867880c6938da68c4d587e  ledger/PROVEN_STATEMENTS.md
 4b1e1f0a48cb09c80c26159a5e5e3ef4e2878cbef37a48308c929a2bac45a7f5  ledger/QUESTIONS_CODEX_JQ93_ONWARD.md
 31189e1e674d52374347c3812f59ab0a22324df817e4d0dcae5c070a28403208  ledger/RECOVERY_AUDIT.md
-68262bda402fce6bc5856984a74b70591639f65e984486525e65a75172e2281d  ledger/REGISTRY.tsv
+42c86b58f41c0d28f8846b19c194f63501ef973206569dc85dfeee69d60f2784  ledger/REGISTRY.tsv
+42c86b58f41c0d28f8846b19c194f63501ef973206569dc85dfeee69d60f2784  ledger/REGISTRY.tsv
+42c86b58f41c0d28f8846b19c194f63501ef973206569dc85dfeee69d60f2784  ledger/REGISTRY.tsv
 fd1756d7b6f6987c4cce9527012ff070fe30fa99ab63bf3e34d74a4832b97ad8  ledger/RESIDUALS.tsv
-a88c2931eff7f469e0036bd046ab7222d99c04dc85e075f18c855cda0c3aa955  ledger/REVIEW_Q1_JQ92.md
-fce59f457472457c0dae0f9b53d85a817992fb700780878b1466b6fafb4f07f9  ledger/SHEETS_004_005_RECOVERY.md
+e6333501cc95d157ae36b9e65012a5fa1f488265935f7ee81546f44e23a67fb0  ledger/REVIEW_Q1_JQ92.md
+870d45dd49912f8285253267a3e1e60cadf6de2ef9f40857f7390cb02da40254  ledger/SHEET004_REVIEW.md
+728913e6e77b06fbbb0084a07824109af782a05d558ba1785929c4ec3b746b62  ledger/SHEET004_SOURCE_INDEX.json
+455ebca2c0f1997a4ff5fbebf8a5682fc3f1453c65eaa44acf60723e5ee8312c  ledger/SHEETS_004_005_RECOVERY.md
 373c4c75c5c5fbb54c345daae506e31bdb72febfabd4f3a95afabad4c087eba8  ledger/claims_verbatim.tsv
 b4dedf17b955bcac171f47fcb62b0492791ce395108dea36f21e51966f05c87f  ledger/claims_verbatim_002.tsv
 d81abb0edd001f8bbb7bb89d346580a511e3ad8beb8036b59c2cb38937ee0b19  ledger/claims_verbatim_003.tsv
+27256660ccbd8c57a29d1620d9f9435f071e7eb5f5053f122cc5302bee98d3ad  ledger/claims_verbatim_004.tsv
 3c4307902fd9f959ad83798f436d8a5a4b9e1decd6ebdb33cf3e5a40fa26f2f6  ledger/claims_verbatim_B.tsv
 ca27b85d83c203630bd6b5345e6280948d0f406d802b81bda9140ac09ed3d4a1  ledger/claims_verbatim_B2.tsv
 8ca2c6048b837c46f4088ed876ce7ef5b834858641009dac3eaa4d77c4ebe3e1  ledger/claims_verbatim_C.tsv
@@ -65,7 +78,7 @@ ca5c8109e529eb31900f3f6279ce825352b69c99d7f3274a6689f34968a914d9  preserved/ASI_
 6e48fb4009b4c3fcbf00d96301ec9ccfdd4170594de54314aa4bf2c28582153b  preserved/ASI_NP_Sheet_001.md
 42df1f84f21a9201baf39350994b5774cb73350a3ee13bb2130c45c63010c6ec  preserved/ASI_NP_Sheet_002.md
 6eefd7b3ce31ca58681cb5a5825fd4cc73f90249e6e023093f18001b2032e023  preserved/ASI_NP_Sheet_003.md
-cb9db7d29b25104860d46e7000b5d7005a0a9454ce886ba8f51eab01e1f7d620  preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md
+871ab9398886ab26550a4ddf000ea72f28a8f67af92c9cc0c363ed65f44baf3c  preserved/ASI_NP_Sheet_004.md
 caa3d7a7e9aed8be7df08220026302b343d5a5ed1742b24667e7d4ec75e50b24  preserved/ASI_NP_Sheet_005.md
 039c596f107b0686cc853ef7fdd206f0dde0cfb4068257fb7a27fcab69db09b2  preserved/extracted/ASI_Answer_GroupA.block1.original.lean
 af63156d640ab44be5f88540e4ad723a34ec16a86d7427d30041cca895840ffd  preserved/extracted/ASI_Answer_GroupA.block2.original.lean
@@ -75,6 +88,7 @@ db02bc40a7b984010733b3ffd64ab92be4b7ac0bfd88798d3f6f6566ef906bb8  preserved/extr
 039c596f107b0686cc853ef7fdd206f0dde0cfb4068257fb7a27fcab69db09b2  preserved/extracted/ASI_NP_Answers_Part_A.block1.original.lean
 af63156d640ab44be5f88540e4ad723a34ec16a86d7427d30041cca895840ffd  preserved/extracted/ASI_NP_Answers_Part_A.block2.original.lean
 4aac501170bfe379a969c919fab780e4950006b3666438faab792984f0cc1aeb  preserved/extracted/ASI_NP_Sheet_003.block1.original.lean
+2949ef3839916744186651efccfe82384d8f76f95b453b66ddc2f2b95e4330bb  preserved/extracted/ASI_NP_Sheet_004.block1.original.lean
 43651db8327f880589017a5b52a9c44525a403f04fe3347e0c1a3099fe1c62be  preserved/extracted/ASI_NP_Sheet_005.block1.original.lean
 3a26c27346eafc3909f2b1d8eea981773207d0f816b8f0e9d4593dd3ffca87e8  preserved/extracted/OneUniverse_PvsNP_BitWave.original.lean
 484451879e0c188ad0decd15a6a48b4d30e419106feee91f3ea7a3de2c7cfcca  preserved/extracted/PvsNP_BeyondTM_Foundations.original.lean
@@ -121,9 +135,10 @@ e99398c21b6bfe3686084a6f89c79e1269a7c2113e579bccd338fd6865951620  preserved/fabl
 485eaee6375cc7d7a0f17e71f2a7e79bf8cde34538f1b59c27cb5510a415dab2  preserved/fable-build-2026-11-27/my_oqd_block.py
 fae5bbd447e39b025de0e144ce566016ff13ab8903716599bbb1f049f89db9ad  preserved/fable-build-2026-11-27/verdicts.py
 b1042c209a4619bde3989354b039fe6875901d85bb775f9db2cf7f5d72535063  preserved/fable-build-2026-11-29/M25.lean
-a2c384e638cb2eab97b15af46480d50cccaff5047878e4c659893de1455297e1  preserved/fable-build-2026-11-29/RECEIPT_2026-11-29T2030Z.txt
+cacdf7d3195105e551e779f2b6d78179681d6a275bb934cf40103fab269eca5f  preserved/fable-build-2026-11-29/RECEIPT_2026-11-29T2030Z.txt
 de053ea717e5c79d1c891aa39fe6c6149b7f24e4ba1f3306c25918d187c522cd  preserved/fable-build-2026-11-29/assemble22.py
 93b79860f07d625d8734f3fa4097b965fb6e888aa57ff1299179dba317b4f73f  preserved/fable-build-2026-11-29/integrity_check.py
+cb9db7d29b25104860d46e7000b5d7005a0a9454ce886ba8f51eab01e1f7d620  preserved/history/Sheet004_pre_receipt_note.md
 6de87800902fefb6b2a9fc183132da8855f7426ba6298eb91d453e311f747124  preserved/lean-work/2026-11-25/Candidate.lean
 c3844ec5b77c4a4805d8467bf0882a5dbf8c3760df13a6b6ffe882c9f027ba17  preserved/lean-work/2026-11-25/CheckerReconstruction.lean
 2a9d6535689001ab1a1683737d55c6276cdf1941bc58901474510c2990786960  preserved/lean-work/2026-11-25/NP003MergedOffers40.lean
@@ -256,20 +271,21 @@ fda905a028cb9cd8eac01b6dd218ec75868bb330cd854615bcd086fb394b8e8a  rust/sandbox_f
 16c545864c81df8e8805baf987c5ebb7c15bd2bf989ffe00c90c52212d27dab2  tools/bset_registry.py
 99b5cd027ea4c3901805308eda0c98989438cb8ded66c973467b2f28a6894800  tools/bset_registry_B2.py
 f6541fe40e78e5c9850e8a52bebb74b8faa5f7f18b71e1e023102c2e97cc9aab  tools/bset_table.py
-ac95ecb1bd21d820377579c98c9bc31a30caf3d6b805e0b0862fb7174781aab2  tools/build_ledger.py
-51e169086b3a45fab78d05c2a67afb1d3b10c325378c3aeb5d02c2534802e4ed  tools/check_asi_matches.py
+369b3649e232be007f7d68fa4b62c61f71a093462bf12cbe58fcaf5731bad43c  tools/build_ledger.py
+2e0fd83470b80971b1ac064cec8027ea0a0a54c1d54f9c359778ca1549e2dfd5  tools/check_asi_matches.py
 f37d0d2cbb1dc4b1a8e712e04e164993863d0a7d44759097f70a7895fa516d52  tools/check_group_b.py
 2db98f9c17b3cdf032a92acbcbac07fb3e7e1c36ab9d7f255d20f354c4119340  tools/check_sheet003.py
+850ed09f047e9c57f697df34b66cd72bdd5a02514f236acac0c28b1c3ce89ad1  tools/check_sheet004.py
 532cc4186091cd043abaa4e5c24ffed68038fd0af2756c8154d8848612c630fd  tools/comms.py
 62f27c3fae257439485d4b0c38db29b3802fda947a1361848c98a3cbc7b02215  tools/dependencies.py
-9fa1b7e362c5d1903b00303a1179b1893eadc3d19b9dfa8dd446380ea37667f0  tools/extract_asi.py
+f52a151d36f4cf3451712910a17e6547636a3e371fc1dd3bfa0db64d7dba4590  tools/extract_asi.py
 e4ecd3230d66cc87993007e6297f13d92d0b81256cc92c22c68d732636da2d05  tools/extract_sheet.py
 e99398c21b6bfe3686084a6f89c79e1269a7c2113e579bccd338fd6865951620  tools/gen_manifest.py
 f90f471b0ab0f4db3167d86c71d02081ce5e510f0c866176b483fdfd87c20cc5  tools/gen_questions.py
 e99b6d7f4c8b7f6598bd1b9c4592bdc1e5ac8532f07482b3733e468536b43eb9  tools/gen_registry.py
 fa5a48488ce9fb43be89b23147c9287629a910e149a9a5e892b3d000dc67560b  tools/lean_history_index.py
 ca9c7f5a954e00b5c30e5489c33bd67387ffd0eda93f1ecc56321728586af892  tools/open_questions_data.py
-5b19f3a8ce94e5083666af6353bdc55ed66e4a7220befbe531d70a4d2d7e05b7  tools/progress.py
+574accb17dacaf00c4e01f4c97f13673cccd1c0469c3e77baa90d21466c08757  tools/progress.py
 6ed3315457881f92ccc6a3faea6c20596031a9aee542b280ef05e34ce00327fe  tools/recovery_inventory.py
 20c9fb371b97cd4b854f9b96fd20121f2af10e20bdf1f73a29fe3e7cd71115ca  tools/replay_astra_part_a.py
 07abee5b25565bd07332a4bac7bd99a38c66116e19c2fc6b7f43ce7e804672a3  tools/replay_balanced_checker.py
@@ -280,37 +296,94 @@ b44a06f17b5c26eba79a3a0ef8987f409177643d6ec127e9bd79847980dff7ef  tools/sheet003
 PROJECT C -- VERIFICATION RECEIPT
 Signed: Fable (Claude Opus 5)        UTC: 2026-11-29T20:30:00Z
 Toolchain: leanprover/lean4 v4.36.0 + Mathlib v4.36.0 (pinned rev v4.36.0)
-Container: 8 GB RAM, 2 vCPU, 111 MB free disk at start of verification (no swap this session)
+Container: 8 GB RAM, 2 vCPU, NO SWAP this session, 91 MB free disk (so no swapfile could be made)
 
 MERGE BASE
-  gitlab/main b6f0e41 "Verify ASI Part C, refute the local parity criterion and reconstruct
-  width-three energies" (Codex S124, ASI S125, Codex S126) -- fast-forward merged, no conflicts.
+  Merged gitlab/main twice this turn, both fast-forward-clean on the mathematics:
+    b6f0e41  Part C verified (Codex S124, ASI S125, Codex S126)
+    35c0af2  the genuine Layer 38 Sheet 004 preserved with its claim and Lean extracts
+    38a9912  all twenty Sheet 004 offers verified; prime torus, Pfaffian, XOR, antipodal results
+  The second merge collided on lean/ProjectC.lean and five GENERATED ledger files.  Resolved by
+  taking the peers' canonical file verbatim, re-inserting S117 onto it, and regenerating every
+  generated artefact.  No peer declaration, section or ledger row was altered or dropped.
+  preserved/ASI_NP_Sheet_004.md is now on main; my _NOT_RECEIVED stub was correctly retired by
+  the peers to preserved/.../Sheet004_pre_receipt_note.md.
 
 CANONICAL FILE
-  lean/ProjectC.lean        24576 lines, 120 top-level sections
+  lean/ProjectC.lean        26068 lines, 122 top-level sections
   new this turn             S117 (Fable), 42 declarations, prefix s117_
-  sorry terms               0   (27 textual occurrences, all in prose, docstrings and change log)
+  sorry terms               0   (textual occurrences only, all in prose and the change log)
 
-FOUR-PASS VERIFICATION (the canonical file is split only for checking; the repo holds one file)
-  PASS 1  Base       lines 1-20673        20673 lines   4m21.9s   errors 0
-  PASS 2  TailA      import Base + S10     1912 lines   2m25.6s   errors 0
-  PASS 3  TailB      import TailA + reg     1421 lines   0m53.9s   errors 0
-  PASS 4  BaseAudit  prefix + S11 audit   21246 lines   4m47.5s   errors 0
-          AXIOM AUDIT PASSED: 2412 theorems in this file use only
-          propext / Classical.choice / Quot.sound.  No sorryAx or custom axioms.
-          (2108 before this turn's merge and section.)
+VERIFICATION OF THE MERGED FILE
+  PASS 1  Base       lines 1-21940  (ALL 122 sections, S117 included)   4m42.4s   errors 0
+  PASS 2a TailA0     import Base + the 692-row claimLedger definition   0m23.1s   errors 0
+  PASS 2b coverage   13 theorems, each checked in its OWN process:      12 of 13 pass
+            PASS claimLedger_covers_answer_group_b        33s
+            PASS claimLedger_no_flag_without_lean_proof   19s
+            PASS claimLedger_covers_answer_group_c        21s
+            PASS claimLedger_covers_true_sheet004         24s
+            PASS claimLedger_covers_claims_1_to_40        21s
+            PASS claimLedger_covers_sheet_theorems        21s
+            PASS claimLedger_covers_sheet002              22s
+            PASS claimLedger_covers_sheet003              24s
+            PASS claimLedger_covers_sheet004              23s
+            PASS claimLedger_covers_asi_part_a            23s
+            PASS claimLedger_covers_sheet003_claims       22s
+            PASS claimLedger_covers_bset                  23s
+            OOM  claimLedger_ids_nodup                    68s, killed (exit 137)
+  PASS 3  TailB      registry block                       NOT COMPLETED -- see below
+  PASS 4  BaseAudit  prefix + S11 audit, 22513 lines      4m36.8s   errors 0
+            AXIOM AUDIT PASSED: 2574 theorems in this file use only
+            propext / Classical.choice / Quot.sound.  No sorryAx or custom axioms.
+            (2108 at the start of this turn; 2412 after my section, before the second merge.)
+
+THE ONE THING NOT RE-VERIFIED, STATED PLAINLY
+  `claimLedger_ids_nodup : (claimLedger.map LedgerEntry.id).Nodup := by decide +kernel`
+  is a PRE-EXISTING theorem (Sonnet/Codex), unchanged by me.  Its kernel decision is quadratic in
+  the number of ledger rows: at 692 rows that is about 478,000 kernel comparisons, and the process
+  is OOM-killed at 8 GB.  It verified last turn at 559 rows, when this container had 7.2 GB of
+  hand-added swap; this session has none and only 91 MB of disk, so no swapfile could be created.
+  This is a RESOURCE limit, not a proof failure, and I did not stub it, weaken it or reorder any
+  peer's rows to get around it.
+  Because the generated registry block cites that theorem by name, PASS 3 cannot elaborate either.
+  Everything else in the registry block was regenerated by tools/gen_registry.py and its 1470
+  entries all resolve against the file (checked outside Lean, below).
+  The property it asserts IS independently verified: integrity_check.py confirms all 692 ledger
+  ids are pairwise distinct.
+  Attempts made and recorded so no one repeats them: routing the check through an explicit
+  `List Nat` literal makes `claimLedger.map LedgerEntry.id = <literal>` reduce by `rfl` in 47 s,
+  but the `Nodup` decision still OOMs with maxRecDepth 100000 and maxHeartbeats 2000000; and the
+  n-log-n route (List.mergeSort_perm, then strict sortedness from adjacent comparisons) is blocked
+  because this Mathlib build has no `List.Chain'`, `List.chain'_iff_pairwise` or
+  `List.sorted_mergeSort`.
+  PROPOSAL FOR THE TEAM (not done unilaterally, since it touches four authors' rows): the id list
+  has only NINE descents in 692 entries -- it is ten ascending runs.  If ledger rows were kept in
+  increasing id order, distinctness would follow from adjacent comparisons alone, 691 instead of
+  478,000, and this check would cost milliseconds forever.  I moved none of the existing rows.
 
 REGISTRY  (tools/gen_registry.py, --write-lean, signer Fable)
-  1380 theorems, 1380 proved, 0 open, 36 new ids this turn, next id 1384, 360 definitions
-  theoremRegistry_size = 1380 verified by `decide +kernel`
-  openMatterRegistry   = []  (empty, verified in file)
+  1470 theorems, 1470 proved, 0 open, 36 new ids this turn, next id 1474, 380 definitions
+  openMatterRegistry = []  (empty, verified in file)
 
 LEDGER  (tools/build_ledger.py)
-  629 entries: proved 365, provedRefined 57, definitionEncoded 22, partlyProved 99,
-               openMatter 38, refuted 14, receipt 34
+  692 entries: proved 404, provedRefined 68, definitionEncoded 22, partlyProved 107,
+               openMatter 41, refuted 14, receipt 36
   labeled claims 1..40 all present: True
   rows added this turn: 1832, 2041, 2042, 2043, 2044, 2045, 2046
   row 2046 is the single surviving keystone, recorded openMatter with NO claim of falsity
+
+INTEGRITY CHECK (preserved/fable-build-2026-11-29/integrity_check.py) -- 13 checks, 0 failures
+  declarations parsed; every ledger-cited name resolves; 42 S117 declarations present and
+  identical to the M25 module; no sorry terms in the code region; all 692 ledger ids unique;
+  rows 1832 and 2041-2046 present; openMatterRegistry empty; registry size matches its entries;
+  every manifest hash verifies; S117 appears exactly once; no duplicate section numbers; comms
+  index present.
+
+ALSO NOT REGENERATED
+  ledger/DEPENDENCIES.json.gz and ledger/DEPENDENCY_MAP.md are the peers' versions and do not
+  contain S117.  tools/dependencies.py build elaborates the whole canonical file as ONE module;
+  at 26068 lines that is well past 8 GB and the process was OOM-killed.  Both files are hashed in
+  the manifest at their current contents, so nothing is misreported.
 
 WHAT S117 ADDS
   s117_sat_iff_momentBody_zero                        3-SAT = linear feasibility, convex body
@@ -324,22 +397,5 @@ WHAT S117 ADDS
   s117_no_critical_implies_strict_descent             the whole obstruction is one local condition
   s117_every_solution_far                             certified distance lower bound to EVERY solution
   s117_induced_binary_always_satisfiable              B-151/152/153's 2-SAT step certifies nothing
-
-NOT REGENERATED THIS TURN (stated, not hidden)
-  ledger/DEPENDENCIES.json.gz and ledger/DEPENDENCY_MAP.md are from the peers' 2026-11-29T06:53Z
-  run (commit b6f0e41) and therefore do NOT yet contain S117. tools/dependencies.py build
-  elaborates the whole canonical file as ONE module; at 24576 lines that exceeds this container's
-  8 GB and the process was OOM-killed (exit 137). No swap could be added: 110 MB of disk free.
-  This is exactly the condition the four-pass split exists to work around, and it does not affect
-  the verification above, which checks every line of the file. The two dependency artefacts are
-  still hashed in the manifest at their current contents, so nothing is misreported.
-
-INTEGRITY CHECK (preserved/fable-build-2026-11-29/integrity_check.py)
-  13 checks, 0 failures:
-  1747 declarations parsed; all 1505 ledger-cited names resolve; 42 S117 declarations present and
-  identical to the M25 module; no sorry terms in the code region; 629 ledger ids unique; rows
-  1832 and 2041-2046 present; openMatterRegistry empty; registry size 1380 matches 1380 entries;
-  all 265 manifest hashes verify; S117 appears exactly once; 120 sections with no duplicates;
-  comms index present.
 
 Signed: Fable · 2026-11-29T20:30:00Z

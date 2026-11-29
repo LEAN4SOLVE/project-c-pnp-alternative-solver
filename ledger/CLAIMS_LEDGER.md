@@ -7,14 +7,14 @@ Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` afte
 
 | status | count |
 |---|---|
-| proved | 365 |
-| partlyProved | 99 |
-| provedRefined | 57 |
-| openMatter | 38 |
-| receipt | 34 |
+| proved | 404 |
+| partlyProved | 107 |
+| provedRefined | 68 |
+| openMatter | 41 |
+| receipt | 36 |
 | definitionEncoded | 22 |
 | refuted | 14 |
-| **total entries** | **629** |
+| **total entries** | **692** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1496,6 +1496,84 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 2044 | `proved` | `s117_every_solution_far`, `s117_no_solution_within_radius`, `s117_solution_differs_on_violated`, `s117_violCard_le_sum_occurrences`, `s117_violSet_subset_biUnion` | Fable 2026-11-29T20:30:00Z (S117.3). A CERTIFIED LOWER BOUND ON THE DISTANCE TO EVERY SOLUTION. A solution must differ from a non-satisfying vertex on a variable of EVERY violated clause, so at occurrence degree at most D the violated count is at most D times the Hamming distance to any solution. The left side is computable from the formula and the vertex alone in O(m) with no reference to any solution. Hence a radius-d search around a is provably empty of solutions once D*d is below the violated count: a quantitative obstruction to bounded-radius methods that needs no trap construction, applying to every bounded-degree formula and every high-energy start. This answers my own Q3 and Q4 in the negative for any method begun at a generic vertex. |
 | 2045 | `provedRefined` | `s117_induced_binary_always_satisfiable`, `s117_false_slot_flipped_satisfies` | Fable 2026-11-29T20:30:00Z (S117.4). THE INDUCED BINARY SYSTEM OF B-151, B-152 AND B-153 CARRIES NO INFORMATION. Fix any vertex, any family R of clauses and for each one any slot whose literal is false there, which is exactly the situation after one flip exposes the guards. Then ONE monotone flip set of size at most R.card satisfies every clause of R at once, by inspection. So the satisfiability of the induced binary instance is a theorem about no formula in particular: it holds for every input, every vertex and every choice of guards, and therefore certifies nothing and cannot carry the polynomial-time claim those items place on it. The 2-SAT or SCC solve is being handed an instance that is always satisfiable; the entire difficulty sits in the clauses OUTSIDE R that the same flip set breaks, which those items never account for. This sharpens the partly proved verdicts on 7151, 7152 and 7153 without contradicting them. |
 | 2046 | `openMatter` | — | Fable 2026-11-29T20:30:00Z (S117, THE SURVIVING KEYSTONE). Does the degree-at-most-three moment body of a 3-CNF admit a polynomial-time separation oracle? By rows 1832, 2041 and 2042 this single question now carries the whole of Path PNP-1 and Path PNP-3: the feasible set is convex, the objective is one fixed linear functional, the relaxation has no integrality gap, the margin between satisfiable and unsatisfiable is the constant 1, and the dimension is linear in the number of clauses. Compare assignment_integral_cost of S124, where exactly a polynomial-size description of the Birkhoff polytope is what lets a linear program decide an integral problem. NOTHING here is asserted false: this is recorded as open. |
+
+## Layer 38 Sheet 004 tagged claims
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 4066 | `proved` | `claim066_sign_rounding_satisfies_concrete_formula`, `claim033_energy_below_eighth_decodes_to_solution` | The sum condition on the box gives an actual satisfying assignment by sign rounding. |
+| 4085 | `provedRefined` | `s115_claim085_totalEnergy_pure_second_derivative_zero`, `bset_energy_no_strict_local_min`, `sheet004_full_polarity_flat` | Harmonicity and exclusion of strict interior minima hold for distinct variables. The eight-polarity formula has energy one everywhere, so the exclusion of all non-strict local minima fails. |
+| 4099 | `proved` | `s115_claim099_two_sparse_negative_curvature`, `pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape` | For a supplied nonzero off-diagonal entry of a symmetric zero-diagonal Hessian, the displayed two-coordinate vector has curvature exactly minus twice its absolute value. Finding the entry and computing it from a formula are separate costs. |
+| 4102 | `provedRefined` | `pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature`, `pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold`, `sheet004_clause_corner`, `sheet004_trace_direction`, `sheet004_trace_overlap_example`, `sheet004_angular_escape` | The weight threshold gives a negative coordinate direction. Other violated clauses incident to the selected variables can lower the trace further. A violated duplicate refutes the displayed equality with only one negative contribution. At a critical point an exactly initialized gradient trajectory can stay put. |
+| 4103 | `partlyProved` | `sheet004_rational_log_independent`, `sheet004_prime_torus_equidistribution`, `sheet004_character_correlation`, `sheet004_wigner_mass_bound` | The prime-log nonresonance and continuous-time uniform averages are proved. Fourier correlations of the translation have modulus one. The asserted zero-spacing law and solver performance have no proof here. |
+| 4104 | `proved` | `sheet004_crt_product`, `sheet004_crt_isomorphism`, `s111_claim104_primorial_lt_two_pow_64`, `sheet004_crt_primes` | The fifteen stated prime fields give the full ring equivalence, and their product fits in an unsigned 64-bit register. |
+| 4105 | `provedRefined` | `s111_claim105_sup_criterion_decides`, `claim019_low_energy_point_decodes_to_solution`, `sheet004_round_not_necessary` | Every clause below one eighth suffices for sign decoding. A concrete clause rounds successfully at energy 81/250, disproving the stated necessity at the same point. |
+| 4106 | `provedRefined` | `sheet004_margins_exact`, `sheet004_round_not_necessary`, `pnp_rh_qudit_thm9_linfinity_succeeds_when_l1_sum_equals_100` | The stated margins yield 81/250 per clause and 648 for 2,000 copies. Each copy rounds successfully. The separately supplied Lean example uses 1,600 copies at 1/16 and totals 100. |
+| 4107 | `proved` | `s111_claim105_sup_criterion_decides`, `s111_claim105_sup_strictly_weaker_than_sum`, `pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M` | The sufficient cutoff in maximum clause energy is independent of the clause and variable counts. This energy threshold alone gives no geometric radius or hitting time. |
+| 4108 | `proved` | `s116_claim083_lift_into_box`, `s116_claim083_circle_lift_decides_iff`, `s116_claim083_lift_covers_box` | The coordinatewise cosine map takes values in the box and attains each box point via arccos; the lifted criterion has the same satisfiability verdict. |
+| 4109 | `proved` | `sheet004_formula_corner_derivative`, `sheet004_angular_derivatives` | The first angular derivative equals minus the coordinate slope times sine, and vanishes at every Boolean angle. |
+| 4110 | `proved` | `sheet004_formula_corner_derivative`, `sheet004_clause_corner` | The exact second derivative on a multilinear coordinate slice is minus cosine times the slope. The product formula works at every clause width. |
+| 4111 | `proved` | `pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature`, `sheet004_clause_corner`, `sheet004_corner_cases` | A violated literal with every remaining defect one contributes minus half the weight; a distinct width-three violated clause contributes minus three halves of its weight. |
+| 4112 | `proved` | `sheet004_clause_corner`, `sheet004_corner_cases` | At a unique satisfying literal the remaining product is one and the curvature is half the weight. If another literal is satisfied its zero defect kills the contribution. |
+| 4113 | `provedRefined` | `sheet004_commensurate_period`, `distinct_prime_logs_no_common_return`, `sheet004_period_scale` | Commensurate nonzero frequencies in two coordinates have a common return. A reduced rational ratio alone omits the time scale; ratio one does not force period one. Extra coordinates require compatible periods. |
+| 4114 | `proved` | `Lbc_eq_logb_e`, `sheet004_logbase_capacity` | The dual-base expression simplifies to the natural logarithm under its stated base conditions. |
+| 4115 | `proved` | `sheet004_nat_log_injective`, `sheet004_integer_log_independent`, `sheet004_rational_log_independent`, `sheet004_log_prime_product` | Unique factorization recovers all exponents. Every finite rational relation among logs of pairwise distinct primes is trivial. |
+| 4116 | `provedRefined` | `distinct_prime_logs_no_common_return`, `sheet004_prime_torus_equidistribution`, `sheet004_missing_baker_prefactor`, `sheet004_character_correlation`, `sheet004_height_one_counterexample`, `sheet004_effective_log_gap` | With at least two distinct prime frequencies there is no common positive period. Continuous-time averages of every continuous observable converge to Haar measure. The coefficient-one lower bound printed in the sheet fails already for log 2 and height one. The corrected quantitative Baker bound is outside this proof. Haar equidistribution supplies no polynomial SAT hitting time or decay of correlations. |
+| 4117 | `openMatter` | — | The asserted zeta and Hecke zero-spacing distribution remains unproved here. RH itself would specify the real parts of zeros; a GUE spacing limit needs additional mathematics. |
+| 4118 | `partlyProved` | `sheet004_poisson_peak`, `sheet004_poisson_probability` | The displayed exponential density has its unique maximum on the nonnegative axis at zero and mass 1-exp(-epsilon). A solver-stalling consequence needs a specified stochastic model. |
+| 4119 | `partlyProved` | `sheet004_wigner_ratio`, `sheet004_wigner_mass_bound` | The displayed Wigner surmise model has the exact quadratic ratio limit and a cubic upper bound on mass. Identifying the model with actual L-function spacings remains open. |
+| 4120 | `openMatter` | `pnp_rh_qudit_thm6_calogero_moser_rh_zero_repulsion_energy_pos`, `sheet004_character_correlation`, `sheet004_positive_repulsion_small_gap` | Positive inverse-square interaction for distinct real numbers is proved. The logarithmic number variance, optimality of the proposed zero schedule and its effects on solver collisions remain unproved. |
+| 4121 | `provedRefined` | `sheet004_crt_isomorphism`, `sheet004_word_product_overflow` | Modular addition and multiplication act coordinatewise. Reduced operands fit, including their ordinary sum. For both operands P-1, ordinary wrapping 64-bit multiplication gives the wrong residue. |
+| 4122 | `provedRefined` | `sheet004_crt_polynomial_zero`, `sheet004_uniform_pass_fraction`, `sheet004_constant_residue_pass` | Polynomial evaluation vanishes modulo P exactly when all fifteen residues vanish. The exact chance 1/P assumes a uniform tested residue. A nonzero constant P always passes the modular test. |
+| 4123 | `partlyProved` | `sheet004_binary_certificate`, `sheet004_global_dual_unsat`, `astra43_xor_certificate_sound`, `sheet004_gauss_correct` | An inconsistent binary linear system has a linear-combination certificate with right side one, and conversely. A verified positive global vertex-energy bound certifies UNSAT. A short certificate and an O(N) verifier for arbitrary CNFs have not been established. |
+| 4124 | `partlyProved` | `sheet004_rank_epochs`, `gf2_word_operation_count`, `sheet004_packed_xor_charge`, `pnp_rh_qudit_thm13_dynamic_gf2_rank_increments_bounded_by_N` | Strict increases of actual binary row spaces are bounded by the ambient dimension minus initial rank. The packed-loop inequality includes the ceiling and lower-order term. A full hybrid implementation cost, including redundant generated rows, remains open. |
+| 4125 | `provedRefined` | `sheet004_model_cubic_mass`, `sheet004_wigner_mass_bound`, `sheet004_poisson_probability`, `pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression` | The integral of s squared is exactly epsilon cubed over three. The exact exponential Poisson probability is 1-exp(-epsilon); epsilon is its linear approximation. The Wigner model has a cubic upper bound with its normalization. |
+| 4126 | `proved` | `pnp_rh_qudit_thm7_all_base_crt_qudit_ring_isomorphism_card`, `sheet004_crt_isomorphism` | Mathlib's binary CRT is a ring equivalence. The canonical fifteen-factor instance accepts every channel residue. |
+| 4127 | `proved` | `sheet004_det_eq_pfaffian_sq`, `sheet004_schur_skew`, `skew_real_det_nonneg`, `skew_real_det_odd`, `skew_four_det_pfaffian_square` | Every even-dimensional real skew matrix, including singular matrices, has determinant equal to the square of its signed pivot-recursive Pfaffian. Odd-dimensional determinants vanish. A separate matching-sum definition and planar graph counting are outside this identity. |
+| 4128 | `partlyProved` | `sheet004_gauss_correct`, `sheet004_row_reduction`, `sheet004_square_xor_charge`, `sheet004_packed_xor_charge` | An executable Gaussian solver returns a satisfying witness for every consistent XOR system and none exactly for inconsistent systems. At most n times m row XORs occur; charging ceil(n/64) words per row gives a cubic word-XOR bound for m ≤ n. The complete packed-instruction or hybrid benchmark time needs further accounting. |
+| 4129 | `provedRefined` | `pnp_rh_qudit_thm15_antipodal_nae3sat_first_order_cancels_while_hessian_doubles`, `sheet004_nae_pair_quantitative`, `sheet004_even_radial_exact`, `sheet004_full_polarity_no_descent` | For each nonempty satisfiable distinct-variable formula closed under polarity reversal, an oriented pair lowers energy from the centroid, with an explicit quadratic-in-radius drop. Across all antipodal formulas the claim fails; all eight polarities give constant energy one. This proves a local move, not convergence to a solution. |
+| 4130 | `openMatter` | `cChained_formula_decodes`, `cSegre_midpoint` | Part C has conditional rounding theorems. Uniform polynomial-bit convergence of the specified solver is open. A lower bound on one solver would not by itself separate P from NP. The quoted probabilities are author credences. |
+
+## Layer 38 Sheet 004 submitted Lean propositions
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 4201 | `proved` | `pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape` | Source offer 1. Original statement and proof body. |
+| 4202 | `proved` | `pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature` | Source offer 2. Original statement and proof body. |
+| 4203 | `proved` | `pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold` | Source offer 3. Original statement and proof body. |
+| 4204 | `proved` | `pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance` | Source offer 4. Original statement and proof body. |
+| 4205 | `proved` | `pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression` | Source offer 5. Original statement; two versions of its proof are preserved. The canonical repair adds an explicit square-positivity argument. |
+| 4206 | `proved` | `pnp_rh_qudit_thm6_calogero_moser_rh_zero_repulsion_energy_pos` | Source offer 6. Original statement and proof body. |
+| 4207 | `proved` | `pnp_rh_qudit_thm7_all_base_crt_qudit_ring_isomorphism_card` | Source offer 7. Original statement and proof body. |
+| 4208 | `proved` | `pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M` | Source offer 8. Original statement and proof body. |
+| 4209 | `proved` | `pnp_rh_qudit_thm9_linfinity_succeeds_when_l1_sum_equals_100` | Source offer 9. Original statement and proof body. |
+| 4210 | `proved` | `pnp_rh_qudit_thm10_symplectic_energy_transfer_balance` | Source offer 10. Original statement and proof body. |
+| 4211 | `proved` | `pnp_rh_qudit_thm11_positive_dual_energy_lower_bound_certifies_unsat` | Source offer 11. Original statement and proof body. |
+| 4212 | `proved` | `pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat` | Source offer 12. Original statement and proof body. |
+| 4213 | `proved` | `pnp_rh_qudit_thm13_dynamic_gf2_rank_increments_bounded_by_N` | Source offer 13. Original statement and proof body. |
+| 4214 | `proved` | `pnp_rh_qudit_thm14_primorial_p6_and_p15_single_register_verification` | Source offer 14. Original statement and proof body. |
+| 4215 | `proved` | `pnp_rh_qudit_thm15_antipodal_nae3sat_first_order_cancels_while_hessian_doubles` | Source offer 15. Original statement and proof body. |
+| 4216 | `proved` | `pnp_rh_qudit_thm16_dual_base_log_primorial_channel_capacity_sum` | Source offer 16. Original statement and proof body. |
+| 4217 | `proved` | `pnp_rh_qudit_thm17_kasteleyn_skew_symmetric_pfaffian_square_positivity` | Source offer 17. Original statement and proof body. |
+| 4218 | `proved` | `pnp_rh_qudit_thm18_crt_parallel_qudit_step_efficiency` | Source offer 18. Original statement and proof body. |
+| 4219 | `proved` | `pnp_rh_qudit_thm19_sixty_projectC_theorem_milestone` | Source offer 19. Original statement and proof body. |
+| 4220 | `proved` | `pnp_rh_qudit_thm20_the_60th_projectC_rh_qudit_and_toroidal_grand_capstone` | Source offer 20. Original statement; two versions of its proof are preserved. The canonical repair transports nonzeroness across the proved equality. |
+
+## Layer 38 Sheet 004 BA questions and forecasts
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 4301 | `proved` | `s115_claim099_two_sparse_negative_curvature`, `pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape` | The two-coordinate matrix identity and the sign giving its negative value are proved for every finite dimension. |
+| 4302 | `provedRefined` | `sheet004_formula_corner_derivative`, `sheet004_angular_escape`, `sheet004_trace_overlap_example`, `sheet004_trace_direction` | Every Boolean corner is stationary. A strictly negative coordinate curvature gives a feasible descent perturbation, even though the exact stationary point may stay put. Overlapping violated clauses contribute additional negative curvature. |
+| 4303 | `proved` | `claim019_low_energy_point_decodes_to_solution`, `s111_claim105_sup_criterion_decides`, `sheet004_round_not_necessary` | The pointwise one-eighth criterion yields a satisfying rounded assignment regardless of M. The reverse implication at that point fails. |
+| 4304 | `proved` | `sheet004_rational_log_independent`, `sheet004_integer_log_independent`, `sheet004_prime_exponent` | Finite rational or integer coefficients all vanish in a zero linear combination of logarithms of distinct primes. |
+| 4305 | `partlyProved` | `sheet004_binary_certificate`, `sheet004_global_dual_unsat`, `sheet004_gauss_correct` | Binary inconsistency is equivalent to a dual witness. A positive global energy bound certifies UNSAT. No complete polynomial construction for arbitrary CNFs follows. |
+| 4306 | `partlyProved` | `sheet004_rank_epochs`, `gf2_word_operation_count`, `sheet004_square_xor_charge` | The dimension-drop bound holds for actual strict inclusions of row spaces. Total work of the full hybrid extraction and cascade requires an implementation and cost argument. |
+| 4307 | `proved` | `sheet004_wigner_ratio`, `sheet004_wigner_mass_bound`, `sheet004_poisson_probability`, `sheet004_model_cubic_mass` | The two proposed density models have different small-gap behavior. The Wigner ratio and cubic mass bound, the exact quadratic integral and the exponential Poisson CDF are formalized. |
+| 4308 | `proved` | `pnp_rh_qudit_thm7_all_base_crt_qudit_ring_isomorphism_card`, `sheet004_crt_isomorphism`, `sheet004_crt_polynomial_zero` | Both binary and actual fifteen-channel CRT equivalences and the polynomial zero-test implication in each direction are available. |
+| 4309 | `proved` | `sheet004_det_eq_pfaffian_sq`, `skew_real_det_nonneg`, `skew_real_det_odd` | The determinant is the square of the signed pivot-recursive Pfaffian for all even real skew matrices, singular cases included. The older positivity theorem applies to every finite dimension. |
+| 4310 | `receipt` | — | The source gives subjective finite-regime and asymptotic forecasts. The underlying uniform decision problem remains open. |
+| 4350 | `receipt` | — | Part IV reports 96.8% practical confidence and asymptotic credences of 5.80% and 94.20%. The source supplies no probability model or calibration sample. These are recorded as forecasts. |
 
 ## T. ASI Part C claims, including the repeat of B-059
 

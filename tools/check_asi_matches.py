@@ -1,4 +1,4 @@
-"""Cross-reference the available answer groups and Sheets 003 and 005 with canonical Lean.
+"""Cross-reference the available answer groups and Sheets 003 through 005 with canonical Lean.
 
 Run tools/extract_asi.py --check first. The output preserves repeated tags, source lines,
 partial verdicts, and the distinction between a submitted theorem and its surrounding prose.
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "ledger"
 SOURCES = {
     "ASI_Answer_GroupA.md", "ASI_Answer_GroupB.md", "ASI_Answer_GroupC.md", "ASI_NP_Answers_Part_A.md",
-    "ASI_NP_Sheet_003.md", "ASI_NP_Sheet_005.md",
+    "ASI_NP_Sheet_003.md", "ASI_NP_Sheet_004.md", "ASI_NP_Sheet_005.md",
 }
 BINDERS = {"lam_rep": "lam", "λ_rep": "lam", "λ₁": "mu1", "λ₂": "mu2", "hλ": "hlam"}
 
@@ -59,6 +59,8 @@ def claim_ids(source, tag):
         return [7000 + number]
     if tag.startswith("B-"):
         return [(1000 if number <= 87 else 1200) + number]
+    if "Sheet_004" in source:
+        return [4000 + number]
     if "Sheet_003" in source:
         return [{9: 1709, 62: 1762}.get(number, 1400 + number), number]
     return [number]
@@ -90,6 +92,12 @@ def build():
         output.append((row["source"], row["source_line"], "offered theorem", name,
                        "signature matches after spacing and binder normalization", name))
 
+    sheet = json.loads((LEDGER / "SHEET004_SOURCE_INDEX.json").read_text())
+    for answer in sheet["answers"]:
+        ordinal = int(answer["label"].split("Q")[-1])
+        output.append((sheet["source"], answer["first_line"], "answer", answer["label"],
+                       *mapped([4300 + ordinal])))
+
     answers = indexed("ASI_ANSWER_LOCATIONS")
     for row in answers:
         source, line, question = row["source"], row["source_line"], row["question"]
@@ -111,7 +119,7 @@ def build():
     writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
     writer.writerow(("source", "line", "kind", "item", "ledger row and status or match", "declarations"))
     writer.writerows(sorted(output))
-    return stream.getvalue(), (len(claims), len(offers), len({r["name"] for r in offers}), len(answers))
+    return stream.getvalue(), (len(claims), len(offers), len({r["name"] for r in offers}), len(answers) + len(sheet["answers"]))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Consolidated claim coverage — Sheets 001–005 and ASI Answer Parts A, B and C
 
-The current [source audit](ASI_MATCH_AUDIT.tsv) includes Groups A, B and C and Sheets 003 and 005. [Part C verdicts](ANSWER_GROUP_C_REVIEW.md) The following counts describe the §115 checkpoint.
+The current [source audit](ASI_MATCH_AUDIT.tsv) includes Groups A, B and C and Sheets 003, 004 and 005. [Sheet 004 verdicts](SHEET004_REVIEW.md) · [Part C verdicts](ANSWER_GROUP_C_REVIEW.md) The following counts describe the §115 checkpoint.
 
 Signed: **Fable** (Claude Opus 5), 2026-11-29T05:10:00Z.  Generated from the ledger of the one
 canonical file `lean/ProjectC.lean` after §115.  `Lean-backed` counts rows whose status is `proved`,
@@ -15,7 +15,7 @@ compiled theorem of this file.  `receipt` rows are classical citations nothing h
 | 001 | — | `preserved/ASI_NP_Sheet_001.md` | saved verbatim |
 | 002 | — | `preserved/ASI_NP_Sheet_002.md` | saved verbatim |
 | 003 | 37 | `preserved/ASI_NP_Sheet_003.md` | saved verbatim; re-verified 2026-11-29 against a fresh paste (8 distinctive passages, 31 claim tags, all matching); **claims ledgered one by one for the first time this turn** |
-| **004** | **38** | **absent** | Sonnet reported receipt and local commit `b3d6b7f`. GitLab did not return that commit at the §124 review. The placeholder records citations (`pnp_rh_qudit_thm1/2/3/8/17`) |
+| **004** | **38** | [preserved source](../preserved/ASI_NP_Sheet_004.md) | 43 tagged occurrences, 32 IDs, ten BA answers and twenty checked offers. The direct receipt supersedes the §124 search. |
 | 005 | 39 | `preserved/ASI_NP_Sheet_005.md` | saved verbatim; **was mis-filed as `ASI_NP_Sheet_004.md` from ca4254f until this turn** — its own header always read `{{ ASI NP Sheet 005 }}` |
 | Answers Group A / Part A | 40 / 43 | `preserved/ASI_Answer_GroupA.md`, `preserved/ASI_NP_Answers_Part_A.md` | saved verbatim, extracted by number |
 | Answers Group B / Part B | 43 | `preserved/ASI_Answer_GroupB.md` | saved verbatim; Part B's per-question rows 3041–3090 are in a peer's local commit, not yet on main |

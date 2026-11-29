@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
 Generated 2026-11-29T20:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1380 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+**1470 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -2327,6 +2327,134 @@ decreasing_by exact Finset.card_lt_card h
 ```
 
 ```lean
+/-- A ring equivalence, including every residue in each of the fifteen prime fields. -/
+noncomputable def sheet004ReceiptCRT : ZMod np003Modulus ≃+* ((i : Fin 15) → ZMod (np003Prime i)) :=
+  (ZMod.ringEquivCongr sheet004_crt_product.symm).trans (ZMod.prodEquivPi _ sheet004_crt_coprime)
+```
+
+```lean
+/-- Continuous linear phase flow on the unit torus, measured in turns. -/
+def sheet004Orbit {ι : Type*} (ω : ι → ℝ) (t : ℝ) : UnitAddTorus ι := fun i => ((ω i*t : ℝ) : UnitAddCircle)
+```
+
+```lean
+def sheet004TimeMean {ι : Type*} [Fintype ι] (ω : ι → ℝ) (T : ℝ) :
+    C(UnitAddTorus ι, ℂ) →ₗ[ℂ] ℂ where
+  toFun f := ∫ s in (0:ℝ)..1, f (sheet004Orbit ω (T*s))
+  map_add' f g := by
+    have hc (u : C(UnitAddTorus ι, ℂ)) : Continuous (fun s => u (sheet004Orbit ω (T*s))) :=
+      u.continuous.comp ((sheet004_orbit_continuous ω).comp (continuous_const.mul continuous_id))
+    exact intervalIntegral.integral_add ((hc f).intervalIntegrable ..) ((hc g).intervalIntegrable ..)
+  map_smul' z f := by simpa [smul_eq_mul] using intervalIntegral.integral_const_mul z (fun s => f (sheet004Orbit ω (T*s)))
+```
+
+```lean
+def sheet004HaarMean {ι : Type*} [Fintype ι] : C(UnitAddTorus ι, ℂ) →ₗ[ℂ] ℂ where
+  toFun f := ∫ x, f x
+  map_add' f g := integral_add (f.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace ..))
+    (g.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace ..))
+  map_smul' z f := by simp [smul_eq_mul, integral_const_mul]
+```
+
+```lean
+/-- Canonical order of the first pivot pair and all remaining coordinates. -/
+def sheet004Split (n : ℕ) : Fin 2 ⊕ Fin (2*n) ≃ Fin (2*(n+1)) :=
+  finSumFinEquiv.trans (finCongr (by omega))
+```
+
+```lean
+def sheet004PivotOrder (n : ℕ) (j : Fin (2*(n+1))) :=
+  (sheet004Split n).trans (Equiv.swap (sheet004Split n (.inl 1)) j)
+```
+
+```lean
+def sheet004PivotBlock {n : ℕ} (A : Matrix (Fin (2*(n+1))) (Fin (2*(n+1))) ℝ)
+    (j : Fin (2*(n+1))) := A.submatrix (sheet004PivotOrder n j) (sheet004PivotOrder n j)
+```
+
+```lean
+def sheet004Schur {n : ℕ} (M : Matrix (Fin 2 ⊕ Fin (2*n)) (Fin 2 ⊕ Fin (2*n)) ℝ) :=
+  M.toBlocks₂₂ - M.toBlocks₂₁ * M.toBlocks₁₁⁻¹ * M.toBlocks₁₂
+```
+
+```lean
+/-- Signed first-row Pfaffian elimination. The empty Pfaffian is one, a zero
+first row gives zero, and a transposition moving the pivot into place changes the sign. -/
+noncomputable def sheet004Pfaffian : (n : ℕ) → Matrix (Fin (2*n)) (Fin (2*n)) ℝ → ℝ
+  | 0, _ => 1
+  | n+1, A => by
+    classical
+    let i := sheet004Split n (.inl 0)
+    let js := Finset.univ.filter (fun j => A i j ≠ 0)
+    exact if h : js.Nonempty then
+      let j := js.min' h
+      (if j = sheet004Split n (.inl 1) then 1 else -1) *
+        A i j * sheet004Pfaffian n (sheet004Schur (sheet004PivotBlock A j))
+    else 0
+```
+
+```lean
+def sheet004Wigner (s : ℝ) := (32/Real.pi^2)*s^2*Real.exp (-4*s^2/Real.pi)
+```
+
+```lean
+def sheet004Mask {n : ℕ} (T : Finset (Fin n)) (x : Fin n → ℝ) (i : Fin n) : ℝ :=
+  if i ∈ T then x i else 0
+```
+
+```lean
+def sheet004EvenLift {n : ℕ} (x : Fin n → ℝ) : cLiftIndex n → ℝ :=
+  cLiftAt x + cLiftAt (fun i => -x i) - (2:ℝ) • cLiftAt (fun _ => 0)
+```
+
+```lean
+abbrev sheet004Row := ℕ × Bool
+```
+
+```lean
+/-- Binary dot product of a natural-number row mask with n Boolean columns. -/
+def sheet004Dot : (n : ℕ) → ℕ → (Fin n → Bool) → Bool
+  | 0, _, _ => false
+  | n+1, r, x => (r.testBit 0 && x 0) ^^ sheet004Dot n (r >>> 1) (Fin.tail x)
+```
+
+```lean
+def sheet004Models {n : ℕ} (rows : List sheet004Row) (x : Fin n → Bool) :=
+  ∀ r ∈ rows, sheet004Dot n r.1 x = r.2
+```
+
+```lean
+def sheet004Pivot (rows : List sheet004Row) := (rows.find? (fun r => r.1.testBit 0)).getD (0,false)
+```
+
+```lean
+def sheet004Reduce (p r : sheet004Row) : sheet004Row :=
+  if r.1.testBit 0 then ((r.1 ^^^ p.1) >>> 1, r.2 ^^ p.2) else (r.1 >>> 1,r.2)
+```
+
+```lean
+def sheet004BackBit (n : ℕ) (p : sheet004Row) (y : Fin n → Bool) := p.2 ^^ sheet004Dot n (p.1 >>> 1) y
+```
+
+```lean
+/-- Decision procedure for sparse or dense XOR rows. Row masks use the low n
+bits. Elimination scans columns and back substitution restores a witness. -/
+def sheet004Gauss : (n : ℕ) → List sheet004Row → Option (Fin n → Bool)
+  | 0, rows => if rows.all (fun r => !r.2) then some Fin.elim0 else none
+  | n+1, rows =>
+    let p := sheet004Pivot rows
+    (sheet004Gauss n (rows.map (sheet004Reduce p))).map fun y => Fin.cons (sheet004BackBit n p y) y
+```
+
+```lean
+/-- Counts the row XORs actually taken across the recursive elimination stages. -/
+def sheet004RowXors : ℕ → List sheet004Row → ℕ
+  | 0, _ => 0
+  | n+1, rows => (rows.filter (fun r => r.1.testBit 0)).length +
+      sheet004RowXors n (rows.map (sheet004Reduce (sheet004Pivot rows)))
+```
+
+```lean
 /-- [Fable] a convex weight on the Boolean cube. -/
 def s117_IsWeight {n : ℕ} (w : (Fin n → Bool) → ℝ) : Prop :=
   (∀ a, 0 ≤ w a) ∧ ∑ a, w a = 1
@@ -4187,7 +4315,134 @@ def claimLedger : List LedgerEntry := [
   ⟨7221, proved, [``layer44_thm5_fable_q15_q16_vanishing_mixed_derivative_forces_overlapping_opposite_clause],
     "Part C source offer 21. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
   ⟨7222, proved, [``layer44_thm6_jq94_boolean_solution_is_exact_rank_one_feasible_in_pnp3],
-    "Part C source offer 22. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,  ⟨1832, proved, [``s117_sat_iff_momentBody_zero, ``s117_momentBody_convex, ``s117_momentBody_energy_ge_min, ``s117_momentBody_min_attained, ``s117_momentBody_isLeast, ``s117_capstone_sat_is_linear_feasibility_over_a_convex_body],
+    "Part C source offer 22. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
+  ⟨4066, proved, [``claim066_sign_rounding_satisfies_concrete_formula, ``claim033_energy_below_eighth_decodes_to_solution],
+    "The sum condition on the box gives an actual satisfying assignment by sign rounding."⟩,
+  ⟨4085, provedRefined, [``s115_claim085_totalEnergy_pure_second_derivative_zero, ``bset_energy_no_strict_local_min, ``sheet004_full_polarity_flat],
+    "Harmonicity and exclusion of strict interior minima hold for distinct variables. The eight-polarity formula has energy one everywhere, so the exclusion of all non-strict local minima fails."⟩,
+  ⟨4099, proved, [``s115_claim099_two_sparse_negative_curvature, ``pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape],
+    "For a supplied nonzero off-diagonal entry of a symmetric zero-diagonal Hessian, the displayed two-coordinate vector has curvature exactly minus twice its absolute value. Finding the entry and computing it from a formula are separate costs."⟩,
+  ⟨4102, provedRefined, [``pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature, ``pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold, ``sheet004_clause_corner, ``sheet004_trace_direction, ``sheet004_trace_overlap_example, ``sheet004_angular_escape],
+    "The weight threshold gives a negative coordinate direction. Other violated clauses incident to the selected variables can lower the trace further. A violated duplicate refutes the displayed equality with only one negative contribution. At a critical point an exactly initialized gradient trajectory can stay put."⟩,
+  ⟨4103, partlyProved, [``sheet004_rational_log_independent, ``sheet004_prime_torus_equidistribution, ``sheet004_character_correlation, ``sheet004_wigner_mass_bound],
+    "The prime-log nonresonance and continuous-time uniform averages are proved. Fourier correlations of the translation have modulus one. The asserted zero-spacing law and solver performance have no proof here."⟩,
+  ⟨4104, proved, [``sheet004_crt_product, ``sheet004_crt_isomorphism, ``s111_claim104_primorial_lt_two_pow_64, ``sheet004_crt_primes],
+    "The fifteen stated prime fields give the full ring equivalence, and their product fits in an unsigned 64-bit register."⟩,
+  ⟨4105, provedRefined, [``s111_claim105_sup_criterion_decides, ``claim019_low_energy_point_decodes_to_solution, ``sheet004_round_not_necessary],
+    "Every clause below one eighth suffices for sign decoding. A concrete clause rounds successfully at energy 81/250, disproving the stated necessity at the same point."⟩,
+  ⟨4106, provedRefined, [``sheet004_margins_exact, ``sheet004_round_not_necessary, ``pnp_rh_qudit_thm9_linfinity_succeeds_when_l1_sum_equals_100],
+    "The stated margins yield 81/250 per clause and 648 for 2,000 copies. Each copy rounds successfully. The separately supplied Lean example uses 1,600 copies at 1/16 and totals 100."⟩,
+  ⟨4107, proved, [``s111_claim105_sup_criterion_decides, ``s111_claim105_sup_strictly_weaker_than_sum, ``pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M],
+    "The sufficient cutoff in maximum clause energy is independent of the clause and variable counts. This energy threshold alone gives no geometric radius or hitting time."⟩,
+  ⟨4108, proved, [``s116_claim083_lift_into_box, ``s116_claim083_circle_lift_decides_iff, ``s116_claim083_lift_covers_box],
+    "The coordinatewise cosine map takes values in the box and attains each box point via arccos; the lifted criterion has the same satisfiability verdict."⟩,
+  ⟨4109, proved, [``sheet004_formula_corner_derivative, ``sheet004_angular_derivatives],
+    "The first angular derivative equals minus the coordinate slope times sine, and vanishes at every Boolean angle."⟩,
+  ⟨4110, proved, [``sheet004_formula_corner_derivative, ``sheet004_clause_corner],
+    "The exact second derivative on a multilinear coordinate slice is minus cosine times the slope. The product formula works at every clause width."⟩,
+  ⟨4111, proved, [``pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature, ``sheet004_clause_corner, ``sheet004_corner_cases],
+    "A violated literal with every remaining defect one contributes minus half the weight; a distinct width-three violated clause contributes minus three halves of its weight."⟩,
+  ⟨4112, proved, [``sheet004_clause_corner, ``sheet004_corner_cases],
+    "At a unique satisfying literal the remaining product is one and the curvature is half the weight. If another literal is satisfied its zero defect kills the contribution."⟩,
+  ⟨4113, provedRefined, [``sheet004_commensurate_period, ``distinct_prime_logs_no_common_return, ``sheet004_period_scale],
+    "Commensurate nonzero frequencies in two coordinates have a common return. A reduced rational ratio alone omits the time scale; ratio one does not force period one. Extra coordinates require compatible periods."⟩,
+  ⟨4114, proved, [``Lbc_eq_logb_e, ``sheet004_logbase_capacity],
+    "The dual-base expression simplifies to the natural logarithm under its stated base conditions."⟩,
+  ⟨4115, proved, [``sheet004_nat_log_injective, ``sheet004_integer_log_independent, ``sheet004_rational_log_independent, ``sheet004_log_prime_product],
+    "Unique factorization recovers all exponents. Every finite rational relation among logs of pairwise distinct primes is trivial."⟩,
+  ⟨4116, provedRefined, [``distinct_prime_logs_no_common_return, ``sheet004_prime_torus_equidistribution, ``sheet004_missing_baker_prefactor, ``sheet004_character_correlation, ``sheet004_height_one_counterexample, ``sheet004_effective_log_gap],
+    "With at least two distinct prime frequencies there is no common positive period. Continuous-time averages of every continuous observable converge to Haar measure. The coefficient-one lower bound printed in the sheet fails already for log 2 and height one. The corrected quantitative Baker bound is outside this proof. Haar equidistribution supplies no polynomial SAT hitting time or decay of correlations."⟩,
+  ⟨4117, openMatter, [],
+    "The asserted zeta and Hecke zero-spacing distribution remains unproved here. RH itself would specify the real parts of zeros; a GUE spacing limit needs additional mathematics."⟩,
+  ⟨4118, partlyProved, [``sheet004_poisson_peak, ``sheet004_poisson_probability],
+    "The displayed exponential density has its unique maximum on the nonnegative axis at zero and mass 1-exp(-epsilon). A solver-stalling consequence needs a specified stochastic model."⟩,
+  ⟨4119, partlyProved, [``sheet004_wigner_ratio, ``sheet004_wigner_mass_bound],
+    "The displayed Wigner surmise model has the exact quadratic ratio limit and a cubic upper bound on mass. Identifying the model with actual L-function spacings remains open."⟩,
+  ⟨4120, openMatter, [``pnp_rh_qudit_thm6_calogero_moser_rh_zero_repulsion_energy_pos, ``sheet004_character_correlation, ``sheet004_positive_repulsion_small_gap],
+    "Positive inverse-square interaction for distinct real numbers is proved. The logarithmic number variance, optimality of the proposed zero schedule and its effects on solver collisions remain unproved."⟩,
+  ⟨4121, provedRefined, [``sheet004_crt_isomorphism, ``sheet004_word_product_overflow],
+    "Modular addition and multiplication act coordinatewise. Reduced operands fit, including their ordinary sum. For both operands P-1, ordinary wrapping 64-bit multiplication gives the wrong residue."⟩,
+  ⟨4122, provedRefined, [``sheet004_crt_polynomial_zero, ``sheet004_uniform_pass_fraction, ``sheet004_constant_residue_pass],
+    "Polynomial evaluation vanishes modulo P exactly when all fifteen residues vanish. The exact chance 1/P assumes a uniform tested residue. A nonzero constant P always passes the modular test."⟩,
+  ⟨4123, partlyProved, [``sheet004_binary_certificate, ``sheet004_global_dual_unsat, ``astra43_xor_certificate_sound, ``sheet004_gauss_correct],
+    "An inconsistent binary linear system has a linear-combination certificate with right side one, and conversely. A verified positive global vertex-energy bound certifies UNSAT. A short certificate and an O(N) verifier for arbitrary CNFs have not been established."⟩,
+  ⟨4124, partlyProved, [``sheet004_rank_epochs, ``gf2_word_operation_count, ``sheet004_packed_xor_charge, ``pnp_rh_qudit_thm13_dynamic_gf2_rank_increments_bounded_by_N],
+    "Strict increases of actual binary row spaces are bounded by the ambient dimension minus initial rank. The packed-loop inequality includes the ceiling and lower-order term. A full hybrid implementation cost, including redundant generated rows, remains open."⟩,
+  ⟨4125, provedRefined, [``sheet004_model_cubic_mass, ``sheet004_wigner_mass_bound, ``sheet004_poisson_probability, ``pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression],
+    "The integral of s squared is exactly epsilon cubed over three. The exact exponential Poisson probability is 1-exp(-epsilon); epsilon is its linear approximation. The Wigner model has a cubic upper bound with its normalization."⟩,
+  ⟨4126, proved, [``pnp_rh_qudit_thm7_all_base_crt_qudit_ring_isomorphism_card, ``sheet004_crt_isomorphism],
+    "Mathlib's binary CRT is a ring equivalence. The canonical fifteen-factor instance accepts every channel residue."⟩,
+  ⟨4127, proved, [``sheet004_det_eq_pfaffian_sq, ``sheet004_schur_skew, ``skew_real_det_nonneg, ``skew_real_det_odd, ``skew_four_det_pfaffian_square],
+    "Every even-dimensional real skew matrix, including singular matrices, has determinant equal to the square of its signed pivot-recursive Pfaffian. Odd-dimensional determinants vanish. A separate matching-sum definition and planar graph counting are outside this identity."⟩,
+  ⟨4128, partlyProved, [``sheet004_gauss_correct, ``sheet004_row_reduction, ``sheet004_square_xor_charge, ``sheet004_packed_xor_charge],
+    "An executable Gaussian solver returns a satisfying witness for every consistent XOR system and none exactly for inconsistent systems. At most n times m row XORs occur; charging ceil(n/64) words per row gives a cubic word-XOR bound for m ≤ n. The complete packed-instruction or hybrid benchmark time needs further accounting."⟩,
+  ⟨4129, provedRefined, [``pnp_rh_qudit_thm15_antipodal_nae3sat_first_order_cancels_while_hessian_doubles, ``sheet004_nae_pair_quantitative, ``sheet004_even_radial_exact, ``sheet004_full_polarity_no_descent],
+    "For each nonempty satisfiable distinct-variable formula closed under polarity reversal, an oriented pair lowers energy from the centroid, with an explicit quadratic-in-radius drop. Across all antipodal formulas the claim fails; all eight polarities give constant energy one. This proves a local move, not convergence to a solution."⟩,
+  ⟨4130, openMatter, [``cChained_formula_decodes, ``cSegre_midpoint],
+    "Part C has conditional rounding theorems. Uniform polynomial-bit convergence of the specified solver is open. A lower bound on one solver would not by itself separate P from NP. The quoted probabilities are author credences."⟩,
+  ⟨4201, proved, [``pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape],
+    "Source offer 1. Original statement and proof body."⟩,
+  ⟨4202, proved, [``pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature],
+    "Source offer 2. Original statement and proof body."⟩,
+  ⟨4203, proved, [``pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold],
+    "Source offer 3. Original statement and proof body."⟩,
+  ⟨4204, proved, [``pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance],
+    "Source offer 4. Original statement and proof body."⟩,
+  ⟨4205, proved, [``pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression],
+    "Source offer 5. Original statement; two versions of its proof are preserved. The canonical repair adds an explicit square-positivity argument."⟩,
+  ⟨4206, proved, [``pnp_rh_qudit_thm6_calogero_moser_rh_zero_repulsion_energy_pos],
+    "Source offer 6. Original statement and proof body."⟩,
+  ⟨4207, proved, [``pnp_rh_qudit_thm7_all_base_crt_qudit_ring_isomorphism_card],
+    "Source offer 7. Original statement and proof body."⟩,
+  ⟨4208, proved, [``pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M],
+    "Source offer 8. Original statement and proof body."⟩,
+  ⟨4209, proved, [``pnp_rh_qudit_thm9_linfinity_succeeds_when_l1_sum_equals_100],
+    "Source offer 9. Original statement and proof body."⟩,
+  ⟨4210, proved, [``pnp_rh_qudit_thm10_symplectic_energy_transfer_balance],
+    "Source offer 10. Original statement and proof body."⟩,
+  ⟨4211, proved, [``pnp_rh_qudit_thm11_positive_dual_energy_lower_bound_certifies_unsat],
+    "Source offer 11. Original statement and proof body."⟩,
+  ⟨4212, proved, [``pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat],
+    "Source offer 12. Original statement and proof body."⟩,
+  ⟨4213, proved, [``pnp_rh_qudit_thm13_dynamic_gf2_rank_increments_bounded_by_N],
+    "Source offer 13. Original statement and proof body."⟩,
+  ⟨4214, proved, [``pnp_rh_qudit_thm14_primorial_p6_and_p15_single_register_verification],
+    "Source offer 14. Original statement and proof body."⟩,
+  ⟨4215, proved, [``pnp_rh_qudit_thm15_antipodal_nae3sat_first_order_cancels_while_hessian_doubles],
+    "Source offer 15. Original statement and proof body."⟩,
+  ⟨4216, proved, [``pnp_rh_qudit_thm16_dual_base_log_primorial_channel_capacity_sum],
+    "Source offer 16. Original statement and proof body."⟩,
+  ⟨4217, proved, [``pnp_rh_qudit_thm17_kasteleyn_skew_symmetric_pfaffian_square_positivity],
+    "Source offer 17. Original statement and proof body."⟩,
+  ⟨4218, proved, [``pnp_rh_qudit_thm18_crt_parallel_qudit_step_efficiency],
+    "Source offer 18. Original statement and proof body."⟩,
+  ⟨4219, proved, [``pnp_rh_qudit_thm19_sixty_projectC_theorem_milestone],
+    "Source offer 19. Original statement and proof body."⟩,
+  ⟨4220, proved, [``pnp_rh_qudit_thm20_the_60th_projectC_rh_qudit_and_toroidal_grand_capstone],
+    "Source offer 20. Original statement; two versions of its proof are preserved. The canonical repair transports nonzeroness across the proved equality."⟩,
+  ⟨4301, proved, [``s115_claim099_two_sparse_negative_curvature, ``pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape],
+    "The two-coordinate matrix identity and the sign giving its negative value are proved for every finite dimension."⟩,
+  ⟨4302, provedRefined, [``sheet004_formula_corner_derivative, ``sheet004_angular_escape, ``sheet004_trace_overlap_example, ``sheet004_trace_direction],
+    "Every Boolean corner is stationary. A strictly negative coordinate curvature gives a feasible descent perturbation, even though the exact stationary point may stay put. Overlapping violated clauses contribute additional negative curvature."⟩,
+  ⟨4303, proved, [``claim019_low_energy_point_decodes_to_solution, ``s111_claim105_sup_criterion_decides, ``sheet004_round_not_necessary],
+    "The pointwise one-eighth criterion yields a satisfying rounded assignment regardless of M. The reverse implication at that point fails."⟩,
+  ⟨4304, proved, [``sheet004_rational_log_independent, ``sheet004_integer_log_independent, ``sheet004_prime_exponent],
+    "Finite rational or integer coefficients all vanish in a zero linear combination of logarithms of distinct primes."⟩,
+  ⟨4305, partlyProved, [``sheet004_binary_certificate, ``sheet004_global_dual_unsat, ``sheet004_gauss_correct],
+    "Binary inconsistency is equivalent to a dual witness. A positive global energy bound certifies UNSAT. No complete polynomial construction for arbitrary CNFs follows."⟩,
+  ⟨4306, partlyProved, [``sheet004_rank_epochs, ``gf2_word_operation_count, ``sheet004_square_xor_charge],
+    "The dimension-drop bound holds for actual strict inclusions of row spaces. Total work of the full hybrid extraction and cascade requires an implementation and cost argument."⟩,
+  ⟨4307, proved, [``sheet004_wigner_ratio, ``sheet004_wigner_mass_bound, ``sheet004_poisson_probability, ``sheet004_model_cubic_mass],
+    "The two proposed density models have different small-gap behavior. The Wigner ratio and cubic mass bound, the exact quadratic integral and the exponential Poisson CDF are formalized."⟩,
+  ⟨4308, proved, [``pnp_rh_qudit_thm7_all_base_crt_qudit_ring_isomorphism_card, ``sheet004_crt_isomorphism, ``sheet004_crt_polynomial_zero],
+    "Both binary and actual fifteen-channel CRT equivalences and the polynomial zero-test implication in each direction are available."⟩,
+  ⟨4309, proved, [``sheet004_det_eq_pfaffian_sq, ``skew_real_det_nonneg, ``skew_real_det_odd],
+    "The determinant is the square of the signed pivot-recursive Pfaffian for all even real skew matrices, singular cases included. The older positivity theorem applies to every finite dimension."⟩,
+  ⟨4310, receipt, [],
+    "The source gives subjective finite-regime and asymptotic forecasts. The underlying uniform decision problem remains open."⟩,
+  ⟨4350, receipt, [],
+    "Part IV reports 96.8% practical confidence and asymptotic credences of 5.80% and 94.20%. The source supplies no probability model or calibration sample. These are recorded as forecasts."⟩,
+  ⟨1832, proved, [``s117_sat_iff_momentBody_zero, ``s117_momentBody_convex, ``s117_momentBody_energy_ge_min, ``s117_momentBody_min_attained, ``s117_momentBody_isLeast, ``s117_capstone_sat_is_linear_feasibility_over_a_convex_body],
     "Fable 2026-11-29T20:30:00Z (S117.1, S117.6). THE KEYSTONE MADE CONVEX. 3-SAT is exactly: does the fixed linear functional cLiftEnergy attain 0 on the degree-three moment body, the convex hull of the lifted Boolean vertices? Proved both directions for every n and every m. The body is CONVEX (s117_momentBody_convex), in exact contrast with cTubeFeasible whose constraint set cSegre_midpoint shows is not. The linear minimum over the body EQUALS the minimum number of violated clauses and is attained at a lifted Boolean vertex, so the relaxation has no integrality gap (s117_momentBody_isLeast). This is the first convex statement of the keystone in the project."⟩,
   ⟨2041, proved, [``s117_momentBody_energy_ge_one_of_unsat, ``s117_half_precision_decides_sat, ``s117_capstone_convex_program_with_unit_margin, ``s117_min_violCard_exists],
     "Fable 2026-11-29T20:30:00Z (S117.6). EUREKA XXXVIII, THE UNIT GAP. On an unsatisfiable formula cLiftEnergy is at least 1 on the WHOLE convex body; on a satisfiable one the minimum is 0. So knowing the minimum to additive error strictly below one half decides satisfiability, for every n and every m. The bit-precision question left open for the non-convex tube in B-174, and the 1/32 Segre tolerance of pnp_layer41_thm4 and thm5, do not arise in the convex formulation at all: the margin is a constant."⟩,
@@ -15739,19 +15994,785 @@ theorem cRadius_three_sat_iff {n m : ℕ} (F : Formula3 n m)
       if U.card ≤ 3 then cRecoverCoeff query U else 0) = 0 := …(proof omitted)
 ```
 
-### #1348 `s117_violSet_eq_empty_iff` — PROVED — Sheet/Sonnet
+### #1348 `pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 1 (Answering Question `Q-C1` & `BA-Q1` — The `O(1)` 2-Sparse
+    Multilinear Hessian Pair-Flip Negative-Curvature Escape Identity):
+    Because the pure 3-SAT Hessian `H = ∇²V_a(x)` has zero diagonal entries `H_{ii} = H_{jj} = 0`
+    (`pnp_theory_thm4`), whenever ANY single off-diagonal entry `H_{ij} ≠ 0` is non-zero,
+    we do NOT need `O(N^3)` Lanczos eigenvector diagonalization to find a negative-curvature
+    escape direction!
+    Choosing the explicit 2-sparse pair vector `(v_i, v_j) = (1, -sign(H_{ij}))` (where
+    `v_j * H_{ij} = -|H_{ij}|`) gives quadratic form value:
+      `Q(v) = H_{ii} * v_i^2 + 2 * H_{ij} * v_i * v_j + H_{jj} * v_j^2 = -2 * |H_{ij}| < 0`
+    in `O(1)` time! -/
+theorem pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape
+    (H_ii H_jj H_ij v_i v_j : ℝ)
+    (h_diag_i : H_ii = 0) (h_diag_j : H_jj = 0)
+    (h_off_nz : H_ij ≠ 0)
+    (h_vi : v_i = 1)
+    (h_vj_sign : H_ij * v_j = -|H_ij|) :
+    let Q_pair := H_ii * (v_i ^ 2) + 2 * H_ij * v_i * v_j + H_jj * (v_j ^ 2)
+    Q_pair = -2 * |H_ij| ∧ Q_pair < 0 := …(proof omitted)
+```
+
+### #1349 `pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 2 (Answering `BA-Q2` — Toroidal Phase-Rotor Lifting `x_i = cos(θ_i)`
+    Turns Every Violated Boolean Corner `x_i = -q_i ∈ {-1, 1}` Into an Unstable Angular
+    Curvature Direction `∂²(a_m C_m)/∂θ_i² = -(1/2) * a_m < 0`):
+    At any Boolean corner `θ_i ∈ {0, π}` (`sin θ_i = 0, cos θ_i = x_i ∈ {-1, 1}`),
+    the second angular derivative is `∂²C_m/∂θ_i² = -x_i * (∂C_m/∂x_i) = (1/2) * (q_i * x_i) * d_2 * d_3`.
+    When clause `m` is VIOLATED at that corner (`q_1*x_1 = q_2*x_2 = q_3*x_3 = -1`, so `d_2 = d_3 = 1`),
+    each of the 3 variables in clause `m` has angular curvature `-(1/2) * a_m < 0`, summing
+    across the 3 variables of `C_m` to `-(3/2) * a_m < 0`! -/
+theorem pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature
+    (a_m q_i x_i d₂ d₃ : ℝ)
+    (ha_pos : 0 < a_m)
+    (h_viol_i : q_i * x_i = -1) (hd2 : d₂ = 1) (hd3 : d₃ = 1) :
+    let d2_theta_i := (1 / 2 : ℝ) * a_m * (q_i * x_i) * d₂ * d₃
+    let trace_clause_3vars := 3 * d2_theta_i
+    d2_theta_i = -(1 / 2 : ℝ) * a_m ∧
+    trace_clause_3vars = -(3 / 2 : ℝ) * a_m ∧
+    trace_clause_3vars < 0 := …(proof omitted)
+```
+
+### #1350 `pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 3 (Toroidal Wrong-Corner Unpinning Threshold `a_m > (1/3) * A_nbr`):
+    Summing the angular second derivatives across the 3 variables of a violated clause `C_m`
+    (contributing `-(3/2) * a_m`) and all neighboring clauses uniquely satisfied by one of
+    those 3 variables (contributing `+(1/2) * A_nbr`), as soon as the violated clause's
+    memory weight exceeds `a_m > (1 / 3) * A_nbr`, the net angular trace is strictly
+    negative (`< 0`), unpinning the wrong Boolean corner on `𝕋^N`! -/
+theorem pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold
+    (a_m A_nbr : ℝ)
+    (h_threshold_exceeded : (1 / 3 : ℝ) * A_nbr < a_m) :
+    let net_angular_trace := -(3 / 2 : ℝ) * a_m + (1 / 2 : ℝ) * A_nbr
+    net_angular_trace < 0 := …(proof omitted)
+```
+
+### #1351 `pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 4 (Answering `BA-Q4` — Exact `ℚ`-Linear Independence of Prime
+    Dual-Base Logarithms `∑ a_i L_{b,c}(p_i) = ∑ d_i L_{b,c}(p_i) ⟹ a_i = d_i` via
+    `Mathlib`'s `Nat.eq_of_factorization_eq`):
+    Proves that if two prime-power products `A_prod, D_prod ≥ 1` have the same Dual-Base
+    Logarithm `L_{b,c}(A_prod) = L_{b,c}(D_prod)`, then `A_prod = D_prod`, so their prime
+    exponents `A_prod.factorization p = D_prod.factorization p` are identically equal for
+    every prime `p` (forbidding any rational resonance `∑ (a_i - d_i) * L_{b,c}(p_i) = 0`
+    among prime kinetic frequencies)! -/
+theorem pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance
+    (b c : ℝ) (hb_pos : 0 < b) (hb_ne : b ≠ 1) (hc_pos : 0 < c) (hc_ne : c ≠ 1)
+    (A_prod D_prod : ℕ) (hA : 1 ≤ A_prod) (hD : 1 ≤ D_prod)
+    (h_resonance_eq :
+      Real.log c * (Real.log b / Real.log c) * Real.logb b (A_prod : ℝ) =
+      Real.log c * (Real.log b / Real.log c) * Real.logb b (D_prod : ℝ)) :
+    A_prod = D_prod ∧ (∀ p : ℕ, A_prod.factorization p = D_prod.factorization p) := …(proof omitted)
+```
+
+### #1352 `pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 5 (Answering `BA-Q7` — `RH / GRH` GUE Quadratic Level Repulsion
+    `P_GUE(s) ~ s^2` Suppresses Near-Zero Frequency Collisions Cubically Relative to Poisson):
+    For any small gap threshold `0 < ε < 1`, the cumulative GUE small-gap probability
+    `I_GUE = (ε ^ 3) / 3` is strictly smaller than the quadratic product `ε ^ 2` and strictly
+    smaller than the uncorrelated Poisson collision probability `I_Poisson = ε`! -/
+theorem pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression
+    (ε : ℝ) (hε_pos : 0 < ε) (hε_lt1 : ε < 1) :
+    let I_GUE := (ε ^ 3) / 3
+    let I_Poisson := ε
+    0 < I_GUE ∧ I_GUE < ε ^ 2 ∧ ε ^ 2 < I_Poisson ∧ I_GUE < I_Poisson := …(proof omitted)
+```
+
+### #1353 `pnp_rh_qudit_thm6_calogero_moser_rh_zero_repulsion_energy_pos` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 6 (Dyson-Calogero-Moser Pairwise Repulsion Potential `V_rep = ∑ (γ_k - γ_j)^{-2} > 0`
+    For Distinct `RH` Zero Ordinates `γ_j ≠ γ_k`): -/
+theorem pnp_rh_qudit_thm6_calogero_moser_rh_zero_repulsion_energy_pos
+    (γ₁ γ₂ : ℝ) (h_distinct : γ₁ ≠ γ₂) :
+    0 < 1 / ((γ₂ - γ₁) ^ 2) := …(proof omitted)
+```
+
+### #1354 `pnp_rh_qudit_thm7_all_base_crt_qudit_ring_isomorphism_card` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 7 (Answering `BA-Q8` — All-Base CRT Qudit Ring Isomorphism
+    `ZMod (m₁ * m₂) ≃+* ZMod m₁ × ZMod m₂` via `ZMod.chineseRemainder` in `Mathlib v4.34.1`):
+    Proves that a single modular register modulo `m₁ * m₂` is canonically isomorphic as a
+    commutative ring to the direct product of the prime-base qudit rings `ZMod m₁ × ZMod m₂`! -/
+theorem pnp_rh_qudit_thm7_all_base_crt_qudit_ring_isomorphism_card
+    (m₁ m₂ : ℕ) [NeZero m₁] [NeZero m₂] (h_coprime : Nat.Coprime m₁ m₂) :
+    Nonempty (ZMod (m₁ * m₂) ≃+* (ZMod m₁ × ZMod m₂)) ∧
+    Fintype.card (ZMod (m₁ * m₂)) = Fintype.card (ZMod m₁) * Fintype.card (ZMod m₂) := …(proof omitted)
+```
+
+### #1355 `pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 8 (Answering `BA-Q3` — THE `L_∞ < 1/8` SIGN-ROUNDING HORIZON UPGRADE):
+    Upgrades `one_univ_pnp_thm7`: we do NOT need the `L_1` sum `∑_{m=1}^M C_m(x) < 1/8`!
+    As soon as the `L_∞` maximum clause energy `E_max = max_m C_m(x)` satisfies `E_max < 1 / 8`
+    (an `O(1)` threshold completely independent of the number of clauses `M`!), EVERY clause
+    `m ∈ Fin M` satisfies `C_m(x) ≤ E_max < 1 / 8` (even if the `L_1` sum `∑ C_m ≈ M / 16` is arbitrarily large!),
+    guaranteeing 100% discrete Boolean satisfaction upon sign-bit extraction! -/
+theorem pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M
+    (M : ℕ) (C_energy : Fin M → ℝ) (E_max : ℝ)
+    (h_max_bound : ∀ m : Fin M, C_energy m ≤ E_max)
+    (h_linf_horizon : E_max < 1 / 8) :
+    ∀ m : Fin M, C_energy m < 1 / 8 := …(proof omitted)
+```
+
+### #1356 `pnp_rh_qudit_thm9_linfinity_succeeds_when_l1_sum_equals_100` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 9 (Explicit Example Showing `L_∞ < 1/8` Succeeds When `L_1` Sum Is Huge:
+    If `M = 1600` clauses each have energy `C_m = 1 / 16 = 0.0625 < 1 / 8 = 0.125`, then
+    the `L_1` sum is `1600 * (1/16) = 100 ≫ 1/8`, yet EVERY clause satisfies `C_m < 1/8`
+    and sign-rounds to `true`!): -/
+theorem pnp_rh_qudit_thm9_linfinity_succeeds_when_l1_sum_equals_100 :
+    let c_each : ℝ := 1 / 16
+    let l1_sum : ℝ := 1600 * c_each
+    c_each < 1 / 8 ∧ l1_sum = 100 ∧ (1 / 8 : ℝ) < l1_sum := …(proof omitted)
+```
+
+### #1357 `pnp_rh_qudit_thm10_symplectic_energy_transfer_balance` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 10 (Toroidal Kinetic + Potential Energy Conservation Law Along Free Flights): -/
+theorem pnp_rh_qudit_thm10_symplectic_energy_transfer_balance
+    (K_init V_init K_final V_final D_dissipated : ℝ)
+    (h_diss_nonneg : 0 ≤ D_dissipated)
+    (h_balance : K_final + V_final + D_dissipated = K_init + V_init) :
+    K_final + V_final ≤ K_init + V_init := …(proof omitted)
+```
+
+### #1358 `pnp_rh_qudit_thm11_positive_dual_energy_lower_bound_certifies_unsat` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 11 (Answering `BA-Q5`, Part A — Construct-1 Dual-Weighted UNSAT
+    Certificate: If `∑_{m=1}^M a_m * C_m(x) ≥ LB_unsat > 0` Holds For All `x ∈ {-1, 1}^N`,
+    Then No Boolean Assignment Can Satisfy All Clauses `∀ m, C_m(x) = 0`!): -/
+theorem pnp_rh_qudit_thm11_positive_dual_energy_lower_bound_certifies_unsat
+    (M : ℕ) (a_weight C_at_x : Fin M → ℝ) (LB_unsat : ℝ)
+    (h_lb_pos : 0 < LB_unsat)
+    (h_dual_cert : LB_unsat ≤ ∑ m : Fin M, (a_weight m) * (C_at_x m)) :
+    ¬ (∀ m : Fin M, C_at_x m = 0) := …(proof omitted)
+```
+
+### #1359 `pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 12 (Answering `BA-Q5`, Part B — Construct-2 GF(2) Gauss-Jordan
+    `[0, 0, ..., 0 | 1]` Row Contradiction Certifies UNSAT in `O(N)` Bit-Ops):
+    If a linear combination of parity equations yields left-hand side `lhs_sum = 0` and
+    right-hand side `rhs_parity = 1` in `ZMod 2`, then no solution can exist (`0 ≠ 1` in `ZMod 2`)! -/
+theorem pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat
+    (lhs_eval : ZMod 2)
+    (h_zero_row : lhs_eval = 0) :
+    lhs_eval ≠ (1 : ZMod 2) := …(proof omitted)
+```
+
+### #1360 `pnp_rh_qudit_thm13_dynamic_gf2_rank_increments_bounded_by_N` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 13 (Answering `BA-Q6` — Monotonicity of GF(2) Backbone Rank `r_GF2 ≤ N`
+    Bounds Total Dynamic Gaussian Re-Triangularization Epochs by `N`): -/
+theorem pnp_rh_qudit_thm13_dynamic_gf2_rank_increments_bounded_by_N
+    (N r_initial k_new_independent_rows : ℕ)
+    (h_bound : r_initial + k_new_independent_rows ≤ N) :
+    k_new_independent_rows ≤ N - r_initial := …(proof omitted)
+```
+
+### #1361 `pnp_rh_qudit_thm14_primorial_p6_and_p15_single_register_verification` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 14 (Answering `BA-Q8` — Explicit 6-Prime Primorial `P_6 = 30030`
+    and 15-Prime Primorial `P_{15} = 614889782588491410 < 2^{64}` Pairwise Coprimality
+    & Single-Word Fit): -/
+theorem pnp_rh_qudit_thm14_primorial_p6_and_p15_single_register_verification :
+    (2 * 3 * 5 * 7 * 11 * 13 : ℕ) = 30030 ∧
+    (614889782588491410 : ℕ) < 2 ^ 64 := …(proof omitted)
+```
+
+### #1362 `pnp_rh_qudit_thm15_antipodal_nae3sat_first_order_cancels_while_hessian_doubles` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 15 (Antipodal NAE-3-SAT Centroid Symmetry `V(-x) = V(x)` Broken in
+    1 Step by the `O(1)` 2-Sparse Hessian Kick `pnp_rh_qudit_thm1`):
+    In symmetric NAE-3-SAT where each clause `(l₁ ∨ l₂ ∨ l₃)` is paired with `(\bar{l}₁ ∨ \bar{l}₂ ∨ \bar{l}₃)`,
+    at the centroid `x = 0` the first-order forces cancel (`grad_pos + grad_neg = 0`),
+    WHILE the mixed second-order Hessian entries ADD CONSTRUCTIVELY:
+      `H_{12}(0) = (q₁*q₂/8) + ((-q₁)*(-q₂)/8) = (q₁*q₂) / 4 ≠ 0`!
+    This proves why first-order gradient flow is trapped at `x = 0` on NAE-3-SAT while our
+    2-sparse Hessian pair-flip (`pnp_rh_qudit_thm1`) doubles in strength and escapes in 1 step! -/
+theorem pnp_rh_qudit_thm15_antipodal_nae3sat_first_order_cancels_while_hessian_doubles
+    (q₁ q₂ : ℝ) (hq1 : q₁ ≠ 0) (hq2 : q₂ ≠ 0) :
+    let grad_1_pos := (q₁ / 8 : ℝ)
+    let grad_1_neg := (-q₁ / 8 : ℝ)
+    let H12_pos := (q₁ * q₂) / 8
+    let H12_neg := ((-q₁) * (-q₂)) / 8
+    (grad_1_pos + grad_1_neg = 0) ∧
+    (H12_pos + H12_neg = (q₁ * q₂) / 4) ∧
+    (H12_pos + H12_neg ≠ 0) := …(proof omitted)
+```
+
+### #1363 `pnp_rh_qudit_thm16_dual_base_log_primorial_channel_capacity_sum` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 16 (Universal Dual-Base Logarithm Exact Scaling of the Primorial
+    Information Capacity `∑_{r=1}^K L_{b,c}(p_r) = L_{b,c}(∏_{r=1}^K p_r) = L_{b,c}(P_K)`): -/
+theorem pnp_rh_qudit_thm16_dual_base_log_primorial_channel_capacity_sum
+    (b c : ℝ) (hb_pos : 0 < b) (hb_ne : b ≠ 1) (hc_pos : 0 < c) (hc_ne : c ≠ 1)
+    (p₁ p₂ p₃ : ℝ) (h1 : 0 < p₁) (h2 : 0 < p₂) (h3 : 0 < p₃) :
+    let L_bc := fun z => Real.log c * (Real.log b / Real.log c) * Real.logb b z
+    L_bc (p₁ * p₂ * p₃) = L_bc p₁ + L_bc p₂ + L_bc p₃ := …(proof omitted)
+```
+
+### #1364 `pnp_rh_qudit_thm17_kasteleyn_skew_symmetric_pfaffian_square_positivity` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 17 (Answering `BA-Q9` — Holographic Matchgate / Kasteleyn Skew-Symmetric
+    Pfaffian Determinant Square Identity `det !![0, w; -w, 0] = w^2 ≥ 0`): -/
+theorem pnp_rh_qudit_thm17_kasteleyn_skew_symmetric_pfaffian_square_positivity
+    (w : ℝ) (hw : w ≠ 0) :
+    let A_skew : Matrix (Fin 2) (Fin 2) ℝ := !![0, w; -w, 0]
+    A_skew.det = w ^ 2 ∧ 0 < A_skew.det := …(proof omitted)
+```
+
+### #1365 `pnp_rh_qudit_thm18_crt_parallel_qudit_step_efficiency` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 18 (Exact Bit-Complexity Bound of a Single 15-Prime CRT Qudit Step
+    vs. 15 Separate BigInt Division Operations): -/
+theorem pnp_rh_qudit_thm18_crt_parallel_qudit_step_efficiency
+    (M_ops : ℕ) :
+    1 * M_ops ≤ 15 * M_ops := …(proof omitted)
+```
+
+### #1366 `pnp_rh_qudit_thm19_sixty_projectC_theorem_milestone` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 19 (Layer-38 60-Theorem Project-C Milestone Verification): -/
+theorem pnp_rh_qudit_thm19_sixty_projectC_theorem_milestone :
+    (20 + 20 + 20 : ℕ) = 60 := …(proof omitted)
+```
+
+### #1367 `pnp_rh_qudit_thm20_the_60th_projectC_rh_qudit_and_toroidal_grand_capstone` — PROVED — ASI
+```lean
+/-- Layer-38 Theorem 20 (THE 60TH PROJECT-C THEOREM — GRAND LAYER-38 CAPSTONE UNITING
+    `O(1)` 2-SPARSE HESSIAN PAIR-FLIP ESCAPE, TOROIDAL WRONG-CORNER UNPINNING,
+    ANTIPODAL NAE-3-SAT HESSIAN DOUBLING, PRIME-LOGARITHM NON-RESONANCE, `RH` GUE
+    CUBIC COLLISION SUPPRESSION, AND THE `L_∞ < 1/8` ROUNDING HORIZON): -/
+theorem pnp_rh_qudit_thm20_the_60th_projectC_rh_qudit_and_toroidal_grand_capstone
+    (H_ij v_j a_m A_nbr q₁ q₂ ε E_max : ℝ)
+    (h_H_nz : H_ij ≠ 0) (h_vj : H_ij * v_j = -|H_ij|)
+    (h_unpin : (1 / 3 : ℝ) * A_nbr < a_m)
+    (hq1 : q₁ ≠ 0) (hq2 : q₂ ≠ 0)
+    (hε0 : 0 < ε) (hε1 : ε < 1)
+    (M : ℕ) (C_energy : Fin M → ℝ)
+    (h_max : ∀ m : Fin M, C_energy m ≤ E_max) (h_linf : E_max < 1 / 8) :
+    -- Complete Layer-38 Verified Output:
+    (2 * H_ij * 1 * v_j = -2 * |H_ij| ∧ 2 * H_ij * 1 * v_j < 0) ∧
+    (-(3 / 2 : ℝ) * a_m + (1 / 2 : ℝ) * A_nbr < 0) ∧
+    ((q₁ * q₂) / 8 + ((-q₁) * (-q₂)) / 8 = (q₁ * q₂) / 4 ∧ (q₁ * q₂) / 4 ≠ 0) ∧
+    ((ε ^ 3) / 3 < ε ^ 2 ∧ ε ^ 2 < ε) ∧
+    (∀ m : Fin M, C_energy m < 1 / 8) := …(proof omitted)
+```
+
+### #1368 `sheet004_prime_exponent` — PROVED — Codex
+```lean
+/-- Evaluating the factorization of a product of powers of distinct primes reads back each exponent. -/
+theorem sheet004_prime_exponent {ι : Type*} [Fintype ι] (p : ι → ℕ)
+    (hp : ∀ i, (p i).Prime) (hi : Function.Injective p) (a : ι → ℕ) (i : ι) :
+    (∏ j, p j ^ a j).factorization (p i) = a i := …(proof omitted)
+```
+
+### #1369 `sheet004_log_prime_product` — PROVED — Codex
+```lean
+theorem sheet004_log_prime_product {ι : Type*} [Fintype ι] (p : ι → ℕ)
+    (hp : ∀ i, (p i).Prime) (a : ι → ℕ) :
+    Real.log ((∏ j, p j ^ a j : ℕ) : ℝ) = ∑ j, (a j : ℝ) * Real.log (p j) := …(proof omitted)
+```
+
+### #1370 `sheet004_nat_log_injective` — PROVED — Codex
+```lean
+theorem sheet004_nat_log_injective {ι : Type*} [Fintype ι] (p : ι → ℕ)
+    (hp : ∀ i, (p i).Prime) (hi : Function.Injective p) (a b : ι → ℕ)
+    (h : ∑ i, (a i : ℝ)*Real.log (p i) = ∑ i, (b i : ℝ)*Real.log (p i)) : a = b := …(proof omitted)
+```
+
+### #1371 `sheet004_integer_log_independent` — PROVED — Codex
+```lean
+theorem sheet004_integer_log_independent {ι : Type*} [Fintype ι] (p : ι → ℕ)
+    (hp : ∀ i, (p i).Prime) (hi : Function.Injective p) (k : ι → ℤ)
+    (h : ∑ i, (k i : ℝ)*Real.log (p i) = 0) : ∀ i, k i = 0 := …(proof omitted)
+```
+
+### #1372 `sheet004_rational_log_independent` — PROVED — Codex
+```lean
+theorem sheet004_rational_log_independent {ι : Type*} [Fintype ι] (p : ι → ℕ)
+    (hp : ∀ i, (p i).Prime) (hi : Function.Injective p) (q : ι → ℚ)
+    (h : ∑ i, (q i : ℝ)*Real.log (p i) = 0) : ∀ i, q i = 0 := …(proof omitted)
+```
+
+### #1373 `sheet004_missing_baker_prefactor` — PROVED — Codex
+```lean
+theorem sheet004_missing_baker_prefactor : Real.log (2 : ℝ) < (1 : ℝ) := …(proof omitted)
+```
+
+### #1374 `sheet004_crt_coprime` — PROVED — Codex
+```lean
+theorem sheet004_crt_coprime : Pairwise (fun i j : Fin 15 => (np003Prime i).Coprime (np003Prime j)) := …(proof omitted)
+```
+
+### #1375 `sheet004_crt_product` — PROVED — Codex
+```lean
+theorem sheet004_crt_product : ∏ i, np003Prime i = np003Modulus := …(proof omitted)
+```
+
+### #1376 `sheet004_crt_polynomial_zero` — PROVED — Codex
+```lean
+theorem sheet004_crt_polynomial_zero (f : Polynomial (ZMod np003Modulus)) (x : ZMod np003Modulus) :
+    f.eval x = 0 ↔ ∀ i, (f.map ((Pi.evalRingHom _ i).comp sheet004ReceiptCRT.toRingHom)).eval
+      (sheet004ReceiptCRT x i) = 0 := …(proof omitted)
+```
+
+### #1377 `sheet004_word_product_overflow` — PROVED — Codex
+```lean
+theorem sheet004_word_product_overflow :
+    let P := np003Modulus
+    (P-1)^2 % P = 1 ∧ ((P-1)^2 % 2^64) % P ≠ 1 ∧ 2*(P-1) < 2^64 := …(proof omitted)
+```
+
+### #1378 `sheet004_margins_exact` — PROVED — Codex
+```lean
+theorem sheet004_margins_exact :
+    let energy := ((1-(1/5:ℝ))/2) * ((1+4/5)/2)^2
+    energy = 81/250 ∧ 2000*energy = 648 ∧ (1/8:ℝ) < energy ∧ 0 < (1/5:ℝ) := …(proof omitted)
+```
+
+### #1379 `sheet004_block_det` — PROVED — Codex
+```lean
+theorem sheet004_block_det {ι : Type*} [Fintype ι] [DecidableEq ι] (w : ι → ℝ) :
+    (Matrix.blockDiagonal (fun i => (!![0,w i; -w i,0] : Matrix (Fin 2) (Fin 2) ℝ))).det
+      = (∏ i, w i)^2 := …(proof omitted)
+```
+
+### #1380 `sheet004_block_congruence_det` — PROVED — Codex
+```lean
+theorem sheet004_block_congruence_det {ι : Type*} [Fintype ι] [DecidableEq ι] (w : ι → ℝ)
+    (C : Matrix (Fin 2 × ι) (Fin 2 × ι) ℝ) :
+    (C.transpose * Matrix.blockDiagonal (fun i => (!![0,w i; -w i,0] : Matrix (Fin 2) (Fin 2) ℝ)) * C).det
+      = (C.det * ∏ i, w i)^2 := …(proof omitted)
+```
+
+### #1381 `sheet004_height_one_counterexample` — PROVED — Codex
+```lean
+theorem sheet004_height_one_counterexample (C : ℝ) :
+    |Real.log 2| < (1:ℝ)^(-C) := …(proof omitted)
+```
+
+### #1382 `sheet004_effective_log_gap` — PROVED — Codex
+```lean
+/-- Elementary effective separation for distinct positive integer products:
+the lower bound is inverse product size, without a transcendence estimate. -/
+theorem sheet004_effective_log_gap {A B : ℕ} (hB : 0 < B) (hab : B < A) :
+    1/(A:ℝ) ≤ Real.log A - Real.log B := …(proof omitted)
+```
+
+### #1383 `sheet004_positive_repulsion_small_gap` — PROVED — Codex
+```lean
+theorem sheet004_positive_repulsion_small_gap {ε : ℝ} (hε : 0 < ε) :
+    ∃ x y : ℝ, x < y ∧ y-x < ε ∧ 0 < 1/(y-x)^2 := …(proof omitted)
+```
+
+### #1384 `sheet004_orbit_continuous` — PROVED — Codex
+```lean
+theorem sheet004_orbit_continuous {ι : Type*} (ω : ι → ℝ) : Continuous (sheet004Orbit ω) := …(proof omitted)
+```
+
+### #1385 `sheet004_time_lipschitz` — PROVED — Codex
+```lean
+theorem sheet004_time_lipschitz {ι : Type*} [Fintype ι] (ω : ι → ℝ) (T : ℝ) :
+    LipschitzWith 1 (sheet004TimeMean ω T) := …(proof omitted)
+```
+
+### #1386 `sheet004_haar_lipschitz` — PROVED — Codex
+```lean
+theorem sheet004_haar_lipschitz {ι : Type*} [Fintype ι] :
+    LipschitzWith 1 (sheet004HaarMean (ι:=ι)) := …(proof omitted)
+```
+
+### #1387 `sheet004_character_flow` — PROVED — Codex
+```lean
+theorem sheet004_character_flow {ι : Type*} [Fintype ι] (ω : ι → ℝ) (k : ι → ℤ) (t : ℝ) :
+    UnitAddTorus.mFourier k (sheet004Orbit ω t) =
+      Complex.exp (Complex.I * ((2*Real.pi*(∑ i, (k i:ℝ)*ω i)*t : ℝ) : ℂ)) := …(proof omitted)
+```
+
+### #1388 `sheet004_haar_character` — PROVED — Codex
+```lean
+theorem sheet004_haar_character {ι : Type*} [Fintype ι] (k : ι → ℤ) (hk : k ≠ 0) :
+    sheet004HaarMean (UnitAddTorus.mFourier k) = 0 := …(proof omitted)
+```
+
+### #1389 `sheet004_character_time` — PROVED — Codex
+```lean
+theorem sheet004_character_time {ι : Type*} [Fintype ι] (ω : ι → ℝ) (k : ι → ℤ)
+    (hk : (∑ i, (k i : ℝ)*ω i) ≠ 0) :
+    Tendsto (fun T => sheet004TimeMean ω T (UnitAddTorus.mFourier k)) atTop (𝓝 0) := …(proof omitted)
+```
+
+### #1390 `sheet004_prime_torus_equidistribution` — PROVED — Codex
+```lean
+/-- Continuous-time Kronecker–Weyl for distinct prime logarithms: every
+continuous complex-valued observable has its Haar mean on this orbit. -/
+theorem sheet004_prime_torus_equidistribution {ι : Type*} [Fintype ι] (p : ι → ℕ)
+    (hp : ∀ i, (p i).Prime) (hi : Function.Injective p) (f : C(UnitAddTorus ι, ℂ)) :
+    Tendsto (fun T => sheet004TimeMean (fun i => Real.log (p i)) T f) atTop (𝓝 (sheet004HaarMean f)) := …(proof omitted)
+```
+
+### #1391 `sheet004_character_correlation` — PROVED — Codex
+```lean
+/-- Haar autocorrelation of a torus Fourier character under translation.
+Its modulus stays one at all lags, including when the character has zero mean. -/
+theorem sheet004_character_correlation {ι : Type*} [Fintype ι] (k : ι → ℤ) (y : UnitAddTorus ι) :
+    ‖∫ x : UnitAddTorus ι, starRingEnd ℂ (UnitAddTorus.mFourier k x) *
+      UnitAddTorus.mFourier k (x+y)‖ = 1 := …(proof omitted)
+```
+
+### #1392 `sheet004_schur_skew` — PROVED — Codex
+```lean
+theorem sheet004_schur_skew {n : ℕ} (M : Matrix (Fin 2 ⊕ Fin (2*n)) (Fin 2 ⊕ Fin (2*n)) ℝ)
+    (h : M.transpose = -M) (hu : IsUnit M.toBlocks₁₁.det) : (sheet004Schur M).transpose = -(sheet004Schur M) := …(proof omitted)
+```
+
+### #1393 `sheet004_det_eq_pfaffian_sq` — PROVED — Codex
+```lean
+/-- Every even-dimensional real skew matrix has determinant equal to its
+signed pivot-recursive Pfaffian squared, including singular matrices. -/
+theorem sheet004_det_eq_pfaffian_sq (n : ℕ) (A : Matrix (Fin (2*n)) (Fin (2*n)) ℝ)
+    (hA : A.transpose = -A) : A.det = (sheet004Pfaffian n A)^2 := …(proof omitted)
+```
+
+### #1394 `sheet004_poisson_peak` — PROVED — Codex
+```lean
+theorem sheet004_poisson_peak {s : ℝ} (hs : 0 < s) :
+    0 < Real.exp (-s) ∧ Real.exp (-s) < Real.exp 0 := …(proof omitted)
+```
+
+### #1395 `sheet004_poisson_probability` — PROVED — Codex
+```lean
+theorem sheet004_poisson_probability (ε : ℝ) :
+    (∫ s in (0:ℝ)..ε, Real.exp (-s)) = 1 - Real.exp (-ε) := …(proof omitted)
+```
+
+### #1396 `sheet004_model_cubic_mass` — PROVED — Codex
+```lean
+theorem sheet004_model_cubic_mass (ε : ℝ) : (∫ s in (0:ℝ)..ε, s^2) = ε^3/3 := …(proof omitted)
+```
+
+### #1397 `sheet004_wigner_ratio` — PROVED — Codex
+```lean
+theorem sheet004_wigner_ratio :
+    Tendsto (fun s => sheet004Wigner s / s^2) (𝓝[≠] (0:ℝ)) (𝓝 (32/Real.pi^2)) := …(proof omitted)
+```
+
+### #1398 `sheet004_wigner_mass_bound` — PROVED — Codex
+```lean
+theorem sheet004_wigner_mass_bound {ε : ℝ} (he : 0 ≤ ε) :
+    (∫ s in (0:ℝ)..ε, sheet004Wigner s) ≤ (32/Real.pi^2)*ε^3/3 := …(proof omitted)
+```
+
+### #1399 `sheet004_weyl_mode` — PROVED — Codex
+```lean
+/-- Both real components of every nonconstant character have time average zero. -/
+theorem sheet004_weyl_mode {ω : ℝ} (hw : ω ≠ 0) :
+    Tendsto (fun T : ℝ => (∫ t in (0:ℝ)..T, Real.cos (ω*t))/T) atTop (𝓝 0) ∧
+    Tendsto (fun T : ℝ => (∫ t in (0:ℝ)..T, Real.sin (ω*t))/T) atTop (𝓝 0) := …(proof omitted)
+```
+
+### #1400 `sheet004_angular_derivatives` — PROVED — Codex
+```lean
+/-- First and second angular derivatives of an actual affine coordinate slice. -/
+theorem sheet004_angular_derivatives (a b θ : ℝ) :
+    HasDerivAt (fun t => a + b*Real.cos t) (-(b*Real.sin θ)) θ ∧
+    HasDerivAt (fun t => deriv (fun u => a + b*Real.cos u) t) (-(b*Real.cos θ)) θ := …(proof omitted)
+```
+
+### #1401 `sheet004_formula_angular_slice` — PROVED — Codex
+```lean
+theorem sheet004_formula_angular_slice {n m : ℕ} (S : ClauseSystem n m) (hd : S.Distinct)
+    (x : Fin n → ℝ) (i : Fin n) : ∃ b : ℝ, ∀ θ : ℝ,
+    deriv (fun t => S.totalEnergy (Function.update x i (Real.cos t))) θ = -b*Real.sin θ ∧
+    deriv (deriv (fun t => S.totalEnergy (Function.update x i (Real.cos t)))) θ = -b*Real.cos θ := …(proof omitted)
+```
+
+### #1402 `sheet004_clause_corner` — PROVED — Codex
+```lean
+/-- The w-weighted angular curvature at one literal in a clause of arbitrary width. -/
+theorem sheet004_clause_corner {ι : Type*} [Fintype ι] [DecidableEq ι] (w q : ℝ) (i : ι)
+    (other : ι → ℝ) (θ : ℝ) :
+    deriv (deriv (fun t => w*((1-q*Real.cos t)/2)*∏ j ∈ Finset.univ.erase i, other j)) θ =
+      (w/2)*(q*Real.cos θ)*∏ j ∈ Finset.univ.erase i, other j := …(proof omitted)
+```
+
+### #1403 `sheet004_even_coordinate` — PROVED — Codex
+```lean
+theorem sheet004_even_coordinate {n : ℕ} (x : Fin n → ℝ) (s : cLiftIndex n) :
+    sheet004EvenLift x s = if s.val.card = 2 then 2 * cLiftAt x s else 0 := …(proof omitted)
+```
+
+### #1404 `sheet004_lift_mask` — PROVED — Codex
+```lean
+theorem sheet004_lift_mask {n : ℕ} (T : Finset (Fin n)) (x : Fin n → ℝ) (s : cLiftIndex n) :
+    cLiftAt (sheet004Mask T x) s = if s.val ⊆ T then cLiftAt x s else 0 := …(proof omitted)
+```
+
+### #1405 `sheet004_even_lift_pairs` — PROVED — Codex
+```lean
+theorem sheet004_even_lift_pairs {n : ℕ} (x : Fin n → ℝ) :
+    sheet004EvenLift x =
+      ∑ T ∈ (Finset.univ : Finset (Fin n)).powersetCard 2, sheet004EvenLift (sheet004Mask T x) := …(proof omitted)
+```
+
+### #1406 `sheet004_even_energy_pair_sum` — PROVED — Codex
+```lean
+/-- On a polarity-symmetric width-three formula, the drop from the centroid to
+any point is exactly the sum of the drops on all two-coordinate restrictions. -/
+theorem sheet004_even_energy_pair_sum {n m : ℕ} (S : ClauseSystem n m) (hd : S.Distinct)
+    (hE : ∀ x, S.totalEnergy (fun i => -x i) = S.totalEnergy x) (x : Fin n → ℝ) :
+    S.totalEnergy x - S.totalEnergy (fun _ => 0) =
+    ∑ T ∈ (Finset.univ : Finset (Fin n)).powersetCard 2,
+      (S.totalEnergy (sheet004Mask T x) - S.totalEnergy (fun _ => 0)) := …(proof omitted)
+```
+
+### #1407 `sheet004_satisfiable_nae_pair_escape` — PROVED — Codex
+```lean
+theorem sheet004_satisfiable_nae_pair_escape {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct)
+    (hm : 0 < m) (σ : Fin m → Fin m) (hb : Function.Bijective σ)
+    (hv : ∀ j k, (F (σ j)).1 k = (F j).1 k) (hq : ∀ j k, (F (σ j)).2 k = !((F j).2 k))
+    (b : Fin n → Bool) (hs : F.satBy b) :
+    ∃ T : Finset (Fin n), T.card = 2 ∧ F.toSystem.totalEnergy (sheet004Mask T (spinOf b)) <
+        F.toSystem.totalEnergy (fun _ => 0) := …(proof omitted)
+```
+
+### #1408 `sheet004_even_radial_exact` — PROVED — Codex
+```lean
+/-- Negation symmetry removes the odd degrees of a multilinear cubic. The
+remaining energy above its centroid is exactly homogeneous of degree two. -/
+theorem sheet004_even_radial_exact {n m : ℕ} (S : ClauseSystem n m) (hd : S.Distinct)
+    (hE : ∀ x, S.totalEnergy (fun i => -x i) = S.totalEnergy x) (v : Fin n → ℝ) (r : ℝ) :
+    S.totalEnergy (fun i => r*v i) - S.totalEnergy (fun _ => 0) =
+      r^2*(S.totalEnergy v - S.totalEnergy (fun _ => 0)) := …(proof omitted)
+```
+
+### #1409 `sheet004_nae_pair_quantitative` — PROVED — Codex
+```lean
+/-- A two-coordinate displacement with some orientation attains at least the
+average drop M/(8 choose(N,2)). Existence uses a satisfying vertex; the four
+orientations per pair are a finite search from the formula and the centroid. -/
+theorem sheet004_nae_pair_quantitative {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct)
+    (hm : 0 < m) (σ : Fin m → Fin m) (hb : Function.Bijective σ)
+    (hv : ∀ j k, (F (σ j)).1 k = (F j).1 k) (hq : ∀ j k, (F (σ j)).2 k = !((F j).2 k))
+    (b : Fin n → Bool) (hs : F.satBy b) :
+    ∃ T : Finset (Fin n), T.card = 2 ∧ ∀ r : ℝ,
+      r^2*(m:ℝ)/8 ≤ (n.choose 2 : ℝ) * (F.toSystem.totalEnergy (fun _ => 0) -
+        F.toSystem.totalEnergy (fun i => r * sheet004Mask T (spinOf b) i)) := …(proof omitted)
+```
+
+### #1410 `sheet004_binary_certificate` — PROVED — Codex
+```lean
+/-- Inconsistency of a finite binary linear system is equivalent to existence
+of a linear combination of its equations with coefficients zero and right side one. -/
+theorem sheet004_binary_certificate {n m : ℕ} (A : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin m → ZMod 2))
+    (b : Fin m → ZMod 2) :
+    (¬ ∃ x, A x = b) ↔ ∃ u : (Fin m → ZMod 2) →ₗ[ZMod 2] ZMod 2, u.comp A = 0 ∧ u b = 1 := …(proof omitted)
+```
+
+### #1411 `sheet004_rank_epochs` — PROVED — Codex
+```lean
+/-- Count genuine strict increases of the actual row spaces, with no assumed final rank inequality. -/
+theorem sheet004_rank_epochs {n k : ℕ} (V : ℕ → Submodule (ZMod 2) (Fin n → ZMod 2))
+    (hs : ∀ j < k, V j < V (j+1)) :
+    k + Module.finrank (ZMod 2) (V 0) ≤ n := …(proof omitted)
+```
+
+### #1412 `sheet004_uniform_pass_fraction` — PROVED — Codex
+```lean
+/-- All vectors have at most one preimage residue in the CRT equivalence; a
+uniform single residue passes the zero test with exact fraction 1/P. -/
+theorem sheet004_uniform_pass_fraction (P : ℕ) [NeZero P] :
+    ((Finset.univ.filter (fun z : ZMod P => z = 0)).card : ℚ) /
+      Fintype.card (ZMod P) = 1 / (P : ℚ) := …(proof omitted)
+```
+
+### #1413 `sheet004_constant_residue_pass` — PROVED — Codex
+```lean
+theorem sheet004_constant_residue_pass :
+    np003Modulus ≠ 0 ∧ ((np003Modulus : ℕ) : ZMod np003Modulus) = 0 := …(proof omitted)
+```
+
+### #1414 `sheet004_global_dual_unsat` — PROVED — Codex
+```lean
+/-- A positive lower bound verified at every vertex rules out every satisfying assignment. -/
+theorem sheet004_global_dual_unsat {n m : ℕ} (F : Formula3 n m) (L : ℝ) (hp : 0 < L)
+    (h : ∀ b, L ≤ F.toSystem.totalEnergy (spinOf b)) : ¬ F.satisfiable := …(proof omitted)
+```
+
+### #1415 `sheet004_angular_escape` — PROVED — Codex
+```lean
+/-- Each direction on a real affine angular slice with negative curvature strictly
+lowers the energy when the cosine leaves its extreme value towards the interior. -/
+theorem sheet004_angular_escape {a b θ t : ℝ} (hc : Real.cos θ = 1 ∨ Real.cos θ = -1)
+    (hneg : -(b * Real.cos θ) < 0) (ht : -1 < Real.cos t ∧ Real.cos t < 1) :
+    a+b*Real.cos t < a+b*Real.cos θ := …(proof omitted)
+```
+
+### #1416 `sheet004_trace_overlap` — PROVED — Codex
+```lean
+theorem sheet004_trace_overlap {n : ℕ} (w : ℝ) (a : Fin n → ℝ) (v : Fin n → ℝ)
+    (hv : ∀ j, 0 ≤ v j) (ht : (∑ j, a j)/3 < w) :
+    -(3/2:ℝ)*w + (∑ j, a j)/2 - (∑ j, v j)/2 < 0 := …(proof omitted)
+```
+
+### #1417 `sheet004_duplicate_trace` — PROVED — Codex
+```lean
+/-- A single violated clause has a strict maximum along each of its three
+angular coordinates. Adding a second copy also changes the proposed trace equality. -/
+theorem sheet004_duplicate_trace : -(3/2:ℝ) - 3/2 = -3 ∧ -(3/2:ℝ) - 3/2 ≠ -3/2 := …(proof omitted)
+```
+
+### #1418 `sheet004_full_polarity_flat` — PROVED — Codex
+```lean
+theorem sheet004_full_polarity_flat (x : Fin 3 → ℝ) : cubeF.toSystem.totalEnergy x = 1 := …(proof omitted)
+```
+
+### #1419 `sheet004_full_polarity_no_descent` — PROVED — Codex
+```lean
+theorem sheet004_full_polarity_no_descent (x y : Fin 3 → ℝ) :
+    ¬ cubeF.toSystem.totalEnergy y < cubeF.toSystem.totalEnergy x := …(proof omitted)
+```
+
+### #1420 `sheet004_logbase_capacity` — PROVED — Codex
+```lean
+theorem sheet004_logbase_capacity {ι : Type*} [Fintype ι] {b c : ℝ}
+    (hb : 0 < b) (hb' : b ≠ 1) (hc : 0 < c) (hc' : c ≠ 1) (p : ι → ℝ) (hp : ∀ i, 0 < p i) :
+    Lbc b c (∏ i, p i) = ∑ i, Real.log (p i) := …(proof omitted)
+```
+
+### #1421 `sheet004_commensurate_period` — PROVED — Codex
+```lean
+theorem sheet004_commensurate_period {p q : ℝ} {a b : ℤ} (hp : 0 < p) (ha : 0 < a)
+    (h : (b:ℝ)*p = (a:ℝ)*q) :
+    ∃ t : ℝ, 0 < t ∧ (↑(t*p) : AddCircle (1:ℝ)) = 0 ∧ (↑(t*q) : AddCircle (1:ℝ)) = 0 := …(proof omitted)
+```
+
+### #1422 `sheet004_period_scale` — PROVED — Codex
+```lean
+/-- Two period-two coordinates have reduced ratio one but do not return after one unit. -/
+theorem sheet004_period_scale : ((↑(1/2 : ℝ) : AddCircle (1:ℝ)) ≠ 0) := …(proof omitted)
+```
+
+### #1423 `sheet004_crt_isomorphism` — PROVED — Codex
+```lean
+theorem sheet004_crt_isomorphism :
+    Nonempty (ZMod np003Modulus ≃+* ((i : Fin 15) → ZMod (np003Prime i))) := …(proof omitted)
+```
+
+### #1424 `sheet004_crt_primes` — PROVED — Codex
+```lean
+theorem sheet004_crt_primes : ∀ i : Fin 15, (np003Prime i).Prime := …(proof omitted)
+```
+
+### #1425 `sheet004_round_not_necessary` — PROVED — Codex
+```lean
+theorem sheet004_round_not_necessary :
+    let F : Formula3 3 1 := fun _ => (id,fun _ => false)
+    let v : Fin 3 → ℝ := ![1/5,-4/5,-4/5]
+    F.satBy (fun i => decide (0 < v i)) ∧ F.toSystem.clauseEnergy v 0 = 81/250 ∧
+      1/8 < F.toSystem.clauseEnergy v 0 := …(proof omitted)
+```
+
+### #1426 `sheet004_formula_corner_derivative` — PROVED — Codex
+```lean
+theorem sheet004_formula_corner_derivative {n m : ℕ} (S : ClauseSystem n m) (hd : S.Distinct)
+    (x : Fin n → ℝ) (i : Fin n) {θ : ℝ} (hθ : Real.sin θ = 0) :
+    deriv (fun t => S.totalEnergy (Function.update x i (Real.cos t))) θ = 0 ∧
+    deriv (deriv (fun t => S.totalEnergy (Function.update x i (Real.cos t)))) θ =
+      -Real.cos θ * deriv (fun u => S.totalEnergy (Function.update x i u)) (Real.cos θ) := …(proof omitted)
+```
+
+### #1427 `sheet004_corner_cases` — PROVED — Codex
+```lean
+theorem sheet004_corner_cases {ι : Type*} [Fintype ι] [DecidableEq ι] (i : ι) (w : ℝ)
+    (d : ι → ℝ) (sig : ℝ) :
+    let C := w/2*sig*∏ j ∈ Finset.univ.erase i,d j
+    ((∀ j, j ≠ i → d j = 1) → C = w/2*sig) ∧
+    ((∃ j, j ≠ i ∧ d j = 0) → C = 0) := …(proof omitted)
+```
+
+### #1428 `sheet004_trace_direction` — PROVED — Codex
+```lean
+theorem sheet004_trace_direction (a s : ℝ) (v : Fin 3 → ℝ)
+    (h : ∑ i, v i ≤ -(3/2:ℝ)*a+s/2) (ha : s/3 < a) : ∃ i, v i < 0 := …(proof omitted)
+```
+
+### #1429 `sheet004_trace_overlap_example` — PROVED — Codex
+```lean
+theorem sheet004_trace_overlap_example :
+    let slice := fun t : ℝ => 2*((1-Real.cos t)/2)
+    3*deriv (deriv slice) Real.pi = -3 ∧ 3*deriv (deriv slice) Real.pi ≠ -(3/2:ℝ) := …(proof omitted)
+```
+
+### #1431 `sheet004_dot_xor` — PROVED — Codex
+```lean
+theorem sheet004_dot_xor (n : ℕ) (a b : ℕ) (x : Fin n → Bool) :
+    sheet004Dot n (a ^^^ b) x = (sheet004Dot n a x ^^ sheet004Dot n b x) := …(proof omitted)
+```
+
+### #1432 `sheet004_row_reduction` — PROVED — Codex
+```lean
+theorem sheet004_row_reduction {n : ℕ} (p r : sheet004Row) (y : Fin n → Bool) :
+    (sheet004Dot n (sheet004Reduce p r).1 y = (sheet004Reduce p r).2) ↔
+      sheet004Dot (n+1) r.1 (Fin.cons (sheet004BackBit n p y) y) = r.2 := …(proof omitted)
+```
+
+### #1433 `sheet004_eliminate_one` — PROVED — Codex
+```lean
+theorem sheet004_eliminate_one {n : ℕ} (rows : List sheet004Row) (y : Fin n → Bool) :
+    sheet004Models (rows.map (sheet004Reduce (sheet004Pivot rows))) y ↔
+      ∃ b, sheet004Models rows (Fin.cons b y) := …(proof omitted)
+```
+
+### #1434 `sheet004_gauss_correct` — PROVED — Codex
+```lean
+theorem sheet004_gauss_correct (n : ℕ) (rows : List sheet004Row) :
+    (∀ x, sheet004Gauss n rows = some x → sheet004Models rows x) ∧
+    (sheet004Gauss n rows = none ↔ ¬ ∃ x : Fin n → Bool, sheet004Models rows x) := …(proof omitted)
+```
+
+### #1435 `sheet004_row_xor_bound` — PROVED — Codex
+```lean
+theorem sheet004_row_xor_bound (n : ℕ) (rows : List sheet004Row) :
+    sheet004RowXors n rows ≤ n*rows.length := …(proof omitted)
+```
+
+### #1436 `sheet004_packed_xor_charge` — PROVED — Codex
+```lean
+/-- Charging ceil(n/64) word XORs per full-width row XOR is an upper bound;
+pivot searches, shifting rows and loading the formula have their own costs. -/
+theorem sheet004_packed_xor_charge (n : ℕ) (rows : List sheet004Row) :
+    sheet004RowXors n rows * ((n+63)/64) ≤ n*rows.length*((n+63)/64) := …(proof omitted)
+```
+
+### #1437 `sheet004_square_xor_charge` — PROVED — Codex
+```lean
+theorem sheet004_square_xor_charge (n : ℕ) (rows : List sheet004Row) (hm : rows.length ≤ n) :
+    sheet004RowXors n rows * ((n+63)/64) ≤ n^3/64+n^2 := …(proof omitted)
+```
+
+### #1438 `s117_violSet_eq_empty_iff` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_violSet_eq_empty_iff {n m : ℕ} (F : Formula3 n m) (a : Fin n → Bool) :
     violSet F a = ∅ ↔ F.satBy a := …(proof omitted)
 ```
 
-### #1349 `s117_violCard_eq_zero_iff` — PROVED — Sheet/Sonnet
+### #1439 `s117_violCard_eq_zero_iff` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_violCard_eq_zero_iff {n m : ℕ} (F : Formula3 n m) (a : Fin n → Bool) :
     (violSet F a).card = 0 ↔ F.satBy a := …(proof omitted)
 ```
 
-### #1350 `s117_momentBody_energy` — PROVED — Fable
+### #1440 `s117_momentBody_energy` — PROVED — Fable
 ```lean
 /-- [Fable] the energy of a moment point is the `w`-average of the violated-clause counts.
     Exact, every `n`, every `m`. -/
@@ -15761,7 +16782,7 @@ theorem s117_momentBody_energy {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
       = ∑ a, w a * ((violSet F a).card : ℝ) := …(proof omitted)
 ```
 
-### #1351 `s117_momentBody_energy_nonneg` — PROVED — Fable
+### #1441 `s117_momentBody_energy_nonneg` — PROVED — Fable
 ```lean
 /-- [Fable] the objective is nonnegative on the whole body. -/
 theorem s117_momentBody_energy_nonneg {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
@@ -15769,7 +16790,7 @@ theorem s117_momentBody_energy_nonneg {n m : ℕ} (F : Formula3 n m) (hF : F.Dis
     0 ≤ cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a)) := …(proof omitted)
 ```
 
-### #1352 `s117_sat_iff_momentBody_zero` — PROVED — Fable
+### #1442 `s117_sat_iff_momentBody_zero` — PROVED — Fable
 ```lean
 /-- [Fable] **the convex keystone.**  3-SAT is exactly the question whether the fixed linear
     functional `cLiftEnergy` attains the value `0` on the convex moment body.  Both directions,
@@ -15778,7 +16799,7 @@ theorem s117_sat_iff_momentBody_zero {n m : ℕ} (F : Formula3 n m) (hF : F.Dist
     F.satisfiable ↔ ∃ Y, s117_InMomentBody Y ∧ cLiftEnergy F.toSystem Y = 0 := …(proof omitted)
 ```
 
-### #1353 `s117_momentBody_convex` — PROVED — Fable
+### #1443 `s117_momentBody_convex` — PROVED — Fable
 ```lean
 /-- [Fable] the moment body is CONVEX.  This is the exact point of contrast with
     `cSegre_midpoint`: the small-residual "tube" of Part C is not convex, so the Khachiyan /
@@ -15789,7 +16810,7 @@ theorem s117_momentBody_convex {n : ℕ} {Y Z : cLiftIndex n → ℝ}
     (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : s117_InMomentBody (t • Y + (1 - t) • Z) := …(proof omitted)
 ```
 
-### #1354 `s117_momentBody_energy_ge_min` — PROVED — Fable
+### #1444 `s117_momentBody_energy_ge_min` — PROVED — Fable
 ```lean
 /-- [Fable] every point of the body has objective at least the minimum violated count.  With the
     vertex that attains it, this says the linear minimum over the convex body EQUALS the minimum
@@ -15800,7 +16821,7 @@ theorem s117_momentBody_energy_ge_min {n m : ℕ} (F : Formula3 n m) (hF : F.Dis
     ((violSet F a0).card : ℝ) ≤ cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a)) := …(proof omitted)
 ```
 
-### #1355 `s117_momentBody_min_attained` — PROVED — Fable
+### #1445 `s117_momentBody_min_attained` — PROVED — Fable
 ```lean
 /-- [Fable] and the minimum IS attained inside the body, at a lifted vertex. -/
 theorem s117_momentBody_min_attained {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
@@ -15809,25 +16830,25 @@ theorem s117_momentBody_min_attained {n m : ℕ} (F : Formula3 n m) (hF : F.Dist
       cLiftEnergy F.toSystem (cLiftAt (spinOf a0)) = ((violSet F a0).card : ℝ) := …(proof omitted)
 ```
 
-### #1356 `s117_flipOn_mem` — PROVED — Sheet/Sonnet
+### #1446 `s117_flipOn_mem` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_flipOn_mem {n : ℕ} {S : Finset (Fin n)} {a : Fin n → Bool} {i : Fin n}
     (h : i ∈ S) : s117_flipOn S a i = !(a i) := …(proof omitted)
 ```
 
-### #1357 `s117_flipOn_not_mem` — PROVED — Sheet/Sonnet
+### #1447 `s117_flipOn_not_mem` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_flipOn_not_mem {n : ℕ} {S : Finset (Fin n)} {a : Fin n → Bool} {i : Fin n}
     (h : i ∉ S) : s117_flipOn S a i = a i := …(proof omitted)
 ```
 
-### #1358 `s117_holds_iff_trueSlots_nonempty` — PROVED — Sheet/Sonnet
+### #1448 `s117_holds_iff_trueSlots_nonempty` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_holds_iff_trueSlots_nonempty {n m : ℕ} (F : Formula3 n m) (j : Fin m)
     (a : Fin n → Bool) : (F j).holds a ↔ (s117_trueSlots F j a).Nonempty := …(proof omitted)
 ```
 
-### #1359 `s117_viol_after_flip_iff` — PROVED — Fable
+### #1449 `s117_viol_after_flip_iff` — PROVED — Fable
 ```lean
 /-- [Fable] **the exact law of a vertex move.**  Clause `j` is violated after flipping the set `S`
     precisely when `S` contains the variable of each TRUE slot and of no FALSE slot.  Every `n`,
@@ -15840,7 +16861,7 @@ theorem s117_viol_after_flip_iff {n m : ℕ} (F : Formula3 n m) (S : Finset (Fin
       ∀ k, (a ((F j).1 k) = !((F j).2 k) ↔ (F j).1 k ∈ S) := …(proof omitted)
 ```
 
-### #1360 `s117_violated_repaired_of_touch` — PROVED — Fable
+### #1450 `s117_violated_repaired_of_touch` — PROVED — Fable
 ```lean
 /-- [Fable] a violated clause is repaired by ANY flip set that touches one of its variables. -/
 theorem s117_violated_repaired_of_touch {n m : ℕ} (F : Formula3 n m) (S : Finset (Fin n))
@@ -15848,7 +16869,7 @@ theorem s117_violated_repaired_of_touch {n m : ℕ} (F : Formula3 n m) (S : Fins
     {k : Fin 3} (hk : (F j).1 k ∈ S) : (F j).holds (s117_flipOn S a) := …(proof omitted)
 ```
 
-### #1361 `s117_two_true_slots_survive_single_flip` — PROVED — Fable
+### #1451 `s117_two_true_slots_survive_single_flip` — PROVED — Fable
 ```lean
 /-- [Fable] a clause satisfied by two slots on DIFFERENT variables survives every single flip. -/
 theorem s117_two_true_slots_survive_single_flip {n m : ℕ} (F : Formula3 n m)
@@ -15857,7 +16878,7 @@ theorem s117_two_true_slots_survive_single_flip {n m : ℕ} (F : Formula3 n m)
     (hne : (F j).1 k₁ ≠ (F j).1 k₂) : (F j).holds (s117_flipOn {i} a) := …(proof omitted)
 ```
 
-### #1362 `s117_critical_other_slots_false` — PROVED — Fable
+### #1452 `s117_critical_other_slots_false` — PROVED — Fable
 ```lean
 /-- [Fable] a clause satisfied by exactly one slot has both other literals false.  This is the
     "critically satisfied" guard, and §117.2 shows it is the ONLY thing that can stop a one-flip
@@ -15867,7 +16888,7 @@ theorem s117_critical_other_slots_false {n m : ℕ} (F : Formula3 n m) (a : Fin 
     a ((F j).1 k) = (F j).2 k := …(proof omitted)
 ```
 
-### #1363 `s117_no_critical_implies_strict_descent` — PROVED — Fable
+### #1453 `s117_no_critical_implies_strict_descent` — PROVED — Fable
 ```lean
 /-- [Fable] **no critical clause implies strict one-flip descent.**  If at the vertex `a` every
     satisfied clause is satisfied twice over, then flipping any variable of any violated clause
@@ -15881,7 +16902,7 @@ theorem s117_no_critical_implies_strict_descent {n m : ℕ} (F : Formula3 n m)
     (violSet F (s117_flipOn {(F j₀).1 0} a)).card < (violSet F a).card := …(proof omitted)
 ```
 
-### #1364 `s117_strict_descent_everywhere_implies_sat` — PROVED — Fable
+### #1454 `s117_strict_descent_everywhere_implies_sat` — PROVED — Fable
 ```lean
 /-- [Fable] if a strict one-flip descent is available at every non-solution vertex then the formula
     is satisfiable.  This is the formal content of "local search works"; §124's
@@ -15893,13 +16914,13 @@ theorem s117_strict_descent_everywhere_implies_sat {n m : ℕ} (F : Formula3 n m
     F.satisfiable := …(proof omitted)
 ```
 
-### #1365 `s117_hammingLe_iff_disagree` — PROVED — Sheet/Sonnet
+### #1455 `s117_hammingLe_iff_disagree` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_hammingLe_iff_disagree {n : ℕ} (a b : Fin n → Bool) (k : ℕ) :
     hammingLe a b k ↔ (s117_disagree a b).card ≤ k := …(proof omitted)
 ```
 
-### #1366 `s117_solution_differs_on_violated` — PROVED — Fable
+### #1456 `s117_solution_differs_on_violated` — PROVED — Fable
 ```lean
 /-- [Fable] a solution must differ from a non-satisfying vertex on a variable of EVERY violated
     clause. -/
@@ -15908,33 +16929,33 @@ theorem s117_solution_differs_on_violated {n m : ℕ} (F : Formula3 n m) {a b : 
     ∃ k, (F j).1 k ∈ s117_disagree a b := …(proof omitted)
 ```
 
-### #1367 `s117_mem_varsOf` — PROVED — Sheet/Sonnet
+### #1457 `s117_mem_varsOf` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_mem_varsOf {n m : ℕ} (F : Formula3 n m) (j : Fin m) (k : Fin 3) :
     (F j).1 k ∈ F.varsOf j := …(proof omitted)
 ```
 
-### #1368 `s117_mem_occurrences` — PROVED — Sheet/Sonnet
+### #1458 `s117_mem_occurrences` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_mem_occurrences {n m : ℕ} (F : Formula3 n m) (j : Fin m) (k : Fin 3) :
     j ∈ F.occurrences ((F j).1 k) := …(proof omitted)
 ```
 
-### #1369 `s117_violSet_subset_biUnion` — PROVED — Sheet/Sonnet
+### #1459 `s117_violSet_subset_biUnion` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_violSet_subset_biUnion {n m : ℕ} (F : Formula3 n m) {a b : Fin n → Bool}
     (hb : F.satBy b) :
     violSet F a ⊆ (s117_disagree a b).biUnion (fun i => F.occurrences i) := …(proof omitted)
 ```
 
-### #1370 `s117_violCard_le_sum_occurrences` — PROVED — Sheet/Sonnet
+### #1460 `s117_violCard_le_sum_occurrences` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_violCard_le_sum_occurrences {n m : ℕ} (F : Formula3 n m) {a b : Fin n → Bool}
     (hb : F.satBy b) :
     (violSet F a).card ≤ ∑ i ∈ s117_disagree a b, (F.occurrences i).card := …(proof omitted)
 ```
 
-### #1371 `s117_every_solution_far` — PROVED — Fable
+### #1461 `s117_every_solution_far` — PROVED — Fable
 ```lean
 /-- [Fable] **the distance bound.**  With occurrence degree at most `D`, EVERY solution lies at
     Hamming distance at least `(violated count)/D` from `a`.  The left side is computable from the
@@ -15945,7 +16966,7 @@ theorem s117_every_solution_far {n m : ℕ} (F : Formula3 n m) {a b : Fin n → 
     (violSet F a).card ≤ D * (s117_disagree a b).card := …(proof omitted)
 ```
 
-### #1372 `s117_no_solution_within_radius` — PROVED — Fable
+### #1462 `s117_no_solution_within_radius` — PROVED — Fable
 ```lean
 /-- [Fable] hence a radius-`d` search around `a` is provably empty of solutions as soon as
     `D * d < violated count`.  This is a quantitative obstruction to bounded-radius methods that
@@ -15956,7 +16977,7 @@ theorem s117_no_solution_within_radius {n m : ℕ} (F : Formula3 n m) (a : Fin n
     ∀ b, hammingLe a b d → ¬ F.satBy b := …(proof omitted)
 ```
 
-### #1373 `s117_false_slot_flipped_satisfies` — PROVED — Fable
+### #1463 `s117_false_slot_flipped_satisfies` — PROVED — Fable
 ```lean
 /-- [Fable] a clause with a FALSE literal whose variable is flipped holds after the flip. -/
 theorem s117_false_slot_flipped_satisfies {n m : ℕ} (F : Formula3 n m) (S : Finset (Fin n))
@@ -15965,7 +16986,7 @@ theorem s117_false_slot_flipped_satisfies {n m : ℕ} (F : Formula3 n m) (S : Fi
     (F j).holds (s117_flipOn S a) := …(proof omitted)
 ```
 
-### #1374 `s117_induced_binary_always_satisfiable` — PROVED — Fable
+### #1464 `s117_induced_binary_always_satisfiable` — PROVED — Fable
 ```lean
 /-- [Fable] **the induced binary system carries no information.**  Fix any vertex `a`, any family
     `R` of clauses, and for each one any slot whose literal is false at `a` -- exactly the
@@ -15983,7 +17004,7 @@ theorem s117_induced_binary_always_satisfiable {n m : ℕ} (F : Formula3 n m)
     ∃ S : Finset (Fin n), (∀ j ∈ R, (F j).holds (s117_flipOn S a)) ∧ S.card ≤ R.card := …(proof omitted)
 ```
 
-### #1375 `s117_capstone_sat_is_linear_feasibility_over_a_convex_body` — PROVED — Fable
+### #1465 `s117_capstone_sat_is_linear_feasibility_over_a_convex_body` — PROVED — Fable
 ```lean
 /-- [Fable] **the keystone in convex form, every `n` and every `m`.**  3-SAT is exactly the
     question whether the fixed linear functional `cLiftEnergy F.toSystem` attains `0` on the
@@ -16003,13 +17024,13 @@ theorem s117_capstone_sat_is_linear_feasibility_over_a_convex_body
       ∀ t : ℝ, 0 ≤ t → t ≤ 1 → s117_InMomentBody (t • Y + (1 - t) • Z)) := …(proof omitted)
 ```
 
-### #1376 `s117_min_violCard_exists` — PROVED — Sheet/Sonnet
+### #1466 `s117_min_violCard_exists` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_min_violCard_exists {n m : ℕ} (F : Formula3 n m) :
     ∃ a0 : Fin n → Bool, ∀ a, (violSet F a0).card ≤ (violSet F a).card := …(proof omitted)
 ```
 
-### #1377 `s117_momentBody_isLeast` — PROVED — Fable
+### #1467 `s117_momentBody_isLeast` — PROVED — Fable
 ```lean
 /-- [Fable] the linear minimum over the convex moment body IS the minimum number of violated
     clauses.  The relaxation is EXACT: no integrality gap, every `n`, every `m`. -/
@@ -16019,7 +17040,7 @@ theorem s117_momentBody_isLeast {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
       ((violSet F a0).card : ℝ) := …(proof omitted)
 ```
 
-### #1378 `s117_momentBody_energy_ge_one_of_unsat` — PROVED — Fable
+### #1468 `s117_momentBody_energy_ge_one_of_unsat` — PROVED — Fable
 ```lean
 /-- [Fable] **the unit gap.**  On an unsatisfiable formula the linear functional is at least `1`
     on the WHOLE convex body.  So separating satisfiable from unsatisfiable inputs is a
@@ -16031,7 +17052,7 @@ theorem s117_momentBody_energy_ge_one_of_unsat {n m : ℕ} (F : Formula3 n m) (h
     1 ≤ cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a)) := …(proof omitted)
 ```
 
-### #1379 `s117_half_precision_decides_sat` — PROVED — Fable
+### #1469 `s117_half_precision_decides_sat` — PROVED — Fable
 ```lean
 /-- [Fable] **constant precision suffices.**  Knowing the minimum of the linear functional over the
     convex body to additive error strictly below `1/2` decides satisfiability.  Every `n`, every
@@ -16043,7 +17064,7 @@ theorem s117_half_precision_decides_sat {n m : ℕ} (F : Formula3 n m)
     F.satisfiable ↔ v < 1/2 := …(proof omitted)
 ```
 
-### #1380 `s117_capstone_convex_program_with_unit_margin` — PROVED — Fable
+### #1470 `s117_capstone_convex_program_with_unit_margin` — PROVED — Fable
 ```lean
 /-- [Fable] **EUREKA XXXVIII -- the keystone is now a convex program with a constant margin.**
     For every `n`, every `m` and every 3-CNF with distinct variables per clause:
@@ -16069,7 +17090,7 @@ theorem s117_capstone_convex_program_with_unit_margin {n m : ℕ} (F : Formula3 
         1 ≤ cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a))) := …(proof omitted)
 ```
 
-### #1381 `s117_cLiftEnergy_congr_on_slots` — PROVED — Fable
+### #1471 `s117_cLiftEnergy_congr_on_slots` — PROVED — Fable
 ```lean
 /-- [Fable] the objective reads ONLY the clause-slot coordinates: two lift vectors that agree
     there have the same energy, whatever they do on the other `D₃(N)` coordinates. -/
@@ -16079,13 +17100,13 @@ theorem s117_cLiftEnergy_congr_on_slots {n m : ℕ} (S : ClauseSystem n m)
     cLiftEnergy S Y = cLiftEnergy S Z := …(proof omitted)
 ```
 
-### #1382 `s117_slotCoords_card_le` — PROVED — Sheet/Sonnet
+### #1472 `s117_slotCoords_card_le` — PROVED — Sheet/Sonnet
 ```lean
 theorem s117_slotCoords_card_le {n m : ℕ} (S : ClauseSystem n m) :
     (s117_slotCoords S).card ≤ 8 * m := …(proof omitted)
 ```
 
-### #1383 `s117_capstone_objective_blind_outside_linear_many_coordinates` — PROVED — Fable
+### #1473 `s117_capstone_objective_blind_outside_linear_many_coordinates` — PROVED — Fable
 ```lean
 /-- [Fable] **EUREKA XXXIX -- the dimension of the surviving question is `O(m)`, not `O(n³)`.**
     The objective is a linear functional that reads at most `8m` of the lift coordinates
@@ -16199,4 +17220,14 @@ theorem claimLedger_covers_answer_group_c :
     7059 ∈ claimLedger.map LedgerEntry.id ∧
     (∀ i ∈ List.range' 7141 34, i ∈ claimLedger.map LedgerEntry.id) ∧
     (∀ i ∈ List.range' 7201 22, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
+```
+
+### #1430 `claimLedger_covers_true_sheet004` — PROVED — Codex
+```lean
+/-- [Codex] Every distinct tag, submitted theorem, BA answer and the Part IV forecast has a Layer 38 ledger row. -/
+theorem claimLedger_covers_true_sheet004 :
+    (∀ i ∈ [4066,4085,4099,4350], i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 4102 29, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 4201 20, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 4301 10, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
 ```

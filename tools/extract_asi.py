@@ -125,14 +125,47 @@ def extract(root, check):
                        ("ASI_OFFERED_THEOREMS", theorems), ("ASI_ANSWER_LOCATIONS", answers)):
         outputs[Path("ledger") / (name + ".jsonl")] = "".join(
             json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode()
-    part_c = [r for r in claims if Path(r["source"]).stem == "ASI_Answer_GroupC"]
-    if part_c:
+    for stem, label in (("ASI_Answer_GroupC", "C"), ("ASI_NP_Sheet_004", "004")):
+        selected = [row for row in claims if Path(row["source"]).stem == stem]
+        if not selected:
+            continue
         fields = ("occurrence", "claim", "repeat", "first_line", "last_line", "start_byte", "end_byte")
         lines = ["\t".join((*fields, "verbatim_json"))]
-        for row in part_c:
+        for row in selected:
             lines.append("\t".join([str(row[k]) for k in fields] +
                                    [json.dumps(row["verbatim"], ensure_ascii=False)]))
-        outputs[Path("ledger/claims_verbatim_C.tsv")] = ("\n".join(lines) + "\n").encode()
+        outputs[Path("ledger") / f"claims_verbatim_{label}.tsv"] = ("\n".join(lines) + "\n").encode()
+    sheet = root / "preserved/ASI_NP_Sheet_004.md"
+    if sheet.exists():
+        raw = sheet.read_bytes()
+        lines = raw.splitlines(keepends=True)
+        offsets = [0]
+        for line in lines:
+            offsets.append(offsets[-1] + len(line))
+        parts, questions, themes = [], [], []
+        for i, line in enumerate(lines):
+            for group, pattern in ((parts, rb"^# PART ([IV]+):"),
+                                   (questions, rb"^\d+\. \*\*`(BA-Q\d+) "),
+                                   (themes, rb"^### BREAKTHROUGH (\d+):")):
+                match = re.match(pattern, line)
+                if match:
+                    group.append((match[1].decode(), i))
+        def spans(starts, stop):
+            rows = []
+            for (name, start), (_, end) in zip(starts, starts[1:] + [("", stop)]):
+                chunk = raw[offsets[start]:offsets[end]]
+                rows.append(dict(label=name, first_line=start+1, last_line=end,
+                                 start_byte=offsets[start], end_byte=offsets[end],
+                                 sha256=hashlib.sha256(chunk).hexdigest()))
+            return rows
+        if [x[0] for x in parts] != ["I", "II", "III", "IV"] or len(themes) != 4 or len(questions) != 10:
+            raise ValueError("Incomplete Layer 38 structure")
+        structure = dict(source=sheet.relative_to(root).as_posix(),
+                         sections=spans([("opening", 0)] + parts, len(lines)),
+                         breakthroughs=spans(themes, parts[1][1]),
+                         answers=spans(questions, parts[2][1]))
+        outputs[Path("ledger/SHEET004_SOURCE_INDEX.json")] = (
+            json.dumps(structure, indent=2, ensure_ascii=False) + "\n").encode()
     for path, value in outputs.items():
         dest = root / path
         if check:
