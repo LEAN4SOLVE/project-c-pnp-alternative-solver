@@ -21939,6 +21939,871 @@ theorem s117_capstone_objective_blind_outside_linear_many_coordinates {n m : ℕ
 
 end
 
+/-! # §131 [Codex] Exact clause joins, interface cardinalities and symbolic messages. -/
+
+section
+/-- A binary join order for clause indices. Empty inputs are permitted. -/
+inductive ClauseJoin (m : ℕ) where
+  | empty
+  | leaf (j : Fin m)
+  | join (l r : ClauseJoin m)
+
+open ClauseJoin
+
+def ClauseJoin.clauses {m : ℕ} : ClauseJoin m → Finset (Fin m)
+  | .empty => ∅
+  | .leaf j => {j}
+  | .join l r => l.clauses ∪ r.clauses
+
+def ClauseJoin.vars {n m : ℕ} (F : Formula3 n m) : ClauseJoin m → Finset (Fin n)
+  | .empty => ∅
+  | .leaf j => F.varsOf j
+  | .join l r => l.vars F ∪ r.vars F
+
+def ClauseJoin.models {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (a : Finset (Fin n)) : Prop :=
+  ∀ j ∈ t.clauses, (F j).holds (fun i => decide (i ∈ a))
+
+theorem ClauseJoin.models_join {n m : ℕ} (F : Formula3 n m) (l r : ClauseJoin m) (a : Finset (Fin n)) :
+    (join l r).models F a ↔ l.models F a ∧ r.models F a := by
+  simp only [models,clauses,Finset.forall_mem_union]
+
+theorem ClauseJoin.slot_mem_vars {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m)
+    {j : Fin m} (hj : j ∈ t.clauses) (k : Fin 3) : (F j).1 k ∈ t.vars F := by
+  induction t with
+  | empty => simp [clauses] at hj
+  | leaf i =>
+    have e : j = i := by simpa [clauses] using hj
+    subst i
+    exact Finset.mem_image.mpr ⟨k,Finset.mem_univ _,rfl⟩
+  | join l r hl hr =>
+    rcases Finset.mem_union.mp hj with h|h
+    · exact Finset.mem_union_left _ (hl h)
+    · exact Finset.mem_union_right _ (hr h)
+
+theorem ClauseJoin.models_congr {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m)
+    {a b : Finset (Fin n)} (h : ∀ i ∈ t.vars F, i ∈ a ↔ i ∈ b) :
+    t.models F a ↔ t.models F b := by
+  unfold models Clause3.holds
+  constructor <;> intro ha j hj <;> obtain ⟨k,hk⟩ := ha j hj <;> refine ⟨k,?_⟩
+  · simpa only [h _ (slot_mem_vars F t hj k)] using hk
+  · simpa only [h _ (slot_mem_vars F t hj k)] using hk
+
+/-- Keep only pairwise-compatible boundary rows. Each row represents the set of
+true variables on its interface. -/
+def ClauseJoin.joinTables {n : ℕ} (L R K : Finset (Fin n)) (A B : Finset (Finset (Fin n))) :=
+  (((A ×ˢ B).filter (fun z => z.1 ∩ R = z.2 ∩ L)).image (fun z => (z.1 ∪ z.2) ∩ K))
+
+def ClauseJoin.table {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K : Finset (Fin n)) :
+    Finset (Finset (Fin n)) :=
+  match t with
+  | .empty => {∅}
+  | .leaf j => (((F.varsOf j).powerset.filter (fun a => (F j).holds (fun i => decide (i ∈ a)))).image
+      (fun a => a ∩ K))
+  | .join l r => joinTables (l.vars F) (r.vars F) K
+      (table F l (K ∪ r.vars F)) (table F r (K ∪ l.vars F))
+
+theorem ClauseJoin.joinTables_mem {n : ℕ} (L R K : Finset (Fin n)) (A B : Finset (Finset (Fin n))) (s) :
+    s ∈ joinTables L R K A B ↔ ∃ u ∈ A, ∃ v ∈ B, u ∩ R = v ∩ L ∧ (u ∪ v) ∩ K = s := by
+  simp [joinTables,Finset.mem_product, and_assoc]
+
+/-- Exact interface semantics, including variables shared by distant clauses
+and arbitrary repeated occurrences. The reverse direction combines two actual
+subproblem assignments using their agreement on the full intersection. -/
+theorem ClauseJoin.table_exact {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K s : Finset (Fin n)) :
+    s ∈ t.table F K ↔ ∃ a, t.models F a ∧ a ∩ (t.vars F ∩ K) = s := by
+  induction t generalizing K s with
+  | empty => simp [table,models,clauses,vars,eq_comm]
+  | leaf j =>
+    constructor
+    · intro h
+      obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp h
+      obtain ⟨hsub,hsat⟩ := Finset.mem_filter.mp hu
+      refine ⟨u,by simpa [models,clauses] using hsat,?_⟩
+      simp only [vars,← Finset.inter_assoc,Finset.inter_eq_left.mpr (Finset.mem_powerset.mp hsub)]
+    · rintro ⟨a,hm,rfl⟩
+      refine Finset.mem_image.mpr ⟨a ∩ F.varsOf j,Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr Finset.inter_subset_right,?_⟩,?_⟩
+      · have h := (models_congr F (.leaf j) (a:=a) (b:=a ∩ F.varsOf j) (by
+          intro i hi; simp [show i ∈ F.varsOf j from hi])).mp hm
+        simpa [models,clauses] using h
+      · exact Finset.inter_assoc _ _ _
+  | join l r il ir =>
+    let L := l.vars F
+    let R := r.vars F
+    change _ ∈ joinTables L R K _ _ ↔ _
+    rw [joinTables_mem]
+    constructor
+    · rintro ⟨u,hu,v,hv,heq,rfl⟩
+      obtain ⟨a,ha,eu⟩ := (il _ _).mp hu
+      obtain ⟨b,hb,ev⟩ := (ir _ _).mp hv
+      change a ∩ (L ∩ (K ∪ R)) = u at eu
+      change b ∩ (R ∩ (K ∪ L)) = v at ev
+      subst u; subst v
+      let c := (a ∩ L) ∪ (b ∩ R)
+      have agree (i) (hl : i ∈ L) (hr : i ∈ R) : i ∈ a ↔ i ∈ b := by
+        have eq := Finset.ext_iff.mp heq i
+        simpa [hl,hr] using eq
+      refine ⟨c,(models_join F l r c).mpr ⟨(models_congr F l ?_).mp ha,(models_congr F r ?_).mp hb⟩,?_⟩
+      · intro i hi
+        change i ∈ L at hi
+        by_cases hr : i ∈ R
+        · simp [c,hi,hr,agree i hi hr]
+        · simp [c,hi,hr]
+      · intro i hi
+        change i ∈ R at hi
+        by_cases hl : i ∈ L
+        · simp [c,hi,hl,agree i hl hi]
+        · simp [c,hi,hl]
+      · ext i
+        change i ∈ c ∩ ((L ∪ R) ∩ K) ↔ _
+        by_cases hl : i ∈ L <;> by_cases hr : i ∈ R <;> by_cases hk : i ∈ K <;> simp [c,hl,hr,hk]
+    · rintro ⟨a,hm,rfl⟩
+      obtain ⟨hl,hr⟩ := (models_join F l r a).mp hm
+      exact ⟨_,(il _ _).mpr ⟨a,hl,rfl⟩,_,(ir _ _).mpr ⟨a,hr,rfl⟩,
+        by ext i; simp [L,R]; tauto,
+        by ext i; simp [vars]; tauto⟩
+
+theorem ClauseJoin.root_decides {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m)
+    (cover : t.clauses = Finset.univ) : ∅ ∈ t.table F ∅ ↔ F.satisfiable := by
+  rw [table_exact]
+  constructor
+  · rintro ⟨a,h,_⟩
+    exact ⟨fun i => decide (i ∈ a),fun j => h j (cover ▸ Finset.mem_univ _)⟩
+  · rintro ⟨b,h⟩
+    refine ⟨trueSet b,?_,by simp⟩
+    intro j _
+    obtain ⟨k,hk⟩ := h j
+    refine ⟨k,?_⟩
+    simpa [trueSet] using hk
+
+theorem ClauseJoin.table_card_le {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K) :
+    (t.table F K).card ≤ 2^((t.vars F ∩ K).card) := by
+  rw [← Finset.card_powerset]
+  apply Finset.card_le_card
+  intro s hs
+  obtain ⟨a,_,rfl⟩ := (table_exact F t K s).mp hs
+  exact Finset.mem_powerset.mpr Finset.inter_subset_right
+
+/-- Width counts all variables visible to the outside at each node. -/
+def ClauseJoin.width {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K : Finset (Fin n)) : ℕ :=
+  match t with
+  | .empty => 0
+  | .leaf j => (F.varsOf j ∩ K).card
+  | .join l r => max ((l.vars F ∪ r.vars F) ∩ K).card
+      (max (width F l (K ∪ r.vars F)) (width F r (K ∪ l.vars F)))
+
+def ClauseJoin.nodes {m : ℕ} : ClauseJoin m → ℕ
+  | .empty | .leaf _ => 1
+  | .join l r => 1 + l.nodes + r.nodes
+
+theorem ClauseJoin.boundary_le_width {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K) :
+    (t.vars F ∩ K).card ≤ t.width F K := by
+  cases t <;> simp [vars,width]
+
+/-- Number of candidate rows at leaves plus candidate row pairs at joins. -/
+def ClauseJoin.candidates {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K : Finset (Fin n)) : ℕ :=
+  match t with
+  | .empty => 1
+  | .leaf j => (F.varsOf j).powerset.card
+  | .join l r => candidates F l (K ∪ r.vars F) + candidates F r (K ∪ l.vars F) +
+      (table F l (K ∪ r.vars F)).card * (table F r (K ∪ l.vars F)).card
+
+theorem ClauseJoin.candidate_bound {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K) (w : ℕ)
+    (hw : t.width F K ≤ w) : t.candidates F K ≤ t.nodes*(8+4^w) := by
+  induction t generalizing K with
+  | empty => simp only [candidates,nodes,one_mul]; exact (by decide : 1 ≤ 8).trans (Nat.le_add_right 8 _)
+  | leaf j =>
+    have hc : (F.varsOf j).card ≤ 3 := by
+      simpa [Formula3.varsOf] using Finset.card_image_le (f:=(F j).1) (s:=Finset.univ)
+    simpa only [candidates,nodes,one_mul,Finset.card_powerset] using (show 2^(F.varsOf j).card ≤ 8+4^w from
+      (Nat.pow_le_pow_right (n:=2) (by decide) hc).trans (by exact Nat.le_add_right 8 _))
+  | join l r il ir =>
+    simp only [width,max_le_iff] at hw
+    have hleft := il _ hw.2.1
+    have hright := ir _ hw.2.2
+    have cap (u : ClauseJoin m) (D : Finset (Fin n)) (h : u.width F D ≤ w) :
+        (u.table F D).card ≤ 2^w :=
+      (table_card_le F u D).trans (Nat.pow_le_pow_right (by decide) ((boundary_le_width F u D).trans h))
+    have hh := Nat.mul_le_mul (cap _ _ hw.2.1) (cap _ _ hw.2.2)
+    have eq : (2^w:ℕ)*2^w = 4^w := by rw [← mul_pow]; norm_num
+    rw [eq] at hh
+    simp only [candidates,nodes]
+    nlinarith
+
+
+
+/-- A canonical covering tree, independent of any proposed width heuristic. -/
+def ClauseJoin.chain {m : ℕ} : List (Fin m) → ClauseJoin m
+  | [] => .empty
+  | j :: js => .join (.leaf j) (chain js)
+
+theorem ClauseJoin.chain_clauses {m : ℕ} (js : List (Fin m)) : (chain js).clauses = js.toFinset := by
+  induction js with
+  | nil => rfl
+  | cons j js ih => simp [chain,clauses,ih]
+
+theorem ClauseJoin.chain_nodes {m : ℕ} (js : List (Fin m)) : (chain js).nodes = 2*js.length+1 := by
+  induction js with
+  | nil => rfl
+  | cons j js ih => simp [chain,nodes,ih]; omega
+
+def ClauseJoin.decideSAT {n m : ℕ} (F : Formula3 n m) : Bool :=
+  decide (∅ ∈ (chain (List.finRange m)).table F ∅)
+
+theorem ClauseJoin.decideSAT_spec {n m : ℕ} (F : Formula3 n m) : decideSAT F = true ↔ F.satisfiable := by
+  simp only [decideSAT,decide_eq_true_eq]
+  apply root_decides
+  ext; simp [chain_clauses]
+
+/-- Largest actual table encountered, allowing sparse tables on wide interfaces. -/
+def ClauseJoin.peak {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K : Finset (Fin n)) : ℕ :=
+  match t with
+  | .empty | .leaf _ => (t.table F K).card
+  | .join l r => max (t.table F K).card
+      (max (peak F l (K ∪ r.vars F)) (peak F r (K ∪ l.vars F)))
+
+theorem ClauseJoin.table_le_peak {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K) :
+    (t.table F K).card ≤ t.peak F K := by cases t <;> simp [peak]
+
+theorem ClauseJoin.candidates_of_peak {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K B)
+    (hB : t.peak F K ≤ B) : t.candidates F K ≤ t.nodes*(8+B^2) := by
+  induction t generalizing K with
+  | empty => simp only [candidates,nodes,one_mul]; exact (by decide : 1 ≤ 8).trans (Nat.le_add_right 8 _)
+  | leaf j =>
+    have hc : (F.varsOf j).card ≤ 3 := by
+      simpa [Formula3.varsOf] using Finset.card_image_le (f:=(F j).1) (s:=Finset.univ)
+    simpa only [candidates,nodes,one_mul,Finset.card_powerset] using
+      (Nat.pow_le_pow_right (n:=2) (by decide) hc).trans (Nat.le_add_right 8 (B^2))
+  | join l r il ir =>
+    simp only [peak,max_le_iff] at hB
+    have hl := il _ hB.2.1
+    have hr := ir _ hB.2.2
+    have hp := Nat.mul_le_mul ((table_le_peak F l _).trans hB.2.1) ((table_le_peak F r _).trans hB.2.2)
+    simp only [candidates,nodes]; nlinarith
+
+/-- An interface with no restrictions has exactly one row per assignment. -/
+theorem ClauseJoin.table_full_iff {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K) :
+    t.table F K = (t.vars F ∩ K).powerset ↔
+      ∀ s ⊆ t.vars F ∩ K, ∃ a, t.models F a ∧ a ∩ (t.vars F ∩ K) = s := by
+  constructor
+  · intro h s hs
+    apply (table_exact F t K s).1
+    rwa [h, Finset.mem_powerset]
+  · intro h
+    ext s
+    rw [table_exact,Finset.mem_powerset]
+    exact ⟨fun ⟨a,_,e⟩ => e ▸ Finset.inter_subset_right,h s⟩
+
+/-- A representation may retain symbolic descriptions of interfaces. These four
+local identities suffice to use it with any join order. -/
+structure ClauseMessages (n m : ℕ) (F : Formula3 n m) (S : Type) where
+  den : S → Finset (Finset (Fin n))
+  emptyMsg : S
+  leafMsg : Fin m → Finset (Fin n) → S
+  mergeMsg : Finset (Fin n) → Finset (Fin n) → Finset (Fin n) → S → S → S
+  accepts : S → Bool
+  empty_spec : den emptyMsg = {∅}
+  leaf_spec : ∀ j K, den (leafMsg j K) = (ClauseJoin.leaf j).table F K
+  merge_spec : ∀ L R K u v, den (mergeMsg L R K u v) = ClauseJoin.joinTables L R K (den u) (den v)
+  accepts_spec : ∀ u, accepts u = true ↔ ∅ ∈ den u
+
+def ClauseMessages.run {n m : ℕ} {F : Formula3 n m} {S : Type} (A : ClauseMessages n m F S)
+    (t : ClauseJoin m) (K : Finset (Fin n)) : S :=
+  match t with
+  | .empty => A.emptyMsg
+  | .leaf j => A.leafMsg j K
+  | .join l r => A.mergeMsg (l.vars F) (r.vars F) K (A.run l (K ∪ r.vars F)) (A.run r (K ∪ l.vars F))
+
+theorem ClauseMessages.run_exact {n m : ℕ} {F : Formula3 n m} {S : Type} (A : ClauseMessages n m F S)
+    (t : ClauseJoin m) (K) : A.den (A.run t K) = t.table F K := by
+  induction t generalizing K with
+  | empty => exact A.empty_spec
+  | leaf j => exact A.leaf_spec j K
+  | join l r il ir => simp only [run,table,A.merge_spec,il,ir]
+
+theorem ClauseMessages.root_decides {n m : ℕ} {F : Formula3 n m} {S : Type} (A : ClauseMessages n m F S)
+    (t : ClauseJoin m) (cover : t.clauses = Finset.univ) : A.accepts (A.run t ∅) = true ↔ F.satisfiable := by
+  rw [A.accepts_spec,A.run_exact,t.root_decides F cover]
+
+/-- Each clause has three distinct positive literals. A shared guard makes
+every assignment on the n private variables extendible. -/
+def joinGuardFormula (n : ℕ) : Formula3 (n+2) n := fun j =>
+  (![Fin.castAdd 2 j, Fin.natAdd n (0 : Fin 2), Fin.natAdd n (1 : Fin 2)],fun _ => false)
+
+def joinGuardCore (n : ℕ) : Finset (Fin (n+2)) := Finset.univ.image (Fin.castAdd 2)
+
+theorem joinGuard_distinct (n : ℕ) : (joinGuardFormula n).Distinct := by
+  intro j x y h
+  fin_cases x <;> fin_cases y <;> simp_all [joinGuardFormula,Fin.ext_iff] <;> omega
+
+theorem joinGuard_exponential_table (n : ℕ) :
+    ((ClauseJoin.chain (List.finRange n)).table (joinGuardFormula n) (joinGuardCore n)).card = 2^n := by
+  let t := ClauseJoin.chain (List.finRange n)
+  let F := joinGuardFormula n
+  let K := joinGuardCore n
+  let g := Fin.natAdd n (0 : Fin 2)
+  have sub : K ⊆ t.vars F := by
+    rintro i hi
+    obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hi
+    apply slot_mem_vars F t (j:=j) (k:=0)
+    simp [t,chain_clauses]
+  have eg : g ∉ K := by
+    intro hg
+    obtain ⟨j,_,he⟩ := Finset.mem_image.mp hg
+    have := congrArg Fin.val he
+    simp [g] at this
+    omega
+  have hc : (t.vars F ∩ K) = K := Finset.inter_eq_right.mpr sub
+  have et : t.table F K = (t.vars F ∩ K).powerset := by
+    apply (ClauseJoin.table_full_iff ..).2
+    intro s hs
+    rw [hc] at hs ⊢
+    refine ⟨insert g s,?_,?_⟩
+    · intro j _; exact ⟨1,by simp [F,joinGuardFormula,g]⟩
+    · ext i; by_cases h : i = g
+      · subst i; simp [eg,show g ∉ s from fun hg => eg (hs hg)]
+      · simp only [Finset.mem_inter,Finset.mem_insert,h,false_or]
+        exact ⟨And.left,fun hi => ⟨hi,hs hi⟩⟩
+  have inj : Function.Injective (Fin.castAdd 2 : Fin n → Fin (n+2)) :=
+    fun _ _ h => Fin.ext (congrArg (Fin.val : Fin (n+2) → ℕ) h)
+  change (t.table F K).card = _
+  rw [et,hc,Finset.card_powerset]
+  simp [K,joinGuardCore,Finset.card_image_of_injective _ inj]
+
+end
+
+/-! # §132 [Codex] Finite-radius search, complete failed trees and input-dependent centers. -/
+
+def radiusToggle {n : ℕ} (b : Fin n → Bool) (i : Fin n) := Function.update b i (!(b i))
+def radiusDiff {n : ℕ} (b a : Fin n → Bool) := Finset.univ.filter (fun i => b i ≠ a i)
+
+theorem radiusDiff_mem {n : ℕ} (b a : Fin n → Bool) (j) : j ∈ radiusDiff b a ↔ b j ≠ a j :=
+  ⟨fun h => (Finset.mem_filter.mp h).2,fun h => Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩⟩
+
+theorem radius_toggle_erase {n : ℕ} (b a : Fin n → Bool) (i) (h : b i ≠ a i) :
+    radiusDiff (radiusToggle b i) a = (radiusDiff b a).erase i := by
+  ext j
+  by_cases he : j=i
+  · subst j; cases hb : b i <;> cases ha : a i <;> simp_all [radiusDiff,radiusToggle]
+  · rw [Finset.mem_erase,radiusDiff_mem,radiusDiff_mem]
+    simp [radiusToggle,he]
+
+theorem radius_toggle_reach {n : ℕ} (b a : Fin n → Bool) (i d) (h : hammingLe (radiusToggle b i) a d) :
+    hammingLe b a (d+1) := by
+  have hs : radiusDiff b a ⊆ insert i (radiusDiff (radiusToggle b i) a) := by
+    intro j hj
+    by_cases he : j=i
+    · simp [he]
+    · apply Finset.mem_insert_of_mem
+      rw [radiusDiff_mem] at hj ⊢
+      simpa [radiusToggle,he] using hj
+  change (radiusDiff _ _).card ≤ _ at h ⊢
+  exact (Finset.card_le_card hs).trans ((Finset.card_insert_le ..).trans (by omega))
+
+def radiusConflict {n m : ℕ} (F : Formula3 n m) (b : Fin n → Bool) :=
+  (List.finRange m).find? (fun j => decide (¬ (F j).holds b))
+
+theorem radiusConflict_none {n m : ℕ} (F : Formula3 n m) (b) : radiusConflict F b = none ↔ F.satBy b := by
+  simp [radiusConflict,Formula3.satBy]
+
+theorem radiusConflict_some {n m : ℕ} (F : Formula3 n m) (b) {j} (h : radiusConflict F b = some j) :
+    ¬ (F j).holds b := by simpa using List.find?_some h
+
+/-- The same executable recursion reports both acceptance and visited nodes.
+It evaluates the whole three-child tree at an unresolved internal node. -/
+def radiusSolve {n m : ℕ} (F : Formula3 n m) (d : ℕ) (b : Fin n → Bool) : Bool × ℕ :=
+  match d with
+  | 0 => ((radiusConflict F b).isNone,1)
+  | d+1 => match radiusConflict F b with
+    | none => (true,1)
+    | some j =>
+      let sub := fun k : Fin 3 => radiusSolve F d (radiusToggle b ((F j).1 k))
+      (decide (∃ k, (sub k).1 = true),1+∑ k, (sub k).2)
+
+theorem radiusSolve_exact {n m : ℕ} (F : Formula3 n m) (d) (b) :
+    (radiusSolve F d b).1 = true ↔ ∃ a, F.satBy a ∧ hammingLe b a d := by
+  induction d generalizing b with
+  | zero =>
+    simp only [radiusSolve,Option.isNone_iff_eq_none,radiusConflict_none]
+    constructor
+    · exact fun h => ⟨b,h,by simp [hammingLe]⟩
+    · rintro ⟨a,h,ha⟩
+      have he : b=a := by
+        funext i
+        by_contra hn
+        have hm : i ∈ radiusDiff b a := by simp [radiusDiff,hn]
+        have hp := Finset.card_pos.mpr ⟨i,hm⟩
+        change (radiusDiff b a).card ≤ 0 at ha
+        omega
+      rwa [he]
+  | succ d ih =>
+    cases hc : radiusConflict F b with
+    | none => simp [radiusSolve,hc]; exact ⟨b,(radiusConflict_none F b).mp hc,by simp [hammingLe]⟩
+    | some j =>
+      simp only [radiusSolve,hc,decide_eq_true_eq]
+      constructor
+      · rintro ⟨k,h⟩
+        obtain ⟨a,ha,hd⟩ := (ih _).mp h
+        exact ⟨a,ha,radius_toggle_reach b a _ _ hd⟩
+      · rintro ⟨a,ha,hd⟩
+        obtain ⟨k,hk⟩ := ha j
+        let i := (F j).1 k
+        have hn : b i ≠ a i := fun he => (radiusConflict_some F b hc) ⟨k,he.trans hk⟩
+        refine ⟨k,(ih _).mpr ⟨a,ha,?_⟩⟩
+        change (radiusDiff (radiusToggle b i) a).card ≤ _
+        rw [radius_toggle_erase _ _ _ hn,Finset.card_erase_of_mem (by simp [radiusDiff,hn])]
+        exact Nat.sub_le_of_le_add hd
+
+def radiusFullNodes : ℕ → ℕ
+  | 0 => 1
+  | d+1 => 1+3*radiusFullNodes d
+
+theorem radiusFullNodes_exact (d) : 2*radiusFullNodes d+1 = 3^(d+1) := by
+  induction d with
+  | zero => rfl
+  | succ d ih => rw [radiusFullNodes,pow_succ]; omega
+
+theorem radiusSolve_nodes {n m : ℕ} (F : Formula3 n m) (d) (b) :
+    (radiusSolve F d b).2 ≤ radiusFullNodes d := by
+  induction d generalizing b with
+  | zero => rfl
+  | succ d ih =>
+    cases hc : radiusConflict F b with
+    | none => simp [radiusSolve,hc,radiusFullNodes]
+    | some j =>
+      simp only [radiusSolve,hc,radiusFullNodes]
+      apply Nat.add_le_add_left
+      simpa using Finset.sum_le_sum (s:=Finset.univ) (fun (k : Fin 3) _ => ih (radiusToggle b ((F j).1 k)))
+
+/-- Without a solution in the ball, all branches survive to the depth limit. -/
+theorem radiusSolve_nodes_of_failure {n m : ℕ} (F : Formula3 n m) (d) (b)
+    (hf : (radiusSolve F d b).1 = false) : (radiusSolve F d b).2 = radiusFullNodes d := by
+  induction d generalizing b with
+  | zero => rfl
+  | succ d ih =>
+    cases hc : radiusConflict F b with
+    | none => simp [radiusSolve,hc] at hf
+    | some j =>
+      simp only [radiusSolve,hc,decide_eq_false_iff_not] at hf
+      have h (k : Fin 3) : (radiusSolve F d (radiusToggle b ((F j).1 k))).1 = false := by
+        cases he : (radiusSolve F d (radiusToggle b ((F j).1 k))).1 with
+        | false => rfl
+        | true => exact (hf ⟨k,he⟩).elim
+      simp [radiusSolve,hc,radiusFullNodes,ih _ (h _)]
+
+theorem radiusSolve_all {n m : ℕ} (F : Formula3 n m) (b) : (radiusSolve F n b).1 = true ↔ F.satisfiable := by
+  rw [radiusSolve_exact]
+  exact ⟨fun ⟨a,ha,_⟩ => ⟨a,ha⟩,fun ⟨a,ha⟩ => ⟨a,ha,by
+    simpa [hammingLe] using Finset.card_le_card (Finset.filter_subset (fun i => b i ≠ a i) Finset.univ)⟩⟩
+
+theorem radiusSolve_capPrepared {G : ℕ} (s : Finset (Fin (G+1))) (d : ℕ) :
+    (radiusSolve (capTrap G) d (capPrepared G s)).1 = true ↔ G+2 ≤ s.card+d :=
+  (radiusSolve_exact ..).trans (capPrepared_solution_radius_iff ..)
+
+theorem radiusSolve_cap_full {G : ℕ} (s : Finset (Fin (G+1))) (d : ℕ) (h : s.card+d < G+2) :
+    2*(radiusSolve (capTrap G) d (capPrepared G s)).2+1 = 3^(d+1) := by
+  have hf : (radiusSolve (capTrap G) d (capPrepared G s)).1 = false := by
+    apply Bool.eq_false_iff.mpr
+    exact fun ht => (Nat.not_le_of_gt h) ((radiusSolve_capPrepared s d).mp ht)
+  rw [radiusSolve_nodes_of_failure _ _ _ hf,radiusFullNodes_exact]
+
+theorem radiusSolve_energy_one {n m : ℕ} (F : Formula3 n m) (b) (d)
+    (h : (violSet F b).card = 1) : (radiusSolve F d b).1 = true ↔
+      ∃ a, (violSet F a).card < (violSet F b).card ∧ hammingLe b a d := by
+  rw [radiusSolve_exact,h]
+  simp only [Nat.lt_one_iff]
+  constructor <;> rintro ⟨a,ha,hd⟩
+  · exact ⟨a,(s117_violCard_eq_zero_iff F a).2 ha,hd⟩
+  · exact ⟨a,(s117_violCard_eq_zero_iff F a).1 ha,hd⟩
+
+/-- A deterministic list of input-dependent start assignments suffices if its
+radius-d balls hit one solution of each satisfiable input. -/
+theorem radiusSolve_centers {n m : ℕ} (F : Formula3 n m) (d) (centers : List (Fin n → Bool))
+    (hit : F.satisfiable → ∃ b ∈ centers, ∃ a, F.satBy a ∧ hammingLe b a d) :
+    centers.any (fun b => (radiusSolve F d b).1) = true ↔ F.satisfiable := by
+  simp only [List.any_eq_true,radiusSolve_exact]
+  exact ⟨fun ⟨_,_,a,ha,_⟩ => ⟨a,ha⟩,hit⟩
+
+theorem radiusSolve_centers_cost {n m : ℕ} (F : Formula3 n m) (d) (centers : List (Fin n → Bool)) :
+    (centers.map (fun b => (radiusSolve F d b).2)).sum ≤ centers.length * radiusFullNodes d := by
+  induction centers with
+  | nil => simp
+  | cons b bs ih =>
+    simp only [List.map_cons,List.sum_cons,List.length_cons,Nat.succ_mul]
+    exact (Nat.add_le_add (radiusSolve_nodes F d b) ih).trans_eq (Nat.add_comm ..)
+
+/-! # §133 [Codex] The geometry of projected degree-three moments. -/
+
+noncomputable section
+open scoped BigOperators
+
+def pnpChar {n : ℕ} (s : cLiftIndex n) (a : Fin n → Bool) := cLiftAt (spinOf a) s
+
+def pnpEmpty (n : ℕ) : cLiftIndex n := ⟨∅,by simp⟩
+
+theorem pnpChar_empty {n : ℕ} (a : Fin n → Bool) : pnpChar (pnpEmpty n) a = 1 := by
+  simp [pnpChar,pnpEmpty,cLiftAt]
+
+theorem pnpChar_abs {n : ℕ} (s : cLiftIndex n) (a : Fin n → Bool) : |pnpChar s a| = 1 := by
+  have h (i : Fin n) : |spinOf a i| = 1 := by cases e : a i <;> simp [spinOf,e]
+  simp [pnpChar,cLiftAt,Finset.abs_prod,h]
+
+def pnpToggle {n : ℕ} (i : Fin n) (a : Fin n → Bool) := Function.update a i (!(a i))
+
+theorem pnpToggle_involutive {n : ℕ} (i : Fin n) : Function.Involutive (pnpToggle i) := by
+  intro a; funext j
+  by_cases h : j = i <;> simp [pnpToggle,h]
+
+theorem pnpChar_toggle {n : ℕ} (s : cLiftIndex n) (i : Fin n) (a : Fin n → Bool) :
+    pnpChar s (pnpToggle i a) = (if i ∈ s.val then -1 else 1)*pnpChar s a := by
+  have h (j : Fin n) : spinOf (pnpToggle i a) j = (if j=i then (-1:ℝ) else 1)*spinOf a j := by
+    by_cases he : j=i
+    · subst j; cases e : a i <;> simp [spinOf,pnpToggle,e]
+    · simp [spinOf,pnpToggle,he]
+  simp only [pnpChar,cLiftAt,h,Finset.prod_mul_distrib]
+  congr 1
+  by_cases hm : i ∈ s.val
+  · rw [← Finset.prod_erase_mul _ _ hm]
+    simp [hm, Finset.prod_eq_one (f:=fun j : Fin n => if j=i then (-1:ℝ) else 1)
+      (fun j (hj : j ∈ s.val.erase i) => by simp [(Finset.mem_erase.mp hj).1])]
+  · simp [hm,Finset.prod_eq_one (f:=fun j : Fin n => if j=i then (-1:ℝ) else 1)
+      (fun j (hj : j ∈ s.val) => by have hn : j ≠ i := fun h => hm (h ▸ hj); simp [hn])]
+
+theorem pnpChar_orthogonal {n : ℕ} (s t : cLiftIndex n) :
+    (∑ a : Fin n → Bool, pnpChar s a * pnpChar t a) = if s=t then (2:ℝ)^n else 0 := by
+  classical
+  by_cases he : s=t
+  · subst t
+    have h (a : Fin n → Bool) : pnpChar s a*pnpChar s a = 1 := by
+      have e := sq_abs (pnpChar s a); rw [pnpChar_abs] at e; nlinarith
+    simp [h,Fintype.card_pi]
+  · simp only [he, ↓reduceIte]
+    have hx : ¬ ∀ i, i ∈ s.val ↔ i ∈ t.val := fun h => he (Subtype.ext (Finset.ext h))
+    push Not at hx
+    obtain ⟨i,hi⟩ := hx
+    let f (a : Fin n → Bool) := pnpChar s a * pnpChar t a
+    have flip (a) : f (pnpToggle i a) = -f a := by
+      dsimp [f]; rw [pnpChar_toggle,pnpChar_toggle]
+      by_cases hs : i ∈ s.val <;> by_cases ht : i ∈ t.val <;> simp_all
+    have eq := Fintype.sum_bijective (pnpToggle i) (pnpToggle_involutive i).bijective
+      (fun a => -f a) f (fun a => (flip a).symm)
+    rw [Finset.sum_neg_distrib] at eq
+    change ∑ a, f a = 0
+    linarith
+
+theorem pnpChar_mean {n : ℕ} (s : cLiftIndex n) :
+    (∑ a, pnpChar s a) = if s = pnpEmpty n then (2:ℝ)^n else 0 := by
+  simpa [pnpChar_empty] using pnpChar_orthogonal s (pnpEmpty n)
+
+/-- Fourier inversion of prescribed moments on a distinct list of nonconstant
+coordinates. An l1 budget at most one makes the weights nonnegative. -/
+theorem pnpMoment_inner_l1 {n : ℕ} (D : Finset (cLiftIndex n)) (hD : pnpEmpty n ∉ D)
+    (y : cLiftIndex n → ℝ) (budget : ∑ s ∈ D, |y s| ≤ 1) :
+    ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ D, Y s = y s := by
+  classical
+  let N := (2:ℝ)^n
+  have hp : 0 < N := by dsimp [N]; positivity
+  let w (a : Fin n → Bool) := (1 + ∑ s ∈ D, y s * pnpChar s a)/N
+  have mean0 (s : cLiftIndex n) (hs : s ∈ D) : ∑ a, pnpChar s a = 0 := by
+    have hn : s ≠ pnpEmpty n := by rintro rfl; exact hD hs
+    simp [pnpChar_mean,hn]
+  have hw : s117_IsWeight w := by
+    constructor
+    · intro a
+      apply div_nonneg _ hp.le
+      have h := Finset.abs_sum_le_sum_abs (fun s => y s*pnpChar s a) D
+      simp only [abs_mul,pnpChar_abs,mul_one] at h
+      linarith [(abs_le.mp (h.trans budget)).1]
+    · simp only [w,← Finset.sum_div,Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,mul_one]
+      rw [Finset.sum_comm]
+      have z : ∑ s ∈ D, ∑ a, y s * pnpChar s a = 0 := Finset.sum_eq_zero
+        (fun s hs => by rw [← Finset.mul_sum,mean0 s hs,mul_zero])
+      simp [z,N,Fintype.card_pi, hp.ne']
+  refine ⟨_,⟨w,hw,rfl⟩,?_⟩
+  intro t ht
+  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  change ∑ a, w a*pnpChar t a = y t
+  have q (a : Fin n → Bool) : w a * pnpChar t a =
+      (pnpChar t a + ∑ s ∈ D, y s*(pnpChar s a*pnpChar t a))/N := by
+    dsimp only [w]
+    rw [div_mul_eq_mul_div,add_mul,one_mul,Finset.sum_mul]
+    simp only [mul_assoc]
+  simp_rw [q]
+  rw [← Finset.sum_div, Finset.sum_add_distrib, mean0 t ht,zero_add,Finset.sum_comm]
+  simp_rw [← Finset.mul_sum,pnpChar_orthogonal]
+  rw [Finset.sum_eq_single t]
+  · simp [N]
+  · intro s _ hst; simp [hst]
+  · exact fun hn => (hn ht).elim
+
+theorem pnpMoment_inner_box {n : ℕ} (D : Finset (cLiftIndex n)) (hD : pnpEmpty n ∉ D)
+    (y : cLiftIndex n → ℝ) (hy : ∀ s ∈ D, |y s| ≤ 1 / (D.card+1 : ℝ)) :
+    ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ D, Y s = y s := by
+  apply pnpMoment_inner_l1 D hD y
+  have h := Finset.sum_le_sum hy
+  rw [Finset.sum_const,nsmul_eq_mul] at h
+  apply h.trans
+  rw [mul_one_div, div_le_one (by positivity)]; linarith
+
+theorem pnpMoment_outer_box {n : ℕ} {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) (s) :
+    |Y s| ≤ 1 := by
+  obtain ⟨w,hw,rfl⟩ := hY
+  simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  have h (a : Fin n → Bool) : |w a*cLiftAt (spinOf a) s| = w a := by
+    rw [abs_mul, abs_of_nonneg (hw.1 a)]
+    change w a * |pnpChar s a| = _
+    rw [pnpChar_abs,mul_one]
+  simp_rw [h]; exact hw.2.le
+
+theorem pnpMoment_vertex {n : ℕ} (a : Fin n → Bool) : s117_InMomentBody (cLiftAt (spinOf a)) := by
+  classical
+  refine ⟨fun b => if b=a then 1 else 0,⟨fun b => by by_cases h : b=a <;> simp [h],by simp⟩,?_⟩
+  simp [Finset.sum_ite_eq',ite_smul]
+
+def pnpAllSigns {n : ℕ} (D : Finset (cLiftIndex n)) : Prop :=
+  ∀ z : cLiftIndex n → ℝ, (∀ s ∈ D, |z s| = 1) →
+    ∃ a, ∀ s ∈ D, pnpChar s a = z s
+
+theorem pnpAllSigns_empty (n : ℕ) : pnpAllSigns (∅ : Finset (cLiftIndex n)) :=
+  fun _ _ => ⟨fun _ => false,by simp⟩
+
+/-- Add a moment with one input bit unused by all moments already present. -/
+theorem pnpAllSigns_private_pivot {n : ℕ} {D : Finset (cLiftIndex n)} (hD : pnpAllSigns D)
+    (t : cLiftIndex n) (i : Fin n) (ht : i ∈ t.val) (hi : ∀ s ∈ D, i ∉ s.val) :
+    pnpAllSigns (insert t D) := by
+  intro z hz
+  obtain ⟨a,ha⟩ := hD z (fun s hs => hz s (Finset.mem_insert_of_mem hs))
+  by_cases he : pnpChar t a = z t
+  · exact ⟨a,fun s hs => (Finset.mem_insert.mp hs).elim (fun e => e ▸ he) (ha s)⟩
+  · refine ⟨pnpToggle i a,?_⟩
+    intro s hs
+    rcases Finset.mem_insert.mp hs with rfl|hs
+    · have e := congrArg (fun x : ℝ => x^2) (hz s (Finset.mem_insert_self ..))
+      have f := congrArg (fun x : ℝ => x^2) (pnpChar_abs s a)
+      simp only [sq_abs,one_pow] at e f
+      have d : (pnpChar s a-z s)*(pnpChar s a+z s) = 0 := by nlinarith
+      have q := (mul_eq_zero.mp d).resolve_left (sub_ne_zero.mpr he)
+      simp [pnpChar_toggle,ht]; linarith
+    · simp [pnpChar_toggle,hi s hs,ha s hs]
+
+/-- Every interior target is a convex combination of realizable sign corners. -/
+theorem pnpMoment_cube_of_allSigns {n : ℕ} (D : Finset (cLiftIndex n)) (corners : pnpAllSigns D)
+    (y : cLiftIndex n → ℝ) (hy : ∀ s ∈ D, |y s| ≤ 1) :
+    ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ D, Y s = y s := by
+  classical
+  have extend (U : Finset (cLiftIndex n)) : ∀ z : cLiftIndex n → ℝ,
+      (∀ s ∈ D, |z s| ≤ 1) → (∀ s ∈ D, s ∉ U → |z s| = 1) →
+      ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ D, Y s = z s := by
+    induction U using Finset.induction_on with
+    | empty =>
+      intro z _ hx
+      obtain ⟨a,ha⟩ := corners z (fun s hs => hx s hs (by simp))
+      exact ⟨_,pnpMoment_vertex a,ha⟩
+    | @insert t U _ ih =>
+      intro z hb hx
+      by_cases ht : t ∈ D
+      · have atSign (v : ℝ) (hv : |v| = 1) : ∃ Y, s117_InMomentBody Y ∧
+            ∀ s ∈ D, Y s = Function.update z t v s := by
+          apply ih
+          · intro s hs; by_cases h : s=t
+            · simpa [h] using hv.le
+            · simpa [h] using hb s hs
+          · intro s hs hu; by_cases h : s=t
+            · simpa [h] using hv
+            · simpa [h] using hx s hs (by simp [h,hu])
+        obtain ⟨A,hA,eA⟩ := atSign 1 (by norm_num)
+        obtain ⟨B,hB,eB⟩ := atSign (-1) (by norm_num)
+        let q := (1+z t)/2
+        have bounds := abs_le.mp (hb t ht)
+        refine ⟨_,s117_momentBody_convex hA hB (t:=q) (by dsimp [q]; linarith) (by dsimp [q]; linarith),?_⟩
+        intro s hs
+        simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul,eA s hs,eB s hs]
+        by_cases he : s=t <;> simp [he,q] <;> ring
+      · apply ih z hb
+        intro s hs hu
+        exact hx s hs (by simp [show s ≠ t from fun h => ht (h ▸ hs),hu])
+  exact extend D y hy (fun s hs h => (h hs).elim)
+
+/-- Every forbidden parity corner gives a linear separating inequality. -/
+theorem pnpMoment_forbidden_cut {n : ℕ} (T : Finset (cLiftIndex n)) (z : cLiftIndex n → ℝ)
+    (hz : ∀ s ∈ T, |z s| = 1) (miss : ∀ a, ∃ s ∈ T, pnpChar s a ≠ z s)
+    {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) :
+    2 ≤ ∑ s ∈ T, (1-z s*Y s) := by
+  obtain ⟨w,hw,rfl⟩ := hY
+  have cp (s) (hs : s ∈ T) (a : Fin n → Bool) : |z s*pnpChar s a| = 1 := by
+    rw [abs_mul,hz s hs,pnpChar_abs,mul_one]
+  have vertex (a : Fin n → Bool) : 2 ≤ ∑ s ∈ T, (1-z s*pnpChar s a) := by
+    obtain ⟨s,hs,hne⟩ := miss a
+    have ep := congrArg (fun x : ℝ => x^2) (hz s hs)
+    have ec := congrArg (fun x : ℝ => x^2) (pnpChar_abs s a)
+    simp only [sq_abs,one_pow] at ep ec
+    have alt : (pnpChar s a-z s)*(pnpChar s a+z s)=0 := by nlinarith
+    have same := (mul_eq_zero.mp alt).resolve_left (sub_ne_zero.mpr hne)
+    have h := Finset.single_le_sum (s:=T) (f:=fun r => 1-z r*pnpChar r a)
+      (fun r hr => sub_nonneg.mpr ((le_abs_self _).trans (cp r hr a).le)) hs
+    nlinarith [show z s*pnpChar s a = -(z s)^2 by rw [show pnpChar s a = -z s by linarith]; ring]
+  calc
+    2 = ∑ a, w a*2 := by rw [← Finset.sum_mul,hw.2,one_mul]
+    _ ≤ ∑ a, w a * ∑ s ∈ T, (1-z s*pnpChar s a) :=
+      Finset.sum_le_sum (fun a _ => mul_le_mul_of_nonneg_left (vertex a) (hw.1 a))
+    _ = _ := by
+      simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl; intro s _
+      simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
+      change ∑ a, w a*(1-z s*pnpChar s a) = 1-z s*∑ a, w a*pnpChar s a
+      simp only [mul_sub,mul_one,Finset.sum_sub_distrib,hw.2,Finset.mul_sum]
+      congr 1
+      apply Finset.sum_congr rfl; intros; ring
+
+theorem pnpMoment_cube_iff_allSigns {n : ℕ} (D : Finset (cLiftIndex n)) :
+    (∀ y : cLiftIndex n → ℝ, (∀ s ∈ D, |y s| ≤ 1) →
+      ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ D, Y s = y s) ↔ pnpAllSigns D := by
+  classical
+  refine ⟨?_,pnpMoment_cube_of_allSigns D⟩
+  intro h z hz
+  obtain ⟨Y,hY,hzY⟩ := h z (fun s hs => (hz s hs).le)
+  by_contra hn
+  push Not at hn
+  have cut := pnpMoment_forbidden_cut D z hz hn hY
+  have zz (s) (hs : s ∈ D) : 1-z s*Y s = 0 := by
+    rw [hzY s hs]
+    have h := congrArg (fun x : ℝ => x^2) (hz s hs); simp only [sq_abs,one_pow] at h; nlinarith
+  rw [Finset.sum_eq_zero zz] at cut
+  norm_num at cut
+
+def pnpSingleton {n : ℕ} (i : Fin n) : cLiftIndex n := ⟨{i},by simp⟩
+def pnpPair {n : ℕ} (i j : Fin n) : cLiftIndex n := ⟨{i,j},by
+  have h := Finset.card_insert_le i ({j} : Finset (Fin n))
+  simp at h ⊢; omega⟩
+
+/-- Boolean second moments recovered from spin moments, also on the diagonal. -/
+def pnpCorrelationMap {n : ℕ} (Y : cLiftIndex n → ℝ) (i j : Fin n) :=
+  (Y (pnpEmpty n)+Y (pnpSingleton i)+Y (pnpSingleton j)+
+    Y (if i=j then pnpEmpty n else pnpPair i j))/4
+
+def pnpBoolEntry {n : ℕ} (a : Fin n → Bool) (i j : Fin n) : ℝ := if a i && a j then 1 else 0
+
+theorem pnpCorrelation_vertex {n : ℕ} (a : Fin n → Bool) (i j) :
+    pnpCorrelationMap (cLiftAt (spinOf a)) i j = pnpBoolEntry a i j := by
+  by_cases he : i=j
+  · subst j; cases h : a i <;> norm_num [pnpCorrelationMap,pnpEmpty,pnpSingleton,cLiftAt,spinOf,pnpBoolEntry,h]
+  · cases h : a i <;> cases k : a j <;>
+      norm_num [pnpCorrelationMap,pnpEmpty,pnpPair,pnpSingleton,cLiftAt,spinOf,pnpBoolEntry,h,k,he]
+
+theorem pnpCorrelation_mixture {n : ℕ} (w : (Fin n → Bool) → ℝ) (i j) :
+    pnpCorrelationMap (∑ a, w a • cLiftAt (spinOf a)) i j = ∑ a, w a*pnpBoolEntry a i j := by
+  simp_rw [← pnpCorrelation_vertex _ i j]
+  simp only [pnpCorrelationMap,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,← Finset.sum_add_distrib]
+  rw [Finset.sum_div]
+  apply Finset.sum_congr rfl; intros; ring
+
+/-- The affine image is exactly the correlation polytope, represented by its
+finite convex combinations of Boolean rank-one matrices. -/
+theorem pnpCorrelation_image {n : ℕ} (Q : Fin n → Fin n → ℝ) :
+    (∃ Y, s117_InMomentBody Y ∧ pnpCorrelationMap Y = Q) ↔
+    ∃ w : (Fin n → Bool) → ℝ, s117_IsWeight w ∧ ∀ i j, Q i j = ∑ a, w a*pnpBoolEntry a i j := by
+  constructor
+  · rintro ⟨_,⟨w,hw,rfl⟩,rfl⟩
+    exact ⟨w,hw,pnpCorrelation_mixture w⟩
+  · rintro ⟨w,hw,h⟩
+    exact ⟨_,⟨w,hw,rfl⟩,by funext i j; rw [pnpCorrelation_mixture,h i j]⟩
+
+theorem pnpLiftEnergy_stability {n m : ℕ} (F : Formula3 n m) (Y Z : cLiftIndex n → ℝ)
+    (ε : ℝ) (close : ∀ s ∈ s117_slotCoords F.toSystem, |Y s-Z s| ≤ ε) :
+    |cLiftEnergy F.toSystem Y - cLiftEnergy F.toSystem Z| ≤ m*ε := by
+  let S := F.toSystem
+  have mag (j : Fin m) (k : Fin 3) : |-(S.q j k)| = 1 := by
+    cases h : (F j).2 k <;> simp [S,Formula3.toSystem,h]
+  have term (j : Fin m) (u : Finset (Fin 3)) :
+      |((∏ k ∈ u, -(S.q j k))/8)*(Y (cSlotIndex S j u)-Z (cSlotIndex S j u))| ≤ ε/8 := by
+    have mem : cSlotIndex S j u ∈ s117_slotCoords S :=
+      Finset.mem_image.mpr ⟨(j,u),Finset.mem_univ _,rfl⟩
+    rw [abs_mul,abs_div,Finset.abs_prod]
+    simp only [mag,Finset.prod_const_one]
+    linarith [close _ mem,show |(8:ℝ)|=8 by norm_num]
+  rw [← map_sub]
+  simp only [cLiftEnergy,LinearMap.sum_apply,LinearMap.smul_apply,LinearMap.proj_apply,Pi.sub_apply,smul_eq_mul]
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  calc
+    _ ≤ ∑ _j : Fin m, ∑ _u : Finset (Fin 3), ε/8 := Finset.sum_le_sum fun j _ =>
+      (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun u _ => term j u)
+    _ = _ := by simp; ring_nf; simp
+
+/-- Only relaxed points below the decision threshold need a nearby globally
+consistent moment vector. The polynomial denominator tolerates repeated active
+coordinates in different clauses. -/
+theorem pnpLowEnergy_relaxation_decides {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct)
+    (R : (cLiftIndex n → ℝ) → Prop)
+    (keep : ∀ Y, s117_InMomentBody Y → R Y)
+    (repair : ∀ Z, R Z → cLiftEnergy F.toSystem Z < 1/2 →
+      ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ s117_slotCoords F.toSystem,
+        |Y s-Z s| ≤ 1/(4*((m:ℝ)+1))) :
+    F.satisfiable ↔ ∃ Z, R Z ∧ cLiftEnergy F.toSystem Z < 1/2 := by
+  constructor
+  · intro hs
+    obtain ⟨Y,hY,e⟩ := (s117_sat_iff_momentBody_zero F hd).mp hs
+    exact ⟨Y,keep Y hY,by rw [e]; norm_num⟩
+  · rintro ⟨Z,hZ,hlo⟩
+    obtain ⟨Y,hY,hc⟩ := repair Z hZ hlo
+    have h := (abs_le.mp (pnpLiftEnergy_stability F Y Z _ hc)).2
+    have small : (m:ℝ)*(1/(4*((m:ℝ)+1))) < 1/4 := by
+      rw [mul_one_div,div_lt_div_iff₀ (by positivity) (by norm_num)]; linarith
+    by_contra hn
+    obtain ⟨w,hw,rfl⟩ := hY
+    linarith [s117_momentBody_energy_ge_one_of_unsat F hd hn hw.1 hw.2]
+
+theorem pnpRelaxed_min_precision (v vmin : ℝ) (sat : Prop) (yes : sat → vmin ≤ 0)
+    (no : ¬sat → 1/2 ≤ vmin) (approx : |v-vmin| ≤ 1/8) : sat ↔ v < 1/4 := by
+  obtain ⟨lo,hi⟩ := abs_le.mp approx
+  constructor
+  · intro h; linarith [yes h]
+  · intro h; by_contra hn; linarith [no hn]
+
+/-- A two-sided optimizer certificate avoids any assumption that the relaxed
+optimum is attained. Both guarantees use the same reported number. -/
+theorem pnpRelaxation_certificate_decides {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (R : (cLiftIndex n → ℝ) → Prop) (outer : ∀ Y, s117_InMomentBody Y → R Y)
+    (extendLow : ∀ Z, R Z → cLiftEnergy F.toSystem Z < 1/2 → ∃ Y, s117_InMomentBody Y ∧
+      ∀ s ∈ s117_slotCoords F.toSystem, |Y s-Z s| ≤ 1/(4*((m:ℝ)+1)))
+    (v : ℝ) (lower : ∀ Z, R Z → v-1/8 ≤ cLiftEnergy F.toSystem Z)
+    (upper : ∃ Z, R Z ∧ cLiftEnergy F.toSystem Z ≤ v+1/8) :
+    F.satisfiable ↔ v < 1/4 := by
+  constructor
+  · intro hs
+    obtain ⟨Y,hY,e⟩ := (s117_sat_iff_momentBody_zero F hF).mp hs
+    have h := lower Y (outer Y hY)
+    rw [e] at h
+    linarith
+  · intro h
+    obtain ⟨Z,hZ,he⟩ := upper
+    exact (pnpLowEnergy_relaxation_decides F hF R outer extendLow).2 ⟨Z,hZ,by linarith⟩
+
+end
+
+/-- Shared duplicate checker for ledger and registry IDs, using a bit mask. Sonnet 2026-11-27. -/
+def idsNoDupB : List Nat → Nat → Bool
+  | [], _ => true
+  | a :: l, m => (m.testBit a == false) && idsNoDupB l (m ||| 2 ^ a)
+
+/-- [Sonnet] The bit-mask test certifies pairwise distinct identifiers. -/
+theorem idsNoDupB_sound : ∀ (l : List Nat) (m : Nat), idsNoDupB l m = true →
+    l.Nodup ∧ ∀ x ∈ l, m.testBit x = false
+  | [], m, _ => ⟨List.nodup_nil, by simp⟩
+  | a :: l, m, h => by
+    simp only [idsNoDupB, Bool.and_eq_true, beq_iff_eq] at h
+    obtain ⟨ha, hl⟩ := h
+    obtain ⟨hnd, hx⟩ := idsNoDupB_sound l (m ||| 2 ^ a) hl
+    refine ⟨List.nodup_cons.2 ⟨fun hmem => ?_, hnd⟩, ?_⟩
+    · have := hx a hmem
+      rw [Nat.testBit_or, Nat.testBit_two_pow_self] at this
+      simp at this
+    · intro x hxm
+      rcases List.mem_cons.1 hxm with rfl | hxl
+      · exact ha
+      · have := hx x hxl
+        rw [Nat.testBit_or] at this
+        exact (Bool.or_eq_false_iff.mp this).1
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -23908,10 +24773,33 @@ def claimLedger : List LedgerEntry := [
   ⟨2046, openMatter, [],
     "Fable 2026-11-29T20:30:00Z (S117, THE SURVIVING KEYSTONE). Does the degree-at-most-three moment body of a 3-CNF admit a polynomial-time separation oracle? By rows 1832, 2041 and 2042 this single question now carries the whole of Path PNP-1 and Path PNP-3: the feasible set is convex, the objective is one fixed linear functional, the relaxation has no integrality gap, the margin between satisfiable and unsatisfiable is the constant 1, and the dimension is linear in the number of clauses. Compare assignment_integral_cost of S124, where exactly a polynomial-size description of the Birkhoff polytope is what lets a linear program decide an integral problem. NOTHING here is asserted false: this is recorded as open."⟩,
 
+  ⟨8001, proved, [``ClauseJoin.table_exact, ``ClauseJoin.root_decides, ``ClauseJoin.decideSAT_spec, ``ClauseJoin.chain_nodes],
+    "For every 3-CNF and covering binary join tree, compatible tables on shared variables decide satisfiability. The canonical chain has 2m+1 nodes, including the empty input."⟩,
+  ⟨8002, proved, [``ClauseJoin.table_card_le, ``ClauseJoin.candidate_bound, ``ClauseJoin.candidates_of_peak],
+    "A tree of t nodes and interface width w checks at most t(8+4^w) candidate rows or row pairs. If the largest actual table has B rows, t(8+B²) also suffices. These are combinatorial work counts."⟩,
+  ⟨8003, proved, [``ClauseJoin.table_full_iff, ``joinGuard_distinct, ``joinGuard_exponential_table],
+    "A distinct-variable satisfiable family with n private variables and two common guards has exactly 2^n explicit rows on the designated private-variable interface. This gives a representation-specific lower bound."⟩,
+  ⟨8004, proved, [``ClauseMessages.run_exact, ``ClauseMessages.root_decides],
+    "Any representation respecting empty, leaf, compatible join with projection, and root acceptance computes the exact answer, independently of its internal form. Its bit cost requires a separate bound."⟩,
+  ⟨8005, proved, [``radiusSolve_exact, ``radiusSolve_all, ``radiusSolve_energy_one, ``radiusSolve_nodes, ``radiusFullNodes_exact],
+    "The executable three-way conflict search is complete for the given Hamming ball. At energy one it detects precisely strict improvement. At radius n it decides 3-SAT. The full depth-d ternary tree has (3^(d+1)-1)/2 nodes."⟩,
+  ⟨8006, proved, [``radiusSolve_nodes_of_failure, ``radiusSolve_capPrepared, ``radiusSolve_cap_full],
+    "Every unsuccessful search visits that entire tree. For every prepared capTrap state it fails and attains the exact maximum precisely below its nearest-solution radius."⟩,
+  ⟨8007, proved, [``radiusSolve_centers, ``radiusSolve_centers_cost],
+    "A list of centers whose radius-d balls hit a solution on each satisfiable input decides SAT. Total search nodes are bounded by the number of centers times the full depth-d size. Generating such centers efficiently remains open."⟩,
+  ⟨8008, proved, [``pnpChar_orthogonal, ``pnpChar_mean, ``pnpMoment_inner_l1, ``pnpMoment_inner_box, ``pnpMoment_outer_box],
+    "Every projection on d distinct nonconstant spin monomials contains the unit l1 ball, hence the centered box of radius 1/(d+1), and lies in the unit box. The inner witness uses explicit nonnegative Fourier weights."⟩,
+  ⟨8009, proved, [``pnpMoment_cube_iff_allSigns, ``pnpAllSigns_private_pivot, ``pnpMoment_forbidden_cut],
+    "The projected body is the whole cube exactly when every sign corner is attainable. Successive private pivots suffice. Each unattainable sign pattern supplies a linear inequality with a two-unit gap at that corner."⟩,
+  ⟨8010, proved, [``pnpCorrelation_vertex, ``pnpCorrelation_mixture, ``pnpCorrelation_image],
+    "The full degree-three body projects exactly onto the Boolean correlation polytope, including diagonal entries. The published extension-complexity lower bound therefore applies to an explicit exact LP for the full body."⟩,
+  ⟨8011, proved, [``pnpLiftEnergy_stability, ``pnpLowEnergy_relaxation_decides, ``pnpRelaxed_min_precision, ``pnpRelaxation_certificate_decides],
+    "Active-coordinate error at most epsilon changes the objective by at most m*epsilon. An outer relaxation with a global extension within 1/(4(m+1)) for each relaxed point below one half suffices to decide the input. The existence and bit cost of a uniform relaxation remain open."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
-theorem claimLedger_ids_nodup : (claimLedger.map LedgerEntry.id).Nodup := by decide +kernel
+theorem claimLedger_ids_nodup : (claimLedger.map LedgerEntry.id).Nodup :=
+  (idsNoDupB_sound _ 0 (by decide +kernel)).1
 
 /-- Every CLAIM id 1..40 of the sheet has a ledger entry. -/
 theorem claimLedger_covers_claims_1_to_40 :
@@ -25446,6 +26334,63 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1471, ``s117_cLiftEnergy_congr_on_slots),
   (1472, ``s117_slotCoords_card_le),
   (1473, ``s117_capstone_objective_blind_outside_linear_many_coordinates),
+  (1474, ``ClauseJoin.models_join),
+  (1475, ``ClauseJoin.slot_mem_vars),
+  (1476, ``ClauseJoin.models_congr),
+  (1477, ``ClauseJoin.joinTables_mem),
+  (1478, ``ClauseJoin.table_exact),
+  (1479, ``ClauseJoin.root_decides),
+  (1480, ``ClauseJoin.table_card_le),
+  (1481, ``ClauseJoin.boundary_le_width),
+  (1482, ``ClauseJoin.candidate_bound),
+  (1483, ``ClauseJoin.chain_clauses),
+  (1484, ``ClauseJoin.chain_nodes),
+  (1485, ``ClauseJoin.decideSAT_spec),
+  (1486, ``ClauseJoin.table_le_peak),
+  (1487, ``ClauseJoin.candidates_of_peak),
+  (1488, ``ClauseJoin.table_full_iff),
+  (1489, ``ClauseMessages.run_exact),
+  (1490, ``ClauseMessages.root_decides),
+  (1491, ``joinGuard_distinct),
+  (1492, ``joinGuard_exponential_table),
+  (1493, ``radiusDiff_mem),
+  (1494, ``radius_toggle_erase),
+  (1495, ``radius_toggle_reach),
+  (1496, ``radiusConflict_none),
+  (1497, ``radiusConflict_some),
+  (1498, ``radiusSolve_exact),
+  (1499, ``radiusFullNodes_exact),
+  (1500, ``radiusSolve_nodes),
+  (1501, ``radiusSolve_nodes_of_failure),
+  (1502, ``radiusSolve_all),
+  (1503, ``radiusSolve_capPrepared),
+  (1504, ``radiusSolve_cap_full),
+  (1505, ``radiusSolve_energy_one),
+  (1506, ``radiusSolve_centers),
+  (1507, ``radiusSolve_centers_cost),
+  (1508, ``pnpChar_empty),
+  (1509, ``pnpChar_abs),
+  (1510, ``pnpToggle_involutive),
+  (1511, ``pnpChar_toggle),
+  (1512, ``pnpChar_orthogonal),
+  (1513, ``pnpChar_mean),
+  (1514, ``pnpMoment_inner_l1),
+  (1515, ``pnpMoment_inner_box),
+  (1516, ``pnpMoment_outer_box),
+  (1517, ``pnpMoment_vertex),
+  (1518, ``pnpAllSigns_empty),
+  (1519, ``pnpAllSigns_private_pivot),
+  (1520, ``pnpMoment_cube_of_allSigns),
+  (1521, ``pnpMoment_forbidden_cut),
+  (1522, ``pnpMoment_cube_iff_allSigns),
+  (1523, ``pnpCorrelation_vertex),
+  (1524, ``pnpCorrelation_mixture),
+  (1525, ``pnpCorrelation_image),
+  (1526, ``pnpLiftEnergy_stability),
+  (1527, ``pnpLowEnergy_relaxation_decides),
+  (1528, ``pnpRelaxed_min_precision),
+  (1530, ``pnpRelaxation_certificate_decides),
+  (1529, ``idsNoDupB_sound),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -25464,33 +26409,9 @@ def theoremRegistry : List (Nat × Lean.Name) := [
 /-- Statement inventory for incomplete proofs. The strict whole-module audit rejects any such dependency. -/
 def openMatterRegistry : List Lean.Name := []
 
-/-- Linear-time duplicate check with a Nat bit-mask (kernel GMP arithmetic); replaces the quadratic `List.Nodup` decision
-    procedure, which ran out of memory at ~1060 registry entries.  Sonnet 2026-11-27. -/
-def idsNoDupB : List Nat → Nat → Bool
-  | [], _ => true
-  | a :: l, m => (m.testBit a == false) && idsNoDupB l (m ||| 2 ^ a)
-
-theorem idsNoDupB_sound : ∀ (l : List Nat) (m : Nat), idsNoDupB l m = true →
-    l.Nodup ∧ ∀ x ∈ l, m.testBit x = false
-  | [], m, _ => ⟨List.nodup_nil, by simp⟩
-  | a :: l, m, h => by
-    simp only [idsNoDupB, Bool.and_eq_true, beq_iff_eq] at h
-    obtain ⟨ha, hl⟩ := h
-    obtain ⟨hnd, hx⟩ := idsNoDupB_sound l (m ||| 2 ^ a) hl
-    refine ⟨List.nodup_cons.2 ⟨fun hmem => ?_, hnd⟩, ?_⟩
-    · have := hx a hmem
-      rw [Nat.testBit_or, Nat.testBit_two_pow_self] at this
-      simp at this
-    · intro x hxm
-      rcases List.mem_cons.1 hxm with rfl | hxl
-      · exact ha
-      · have := hx x hxl
-        rw [Nat.testBit_or] at this
-        exact (Bool.or_eq_false_iff.mp this).1
-
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 1470 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 1527 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

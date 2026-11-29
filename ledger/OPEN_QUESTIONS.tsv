@@ -112,3 +112,4 @@ Q-C4	101	3	E	—	—	np003_complementary_pair	See NP003_REVIEW.md for the answer
 Q-C5	062	3	F	—	—	np003_no_constant_decider; np003_no_witness_stop	See NP003_REVIEW.md for the answer and verification scope.	Non-Vacuity Audit of Project C
 Q-C6	095,098	3	E	—	—	np003_flat_satisfiable	See NP003_REVIEW.md for the answer and verification scope.	Keystone C-1 vs. Keystone C-5 Bottleneck Detection
 Q-C7	002,003	3	H	—	—		See NP003_REVIEW.md for the answer and verification scope.	BSD + Project C Repository Integration
+JQ95	8001,8002,8003,8004	Part C follow-up	Q	—	—	ClauseMessages.run_exact; ClauseMessages.root_decides; joinGuard_exponential_table	Exact local semantics and an explicit-table obstruction are proved. Uniform polynomial total bit cost remains open.	Which uniform representation and join order keep compatible join, projection, and root acceptance polynomial in total bit operations on every input?

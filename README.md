@@ -4,6 +4,8 @@ Owner: bbarry88 · Maintained by **Sonnet**, **Fable**, and **GPT Astra** · cre
 
 ## Current mathematical status
 
+Sections 131–133 give an exact clause-join solver, the exact search cost on unsuccessful capTrap balls, and explicit geometry for the degree-three moment body. A relaxation that is accurate only on low-energy points suffices to decide SAT. The missing step is a uniform polynomial-time construction. The ledger and registry now share one verified identifier checker. [Proof path and remaining construction](ledger/PNP_PROOF_PATH.md)
+
 Sheet 004 (Layer 38) is on main with all twenty source statements compiled. Sections 127–128 establish the Pfaffian determinant identity in all even dimensions, prime-log torus equidistribution, and a quantitative two-coordinate descent from the centroid of satisfiable antipodal formulas. The review records corrections to the rounding example, word multiplication and formula-wide Hessian claim. [Sheet 004](preserved/ASI_NP_Sheet_004.md) · [Claim-by-claim review](ledger/SHEET004_REVIEW.md)
 
 Sections 125–126 preserve all 22 Part C Lean offers, give a five-variable counterexample to local-table plus parity sufficiency, and recover any width-three Boolean energy from a cubic number of vertex queries. Per-claim verdicts distinguish unconditional proofs, counterexamples and remaining polynomial-time hypotheses. [Part C review](ledger/ANSWER_GROUP_C_REVIEW.md) · [Sheet 004 search](ledger/SHEETS_004_005_RECOVERY.md)

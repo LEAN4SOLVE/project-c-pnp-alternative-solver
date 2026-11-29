@@ -1,20 +1,20 @@
 # Claims ledger for the preserved ASI sheets and answer groups
 
-Generated 2026-11-29T20:30:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-29T09:25:34Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 404 |
+| proved | 415 |
 | partlyProved | 107 |
 | provedRefined | 68 |
 | openMatter | 41 |
 | receipt | 36 |
 | definitionEncoded | 22 |
 | refuted | 14 |
-| **total entries** | **692** |
+| **total entries** | **703** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1497,6 +1497,22 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 2045 | `provedRefined` | `s117_induced_binary_always_satisfiable`, `s117_false_slot_flipped_satisfies` | Fable 2026-11-29T20:30:00Z (S117.4). THE INDUCED BINARY SYSTEM OF B-151, B-152 AND B-153 CARRIES NO INFORMATION. Fix any vertex, any family R of clauses and for each one any slot whose literal is false there, which is exactly the situation after one flip exposes the guards. Then ONE monotone flip set of size at most R.card satisfies every clause of R at once, by inspection. So the satisfiability of the induced binary instance is a theorem about no formula in particular: it holds for every input, every vertex and every choice of guards, and therefore certifies nothing and cannot carry the polynomial-time claim those items place on it. The 2-SAT or SCC solve is being handed an instance that is always satisfiable; the entire difficulty sits in the clauses OUTSIDE R that the same flip set breaks, which those items never account for. This sharpens the partly proved verdicts on 7151, 7152 and 7153 without contradicting them. |
 | 2046 | `openMatter` | — | Fable 2026-11-29T20:30:00Z (S117, THE SURVIVING KEYSTONE). Does the degree-at-most-three moment body of a 3-CNF admit a polynomial-time separation oracle? By rows 1832, 2041 and 2042 this single question now carries the whole of Path PNP-1 and Path PNP-3: the feasible set is convex, the objective is one fixed linear functional, the relaxation has no integrality gap, the margin between satisfiable and unsatisfiable is the constant 1, and the dimension is linear in the number of clauses. Compare assignment_integral_cost of S124, where exactly a polynomial-size description of the Birkhoff polytope is what lets a linear program decide an integral problem. NOTHING here is asserted false: this is recorded as open. |
 
+## Clause interfaces, radius search and moment geometry (§131–§133)
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 8001 | `proved` | `ClauseJoin.table_exact`, `ClauseJoin.root_decides`, `ClauseJoin.decideSAT_spec`, `ClauseJoin.chain_nodes` | For every 3-CNF and covering binary join tree, compatible tables on shared variables decide satisfiability. The canonical chain has 2m+1 nodes, including the empty input. |
+| 8002 | `proved` | `ClauseJoin.table_card_le`, `ClauseJoin.candidate_bound`, `ClauseJoin.candidates_of_peak` | A tree of t nodes and interface width w checks at most t(8+4^w) candidate rows or row pairs. If the largest actual table has B rows, t(8+B²) also suffices. These are combinatorial work counts. |
+| 8003 | `proved` | `ClauseJoin.table_full_iff`, `joinGuard_distinct`, `joinGuard_exponential_table` | A distinct-variable satisfiable family with n private variables and two common guards has exactly 2^n explicit rows on the designated private-variable interface. This gives a representation-specific lower bound. |
+| 8004 | `proved` | `ClauseMessages.run_exact`, `ClauseMessages.root_decides` | Any representation respecting empty, leaf, compatible join with projection, and root acceptance computes the exact answer, independently of its internal form. Its bit cost requires a separate bound. |
+| 8005 | `proved` | `radiusSolve_exact`, `radiusSolve_all`, `radiusSolve_energy_one`, `radiusSolve_nodes`, `radiusFullNodes_exact` | The executable three-way conflict search is complete for the given Hamming ball. At energy one it detects precisely strict improvement. At radius n it decides 3-SAT. The full depth-d ternary tree has (3^(d+1)-1)/2 nodes. |
+| 8006 | `proved` | `radiusSolve_nodes_of_failure`, `radiusSolve_capPrepared`, `radiusSolve_cap_full` | Every unsuccessful search visits that entire tree. For every prepared capTrap state it fails and attains the exact maximum precisely below its nearest-solution radius. |
+| 8007 | `proved` | `radiusSolve_centers`, `radiusSolve_centers_cost` | A list of centers whose radius-d balls hit a solution on each satisfiable input decides SAT. Total search nodes are bounded by the number of centers times the full depth-d size. Generating such centers efficiently remains open. |
+| 8008 | `proved` | `pnpChar_orthogonal`, `pnpChar_mean`, `pnpMoment_inner_l1`, `pnpMoment_inner_box`, `pnpMoment_outer_box` | Every projection on d distinct nonconstant spin monomials contains the unit l1 ball, hence the centered box of radius 1/(d+1), and lies in the unit box. The inner witness uses explicit nonnegative Fourier weights. |
+| 8009 | `proved` | `pnpMoment_cube_iff_allSigns`, `pnpAllSigns_private_pivot`, `pnpMoment_forbidden_cut` | The projected body is the whole cube exactly when every sign corner is attainable. Successive private pivots suffice. Each unattainable sign pattern supplies a linear inequality with a two-unit gap at that corner. |
+| 8010 | `proved` | `pnpCorrelation_vertex`, `pnpCorrelation_mixture`, `pnpCorrelation_image` | The full degree-three body projects exactly onto the Boolean correlation polytope, including diagonal entries. The published extension-complexity lower bound therefore applies to an explicit exact LP for the full body. |
+| 8011 | `proved` | `pnpLiftEnergy_stability`, `pnpLowEnergy_relaxation_decides`, `pnpRelaxed_min_precision`, `pnpRelaxation_certificate_decides` | Active-coordinate error at most epsilon changes the objective by at most m*epsilon. An outer relaxation with a global extension within 1/(4(m+1)) for each relaxed point below one half suffices to decide the input. The existence and bit cost of a uniform relaxation remain open. |
+
 ## Layer 38 Sheet 004 tagged claims
 
 | id | status | Lean | status note |
@@ -1695,4 +1711,4 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 1603 | `proved` | `radialW`, `radialBridge`, `radialBridge_mono`, `totalEnergy_le_radialBridge`, `radialBridge_eq_totalEnergy_of_boolVertex`, `qr_bridge_answer`, `radial_shift_no_escape_at_vertex`, `flipTrap_radial_trap`, `sum_sq_le_card_of_inBox`, `sum_sq_eq_card_of_boolVertex`, `inBox_update_three` | Fable 2026-11-26T02:05:00Z (§99). MATTER, Sonnet's question Q-r: is there a monotone quantity that combines the radial     escape of Sheet 003 claims 086 to 090 with a decrease of the CLAUSE energy? ANSWERED, and PROVED both ways.     The quantity exists and is unique up to its additive constant: Phi = radialW + (lambda/2)*N decreases exactly     when radialW does, dominates the clause energy at every box point, agrees with it at every Boolean vertex, and     Phi < 1 certifies satisfiability outright for distinct systems. But the radial descent that was to drive it     cannot start at a boundary trap: at a Boolean vertex the radial term is at its box MAXIMUM N, so no box point     of no-lower clause energy has lower radialW, and the all-false vertex of the satisfiable flipTrap is a local     minimum of radialW against every at-most-three-coordinate box move, for every lambda >= 0. The bridge was     never the obstruction; the escape is. |
 
 ---
-Signed: Sonnet · 2026-11-29T20:30:00Z
+Signed: Codex · 2026-11-29T09:25:34Z

@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-29T20:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1470 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-29T09:25:34Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1527 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -2494,6 +2494,211 @@ def s117_slotCoords {n m : ℕ} (S : ClauseSystem n m) : Finset (cLiftIndex n) :
 ```
 
 ```lean
+/-- A binary join order for clause indices. Empty inputs are permitted. -/
+inductive ClauseJoin (m : ℕ) where
+  | empty
+  | leaf (j : Fin m)
+  | join (l r : ClauseJoin m)
+```
+
+```lean
+def ClauseJoin.clauses {m : ℕ} : ClauseJoin m → Finset (Fin m)
+  | .empty => ∅
+  | .leaf j => {j}
+  | .join l r => l.clauses ∪ r.clauses
+```
+
+```lean
+def ClauseJoin.vars {n m : ℕ} (F : Formula3 n m) : ClauseJoin m → Finset (Fin n)
+  | .empty => ∅
+  | .leaf j => F.varsOf j
+  | .join l r => l.vars F ∪ r.vars F
+```
+
+```lean
+def ClauseJoin.models {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (a : Finset (Fin n)) : Prop :=
+  ∀ j ∈ t.clauses, (F j).holds (fun i => decide (i ∈ a))
+```
+
+```lean
+/-- Keep only pairwise-compatible boundary rows. Each row represents the set of
+true variables on its interface. -/
+def ClauseJoin.joinTables {n : ℕ} (L R K : Finset (Fin n)) (A B : Finset (Finset (Fin n))) :=
+  (((A ×ˢ B).filter (fun z => z.1 ∩ R = z.2 ∩ L)).image (fun z => (z.1 ∪ z.2) ∩ K))
+```
+
+```lean
+def ClauseJoin.table {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K : Finset (Fin n)) :
+    Finset (Finset (Fin n)) :=
+  match t with
+  | .empty => {∅}
+  | .leaf j => (((F.varsOf j).powerset.filter (fun a => (F j).holds (fun i => decide (i ∈ a)))).image
+      (fun a => a ∩ K))
+  | .join l r => joinTables (l.vars F) (r.vars F) K
+      (table F l (K ∪ r.vars F)) (table F r (K ∪ l.vars F))
+```
+
+```lean
+/-- Width counts all variables visible to the outside at each node. -/
+def ClauseJoin.width {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K : Finset (Fin n)) : ℕ :=
+  match t with
+  | .empty => 0
+  | .leaf j => (F.varsOf j ∩ K).card
+  | .join l r => max ((l.vars F ∪ r.vars F) ∩ K).card
+      (max (width F l (K ∪ r.vars F)) (width F r (K ∪ l.vars F)))
+```
+
+```lean
+def ClauseJoin.nodes {m : ℕ} : ClauseJoin m → ℕ
+  | .empty | .leaf _ => 1
+  | .join l r => 1 + l.nodes + r.nodes
+```
+
+```lean
+/-- Number of candidate rows at leaves plus candidate row pairs at joins. -/
+def ClauseJoin.candidates {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K : Finset (Fin n)) : ℕ :=
+  match t with
+  | .empty => 1
+  | .leaf j => (F.varsOf j).powerset.card
+  | .join l r => candidates F l (K ∪ r.vars F) + candidates F r (K ∪ l.vars F) +
+      (table F l (K ∪ r.vars F)).card * (table F r (K ∪ l.vars F)).card
+```
+
+```lean
+/-- A canonical covering tree, independent of any proposed width heuristic. -/
+def ClauseJoin.chain {m : ℕ} : List (Fin m) → ClauseJoin m
+  | [] => .empty
+  | j :: js => .join (.leaf j) (chain js)
+```
+
+```lean
+def ClauseJoin.decideSAT {n m : ℕ} (F : Formula3 n m) : Bool :=
+  decide (∅ ∈ (chain (List.finRange m)).table F ∅)
+```
+
+```lean
+/-- Largest actual table encountered, allowing sparse tables on wide interfaces. -/
+def ClauseJoin.peak {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K : Finset (Fin n)) : ℕ :=
+  match t with
+  | .empty | .leaf _ => (t.table F K).card
+  | .join l r => max (t.table F K).card
+      (max (peak F l (K ∪ r.vars F)) (peak F r (K ∪ l.vars F)))
+```
+
+```lean
+/-- A representation may retain symbolic descriptions of interfaces. These four
+local identities suffice to use it with any join order. -/
+structure ClauseMessages (n m : ℕ) (F : Formula3 n m) (S : Type) where
+  den : S → Finset (Finset (Fin n))
+  emptyMsg : S
+  leafMsg : Fin m → Finset (Fin n) → S
+  mergeMsg : Finset (Fin n) → Finset (Fin n) → Finset (Fin n) → S → S → S
+  accepts : S → Bool
+  empty_spec : den emptyMsg = {∅}
+  leaf_spec : ∀ j K, den (leafMsg j K) = (ClauseJoin.leaf j).table F K
+  merge_spec : ∀ L R K u v, den (mergeMsg L R K u v) = ClauseJoin.joinTables L R K (den u) (den v)
+  accepts_spec : ∀ u, accepts u = true ↔ ∅ ∈ den u
+```
+
+```lean
+def ClauseMessages.run {n m : ℕ} {F : Formula3 n m} {S : Type} (A : ClauseMessages n m F S)
+    (t : ClauseJoin m) (K : Finset (Fin n)) : S :=
+  match t with
+  | .empty => A.emptyMsg
+  | .leaf j => A.leafMsg j K
+  | .join l r => A.mergeMsg (l.vars F) (r.vars F) K (A.run l (K ∪ r.vars F)) (A.run r (K ∪ l.vars F))
+```
+
+```lean
+/-- Each clause has three distinct positive literals. A shared guard makes
+every assignment on the n private variables extendible. -/
+def joinGuardFormula (n : ℕ) : Formula3 (n+2) n := fun j =>
+  (![Fin.castAdd 2 j, Fin.natAdd n (0 : Fin 2), Fin.natAdd n (1 : Fin 2)],fun _ => false)
+```
+
+```lean
+def joinGuardCore (n : ℕ) : Finset (Fin (n+2)) := Finset.univ.image (Fin.castAdd 2)
+```
+
+```lean
+def radiusToggle {n : ℕ} (b : Fin n → Bool) (i : Fin n) := Function.update b i (!(b i))
+```
+
+```lean
+def radiusDiff {n : ℕ} (b a : Fin n → Bool) := Finset.univ.filter (fun i => b i ≠ a i)
+```
+
+```lean
+def radiusConflict {n m : ℕ} (F : Formula3 n m) (b : Fin n → Bool) :=
+  (List.finRange m).find? (fun j => decide (¬ (F j).holds b))
+```
+
+```lean
+/-- The same executable recursion reports both acceptance and visited nodes.
+It evaluates the whole three-child tree at an unresolved internal node. -/
+def radiusSolve {n m : ℕ} (F : Formula3 n m) (d : ℕ) (b : Fin n → Bool) : Bool × ℕ :=
+  match d with
+  | 0 => ((radiusConflict F b).isNone,1)
+  | d+1 => match radiusConflict F b with
+    | none => (true,1)
+    | some j =>
+      let sub := fun k : Fin 3 => radiusSolve F d (radiusToggle b ((F j).1 k))
+      (decide (∃ k, (sub k).1 = true),1+∑ k, (sub k).2)
+```
+
+```lean
+def radiusFullNodes : ℕ → ℕ
+  | 0 => 1
+  | d+1 => 1+3*radiusFullNodes d
+```
+
+```lean
+def pnpChar {n : ℕ} (s : cLiftIndex n) (a : Fin n → Bool) := cLiftAt (spinOf a) s
+```
+
+```lean
+def pnpEmpty (n : ℕ) : cLiftIndex n := ⟨∅,by simp⟩
+```
+
+```lean
+def pnpToggle {n : ℕ} (i : Fin n) (a : Fin n → Bool) := Function.update a i (!(a i))
+```
+
+```lean
+def pnpAllSigns {n : ℕ} (D : Finset (cLiftIndex n)) : Prop :=
+  ∀ z : cLiftIndex n → ℝ, (∀ s ∈ D, |z s| = 1) →
+    ∃ a, ∀ s ∈ D, pnpChar s a = z s
+```
+
+```lean
+def pnpSingleton {n : ℕ} (i : Fin n) : cLiftIndex n := ⟨{i},by simp⟩
+```
+
+```lean
+def pnpPair {n : ℕ} (i j : Fin n) : cLiftIndex n := ⟨{i,j},by
+  have h := Finset.card_insert_le i ({j} : Finset (Fin n))
+  simp at h ⊢; omega⟩
+```
+
+```lean
+/-- Boolean second moments recovered from spin moments, also on the diagonal. -/
+def pnpCorrelationMap {n : ℕ} (Y : cLiftIndex n → ℝ) (i j : Fin n) :=
+  (Y (pnpEmpty n)+Y (pnpSingleton i)+Y (pnpSingleton j)+
+    Y (if i=j then pnpEmpty n else pnpPair i j))/4
+```
+
+```lean
+def pnpBoolEntry {n : ℕ} (a : Fin n → Bool) (i j : Fin n) : ℝ := if a i && a j then 1 else 0
+```
+
+```lean
+/-- Shared duplicate checker for ledger and registry IDs, using a bit mask. Sonnet 2026-11-27. -/
+def idsNoDupB : List Nat → Nat → Bool
+  | [], _ => true
+  | a :: l, m => (m.testBit a == false) && idsNoDupB l (m ||| 2 ^ a)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -4457,6 +4662,28 @@ def claimLedger : List LedgerEntry := [
   ⟨2046, openMatter, [],
     "Fable 2026-11-29T20:30:00Z (S117, THE SURVIVING KEYSTONE). Does the degree-at-most-three moment body of a 3-CNF admit a polynomial-time separation oracle? By rows 1832, 2041 and 2042 this single question now carries the whole of Path PNP-1 and Path PNP-3: the feasible set is convex, the objective is one fixed linear functional, the relaxation has no integrality gap, the margin between satisfiable and unsatisfiable is the constant 1, and the dimension is linear in the number of clauses. Compare assignment_integral_cost of S124, where exactly a polynomial-size description of the Birkhoff polytope is what lets a linear program decide an integral problem. NOTHING here is asserted false: this is recorded as open."⟩,
 
+  ⟨8001, proved, [``ClauseJoin.table_exact, ``ClauseJoin.root_decides, ``ClauseJoin.decideSAT_spec, ``ClauseJoin.chain_nodes],
+    "For every 3-CNF and covering binary join tree, compatible tables on shared variables decide satisfiability. The canonical chain has 2m+1 nodes, including the empty input."⟩,
+  ⟨8002, proved, [``ClauseJoin.table_card_le, ``ClauseJoin.candidate_bound, ``ClauseJoin.candidates_of_peak],
+    "A tree of t nodes and interface width w checks at most t(8+4^w) candidate rows or row pairs. If the largest actual table has B rows, t(8+B²) also suffices. These are combinatorial work counts."⟩,
+  ⟨8003, proved, [``ClauseJoin.table_full_iff, ``joinGuard_distinct, ``joinGuard_exponential_table],
+    "A distinct-variable satisfiable family with n private variables and two common guards has exactly 2^n explicit rows on the designated private-variable interface. This gives a representation-specific lower bound."⟩,
+  ⟨8004, proved, [``ClauseMessages.run_exact, ``ClauseMessages.root_decides],
+    "Any representation respecting empty, leaf, compatible join with projection, and root acceptance computes the exact answer, independently of its internal form. Its bit cost requires a separate bound."⟩,
+  ⟨8005, proved, [``radiusSolve_exact, ``radiusSolve_all, ``radiusSolve_energy_one, ``radiusSolve_nodes, ``radiusFullNodes_exact],
+    "The executable three-way conflict search is complete for the given Hamming ball. At energy one it detects precisely strict improvement. At radius n it decides 3-SAT. The full depth-d ternary tree has (3^(d+1)-1)/2 nodes."⟩,
+  ⟨8006, proved, [``radiusSolve_nodes_of_failure, ``radiusSolve_capPrepared, ``radiusSolve_cap_full],
+    "Every unsuccessful search visits that entire tree. For every prepared capTrap state it fails and attains the exact maximum precisely below its nearest-solution radius."⟩,
+  ⟨8007, proved, [``radiusSolve_centers, ``radiusSolve_centers_cost],
+    "A list of centers whose radius-d balls hit a solution on each satisfiable input decides SAT. Total search nodes are bounded by the number of centers times the full depth-d size. Generating such centers efficiently remains open."⟩,
+  ⟨8008, proved, [``pnpChar_orthogonal, ``pnpChar_mean, ``pnpMoment_inner_l1, ``pnpMoment_inner_box, ``pnpMoment_outer_box],
+    "Every projection on d distinct nonconstant spin monomials contains the unit l1 ball, hence the centered box of radius 1/(d+1), and lies in the unit box. The inner witness uses explicit nonnegative Fourier weights."⟩,
+  ⟨8009, proved, [``pnpMoment_cube_iff_allSigns, ``pnpAllSigns_private_pivot, ``pnpMoment_forbidden_cut],
+    "The projected body is the whole cube exactly when every sign corner is attainable. Successive private pivots suffice. Each unattainable sign pattern supplies a linear inequality with a two-unit gap at that corner."⟩,
+  ⟨8010, proved, [``pnpCorrelation_vertex, ``pnpCorrelation_mixture, ``pnpCorrelation_image],
+    "The full degree-three body projects exactly onto the Boolean correlation polytope, including diagonal entries. The published extension-complexity lower bound therefore applies to an explicit exact LP for the full body."⟩,
+  ⟨8011, proved, [``pnpLiftEnergy_stability, ``pnpLowEnergy_relaxation_decides, ``pnpRelaxed_min_precision, ``pnpRelaxation_certificate_decides],
+    "Active-coordinate error at most epsilon changes the objective by at most m*epsilon. An outer relaxation with a global extension within 1/(4(m+1)) for each relaxed point below one half suffices to decide the input. The existence and bit cost of a uniform relaxation remain open."⟩,
 ]
 ```
 
@@ -17126,6 +17353,382 @@ theorem s117_capstone_objective_blind_outside_linear_many_coordinates {n m : ℕ
     (h : ∀ s ∈ s117_slotCoords F.toSystem, Y s = Z s) :
     cLiftEnergy F.toSystem Y = cLiftEnergy F.toSystem Z ∧
       (s117_slotCoords F.toSystem).card ≤ 8 * m := …(proof omitted)
+```
+
+### #1474 `ClauseJoin.models_join` — PROVED — Codex
+```lean
+theorem ClauseJoin.models_join {n m : ℕ} (F : Formula3 n m) (l r : ClauseJoin m) (a : Finset (Fin n)) :
+    (join l r).models F a ↔ l.models F a ∧ r.models F a := …(proof omitted)
+```
+
+### #1475 `ClauseJoin.slot_mem_vars` — PROVED — Codex
+```lean
+theorem ClauseJoin.slot_mem_vars {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m)
+    {j : Fin m} (hj : j ∈ t.clauses) (k : Fin 3) : (F j).1 k ∈ t.vars F := …(proof omitted)
+```
+
+### #1476 `ClauseJoin.models_congr` — PROVED — Codex
+```lean
+theorem ClauseJoin.models_congr {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m)
+    {a b : Finset (Fin n)} (h : ∀ i ∈ t.vars F, i ∈ a ↔ i ∈ b) :
+    t.models F a ↔ t.models F b := …(proof omitted)
+```
+
+### #1477 `ClauseJoin.joinTables_mem` — PROVED — Codex
+```lean
+theorem ClauseJoin.joinTables_mem {n : ℕ} (L R K : Finset (Fin n)) (A B : Finset (Finset (Fin n))) (s) :
+    s ∈ joinTables L R K A B ↔ ∃ u ∈ A, ∃ v ∈ B, u ∩ R = v ∩ L ∧ (u ∪ v) ∩ K = s := …(proof omitted)
+```
+
+### #1478 `ClauseJoin.table_exact` — PROVED — Codex
+```lean
+/-- Exact interface semantics, including variables shared by distant clauses
+and arbitrary repeated occurrences. The reverse direction combines two actual
+subproblem assignments using their agreement on the full intersection. -/
+theorem ClauseJoin.table_exact {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K s : Finset (Fin n)) :
+    s ∈ t.table F K ↔ ∃ a, t.models F a ∧ a ∩ (t.vars F ∩ K) = s := …(proof omitted)
+```
+
+### #1479 `ClauseJoin.root_decides` — PROVED — Codex
+```lean
+theorem ClauseJoin.root_decides {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m)
+    (cover : t.clauses = Finset.univ) : ∅ ∈ t.table F ∅ ↔ F.satisfiable := …(proof omitted)
+```
+
+### #1480 `ClauseJoin.table_card_le` — PROVED — Codex
+```lean
+theorem ClauseJoin.table_card_le {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K) :
+    (t.table F K).card ≤ 2^((t.vars F ∩ K).card) := …(proof omitted)
+```
+
+### #1481 `ClauseJoin.boundary_le_width` — PROVED — Codex
+```lean
+theorem ClauseJoin.boundary_le_width {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K) :
+    (t.vars F ∩ K).card ≤ t.width F K := …(proof omitted)
+```
+
+### #1482 `ClauseJoin.candidate_bound` — PROVED — Codex
+```lean
+theorem ClauseJoin.candidate_bound {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K) (w : ℕ)
+    (hw : t.width F K ≤ w) : t.candidates F K ≤ t.nodes*(8+4^w) := …(proof omitted)
+```
+
+### #1483 `ClauseJoin.chain_clauses` — PROVED — Codex
+```lean
+theorem ClauseJoin.chain_clauses {m : ℕ} (js : List (Fin m)) : (chain js).clauses = js.toFinset := …(proof omitted)
+```
+
+### #1484 `ClauseJoin.chain_nodes` — PROVED — Codex
+```lean
+theorem ClauseJoin.chain_nodes {m : ℕ} (js : List (Fin m)) : (chain js).nodes = 2*js.length+1 := …(proof omitted)
+```
+
+### #1485 `ClauseJoin.decideSAT_spec` — PROVED — Codex
+```lean
+theorem ClauseJoin.decideSAT_spec {n m : ℕ} (F : Formula3 n m) : decideSAT F = true ↔ F.satisfiable := …(proof omitted)
+```
+
+### #1486 `ClauseJoin.table_le_peak` — PROVED — Codex
+```lean
+theorem ClauseJoin.table_le_peak {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K) :
+    (t.table F K).card ≤ t.peak F K := …(proof omitted)
+```
+
+### #1487 `ClauseJoin.candidates_of_peak` — PROVED — Codex
+```lean
+theorem ClauseJoin.candidates_of_peak {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K B)
+    (hB : t.peak F K ≤ B) : t.candidates F K ≤ t.nodes*(8+B^2) := …(proof omitted)
+```
+
+### #1488 `ClauseJoin.table_full_iff` — PROVED — Codex
+```lean
+/-- An interface with no restrictions has exactly one row per assignment. -/
+theorem ClauseJoin.table_full_iff {n m : ℕ} (F : Formula3 n m) (t : ClauseJoin m) (K) :
+    t.table F K = (t.vars F ∩ K).powerset ↔
+      ∀ s ⊆ t.vars F ∩ K, ∃ a, t.models F a ∧ a ∩ (t.vars F ∩ K) = s := …(proof omitted)
+```
+
+### #1489 `ClauseMessages.run_exact` — PROVED — Codex
+```lean
+theorem ClauseMessages.run_exact {n m : ℕ} {F : Formula3 n m} {S : Type} (A : ClauseMessages n m F S)
+    (t : ClauseJoin m) (K) : A.den (A.run t K) = t.table F K := …(proof omitted)
+```
+
+### #1490 `ClauseMessages.root_decides` — PROVED — Codex
+```lean
+theorem ClauseMessages.root_decides {n m : ℕ} {F : Formula3 n m} {S : Type} (A : ClauseMessages n m F S)
+    (t : ClauseJoin m) (cover : t.clauses = Finset.univ) : A.accepts (A.run t ∅) = true ↔ F.satisfiable := …(proof omitted)
+```
+
+### #1491 `joinGuard_distinct` — PROVED — Codex
+```lean
+theorem joinGuard_distinct (n : ℕ) : (joinGuardFormula n).Distinct := …(proof omitted)
+```
+
+### #1492 `joinGuard_exponential_table` — PROVED — Codex
+```lean
+theorem joinGuard_exponential_table (n : ℕ) :
+    ((ClauseJoin.chain (List.finRange n)).table (joinGuardFormula n) (joinGuardCore n)).card = 2^n := …(proof omitted)
+```
+
+### #1493 `radiusDiff_mem` — PROVED — Codex
+```lean
+theorem radiusDiff_mem {n : ℕ} (b a : Fin n → Bool) (j) : j ∈ radiusDiff b a ↔ b j ≠ a j := …(proof omitted)
+```
+
+### #1494 `radius_toggle_erase` — PROVED — Codex
+```lean
+theorem radius_toggle_erase {n : ℕ} (b a : Fin n → Bool) (i) (h : b i ≠ a i) :
+    radiusDiff (radiusToggle b i) a = (radiusDiff b a).erase i := …(proof omitted)
+```
+
+### #1495 `radius_toggle_reach` — PROVED — Codex
+```lean
+theorem radius_toggle_reach {n : ℕ} (b a : Fin n → Bool) (i d) (h : hammingLe (radiusToggle b i) a d) :
+    hammingLe b a (d+1) := …(proof omitted)
+```
+
+### #1496 `radiusConflict_none` — PROVED — Codex
+```lean
+theorem radiusConflict_none {n m : ℕ} (F : Formula3 n m) (b) : radiusConflict F b = none ↔ F.satBy b := …(proof omitted)
+```
+
+### #1497 `radiusConflict_some` — PROVED — Codex
+```lean
+theorem radiusConflict_some {n m : ℕ} (F : Formula3 n m) (b) {j} (h : radiusConflict F b = some j) :
+    ¬ (F j).holds b := …(proof omitted)
+```
+
+### #1498 `radiusSolve_exact` — PROVED — Codex
+```lean
+theorem radiusSolve_exact {n m : ℕ} (F : Formula3 n m) (d) (b) :
+    (radiusSolve F d b).1 = true ↔ ∃ a, F.satBy a ∧ hammingLe b a d := …(proof omitted)
+```
+
+### #1499 `radiusFullNodes_exact` — PROVED — Codex
+```lean
+theorem radiusFullNodes_exact (d) : 2*radiusFullNodes d+1 = 3^(d+1) := …(proof omitted)
+```
+
+### #1500 `radiusSolve_nodes` — PROVED — Codex
+```lean
+theorem radiusSolve_nodes {n m : ℕ} (F : Formula3 n m) (d) (b) :
+    (radiusSolve F d b).2 ≤ radiusFullNodes d := …(proof omitted)
+```
+
+### #1501 `radiusSolve_nodes_of_failure` — PROVED — Codex
+```lean
+/-- Without a solution in the ball, all branches survive to the depth limit. -/
+theorem radiusSolve_nodes_of_failure {n m : ℕ} (F : Formula3 n m) (d) (b)
+    (hf : (radiusSolve F d b).1 = false) : (radiusSolve F d b).2 = radiusFullNodes d := …(proof omitted)
+```
+
+### #1502 `radiusSolve_all` — PROVED — Codex
+```lean
+theorem radiusSolve_all {n m : ℕ} (F : Formula3 n m) (b) : (radiusSolve F n b).1 = true ↔ F.satisfiable := …(proof omitted)
+```
+
+### #1503 `radiusSolve_capPrepared` — PROVED — Codex
+```lean
+theorem radiusSolve_capPrepared {G : ℕ} (s : Finset (Fin (G+1))) (d : ℕ) :
+    (radiusSolve (capTrap G) d (capPrepared G s)).1 = true ↔ G+2 ≤ s.card+d := …(proof omitted)
+```
+
+### #1504 `radiusSolve_cap_full` — PROVED — Codex
+```lean
+theorem radiusSolve_cap_full {G : ℕ} (s : Finset (Fin (G+1))) (d : ℕ) (h : s.card+d < G+2) :
+    2*(radiusSolve (capTrap G) d (capPrepared G s)).2+1 = 3^(d+1) := …(proof omitted)
+```
+
+### #1505 `radiusSolve_energy_one` — PROVED — Codex
+```lean
+theorem radiusSolve_energy_one {n m : ℕ} (F : Formula3 n m) (b) (d)
+    (h : (violSet F b).card = 1) : (radiusSolve F d b).1 = true ↔
+      ∃ a, (violSet F a).card < (violSet F b).card ∧ hammingLe b a d := …(proof omitted)
+```
+
+### #1506 `radiusSolve_centers` — PROVED — Codex
+```lean
+/-- A deterministic list of input-dependent start assignments suffices if its
+radius-d balls hit one solution of each satisfiable input. -/
+theorem radiusSolve_centers {n m : ℕ} (F : Formula3 n m) (d) (centers : List (Fin n → Bool))
+    (hit : F.satisfiable → ∃ b ∈ centers, ∃ a, F.satBy a ∧ hammingLe b a d) :
+    centers.any (fun b => (radiusSolve F d b).1) = true ↔ F.satisfiable := …(proof omitted)
+```
+
+### #1507 `radiusSolve_centers_cost` — PROVED — Codex
+```lean
+theorem radiusSolve_centers_cost {n m : ℕ} (F : Formula3 n m) (d) (centers : List (Fin n → Bool)) :
+    (centers.map (fun b => (radiusSolve F d b).2)).sum ≤ centers.length * radiusFullNodes d := …(proof omitted)
+```
+
+### #1508 `pnpChar_empty` — PROVED — Codex
+```lean
+theorem pnpChar_empty {n : ℕ} (a : Fin n → Bool) : pnpChar (pnpEmpty n) a = 1 := …(proof omitted)
+```
+
+### #1509 `pnpChar_abs` — PROVED — Codex
+```lean
+theorem pnpChar_abs {n : ℕ} (s : cLiftIndex n) (a : Fin n → Bool) : |pnpChar s a| = 1 := …(proof omitted)
+```
+
+### #1510 `pnpToggle_involutive` — PROVED — Codex
+```lean
+theorem pnpToggle_involutive {n : ℕ} (i : Fin n) : Function.Involutive (pnpToggle i) := …(proof omitted)
+```
+
+### #1511 `pnpChar_toggle` — PROVED — Codex
+```lean
+theorem pnpChar_toggle {n : ℕ} (s : cLiftIndex n) (i : Fin n) (a : Fin n → Bool) :
+    pnpChar s (pnpToggle i a) = (if i ∈ s.val then -1 else 1)*pnpChar s a := …(proof omitted)
+```
+
+### #1512 `pnpChar_orthogonal` — PROVED — Codex
+```lean
+theorem pnpChar_orthogonal {n : ℕ} (s t : cLiftIndex n) :
+    (∑ a : Fin n → Bool, pnpChar s a * pnpChar t a) = if s=t then (2:ℝ)^n else 0 := …(proof omitted)
+```
+
+### #1513 `pnpChar_mean` — PROVED — Codex
+```lean
+theorem pnpChar_mean {n : ℕ} (s : cLiftIndex n) :
+    (∑ a, pnpChar s a) = if s = pnpEmpty n then (2:ℝ)^n else 0 := …(proof omitted)
+```
+
+### #1514 `pnpMoment_inner_l1` — PROVED — Codex
+```lean
+/-- Fourier inversion of prescribed moments on a distinct list of nonconstant
+coordinates. An l1 budget at most one makes the weights nonnegative. -/
+theorem pnpMoment_inner_l1 {n : ℕ} (D : Finset (cLiftIndex n)) (hD : pnpEmpty n ∉ D)
+    (y : cLiftIndex n → ℝ) (budget : ∑ s ∈ D, |y s| ≤ 1) :
+    ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ D, Y s = y s := …(proof omitted)
+```
+
+### #1515 `pnpMoment_inner_box` — PROVED — Codex
+```lean
+theorem pnpMoment_inner_box {n : ℕ} (D : Finset (cLiftIndex n)) (hD : pnpEmpty n ∉ D)
+    (y : cLiftIndex n → ℝ) (hy : ∀ s ∈ D, |y s| ≤ 1 / (D.card+1 : ℝ)) :
+    ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ D, Y s = y s := …(proof omitted)
+```
+
+### #1516 `pnpMoment_outer_box` — PROVED — Codex
+```lean
+theorem pnpMoment_outer_box {n : ℕ} {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) (s) :
+    |Y s| ≤ 1 := …(proof omitted)
+```
+
+### #1517 `pnpMoment_vertex` — PROVED — Codex
+```lean
+theorem pnpMoment_vertex {n : ℕ} (a : Fin n → Bool) : s117_InMomentBody (cLiftAt (spinOf a)) := …(proof omitted)
+```
+
+### #1518 `pnpAllSigns_empty` — PROVED — Codex
+```lean
+theorem pnpAllSigns_empty (n : ℕ) : pnpAllSigns (∅ : Finset (cLiftIndex n)) := …(proof omitted)
+```
+
+### #1519 `pnpAllSigns_private_pivot` — PROVED — Codex
+```lean
+/-- Add a moment with one input bit unused by all moments already present. -/
+theorem pnpAllSigns_private_pivot {n : ℕ} {D : Finset (cLiftIndex n)} (hD : pnpAllSigns D)
+    (t : cLiftIndex n) (i : Fin n) (ht : i ∈ t.val) (hi : ∀ s ∈ D, i ∉ s.val) :
+    pnpAllSigns (insert t D) := …(proof omitted)
+```
+
+### #1520 `pnpMoment_cube_of_allSigns` — PROVED — Codex
+```lean
+/-- Every interior target is a convex combination of realizable sign corners. -/
+theorem pnpMoment_cube_of_allSigns {n : ℕ} (D : Finset (cLiftIndex n)) (corners : pnpAllSigns D)
+    (y : cLiftIndex n → ℝ) (hy : ∀ s ∈ D, |y s| ≤ 1) :
+    ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ D, Y s = y s := …(proof omitted)
+```
+
+### #1521 `pnpMoment_forbidden_cut` — PROVED — Codex
+```lean
+/-- Every forbidden parity corner gives a linear separating inequality. -/
+theorem pnpMoment_forbidden_cut {n : ℕ} (T : Finset (cLiftIndex n)) (z : cLiftIndex n → ℝ)
+    (hz : ∀ s ∈ T, |z s| = 1) (miss : ∀ a, ∃ s ∈ T, pnpChar s a ≠ z s)
+    {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) :
+    2 ≤ ∑ s ∈ T, (1-z s*Y s) := …(proof omitted)
+```
+
+### #1522 `pnpMoment_cube_iff_allSigns` — PROVED — Codex
+```lean
+theorem pnpMoment_cube_iff_allSigns {n : ℕ} (D : Finset (cLiftIndex n)) :
+    (∀ y : cLiftIndex n → ℝ, (∀ s ∈ D, |y s| ≤ 1) →
+      ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ D, Y s = y s) ↔ pnpAllSigns D := …(proof omitted)
+```
+
+### #1523 `pnpCorrelation_vertex` — PROVED — Codex
+```lean
+theorem pnpCorrelation_vertex {n : ℕ} (a : Fin n → Bool) (i j) :
+    pnpCorrelationMap (cLiftAt (spinOf a)) i j = pnpBoolEntry a i j := …(proof omitted)
+```
+
+### #1524 `pnpCorrelation_mixture` — PROVED — Codex
+```lean
+theorem pnpCorrelation_mixture {n : ℕ} (w : (Fin n → Bool) → ℝ) (i j) :
+    pnpCorrelationMap (∑ a, w a • cLiftAt (spinOf a)) i j = ∑ a, w a*pnpBoolEntry a i j := …(proof omitted)
+```
+
+### #1525 `pnpCorrelation_image` — PROVED — Codex
+```lean
+/-- The affine image is exactly the correlation polytope, represented by its
+finite convex combinations of Boolean rank-one matrices. -/
+theorem pnpCorrelation_image {n : ℕ} (Q : Fin n → Fin n → ℝ) :
+    (∃ Y, s117_InMomentBody Y ∧ pnpCorrelationMap Y = Q) ↔
+    ∃ w : (Fin n → Bool) → ℝ, s117_IsWeight w ∧ ∀ i j, Q i j = ∑ a, w a*pnpBoolEntry a i j := …(proof omitted)
+```
+
+### #1526 `pnpLiftEnergy_stability` — PROVED — Codex
+```lean
+theorem pnpLiftEnergy_stability {n m : ℕ} (F : Formula3 n m) (Y Z : cLiftIndex n → ℝ)
+    (ε : ℝ) (close : ∀ s ∈ s117_slotCoords F.toSystem, |Y s-Z s| ≤ ε) :
+    |cLiftEnergy F.toSystem Y - cLiftEnergy F.toSystem Z| ≤ m*ε := …(proof omitted)
+```
+
+### #1527 `pnpLowEnergy_relaxation_decides` — PROVED — Codex
+```lean
+/-- Only relaxed points below the decision threshold need a nearby globally
+consistent moment vector. The polynomial denominator tolerates repeated active
+coordinates in different clauses. -/
+theorem pnpLowEnergy_relaxation_decides {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct)
+    (R : (cLiftIndex n → ℝ) → Prop)
+    (keep : ∀ Y, s117_InMomentBody Y → R Y)
+    (repair : ∀ Z, R Z → cLiftEnergy F.toSystem Z < 1/2 →
+      ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ s117_slotCoords F.toSystem,
+        |Y s-Z s| ≤ 1/(4*((m:ℝ)+1))) :
+    F.satisfiable ↔ ∃ Z, R Z ∧ cLiftEnergy F.toSystem Z < 1/2 := …(proof omitted)
+```
+
+### #1528 `pnpRelaxed_min_precision` — PROVED — Codex
+```lean
+theorem pnpRelaxed_min_precision (v vmin : ℝ) (sat : Prop) (yes : sat → vmin ≤ 0)
+    (no : ¬sat → 1/2 ≤ vmin) (approx : |v-vmin| ≤ 1/8) : sat ↔ v < 1/4 := …(proof omitted)
+```
+
+### #1530 `pnpRelaxation_certificate_decides` — PROVED — Codex
+```lean
+/-- A two-sided optimizer certificate avoids any assumption that the relaxed
+optimum is attained. Both guarantees use the same reported number. -/
+theorem pnpRelaxation_certificate_decides {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (R : (cLiftIndex n → ℝ) → Prop) (outer : ∀ Y, s117_InMomentBody Y → R Y)
+    (extendLow : ∀ Z, R Z → cLiftEnergy F.toSystem Z < 1/2 → ∃ Y, s117_InMomentBody Y ∧
+      ∀ s ∈ s117_slotCoords F.toSystem, |Y s-Z s| ≤ 1/(4*((m:ℝ)+1)))
+    (v : ℝ) (lower : ∀ Z, R Z → v-1/8 ≤ cLiftEnergy F.toSystem Z)
+    (upper : ∃ Z, R Z ∧ cLiftEnergy F.toSystem Z ≤ v+1/8) :
+    F.satisfiable ↔ v < 1/4 := …(proof omitted)
+```
+
+### #1529 `idsNoDupB_sound` — PROVED — Sonnet
+```lean
+/-- [Sonnet] The bit-mask test certifies pairwise distinct identifiers. -/
+theorem idsNoDupB_sound : ∀ (l : List Nat) (m : Nat), idsNoDupB l m = true →
+    l.Nodup ∧ ∀ x ∈ l, m.testBit x = false
+  | [], m, _ => ⟨List.nodup_nil, by simp⟩
+  | a :: l, m, h => by
+    simp only [idsNoDupB, Bool.and_eq_true, beq_iff_eq] at h
+    obtain ⟨ha, hl⟩ := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

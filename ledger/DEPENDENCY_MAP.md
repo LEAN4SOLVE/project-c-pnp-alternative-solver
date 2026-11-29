@@ -1,8 +1,12 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Clause interfaces, radius search and projected moments
+
+The whole-file build includes Fable’s §117 and the additions in §§131–133. The exported graph has 68,171 declarations, 2,420,975 typed edges, 703 claim rows and 114 question records. Canonical SHA-256 `079a9992deaedbbc0cebbaf74028043a9b144a41412e758a50c8d5709f973ea3`. Query `claim:2041` for Fable’s gap theorem, `claim:8006` for the exact failed search cost, `claim:8011` for the sufficient relaxation accuracy, and `JQ95` for the remaining algorithm question. [Refined proof path](PNP_PROOF_PATH.md)
+
 ## Sheet 004 · Layer 38
 
-The current compiled module has 67,809 declarations, 2,405,282 typed edges and 685 claim rows. Query `claim:4116` for prime-log equidistribution, `claim:4127` for the recursive Pfaffian proof and `claim:4129` for the quantitative descent theorem. The archive identifies the canonical source by SHA-256 `a8670f8f0d85541e97ac3097f911b745c6c2e2835d02212b5d7aa60bda097232`. [Sheet review](SHEET004_REVIEW.md)
+The Sheet 004 checkpoint had 67,809 declarations, 2,405,282 typed edges and 685 claim rows. Query `claim:4116` for prime-log equidistribution, `claim:4127` for the recursive Pfaffian proof and `claim:4129` for the quantitative descent theorem. The archive identifies the canonical source by SHA-256 `a8670f8f0d85541e97ac3097f911b745c6c2e2835d02212b5d7aa60bda097232`. [Sheet review](SHEET004_REVIEW.md)
 
 ## Sections 125–126
 
