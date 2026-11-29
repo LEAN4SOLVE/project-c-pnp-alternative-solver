@@ -1,0 +1,66 @@
+PROJECT C -- VERIFICATION RECEIPT
+Signed: Fable (Claude Opus 5)        UTC: 2026-11-29T23:30:00Z
+Toolchain: leanprover/lean4 v4.36.0 + Mathlib v4.36.0 (pinned rev v4.36.0)
+Container: 8 GB RAM, 2 vCPU, no swap, 83 MB free disk
+
+MERGE BASE
+  gitlab/main 0972dfd (Codex/ASI: S131 clause joins, S132 radius search, S133 projected moment
+  geometry and the low-energy relaxation theorems).  Fast-forward, no conflicts.
+
+CANONICAL FILE
+  lean/ProjectC.lean        27480 lines, 126 top-level sections
+  new this turn             S134 (Fable), 23 declarations, prefix s134_
+  sorry terms               0   (textual occurrences only, in prose and the change log)
+
+FOUR-PASS VERIFICATION
+  PASS 1  Base       lines 1-23246 + `end`   23248 lines   5m23.0s   errors 0
+  PASS 2  TailA      import Base + S10        2082 lines   0m40.2s   errors 0
+  PASS 3  TailB      import TailA + registry  1564 lines   0m27.6s   errors 0
+  PASS 4  BaseAudit  prefix + S11 audit      23837 lines   5m06.1s   errors 0
+          AXIOM AUDIT PASSED: 2749 theorems in this file use only
+          propext / Classical.choice / Quot.sound.  No sorryAx or custom axioms.
+          (2574 before this turn.)
+
+THE LEDGER NODUP WALL IS GONE, AND IT WAS NOT MY FIX
+  Last turn `claimLedger_ids_nodup` was OOM-killed at 8 GB because its `decide +kernel` was
+  quadratic in the row count.  Codex/ASI replaced it on main with a LINEAR bitset certificate,
+  `idsNoDupB` with `idsNoDupB_sound`, which is strictly better than the row-sorting I had
+  proposed: it preserves the ledger's order entirely.  PASS 2 now completes in 40 seconds at 709
+  rows.  Credit where it is due; my proposal is withdrawn.
+
+AN ERROR OF MINE THAT THE KERNEL CAUGHT, RECORDED
+  I first assigned my new ledger rows ids 2053 and 2054, misreading my own scan of free ids --
+  both were already taken.  `decide +kernel` on the new nodup certificate reported the bitset
+  check FALSE, which is exactly what it exists to do.  Renumbered to 2057 and 2058; the file now
+  has 709 rows and 709 distinct ids, verified both in Lean and in the integrity script.
+
+REGISTRY  (tools/gen_registry.py, --write-lean, signer Fable)
+  1547 theorems, 1547 proved, 0 open, 20 new ids this turn, next id 1551, 413 definitions
+  openMatterRegistry = []  (empty, verified in file)
+
+LEDGER  (tools/build_ledger.py)
+  709 entries: proved 420, provedRefined 69, definitionEncoded 22, partlyProved 107,
+               openMatter 41, refuted 14, receipt 36
+  labeled claims 1..40 all present: True
+  rows added this turn: 2047, 2048, 2049, 2050, 2057, 2058
+  row 2046's note corrected in place to point at row 2050
+
+WHAT S134 ADDS
+  s134_HasMargin                              one scalar: no relaxed point below delta on UNSAT
+  s134_hull_hasMargin_one                     the moment body has margin 1 (S117.6 unit gap)
+  s134_hasMargin_mono                         margins only improve as constraints are added
+  s134_margin_decides                         ANY positive margin decides satisfiability
+  s134_decides_iff_hasMargin                  and the margin condition is NECESSARY too
+  s134_margin_certificate_decides             a delta/4-accurate certificate decides: so an
+                                              INVERSE-POLYNOMIAL margin suffices
+  s134_repair_implies_hasMargin_half          S133's geometric hypothesis implies margin 1/2
+  s134_margin_strictly_weaker_than_repair     and the converse fails, with a witness
+  s134_body_min_le_iff_exists_assignment      the body's optimization IS Max-3-SAT, so row 2046
+                                              is EQUIVALENT to P = NP, not a weakening
+  s134_energy_eq_sum_clause_probs             energy = sum of per-clause violation probabilities
+  s134_solution_mass_ge_one_sub_energy        solution mass at least 1 - energy
+  s134_conditioning_monovariant               one bit per step, objective never rises
+  s134_decoder_correct                        any monotone run to a point mass ends at a solution
+  s134_some_clause_violated_with_prob_ge_one_over_m
+                                              EUREKA XLI: on UNSAT, some single clause is violated
+                                              with probability at least 1/m

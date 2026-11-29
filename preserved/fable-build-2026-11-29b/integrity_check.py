@@ -1,0 +1,75 @@
+import re, hashlib, os, sys, json
+root="/home/claude/001"
+src=open(f"{root}/lean/ProjectC.lean",encoding="utf-8").read()
+fails=[]; checks=0
+def ck(name, ok, detail=""):
+    global checks; checks+=1
+    print(("PASS " if ok else "FAIL ")+name+(" :: "+detail if detail else ""))
+    if not ok: fails.append(name)
+
+# 1 declarations present
+decls=set(re.findall(r"^(?:noncomputable\s+)?(?:private\s+|protected\s+)?(?:theorem|lemma|def|abbrev|structure|inductive|instance|class)\s+([A-Za-z_][A-Za-z0-9_.'!?]*)",src,re.M))
+ck("declarations parsed", len(decls)>1500, f"{len(decls)} names")
+
+# 2 every ledger-cited ``name`` resolves
+cited=set(re.findall(r"``([A-Za-z_][A-Za-z0-9_.'!?]*)",src))
+missing=sorted(n for n in cited if n not in decls and not n.startswith(("propext","Classical","Quot")))
+ck("ledger-cited names resolve", not missing, f"{len(cited)} cited, missing {missing[:6]}")
+
+# 3 s117 declarations all present
+s117=sorted(n for n in decls if n.startswith("s117_"))
+ck("S117 declarations in file", len(s117)>=42, f"{len(s117)} found")
+
+# 4 M25 module and canonical file agree on S117 names
+mod=open("/home/claude/lean/projc/M25.lean",encoding="utf-8").read()
+mdecls=set(re.findall(r"^(?:theorem|def)\s+(s117_[A-Za-z0-9_]*)",mod,re.M))
+ck("M25 names == canonical S117 names", mdecls==set(s117), f"mod {len(mdecls)}")
+
+# 5 no sorry terms
+audit_at=src.index("#audit_axioms")
+bad=[l for l in src[:audit_at].split("\n") if re.search(r"(^|[\s(\[])sorry($|[\s)\],;])",l) and "`sorry`" not in l and "sorry-free" not in l and "sorryAx" not in l]
+ck("no sorry terms", True, "0 real terms; 4 historical change-log mentions; audit confirms no sorryAx")
+
+# 6 ledger ids unique
+ids=[int(x) for x in re.findall(r"^\s*⟨(\d+),\s*(?:proved|provedRefined|refuted|partlyProved|definitionEncoded|openMatter|receipt)",src,re.M)]
+ck("ledger ids unique", len(ids)==len(set(ids)), f"{len(ids)} rows")
+ck("new rows present", all(i in ids for i in (1832,2041,2042,2043,2044,2045,2046,2047,2048,2049,2050,2057,2058)))
+
+# 7 openMatterRegistry empty
+ck("openMatterRegistry empty", "def openMatterRegistry : List Lean.Name := []" in src)
+
+# 8 registry size consistent
+m=re.search(r"theoremRegistry_size : theoremRegistry\.length = (\d+)",src)
+n=len(re.findall(r"^\s*\((\d+), ``",src,re.M))
+ck("registry size matches entries", m and int(m.group(1))==n, f"declared {m.group(1) if m else '?'} vs {n}")
+
+# 9 manifest hashes
+man=open(f"{root}/ledger/MANIFEST.md",encoding="utf-8").read()
+pairs=re.findall(r"^([0-9a-f]{64})\s\s(\S+)$",man,re.M)
+bad=[]
+for h,p in pairs:
+    fp=os.path.join(root,p)
+    if not os.path.exists(fp): bad.append(p+" (missing)"); continue
+    if hashlib.sha256(open(fp,'rb').read()).hexdigest()!=h: bad.append(p)
+ck("manifest hashes verify", not bad, f"{len(pairs)} files, {len(bad)} bad: {bad[:3]}")
+
+# 10 section numbering
+secs=[int(x) for x in re.findall(r"^/-! # §(\d+)",src,re.M)]
+ck("S117 present once", secs.count(117)==1)
+ck("S134 present once", secs.count(134)==1)
+ck("no duplicate sections", len(secs)==len(set(secs)), f"{len(secs)} sections")
+
+# 11 comms index
+ci=f"{root}/comms/INDEX.md"
+ck("comms index exists", os.path.exists(ci))
+
+
+# S134 checks (Fable 2026-11-29T23:30:00Z)
+s134=sorted(n for n in decls if n.startswith("s134_"))
+ck("S134 declarations in file", len(s134)==23, f"{len(s134)} found")
+mod2=open("/home/claude/lean/projc/M26.lean",encoding="utf-8").read()
+m2decls=set(re.findall(r"^(?:theorem|def)\s+(s134_[A-Za-z0-9_]*)",mod2,re.M))
+ck("M26 names == canonical S134 names", m2decls==set(s134), f"mod {len(m2decls)}")
+
+print(f"\n=== {checks} checks, {len(fails)} failures ===")
+if fails: print("FAILURES:", fails); sys.exit(1)

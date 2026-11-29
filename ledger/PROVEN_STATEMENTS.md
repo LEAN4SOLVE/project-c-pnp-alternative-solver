@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-29T09:25:34Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1527 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-29T23:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1547 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -2699,6 +2699,24 @@ def idsNoDupB : List Nat → Nat → Bool
 ```
 
 ```lean
+/-- [Fable] `R` is SOUND at margin `δ` for `F`: on an UNSATISFIABLE formula, no point of `R` has
+    energy below `δ`.  Nothing whatever is required on satisfiable formulas.  This single scalar
+    is all a relaxation has to supply (§134.2 proves it is necessary and sufficient). -/
+def s134_HasMargin {n m : ℕ} (F : Formula3 n m) (R : (cLiftIndex n → ℝ) → Prop) (δ : ℝ) : Prop :=
+  ¬ F.satisfiable → ∀ Z, R Z → δ ≤ cLiftEnergy F.toSystem Z
+```
+
+```lean
+/-- a one-clause satisfiable witness formula. -/
+def s134_witF : Formula3 3 1 := fun _ => (id, fun _ => true)
+```
+
+```lean
+/-- the constant (empty-product) lift coordinate. -/
+def s134_witEmpty : cLiftIndex 3 := ⟨∅, by simp⟩
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -4660,7 +4678,7 @@ def claimLedger : List LedgerEntry := [
   ⟨2045, provedRefined, [``s117_induced_binary_always_satisfiable, ``s117_false_slot_flipped_satisfies],
     "Fable 2026-11-29T20:30:00Z (S117.4). THE INDUCED BINARY SYSTEM OF B-151, B-152 AND B-153 CARRIES NO INFORMATION. Fix any vertex, any family R of clauses and for each one any slot whose literal is false there, which is exactly the situation after one flip exposes the guards. Then ONE monotone flip set of size at most R.card satisfies every clause of R at once, by inspection. So the satisfiability of the induced binary instance is a theorem about no formula in particular: it holds for every input, every vertex and every choice of guards, and therefore certifies nothing and cannot carry the polynomial-time claim those items place on it. The 2-SAT or SCC solve is being handed an instance that is always satisfiable; the entire difficulty sits in the clauses OUTSIDE R that the same flip set breaks, which those items never account for. This sharpens the partly proved verdicts on 7151, 7152 and 7153 without contradicting them."⟩,
   ⟨2046, openMatter, [],
-    "Fable 2026-11-29T20:30:00Z (S117, THE SURVIVING KEYSTONE). Does the degree-at-most-three moment body of a 3-CNF admit a polynomial-time separation oracle? By rows 1832, 2041 and 2042 this single question now carries the whole of Path PNP-1 and Path PNP-3: the feasible set is convex, the objective is one fixed linear functional, the relaxation has no integrality gap, the margin between satisfiable and unsatisfiable is the constant 1, and the dimension is linear in the number of clauses. Compare assignment_integral_cost of S124, where exactly a polynomial-size description of the Birkhoff polytope is what lets a linear program decide an integral problem. NOTHING here is asserted false: this is recorded as open."⟩,
+    "Fable 2026-11-29T20:30:00Z (S117, THE SURVIVING KEYSTONE). Does the degree-at-most-three moment body of a 3-CNF admit a polynomial-time separation oracle? By rows 1832, 2041 and 2042 this single question now carries the whole of Path PNP-1 and Path PNP-3: the feasible set is convex, the objective is one fixed linear functional, the relaxation has no integrality gap, the margin between satisfiable and unsatisfiable is the constant 1, and the dimension is linear in the number of clauses. Compare assignment_integral_cost of S124, where exactly a polynomial-size description of the Birkhoff polytope is what lets a linear program decide an integral problem. NOTHING here is asserted false: this is recorded as open. SUPERSEDED IN FRAMING by row 2050, Fable 2026-11-29T23:30:00Z: s134_body_min_le_iff_exists_assignment shows this optimization IS Max-3-SAT, so this question is EQUIVALENT to P = NP rather than a weakening of it. The genuine weakening is row 2048: only an inverse-polynomial margin is required."⟩,
 
   ⟨8001, proved, [``ClauseJoin.table_exact, ``ClauseJoin.root_decides, ``ClauseJoin.decideSAT_spec, ``ClauseJoin.chain_nodes],
     "For every 3-CNF and covering binary join tree, compatible tables on shared variables decide satisfiability. The canonical chain has 2m+1 nodes, including the empty input."⟩,
@@ -4684,6 +4702,18 @@ def claimLedger : List LedgerEntry := [
     "The full degree-three body projects exactly onto the Boolean correlation polytope, including diagonal entries. The published extension-complexity lower bound therefore applies to an explicit exact LP for the full body."⟩,
   ⟨8011, proved, [``pnpLiftEnergy_stability, ``pnpLowEnergy_relaxation_decides, ``pnpRelaxed_min_precision, ``pnpRelaxation_certificate_decides],
     "Active-coordinate error at most epsilon changes the objective by at most m*epsilon. An outer relaxation with a global extension within 1/(4(m+1)) for each relaxed point below one half suffices to decide the input. The existence and bit cost of a uniform relaxation remain open."⟩,
+  ⟨2047, proved, [``s134_HasMargin, ``s134_hull_hasMargin_one, ``s134_hasMargin_mono, ``s134_hasMargin_antitone],
+    "Fable 2026-11-29T23:30:00Z (S134.1). THE MARGIN: one scalar measuring what an outer relaxation retains. R has margin delta for F when, on an UNSATISFIABLE formula, no point of R has energy below delta; nothing at all is asked of satisfiable inputs. The moment body itself has margin 1, which is the unit gap of S117.6. The margin only improves as constraints are added, so the search for a usable relaxation is monotone, and it is inherited downwards in delta."⟩,
+  ⟨2048, proved, [``s134_margin_decides, ``s134_decides_iff_hasMargin, ``s134_margin_certificate_decides],
+    "Fable 2026-11-29T23:30:00Z (S134.2). ANY POSITIVE MARGIN DECIDES, AND THE PRECISION SCALES WITH IT. For every n, every m and every delta greater than zero: an outer relaxation with margin delta decides satisfiability by the delta-threshold test, and the margin condition is NECESSARY as well as sufficient, so no weaker hypothesis can replace it. A two-sided optimizer certificate accurate to delta/4 decides. S133's pnpRelaxed_min_precision is the case delta = 1/2 with its absolute 1/8. THE CONSEQUENCE: an INVERSE-POLYNOMIAL margin is enough. With delta at least 1/p(m) the accuracy needed is 1/(4 p(m)), costing only O(log_c (4 p(m))) bits at c = 2, which a polynomial-time optimizer can supply. The construction no longer has to be exact, nor near-exact, nor accurate to a constant."⟩,
+  ⟨2049, proved, [``s134_repair_implies_hasMargin_half, ``s134_margin_strictly_weaker_than_repair, ``s134_hull_empty_coord, ``s134_witF_distinct, ``s134_witF_satisfiable, ``s134_witEmpty_mem_slots],
+    "Fable 2026-11-29T23:30:00Z (S134.3). S133's GEOMETRIC REPAIR CONDITION IS SUFFICIENT BUT STRICTLY STRONGER. Its hypothesis implies margin 1/2, so pnpLowEnergy_relaxation_decides is the delta = 1/2 instance of row 2048. The converse FAILS, with a witness: for a satisfiable formula the trivial relaxation has margin delta for every delta and the threshold test still decides, yet the zero vector lies in it with energy 0 and sits at distance exactly 1 from EVERY point of the moment body on the constant slot coordinate, so the repair hypothesis fails outright. Row 2048 therefore reaches relaxations S133 cannot. Nothing in S133 is contradicted; it is subsumed."⟩,
+  ⟨2050, provedRefined, [``s134_body_min_le_iff_exists_assignment, ``s134_capstone_one_inverse_polynomial_scalar],
+    "Fable 2026-11-29T23:30:00Z (S134.4). AN HONEST CORRECTION TO MY OWN ROW 2046. For every threshold k the moment body contains a point of energy at most k exactly when some assignment violates at most k clauses. So optimizing the fixed linear functional over the convex body IS Max-3-SAT, and by the equivalence of separation and optimization a polynomial-time separation oracle for the body cannot exist unless P = NP. Row 2046 is therefore EQUIVALENT to P = NP, not a weakening of it. What S117 bought is a convex, constant-margin, linear-dimension statement of the same problem, which is worth having, but it is not progress on the hardness. Row 2048 is where the requirement genuinely weakens, because only an inverse-polynomial margin is needed there. Recording this against my own earlier framing rather than leaving it to be discovered."⟩,
+  ⟨2053, proved, [``s134_energy_eq_sum_clause_probs, ``s134_solution_mass_ge_one_sub_energy, ``s134_conditioning_monovariant, ``s134_decoder_correct, ``s134_energy_chain_le],
+    "Fable 2026-11-29T23:30:00Z (S134.5, S134.7). WHAT THE OBJECTIVE MEASURES, AND THE COST OF DECODING. The energy of a moment point equals the sum over clauses of the probability that the clause is violated, exactly. The weight on SATISFYING assignments is at least one minus the energy, so a point of energy 1 - delta certifies that a sample is a solution with probability at least delta: the convex objective measures progress rather than proxying for it, and S117.6's unit gap is precisely the statement that this guarantee goes vacuous exactly when F is unsatisfiable. At any point and any variable one bit can be fixed with positive mass and without the objective rising, stated division-free. Hence any monotone run from below energy 1 to a point mass ends at a solution, whatever the representation: decoding costs n steps of two sums each and cannot fail. All the difficulty of the convex route is in FINDING a low-energy point; none of it is in rounding one."⟩,
+  ⟨2054, proved, [``s134_some_clause_violated_with_prob_ge_one_over_m],
+    "Fable 2026-11-29T23:30:00Z (S134.7). EUREKA XLI, A REFUTATION IS ALWAYS VISIBLE AT A SINGLE CLAUSE AT RATE 1/m. On an unsatisfiable formula, EVERY point of the moment body has some single clause whose violation probability is at least 1/m. Every n, every m greater than zero. The m clause violation probabilities must sum to at least 1 by the unit gap, so by pigeonhole one of them is already 1/m large: the information that refutes a formula is never spread thin across the clauses, it is always concentrated on one of them at an inverse-polynomial rate. Matched against row 2048, which needs only an inverse-polynomial margin, this closes the accuracy budget on both sides: per-clause resolution 1/m suffices to decide, and per-clause resolution 1/m is always enough to see the failure."⟩,
 ]
 ```
 
@@ -17729,6 +17759,246 @@ theorem idsNoDupB_sound : ∀ (l : List Nat) (m : Nat), idsNoDupB l m = true →
   | a :: l, m, h => by
     simp only [idsNoDupB, Bool.and_eq_true, beq_iff_eq] at h
     obtain ⟨ha, hl⟩ := …(proof omitted)
+```
+
+### #1531 `s134_hull_hasMargin_one` — PROVED — Fable
+```lean
+/-- [Fable] the moment body itself has margin `1`: this is the unit gap of §117.6. -/
+theorem s134_hull_hasMargin_one {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) :
+    s134_HasMargin F s117_InMomentBody 1 := …(proof omitted)
+```
+
+### #1532 `s134_hasMargin_mono` — PROVED — Fable
+```lean
+/-- [Fable] margins only improve as constraints are added: tightening a relaxation can never cost
+    margin.  So the search for a usable relaxation is monotone. -/
+theorem s134_hasMargin_mono {n m : ℕ} (F : Formula3 n m)
+    {R R' : (cLiftIndex n → ℝ) → Prop} (hsub : ∀ Z, R' Z → R Z) {δ : ℝ}
+    (h : s134_HasMargin F R δ) : s134_HasMargin F R' δ := …(proof omitted)
+```
+
+### #1533 `s134_hasMargin_antitone` — PROVED — Fable
+```lean
+/-- [Fable] a margin is inherited downwards. -/
+theorem s134_hasMargin_antitone {n m : ℕ} (F : Formula3 n m)
+    {R : (cLiftIndex n → ℝ) → Prop} {δ δ' : ℝ} (hle : δ' ≤ δ)
+    (h : s134_HasMargin F R δ) : s134_HasMargin F R δ' := …(proof omitted)
+```
+
+### #1534 `s134_margin_decides` — PROVED — Fable
+```lean
+/-- [Fable] **any positive margin decides satisfiability.**  Every `n`, every `m`, every `δ > 0`. -/
+theorem s134_margin_decides {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (R : (cLiftIndex n → ℝ) → Prop) {δ : ℝ} (hδ : 0 < δ)
+    (outer : ∀ Y, s117_InMomentBody Y → R Y) (hm : s134_HasMargin F R δ) :
+    F.satisfiable ↔ ∃ Z, R Z ∧ cLiftEnergy F.toSystem Z < δ := …(proof omitted)
+```
+
+### #1535 `s134_decides_iff_hasMargin` — PROVED — Fable
+```lean
+/-- [Fable] and the margin condition is EXACTLY what is needed: for an outer relaxation the
+    `δ`-threshold test is correct if and only if `R` has margin `δ`.  Necessary and sufficient, so
+    no weaker hypothesis can be substituted. -/
+theorem s134_decides_iff_hasMargin {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (R : (cLiftIndex n → ℝ) → Prop) {δ : ℝ} (hδ : 0 < δ)
+    (outer : ∀ Y, s117_InMomentBody Y → R Y) :
+    (F.satisfiable ↔ ∃ Z, R Z ∧ cLiftEnergy F.toSystem Z < δ) ↔ s134_HasMargin F R δ := …(proof omitted)
+```
+
+### #1536 `s134_margin_certificate_decides` — PROVED — Fable
+```lean
+/-- [Fable] **the precision needed scales with the margin.**  A two-sided optimizer certificate
+    accurate to `δ/4` decides, for every `δ > 0`.  §133's `pnpRelaxed_min_precision` is the case
+    `δ = 1/2` with its absolute `1/8`.  The consequence is the point of this section: an
+    INVERSE-POLYNOMIAL margin is enough.  If `δ ≥ 1/p(m)` for a polynomial `p`, the required
+    accuracy `δ/4 ≥ 1/(4 p(m))` is itself inverse-polynomial, so it costs only
+    `O(log_c (4 p(m)))` bits with `c = 2` -- which a polynomial-time optimizer can supply.  The
+    construction no longer has to be exact, or near-exact, or accurate to a constant: it only has
+    to keep unsatisfiable formulas `1/poly` away from zero. -/
+theorem s134_margin_certificate_decides {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (R : (cLiftIndex n → ℝ) → Prop) {δ : ℝ} (hδ : 0 < δ)
+    (outer : ∀ Y, s117_InMomentBody Y → R Y) (hm : s134_HasMargin F R δ)
+    (v : ℝ) (lower : ∀ Z, R Z → v - δ/4 ≤ cLiftEnergy F.toSystem Z)
+    (upper : ∃ Z, R Z ∧ cLiftEnergy F.toSystem Z ≤ v + δ/4) :
+    F.satisfiable ↔ v < δ/2 := …(proof omitted)
+```
+
+### #1537 `s134_repair_implies_hasMargin_half` — PROVED — Fable
+```lean
+/-- [Fable] §133's `repair` hypothesis implies margin `1/2`, so `pnpLowEnergy_relaxation_decides`
+    is the `δ = 1/2` instance of §134.2. -/
+theorem s134_repair_implies_hasMargin_half {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (R : (cLiftIndex n → ℝ) → Prop)
+    (extendLow : ∀ Z, R Z → cLiftEnergy F.toSystem Z < 1/2 →
+      ∃ Y, s117_InMomentBody Y ∧ ∀ s ∈ s117_slotCoords F.toSystem,
+        |Y s - Z s| ≤ 1/(4*((m:ℝ)+1))) :
+    s134_HasMargin F R (1/2) := …(proof omitted)
+```
+
+### #1538 `s134_witF_distinct` — PROVED — Sheet/Sonnet
+```lean
+theorem s134_witF_distinct : s134_witF.Distinct := …(proof omitted)
+```
+
+### #1539 `s134_witF_satisfiable` — PROVED — Sheet/Sonnet
+```lean
+theorem s134_witF_satisfiable : s134_witF.satisfiable := …(proof omitted)
+```
+
+### #1540 `s134_witEmpty_mem_slots` — PROVED — Sheet/Sonnet
+```lean
+theorem s134_witEmpty_mem_slots :
+    s134_witEmpty ∈ s117_slotCoords s134_witF.toSystem := …(proof omitted)
+```
+
+### #1541 `s134_hull_empty_coord` — PROVED — Fable
+```lean
+/-- [Fable] every point of the moment body has the value `1` on the constant coordinate. -/
+theorem s134_hull_empty_coord {n : ℕ} {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y)
+    (e : cLiftIndex n) (he : e.val = ∅) : Y e = 1 := …(proof omitted)
+```
+
+### #1542 `s134_margin_strictly_weaker_than_repair` — PROVED — Fable
+```lean
+/-- [Fable] **the margin condition is strictly weaker than the repair condition.**  Take a
+    satisfiable formula and the trivial relaxation `R = True`.  It has margin `δ` for EVERY `δ`
+    (the margin condition asks nothing of satisfiable inputs) and the §134.2 test still decides.
+    Yet the zero vector lies in `R`, has energy `0`, and sits at distance exactly `1` from every
+    point of the moment body on the constant slot coordinate -- so §133's `repair` hypothesis
+    fails outright.  §134.2 therefore covers relaxations that §133 cannot reach. -/
+theorem s134_margin_strictly_weaker_than_repair :
+    (∀ δ : ℝ, s134_HasMargin s134_witF (fun _ => True) δ) ∧
+    (∀ Y : cLiftIndex 3 → ℝ, s117_InMomentBody Y → True) ∧
+    cLiftEnergy s134_witF.toSystem (fun _ => (0:ℝ)) = 0 ∧
+    ¬ (∃ Y : cLiftIndex 3 → ℝ, s117_InMomentBody Y ∧ ∀ s ∈ s117_slotCoords s134_witF.toSystem,
+        |Y s - (fun _ => (0:ℝ)) s| ≤ 1/(4*((1:ℝ)+1))) := …(proof omitted)
+```
+
+### #1543 `s134_body_min_le_iff_exists_assignment` — PROVED — Fable
+```lean
+/-- [Fable] **honest correction to my own row 2046.**  For every threshold `k`, the moment body
+    contains a point of energy at most `k` exactly when some assignment violates at most `k`
+    clauses.  So optimizing the linear functional over the convex body is Max-3-SAT, and a
+    polynomial-time separation oracle for the body cannot exist unless `P = NP`: row 2046 is
+    EQUIVALENT to `P = NP`, not a weakening of it.  What §117 bought is a convex, constant-margin,
+    linear-dimension statement of the same problem.  §134.2 is where the requirement genuinely
+    weakens, because only an inverse-polynomial margin is needed there. -/
+theorem s134_body_min_le_iff_exists_assignment {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (k : ℝ) :
+    (∃ Y, s117_InMomentBody Y ∧ cLiftEnergy F.toSystem Y ≤ k) ↔
+      ∃ a : Fin n → Bool, ((violSet F a).card : ℝ) ≤ k := …(proof omitted)
+```
+
+### #1544 `s134_energy_eq_sum_clause_probs` — PROVED — Fable
+```lean
+/-- [Fable] **the objective decomposes per clause.**  The energy of a moment point is exactly the
+    sum, over clauses, of the probability that that clause is violated.  This is the informational
+    reading of the whole convex layer: each clause contributes its own violation probability, and
+    §117.6's unit gap says that on an unsatisfiable formula these `m` numbers must sum to at
+    least `1`, however the mass is distributed.  Every `n`, every `m`. -/
+theorem s134_energy_eq_sum_clause_probs {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (w : (Fin n → Bool) → ℝ) :
+    cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a))
+      = ∑ j : Fin m, ∑ a ∈ Finset.univ.filter (fun a : Fin n → Bool => ¬ (F j).holds a), w a := …(proof omitted)
+```
+
+### #1545 `s134_solution_mass_ge_one_sub_energy` — PROVED — Fable
+```lean
+/-- [Fable] **the objective IS the solution-mass deficit.**  For any moment point, the total weight
+    on SATISFYING assignments is at least `1 - energy`.  So a point of energy `1 - δ` certifies
+    that a `w`-sample is a solution with probability at least `δ`: the convex objective is not a
+    proxy for progress, it measures it exactly.  §117.6's unit gap is precisely the statement that
+    this guarantee becomes vacuous exactly when `F` is unsatisfiable.  Every `n`, every `m`. -/
+theorem s134_solution_mass_ge_one_sub_energy {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    {w : (Fin n → Bool) → ℝ} (hw0 : ∀ a, 0 ≤ w a) (hw1 : ∑ a, w a = 1) :
+    1 - cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a))
+      ≤ ∑ a ∈ Finset.univ.filter (fun a : Fin n → Bool => F.satBy a), w a := …(proof omitted)
+```
+
+### #1546 `s134_conditioning_monovariant` — PROVED — Fable
+```lean
+/-- [Fable] **the conditioning monovariant, division-free.**  At any moment point and any variable
+    there is a bit `b` whose branch has POSITIVE mass and conditional energy no larger than the
+    original (`sum_b ≤ mass_b * E` is exactly `E(w | a i = b) ≤ E(w)`).  So a decoder may fix the
+    variables one at a time, extracting exactly one bit per step, with the objective never rising
+    and only two sums to compute per step: `n` steps in total.  All the difficulty of the convex
+    route lies in FINDING a low-energy point; none of it lies in rounding one.  Every `n`, every
+    `m`. -/
+theorem s134_conditioning_monovariant {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    {w : (Fin n → Bool) → ℝ} (hw0 : ∀ a, 0 ≤ w a) (hw1 : ∑ a, w a = 1) (i : Fin n) :
+    ∃ b : Bool,
+      0 < ∑ a ∈ Finset.univ.filter (fun a : Fin n → Bool => a i = b), w a ∧
+      ∑ a ∈ Finset.univ.filter (fun a : Fin n → Bool => a i = b),
+          w a * ((violSet F a).card : ℝ)
+        ≤ (∑ a ∈ Finset.univ.filter (fun a : Fin n → Bool => a i = b), w a)
+          * cLiftEnergy F.toSystem (∑ a, w a • cLiftAt (spinOf a)) := …(proof omitted)
+```
+
+### #1547 `s134_capstone_one_inverse_polynomial_scalar` — PROVED — Fable
+```lean
+/-- [Fable] **EUREKA XL -- the whole requirement is one inverse-polynomial scalar.**  Putting
+    §117, §133 and §134 together, for every `n`, every `m` and every 3-CNF with distinct variables
+    per clause:
+      (1) the feasible set is convex and the objective is one fixed linear functional (§117.1);
+      (2) the relaxation is exact -- no integrality gap -- and the minimum equals the minimum
+          number of violated clauses (§117.6, and §134.4: that optimization IS Max-SAT, so the
+          separation question of row 2046 is EQUIVALENT to `P = NP`);
+      (3) for ANY outer relaxation `R`, the `δ`-threshold test is correct exactly when `R` has
+          margin `δ`, and a `δ/4`-accurate optimizer certificate decides (§134.2) -- so an
+          inverse-polynomial margin suffices, and `1/poly` accuracy costs `O(log_c p(m))` bits
+          with `c = 2`;
+      (4) the objective measures solution mass exactly, clause by clause (§134.5);
+      (5) rounding is free: one bit per step, `n` steps, objective never rising (§134.5).
+    So the entire remaining construction problem is: exhibit a polynomial-time-optimizable outer
+    relaxation of the degree-three moment body whose energy on UNSATISFIABLE formulas stays
+    `1/poly(m)` above zero.  Nothing geometric, nothing exact, no tolerance chain and no
+    instance-dependent precision is required of it. -/
+theorem s134_capstone_one_inverse_polynomial_scalar {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    (R : (cLiftIndex n → ℝ) → Prop) {δ : ℝ} (hδ : 0 < δ)
+    (outer : ∀ Y, s117_InMomentBody Y → R Y) :
+    ((F.satisfiable ↔ ∃ Z, R Z ∧ cLiftEnergy F.toSystem Z < δ) ↔ s134_HasMargin F R δ) ∧
+      s134_HasMargin F s117_InMomentBody 1 ∧
+      (∀ k : ℝ, (∃ Y, s117_InMomentBody Y ∧ cLiftEnergy F.toSystem Y ≤ k) ↔
+        ∃ a : Fin n → Bool, ((violSet F a).card : ℝ) ≤ k) := …(proof omitted)
+```
+
+### #1548 `s134_energy_chain_le` — PROVED — Sheet/Sonnet
+```lean
+theorem s134_energy_chain_le {E : ℕ → ℝ} {N : ℕ} (hmono : ∀ k < N, E (k+1) ≤ E k) :
+    ∀ k ≤ N, E k ≤ E 0 := …(proof omitted)
+```
+
+### #1549 `s134_decoder_correct` — PROVED — Fable
+```lean
+/-- [Fable] **the whole decoder accounting, in one statement.**  Any run that starts below energy
+    `1`, never lets the energy rise, and ends at a point mass, ends at a SOLUTION.  Combined with
+    §134.5's monovariant -- which supplies the non-increasing step for every variable -- this says
+    the decode costs exactly `n` steps of two sums each and cannot fail.  Nothing about the
+    representation of the intermediate distributions is used, so this covers every rounding scheme
+    that is monotone in the objective. -/
+theorem s134_decoder_correct {n m : ℕ} (F : Formula3 n m)
+    (E : ℕ → ℝ) (a : Fin n → Bool) (N : ℕ)
+    (hmono : ∀ k < N, E (k+1) ≤ E k) (hstart : E 0 < 1)
+    (hend : E N = ((violSet F a).card : ℝ)) : F.satBy a := …(proof omitted)
+```
+
+### #1550 `s134_some_clause_violated_with_prob_ge_one_over_m` — PROVED — Fable
+```lean
+/-- [Fable] **EUREKA XLI -- a refutation is always visible at a SINGLE clause, at rate `1/m`.**
+    On an unsatisfiable formula, every point of the moment body has some clause whose violation
+    probability is at least `1/m`.  Every `n`, every `m > 0`.
+    This is the structural counterpart of §134.2 and it says where to look.  The `m` clause
+    violation probabilities of §134.5 must sum to at least `1` (§117.6's unit gap), so by
+    pigeonhole one of them is already `1/m` large: the information that refutes the formula is
+    never spread thin across all clauses, it is always concentrated on one of them at an
+    inverse-polynomial rate.  Matched against §134.2, which needs only an inverse-polynomial
+    margin, this is a complete account of the accuracy budget: per-clause resolution `1/m`
+    suffices, and per-clause resolution `1/m` is always enough to see the failure. -/
+theorem s134_some_clause_violated_with_prob_ge_one_over_m {n m : ℕ} (F : Formula3 n m)
+    (hF : F.Distinct) (hm : 0 < m) (hunsat : ¬ F.satisfiable)
+    {w : (Fin n → Bool) → ℝ} (hw0 : ∀ a, 0 ≤ w a) (hw1 : ∑ a, w a = 1) :
+    ∃ j : Fin m, (1:ℝ)/(m:ℝ)
+      ≤ ∑ a ∈ Finset.univ.filter (fun a : Fin n → Bool => ¬ (F j).holds a), w a := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
