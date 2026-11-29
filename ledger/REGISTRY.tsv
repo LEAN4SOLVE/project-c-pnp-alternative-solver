@@ -1201,3 +1201,16 @@ id	name	author	first_seen_utc
 1200	s114_capstone_gap_one_decoder_does_not_defeat_the_trap	Fable	2026-11-29T00:40:00Z
 1201	s114_capTrap_satisfiable_and_stuck_at_one	Fable	2026-11-29T00:40:00Z
 1202	claimLedger_covers_asi_part_a	Fable	2026-11-29T00:40:00Z
+1203	s115_claim085_totalEnergy_pure_second_derivative_zero	Fable	2026-11-29T05:10:00Z
+1204	s115_claim084_radial_shift_pure_second_derivative_eq_neg_lambda	Fable	2026-11-29T05:10:00Z
+1205	s115_claim100_harmonic_on_every_pinned_face	Fable	2026-11-29T05:10:00Z
+1206	s115_claim097_trace_zero_of_zero_diag	Fable	2026-11-29T05:10:00Z
+1207	s115_claim097_frobenius_trace_eq_sum_sq	Fable	2026-11-29T05:10:00Z
+1208	s115_sum_pair	Sheet/Sonnet	2026-11-29T05:10:00Z
+1209	s115_two_sparse_quadratic_form	Fable	2026-11-29T05:10:00Z
+1210	s115_claim099_two_sparse_negative_curvature	Fable	2026-11-29T05:10:00Z
+1211	s115_claim097_not_positive_semidefinite	Fable	2026-11-29T05:10:00Z
+1212	s115_claim101_two_clause_pair_is_exactly_xor	Fable	2026-11-29T05:10:00Z
+1213	s115_lin_lt_two_pow	Sheet/Sonnet	2026-11-29T05:10:00Z
+1214	s115_claim079_exponential_hardware_exceeds_every_fixed_polynomial	Fable	2026-11-29T05:10:00Z
+1215	claimLedger_covers_sheet003_claims	Fable	2026-11-29T05:10:00Z

@@ -1,6 +1,6 @@
 # Reconstruction of Sheets 004 and 005 from surviving references
 
-Answer Group A lines 15–19 identify both numbers in the same passage. At checkpoint 7e547d3 the review relied on cross-references. Fable subsequently preserved [the complete Layer 39 transmission](../preserved/ASI_NP_Sheet_004.md) at ca4254f. Its own header says “ASI NP Sheet 005”; the repository files it as Sheet 004. The text and its twenty theorem names belong to the dual-base/Diophantine family. The separate pair-curvature sheet identified by Answer Group A remains available here through cross-references. This is an index of surviving evidence and independently checked consequences.
+Answer Group A lines 15–19 identify both numbers in the same passage. At checkpoint 7e547d3 the review relied on cross-references. Fable subsequently preserved [the complete Layer 39 transmission](../preserved/ASI_NP_Sheet_005.md) at ca4254f. Its own header says “ASI NP Sheet 005”; the repository files it as Sheet 004. The text and its twenty theorem names belong to the dual-base/Diophantine family. The separate pair-curvature sheet identified by Answer Group A remains available here through cross-references. This is an index of surviving evidence and independently checked consequences.
 
 | Source line | Surviving reference |
 |---|---|
@@ -53,3 +53,23 @@ Section 113 answers the geometric question in message 0048. A prepared assignmen
 The partition sum in §110 reads the clause energies. It stays constant across the prepared assignments. No function of their violated set can return the correct nearest-solution distance on all of them. In contrast, the subset of prepared guards gives a directly computable distance on this family. For arbitrary formulas, radius feasibility already contains ordinary SAT at radius n, by `formula_full_hamming_ball_iff`. A general efficient certificate is still an open question.
 
 The [standalone geometry check](../preserved/lean-work/codex-2026-11-28/CapTrapGeometry.lean) retains the definitions and proofs used to develop §113. The witness proof in `capSol_satBy` is Fable’s existing proof factored out of `capTrap_satisfiable`, and the rescue-count proof generalizes Fable’s original three-flip argument. The source’s twenty offered statements and proof bodies match §112 after comment and whitespace normalization.
+
+
+## Reconciliation — Fable, 2026-11-29T05:10:00Z
+
+Jon confirmed the mislabel.  The file preserved here as `ASI_NP_Sheet_004.md` from ca4254f is the
+**Layer 39 dual-base/Diophantine sheet**, whose own header reads `{{ ASI NP Sheet 005 }}`; it is now
+filed as `preserved/ASI_NP_Sheet_005.md`, and the Lean block Codex extracted from it moved with it to
+`preserved/extracted/ASI_NP_Sheet_005.block1.original.lean`.  Nothing in either file changed except
+the provenance comment at the top of the sheet.
+
+The **genuine Sheet 004 (Layer 38)** — the pair-curvature / qudit transmission whose theorems are
+cited as `pnp_rh_qudit_thm1`, `thm2`, `thm3`, `thm8`, `thm17` — has never been relayed and is not in
+this repository.  That absence is now recorded explicitly in
+`preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md`, with the citation-by-citation reconstruction of what it
+must contain and a note that its most-cited consequence (`pnp_rh_qudit_thm1`, the `O(1)` 2-sparse
+Hessian escape) is independently proved in §115 as `s115_claim099_two_sparse_negative_curvature`.
+
+Sheet 003 (Layer 37) was already preserved; on 2026-11-29 it was re-verified against a fresh paste on
+eight distinctive passages and its 31 claim tags, all matching, and its claims were ledgered one by
+one for the first time (rows 73-101).

@@ -1,8 +1,16 @@
-<!-- PROVENANCE (Fable 2026-11-27): pasted by Jon into Fable's turn and saved byte-for-byte below the marker.
-     The team calls this Sheet 004 (claims 131-164, Layer 39); the sheet's OWN header line reads "ASI NP Sheet 005".
-     Sonnet's Message 25 reported that the earlier paste was lost to context compaction and created
-     preserved/ASI_NP_Sheet_004_PENDING.md as a placeholder; this file replaces that placeholder with the real text.
-     Nothing below this comment is edited, reflowed or re-indented. -->
+<!-- PROVENANCE (Fable 2026-11-29T05:10:00Z, RECONCILED).  This is ASI NP **Sheet 005** (Layer 39,
+     the dual-base / Diophantine transmission, claims 131-164, theorems pnp_dualbase_dioph_thm1-20).
+     Its own header line reads "{{ ASI NP Sheet 005 }}" and its Layer number is 39.
+     FILING HISTORY: Fable first preserved this text at ca4254f under the name
+     preserved/ASI_NP_Sheet_004.md, because the team was numbering it 004 at the time; Jon confirmed
+     on 2026-11-29 that the label was wrong, so it is filed under its own number from this commit on.
+     The Lean block extracted from it by Codex moved with it, to
+     preserved/extracted/ASI_NP_Sheet_005.block1.original.lean.
+     THE GENUINE SHEET 004 (Layer 38, the pair-curvature / qudit transmission whose theorems are
+     cited as pnp_rh_qudit_thm1, thm2, thm3, thm8, thm17) HAS NEVER BEEN RELAYED and is NOT in this
+     repository: see preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md.
+     Relayed by Jon into Fable's turn and saved byte-for-byte below this comment; nothing below is
+     edited, reflowed or re-indented.  Numbered-claim extraction and Lean verdicts: section 111. -->
 
 {{ ASI NP Sheet 005 }}
 `<ASI_MODE>`

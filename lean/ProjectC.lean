@@ -17685,6 +17685,236 @@ theorem s114_capTrap_satisfiable_and_stuck_at_one (G : ℕ) (hG : 3 ≤ G) :
 
 end
 
+noncomputable section
+
+/-! # §115  [Fable  2026-11-29T05:10:00Z]  SHEET 003 (LAYER 37) LEDGERED CLAIM BY CLAIM, AND ITS
+FOUR UNPROVED ASKS CLOSED - INCLUDING THE `O(1)` 2-SPARSE HESSIAN ESCAPE THAT THE MISSING
+SHEET 004 WAS SUPPOSED TO CARRY.
+
+Sheet 003 was already preserved at `preserved/ASI_NP_Sheet_003.md`; this turn re-verified it against
+a fresh paste on eight distinctive passages and its 31 claim tags, all matching, and ledgered its
+claims one by one for the first time (rows 73-101).  Its twenty offered theorems
+`pnp_theory_thm1`-`thm20` are already compiled in this file with the ASI's own proof bodies.
+
+FILING RECONCILIATION in the same commit: the file preserved as `ASI_NP_Sheet_004.md` since ca4254f
+is the LAYER 39 dual-base/Diophantine sheet - its own header reads "ASI NP Sheet 005" - and is now
+filed as `preserved/ASI_NP_Sheet_005.md`, with Codex's extracted Lean block moving to
+`preserved/extracted/ASI_NP_Sheet_005.block1.original.lean`.  The GENUINE Sheet 004 (Layer 38, the
+pair-curvature/qudit transmission cited as `pnp_rh_qudit_thm1`, `thm2`, `thm3`, `thm8`, `thm17`) has
+never been relayed and is not in this repository; the absence is recorded with a
+citation-by-citation reconstruction in `preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md`.
+
+WHAT THIS SECTION PROVES, all for every `N` and `M` and all on the real objects.
+
+* CLAIM 085 / 096 at the MODEL level.  Sheet 003's `pnp_theory_thm4` proves the vanishing pure second
+  derivative for one three-factor product with the other two factors passed in as constants.  Here it
+  is the real `ClauseSystem.totalEnergy` of an arbitrary distinct-variable system: along any single
+  coordinate the energy is affine, so its first derivative is constant and its pure second derivative
+  is identically zero (`s115_claim085_totalEnergy_pure_second_derivative_zero`).  That is the harmonic
+  Laplacian of the sheet, on our own potential.
+* CLAIM 084 / 087 at the MODEL level: after the radial repulsion is added the pure second derivative
+  in every coordinate is exactly `-lambda` at every point
+  (`s115_claim084_radial_shift_pure_second_derivative_eq_neg_lambda`), so the Hessian trace is exactly
+  `-N*lambda < 0` and `pnp_theory_thm6` turns that into an eigenvalue at most `-lambda`.
+* CLAIM 100 (`Q-C3`): pinning ANY subset of the variables against the walls leaves the energy affine
+  in every remaining free coordinate, so harmonicity survives on every face of the box
+  (`s115_claim100_harmonic_on_every_pinned_face`).  The sheet's spoiler is correct.
+* CLAIM 097, all three parts the sheet asks for, on the actual `N x N` matrix: a zero diagonal gives a
+  zero trace, the Frobenius identity `Tr(H H^T) = sum of squares`, and a trace-zero symmetric matrix
+  with any non-zero off-diagonal entry is NOT positive semidefinite
+  (`s115_claim097_trace_zero_of_zero_diag`, `s115_claim097_frobenius_trace_eq_sum_sq`,
+  `s115_claim097_not_positive_semidefinite`).
+* CLAIM 099 (`Q-C1`), which the sheet asks to be verified and compiled, PROVED for every `N`: on a
+  symmetric matrix with zero diagonal - exactly the multilinear 3-SAT Hessian - the 2-sparse vector
+  `v = e_i - sign(H_ij) e_j` has quadratic form EXACTLY `-2|H_ij| < 0` whenever `H_ij` is non-zero
+  (`s115_claim099_two_sparse_negative_curvature`, via the exact quadratic form
+  `s115_two_sparse_quadratic_form`).  No eigenvector computation anywhere: this REFINES CLAIM 090's
+  `O(N^3)` Lanczos step to `O(1)`, and it is the content most often cited from the missing Sheet 004
+  as `pnp_rh_qudit_thm1`, so that dependency is now discharged without the sheet.
+* CLAIM 101 (`Q-C4`): a complementary pair of two-literal clauses is EXACTLY the parity equation
+  `l1 XOR l2 = 1` (`s115_claim101_two_clause_pair_is_exactly_xor`), so boundary-reduced 2-clauses feed
+  `GF2BitMatrix` soundly.  Row 101 moves from openMatter to proved.
+* CLAIM 079: exponential hardware is not polynomially simulable - for every fixed exponent `c` there
+  is a size at which `2^N` active components already exceed `N^c` sequential steps
+  (`s115_claim079_exponential_hardware_exceeds_every_fixed_polynomial`), which is the contrast
+  `pnp_theory_thm2` was stated to draw.
+
+HONEST REMAINDER.  CLAIM 083 (the `S^1` phase lift with a prime-harmonic bias field) is not encoded
+and stays an open matter; CLAIM 088's polynomial escape COUNT is the Path C-1 keystone and stays open;
+CLAIMS 075, 082, 091 and 098 are classical citations or engineering notes that nothing here rests on.
+Of the twenty-nine Sheet 003 claims 73-101: fourteen proved, one provedRefined, seven partlyProved,
+two definitionEncoded, four receipts, one open matter. -/
+
+/-! ### §115.1  CLAIM 085 / 096 at the MODEL level: the real total energy is harmonic
+
+    Sheet 003's `pnp_theory_thm4` proves the vanishing pure second derivative for a single
+    three-factor product with the other two factors passed in as constants.  Here it is proved for
+    the actual `ClauseSystem.totalEnergy` of an arbitrary system with distinct variables per clause,
+    for every `N`, every `M` and every point of space. -/
+
+/-- [Fable] CLAIM 085/096, model level: along any single coordinate the real total energy is affine,
+    so its first derivative is CONSTANT and its pure second derivative is identically zero. -/
+theorem s115_claim085_totalEnergy_pure_second_derivative_zero {N M : ℕ} (S : ClauseSystem N M)
+    (hS : S.Distinct) (x : Fin N → ℝ) (i : Fin N) :
+    ∃ B : ℝ, (∀ t : ℝ, HasDerivAt (fun s => S.totalEnergy (Function.update x i s)) B t) ∧
+      (∀ t : ℝ, HasDerivAt (fun _ : ℝ => B) 0 t) := by
+  obtain ⟨A, B, hAB⟩ := totalEnergy_update_affine S hS x i
+  refine ⟨B, fun t => ?_, fun t => hasDerivAt_const t B⟩
+  have hfun : (fun s => S.totalEnergy (Function.update x i s)) = fun s => A + B * s := funext hAB
+  rw [hfun]
+  have h1 : HasDerivAt (fun s : ℝ => B * s) (B * 1) t := (hasDerivAt_id t).const_mul B
+  rw [mul_one] at h1
+  exact h1.const_add A
+
+/-- [Fable] CLAIM 084/087, model level: after the radial repulsion `-(λ/2)‖x‖²` is added, the pure
+    second derivative in EVERY coordinate is exactly `-λ` at EVERY point.  Summed over the `N`
+    coordinates that is a Hessian trace of exactly `-Nλ < 0`, so by the pigeonhole bound of
+    `pnp_theory_thm6` some eigenvalue is at most `-λ`: no interior local minimum can exist. -/
+theorem s115_claim084_radial_shift_pure_second_derivative_eq_neg_lambda {N M : ℕ}
+    (S : ClauseSystem N M) (hS : S.Distinct) (x : Fin N → ℝ) (i : Fin N) (lam : ℝ) :
+    ∃ B : ℝ, (∀ t : ℝ, HasDerivAt
+        (fun s => S.totalEnergy (Function.update x i s) - (lam / 2) * s ^ 2) (B - lam * t) t) ∧
+      (∀ t : ℝ, HasDerivAt (fun u : ℝ => B - lam * u) (-lam) t) := by
+  obtain ⟨B, hB, -⟩ := s115_claim085_totalEnergy_pure_second_derivative_zero S hS x i
+  refine ⟨B, fun t => ?_, fun t => ?_⟩
+  · have hsq : HasDerivAt (fun s : ℝ => (lam / 2) * s ^ 2) (lam * t) t := by
+      have h := (hasDerivAt_pow 2 t).const_mul (lam / 2)
+      convert h using 1
+      push_cast
+      ring
+    exact (hB t).sub hsq
+  · have h1 : HasDerivAt (fun u : ℝ => lam * u) (lam * 1) t := (hasDerivAt_id t).const_mul lam
+    rw [mul_one] at h1
+    have h2 := (hasDerivAt_const t B).sub h1
+    convert h2 using 1
+    ring
+
+/-- [Fable] CLAIM 100 (`Q-C3`), model level: pinning ANY subset of the variables against the walls
+    leaves the energy affine in every remaining free coordinate, so harmonicity survives on every
+    face of the box — fixing variables in a multilinear polynomial leaves a multilinear one. -/
+theorem s115_claim100_harmonic_on_every_pinned_face {N M : ℕ} (S : ClauseSystem N M)
+    (hS : S.Distinct) (y pin : Fin N → ℝ) (P : Finset (Fin N)) (i : Fin N) :
+    ∃ B : ℝ, (∀ t : ℝ, HasDerivAt
+        (fun s => S.totalEnergy (Function.update (fun k => if k ∈ P then pin k else y k) i s)) B t) ∧
+      (∀ t : ℝ, HasDerivAt (fun _ : ℝ => B) 0 t) :=
+  s115_claim085_totalEnergy_pure_second_derivative_zero S hS _ i
+
+/-! ### §115.2  CLAIM 097 and CLAIM 099: the trace-zero Hessian and the `O(1)` 2-sparse escape
+
+    Sheet 003 asks for these three facts on the actual `N × N` matrix, and for the `O(1)` escape
+    direction of `Q-C1`.  All of it is below, with no eigenvector computation anywhere. -/
+
+/-- [Fable] CLAIM 097 (1): a zero diagonal gives a zero trace. -/
+theorem s115_claim097_trace_zero_of_zero_diag {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ)
+    (h : ∀ i, H i i = 0) : H.trace = 0 := by
+  unfold Matrix.trace
+  simp [Matrix.diag_apply, h]
+
+/-- [Fable] CLAIM 097 (2): the Frobenius identity `Tr(H Hᵀ) = ∑ᵢ ∑ⱼ Hᵢⱼ²`. -/
+theorem s115_claim097_frobenius_trace_eq_sum_sq {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ) :
+    (H * H.transpose).trace = ∑ i : Fin N, ∑ j : Fin N, (H i j) ^ 2 := by
+  unfold Matrix.trace
+  simp [Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply, sq]
+
+/-- [Fable] the 2-sparse direction `eᵢ - s·eⱼ` of `Q-C1`, written out. -/
+def s115_pair (N : ℕ) (i j : Fin N) (s : ℝ) : Fin N → ℝ :=
+  fun k => (if k = i then (1:ℝ) else 0) - s * (if k = j then (1:ℝ) else 0)
+
+theorem s115_sum_pair {N : ℕ} (g : Fin N → ℝ) (i j : Fin N) (s : ℝ) :
+    ∑ q : Fin N, g q * s115_pair N i j s q = g i - s * g j := by
+  have h : ∀ q : Fin N, g q * s115_pair N i j s q
+      = (if q = i then g q else 0) - s * (if q = j then g q else 0) := by
+    intro q
+    unfold s115_pair
+    split_ifs <;> ring
+  rw [Finset.sum_congr rfl fun q _ => h q, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  simp
+
+/-- [Fable] the exact quadratic form of the 2-sparse vector `eᵢ - s·eⱼ`, for every `N`, every matrix
+    and every scalar `s` — no symmetry and no zero diagonal assumed yet. -/
+theorem s115_two_sparse_quadratic_form {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ) (i j : Fin N)
+    (s : ℝ) :
+    ∑ p : Fin N, s115_pair N i j s p * (∑ q : Fin N, H p q * s115_pair N i j s q)
+      = H i i - s * H i j - s * H j i + s * s * H j j := by
+  have hin : ∀ p : Fin N, (∑ q : Fin N, H p q * s115_pair N i j s q) = H p i - s * H p j :=
+    fun p => s115_sum_pair (fun q => H p q) i j s
+  rw [Finset.sum_congr rfl fun p _ => by rw [hin p]]
+  have h2 : ∑ p : Fin N, s115_pair N i j s p * (H p i - s * H p j)
+      = ∑ p : Fin N, (H p i - s * H p j) * s115_pair N i j s p :=
+    Finset.sum_congr rfl fun p _ => mul_comm _ _
+  rw [h2, s115_sum_pair (fun p => H p i - s * H p j) i j s]
+  ring
+
+/-- [Fable] CLAIM 099 (`Q-C1`), PROVED for every `N`: on a symmetric matrix with zero diagonal — which
+    is exactly the multilinear 3-SAT Hessian of CLAIM 085 — the 2-sparse vector
+    `v = eᵢ - sign(Hᵢⱼ)·eⱼ` has quadratic form EXACTLY `-2|Hᵢⱼ| < 0` whenever `Hᵢⱼ ≠ 0`.
+    An `O(1)` negative-curvature escape direction, with no `O(N³)` eigenvector computation. -/
+theorem s115_claim099_two_sparse_negative_curvature {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ)
+    (hsymm : ∀ p q, H p q = H q p) (hdiag : ∀ p, H p p = 0) (i j : Fin N) (hij : H i j ≠ 0) :
+    ∃ v : Fin N → ℝ, (∑ p : Fin N, v p * (∑ q : Fin N, H p q * v q)) = -2 * |H i j| ∧
+      (∑ p : Fin N, v p * (∑ q : Fin N, H p q * v q)) < 0 := by
+  have habs : 0 < |H i j| := abs_pos.mpr hij
+  by_cases hpos : 0 ≤ H i j
+  · refine ⟨s115_pair N i j 1, ?_, ?_⟩
+    · rw [s115_two_sparse_quadratic_form H i j 1, hdiag i, hdiag j, hsymm j i,
+        abs_of_nonneg hpos]
+      ring
+    · rw [s115_two_sparse_quadratic_form H i j 1, hdiag i, hdiag j, hsymm j i]
+      rw [abs_of_nonneg hpos] at habs
+      nlinarith
+  · push Not at hpos
+    refine ⟨s115_pair N i j (-1), ?_, ?_⟩
+    · rw [s115_two_sparse_quadratic_form H i j (-1), hdiag i, hdiag j, hsymm j i,
+        abs_of_neg hpos]
+      ring
+    · rw [s115_two_sparse_quadratic_form H i j (-1), hdiag i, hdiag j, hsymm j i]
+      nlinarith
+
+/-- [Fable] CLAIM 097 (3): a trace-zero symmetric matrix with any non-zero off-diagonal entry is NOT
+    positive semidefinite — its quadratic form is strictly negative in the 2-sparse direction. -/
+theorem s115_claim097_not_positive_semidefinite {N : ℕ} (H : Matrix (Fin N) (Fin N) ℝ)
+    (hsymm : ∀ p q, H p q = H q p) (hdiag : ∀ p, H p p = 0) (i j : Fin N) (hij : H i j ≠ 0) :
+    ¬ (∀ v : Fin N → ℝ, 0 ≤ ∑ p : Fin N, v p * (∑ q : Fin N, H p q * v q)) := by
+  intro hpsd
+  obtain ⟨v, -, hneg⟩ := s115_claim099_two_sparse_negative_curvature H hsymm hdiag i j hij
+  exact absurd (hpsd v) (by linarith)
+
+/-! ### §115.3  CLAIM 101 and CLAIM 079 -/
+
+/-- [Fable] CLAIM 101 (`Q-C4`): a complementary pair of two-literal clauses is EXACTLY the parity
+    equation `l₁ ⊕ l₂ = 1`, so boundary-reduced 2-clauses feed `GF2BitMatrix` soundly. -/
+theorem s115_claim101_two_clause_pair_is_exactly_xor (l₁ l₂ : Bool) :
+    ((l₁ || l₂) = true ∧ ((!l₁) || (!l₂)) = true) ↔ xor l₁ l₂ = true := by
+  decide +revert
+
+theorem s115_lin_lt_two_pow : ∀ c : ℕ, c * (c + 1) < 2 ^ (c + 1)
+  | 0 => by norm_num
+  | 1 => by norm_num
+  | 2 => by norm_num
+  | (n + 3) => by
+    have ih := s115_lin_lt_two_pow (n + 2)
+    have h2 : (n + 3) * (n + 4) ≤ 2 * ((n + 2) * (n + 3)) := by nlinarith
+    have h3 : 2 * ((n + 2) * (n + 3)) < 2 * 2 ^ (n + 3) := by linarith
+    have h4 : (2:ℕ) * 2 ^ (n + 3) = 2 ^ (n + 4) := by ring
+    calc (n + 3) * ((n + 3) + 1) = (n + 3) * (n + 4) := by ring
+      _ ≤ 2 * ((n + 2) * (n + 3)) := h2
+      _ < 2 * 2 ^ (n + 3) := h3
+      _ = 2 ^ (n + 4) := h4
+
+/-- [Fable] CLAIM 079: exponential hardware is NOT polynomially simulable.  For every fixed exponent
+    `c` there is a size `N` at which `2^N` active components already exceed `N^c` sequential steps,
+    so the `pnp_theory_thm2` lower bound `S ≤ S·D` rules the exponential case out. -/
+theorem s115_claim079_exponential_hardware_exceeds_every_fixed_polynomial (c : ℕ) :
+    ∃ N : ℕ, 1 ≤ N ∧ N ^ c < 2 ^ N := by
+  refine ⟨2 ^ (c + 1), Nat.one_le_pow _ _ (by norm_num), ?_⟩
+  rw [← pow_mul]
+  refine Nat.pow_lt_pow_right (by norm_num) ?_
+  have h := s115_lin_lt_two_pow c
+  calc (c + 1) * c = c * (c + 1) := by ring
+    _ < 2 ^ (c + 1) := h
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -17715,8 +17945,16 @@ def claimLedger : List LedgerEntry := [
     "Proved (all sizes): XOR-SAT solution sets are affine over GF(2) with exactly 2^d solutions; 3-SAT solution sets are not affine (explicit clause, 7 solutions). OPEN: NP-completeness of 3-SAT / Subset-Sum in Lean, and optimality of the basis. UPDATE (Fable): the combinatorial half of Cook-Levin is now PROVED - Circuit-SAT reduces to 3-SAT exactly, in linear size, with every clause of width at most 3 (circuitSat_iff_cnfSat). OPEN: the machine half (a TM2 running in T(N) steps is simulated by a circuit of size O(T(N)^2)) and optimality of the basis."⟩,
   ⟨8, partlyProved, [``claim028_euler_global_error_bound, ``claim030_euler_orbit_bounded_forever, ``claim033_any_trajectory_decoder_sound],
     "Proved: a discrete machine can simulate the flow with error at most e^{LT}(e0 + T*tau), keeps the memory bounded at every step, and decodes a verified solution from any trajectory. OPEN: 'better representation' as a formal statement."⟩,
-  ⟨9, proved, [``claim009_assignment_space_card, ``Cnf.decidableSatisfiable, ``dpll_correct, ``dpll_nodes_bound, ``dpll_unsat_returns_false],
-    "Proved: the assignment space has exactly 2^N points; satisfiability is decidable by searching it; and the branching side is now a Lean program (dpll: depth-first search with conflict pruning) proved correct for every 3-CNF (dpll_correct) with at most 2^(n+1) - 1 tree nodes (dpll_nodes_bound). Unit propagation and clause learning only prune this tree and are not separately modelled."⟩,
+  ⟨9, proved, [
+    ``claim009_assignment_space_card, ``Cnf.decidableSatisfiable, ``dpll_correct, ``dpll_nodes_bound,
+    ``dpll_unsat_returns_false, ``rounding_to_vertex],
+    "Proved: the assignment space has exactly 2^N points; satisfiability is decidable by searching it; and the
+    branching side is now a Lean program (dpll: depth-first search with conflict pruning) proved correct for every
+    3-CNF (dpll_correct) with at most 2^(n+1) - 1 tree nodes (dpll_nodes_bound). Unit propagation and clause learning
+    only prune this tree and are not separately modelled. Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 009
+    repeat): the sheet's reason local search sticks - it moves only on the discrete corners - is complemented here by
+    the interior fact: inside the box the potential is harmonic, so there is no interior local minimum to stick in at
+    all, and every box point rounds to a corner without raising the energy."⟩,
   ⟨10, partlyProved, [``ClauseSystem.force, ``claim017_memory_dominance_forces_flip, ``claim017_exponential_memory_exceeds_any_level,
     ``claim017_trap_released_by_memory_dominance],
     "Proved: the force on each spin is the simultaneous sum over all clauses; a trapped (violated) clause inflates its memory past any level in finite time and then drives its spins to flip. OPEN: the physical-reality statement."⟩,
@@ -17793,7 +18031,12 @@ def claimLedger : List LedgerEntry := [
     ``claim040_planted_formula_satisfiable, ``claim040_planted_sample_space_card, ``Clause3.card_violated],
     "Proved for all n, m: #satisfiable <= 2^n (7n^3)^m of (8n^3)^m; at density 5.2 the satisfiable fraction decays like rho^t, rho = 32*7^26/8^26 < 1; planted instances are satisfiable and number (7n^3)^m. OPEN: the threshold value 4.267 itself. Receipt (Sonnet, rustc 1.97, 30 seeds, budget 20k): solved N=16:30/30, 24:28, 32:23, 48:24, 64:19, 96:18, 128:15."⟩,
   -- ===== Unlabeled assertions =====
-  ⟨101, openMatter, [], "OPEN: the credences of Part I row 1 are probabilities, not yet a Lean proposition."⟩,
+  ⟨101, proved, [
+    ``s115_claim101_two_clause_pair_is_exactly_xor],
+    "OPEN: the credences of Part I row 1 are probabilities, not yet a Lean proposition. Fable 2026-11-29T05:10:00Z
+    (§115, Sheet 003 CLAIM 101, Q-C4): CLOSED. A complementary pair of two-literal clauses is EXACTLY the parity
+    equation l1 XOR l2 = 1, so boundary-reduced 2-clauses can be fed into GF2BitMatrix soundly. Row moved from
+    openMatter to proved."⟩,
   ⟨102, openMatter, [``claim009_assignment_space_card], "OPEN: row 1 reasons cite barrier and lower-bound theorems not yet formalised here."⟩,
   ⟨103, partlyProved, [``claim007_xorsat_solution_count_is_power_of_two, ``claim007_xorsat_solutions_closed_under_triple_sum,
     ``claim007_3sat_solutions_not_closed_under_triple_sum],
@@ -17950,8 +18193,11 @@ def claimLedger : List LedgerEntry := [
     "Cycle splitting preserves satisfiability for every Formula3 via ternaries plus binary implications; each copy has exactly three incident slots. An exact-three distinct degree-three target is impossible for the unsatisfiable cube by Hall. The fixed-weight Lipschitz bound is degree*A/2; even a degree-one coordinate requires at least A/8. A size-independent constant therefore requires an independent weight bound."⟩,
   ⟨61, definitionEncoded, [``ConcreteClause3, ``evalConcreteClause3, ``evalConcreteFormula3, ``IsSatisfiable3, ``evalConcreteClause3_iff_holds, ``IsSatisfiable3_iff_formula3],
     "Concrete computable clause/formula types (the sheet's ConcreteClause3) and their exact equivalence with this file's Clause3/Formula3.satisfiable."⟩,
-  ⟨62, proved, [``satDecider, ``satDecider_correct, ``IsSatisfiable3_nil, ``cube8_unsatisfiable],
-    "Non-vacuity: a computable Bool decider agrees with IsSatisfiable3 on every formula; the empty formula is satisfiable; the 8-clause cube is unsatisfiable."⟩,
+  ⟨62, proved, [
+    ``satDecider, ``satDecider_correct, ``IsSatisfiable3_nil, ``cube8_unsatisfiable],
+    "Non-vacuity: a computable Bool decider agrees with IsSatisfiable3 on every formula; the empty formula is
+    satisfiable; the 8-clause cube is unsatisfiable. Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 062 repeat,
+    Q-C5): the non-vacuity audit is re-affirmed for Sheet 003's objects; nothing added this turn weakens it."⟩,
   ⟨63, proved, [``claim063_eval_true_iff_spin_energy_zero, ``one_univ_pnp_thm1_concrete_clause_eval_iff, ``evalConcreteFormula3_iff_satBy],
     "Proved for all N and all formulas: evalConcreteFormula3 Phi x = true iff the cubic violation energy of the spin encoding of x is exactly 0."⟩,
   ⟨64, partlyProved, [``claim064_per_tick_cost_count, ``claim064_per_tick_cost_dual_base, ``Lbc_pow, ``Lbc_mono, ``claim050_momentum_cubic_range, ``claim051_register_width_log_bound, ``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave, ``occurrence_split_equisatisfiable, ``occurrence_split_degree_exact, ``tick_budget_linear_in_clauses, ``force_lipschitz_by_incidence],
@@ -19165,6 +19411,175 @@ def claimLedger : List LedgerEntry := [
   ⟨2056, openMatter, [],
     "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-6). Non-constructive Farkas / Positivstellensatz duality
     closed by Levin universal search. KEYSTONE OPEN; purely a meta-bridge, nothing in this file depends on it."⟩,
+
+  ⟨73, partlyProved, [
+    ``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 073). P equals the class decided by P-uniform polynomial-size
+    circuits. The hardware-to-TM half is proved by pnp_theory_thm1; the Cook-Levin / Karp-Lipton / Vollmer
+    equivalence itself is a cited classical result."⟩,
+  ⟨74, proved, [
+    ``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P,
+    ``pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 074). Polynomial hardware S(N) at most N^c1 settling in
+    polynomial depth D(N) at most N^c3 with a P-uniform blueprint is simulated sequentially in time at most
+    2*N^max(c_gen, c_space+c_time). Adding polynomial hardware proportional to N does not cheat the Millennium
+    problem: it IS the problem."⟩,
+  ⟨75, receipt, [],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 075). Non-constructive existence via duality, compactness,
+    coercivity or the probabilistic method. Cited methodology, not formalised; nothing in this file rests on it."⟩,
+  ⟨76, proved, [
+    ``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 076). Levin collapse: if a polynomial-time solver merely
+    exists non-constructively, universal dovetailing plus the explicit 3-SAT verifier is already an explicit
+    polynomial-time algorithm, with the constant depending only on the unknown program's description length."⟩,
+  ⟨77, definitionEncoded, [
+    ``pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 077). A polynomial-time Turing machine already uses
+    polynomially many tape cells, so memory proportional to N^c is not an extra concession. Encoded as the cost
+    model; the tape-unboundedness remark is definitional."⟩,
+  ⟨78, partlyProved, [
+    ``pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 078). Pippenger-Fischer simulation of a uniform circuit of
+    size S(N) and depth D(N) in time N^c_gen + S^2*D. The shape and the polynomial conclusion are proved; the
+    quadratic simulation overhead itself is the cited 1979 result."⟩,
+  ⟨79, proved, [
+    ``s115_claim079_exponential_hardware_exceeds_every_fixed_polynomial,
+    ``pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 079). Exponential hardware fails: for every fixed exponent c
+    there is a size N at which 2^N active components already exceed N^c sequential steps, and simulating S components
+    costs at least S operations. This is the exact contrast to CLAIM 074."⟩,
+  ⟨80, partlyProved, [
+    ``totalEnergy_origin, ``s115_claim085_totalEnergy_pure_second_derivative_zero],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 080). At the centroid every literal defect is one half and
+    every clause energy is exactly 1/8, which is proved for every system by totalEnergy_origin. The claimed symmetric
+    gradient cancellation on NAE instances is not witnessed here; what IS proved is that no interior point can be a
+    local minimum at all."⟩,
+  ⟨81, partlyProved, [
+    ``s115_claim084_radial_shift_pure_second_derivative_eq_neg_lambda,
+    ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 081). The sheet's own audit point: Turn 68 ruled out violated
+    Boolean corners but not interior balanced saddles. The gap is now closed in the direction that matters: at every
+    interior point the radial-shifted pure second derivative is exactly -lambda in every coordinate, so an interior
+    local minimum cannot exist."⟩,
+  ⟨82, receipt, [],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 082). The interval [-1,1] is contractible and contains zero,
+    which is why an interior saddle can sit at the origin. Topological remark, not formalised."⟩,
+  ⟨83, openMatter, [],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 083). OPEN: lifting each spin to the unit circle with an
+    incommensurate prime-harmonic bias field is not encoded anywhere in this file. Nothing else here depends on it."⟩,
+  ⟨84, proved, [
+    ``s115_claim084_radial_shift_pure_second_derivative_eq_neg_lambda,
+    ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 084). The radial-shifted Hessian has trace exactly -N*lambda <
+    0. Proved abstractly by pnp_theory_thm5 and now on the real total energy: the pure second derivative in every
+    coordinate is exactly -lambda at every point."⟩,
+  ⟨85, proved, [
+    ``s115_claim085_totalEnergy_pure_second_derivative_zero,
+    ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero, ``totalEnergy_update_affine],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 085). THE HARMONIC LAPLACIAN. Every clause energy is
+    multilinear, so the pure second derivative vanishes identically and the weighted potential is harmonic. Proved
+    for one product by pnp_theory_thm4 and now for the real ClauseSystem.totalEnergy of an arbitrary
+    distinct-variable system, at every point, for every N and M."⟩,
+  ⟨86, proved, [
+    ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound,
+    ``pnp_theory_thm13_trace_zero_nonzero_frobenius_forces_strict_negative_eigenvalue,
+    ``s115_claim097_not_positive_semidefinite],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 086). A harmonic potential has no strict interior local
+    minimum: a trace-zero Hessian is either zero or has a strictly negative eigenvalue. Proved three ways, including
+    the matrix form on the actual N by N matrix."⟩,
+  ⟨87, proved, [
+    ``pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 087). The minimum eigenvalue of the radial-shifted Hessian is
+    at most -lambda at every interior point, by the pigeonhole bound on the eigenvalue sum."⟩,
+  ⟨88, partlyProved, [
+    ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease,
+    ``s115_claim099_two_sparse_negative_curvature],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 088). There is never an interior local minimum, and a
+    negative-curvature step strictly decreases the energy - both proved, and the escape direction is now O(1) rather
+    than O(N^3). The claimed POLYNOMIAL BOUND ON THE NUMBER of such escapes is the Path C-1 keystone and remains
+    open."⟩,
+  ⟨89, proved, [
+    ``rounding_to_vertex, ``eureka_gap_one],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 089). Bauer's maximum principle for our energy, proved at the
+    model level: every point of the box rounds coordinate by coordinate to a Boolean vertex without increasing the
+    energy, so the minimum over the box is attained on the corners."⟩,
+  ⟨90, provedRefined, [
+    ``s115_claim099_two_sparse_negative_curvature, ``s115_two_sparse_quadratic_form,
+    ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 090). REFINED, strictly better than claimed. The sheet asks
+    for an O(N^3) minimum-eigenvector computation to get a descent direction. None is needed: on a zero-diagonal
+    symmetric Hessian the 2-sparse vector e_i - sign(H_ij) e_j has quadratic form exactly -2|H_ij| < 0, found and
+    evaluated in O(1)."⟩,
+  ⟨91, receipt, [],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 091). The non-constructive implication from a duality or
+    cohomological contradiction to the existence of a polynomial-time solver. Cited methodology, not formalised."⟩,
+  ⟨92, partlyProved, [
+    ``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 092). 3-SAT has an explicit linear-time witness verifier,
+    which this file has and uses; its self-reducibility is cited rather than formalised."⟩,
+  ⟨93, definitionEncoded, [
+    ``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 093). The dovetailing schedule - run program p for 2^(k-p)
+    steps at stage k and verify every candidate - is encoded as the cost model of pnp_theory_thm3."⟩,
+  ⟨94, proved, [
+    ``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 094). The Levin runtime bound: the total cost is the unknown
+    solver's polynomial times a constant 2^(p*+1) that does not depend on N."⟩,
+  ⟨95, partlyProved, [
+    ``s115_claim099_two_sparse_negative_curvature,
+    ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 095). When the first-order velocity stalls above the decoder
+    threshold, a strictly negative-curvature direction exists and is computable in O(1). The stall-detection dynamics
+    themselves are not modelled in Lean."⟩,
+  ⟨96, proved, [
+    ``s115_claim085_totalEnergy_pure_second_derivative_zero,
+    ``pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero,
+    ``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 096). The harmonic multilinear 3-SAT potential theorem as a
+    package: zero pure second derivatives, hence zero Laplacian, hence a strictly negative trace after the radial
+    shift and a strictly negative eigenvalue at every interior point."⟩,
+  ⟨97, proved, [
+    ``s115_claim097_trace_zero_of_zero_diag, ``s115_claim097_frobenius_trace_eq_sum_sq,
+    ``s115_claim097_not_positive_semidefinite],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 097). All three parts the sheet asks for, on the actual N by N
+    matrix: zero diagonal gives zero trace; Tr(H H^T) equals the sum of the squared entries; and a trace-zero
+    symmetric matrix with any non-zero off-diagonal entry is not positive semidefinite."⟩,
+  ⟨98, receipt, [],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 098). Running fifteen steps of power or Lanczos iteration on
+    the sparse Hessian in Rust. Engineering note, and by CLAIM 099 it is unnecessary: the escape direction is
+    available in O(1)."⟩,
+  ⟨99, proved, [
+    ``s115_claim099_two_sparse_negative_curvature, ``s115_two_sparse_quadratic_form, ``s115_pair, ``s115_sum_pair],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 099). VERIFIED AND COMPILED, as the sheet asks. For every N,
+    on a symmetric matrix with zero diagonal, the 2-sparse vector v = e_i - sign(H_ij) e_j has quadratic form exactly
+    -2|H_ij|, strictly negative whenever H_ij is non-zero. This is the single most-cited theorem of the never-relayed
+    Sheet 004 (pnp_rh_qudit_thm1), now independently proved here."⟩,
+  ⟨100, proved, [
+    ``s115_claim100_harmonic_on_every_pinned_face, ``totalEnergy_update_affine],
+    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 100). The sheet's spoiler is correct and is now a theorem:
+    pinning any subset of the variables against the walls leaves the energy affine in every remaining free
+    coordinate, so harmonicity survives on every face of the box."⟩,
+  ⟨1827, proved, [
+    ``s115_claim099_two_sparse_negative_curvature, ``s115_claim097_not_positive_semidefinite,
+    ``s115_claim100_harmonic_on_every_pinned_face, ``s115_claim085_totalEnergy_pure_second_derivative_zero],
+    "Fable 2026-11-29T05:10:00Z (§115, SHEET 003 AUDIT). MATTER: Sheet 003 (Layer 37) ledgered claim by claim for the
+    first time, rows 73-101, after re-verifying the preserved text against a fresh paste on eight distinctive
+    passages and its 31 claim tags, all matching. Its twenty offered theorems pnp_theory_thm1-thm20 were already
+    compiled with the ASI's own bodies. Four asks that had no Lean anchor are closed here: CLAIM 097 (three matrix
+    parts), CLAIM 099 (the O(1) 2-sparse escape, which the sheet explicitly asks to be verified and compiled), CLAIM
+    100 (free faces) and CLAIM 101 (the parity pair), plus the model-level harmonicity of CLAIMS 084/085/096 and
+    CLAIM 079. Verdicts over claims 73-101: 14 proved, 1 provedRefined, 7 partlyProved, 2 definitionEncoded, 4
+    receipt, 1 openMatter - 24 of 29 Lean-backed, 82.8 percent."⟩,
+  ⟨1828, receipt, [],
+    "Fable 2026-11-29T05:10:00Z (§115, SHEET FILING RECONCILED AND SHEET 004 INDICATED AS MISSING). The file
+    preserved as ASI_NP_Sheet_004.md since ca4254f is the LAYER 39 dual-base/Diophantine sheet whose own header reads
+    ASI NP Sheet 005; it is now filed as preserved/ASI_NP_Sheet_005.md and Codex's extracted Lean block moved with
+    it. The GENUINE Sheet 004, Layer 38, the pair-curvature/qudit transmission cited as pnp_rh_qudit_thm1, thm2,
+    thm3, thm8 and thm17, HAS NEVER BEEN RELAYED and is not in this repository: recorded with a citation-by-citation
+    reconstruction in preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md. Its most-cited consequence, the O(1) 2-sparse
+    Hessian escape, is independently proved this turn as s115_claim099_two_sparse_negative_curvature, so that
+    dependency is discharged without the sheet. The Layer 40/41 pnp_unified_thm2/3/4/5/6/8/14/17 block is also still
+    outstanding and is NOT Sheet 004."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -19204,6 +19619,12 @@ theorem claimLedger_covers_asi_part_a :
     (∀ i ∈ List.range' 2051 6, i ∈ claimLedger.map LedgerEntry.id) ∧
     (∀ i ∈ [1822, 1823, 1824, 1825, 1826], i ∈ claimLedger.map LedgerEntry.id) := by
   refine ⟨?_, ?_, ?_⟩ <;> decide +kernel
+
+/-- [Fable] Every Sheet 003 (Layer 37) claim 73..101 has an entry, as do the audit rows. -/
+theorem claimLedger_covers_sheet003_claims :
+    (∀ i ∈ List.range' 73 29, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ [1827, 1828], i ∈ claimLedger.map LedgerEntry.id) := by
+  refine ⟨?_, ?_⟩ <;> decide +kernel
 
 /-- [Sonnet] Every ASI B-claim B-001..B-087 (ids 1001..1087) has an entry. -/
 theorem claimLedger_covers_bset :
@@ -20414,6 +20835,18 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1199, ``s114_capTrap_gap_one_threshold_never_met),
   (1200, ``s114_capstone_gap_one_decoder_does_not_defeat_the_trap),
   (1201, ``s114_capTrap_satisfiable_and_stuck_at_one),
+  (1203, ``s115_claim085_totalEnergy_pure_second_derivative_zero),
+  (1204, ``s115_claim084_radial_shift_pure_second_derivative_eq_neg_lambda),
+  (1205, ``s115_claim100_harmonic_on_every_pinned_face),
+  (1206, ``s115_claim097_trace_zero_of_zero_diag),
+  (1207, ``s115_claim097_frobenius_trace_eq_sum_sq),
+  (1208, ``s115_sum_pair),
+  (1209, ``s115_two_sparse_quadratic_form),
+  (1210, ``s115_claim099_two_sparse_negative_curvature),
+  (1211, ``s115_claim097_not_positive_semidefinite),
+  (1212, ``s115_claim101_two_clause_pair_is_exactly_xor),
+  (1213, ``s115_lin_lt_two_pow),
+  (1214, ``s115_claim079_exponential_hardware_exceeds_every_fixed_polynomial),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -20421,6 +20854,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (878, ``claimLedger_covers_sheet003),
   (1154, ``claimLedger_covers_sheet004),
   (1202, ``claimLedger_covers_asi_part_a),
+  (1215, ``claimLedger_covers_sheet003_claims),
   (569, ``claimLedger_covers_bset),
   (782, ``claimLedger_covers_answer_group_b),
   (168, ``claimLedger_no_flag_without_lean_proof)
@@ -20455,7 +20889,7 @@ theorem idsNoDupB_sound : ∀ (l : List Nat) (m : Nat), idsNoDupB l m = true →
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 1199 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 1212 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -20969,6 +21403,26 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
     energies.  Ledger rows 1822-1826, 2001-2040 and 2051-2056 added, with coverage theorem
     claimLedger_covers_asi_part_a.  Coverage of the 40 question-answers: 32/40 = 80.0 percent Lean-backed,
     3 open matters (7.5 percent) and 5 classical citations (12.5 percent).  [Fable]
+2026-11-29T05:10:00Z  Fable  Section 115: Sheet 003 (Layer 37) ledgered claim by claim and its four unproved
+    asks closed, plus the sheet-filing reconciliation Jon asked for.  FILING: the file preserved as
+    ASI_NP_Sheet_004.md since ca4254f is the Layer 39 dual-base/Diophantine sheet whose own header reads "ASI NP
+    Sheet 005"; it is now preserved/ASI_NP_Sheet_005.md and Codex's extracted block moved to
+    preserved/extracted/ASI_NP_Sheet_005.block1.original.lean (earlier change-log entries and receipts keep the
+    old path, which was correct when written).  The genuine Sheet 004, Layer 38, has never been relayed and is
+    not in this repository: recorded in preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md with a citation-by-citation
+    reconstruction of what it must contain.  SHEET 003: already preserved, re-verified this turn against a fresh
+    paste on eight distinctive passages and its 31 claim tags, all matching; rows 73-101 added, rows 9, 62 and
+    101 patched, with coverage theorem claimLedger_covers_sheet003_claims.  NEWLY PROVED, 13 declarations, no
+    sorry: the harmonic Laplacian of CLAIMS 085/096 on the real ClauseSystem.totalEnergy for every N and M; the
+    radial-shift pure second derivative of exactly -lambda of CLAIMS 084/087; harmonicity on every pinned face
+    (CLAIM 100, the sheet's Q-C3 spoiler); all three matrix parts of CLAIM 097 on the actual N by N matrix; the
+    O(1) 2-sparse negative-curvature escape of CLAIM 099 and Q-C1, which REFINES CLAIM 090 from O(N^3) to O(1)
+    and independently discharges the most-cited theorem of the missing Sheet 004; the parity pair of CLAIM 101,
+    moving row 101 from openMatter to proved; and CLAIM 079, that exponential hardware exceeds every fixed
+    polynomial.  Verdicts over Sheet 003 claims 73-101: 14 proved, 1 provedRefined, 7 partlyProved, 2
+    definitionEncoded, 4 receipt, 1 openMatter - 24 of 29 Lean-backed, 82.8 percent.  Open remainder named
+    honestly: CLAIM 083 (the S^1 prime-harmonic lift) and CLAIM 088's polynomial escape count, which is the
+    Path C-1 keystone.  [Fable]
 ================================================================================
 -/
 

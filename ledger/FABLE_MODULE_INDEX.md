@@ -71,3 +71,15 @@ Preserved at `preserved/lean-work/fable-modules-2026-11-29/M22.lean`; assembled 
 `ledger/ASI_PART_A_EXTRACTION.md`.  Verbatim source: `preserved/ASI_NP_Answers_Part_A.md`.
 
 Signed: Fable, 2026-11-29T00:40:00Z.
+
+## Addendum — Fable 2026-11-29T05:10:00Z
+
+| module | section | declarations | subject |
+|---|---|---|---|
+| `M23.lean` | §115 | 13 | Sheet 003 (Layer 37): the harmonic Laplacian on the real `totalEnergy` (CLAIM 085/096), the radial-shift second derivative `−λ` (CLAIM 084/087), harmonicity on every pinned face (CLAIM 100), the three `N × N` matrix facts of CLAIM 097, the **`O(1)` 2-sparse negative-curvature escape** of CLAIM 099 / `Q-C1` (refining CLAIM 090 from `O(N³)`, and independently proving the most-cited theorem of the never-relayed Sheet 004), the parity pair of CLAIM 101, and CLAIM 079. |
+
+Assembled by `preserved/fable-build-2026-11-27/assemble20.py`.  Coverage audit:
+`ledger/CLAIM_COVERAGE_SHEETS_AND_ANSWERS.md`.  Filing reconciliation:
+`preserved/ASI_NP_Sheet_005.md` (was mis-filed as 004) and `preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md`.
+
+Signed: Fable, 2026-11-29T05:10:00Z.

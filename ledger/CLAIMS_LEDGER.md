@@ -1,20 +1,20 @@
 # CLAIMS LEDGER — ASI NP Sheets 001–003
 
-Generated 2026-11-29T00:40:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-29T05:10:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 304 |
-| partlyProved | 78 |
-| provedRefined | 48 |
+| proved | 319 |
+| partlyProved | 85 |
+| provedRefined | 49 |
 | openMatter | 39 |
-| receipt | 27 |
-| definitionEncoded | 20 |
+| receipt | 32 |
+| definitionEncoded | 22 |
 | refuted | 10 |
-| **total entries** | **526** |
+| **total entries** | **556** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -128,9 +128,15 @@ Verbatim (first occurrence, sheet line 38):
 In a standard Turing Machine (or standard CDCL SAT solver like MiniSat/CaDiCaL), a bit $x_i \in \{0, 1\}$ is a **dead, static boolean switch**. To check if an assignment works, the CPU guesses $x_1 = 1$, branches down a binary tree of size $2^N$, hits a conflict, and backtracks one dead branch at a time.
 ````
 
-Lean: `claim009_assignment_space_card`, `Cnf.decidableSatisfiable`, `dpll_correct`, `dpll_nodes_bound`, `dpll_unsat_returns_false`
+Lean: `claim009_assignment_space_card`, `Cnf.decidableSatisfiable`, `dpll_correct`, `dpll_nodes_bound`, `dpll_unsat_returns_false`, `rounding_to_vertex`
 
-Status note: Proved: the assignment space has exactly 2^N points; satisfiability is decidable by searching it; and the branching side is now a Lean program (dpll: depth-first search with conflict pruning) proved correct for every 3-CNF (dpll_correct) with at most 2^(n+1) - 1 tree nodes (dpll_nodes_bound). Unit propagation and clause learning only prune this tree and are not separately modelled.
+Status note: Proved: the assignment space has exactly 2^N points; satisfiability is decidable by searching it; and the
+    branching side is now a Lean program (dpll: depth-first search with conflict pruning) proved correct for every
+    3-CNF (dpll_correct) with at most 2^(n+1) - 1 tree nodes (dpll_nodes_bound). Unit propagation and clause learning
+    only prune this tree and are not separately modelled. Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 009
+    repeat): the sheet's reason local search sticks - it moves only on the discrete corners - is complemented here by
+    the interior fact: inside the box the potential is harmonic, so there is no interior local minimum to stick in at
+    all, and every box point rounds to a corner without raising the energy.
 
 ### CLAIM 010 — `partlyProved`
 
@@ -810,7 +816,9 @@ Verbatim (first occurrence, sheet-002 line 128):
 
 Lean: `satDecider`, `satDecider_correct`, `IsSatisfiable3_nil`, `cube8_unsatisfiable`
 
-Status note: Non-vacuity: a computable Bool decider agrees with IsSatisfiable3 on every formula; the empty formula is satisfiable; the 8-clause cube is unsatisfiable.
+Status note: Non-vacuity: a computable Bool decider agrees with IsSatisfiable3 on every formula; the empty formula is
+    satisfiable; the 8-clause cube is unsatisfiable. Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 062 repeat,
+    Q-C5): the non-vacuity audit is re-affirmed for Sheet 003's objects; nothing added this turn weakens it.
 
 ### CLAIM 063 — `proved`
 
@@ -945,7 +953,10 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 
 | id | status | Lean | status note |
 |---|---|---|---|
-| 101 | `openMatter` | — | OPEN: the credences of Part I row 1 are probabilities, not yet a Lean proposition. |
+| 101 | `proved` | `s115_claim101_two_clause_pair_is_exactly_xor` | OPEN: the credences of Part I row 1 are probabilities, not yet a Lean proposition. Fable 2026-11-29T05:10:00Z
+    (§115, Sheet 003 CLAIM 101, Q-C4): CLOSED. A complementary pair of two-literal clauses is EXACTLY the parity
+    equation l1 XOR l2 = 1, so boundary-reduced 2-clauses can be fed into GF2BitMatrix soundly. Row moved from
+    openMatter to proved. |
 | 102 | `openMatter` | `claim009_assignment_space_card` | OPEN: row 1 reasons cite barrier and lower-bound theorems not yet formalised here. |
 | 103 | `partlyProved` | `claim007_xorsat_solution_count_is_power_of_two`, `claim007_xorsat_solutions_closed_under_triple_sum`, `claim007_3sat_solutions_not_closed_under_triple_sum` | Proved: the global algebraic structure of XOR-SAT (affine, 2^d solutions) that elimination exploits, and its absence for a 3-SAT clause. OPEN: existence or non-existence of a basis change that linearises 3-SAT. |
 | 104 | `proved` | `claim005_convergence_time_scales_inversely`, `claim019_satisfiable_iff_memory_quiescent_state_exists`, `claim019_exact_symmetric_trajectory`, `shield_rest_fixed`, `shield_positive_wrong_basin`, `s111_claim104_primorial_lt_two_pow_64`, `s111_claim122_crt_primorial_lift` | Finite continuous time rescales under explicit time change. The exponential-memory rest criterion has its own hypotheses. Generic convergence of other ODEs remains open. The discrete bounded-memory flow has a positive-volume nonsolution basin. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-27T08:30:00Z (§111, Sheet 004 CLAIM 104): the 15-prime primorial register fits one u64, and the CRT lift is proved: vanishing at all 15 small primes forces vanishing modulo the whole primorial. |
@@ -1561,6 +1572,23 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 1826 | `proved` | `s114_claim055_gap_one_basin_strictly_wider`, `totalEnergy_origin` | Fable 2026-11-29T00:40:00Z (§114, Q55). The gap-one decodable basin is proved strictly wider than the gap-eighth
     basin POINTWISE: at the deterministic centroid of a two-clause instance the energy is 1/4, inside the first and
     strictly outside the second. So the ASI's eightfold widening is real and not an artefact of the bound. |
+| 1827 | `proved` | `s115_claim099_two_sparse_negative_curvature`, `s115_claim097_not_positive_semidefinite`, `s115_claim100_harmonic_on_every_pinned_face`, `s115_claim085_totalEnergy_pure_second_derivative_zero` | Fable 2026-11-29T05:10:00Z (§115, SHEET 003 AUDIT). MATTER: Sheet 003 (Layer 37) ledgered claim by claim for the
+    first time, rows 73-101, after re-verifying the preserved text against a fresh paste on eight distinctive
+    passages and its 31 claim tags, all matching. Its twenty offered theorems pnp_theory_thm1-thm20 were already
+    compiled with the ASI's own bodies. Four asks that had no Lean anchor are closed here: CLAIM 097 (three matrix
+    parts), CLAIM 099 (the O(1) 2-sparse escape, which the sheet explicitly asks to be verified and compiled), CLAIM
+    100 (free faces) and CLAIM 101 (the parity pair), plus the model-level harmonicity of CLAIMS 084/085/096 and
+    CLAIM 079. Verdicts over claims 73-101: 14 proved, 1 provedRefined, 7 partlyProved, 2 definitionEncoded, 4
+    receipt, 1 openMatter - 24 of 29 Lean-backed, 82.8 percent. |
+| 1828 | `receipt` | — | Fable 2026-11-29T05:10:00Z (§115, SHEET FILING RECONCILED AND SHEET 004 INDICATED AS MISSING). The file
+    preserved as ASI_NP_Sheet_004.md since ca4254f is the LAYER 39 dual-base/Diophantine sheet whose own header reads
+    ASI NP Sheet 005; it is now filed as preserved/ASI_NP_Sheet_005.md and Codex's extracted Lean block moved with
+    it. The GENUINE Sheet 004, Layer 38, the pair-curvature/qudit transmission cited as pnp_rh_qudit_thm1, thm2,
+    thm3, thm8 and thm17, HAS NEVER BEEN RELAYED and is not in this repository: recorded with a citation-by-citation
+    reconstruction in preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md. Its most-cited consequence, the O(1) 2-sparse
+    Hessian escape, is independently proved this turn as s115_claim099_two_sparse_negative_curvature, so that
+    dependency is discharged without the sheet. The Layer 40/41 pnp_unified_thm2/3/4/5/6/8/14/17 block is also still
+    outstanding and is NOT Sheet 004. |
 
 ---
-Signed: Sonnet · 2026-11-29T00:40:00Z
+Signed: Sonnet · 2026-11-29T05:10:00Z

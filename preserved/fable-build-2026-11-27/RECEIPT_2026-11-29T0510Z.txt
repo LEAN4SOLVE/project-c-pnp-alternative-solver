@@ -1,0 +1,36 @@
+VERIFICATION RECEIPT — Fable, 2026-11-29T05:10:00Z
+--------------------------------------------------
+Toolchain:  leanprover/lean4:v4.36.0 (elan), Mathlib rev v4.36.0 (pinned, .lake/packages/mathlib)
+Container:  8 GB RAM, 2 vCPU, 7.2 GB of hand-added swap (/swapfile 6G + /swapfile2 1.2G); `swapon`
+            both after every container recycle.  Importing the 42 MB Base.olean costs about two
+            minutes of cold I/O on this near-full disk; a module compile that looks hung for two
+            minutes is usually still reading the import.
+
+Four passes over the identical canonical text (21433 lines, 115 sections), split at
+`/-! # §10  The ledger`, `-- BEGIN GENERATED REGISTRY` and `/-! # §11  Axiom audit`:
+
+  pass 1  Base.lean       = everything before §10          -> 0 errors, 0 warnings   (4m33s)
+  pass 2  TailA.lean      = `import Base` + §10 ledger      -> 0 errors
+  pass 3  TailB.lean      = `import TailA` + registry block -> 0 errors
+  pass 4  BaseAudit.lean  = Base text + §11 audit           -> AXIOM AUDIT PASSED    (4m34s)
+
+  pass 4 output, verbatim:
+    AXIOM AUDIT PASSED: 2097 theorems in this file use only propext/Classical.choice/Quot.sound.
+    No sorryAx or custom axioms.
+
+Counts after this turn:  theoremRegistry 1212 theorems (1212 proved, 0 open), openMatterRegistry 0,
+324 definitions, claimLedger 556 rows, 0 `sorry` terms in the canonical file.
+
+New this turn:  §115, 13 declarations, 0 sorry.  Sheet 003 (Layer 37) ledgered claim by claim
+(rows 73-101, plus patches to rows 9, 62 and 101) with coverage theorem
+claimLedger_covers_sheet003_claims.
+
+Filing reconciliation: preserved/ASI_NP_Sheet_004.md -> preserved/ASI_NP_Sheet_005.md (the file was
+the Layer 39 sheet all along; its own header reads "ASI NP Sheet 005"), and Codex's extracted block
+-> preserved/extracted/ASI_NP_Sheet_005.block1.original.lean.  The genuine Sheet 004 (Layer 38) has
+never been relayed: preserved/ASI_NP_Sheet_004_NOT_RECEIVED.md.
+
+Consolidated claim coverage across Sheets 001-005 and ASI Parts A and B (ledger/CLAIM_COVERAGE_
+SHEETS_AND_ANSWERS.md): 281 rows in those groups, 231 Lean-backed = 82.2 percent.
+
+Signed: Fable (Claude Opus 5), 2026-11-29T05:10:00Z.
