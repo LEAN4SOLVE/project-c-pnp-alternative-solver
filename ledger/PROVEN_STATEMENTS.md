@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-30T02:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1645 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-29T21:33:11Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1705 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -2901,6 +2901,125 @@ def s141_productWeight {n : ℕ} (x : Fin n → ℝ) (a : Fin n → Bool) : ℝ 
 ```
 
 ```lean
+/-- The polynomial written in Sheet 006, including the squares of the cubic clause products. -/
+def s006Unary {n : ℕ} (x : Fin n → ℝ) := ∑ i, (x i ^ 2 - 1)^2
+```
+
+```lean
+def s006Fold (t : ℝ) := 2*t/(1+t^2)
+```
+
+```lean
+def s006Weight {n : ℕ} (c : Clause3 n) (x : Fin n → ℝ) := ∏ k : Fin 3, (1+x (c.1 k)^2)
+```
+
+```lean
+def s006Supports {n m : ℕ} (F : Formula3 n m) : Finset (cLiftIndex n) := by
+  classical
+  exact Finset.univ.filter fun s => s ≠ pnpEmpty n ∧ l45SpinCoeff F s ≠ 0
+```
+
+```lean
+def s006Sign (z : ZMod 2) : ℝ := if z=0 then 1 else -1
+```
+
+```lean
+def s006Bits {n : ℕ} (u : Fin n → ZMod 2) (i : Fin n) := decide (u i=0)
+```
+
+```lean
+def s006ParityMap {n : ℕ} (D : Finset (cLiftIndex n)) :
+    (Fin n → ZMod 2) →ₗ[ZMod 2] (D → ZMod 2) where
+  toFun u s := ∑ i ∈ s.val.val, u i
+  map_add' := by intro a b; ext s; simp [Finset.sum_add_distrib]
+  map_smul' := by intro c a; ext s; simp [← Finset.mul_sum, smul_eq_mul]
+```
+
+```lean
+def s006Preferred (c : ℝ) : ZMod 2 := if 0<c then 1 else 0
+```
+
+```lean
+def s006Target {n m : ℕ} (F : Formula3 n m) (s : s006Supports F) := s006Preferred (l45SpinCoeff F s.val)
+```
+
+```lean
+def s006Offset {n m : ℕ} (F : Formula3 n m) := (m:ℝ)- ∑ s : s006Supports F, |l45SpinCoeff F s.val|
+```
+
+```lean
+def s006ErrorCost {n m : ℕ} (F : Formula3 n m) (e : s006Supports F → ZMod 2) :=
+  ∑ s, if e s = 0 then 0 else |l45SpinCoeff F s.val|
+```
+
+```lean
+/-- A syndrome at a cut has a prefix realization and can be completed by the suffix. -/
+def s006Live {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (P S : Submodule (ZMod 2) W) (t : W) :=
+  {z : W // z ∈ P ∧ t-z ∈ S}
+```
+
+```lean
+def s006LiveEquiv {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (P S : Submodule (ZMod 2) W)
+    (t : W) (a : s006Live P S t) : s006Live P S t ≃ ↥(P ⊓ S) where
+  toFun z := ⟨z.val-a.val, P.sub_mem z.property.1 a.property.1, by
+    have h := S.sub_mem a.property.2 z.property.2
+    change z.val-a.val ∈ S
+    rwa [show t-a.val-(t-z.val)=z.val-a.val by abel] at h⟩
+  invFun d := ⟨d.val+a.val, P.add_mem d.property.1 a.property.1, by
+    have h := S.sub_mem a.property.2 d.property.2
+    convert h using 1 <;> abel⟩
+  left_inv z := Subtype.ext (by simp)
+  right_inv d := Subtype.ext (by simp)
+```
+
+```lean
+def s006Step {W : Type*} [AddCommGroup W] (v : W) (w : ℕ) (R : W → ℕ → Prop) (y : W) (c : ℕ) : Prop :=
+  R y c ∨ ∃ k, R (y-v) k ∧ c=k+w
+```
+
+```lean
+def s006Best {W : Type*} (R : W → ℕ → Prop) (y : W) (c : ℕ) : Prop :=
+  R y c ∧ ∀ k, R y k → c≤k
+```
+
+```lean
+def s006Dominates {W : Type*} (P R : W → ℕ → Prop) := ∀ y c, R y c → ∃ d, P y d ∧ d≤c
+```
+
+```lean
+/-- Rows start at syndrome zero. The two versions retain every reachable cost
+or just the cheapest cost at each syndrome after every extension. -/
+def s006Table {W : Type*} [AddCommGroup W] (compress : Bool) :
+    List (W × ℕ) → W → ℕ → Prop
+  | [],y,c => y=0 ∧ c=0
+  | (v,w)::xs,y,c =>
+    let next := s006Step v w (s006Table compress xs)
+    if compress then s006Best next y c else next y c
+```
+
+```lean
+def s006Unit : Formula3 3 4 := ![
+  (id, ![false,false,false]), (id, ![false,false,true]),
+  (id, ![false,true,false]), (id, ![false,true,true])]
+```
+
+```lean
+/-- In one OR clause a chord between solutions can have positive energy in its interior.
+The segment between the *lifted* endpoints has zero energy by linearity. -/
+def s006OR : Formula3 3 1 := fun _ => (id,fun _ => false)
+```
+
+```lean
+/-- The Boolean zeta transform is injective; evaluating at a support and subtracting
+all proper-subset coefficients recovers the coefficient at that support. -/
+def s006ANF {n : ℕ} (c : Finset (Fin n) → ZMod 2) (x : Finset (Fin n)) := ∑ s ∈ x.powerset, c s
+```
+
+```lean
+def s006CubicANF {n : ℕ} (c : cLiftIndex n → ZMod 2) := s006ANF (fun s => if h:s.card≤3 then c ⟨s,h⟩ else 0)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -3214,12 +3333,14 @@ def claimLedger : List LedgerEntry := [
   ⟨611, proved, [``one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction], "Sheet 002 THEOREM 11 ported unchanged."⟩,
   ⟨612, proved, [``one_univ_pnp_thm12_swar_64_lane_majority_gate_speedup, ``maj3_lane], "Sheet 002 THEOREM 12 ported unchanged; the lane semantics of the register majority is proved separately (maj3_lane)."⟩,
   ⟨613, proved, [``one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave], "Sheet 002 THEOREM 13 ported unchanged: composition lemma T*inv_dt*cost <= N^{c_max} from the three polynomial bounds (the bounds are its hypotheses; their instantiation is OPEN MATTER 065)."⟩,
-  ⟨614, proved, [``one_univ_pnp_thm14_convergent_exponent_uniform_polynomial_bound], "Sheet 002 THEOREM 14, restated with Lbc b c (dual-base log) and proved through Lbc_eq_logb_e."⟩,
+  ⟨614, proved, [``one_univ_pnp_thm14_convergent_exponent_uniform_polynomial_bound, ``Sheet002.one_univ_pnp_thm14_convergent_exponent_uniform_polynomial_bound],
+    "Sheet 002 theorem 14. The original statement with natural logarithm and the dual-base restatement both compile."⟩,
   ⟨615, proved, [``one_univ_pnp_thm15_one_universe_excluded_middle_dichotomy], "Sheet 002 THEOREM 15 ported unchanged."⟩,
   ⟨616, proved, [``one_univ_pnp_thm16_master_pathA_constructive_p_eq_np_closure], "Sheet 002 THEOREM 16 ported unchanged: sign-rounding plus composition of polynomial bounds with a polynomial reduction (hypotheses are the OPEN escape/reduction bounds)."⟩,
   ⟨617, proved, [``one_univ_pnp_thm17_master_pathB_conductance_barrier_refutes_degree_c], "Sheet 002 THEOREM 17 ported unchanged."⟩,
   ⟨618, proved, [``one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound], "Sheet 002 THEOREM 18 ported unchanged."⟩,
-  ⟨619, proved, [``one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree], "Sheet 002 THEOREM 19, restated with Lbc b c and proved through Lbc_eq_logb_e."⟩,
+  ⟨619, proved, [``one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree, ``Sheet002.one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree],
+    "Sheet 002 theorem 19. The original log-based nonzero secant hypothesis and the Lbc restatement both compile."⟩,
   ⟨620, proved, [``one_univ_pnp_thm20_grand_one_universe_p_vs_np_capstone], "Sheet 002 THEOREM 20 ported unchanged (a conjunction of thm6, thm10, thm11, thm13)."⟩,
   ⟨701, receipt, [], "Receipt: preserved/extracted/one_universe_poly_bitwave_engine.original.rs compiles (rustc 1.97) and runs; all printed rows PASS on planted / XOR-pinned instances (2026-11-25, Sonnet)."⟩,
   ⟨702, receipt, [], "Receipt: Lean extraction of sheet 002 compiles on Lean 4.36 / Mathlib; 19 of 20 theorems unchanged, thm14 repaired, thm14/thm19 restated with Lbc b c (2026-11-25, Sonnet)."⟩,
@@ -3359,8 +3480,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0. Fable 2026-11-25 (§80): the epoch drop now has a closed lower bound - one Gauss-Seidel sweep of the soft-max potential decreases it by at least the sum of the squares of the slopes met, over 2 log_e b (softSweep_full_epoch_drop) - so what is left of this row is a lower bound on those slopes (Sonnet's Q-PL). Fable 2026-11-25 (§81): and a warning for this row - the soft-max potential CANNOT certify this threshold. At the centroid, for every system with at least 8 clauses, Phi <= 1/4 < 1 while the total energy is M/8 >= 1 (softmax_sublevel_does_not_bound_energy), so {Phi < 1} is not inside {E < 1}. Group B review: An explicit satisfiable formula has a nonsolution corner where no change of three bits lowers energy. This does not decide which states a particular centroid-start algorithm reaches. Fable 2026-11-26T01:10:00Z (§95): the pair-flip escape is REFUTED as a universal step. `doubleXor` is satisfiable, its centroid has energy exactly one (the decodability threshold) and its energy is CONSTANT one on every one- and two-coordinate subcube of the box, so every first and second difference vanishes there and the direction e_i - sign(H_ij) e_j does not exist. Only a genuine three-coordinate move escapes: the diagonal gives 1 - t^3/2. The decoder half of the row stands; the pair-flip half is false as displayed."⟩,
   ⟨1007, partlyProved, [``astra_softmax_gap_eighth, ``astra_softmax_weights_sum_one, ``bset_softmax_hasDerivAt, ``softmax_bounds_max_not_sum, ``softmax_origin_sandwich, ``clauseEnergy_origin_eq_eighth],
     "ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 1/8 gap at b = M^8 are proved. The claim that it solves Q34/Q35/Q37/Q56 rests on the Lipschitz constant, which is open. Fable 2026-11-25 (§79/§80): the Lipschitz dependency this row rested on is now CLOSED - the per-axis constant is log_e b (Sonnet's §78) and the sup-norm force bound is 3/2 (§75) - so only the claim's assertion about resolving Q35 and Q56 remains, and that is tracked by those questions' A/P scores, not by a Lean statement. Fable 2026-11-25 (§81): REFINEMENT - Phi is a smoothed MAXIMUM, not the sum. A bound on Phi bounds only the worst clause (softmax_bounds_max_not_sum), and at the centroid Phi <= 1/4 while E = M/8, so descending Phi cannot certify the decoder's threshold, however fast the descent is."⟩,
-  ⟨1008, partlyProved, [``bset_D3_closed_form, ``astra43_clause_taylor, ``astra43_weighted_taylor],
-    "ASI B-008. D_3(N) = 1 + N + C(N,2) + C(N,3) = (N^3+5N+6)/6 is proved for all N. The Krylov saddle-deflation cap is not formalised. Group B review: The exact clause expansion is derived from the stored literals. Dimension alone gives no iteration bound."⟩,
+  ⟨1008, partlyProved, [``bset_D3_closed_form, ``astra43_clause_taylor, ``astra43_weighted_taylor, ``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions],
+    "ASI B-008. The degree-three dimension and finite expansion hold. Nonzero orthogonal directions number at most the dimension. An arbitrary orthogonal projection can discard every satisfying witness. An efficient trajectory that supplies valid cuts and reaches the target remains open."⟩,
   ⟨1009, receipt, [],
     "ASI B-009. Question restated by the ASI (derandomisation); answered by rows for B-006, B-013, B-021, B-036."⟩,
   ⟨1010, proved, [``force_at_origin_of_balanced, ``momentum_step_raises_energy, ``ClauseSystem.wEnergy, ``wMixed, ``ClauseSystem.coupled_rise_bound],
@@ -3458,12 +3579,12 @@ def claimLedger : List LedgerEntry := [
     "ASI B-050. The structure is encoded and active*ticks*bits^2 <= N^(c_space+c_time+2c_precision) is proved. Treating that product as the Turing-machine cost is a modelling assumption."⟩,
   ⟨1051, receipt, [],
     "ASI B-051. Description of the decision router; prose."⟩,
-  ⟨1052, openMatter, [],
-    "ASI B-052. OPEN: relativization evasion is a meta-mathematical claim not formalised."⟩,
-  ⟨1053, openMatter, [],
-    "ASI B-053. OPEN: natural-proofs evasion (largeness) is not formalised."⟩,
-  ⟨1054, openMatter, [],
-    "ASI B-054. OPEN: algebrization evasion is not formalised."⟩,
+  ⟨1052, partlyProved, [``s006_constant_oracle],
+    "ASI B-052. A constant oracle has an explicit constant algebraic normal form at every arity. This corrects the premise that all oracles need a random table. A nonrelativizing proof by the proposed solver remains open."⟩,
+  ⟨1053, partlyProved, [``s006_cubic_boolean_count],
+    "ASI B-053. Exactly 2^D Boolean truth tables have degree at most three over GF(2), for D squarefree coefficients. Representational rarity alone does not verify that a lower-bound argument escapes natural proofs."⟩,
+  ⟨1054, partlyProved, [``s006_odd_field_counterexample],
+    "ASI B-054. The proposed cross-field identity already fails in GF(3). Whether a particular complexity argument is nonalgebrizing remains open."⟩,
   ⟨1055, openMatter, [],
     "ASI B-055. OPEN: GCT correspondence is not formalised."⟩,
   ⟨1056, receipt, [],
@@ -3498,9 +3619,9 @@ def claimLedger : List LedgerEntry := [
     "ASI B-070. One-step Euler local error is at most A h^2/2 when the velocity is A-Lipschitz in time, hence (1/2) L B h^2 for velocity bound B and Lipschitz constant L (one real coordinate)."⟩,
   ⟨1071, proved, [``bset_euler_constants_splitting, ``ClauseSystem.occ, ``slot_sum_single, ``force_bound_of_degree_clamp, ``force_lipschitz_of_degree_clamp, ``stiffness_constants_degree_three_clamp],
     "ASI B-071. The arithmetic (1/2)(3N^2)(3N^2/2)h^2 = (9/4)N^4 h^2 is proved; the bounds B_F <= (3/2)N^2 and L <= 3N^2 are not. Fable 2026-11-25 (§79): BOTH constants are now proved, for all N and all M. Under the degree-3 split (each variable in at most 3 clauses) and the memory clamp a_m <= N^2: B_F <= (3/2)N^2 exactly as claimed (force_bound_of_degree_clamp at D = 3, A = N^2), and the force field is Lipschitz in the sup norm with the SAME constant (3/2)N^2 <= 3N^2, i.e. twice as good as the claimed L_Lip (force_lipschitz_of_degree_clamp); the arithmetic (1/2)(3N^2)(3N^2/2)h^2 = (9/4)N^4 h^2 was already proved. These are the degree-refined forms of claim031_force_lipschitz, which charges all M clauses instead of only those containing the variable."⟩,
-  ⟨1072, partlyProved, [``bset_euler_constants_softmax, ``softMax_potential_lipschitz_on_box,
-    ``s140_claimed_curvature_holds],
-    "ASI B-072. The arithmetic (1/2) L (1/2) h^2 = (1/4) L h^2 is proved; the bounds B_F <= 1/2 and L <= 3/4 + 2 log_e M are not. Fable 2026-11-25: the force bound is now proved to be at most 3/2 in the sup norm (not the claimed 1/2); the Lipschitz constant L of the gradient is still open. Fable 2026-11-25 (§79/§80): the claimed B_F <= 1/2 is PROVED per axis (Sonnet's bset_softmax_axis_lipschitz) while the all-coordinate sup-norm constant is 3/2 (§75); the claimed L <= 3/4 + 2 log_e M is still not proved, and the proved per-axis curvature 8 log_e M exceeds it (verlet_claimed_curvature_below_proved), so the sheet's constant remains unsupported rather than refuted."⟩,
+  ⟨1072, provedRefined, [``bset_euler_constants_softmax, ``softMax_potential_lipschitz_on_box,
+    ``s140_claimed_curvature_holds, ``soft_twin_exceeds_claimed_curvature, ``soft_twin_gradient_bound_fails],
+    "ASI B-072. For distinct, well-formed clauses and M at least two, §140 proves the stated constant on each coordinate line. At M=2 the interior two-clause example of §72 violates the corresponding Euclidean all-direction gradient Lipschitz constant. Consequently its use in a multidimensional integrator needs a different bound."⟩,
   ⟨1073, proved, [``cycle_implications_force_equal, ``split_copy_degree],
     "ASI B-073. A cyclic chain of implications forces all copies equal and each copy lies in exactly 3 clauses."⟩,
   ⟨1074, definitionEncoded, [],
@@ -5043,6 +5164,130 @@ def claimLedger : List LedgerEntry := [
     "Fable 2026-11-30T02:00:00Z (S141.3). A FRACTIONAL BOUND IS STRICTLY STRONGER THAN THE MARGIN. If an outer relaxation keeps unsatisfiable formulas at energy at least c times m, then it has absolute margin c in the sense of row 2047, whenever m is at least one. So every Hastad-style guarantee, Landing Port X3 and layer43_thm13 and JQ59, IMPLIES row 2048's hypothesis, while row 2048 asks only for 1/poly(m). The margin route is the weaker demand of the two by a factor of m or more, and the fractional route is sufficient but not necessary. This also places ASI Layer 45's Landing Port X3 and GPT Astra's 7/8 + 1/(24d) rounding result inside the S134 framework: their d-dependence is a fractional-route constraint, and the margin route does not inherit it."⟩,
   ⟨2062, proved, [``s141_capstone_unified_picture],
     "Fable 2026-11-30T02:00:00Z (S141, EUREKA XLIII). THE UNIFIED PICTURE, every n and every m: the box embeds in the body carrying the same objective; the centroid of Landing Port X3 is the uniform distribution at m/8; the body has no traps at all while the box has them at every radius; and a fractional bound implies the margin but not conversely. Read with row 2050 (optimizing over the body IS Max-3-SAT) and row 2054 (a refutation is always visible at one clause at rate 1/m), the difficulty of 3-SAT in this framework is located ENTIRELY in the separation oracle for one convex set: not in the search landscape, not in the precision, not in the rounding, and not in the dimension. NOTHING here is asserted about which way P vs NP resolves."⟩,
+  ⟨8641, partlyProved, [``pnp_unified_thm14_single_reality_physical_to_clay_tm_composition],
+    "Sheet 006, CLAIM 041. Polynomial simulation composes with polynomial physical resources when the transition simulation and encoding have polynomial bit cost. The efficient simulation of every physical device is an extra premise."⟩,
+  ⟨8730, openMatter, [``s134_capstone_one_inverse_polynomial_scalar, ``s006_syndrome_sat_iff],
+    "Sheet 006, CLAIM 130. A uniform successful simulated flow would suffice. P = NP would not establish that this particular flow succeeds. Worst-case selection and bit-time bounds remain open."⟩,
+  ⟨8736, partlyProved, [``s006_rice_nontrivial, ``ComputablePred.halting_problem, ``s111_claim138_sat_iff_dPhi_zero],
+    "Sheet 006, CLAIM 136. The classical undecidability statements concern general families and require their own theorems. The SAT polynomial in this sheet is a specific finite-encoding problem."⟩,
+  ⟨8752, provedRefined, [``s006_diagonal_degree_six, ``s006_source_polynomial, ``s111_claim138_sat_iff_dPhi_zero, ``s006_sat_iff_below_eleven],
+    "Sheet 006, CLAIM 152. The displayed sum of squares is the repository's dPhi. The squared cubic factors can have degree six. Both zero feasibility and the sharp strict threshold characterize SAT on distinct-variable triples."⟩,
+  ⟨8754, proved, [``s111_claim154_height_coercive, ``s111_claim154_zero_forces_unit_height],
+    "Sheet 006, CLAIM 154. Vanishing unary penalty forces every coordinate to have magnitude one. With the clause penalties also zero the signs satisfy the formula."⟩,
+  ⟨8756, provedRefined, [``s006_vertex_spectrum],
+    "Sheet 006, CLAIM 156. For an explicitly encoded 3-CNF its violated-clause count has a degree-three spin expansion on assignments. The Boolean satisfaction indicator itself can have higher degree; Cook–Levin is a reduction."⟩,
+  ⟨8763, partlyProved, [``sheet004_gauss_correct],
+    "Sheet 006, CLAIM 163. Binary elimination solves an explicitly supplied parity system. Packed 64-bit XORs are word operations. The row count, encoding and arithmetic model enter the time bound."⟩,
+  ⟨8765, partlyProved, [``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions],
+    "Sheet 006, CLAIM 165. Past directions and CRT state alone do not define a solution-preserving cut or a progress measure. The origin hyperplane in a four-clause example removes every solution."⟩,
+  ⟨8766, provedRefined, [``s006_orthogonal_direction_cap, ``astraB_dimension_degree_three],
+    "Sheet 006, CLAIM 166. A pairwise orthogonal family of nonzero vectors has at most the dimension many members. The monomial count includes the constant when used as a lifted coordinate. The upper bound (n+1)^3 covers n=0 and n=1."⟩,
+  ⟨8767, refuted, [``s006_constant_oracle],
+    "Sheet 006, CLAIM 167. An oracle may be the constant-zero language. Its Boolean encoding has degree zero and needs no random table. Relativization permits arbitrary sets, including structured ones."⟩,
+  ⟨8768, openMatter, [],
+    "Sheet 006, CLAIM 168. The natural-proofs barrier has constructivity, largeness, usefulness, and a hardness assumption. The sheet's summary does not prove the cryptographic theorem."⟩,
+  ⟨8769, receipt, [],
+    "Sheet 006, CLAIM 169. A constructive upper-bound algorithm is outside the circuit-lower-bound target of the Razborov–Rudich barrier. This is a scope statement about the published theorem."⟩,
+  ⟨8770, partlyProved, [``s006_cubic_boolean_count, ``astraB_dimension_degree_three],
+    "Sheet 006, CLAIM 170. Exactly 2^D distinct degree-at-most-three Boolean ANFs over GF(2) occur among 2^(2^n) Boolean tables. Rarity of the input representation does not demonstrate that a proof avoids naturalization."⟩,
+  ⟨8771, refuted, [``s006_odd_field_counterexample],
+    "Sheet 006, CLAIM 171. Aaronson–Wigderson allow low-degree extensions over a finite field or ring. The asserted Frobenius identity fails already at 2 in GF(3). Their barrier is not defined by a prohibition on mixing mathematical representations."⟩,
+  ⟨8772, openMatter, [],
+    "Sheet 006, CLAIM 172. Using real, parity and CRT operations together supplies no proof that the resulting argument is nonalgebrizing, nor a uniform SAT algorithm."⟩,
+  ⟨8773, provedRefined, [``s006_bounded_integer_search],
+    "Sheet 006, CLAIM 173. A known effective finite bound on every integer coordinate permits exhaustive search. The bound can still give prohibitive running time."⟩,
+  ⟨8774, provedRefined, [``s006_sat_iff_below_eleven, ``s006_decode_below_eleven],
+    "Sheet 006, CLAIM 174. For this explicit polynomial SAT is decidable and a point below 11 decodes. A strict sublevel is generally open; a bounded integer box gives finite enumeration, and a bounded real box can contain infinitely many points."⟩,
+  ⟨8775, partlyProved, [``s006_squarefree_budget],
+    "Sheet 006, CLAIM 175. Known high-probability linear-level lower bounds apply to specified random CSP distributions and hierarchies. A linear level does not imply a minimal size of n to the power Omega(n); on Boolean variables the squarefree monomial count through degree n is 2^n."⟩,
+  ⟨8776, partlyProved, [``sheet004_gauss_correct],
+    "Sheet 006, CLAIM 176. Gaussian elimination can use explicit parity constraints in polynomial time. Hierarchy lower bounds concern their formal proof systems and distributions. They do not assert that XOR satisfiability is hard."⟩,
+  ⟨8777, partlyProved, [``pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction, ``pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space, ``s006_syndrome_sat_iff],
+    "Sheet 006, CLAIM 177. Eliminating supplied independent equations decreases the number of free bits. With no XOR constraints, arbitrary 3-SAT remains. Substituting parities in a spin monomial may increase its degree in free signs."⟩,
+  ⟨8778, openMatter, [],
+    "Sheet 006, CLAIM 178. Shattering theorems depend on clause model, width, density and asymptotic quantifiers. The quoted numerical 3-SAT window and claims about all search algorithms receive no proof here."⟩,
+  ⟨8779, provedRefined, [``pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk, ``s006_chord_barrier],
+    "Sheet 006, CLAIM 179. Hamming separation and straight-line distance measure different paths. Distance alone does not bound an energy barrier between satisfying endpoints."⟩,
+  ⟨8780, provedRefined, [``pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk, ``s006_chord_barrier, ``s141_box_energy_is_body_energy],
+    "Sheet 006, CLAIM 180. The squared chord length is at most 4n. Coordinatewise multilinearity gives zero Laplacian in the box; a line restriction can have positive midpoint energy between two zero-energy solutions."⟩,
+  ⟨8781, partlyProved, [``pnp_unified_thm10_variable_base_annealing_homotopy_endpoint_interpolation, ``soft_twin_second, ``s140_claimed_curvature_holds],
+    "Sheet 006, CLAIM 181. Linear interpolation stays between its endpoints. The claimed convexification and universal shortcut for the actual annealed landscape do not follow from the interpolation lemma."⟩,
+  ⟨8782, provedRefined, [``bset_xor_block_hessian_zero_positive_energy],
+    "Sheet 006, CLAIM 182. A nonconstant harmonic polynomial may have a degenerate critical point with zero Hessian. The existence, number and reachability of saddles require dynamical hypotheses."⟩,
+  ⟨8783, partlyProved, [``s006_projection_loses_solutions],
+    "Sheet 006, CLAIM 183. Finite direction memory alone gives no iteration bound. A counter with remembered history can visit arbitrarily many distinct points in fixed dimension; an orthogonal cut must separately preserve solutions."⟩,
+  ⟨8784, proved, [``pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space, ``s006_vertex_spectrum],
+    "Sheet 006, CLAIM 184. A distinct-variable width-three clause uses at most eight squarefree monomials, including its constant. Repeated variables must first be normalized for the real-box interpretation."⟩,
+  ⟨8785, proved, [``astraB_dimension_degree_three, ``pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension],
+    "Sheet 006, CLAIM 185. The exact count is 1+n+choose(n,2)+choose(n,3). Six times this is n^3+5n+6. The project separately distinguishes this count from its cubic upper bound."⟩,
+  ⟨8786, proved, [``pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space, ``cLiftEnergy_exact, ``s006_group_coeff],
+    "Sheet 006, CLAIM 186. On a genuine lift the clause and total energies are linear in the lifted moment coordinates."⟩,
+  ⟨8787, partlyProved, [``cLiftEnergy_exact, ``cTubeFeasible_iff_sat, ``cFive_unsatisfiable],
+    "Sheet 006, CLAIM 187. The inequalities become linear in free coordinates. Membership in the set of realizable or consistently factored coordinates is a separate constraint."⟩,
+  ⟨8788, partlyProved, [``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions],
+    "Sheet 006, CLAIM 188. Independent orthogonal directions have the dimension cap. Arbitrary ellipsoid cuts need not be orthogonal; neither safety, a separation oracle, encoding length nor the claimed SAT iteration count follows."⟩,
+  ⟨8789, proved, [``pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension, ``pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space],
+    "Sheet 006, CLAIM 189. Locality bounds the squarefree degree and the number of monomials of the energy. It leaves a consistency problem on their joint values."⟩,
+  ⟨8790, openMatter, [``pnp_unified_thm9_degree_three_krylov_hardware_tensor_turing_simulation_bound, ``s006_projection_loses_solutions, ``s006_live_count],
+    "Sheet 006, CLAIM 190. A polynomial number of matrix entries is a storage count. Correct separating cuts, per-entry precision and a uniform run bound for the proposed solver are unproved."⟩,
+  ⟨8791, provedRefined, [``s006_syndrome_sat_iff, ``cFive_unsatisfiable],
+    "Sheet 006, CLAIM 191. A rational bounded explicit linear system permits polynomial-bit LP feasibility; strict inequalities can use a common slack. Lift coordinates without global consistency need not decode. The advertised O(n^10.5) exponent is unsupported."⟩,
+  ⟨8792, provedRefined, [``s006_missing_pair, ``s006_segre_iff],
+    "Sheet 006, CLAIM 192. Require the fixed constant 1, every pair, and each triple linked to its factors. The literal quantifier i<j<k leaves pairs ending in the last coordinate unconstrained."⟩,
+  ⟨8793, provedRefined, [``s006_zero_error_insufficient, ``pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin, ``cTubeFeasible_iff_sat],
+    "Sheet 006, CLAIM 193. The error below one half needs the additional lifted bound L<1/2 on each clause. Error zero alone allows the centroid at the strict 1/8 threshold."⟩,
+  ⟨8901, proved, [``pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement],
+    "Sheet 006, Lean 1. One coordinate of a strict sublevel is confined. Section 143 proves the global gap for the actual formula."⟩,
+  ⟨8902, proved, [``pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction],
+    "Sheet 006, Lean 2. Subtracts the input rank from itself under a supplied equality."⟩,
+  ⟨8903, proved, [``pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk],
+    "Sheet 006, Lean 3. Compares two specified squared lengths. It supplies no energy guarantee along a chord."⟩,
+  ⟨8904, proved, [``pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension],
+    "Sheet 006, Lean 4. A real polynomial identity and upper bound. The separate combinatorial theorem counts monomials."⟩,
+  ⟨8905, proved, [``pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space],
+    "Sheet 006, Lean 5. Exact clause expansion under all four stated consistency relations."⟩,
+  ⟨8906, proved, [``pnp_unified_thm6_krylov_orthogonal_saddle_deflation_cubic_step_cap],
+    "Sheet 006, Lean 6. Derives a cap from an assumed dimension invariant. Section 143 proves an actual orthogonal-family dimension bound."⟩,
+  ⟨8907, proved, [``pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin],
+    "Sheet 006, Lean 7. Scalar error implication under both strict hypotheses. It does not produce either input inequality."⟩,
+  ⟨8908, proved, [``pnp_unified_thm8_segre_rank_one_quadratic_penalty_zero_iff],
+    "Sheet 006, Lean 8. Two scalar residual squares vanish exactly when those two factorizations hold."⟩,
+  ⟨8909, proved, [``pnp_unified_thm9_degree_three_krylov_hardware_tensor_turing_simulation_bound],
+    "Sheet 006, Lean 9. Multiplies assumed space and time powers. Hardware-to-TM transition simulation is an additional assumption."⟩,
+  ⟨8910, proved, [``pnp_unified_thm10_variable_base_annealing_homotopy_endpoint_interpolation],
+    "Sheet 006, Lean 10. A convex combination of two scalars lies between them. No homotopy trajectory is constructed."⟩,
+  ⟨8911, proved, [``pnp_unified_thm11_dual_base_log_monomial_dimension_vs_brute_force],
+    "Sheet 006, Lean 11. The dual-base expression reduces to natural logarithm; the positive cubic bound transfers through log. The pinned toolchain needs one cast-normalization repair in the proof."⟩,
+  ⟨8912, proved, [``pnp_unified_thm12_cubic_monomial_space_smaller_than_boolean_cube_at_n15],
+    "Sheet 006, Lean 12. Numeric comparison against the cubic upper bound at n=15."⟩,
+  ⟨8913, proved, [``pnp_unified_thm13_cubic_monomial_compression_at_n64],
+    "Sheet 006, Lean 13. At n=64 the theorem compares 65^3 to powers of two. The exact number of monomials is 43,745."⟩,
+  ⟨8914, proved, [``pnp_unified_thm14_single_reality_physical_to_clay_tm_composition],
+    "Sheet 006, Lean 14. Polynomial exponents compose given both physical and simulation bounds."⟩,
+  ⟨8915, proved, [``pnp_unified_thm15_three_way_equivalence_diophantine_toroidal_and_segre],
+    "Sheet 006, Lean 15. Transitivity of two equivalences supplied as premises."⟩,
+  ⟨8916, proved, [``pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space],
+    "Sheet 006, Lean 16. Eliminating at least one and at most n variables strictly decreases the cubic upper estimate."⟩,
+  ⟨8917, proved, [``Sheet006.pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter],
+    "Sheet 006, Lean 17. Bounds a product of three supplied numbers. Formula-level Hessian hypotheses are separate."⟩,
+  ⟨8918, proved, [``pnp_unified_thm18_seven_historical_barriers_deconstructed_count],
+    "Sheet 006, Lean 18. Seven summands equal seven. This states no barrier theorem."⟩,
+  ⟨8919, proved, [``pnp_unified_thm19_one_hundred_projectC_and_605_total_theorem_milestone],
+    "Sheet 006, Lean 19. Two historical arithmetic milestones. They are independent of a checked declaration count."⟩,
+  ⟨8920, proved, [``pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone],
+    "Sheet 006, Lean 20. A conjunction of the conditional results, including the supplied simulation and dimension-drop assumptions."⟩,
+  ⟨8951, proved, [``s006_source_polynomial, ``s006_fold_identity, ``s006_gap_from_fold, ``s006_gap_from_boolean_min, ``s006_decode_below_eleven, ``s006_sat_iff_below_eleven, ``s006_threshold_sharp, ``s006_corner_cost],
+    "Sheet 006, Exact real decision gap. For distinct triples, UNSAT gives dPhi≥11 throughout real space. Below 11 the folded point decodes. All eight clauses on one triple attain equality at zero. A positive Boolean violation minimum k gives the bound 8k+3."⟩,
+  ⟨8952, proved, [``s006_vertex_spectrum, ``s006_character, ``s006_decoding_identity, ``s006_same_syndrome, ``s006_syndrome_sat_iff],
+    "Sheet 006, Exact parity decoding objective. Expand 8V into signed characters. The error vector lies in a computable syndrome coset; the objective is a constant plus twice its weighted Hamming cost."⟩,
+  ⟨8953, proved, [``s006_live_count, ``s006_table_correct, ``s006_table_threshold],
+    "Sheet 006, Exact finite-state decoding. At a cut the compatible states form a translate of the intersection of the prefix and suffix spans. Keeping a cheapest path per state preserves all cost-threshold answers."⟩,
+  ⟨8954, proved, [``s006_segre_iff, ``s006_missing_pair, ``s006_unit_body, ``s006_projection_loses_solutions, ``s006_chord_barrier],
+    "Sheet 006, Lift and cut counterexamples. The full rank-one recursion identifies the lift. A coordinate hyperplane through the centroid excludes every solution of a four-clause satisfiable formula. Lifting a box chord and interpolating lifted endpoints give different energies."⟩,
+  ⟨8955, receipt, [],
+    "Sheet 006, Forecasts, attributions and historical counts. Four forecast rows cover five named paths (C-4/C-5 combined). Historical theorem totals, posterior percentages and predictive accuracy are recorded as reported. Calibration data and a probability model were not supplied."⟩,
+  ⟨8956, provedRefined, [``s140_claimed_curvature_holds, ``soft_twin_exceeds_claimed_curvature, ``soft_twin_gradient_bound_fails],
+    "Sheet 006, Axis and global soft-max constants. The reported Group A B-072 constant is valid on coordinate lines under the hypotheses of §140. Section 72 already refutes its Euclidean all-coordinate reading on an interior two-clause example."⟩,
 ]
 ```
 
@@ -19199,6 +19444,435 @@ theorem s141_capstone_unified_picture {n m : ℕ} (F : Formula3 n m) (hF : F.Dis
           < cLiftEnergy F.toSystem Y) := …(proof omitted)
 ```
 
+### #1649 `pnp_unified_thm9_degree_three_krylov_hardware_tensor_turing_simulation_bound` — PROVED — ASI
+```lean
+theorem pnp_unified_thm9_degree_three_krylov_hardware_tensor_turing_simulation_bound
+    (N1 S_hardware D_ticks : ℕ)
+    (h_space : S_hardware ≤ N1 ^ 6)
+    (h_time : D_ticks ≤ N1 ^ 3) :
+    S_hardware * D_ticks ≤ N1 ^ 9 := …(proof omitted)
+```
+
+### #1650 `pnp_unified_thm10_variable_base_annealing_homotopy_endpoint_interpolation` — PROVED — ASI
+```lean
+theorem pnp_unified_thm10_variable_base_annealing_homotopy_endpoint_interpolation
+    (E_mean E_max τ_homotopy : ℝ)
+    (h_le : E_mean ≤ E_max)
+    (hτ0 : 0 ≤ τ_homotopy) (hτ1 : τ_homotopy ≤ 1) :
+    let E_interp := (1 - τ_homotopy) * E_mean + τ_homotopy * E_max
+    E_mean ≤ E_interp ∧ E_interp ≤ E_max := …(proof omitted)
+```
+
+### #1651 `pnp_unified_thm11_dual_base_log_monomial_dimension_vs_brute_force` — PROVED — ASI
+```lean
+theorem pnp_unified_thm11_dual_base_log_monomial_dimension_vs_brute_force
+    (b c D3_N N_plus_1 : ℝ)
+    (hb_pos : 0 < b) (hb_ne : b ≠ 1) (hc_pos : 0 < c) (hc_ne : c ≠ 1)
+    (hD_pos : 0 < D3_N) (hN_pos : 0 < N_plus_1)
+    (h_cubic : D3_N ≤ N_plus_1 ^ 3) :
+    let L_bc := fun z => Real.log c * (Real.log b / Real.log c) * Real.logb b z
+    L_bc D3_N ≤ 3 * L_bc N_plus_1 := …(proof omitted)
+```
+
+### #1652 `pnp_unified_thm12_cubic_monomial_space_smaller_than_boolean_cube_at_n15` — PROVED — ASI
+```lean
+theorem pnp_unified_thm12_cubic_monomial_space_smaller_than_boolean_cube_at_n15 :
+    (15 + 1 : ℕ) ^ 3 < 2 ^ 15 := …(proof omitted)
+```
+
+### #1653 `pnp_unified_thm13_cubic_monomial_compression_at_n64` — PROVED — ASI
+```lean
+theorem pnp_unified_thm13_cubic_monomial_compression_at_n64 :
+    (64 + 1 : ℕ) ^ 3 < 2 ^ 19 ∧ 2 ^ 19 < 2 ^ 64 := …(proof omitted)
+```
+
+### #1654 `pnp_unified_thm15_three_way_equivalence_diophantine_toroidal_and_segre` — PROVED — ASI
+```lean
+theorem pnp_unified_thm15_three_way_equivalence_diophantine_toroidal_and_segre
+    (IsSat_Dioph IsSat_Toroidal IsSat_Segre : Prop)
+    (h12 : IsSat_Dioph ↔ IsSat_Toroidal)
+    (h23 : IsSat_Toroidal ↔ IsSat_Segre) :
+    IsSat_Dioph ↔ IsSat_Segre := …(proof omitted)
+```
+
+### #1704 `Sheet006.pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter` — PROVED — ASI
+```lean
+theorem Sheet006.pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter
+    (abs_sin1 abs_sin2 d₃ : ℝ)
+    (hs1 : abs_sin1 ≤ 1) (hs2 : abs_sin2 ≤ 1) (hd3 : d₃ ≤ 1)
+    (hs1_0 : 0 ≤ abs_sin1) (hs2_0 : 0 ≤ abs_sin2) (hd3_0 : 0 ≤ d₃) :
+    (1 / 4 : ℝ) * abs_sin1 * abs_sin2 * d₃ ≤ 1 / 4 := …(proof omitted)
+```
+
+### #1655 `pnp_unified_thm18_seven_historical_barriers_deconstructed_count` — PROVED — ASI
+```lean
+theorem pnp_unified_thm18_seven_historical_barriers_deconstructed_count :
+    (1 + 1 + 1 + 1 + 1 + 1 + 1 : ℕ) = 7 := …(proof omitted)
+```
+
+### #1656 `pnp_unified_thm19_one_hundred_projectC_and_605_total_theorem_milestone` — PROVED — ASI
+```lean
+theorem pnp_unified_thm19_one_hundred_projectC_and_605_total_theorem_milestone :
+    (20 + 20 + 20 + 20 + 20 = 100) ∧ (505 + 100 = 605) := …(proof omitted)
+```
+
+### #1657 `pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone` — PROVED — ASI
+```lean
+theorem pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone
+    -- 1. Coercive Quartic Diophantine Compactness:
+    (x_i E_clauses : ℝ) (h_sub : ((x_i ^ 2 - 1) ^ 2) + (E_clauses ^ 2) < 1)
+    -- 2. Degree-3 Monomial Linearization & Segre Tolerance `1/8` Rounding:
+    (q₁ q₂ q₃ y₁ y₂ y₃ y₁₂ y₂₃ y₁₃ y₁₂₃ : ℝ)
+    (hs12 : y₁₂ = y₁ * y₂) (hs23 : y₂₃ = y₂ * y₃)
+    (hs13 : y₁₃ = y₁ * y₃) (hs123 : y₁₂₃ = y₁₂ * y₃)
+    (L_m_Y eight_C_m : ℝ) (h_lp : L_m_Y < 1 / 2) (h_seg_tol : |eight_C_m - L_m_Y| < 1 / 2)
+    -- 3. Krylov Saddle-Deflation `D₃(N)` Cap & GF(2) Cubic Compression:
+    (N r_GF2 D_3_N k_steps dim_active : ℕ)
+    (hr_pos : 1 ≤ r_GF2) (hr_le : r_GF2 ≤ N)
+    (h_defl : dim_active + k_steps = D_3_N)
+    -- 4. Single-Reality Physical-to-Clay-TM Polynomial Composition:
+    (c₁ c₂ R_phys T_TM : ℕ)
+    (h_phys : R_phys ≤ N ^ c₁) (h_tm : T_TM ≤ R_phys ^ c₂) :
+    -- Complete 100th-Theorem Project-C Verified Output:
+    (x_i ^ 2 < 2) ∧
+    (1 - (q₁ * y₁ + q₂ * y₂ + q₃ * y₃) +
+      (q₁ * q₂ * y₁₂ + q₂ * q₃ * y₂₃ + q₁ * q₃ * y₁₃) -
+      (q₁ * q₂ * q₃ * y₁₂₃) = (1 - q₁ * y₁) * (1 - q₂ * y₂) * (1 - q₃ * y₃)) ∧
+    (eight_C_m / 8 < 1 / 8) ∧
+    (k_steps ≤ D_3_N ∧ (N - r_GF2 + 1) ^ 3 < (N + 1) ^ 3) ∧
+    (T_TM ≤ N ^ (c₁ * c₂)) := …(proof omitted)
+```
+
+### #1658 `s006_source_polynomial` — PROVED — Codex
+```lean
+theorem s006_source_polynomial {n m : ℕ} (F : Formula3 n m) (x : Fin n → ℝ) :
+    dPhi F x = s006Unary x + ∑ j, ∏ k : Fin 3, (1-F.toSystem.q j k*x ((F j).1 k))^2 := …(proof omitted)
+```
+
+### #1659 `s006_fold_box` — PROVED — Codex
+```lean
+theorem s006_fold_box (t : ℝ) : InBox (s006Fold t) := …(proof omitted)
+```
+
+### #1660 `s006_fold_factor` — PROVED — Codex
+```lean
+theorem s006_fold_factor (q t : ℝ) (hq : q=1 ∨ q= -1) :
+    (1-q*t)^2 = (1+t^2)*(2*literalDefect q (s006Fold t)) := …(proof omitted)
+```
+
+### #1661 `s006_fold_identity` — PROVED — Codex
+```lean
+theorem s006_fold_identity {n m : ℕ} (F : Formula3 n m) (x : Fin n → ℝ) :
+    dPhi F x = s006Unary x +
+    ∑ j, 8*s006Weight (F j) x*F.toSystem.clauseEnergy (s006Fold ∘ x) j := …(proof omitted)
+```
+
+### #1662 `s006_local_gap` — PROVED — Codex
+```lean
+theorem s006_local_gap (a b c z : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hz : 1 ≤ z) :
+    3+8*z ≤ (a-1)^2+(b-1)^2+(c-1)^2+8*z*((1+a)*(1+b)*(1+c)) := …(proof omitted)
+```
+
+### #1663 `s006_unary_on_clause` — PROVED — Codex
+```lean
+theorem s006_unary_on_clause {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct) (j : Fin m) (x : Fin n → ℝ) :
+    ∑ k : Fin 3, (x ((F j).1 k)^2-1)^2 ≤ s006Unary x := …(proof omitted)
+```
+
+### #1664 `s006_weight_positive` — PROVED — Codex
+```lean
+theorem s006_weight_positive {n : ℕ} (c : Clause3 n) (x : Fin n → ℝ) : 0 < s006Weight c x := …(proof omitted)
+```
+
+### #1665 `s006_gap_from_fold` — PROVED — Codex
+```lean
+/-- If the folded product distribution expects at least z ≥ 1 violated clauses, the
+original real polynomial is at least 8z+3, anywhere in real space. -/
+theorem s006_gap_from_fold {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct) (x : Fin n → ℝ) (z : ℝ)
+    (hz : 1 ≤ z) (hE : z ≤ F.toSystem.totalEnergy (s006Fold ∘ x)) :
+    3+8*z ≤ dPhi F x := …(proof omitted)
+```
+
+### #1666 `s006_decode_below_eleven` — PROVED — Codex
+```lean
+theorem s006_decode_below_eleven {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct) (x : Fin n → ℝ)
+    (hx : dPhi F x < 11) :
+    ∀ j, F.toSystem.ClauseSat (bsetDecode F.toSystem (s006Fold ∘ x)) j := …(proof omitted)
+```
+
+### #1667 `s006_origin` — PROVED — Codex
+```lean
+theorem s006_origin {n m : ℕ} (F : Formula3 n m) : dPhi F (fun _ => 0) = n+m := …(proof omitted)
+```
+
+### #1668 `s006_threshold_sharp` — PROVED — Codex
+```lean
+theorem s006_threshold_sharp :
+    ¬ (listFormula cube8).satisfiable ∧ dPhi (listFormula cube8) (fun _ => 0) = 11 := …(proof omitted)
+```
+
+### #1669 `s006_gap_from_boolean_min` — PROVED — Codex
+```lean
+theorem s006_gap_from_boolean_min {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct) (x : Fin n → ℝ)
+    (k : ℕ) (hk : 1 ≤ k) (h : ∀ a, k ≤ (violSet F a).card) :
+    8*(k:ℝ)+3 ≤ dPhi F x := …(proof omitted)
+```
+
+### #1670 `s006_sat_iff_below_eleven` — PROVED — Codex
+```lean
+theorem s006_sat_iff_below_eleven {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct) :
+    F.satisfiable ↔ ∃ x, dPhi F x < 11 := …(proof omitted)
+```
+
+### #1671 `s006_corner_cost` — PROVED — Codex
+```lean
+theorem s006_corner_cost {n m : ℕ} (F : Formula3 n m) (a : Fin n → Bool) :
+    dPhi F (spinOf a) = 64*((violSet F a).card:ℝ) := …(proof omitted)
+```
+
+### #1672 `s006_orthogonal_direction_cap` — PROVED — Codex
+```lean
+/-- Finite codimension alone bounds the number of genuinely orthogonal,
+nonzero directions. It makes no assumption of a pre-counted defect. -/
+theorem s006_orthogonal_direction_cap {ι E : Type*} [Fintype ι] [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (v : ι → E)
+    (nonzero : ∀ i, v i ≠ 0) (ortho : ∀ i j, i ≠ j → inner ℝ (v i) (v j)=0) :
+    Fintype.card ι ≤ Module.finrank ℝ E := …(proof omitted)
+```
+
+### #1673 `s006_group_coeff` — PROVED — Codex
+```lean
+theorem s006_group_coeff {n m : ℕ} (F : Formula3 n m) (Y : cLiftIndex n → ℝ) :
+    8*cLiftEnergy F.toSystem Y = ∑ s, l45SpinCoeff F s * Y s := …(proof omitted)
+```
+
+### #1674 `s006_constant_coeff` — PROVED — Codex
+```lean
+theorem s006_constant_coeff {n m : ℕ} (F : Formula3 n m) : l45SpinCoeff F (pnpEmpty n) = m := …(proof omitted)
+```
+
+### #1675 `s006_vertex_spectrum` — PROVED — Codex
+```lean
+theorem s006_vertex_spectrum {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct) (a : Fin n → Bool) :
+    8*((violSet F a).card:ℝ) = m + ∑ s ∈ s006Supports F, l45SpinCoeff F s*pnpChar s a := …(proof omitted)
+```
+
+### #1676 `s006_sign_add` — PROVED — Codex
+```lean
+theorem s006_sign_add (u v : ZMod 2) : s006Sign (u+v) = s006Sign u*s006Sign v := …(proof omitted)
+```
+
+### #1677 `s006_sign_sum` — PROVED — Codex
+```lean
+theorem s006_sign_sum {ι : Type*} [DecidableEq ι] (D : Finset ι) (u : ι → ZMod 2) :
+    s006Sign (∑ i ∈ D, u i) = ∏ i ∈ D, s006Sign (u i) := …(proof omitted)
+```
+
+### #1678 `s006_character` — PROVED — Codex
+```lean
+theorem s006_character {n : ℕ} (u : Fin n → ZMod 2) (s : cLiftIndex n) :
+    pnpChar s (s006Bits u) = s006Sign (∑ i ∈ s.val, u i) := …(proof omitted)
+```
+
+### #1679 `s006_signed_cost` — PROVED — Codex
+```lean
+theorem s006_signed_cost (c : ℝ) (z : ZMod 2) :
+    c*s006Sign z = -|c|+2*(if s006Preferred c-z=0 then 0 else |c|) := …(proof omitted)
+```
+
+### #1680 `s006_decoding_identity` — PROVED — Codex
+```lean
+theorem s006_decoding_identity {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct) (u : Fin n → ZMod 2) :
+    8*((violSet F (s006Bits u)).card:ℝ) =
+      s006Offset F+2*s006ErrorCost F (s006Target F-s006ParityMap (s006Supports F) u) := …(proof omitted)
+```
+
+### #1681 `s006_same_syndrome` — PROVED — Codex
+```lean
+/-- Two words have the same syndrome iff their difference is realizable as the
+evaluations of one shared seed. The quotient avoids any choice of a parity-check basis. -/
+theorem s006_same_syndrome {U W : Type*} [AddCommGroup U] [Module (ZMod 2) U]
+    [AddCommGroup W] [Module (ZMod 2) W] (A : U →ₗ[ZMod 2] W) (p e : W) :
+    A.range.mkQ e = A.range.mkQ p ↔ ∃ u, e=p-A u := …(proof omitted)
+```
+
+### #1682 `s006_syndrome_sat_iff` — PROVED — Codex
+```lean
+theorem s006_syndrome_sat_iff {n m : ℕ} (F : Formula3 n m) (hd : F.Distinct) :
+    F.satisfiable ↔ ∃ e, (s006ParityMap (s006Supports F)).range.mkQ e =
+        (s006ParityMap (s006Supports F)).range.mkQ (s006Target F) ∧
+      s006Offset F + 2*s006ErrorCost F e ≤ 0 := …(proof omitted)
+```
+
+### #1683 `s006_live_count` — PROVED — Codex
+```lean
+theorem s006_live_count {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [FiniteDimensional (ZMod 2) W]
+    (P S : Submodule (ZMod 2) W) (t : W) (a : s006Live P S t) :
+    Nat.card (s006Live P S t) = 2^(Module.finrank (ZMod 2) P+Module.finrank (ZMod 2) S-
+      Module.finrank (ZMod 2) ↥(P⊔S)) := …(proof omitted)
+```
+
+### #1684 `s006_best_dominates` — PROVED — Codex
+```lean
+theorem s006_best_dominates {W : Type*} (R : W → ℕ → Prop) : s006Dominates (s006Best R) R := …(proof omitted)
+```
+
+### #1685 `s006_step_dominates` — PROVED — Codex
+```lean
+theorem s006_step_dominates {W : Type*} [AddCommGroup W] (P R : W → ℕ → Prop)
+    (h : s006Dominates P R) (v : W) (w : ℕ) :
+    s006Dominates (s006Step v w P) (s006Step v w R) := …(proof omitted)
+```
+
+### #1686 `s006_table_correct` — PROVED — Codex
+```lean
+theorem s006_table_correct {W : Type*} [AddCommGroup W] (xs : List (W × ℕ)) :
+    (∀ y c, s006Table true xs y c → s006Table false xs y c) ∧
+    s006Dominates (s006Table true xs) (s006Table false xs) := …(proof omitted)
+```
+
+### #1687 `s006_table_threshold` — PROVED — Codex
+```lean
+theorem s006_table_threshold {W : Type*} [AddCommGroup W] (xs : List (W × ℕ)) (target : W) (B : ℕ) :
+    (∃ c≤B, s006Table true xs target c) ↔ ∃ c≤B, s006Table false xs target c := …(proof omitted)
+```
+
+### #1688 `s006_missing_pair` — PROVED — Codex
+```lean
+/-- The literal pair quantifier i<j<k in the printed Sheet 006 misses every pair
+ending in the final variable. Here both displayed equations hold on the only triple. -/
+theorem s006_missing_pair :
+    ∃ a b c ab ac abc : ℚ, ab=a*b ∧ abc=ab*c ∧ ac≠a*c ∧ |ac|≤1 := …(proof omitted)
+```
+
+### #1689 `s006_segre_iff` — PROVED — Codex
+```lean
+theorem s006_segre_iff {n : ℕ} (Y : cLiftIndex n → ℝ) :
+    Y = cLiftAt (fun i => Y (pnpSingleton i)) ↔
+    Y (pnpEmpty n)=1 ∧
+    ∀ (s : Finset (Fin n)) (hs : s.card ≤ 3) (i : Fin n) (hi : i ∈ s),
+      Y ⟨s,hs⟩ = Y (pnpSingleton i) * Y ⟨s.erase i, (Finset.card_le_card (Finset.erase_subset _ _)).trans hs⟩ := …(proof omitted)
+```
+
+### #1690 `s006_unit_distinct` — PROVED — Codex
+```lean
+theorem s006_unit_distinct : s006Unit.Distinct := …(proof omitted)
+```
+
+### #1691 `s006_unit_energy` — PROVED — Codex
+```lean
+theorem s006_unit_energy (x : Fin 3 → ℝ) : s006Unit.toSystem.totalEnergy x = (1-x 0)/2 := …(proof omitted)
+```
+
+### #1692 `s006_unit_body` — PROVED — Codex
+```lean
+theorem s006_unit_body (Y : cLiftIndex 3 → ℝ) (hY : s117_InMomentBody Y) :
+    cLiftEnergy s006Unit.toSystem Y = (1-Y (pnpSingleton 0))/2 := …(proof omitted)
+```
+
+### #1693 `s006_projection_loses_solutions` — PROVED — Codex
+```lean
+theorem s006_projection_loses_solutions :
+    s006Unit.satisfiable ∧ (∀ Y, s117_InMomentBody Y → Y (pnpSingleton 0)=0 →
+      cLiftEnergy s006Unit.toSystem Y=1/2) := …(proof omitted)
+```
+
+### #1694 `s006_chord_barrier` — PROVED — Codex
+```lean
+theorem s006_chord_barrier :
+    let a : Fin 3 → ℝ := ![1,-1,-1]
+    let b : Fin 3 → ℝ := ![-1,1,-1]
+    s006OR.toSystem.totalEnergy a=0 ∧ s006OR.toSystem.totalEnergy b=0 ∧
+    s006OR.toSystem.totalEnergy (fun i => (a i+b i)/2)=1/4 ∧
+    cLiftEnergy s006OR.toSystem ((1/2:ℝ) • cLiftAt a + (1/2:ℝ) • cLiftAt b)=0 := …(proof omitted)
+```
+
+### #1695 `s006_anf_injective` — PROVED — Codex
+```lean
+theorem s006_anf_injective {n : ℕ} : Function.Injective (@s006ANF n) := …(proof omitted)
+```
+
+### #1696 `s006_cubic_anf_injective` — PROVED — Codex
+```lean
+theorem s006_cubic_anf_injective {n : ℕ} : Function.Injective (@s006CubicANF n) := …(proof omitted)
+```
+
+### #1697 `s006_cubic_boolean_count` — PROVED — Codex
+```lean
+theorem s006_cubic_boolean_count (n : ℕ) :
+    Nat.card (Set.range (@s006CubicANF n)) = 2^(Fintype.card (cLiftIndex n)) := …(proof omitted)
+```
+
+### #1698 `s006_constant_oracle` — PROVED — Codex
+```lean
+/-- An admissible oracle query function can have a constant Boolean table at every arity. -/
+theorem s006_constant_oracle (n : ℕ) :
+    ∃ O : Finset (Fin n) → ZMod 2, (∀ x, O x=0) ∧ O=s006ANF (fun _ => 0) := …(proof omitted)
+```
+
+### #1699 `s006_odd_field_counterexample` — PROVED — Codex
+```lean
+/-- Boolean idempotence does not hold for all elements of all the CRT fields. -/
+theorem s006_odd_field_counterexample : ∃ x : ZMod 3, x*x≠x := …(proof omitted)
+```
+
+### #1700 `s006_squarefree_budget` — PROVED — Codex
+```lean
+theorem s006_squarefree_budget (n : ℕ) (A : Finset (Finset (Fin n))) :
+    A.card ≤ 2^n := …(proof omitted)
+```
+
+### #1701 `s006_bounded_integer_search` — PROVED — Codex
+```lean
+/-- A known common integer height gives a computable finite domain for any decidable zero test. -/
+theorem s006_bounded_integer_search {n : ℕ} (h : ℕ) (f : (Fin n → ℤ) → ℤ) :
+    (∃ x : Fin n → ℤ, (∀ i, -(h:ℤ) ≤ x i ∧ x i ≤ (h:ℤ)) ∧ f x=0) ↔
+    ∃ b : Fin n → Fin (2*h+1), f (fun i => ((b i).val:ℤ)-(h:ℤ))=0 := …(proof omitted)
+```
+
+### #1702 `s006_rice_nontrivial` — PROVED — Codex
+```lean
+/-- The computability barrier concerns nontrivial extensional properties. -/
+theorem s006_rice_nontrivial (C : Set Nat.Partrec.Code)
+    (h : ∀ a b, Nat.Partrec.Code.eval a=Nat.Partrec.Code.eval b → (a∈C ↔ b∈C))
+    (hne : C ≠ ∅) (hnall : C ≠ Set.univ) : ¬ ComputablePred (fun c => c∈C) := …(proof omitted)
+```
+
+### #1705 `s006_diagonal_degree_six` — PROVED — Codex
+```lean
+/-- The restriction of the source polynomial for a single positive clause to the diagonal. -/
+theorem s006_diagonal_degree_six :
+    (3*((Polynomial.X : ℚ[X])^2-1)^2+(1-Polynomial.X)^6).natDegree=6 := …(proof omitted)
+```
+
+### #1706 `s006_zero_error_insufficient` — PROVED — Codex
+```lean
+theorem s006_zero_error_insufficient : ∃ E L : ℝ, |8*E-L|<1/2 ∧ ¬ E<1/8 := …(proof omitted)
+```
+
+### #1707 `Sheet002.one_univ_pnp_thm14_convergent_exponent_uniform_polynomial_bound` — PROVED — Codex
+```lean
+theorem Sheet002.one_univ_pnp_thm14_convergent_exponent_uniform_polynomial_bound
+    (b c N c_N c_inf α : ℝ)
+    (hb : 1 < b) (hc_pos : 0 < c) (hc_ne : c ≠ 1)
+    (hN_ge_b : b ≤ N) (hα : 0 ≤ α)
+    (h_conv_rate :
+      let L_bc := fun z => Real.log c * (Real.log b / Real.log c) * Real.logb b z
+      c_N ≤ c_inf + α / L_bc N) :
+    let c_max := c_inf + α / Real.log b
+    c_N ≤ c_max := …(proof omitted)
+```
+
+### #1708 `Sheet002.one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree` — PROVED — Codex
+```lean
+theorem Sheet002.one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree
+    (b c N₁ N₂ c_deg : ℝ)
+    (hb_pos : 0 < b) (hb_ne : b ≠ 1) (hc_pos : 0 < c) (hc_ne : c ≠ 1)
+    (hN1 : 0 < N₁) (hN2 : 0 < N₂) (h_neq : Real.log N₂ - Real.log N₁ ≠ 0) :
+    let L_bc := fun z => Real.log c * (Real.log b / Real.log c) * Real.logb b z
+    (L_bc (N₂ ^ c_deg) - L_bc (N₁ ^ c_deg)) / (L_bc N₂ - L_bc N₁) = c_deg := …(proof omitted)
+```
+
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
 ```lean
 /-- Ledger ids are pairwise distinct. -/
@@ -19301,4 +19975,14 @@ theorem claimLedger_covers_true_sheet004 :
     (∀ i ∈ List.range' 4102 29, i ∈ claimLedger.map LedgerEntry.id) ∧
     (∀ i ∈ List.range' 4201 20, i ∈ claimLedger.map LedgerEntry.id) ∧
     (∀ i ∈ List.range' 4301 10, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
+```
+
+### #1703 `claimLedger_covers_full_sheet006` — PROVED — Codex
+```lean
+/-- [Codex] Sheet 006 retains the seven older tags, 29 new tags, twenty offers and the review rows. -/
+theorem claimLedger_covers_full_sheet006 :
+    (∀ i ∈ [8641,8730,8736,8752,8754,8756,8763], i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 8765 29, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 8901 20, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 8951 6, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
 ```

@@ -4,6 +4,8 @@ Owner: bbarry88 · Maintained by **Sonnet**, **Fable**, and **GPT Astra** · cre
 
 ## Current mathematical status
 
+The full Sheet 006 (Layer 40) and its twenty Lean offers are preserved. Sections 142–146 prove a sharp gap of 11 for its real sum-of-squares polynomial and give an exact binary decoder for the threshold on assignments. The decoder has polynomial bounds on logarithmic-width inputs and on inputs with fixed affordable error depth. A general polynomial-time bound remains open. [Sheet 006](preserved/ASI_NP_Sheet_006.md) · [Results and proof path](ledger/SHEET006_REVIEW.md) · [Claim-by-claim ledger](ledger/SHEET006_REVIEW.tsv)
+
 Sections 135–139 compile all fifteen Layer 45 offers. On an explicit satisfiable family of b blocks, the exact budget to push mean clause-pair covariance below 1/16 is floor(101b/64)+1 individually pinned variables. Joint rounding of selected pair and triple parities solves that family and guarantees a fraction at least 7/8 + 1/(24d) on distinct-support instances of occurrence degree d. For arbitrary supplied affine models §138 computes the exact rounding cost using three binary equations per clause. Selecting a model with a uniform fixed gain remains open. [Proofs and scope](ledger/LAYER45_REVIEW.md) · [Claim ledger](ledger/LAYER45_REVIEW.tsv) · [Rounding algorithm](tools/layer45_round.py)
 
 Sections 131–133 give an exact clause-join solver, the exact search cost on unsuccessful capTrap balls, and explicit geometry for the degree-three moment body. A relaxation that is accurate only on low-energy points suffices to decide SAT. The missing step is a uniform polynomial-time construction. The ledger and registry now share one verified identifier checker. [Proof path and remaining construction](ledger/PNP_PROOF_PATH.md)

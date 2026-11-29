@@ -1,4 +1,4 @@
-"""Cross-reference the available answer groups and Sheets 003 through 005 with canonical Lean.
+"""Cross-reference every preserved claim occurrence and theorem offer with canonical Lean.
 
 Run tools/extract_asi.py --check first. The output preserves repeated tags, source lines,
 partial verdicts, and the distinction between a submitted theorem and its surrounding prose.
@@ -12,16 +12,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "ledger"
-SOURCES = {
-    "ASI_Answer_GroupA.md", "ASI_Answer_GroupB.md", "ASI_Answer_GroupC.md", "ASI_NP_Answers_Part_A.md",
-    "ASI_NP_Sheet_003.md", "ASI_NP_Sheet_004.md", "ASI_NP_Sheet_005.md",
-}
 BINDERS = {"lam_rep": "lam", "λ_rep": "lam", "λ₁": "mu1", "λ₂": "mu2", "hλ": "hlam"}
 
 
 def indexed(stem):
     rows = map(json.loads, (LEDGER / (stem + ".jsonl")).read_text().splitlines())
-    return [row for row in rows if Path(row["source"]).name in SOURCES]
+    return list(rows)
 
 
 def signature(text, name):
@@ -59,6 +55,8 @@ def claim_ids(source, tag):
         return [7000 + number]
     if tag.startswith("B-"):
         return [(1000 if number <= 87 else 1200) + number]
+    if "Sheet_006" in source:
+        return [8600 + number]
     if "Sheet_004" in source:
         return [4000 + number]
     if "Sheet_003" in source:
@@ -87,7 +85,27 @@ def build():
     offers = indexed("ASI_OFFERED_THEOREMS")
     for row in offers:
         name = row["name"]
-        if signature((ROOT / row["block"]).read_text(), name) != signature(canonical, name):
+        source_text = (ROOT / row["block"]).read_text()
+        if row["source"].endswith("/ASI_NP_Sheet_002.md") and name.startswith(("one_univ_pnp_thm14_", "one_univ_pnp_thm19_")):
+            handle = "Sheet002." + name
+            source_header = signature(source_text, name)
+            restored = signature(canonical, handle).replace("theoremSheet002.", "theorem", 1)
+            if restored != source_header:
+                raise ValueError(f"Restored source type differs for {name}")
+            output.append((row["source"], row["source_line"], "offered theorem", name,
+                           "original log-based signature restored and checked", handle))
+            continue
+        if row["source"].endswith("/ASI_NP_Sheet_006.md"):
+            # Four prior statements expand a local let; offer 17 has an extra hypothesis.
+            # check_sheet006.py emits a kernel check of every exact source type.
+            ordinal = int(re.match(r"pnp_unified_thm(\d+)_", name)[1])
+            if ordinal in {2, 3, 5, 7, 17}:
+                handle = ("Sheet006." if ordinal == 17 else "") + name
+                signature(canonical, handle)
+                output.append((row["source"], row["source_line"], "offered theorem", name,
+                               "type checked by Sheet 006 kernel probe", handle))
+                continue
+        if signature(source_text, name) != signature(canonical, name):
             raise ValueError(f"Signature mismatch for {name} at {row['source']}:{row['source_line']}")
         output.append((row["source"], row["source_line"], "offered theorem", name,
                        "signature matches after spacing and binder normalization", name))

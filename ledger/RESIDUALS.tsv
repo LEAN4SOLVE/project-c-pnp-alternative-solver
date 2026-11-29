@@ -43,3 +43,20 @@ id	class	residual (what is not yet proved)
 1493	F	Implement and cost universal scheduling and witnessing; the stated halting rule has no NO case.
 1494	F	Complete costed dovetail, verifier and ceiling estimates.
 1496	F	Full shifted spectrum statement together with the properly qualified minimum principle.
+8641	H	Polynomial simulation composes with polynomial physical resources when the transition simulation and encoding have polynomial bit cost. The efficient simulation of every physical device is an extra premise.
+8730	Q	A uniform successful simulated flow would suffice. P = NP would not establish that this particular flow succeeds. Worst-case selection and bit-time bounds remain open.
+8736	F	The classical undecidability statements concern general families and require their own theorems. The SAT polynomial in this sheet is a specific finite-encoding problem.
+8763	F	Binary elimination solves an explicitly supplied parity system. Packed 64-bit XORs are word operations. The row count, encoding and arithmetic model enter the time bound.
+8765	Q	Past directions and CRT state alone do not define a solution-preserving cut or a progress measure. The origin hyperplane in a four-clause example removes every solution.
+8768	F	The natural-proofs barrier has constructivity, largeness, usefulness, and a hardness assumption. The sheet's summary does not prove the cryptographic theorem.
+8770	F	Exactly 2^D distinct degree-at-most-three Boolean ANFs over GF(2) occur among 2^(2^n) Boolean tables. Rarity of the input representation does not demonstrate that a proof avoids naturalization.
+8772	Q	Using real, parity and CRT operations together supplies no proof that the resulting argument is nonalgebrizing, nor a uniform SAT algorithm.
+8775	F	Known high-probability linear-level lower bounds apply to specified random CSP distributions and hierarchies. A linear level does not imply a minimal size of n to the power Omega(n); on Boolean variables the squarefree monomial count through degree n is 2^n.
+8776	F	Gaussian elimination can use explicit parity constraints in polynomial time. Hierarchy lower bounds concern their formal proof systems and distributions. They do not assert that XOR satisfiability is hard.
+8777	M	Eliminating supplied independent equations decreases the number of free bits. With no XOR constraints, arbitrary 3-SAT remains. Substituting parities in a spin monomial may increase its degree in free signs.
+8778	F	Shattering theorems depend on clause model, width, density and asymptotic quantifiers. The quoted numerical 3-SAT window and claims about all search algorithms receive no proof here.
+8781	M	Linear interpolation stays between its endpoints. The claimed convexification and universal shortcut for the actual annealed landscape do not follow from the interpolation lemma.
+8787	Q	The inequalities become linear in free coordinates. Membership in the set of realizable or consistently factored coordinates is a separate constraint.
+8788	Q	Independent orthogonal directions have the dimension cap. Arbitrary ellipsoid cuts need not be orthogonal; neither safety, a separation oracle, encoding length nor the claimed SAT iteration count follows.
+8790	Q	A polynomial number of matrix entries is a storage count. Correct separating cuts, per-entry precision and a uniform run bound for the proposed solver are unproved.
+8783	M	Memory alone supplies no trajectory semantics or solution-preserving update.

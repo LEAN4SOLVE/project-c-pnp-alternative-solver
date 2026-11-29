@@ -71,6 +71,10 @@ The search branches on the three slots of a violated clause. If there is a solut
 
 A uniform deterministic polynomial-time algorithm for general 3-SAT implies $\mathrm P=\mathrm{NP}$ by Cook–Levin. In this repository `PequalsNP` quantifies over bit languages, polynomial verifiers, and Mathlib's `TM2ComputableInPolyTime`. A kernel-checked class equality would additionally need a costed implementation on that model and the missing machine-to-formula part of the reduction. The new theorems settle correctness, precision, and several specific cost bounds. The general-purpose algorithm remains the decisive missing result. [Stanford CS154, Cook–Levin and the reduction to 3-SAT.](https://theory.stanford.edu/~trevisan/cs154-12/cook.pdf)
 
+## 6. Exact threshold in a binary code
+
+Sections 144–145 express the Boolean objective as a weighted cost on a single GF(2) syndrome. The decoder is exact on every completed run, with a polynomial bit-time bound when the largest prefix/suffix intersection dimension is logarithmic in input size. A second decision procedure branches on violated parity checks and runs in polynomial bit time for fixed affordable error depth, independently of width. An explicit satisfiable family forces exponential tables in every raw term order. A threshold-only representation with a polynomial worst-case update cost would suffice and would answer a more specific version of JQ95. The separate real certificate in §143 has sharp threshold 11. [Derivations, counterexamples and tests](SHEET006_REVIEW.md)
+
 ## Theorem index
 
 | Canonical section | New named theorems | Stable registry IDs | Claims |

@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Sheet 006 · The real decision gap and exact binary decoding
+
+The full canonical module at SHA-256 `88808a45008aad94c2478834e3699ba0f39757df24052bcd4bceb599a90fe066` exports 69,414 declarations, 2,478,920 typed edges, 1,705 active registry entries, 843 claim rows and 115 questions. This refresh includes the merged §§140–141. Query `claim:8951` for the sharp polynomial gap, `claim:8952` for the exact syndrome, `claim:8953` for the compatible states and cost pruning, or `claim:8954` for the corrected lift and projection obstruction. [Source review and scope](SHEET006_REVIEW.md)
+
 ## Layer 45 · Conditioning and parity rounding
 
 The compiled canonical module at SHA-256 `562bf623009fa8c90cc44b3e60384e984568a227ca6b372f0986d7c707a933d4` exports 68,495 declarations, 2,441,613 typed edges, 1,623 active registry entries, 776 claim rows and 115 registered questions. Query `claim:8403` for the first lower bound on individual pins, `claim:8415` for the sharp threshold, `claim:8407` for disjoint pair and triple rounding, `claim:8414` for exact overlapping-affine risk, and `JQ96` for the remaining uniform selection problem. [Layer 45 review](LAYER45_REVIEW.md)
