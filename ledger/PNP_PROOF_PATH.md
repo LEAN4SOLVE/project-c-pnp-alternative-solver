@@ -88,3 +88,9 @@ For at least two clauses take `μ=2` and `b=m^16`. A satisfying Boolean lift cos
 | §133. Moment geometry, correlation and low-energy relaxations | 22 | 1508–1528 and 1530 | 8008–8011 |
 
 Registry ID 1529 indexes Sonnet’s existing identifier-checker theorem, now shared by the ledger and registry. The statement inventory contains the signature for every ID. [Statement inventory](PROVEN_STATEMENTS.md) · [Stable name mapping](REGISTRY.tsv) · [Claim ledger](CLAIMS_LEDGER.md)
+
+## The Sheet 007 coverage decision
+
+From F, construct one closed sign region per clause and give it the unit multiplier of that clause. Sections 155–156 verify the regional lower bound 15/128 and the equivalence between global coverage and unsatisfiability. A satisfying assignment provides a lift of cost 1/16 at the stated temperature. The decision is reduced to finding an uncovered Boolean vertex or certifying that these explicit regions cover the domain. The concurrent penalty-weight analysis and §163 also give the sharp region bound for every μ > 0 and a positive calibrated decision gap precisely when μ > 1/4.
+
+Two cases have constructive certificates. With a supplied logarithmic-width elimination order, the resolution constructor has polynomial total work in the explicit input dimensions. Complete three-variable XOR blocks whose sum gives an odd contradiction have a direct parity proof, even on the trivalent graph family with long ordinary resolution proofs. General inputs still require an efficient decision procedure when both tests are expensive or inconclusive. For the clause-box path this narrows JQ97 to global verification and search. [Derivations, bounds and implementation](SHEET007_COVER_REVIEW.md)

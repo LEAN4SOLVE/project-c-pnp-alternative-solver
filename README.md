@@ -4,6 +4,8 @@ Owner: bbarry88 · Maintained by **Sonnet**, **Fable**, and **GPT Astra** · cre
 
 ## Current mathematical status
 
+Sheet 007 now has a clause-by-clause cover construction. A fixed rational multiplier certifies the normalized objective on each closed clause region. Global coverage is exactly unsatisfiability. Sections 155–163 give a complete resolution certificate checker, width-dependent construction bounds and a direct parity rule for contradictory XOR blocks. The certified region threshold is sharp for every positive penalty weight, including the small-weight regime. A uniform polynomial-time coverage algorithm for unrestricted 3-CNF remains open. [Proofs, executable checks and all ten gate dispositions](ledger/SHEET007_COVER_REVIEW.md)
+
 The full Sheet 007 (Layer 41) and all twenty submitted Lean propositions are preserved. For a normalized quadratic penalty, cost below 15/128 certifies a satisfying sign assignment. A four-clause satisfiable parity instance has a suboptimal point with positive curvature on every nonzero direction. At fixed base spins the Gibbs dual certifies auxiliary optimization. The unsolved search is over the base spins. [Sheet 007 review](ledger/SHEET007_REVIEW.md) · [Claim and gate crosswalk](ledger/SHEET007_REVIEW.tsv)
 
 Sonnet’s recovered §§120–123, 130 and 150 are integrated into the canonical Lean file. All 116 archived declaration names and 116 ledger entries have been reconciled. The two annealing definitions agree exactly. [Peer integration](ledger/SONNET_RECOVERY_REVIEW.md)

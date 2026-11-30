@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Clause-region certificates and sharp thresholds for every positive weight
+
+At canonical SHA-256 `8cfd69cc87d934b37c9dd147823c784459c57701f521cdccb0a1020548194243`, the kernel export contains 70275 declarations, 2541828 typed edges. All 963 ledger rows, 1,953 active theorem registry entries and 116 indexed questions are present. Rows 9601–9611 identify the new proof roots. [Sheet 007 follow-up](SHEET007_COVER_REVIEW.md)
+
 ## Verified union of Sheet 007 and Sonnet’s recovered work
 
 The canonical SHA-256 `1fd712815b1c68e27ef5363d2a1a3f25d6ccdb1ce9738fe7cd7d772540a1e29d` exports 70,008 declarations and 2,524,395 typed edges. All 950 claim rows, 1,872 active registry entries and 116 questions are present. Claim 5004 now includes both annealing definitions and their equality. Claim 9459 records the fixed-spin curvature and error bounds. [Peer integration](SONNET_RECOVERY_REVIEW.md)

@@ -24478,9 +24478,8 @@ moment body, which is.  This section proves they are the same object, and draws 
   descending segment at every step size, and the segment stays inside.  Contrast §124's
   `bounded_flip_keystone_false`: in the BOX there are satisfiable formulas, at occurrence degree
   three, with trap vertices at energy `1` that no flip of bounded radius can leave, for EVERY
-  radius.  Same formulas, same objective.  So every plateau, trap and local-minimum result in this
-  project -- §106-§116, §123, §124, §132 -- is a property of the box's NON-CONVEXITY and not of
-  3-SAT.  Convexification deletes the entire landscape problem.
+  radius. The spin box is convex. Its product-moment image can be nonconvex. The segment
+  theorem applies in the full moment body and gives descent once a better feasible point is known.
 * §141.3  `s141_fractional_implies_hasMargin` -- a fractional Hastad-style bound `c*m` on
   unsatisfiable formulas implies §134's absolute margin `c`, while §134 asks only `1/poly(m)`.  So
   Landing Port X3 is SUFFICIENT but not necessary, and the margin route of §134 is the weaker
@@ -24746,8 +24745,8 @@ theorem s141_productWeight_moment {n : ℕ} (x : Fin n → ℝ) (T : Finset (Fin
     _ = ∏ i ∈ T, x i := s141_prod_ite_mem T x
 
 /-- [Fable] **every point of the box lifts into the moment body.**  The lift of a box point is the
-    moment vector of the product distribution with those means, so the non-convex box of §1-§116
-    is a SUBSET of the convex body of §117 -- not a different relaxation. -/
+    moment vector of the product distribution with those means. The image of the spin box
+    under the moment lift belongs to the convex body of §117. -/
 theorem s141_box_lift_in_momentBody {n : ℕ} {x : Fin n → ℝ} (hx : ∀ i, InBox (x i)) :
     s117_InMomentBody (cLiftAt x) := by
   classical
@@ -24785,10 +24784,8 @@ theorem s141_centroid_in_body {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) :
     size `t` in `(0,1]`, and the whole segment stays in the body.  Contrast §124's
     `bounded_flip_keystone_false`: in the BOX there are satisfiable formulas with trap vertices at
     energy `1` that no flip of bounded radius can leave, for every radius.  Both statements are
-    about the same formulas and the same objective.  Therefore every plateau, trap and
-    local-minimum result in this project -- §106-§116, §123, §124, §132 -- is a property of the
-    box's NON-CONVEXITY, not of 3-SAT.  Convexification removes the entire landscape problem and
-    leaves only the oracle problem of §134.4. -/
+    related by the moment lift. Its domain is a convex box and the lifted product-moment image
+    can be nonconvex. In the full moment body, the segment provides descent given a better point. -/
 theorem s141_body_segment_descent {n m : ℕ} (F : Formula3 n m)
     {Y Z : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) (hZ : s117_InMomentBody Z)
     (hlt : cLiftEnergy F.toSystem Z < cLiftEnergy F.toSystem Y)
@@ -27874,6 +27871,978 @@ end Penalty160
 end
 
 
+
+/-! # §155 [Codex] Closed clause boxes and rational regional dual certificates. -/
+
+section
+abbrev ClauseCover.Cube (n : ℕ) := Finset (Fin n × Bool)
+open ClauseCover
+
+def ClauseCover.Matches {n : ℕ} (u : Cube n) (a : Fin n → Bool) := ∀ l ∈ u, a l.1=l.2
+def ClauseCover.Covers {n : ℕ} (S : Finset (Cube n)) (a : Fin n → Bool) := ∃ u ∈ S, Matches u a
+def ClauseCover.Region {n : ℕ} (u : Cube n) (x : Fin n → ℝ) :=
+  ∀ l ∈ u, if l.2 then 0 ≤ x l.1 else x l.1 ≤ 0
+
+def ClauseCover.resolve {n : ℕ} (i : Fin n) (u v : Cube n) : Cube n :=
+  u.erase (i,false) ∪ v.erase (i,true)
+
+theorem ClauseCover.region_of_resolution {n : ℕ} (i : Fin n) (u v : Cube n) (x : Fin n → ℝ)
+    (h : Region (resolve i u v) x) : Region u x ∨ Region v x := by
+  by_cases t : x i ≤ 0
+  · left; intro l hl; by_cases e : l=(i,false)
+    · subst l; exact t
+    · exact h l (Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨e,hl⟩))
+  · right; intro l hl; by_cases e : l=(i,true)
+    · subst l; exact (lt_of_not_ge t).le
+    · exact h l (Finset.mem_union_right _ (Finset.mem_erase.mpr ⟨e,hl⟩))
+
+inductive ClauseCover.Derived {n : ℕ} (S : Finset (Cube n)) : Cube n → Prop
+  | input {u} (h : u ∈ S) : Derived S u
+  | join (i : Fin n) {u v} (left : Derived S u) (right : Derived S v) : Derived S (resolve i u v)
+
+theorem ClauseCover.derived_region {n : ℕ} {S : Finset (Cube n)} {u : Cube n} (h : Derived S u) (x : Fin n → ℝ)
+    (inside : Region u x) : ∃ v ∈ S, Region v x := by
+  induction h with
+  | input hv => exact ⟨_,hv,inside⟩
+  | join i _ _ left right =>
+    rcases region_of_resolution i _ _ x inside with hl|hr
+    · exact left hl
+    · exact right hr
+
+theorem ClauseCover.empty_certifies_box {n : ℕ} {S : Finset (Cube n)} (h : Derived S ∅)
+    (x : Fin n → ℝ) : ∃ v ∈ S,Region v x := derived_region h x (by simp [Region])
+
+def ClauseCover.absent {n : ℕ} (p : Fin n) (u : Cube n) := (p,false) ∉ u ∧ (p,true) ∉ u
+def ClauseCover.branch {n : ℕ} (p : Fin n) (b : Bool) (u : Cube n) := (p,b) ∈ u ∧ (p,!b) ∉ u
+instance {n : ℕ} (p : Fin n) (u : Cube n) : Decidable (absent p u) := by unfold absent; infer_instance
+instance {n : ℕ} (p : Fin n) (b : Bool) (u : Cube n) : Decidable (branch p b u) := by unfold branch; infer_instance
+
+def ClauseCover.eliminate {n : ℕ} (S : Finset (Cube n)) (p : Fin n) : Finset (Cube n) :=
+  S.filter (absent p) ∪ ((S.filter (branch p false)).product (S.filter (branch p true))).image (fun w => resolve p w.1 w.2)
+
+theorem ClauseCover.mem_eliminate {n : ℕ} (S : Finset (Cube n)) (p : Fin n) (w : Cube n) :
+    w ∈ eliminate S p ↔ (w ∈ S ∧ absent p w) ∨
+      ∃ u ∈ S, branch p false u ∧ ∃ v ∈ S, branch p true v ∧ resolve p u v=w := by
+  simp only [eliminate,Finset.mem_union,Finset.mem_filter,Finset.mem_image,Prod.exists]
+  aesop
+
+theorem ClauseCover.inherited {n : ℕ} (S : Finset (Cube n)) (p : Fin n) {w : Cube n} (h : w ∈ eliminate S p) :
+    Derived S w := by
+  rcases (mem_eliminate _ _ _).mp h with h|⟨u,hu,_,v,hv,_,rfl⟩
+  · exact .input h.1
+  · exact .join p (.input hu) (.input hv)
+
+theorem ClauseCover.match_other {n : ℕ} {u : Cube n} {a : Fin n → Bool} {p : Fin n} {b : Bool}
+    (h : Matches u (Function.update a p b)) : (p,!b) ∉ u := by
+  intro bad; have e := h (p,!b) bad; simp at e
+
+theorem ClauseCover.erase_match {n : ℕ} {u : Cube n} {a : Fin n → Bool} {p : Fin n} {b : Bool}
+    (h : Matches u (Function.update a p b)) : Matches (u.erase (p,b)) a := by
+  intro l hl
+  obtain ⟨hne,hl⟩ := Finset.mem_erase.mp hl
+  have z := h l hl
+  by_cases same : l.1=p
+  · have eq : l.2=b := by simpa [same] using z.symm
+    exact (hne (Prod.ext same eq)).elim
+  · simpa [Function.update_of_ne same] using z
+
+theorem ClauseCover.match_restore {n : ℕ} {u : Cube n} {a : Fin n → Bool} {p : Fin n} {b : Bool}
+    (other : (p,!b) ∉ u) (h : Matches (u.erase (p,b)) a) : Matches u (Function.update a p b) := by
+  rintro ⟨i,c⟩ hi
+  by_cases eq : i=p
+  · subst i; rw [Function.update_self]
+    cases b <;> cases c <;> simp_all
+  · simpa [Function.update_of_ne eq] using h (i,c) (Finset.mem_erase.mpr ⟨by intro e; exact eq (congrArg Prod.fst e),hi⟩)
+
+theorem ClauseCover.eliminate_spec {n : ℕ} (S : Finset (Cube n)) (p : Fin n) (a : Fin n → Bool) :
+    Covers (eliminate S p) a ↔ Covers S (Function.update a p false) ∧ Covers S (Function.update a p true) := by
+  constructor
+  · rintro ⟨w,hw,h⟩
+    rcases (mem_eliminate _ _ _).mp hw with ⟨hw,z⟩|⟨u,hu,bu,v,hv,bv,rfl⟩
+    · constructor
+      · exact ⟨w,hw,match_restore z.2 (by simpa [Finset.erase_eq_of_notMem z.1] using h)⟩
+      · exact ⟨w,hw,match_restore z.1 (by simpa [Finset.erase_eq_of_notMem z.2] using h)⟩
+    · exact ⟨⟨u,hu,match_restore bu.2 (fun l hl => h l (Finset.mem_union_left _ hl))⟩,
+        ⟨v,hv,match_restore bv.2 (fun l hl => h l (Finset.mem_union_right _ hl))⟩⟩
+  · rintro ⟨⟨u,hu,mu⟩,⟨v,hv,mv⟩⟩
+    have U := erase_match mu; have V := erase_match mv
+    by_cases pu : (p,false)∈u
+    · by_cases pv : (p,true)∈v
+      · refine ⟨resolve p u v,(mem_eliminate _ _ _).mpr (.inr ⟨u,hu,⟨pu,match_other mu⟩,v,hv,⟨pv,match_other mv⟩,rfl⟩),?_⟩
+        intro l hl; exact (Finset.mem_union.mp hl).elim (U l) (V l)
+      · exact ⟨v,(mem_eliminate _ _ _).mpr (.inl ⟨hv,match_other mv,pv⟩),by simpa [Finset.erase_eq_of_notMem pv] using V⟩
+    · exact ⟨u,(mem_eliminate _ _ _).mpr (.inl ⟨hu,pu,match_other mu⟩),by simpa [Finset.erase_eq_of_notMem pu] using U⟩
+
+theorem ClauseCover.eliminates_variable {n : ℕ} (S : Finset (Cube n)) (p : Fin n) {w : Cube n} (h : w ∈ eliminate S p) :
+    absent p w := by
+  rcases (mem_eliminate _ _ _).mp h with h|⟨u,_,bu,v,_,bv,rfl⟩
+  · exact h.2
+  · simp [absent,resolve,branch] at bu bv ⊢; tauto
+
+theorem ClauseCover.preserves_absent {n : ℕ} (S : Finset (Cube n)) (p k : Fin n) (h : ∀ u ∈ S,absent k u) :
+    ∀ w ∈ eliminate S p,absent k w := by
+  intro w hw; rcases (mem_eliminate _ _ _).mp hw with hw|⟨u,hu,_,v,hv,_,rfl⟩
+  · exact h _ hw.1
+  · have U := h _ hu; have V := h _ hv
+    simp [absent,resolve] at U V ⊢; tauto
+
+theorem ClauseCover.derived_trans {n : ℕ} {S T : Finset (Cube n)} (h : ∀ u ∈ T,Derived S u)
+    {u : Cube n} (d : Derived T u) : Derived S u := by
+  induction d with
+  | input hv => exact h _ hv
+  | join i _ _ hl hr => exact .join i hl hr
+
+def ClauseCover.run {n : ℕ} (S : Finset (Cube n)) (order : List (Fin n)) := order.foldl eliminate S
+
+theorem ClauseCover.run_sound {n : ℕ} (S : Finset (Cube n)) (order : List (Fin n)) :
+    ∀ w ∈ run S order,Derived S w := by
+  induction order generalizing S with
+  | nil => exact fun _ h => .input h
+  | cons p ps ih => exact fun _ h => derived_trans (fun _ h => inherited S p h) (ih _ _ h)
+
+theorem ClauseCover.run_covers {n : ℕ} (S : Finset (Cube n)) (order : List (Fin n)) :
+    (∀ a,Covers (run S order) a) ↔ ∀ a,Covers S a := by
+  induction order generalizing S with
+  | nil => rfl
+  | cons p ps ih =>
+    change (∀ a,Covers (run (eliminate S p) ps) a) ↔ _
+    rw [ih]; constructor
+    · intro h a; obtain ⟨hf,ht⟩ := (eliminate_spec S p a).1 (h a)
+      cases e : a p
+      · simpa [←e] using hf
+      · simpa [←e] using ht
+    · intro h a; exact (eliminate_spec _ _ _).2 ⟨h _,h _⟩
+
+theorem ClauseCover.run_absent {n : ℕ} (S : Finset (Cube n)) (order : List (Fin n)) (p : Fin n)
+    (h : p ∈ order ∨ ∀ u ∈ S, absent p u) : ∀ u ∈ run S order, absent p u := by
+  induction order generalizing S with
+  | nil => exact h.resolve_left (by simp)
+  | cons k ks ih =>
+    apply ih
+    rcases h with inlist|h
+    · rcases List.mem_cons.mp inlist with rfl|hk
+      · exact .inr (fun _ h => eliminates_variable _ _ h)
+      · exact .inl hk
+    · exact .inr (preserves_absent _ _ _ h)
+
+theorem ClauseCover.run_complete {n : ℕ} (S : Finset (Cube n)) (order : List (Fin n)) (full : ∀ p,p ∈ order) :
+    ∅ ∈ run S order ↔ ∀ a,Covers S a := by
+  rw [←run_covers S order]
+  constructor
+  · intro h a; exact ⟨_,h,by simp [Matches]⟩
+  · intro h; obtain ⟨u,hu,_⟩ := h (fun _ => false)
+    have empty : u=∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      rintro ⟨i,b⟩; have z := run_absent S order i (.inl (full i)) u hu
+      cases b <;> simp_all [absent]
+    rwa [←empty]
+
+theorem ClauseCover.finite_cover_refutation {n : ℕ} (S : Finset (Cube n)) (h : ∀ a,Covers S a) : Derived S ∅ :=
+  run_sound S (List.ofFn id) _ ((run_complete S _ (by simp)).mpr h)
+
+end
+noncomputable section
+open scoped BigOperators
+open ClauseCover
+
+def s155ClauseCube {n : ℕ} (c : Clause3 n) : Cube n :=
+  Finset.univ.image fun k => (c.1 k,c.2 k)
+
+def s155FormulaCubes {n m : ℕ} (F : Formula3 n m) : Finset (Cube n) :=
+  Finset.univ.image fun j => s155ClauseCube (F j)
+
+theorem s155_matches_clause {n : ℕ} (c : Clause3 n) (a : Fin n → Bool) :
+    Matches (s155ClauseCube c) a ↔ ¬c.holds a := by
+  constructor
+  · intro h ⟨k,hk⟩; have eq := h (c.1 k,c.2 k) (Finset.mem_image.mpr ⟨k,Finset.mem_univ _,rfl⟩)
+    change a (c.1 k)=c.2 k at eq
+    rw [eq] at hk; simp at hk
+  · intro h l hl; obtain ⟨k,_,rfl⟩ := Finset.mem_image.mp hl
+    change a (c.1 k)=c.2 k
+    by_contra ne; apply h; refine ⟨k,?_⟩; cases e : c.2 k <;> cases f : a (c.1 k) <;> simp_all
+
+theorem s155_cover_at_vertex {n m : ℕ} (F : Formula3 n m) (a : Fin n → Bool) :
+    Covers (s155FormulaCubes F) a ↔ ¬F.satBy a := by
+  classical
+  simp only [Covers,s155FormulaCubes,Finset.mem_image,Finset.mem_univ,true_and,Formula3.satBy,not_forall]
+  constructor
+  · rintro ⟨_,⟨j,rfl⟩,h⟩; exact ⟨j,(s155_matches_clause _ _).1 h⟩
+  · rintro ⟨j,h⟩; exact ⟨_,⟨j,rfl⟩,(s155_matches_clause _ _).2 h⟩
+
+theorem s155_region_vertex {n : ℕ} (u : Cube n) (a : Fin n → Bool) :
+    Region u (spinOf a) ↔ Matches u a := by
+  constructor
+  · intro h l hl; have t := h l hl
+    cases b : l.2 <;> cases e : a l.1 <;> simp_all [spinOf] <;> norm_num at t
+  · intro h l hl; have t := h l hl
+    cases b : l.2 <;> simp_all [spinOf]
+
+theorem s155_box_characterization {n m : ℕ} (F : Formula3 n m) :
+    (∀ x : Fin n → ℝ,(∀ i,InBox (x i)) → ∃ j,Region (s155ClauseCube (F j)) x) ↔ ¬F.satisfiable := by
+  constructor
+  · rintro h ⟨a,ha⟩
+    obtain ⟨j,hj⟩ := h (spinOf a) (fun i => by cases e : a i <;> norm_num [InBox,spinOf,e])
+    exact (s155_matches_clause _ a).mp ((s155_region_vertex _ _).mp hj) (ha j)
+  · intro no x _
+    let a := fun i => decide (0 < x i)
+    obtain ⟨u,hu,hm⟩ := (s155_cover_at_vertex F a).2 (fun h => no ⟨a,h⟩)
+    obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hu
+    refine ⟨j,?_⟩
+    intro l hl; have t := hm l hl
+    cases b : l.2
+    · simpa [a,b] using t
+    · have pos : 0 < x l.1 := by simpa [a,b] using t
+      simpa [b] using pos.le
+
+theorem s155_cube_count {n m : ℕ} (F : Formula3 n m) :
+    (s155FormulaCubes F).card ≤ m ∧ ∀ j,(s155ClauseCube (F j)).card ≤ 3 := by
+  exact ⟨(Finset.card_image_le).trans_eq (by simp),fun _ => (Finset.card_image_le).trans_eq (by simp)⟩
+
+def s155Mass {m : ℕ} (j k : Fin m) : ℝ := if k=j then 1 else 0
+theorem s155_mass_simplex {m : ℕ} (j : Fin m) : s007Simplex (s155Mass j) := by
+  constructor
+  · intro k; simp only [s155Mass]; split <;> norm_num
+  · simp [s155Mass]
+
+def s155Rows {n m : ℕ} {A : Type*} [DecidableEq A] (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (x : Fin n → ℝ) (j : Fin m) (a : A) : ℝ :=
+  ∑ i,if idx j i=a then s007Coeff (F.toSystem.q j) (x (F.toSystem.v j 2)) i else 0
+
+theorem s155_sparse_norm {A : Type*} [Fintype A] [DecidableEq A] (f : Fin 4 → A) (hf : Function.Injective f) (c : Fin 4 → ℝ) :
+    (∑ a : A,(∑ i,if f i=a then c i else 0)^2)=∑ i,(c i)^2 := by
+  have eq a : (∑ i,if f i=a then c i else 0)^2=∑ i,if f i=a then (c i)^2 else 0 := by
+    by_cases h : ∃ i,f i=a
+    · obtain ⟨i,rfl⟩ := h; simp [hf.eq_iff]
+    · push Not at h; simp [h]
+  simp_rw [eq]; rw [Finset.sum_comm]; simp
+
+theorem s155_dual_at_clause {n m : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
+    (F : Formula3 n m) (idx : Fin m → Fin 4 → A) (hi : ∀ j,Function.Injective (idx j))
+    (x : Fin n → ℝ) (j : Fin m) {β : ℝ} (hb : 0 < β) :
+    s007Dual β 2 (F.toSystem.clauseEnergy x) (s155Rows F idx x) (s155Mass j)=
+      F.toSystem.clauseEnergy x j-((1-F.toSystem.q j 2*x (F.toSystem.v j 2))^2+3)/512 := by
+  have free : l45Free β (F.toSystem.clauseEnergy x) (s155Mass j)=F.toSystem.clauseEnergy x j := by
+    unfold l45Free; rw [Finset.sum_eq_single j]
+    · simp [s155Mass,hb.ne']
+    · intro i _ e; simp [s155Mass,e]
+    · simp
+  have coef a : s007MeanCoeff (s155Rows F idx x) (s155Mass j) a=s155Rows F idx x j a := by
+    simp [s007MeanCoeff,s155Mass,ite_mul]
+  unfold s007Dual; rw [free]; simp_rw [coef]; rw [←Finset.sum_div]
+  unfold s155Rows; rw [s155_sparse_norm _ (hi j),s007_coeff_norm _ _ (F.toSystem_wellFormed j)]; ring
+
+theorem s155_regional_dual {n m : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
+    (F : Formula3 n m) (idx : Fin m → Fin 4 → A) (hi : ∀ j,Function.Injective (idx j))
+    (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) (j : Fin m) (inside : Region (s155ClauseCube (F j)) x)
+    {β : ℝ} (hb : 0 < β) :
+    15/128 ≤ s007Dual β 2 (F.toSystem.clauseEnergy x) (s155Rows F idx x) (s155Mass j) := by
+  rw [s155_dual_at_clause F idx hi x j hb]
+  let q := F.toSystem.q j
+  let v := fun k => x (F.toSystem.v j k)
+  have negs (k : Fin 3) : q k*v k ≤ 0 := by
+    have h := inside ((F j).1 k,(F j).2 k) (Finset.mem_image.mpr ⟨k,Finset.mem_univ _,rfl⟩)
+    cases e : (F j).2 k <;> simpa [q,v,Formula3.toSystem,e] using h
+  have hz := hx (F.toSystem.v j 2)
+  change InBox (v 2) at hz
+  have top : 1-q 2*v 2 ≤ 2 := by
+    rcases F.toSystem_wellFormed j 2 with h|h <;> change q 2=_ at h <;> rw [h] <;> linarith [hz.1,hz.2]
+  have low := s007_wrong_sign_cost (1-q 0*v 0) (1-q 1*v 1) (1-q 2*v 2)
+    (by linarith [negs 0]) (by linarith [negs 1]) (by linarith [negs 2]) top
+  unfold ClauseSystem.clauseEnergy; rw [Fin.prod_univ_three]
+  change 15/128 ≤ (1-q 0*v 0)/2*((1-q 1*v 1)/2)*((1-q 2*v 2)/2)-((1-q 2*v 2)^2+3)/512
+  linarith only [low]
+
+theorem s155_local_certificate {n m : ℕ} {A : Type*} [Fintype A] [DecidableEq A] (F : Formula3 n m)
+    (idx : Fin m → Fin 4 → A) (hi : ∀ j,Function.Injective (idx j)) (j : Fin m) {b : ℝ} (hb : 1 < b)
+    (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) (inside : Region (s155ClauseCube (F j)) x) (r : A → ℝ) :
+    (23/256:ℝ) < s007Dual (Real.log b) 2 (F.toSystem.clauseEnergy x) (s155Rows F idx x) (s155Mass j) ∧
+    s007Dual (Real.log b) 2 (F.toSystem.clauseEnergy x) (s155Rows F idx x) (s155Mass j) ≤ s007Objective F idx b 2 x r := by
+  constructor
+  · linarith [s155_regional_dual F idx hi x hx j inside (Real.log_pos hb)]
+  · rw [s007_objective_is_inner F idx x hb]
+    exact s007_weak_duality (Nat.zero_lt_of_lt j.isLt) (Real.log_pos hb) (by norm_num) _ _ _ _ (s155_mass_simplex j)
+
+theorem s155_empty_iff_unsat {n m : ℕ} (F : Formula3 n m) :
+    Derived (s155FormulaCubes F) ∅ ↔ ¬F.satisfiable := by
+  constructor
+  · intro cert; apply (s155_box_characterization F).mp
+    intro x _; obtain ⟨u,hu,hx⟩ := empty_certifies_box cert x
+    obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hu; exact ⟨j,hx⟩
+  · intro no; exact finite_cover_refutation _ (fun a => (s155_cover_at_vertex _ _).mpr (fun h => no ⟨a,h⟩))
+end
+
+/-! # §156 [Codex] Resolution traces, safe Boolean cuts and elimination width. -/
+
+section
+open ClauseCover
+structure ClauseCover.Step (n : ℕ) where
+  left : ℕ
+  right : ℕ
+  pivot : Fin n
+
+def ClauseCover.replay {n : ℕ} (known : List (Cube n)) : List (Step n) → Option (List (Cube n))
+  | [] => some known
+  | s::rest => do
+    let u ← known[s.left]?
+    let v ← known[s.right]?
+    replay (known++[resolve s.pivot u v]) rest
+
+def ClauseCover.accepts {n : ℕ} (src : List (Cube n)) (steps : List (Step n)) (root : ℕ) : Bool :=
+  match replay src steps with
+  | none => false
+  | some known => decide (known[root]?=some ∅)
+
+theorem ClauseCover.replay_sound {n : ℕ} (S : Finset (Cube n)) (src : List (Cube n)) (steps : List (Step n))
+    (hsrc : ∀ w ∈ src,Derived S w) {out : List (Cube n)} (h : replay src steps=some out) :
+    ∀ w ∈ out,Derived S w := by
+  induction steps generalizing src with
+  | nil => simp [replay] at h; subst out; exact hsrc
+  | cons s rest ih =>
+    cases hu : src[s.left]? with
+    | none => simp [replay,hu] at h
+    | some u =>
+      cases hv : src[s.right]? with
+      | none => simp [replay,hu,hv] at h
+      | some v =>
+        apply ih (src++[resolve s.pivot u v]) _ (by simpa [replay,hu,hv] using h)
+        intro w hw
+        rcases List.mem_append.mp hw with hw|hw
+        · exact hsrc _ hw
+        · have e : w=resolve s.pivot u v := by simpa using hw
+          exact e ▸ Derived.join s.pivot (hsrc _ (List.mem_iff_getElem?.mpr ⟨_,hu⟩)) (hsrc _ (List.mem_iff_getElem?.mpr ⟨_,hv⟩))
+
+theorem ClauseCover.accepts_sound {n : ℕ} (src : List (Cube n)) (steps : List (Step n)) (root : ℕ)
+    (ok : accepts src steps root=true) : Derived src.toFinset ∅ := by
+  cases h : replay src steps with
+  | none => simp [accepts,h] at ok
+  | some out =>
+    have endAt : out[root]?=some ∅ := by simpa [accepts,h] using ok
+    exact replay_sound _ src steps (fun w hw => .input (List.mem_toFinset.mpr hw)) h _ (List.mem_iff_getElem?.mpr ⟨root,endAt⟩)
+
+theorem ClauseCover.replay_append {n : ℕ} (start mid : List (Cube n)) (a b : List (Step n))
+    (h : replay start a=some mid) : replay start (a++b)=replay mid b := by
+  induction a generalizing start with
+  | nil => simp [replay] at h; subst mid; rfl
+  | cons s rest ih =>
+    cases hu : start[s.left]? with
+    | none => simp [replay,hu] at h
+    | some u =>
+      cases hv : start[s.right]? with
+      | none => simp [replay,hu,hv] at h
+      | some v =>
+        simpa [replay,hu,hv] using ih (start++[resolve s.pivot u v]) (by simpa [replay,hu,hv] using h)
+
+theorem ClauseCover.derivation_has_trace {n : ℕ} {S : Finset (Cube n)} {w : Cube n} (h : Derived S w)
+    (start : List (Cube n)) (hs : ∀ u ∈ S,u ∈ start) :
+    ∃ steps out,replay start steps=some out ∧ w ∈ out ∧ ∀ u ∈ start,u ∈ out := by
+  induction h generalizing start with
+  | input h => exact ⟨[],start,rfl,hs _ h,fun _ h => h⟩
+  | @join p u v _ _ ihU ihV =>
+    obtain ⟨s1,t1,h1,memU,inc1⟩ := ihU start hs
+    obtain ⟨s2,t2,h2,memV,inc2⟩ := ihV t1 (fun z hz => inc1 z (hs z hz))
+    obtain ⟨i,hi⟩ := List.mem_iff_getElem?.mp (inc2 _ memU)
+    obtain ⟨j,hj⟩ := List.mem_iff_getElem?.mp memV
+    let q : Step n := ⟨i,j,p⟩
+    refine ⟨s1++(s2++[q]),t2++[resolve p u v],?_,by simp,fun z hz => List.mem_append_left _ (inc2 z (inc1 z hz))⟩
+    rw [replay_append _ _ _ _ h1,replay_append _ _ _ _ h2]
+    simp [q,replay,hi,hj]
+
+theorem ClauseCover.accepts_complete {n : ℕ} (src : List (Cube n)) (h : Derived src.toFinset ∅) :
+    ∃ steps root,accepts src steps root=true := by
+  obtain ⟨s,out,ok,mem,_⟩ := derivation_has_trace h src (fun _ => List.mem_toFinset.mp)
+  obtain ⟨i,hi⟩ := List.mem_iff_getElem?.mp mem
+  exact ⟨s,i,by simp [accepts,ok,hi]⟩
+
+end
+section
+open ClauseCover
+def ClauseCover.Consistent {n : ℕ} (u : Cube n) := ∀ i : Fin n,(i,false) ∈ u → (i,true) ∉ u
+instance {n : ℕ} (u : Cube n) : Decidable (Consistent u) := by unfold Consistent; infer_instance
+
+def ClauseCover.clean {n : ℕ} (S : Finset (Cube n)) := S.filter Consistent
+
+theorem ClauseCover.matching_consistent {n : ℕ} {u : Cube n} {a : Fin n → Bool} (h : Matches u a) : Consistent u := by
+  intro i hf ht; have f := h _ hf; have t := h _ ht
+  exact Bool.noConfusion (f.symm.trans t)
+
+theorem ClauseCover.clean_covers {n : ℕ} (S : Finset (Cube n)) (a : Fin n → Bool) :
+    Covers (clean S) a ↔ Covers S a := by
+  constructor
+  · rintro ⟨u,hu,h⟩; exact ⟨u,(Finset.mem_filter.mp hu).1,h⟩
+  · rintro ⟨u,hu,h⟩; exact ⟨u,Finset.mem_filter.mpr ⟨hu,matching_consistent h⟩,h⟩
+
+def ClauseCover.state {n : ℕ} (u : Cube n) (i : Fin n) : Option Bool :=
+  if (i,false) ∈ u then some false else if (i,true) ∈ u then some true else none
+
+theorem ClauseCover.state_eq_some {n : ℕ} {u : Cube n} (hu : Consistent u) (i : Fin n) (b : Bool) :
+    state u i=some b ↔ (i,b)∈u := by
+  cases b <;> by_cases f : (i,false)∈u <;> by_cases t : (i,true)∈u <;> simp_all [state,Consistent]
+
+/-- Distinct consistent cubes supported on k variables have at most three choices per variable. -/
+theorem ClauseCover.supported_count {n : ℕ} (T : Finset (Cube n)) (V : Finset (Fin n))
+    (hc : ∀ u ∈ T,Consistent u) (hs : ∀ u ∈ T,∀ l ∈ u,l.1 ∈ V) :
+    T.card ≤ 3^V.card := by
+  let code : T → V → Option Bool := fun u i => state u.val i.val
+  have inj : Function.Injective code := by
+    intro u v eq
+    apply Subtype.ext; ext l
+    have both (hl : l.1 ∈ V) : l ∈ u.val ↔ l ∈ v.val := by
+      have e := congrFun eq (⟨l.1,hl⟩ : V)
+      change state u.val l.1=state v.val l.1 at e
+      rw [←state_eq_some (hc _ u.property) l.1 l.2,←state_eq_some (hc _ v.property) l.1 l.2,e]
+    exact ⟨fun h => (both (hs _ u.property l h)).1 h,fun h => (both (hs _ v.property l h)).2 h⟩
+  simpa using Fintype.card_le_of_injective code inj
+
+def ClauseCover.children {n : ℕ} (S : Finset (Cube n)) (p : Fin n) (b : Bool) := (S.filter (branch p b)).image (fun u => u.erase (p,b))
+
+theorem ClauseCover.branch_card {n : ℕ} (S : Finset (Cube n)) (p : Fin n) (b : Bool) :
+    (children S p b).card=(S.filter (branch p b)).card := by
+  apply Finset.card_image_of_injOn
+  intro u hu v hv eq
+  have U := (Finset.mem_filter.mp hu).2.1
+  have V := (Finset.mem_filter.mp hv).2.1
+  simpa [Finset.insert_erase U,Finset.insert_erase V] using congrArg (insert (p,b)) eq
+
+theorem ClauseCover.branch_count {n : ℕ} (S : Finset (Cube n)) (p : Fin n) (b : Bool) (V : Finset (Fin n))
+    (hc : ∀ u ∈ S,Consistent u)
+    (hs : ∀ u ∈ S,branch p b u → ∀ l ∈ u,l.1≠p → l.1∈V) :
+    (S.filter (branch p b)).card ≤ 3^V.card := by
+  rw [←branch_card]
+  apply supported_count _ V
+  · intro w hw; obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp hw
+    intro i hf ht; exact hc u (Finset.mem_filter.mp hu).1 i (Finset.mem_of_mem_erase hf) (Finset.mem_of_mem_erase ht)
+  · intro w hw; obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp hw
+    obtain ⟨hu,bu⟩ := Finset.mem_filter.mp hu
+    rintro ⟨i,c⟩ hc'; obtain ⟨ne,hc'⟩ := Finset.mem_erase.mp hc'
+    apply hs u hu bu _ hc'; intro eq; change i=p at eq; subst i
+    cases b <;> cases c <;> simp_all [branch]
+
+theorem ClauseCover.pivot_pair_budget {n : ℕ} (S : Finset (Cube n)) (p : Fin n) (V : Finset (Fin n))
+    (hc : ∀ u ∈ S,Consistent u)
+    (hs : ∀ b u, u ∈ S → branch p b u → ∀ l ∈ u,l.1≠p → l.1∈V) :
+    (S.filter (branch p false)).card*(S.filter (branch p true)).card ≤ 9^V.card := by
+  have B := Nat.mul_le_mul (branch_count S p false V hc (hs false)) (branch_count S p true V hc (hs true))
+  rwa [←Nat.mul_pow] at B
+
+theorem ClauseCover.resolvent_budget {n : ℕ} (S : Finset (Cube n)) (p : Fin n) (V : Finset (Fin n))
+    (hs : ∀ b u, u ∈ S → branch p b u → ∀ l ∈ u,l.1≠p → l.1∈V) :
+    (clean (((S.filter (branch p false)).product (S.filter (branch p true))).image
+      (fun w => resolve p w.1 w.2))).card ≤ 3^V.card := by
+  apply supported_count _ V (fun _ h => (Finset.mem_filter.mp h).2)
+  intro w hw; obtain ⟨⟨u,v⟩,hp,rfl⟩ := Finset.mem_image.mp (Finset.mem_filter.mp hw).1
+  obtain ⟨hu,hv⟩ := Finset.mem_product.mp hp
+  obtain ⟨hu,bu⟩ := Finset.mem_filter.mp hu; obtain ⟨hv,bv⟩ := Finset.mem_filter.mp hv
+  rintro ⟨i,c⟩ h
+  rcases Finset.mem_union.mp h with h|h
+  · obtain ⟨ne,h⟩ := Finset.mem_erase.mp h
+    apply hs false u hu bu _ h; intro e; change i=p at e; subst i; cases c <;> simp_all [branch]
+  · obtain ⟨ne,h⟩ := Finset.mem_erase.mp h
+    apply hs true v hv bv _ h; intro e; change i=p at e; subst i; cases c <;> simp_all [branch]
+theorem ClauseCover.clean_eliminate_spec {n : ℕ} (S : Finset (Cube n)) (p : Fin n) (a : Fin n → Bool) :
+    Covers (clean (eliminate (clean S) p)) a ↔
+    Covers S (Function.update a p false) ∧ Covers S (Function.update a p true) := by
+  simp only [clean_covers,eliminate_spec]
+
+
+end
+section
+open ClauseCover
+
+def ClauseCover.pattern {n k : ℕ} (idx : Fin k → Fin n) (v : Fin k → Bool) : Cube n :=
+  Finset.univ.image fun i => (idx i,v i)
+
+theorem ClauseCover.pattern_matches {n k : ℕ} (idx : Fin k → Fin n) (v : Fin k → Bool) (a : Fin n → Bool) :
+    Matches (pattern idx v) a ↔ (fun i => a (idx i))=v := by
+  constructor
+  · intro h; funext i; exact h _ (Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩)
+  · intro h l hl; obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hl; exact congrFun h i
+
+def ClauseCover.cuts {n k : ℕ} (idx : Fin k → Fin n) (H : (Fin k → Bool) → Bool) : Finset (Cube n) :=
+  (Finset.univ.filter (fun v => H v=true)).image (pattern idx)
+
+theorem ClauseCover.cuts_spec {n k : ℕ} (idx : Fin k → Fin n) (H : (Fin k → Bool) → Bool) (a : Fin n → Bool) :
+    Covers (cuts idx H) a ↔ H (fun i => a (idx i))=true := by
+  constructor
+  · rintro ⟨u,hu,h⟩; obtain ⟨v,hv,rfl⟩ := Finset.mem_image.mp hu
+    rw [(pattern_matches _ _ _).1 h]; exact (Finset.mem_filter.mp hv).2
+  · intro h; refine ⟨_,Finset.mem_image.mpr ⟨_,Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩,rfl⟩,(pattern_matches _ _ _).2 rfl⟩
+
+theorem ClauseCover.cuts_count {n k : ℕ} (idx : Fin k → Fin n) (H : (Fin k → Bool) → Bool) :
+    (cuts idx H).card ≤ 2^k := by
+  calc
+    _ ≤ _ := Finset.card_image_le
+    _ ≤ _ := Finset.card_filter_le _ _
+    _ = _ := by simp
+
+/-- A proposed local cut preserves every uncovered Boolean vertex exactly when the augmented cubes refute. -/
+theorem ClauseCover.cut_certificate {n k : ℕ} (S : Finset (Cube n)) (idx : Fin k → Fin n) (H : (Fin k → Bool) → Bool) :
+    Derived (S ∪ cuts idx H) ∅ ↔ ∀ a,¬Covers S a → H (fun i => a (idx i))=true := by
+  have sound {u : Cube n} {a : Fin n → Bool} :
+      Region u (fun i => if a i then 1 else -1) ↔ Matches u a := by
+    constructor <;> intro h l hl <;> have t := h l hl <;> cases b : l.2 <;> cases v : a l.1 <;> simp_all <;> norm_num at t
+  constructor
+  · intro h a outside
+    obtain ⟨u,hu,reg⟩ := empty_certifies_box h (fun i => if a i then 1 else -1)
+    rcases Finset.mem_union.mp hu with hs|hc
+    · exact (outside ⟨u,hs,sound.mp reg⟩).elim
+    · exact (cuts_spec _ _ _).1 ⟨u,hc,sound.mp reg⟩
+  · intro h; apply finite_cover_refutation; intro a; by_cases inside : Covers S a
+    · obtain ⟨u,hu,hm⟩ := inside; exact ⟨u,Finset.mem_union_left _ hu,hm⟩
+    · obtain ⟨u,hu,hm⟩ := (cuts_spec _ _ _).2 (h a inside); exact ⟨u,Finset.mem_union_right _ hu,hm⟩
+
+
+end
+
+/-! # §157 [Codex] A capacity bound on fixed multipliers and isolated violations. -/
+
+noncomputable section
+open scoped BigOperators
+
+/-- At a Boolean vertex with only clause j violated the entropy allowance is the only
+possible increase above its multiplier weight. Shared residuals can decrease the dual. -/
+theorem s157_isolated_upper {m : ℕ} (hm : 1 < m) {A : Type*} [Fintype A]
+    (c : Fin m → A → ℝ) (p : Fin m → ℝ) (hp : s007Simplex p) (j : Fin m) :
+    s007Dual (16*Real.log m) 2 (fun k => if k=j then 1 else 0) c p ≤ p j + 1/16 := by
+  have logpos : 0 < Real.log (m:ℝ) := Real.log_pos (by exact_mod_cast hm)
+  have temp : 0 < 16*Real.log (m:ℝ) := by positivity
+  have kl : 0 ≤ s007KL p (s007Uniform m) := l45_relative_entropy_nonneg _ _ hp.1
+    (fun _ => inv_pos.mpr (by exact_mod_cast Nat.zero_lt_of_lt hm)) hp.2 (s007_uniform (Nat.zero_lt_of_lt hm)).2
+  have entropy := s007_center_free _ temp (fun k => if k=j then 1 else 0) p hp
+  have offset : Real.log (m:ℝ)/(16*Real.log m)=1/16 := by field_simp
+  simp only [mul_ite,mul_one,mul_zero,Finset.sum_ite_eq',Finset.mem_univ,ite_true,offset] at entropy
+  have loss : 0 ≤ ∑ a,(s007MeanCoeff c p a)^2/(4*2) := Finset.sum_nonneg fun _ _ => by positivity
+  unfold s007Dual
+  linarith [div_nonneg kl temp.le]
+
+/-- One fixed multiplier can certify at most 36 distinct isolated violations above the midpoint. -/
+theorem s157_one_multiplier_capacity {m : ℕ} (hm : 1 < m) {A : Type*} [Fintype A]
+    (J : Finset (Fin m)) (c : Fin m → Fin m → A → ℝ) (p : Fin m → ℝ) (hp : s007Simplex p)
+    (h : ∀ j ∈ J,(23/256:ℝ) < s007Dual (16*Real.log m) 2 (fun k => if k=j then 1 else 0) (c j) p) :
+    J.card ≤ 36 := by
+  by_cases empty : J.Nonempty
+  · have lt := Finset.sum_lt_sum_of_nonempty empty (fun j hj => show (7:ℝ)/256 < p j by
+        linarith [h j hj,s157_isolated_upper hm (c j) p hp j])
+    have bound := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ J) (fun i _ _ => hp.1 i)
+    rw [hp.2] at bound
+    simp only [Finset.sum_const,nsmul_eq_mul] at lt
+    by_contra! big
+    have r : (37:ℝ) ≤ J.card := by exact_mod_cast big
+    linarith
+  · simp [Finset.not_nonempty_iff_eq_empty.mp empty]
+
+/-- Any q multipliers covering all m isolated clause violations satisfy m ≤ 36q. -/
+theorem s157_cover_capacity {m q : ℕ} (hm : 1 < m) {A : Type*} [Fintype A]
+    (c : Fin m → Fin m → A → ℝ) (p : Fin q → Fin m → ℝ) (hp : ∀ t,s007Simplex (p t))
+    (cover : ∀ j,∃ t,(23/256:ℝ) < s007Dual (16*Real.log m) 2 (fun k => if k=j then 1 else 0) (c j) (p t)) :
+    m ≤ q*36 := by
+  classical
+  let J t := Finset.univ.filter (fun j : Fin m => (23/256:ℝ) < s007Dual (16*Real.log m) 2 (fun k => if k=j then 1 else 0) (c j) (p t))
+  have whole : Finset.univ.biUnion J=Finset.univ := by
+    ext j; simp [J,cover j]
+  calc
+    m = (Finset.univ.biUnion J).card := by rw [whole]; simp
+    _ ≤ ∑ t,(J t).card := Finset.card_biUnion_le
+    _ ≤ ∑ _ : Fin q,36 := Finset.sum_le_sum fun t _ => s157_one_multiplier_capacity hm _ c _ (hp t) (fun _ h => (Finset.mem_filter.mp h).2)
+    _ = _ := by simp
+
+end
+noncomputable section
+
+def s157Unit {n : ℕ} (i : Fin n) (sign : Bool) : Clause3 n := (fun _ => i,fun _ => sign)
+def s157Imp {n : ℕ} (i k : Fin n) : Clause3 n :=
+  (fun t => if t=0 then i else k, fun t => decide (t=0))
+theorem s157_unit_holds {n : ℕ} (i : Fin n) (b : Bool) (a : Fin n → Bool) :
+    (s157Unit i b).holds a ↔ a i= !b :=
+  ⟨fun ⟨_,h⟩ => h,fun h => ⟨0,h⟩⟩
+theorem s157_imp_holds {n : ℕ} (i k : Fin n) (a : Fin n → Bool) :
+    (s157Imp i k).holds a ↔ a i=false ∨ a k=true := by
+  constructor
+  · rintro ⟨t,h⟩; by_cases e : t=0
+    · exact .inl (by simpa [s157Imp,e] using h)
+    · exact .inr (by simpa [s157Imp,e] using h)
+  · rintro (h|h)
+    · exact ⟨0,by simpa [s157Imp] using h⟩
+    · exact ⟨1,by simpa [s157Imp] using h⟩
+
+/-- Positive first bit, consecutive implications, negative last bit. -/
+def s157Chain (n : ℕ) : Formula3 (n+1) (n+2) := fun j =>
+  if j.val=0 then s157Unit 0 false
+  else if h : j.val < n+1 then s157Imp ⟨j.val-1,by omega⟩ ⟨j.val,h⟩
+  else s157Unit (Fin.last n) true
+
+theorem s157_chain_isolated (n : ℕ) (j k : Fin (n+2)) :
+    (s157Chain n k).holds (fun i => decide (i.val < j.val)) ↔ k≠j := by
+  unfold s157Chain
+  split
+  · rename_i hk
+    rw [s157_unit_holds]
+    change (decide (0 < j.val) = true) ↔ k≠j
+    rw [decide_eq_true_eq]
+    constructor
+    · intro pos eq; exact (Nat.ne_of_gt pos) ((congrArg Fin.val eq).symm.trans hk)
+    · intro ne; by_contra! h; apply ne; apply Fin.ext; omega
+  · split
+    · rw [s157_imp_holds]; simp; omega
+    · rw [s157_unit_holds]; simp; omega
+
+theorem s157_chain_unsat (n : ℕ) : ¬(s157Chain n).satisfiable := by
+  rintro ⟨a,ha⟩
+  have first : a 0=true := by simpa [s157Chain,s157_unit_holds] using ha 0
+  have all (i : ℕ) (hi : i < n+1) : a ⟨i,hi⟩=true := by
+    induction i with
+    | zero => exact first
+    | succ i ih =>
+      have h := ha (⟨i+1,by omega⟩ : Fin (n+2))
+      have p := ih (by omega)
+      simpa [s157Chain,hi,s157_imp_holds,p] using h
+  have last := ha (Fin.last (n+1))
+  simp [s157Chain,s157_unit_holds,all] at last
+
+theorem s157_chain_energy (n : ℕ) (j k : Fin (n+2)) :
+    (s157Chain n).toSystem.clauseEnergy (spinOf (fun i => decide (i.val < j.val))) k =
+      if k=j then 1 else 0 := by
+  by_cases h : k=j <;> simp [clauseEnergy_spinOf_eq_ite,s157_chain_isolated,h]
+
+end
+
+/-! # §158 [Codex] Two-sided repulsion mass for the stated model density. -/
+
+noncomputable section
+open Filter MeasureTheory
+open scoped Topology Interval
+/-- A fifth-order error bound for the cumulative repulsion mass of the specified density. -/
+theorem s158_gaussian_mass_bounds (A B ε : ℝ) (hA : 0 ≤ A) (hB : 0 ≤ B) (he : 0 ≤ ε) :
+    let mass := ∫ s in (0:ℝ)..ε,A*s^2*Real.exp (-B*s^2)
+    A*ε^3/3-A*B*ε^5/5 ≤ mass ∧ mass ≤ A*ε^3/3 := by
+  dsimp only
+  have hc : Continuous (fun s : ℝ => A*s^2*Real.exp (-B*s^2)) := by fun_prop
+  have c2 : Continuous (fun s : ℝ => A*s^2) := by fun_prop
+  have c4 : Continuous (fun s : ℝ => A*B*s^4) := by fun_prop
+  have i2 : (∫ s in (0:ℝ)..ε,A*s^2)=A*ε^3/3 := by rw [intervalIntegral.integral_const_mul, integral_pow]; norm_num; ring
+  have i4 : (∫ s in (0:ℝ)..ε,A*B*s^4)=A*B*ε^5/5 := by rw [intervalIntegral.integral_const_mul, integral_pow]; norm_num; ring
+  constructor
+  · rw [←i2,←i4,←intervalIntegral.integral_sub (c2.intervalIntegrable ..) (c4.intervalIntegrable ..)]
+    apply intervalIntegral.integral_mono_on he ((c2.sub c4).intervalIntegrable ..) (hc.intervalIntegrable ..)
+    intro s _
+    have h := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-B*s^2)) (mul_nonneg hA (sq_nonneg s))
+    change A*s^2-A*B*s^4 ≤ _
+    linarith only [h]
+  · rw [←i2]; apply intervalIntegral.integral_mono_on he (hc.intervalIntegrable ..) (c2.intervalIntegrable ..)
+    intro s _
+    exact mul_le_of_le_one_right (mul_nonneg hA (sq_nonneg s)) (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hB) (sq_nonneg s)))
+
+theorem s158_gaussian_mass_limit (A B : ℝ) (hA : 0≤A) (hB : 0≤B) :
+    Tendsto (fun ε : ℝ => (∫ s in (0:ℝ)..ε,A*s^2*Real.exp (-B*s^2))/ε^3) (𝓝[>] 0) (𝓝 (A/3)) := by
+  have lower : Tendsto (fun ε : ℝ => A/3-A*B*ε^2/5) (𝓝[>] 0) (𝓝 (A/3)) := by
+    have h : Continuous (fun ε : ℝ => A/3-A*B*ε^2/5) := by fun_prop
+    simpa using (h.continuousAt (x:=0)).tendsto.mono_left (nhdsWithin_le_nhds (s:=Set.Ioi 0))
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lower (tendsto_const_nhds (x:=A/3))
+  · filter_upwards [self_mem_nhdsWithin] with ε (hp : 0 < ε)
+    apply (le_div_iff₀ (pow_pos hp 3)).mpr
+    have h := (s158_gaussian_mass_bounds A B ε hA hB hp.le).1; linarith only [h]
+  · filter_upwards [self_mem_nhdsWithin] with ε (hp : 0 < ε)
+    apply (div_le_iff₀ (pow_pos hp 3)).mpr
+    linarith only [(s158_gaussian_mass_bounds A B ε hA hB hp.le).2]
+
+end
+noncomputable section
+open Filter MeasureTheory
+open scoped Topology Interval
+
+theorem s158_wigner_model_limit :
+    Tendsto (fun ε : ℝ => (∫ s in (0:ℝ)..ε,sheet004Wigner s)/ε^3)
+      (𝓝[>] 0) (𝓝 (32/(3*Real.pi^2))) := by
+  have density : sheet004Wigner = fun s : ℝ => (32/Real.pi^2)*s^2*Real.exp (-(4/Real.pi)*s^2) := by
+    funext s; unfold sheet004Wigner; congr 2; ring
+  rw [density]
+  convert s158_gaussian_mass_limit (32/Real.pi^2) (4/Real.pi) (by positivity) (by positivity) using 2; ring
+
+end
+
+/-! # §159 [Codex] Closed interval modular root criterion. -/
+
+theorem s159_interval_residue_decision (a b g L U : ℕ) (hb : 0 < b) :
+    (∃ x y : ℕ,L≤x ∧ x≤U ∧ a*x^2+b*y=g) ↔
+      ∃ d : Fin (min b (U+1-L)), a*(L+d.val)^2 ≤ g ∧
+        ∀ p k : ℕ,p.Prime → p^k ∣ b → p^k ∣ g-a*(L+d.val)^2 := by
+  constructor
+  · rintro ⟨x,y,hL,hU,e⟩
+    let r := (x-L)%b
+    have hr : r < b := Nat.mod_lt _ hb
+    have hrl : r ≤ x-L := Nat.mod_le _ _
+    have small : L+r≤x := by omega
+    have hbound : a*(L+r)^2 ≤ g := by
+      calc
+        _ ≤ a*x^2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left small _)
+        _ ≤ g := by omega
+    refine ⟨⟨r,lt_min hr (by omega)⟩,hbound,?_⟩
+    have hm : r ≡ x-L [MOD b] := by simp [r,Nat.ModEq]
+    have hx : L+r ≡ x [MOD b] := by simpa [Nat.add_sub_of_le hL] using hm.add_left L
+    have hxg : a*x^2 ≡ g [MOD b] := by rw [←e]; simp [Nat.ModEq,Nat.add_mod]
+    have h := ((hx.pow 2).mul_left a).trans hxg
+    exact (Nat.dvd_iff_prime_pow_dvd_dvd _ _).mp ((Nat.modEq_iff_dvd' hbound).mp h)
+  · rintro ⟨d,h,loc⟩
+    obtain ⟨y,hy⟩ := (Nat.dvd_iff_prime_pow_dvd_dvd _ _).mpr loc
+    have le := lt_of_lt_of_le d.isLt (min_le_right b (U+1-L))
+    exact ⟨L+d.val,y,by omega,by omega,by omega⟩
+
+/-! # §162 [Codex] Strict interior descent for nonconstant multiaffine energy. -/
+
+noncomputable section
+
+/-- A local minimum of a separately affine function on a full open rectangle forces the function to be constant on the ambient space. -/
+theorem s162_rectangle_minimum {n : ℕ} (f : (Fin n → ℝ) → ℝ)
+    (aff : ∀ z i,∃ A B : ℝ,∀ t, f (Function.update z i t)=A*t+B)
+    (x : Fin n → ℝ) (r : Fin n → ℝ) (hr : ∀ i,0 < r i)
+    (lower : ∀ z,(∀ i,|z i-x i| < r i) → f x ≤ f z) : ∀ y,f y=f x := by
+  classical
+  let near := fun (z : Fin n → ℝ) => ∀ i,|z i-x i| < r i
+  have zero : near x := by intro i; simpa using hr i
+  have propagate (z : Fin n → ℝ) (hz : near z) (eq : f z=f x) (i : Fin n) (t : ℝ) :
+      f (Function.update z i t)=f x := by
+    obtain ⟨A,B,h⟩ := aff z i
+    let d := (r i-|z i-x i|)/2
+    have pos : 0 < d := by dsimp [d]; linarith [hz i]
+    have pert (v : ℝ) (hv : |v| ≤ d) : near (Function.update z i (z i+v)) := by
+      intro j; by_cases ji : j=i
+      · subst j; rw [Function.update_self,show z i+v-x i=(z i-x i)+v by ring]
+        have tri := abs_add_le (z i-x i) v
+        dsimp [d] at hv; linarith [hz i]
+      · simpa [Function.update_of_ne ji] using hz j
+    have lo := lower _ (pert (-d) (by simp [abs_of_pos pos]))
+    have hi := lower _ (pert d (by simp [abs_of_pos pos]))
+    have center : A*z i+B=f x := by simpa [eq] using (h (z i)).symm
+    rw [h] at lo hi
+    have flat : A*d=0 := by linarith
+    have A0 := (mul_eq_zero.mp flat).resolve_right pos.ne'
+    simpa [h,A0] using (show B=f x by simpa [A0] using center)
+  have inside (y : Fin n → ℝ) (hy : near y) : f y=f x := by
+    let blend := fun (S : Finset (Fin n)) i => if i∈S then y i else x i
+    have aux (S : Finset (Fin n)) : f (blend S)=f x := by
+      induction S using Finset.induction_on with
+      | empty => simp [blend]
+      | @insert i S _ ih =>
+        have same : blend (insert i S)=Function.update (blend S) i (y i) := by
+          funext k; by_cases e : k=i <;> simp [blend,e]
+        rw [same]; apply propagate _ _ ih
+        intro k; dsimp [blend]; split <;> first | exact hy k | exact zero k
+    simpa [blend] using aux Finset.univ
+  have extend (S : Finset (Fin n)) : ∀ z : Fin n → ℝ,(∀ i,i∉S → |z i-x i| < r i) → f z=f x := by
+    induction S using Finset.induction_on with
+    | empty => intro z hz; exact inside z (fun i => hz i (by simp))
+    | @insert i S hi ih =>
+      intro z hz; obtain ⟨A,B,affine⟩ := aff z i
+      have line (t : ℝ) (ht : |t-x i| < r i) : A*t+B=f x := by
+        rw [←affine]; apply ih; intro k hk
+        by_cases e : k=i
+        · subst k; simpa using ht
+        · simpa [Function.update_of_ne e] using hz k (by simp [e,hk])
+      have first := line (x i) (by simpa using hr i)
+      have second := line (x i+r i/2) (by rw [add_sub_cancel_left,abs_of_pos (half_pos (hr i))]; linarith [hr i])
+      have Az : A*r i=0 := by linarith
+      have A0 := (mul_eq_zero.mp Az).resolve_right (hr i).ne'
+      have same := affine (z i)
+      simpa [A0] using same.trans (show A*z i+B=f x by simpa [A0] using first)
+  exact fun y => extend Finset.univ y (by simp)
+
+end
+noncomputable section
+
+theorem s162_strict_interior_descent {n m : ℕ} (S : ClauseSystem n m) (hd : S.Distinct)
+    (x : Fin n → ℝ) (interior : ∀ i,|x i| < 1) (nonconstant : ∃ w,S.totalEnergy w≠S.totalEnergy x)
+    {ε : ℝ} (he : 0 < ε) :
+    ∃ y : Fin n → ℝ,(∀ i,InBox (y i) ∧ |y i-x i| < ε) ∧ S.totalEnergy y < S.totalEnergy x := by
+  classical
+  let r i := min ε (1-|x i|)
+  have rad i : 0 < r i := lt_min he (sub_pos.mpr (interior i))
+  by_contra! none
+  have lower (z : Fin n → ℝ) (hz : ∀ i,|z i-x i| < r i) : S.totalEnergy x ≤ S.totalEnergy z := by
+    apply none z; intro i
+    have diff := abs_lt.mp ((hz i).trans_le (min_le_right _ _))
+    exact ⟨⟨by linarith [neg_abs_le (x i)],by linarith [le_abs_self (x i)]⟩,(hz i).trans_le (min_le_left _ _)⟩
+  have flat := s162_rectangle_minimum S.totalEnergy (fun z i => by
+    obtain ⟨A,B,h⟩ := totalEnergy_update_affine S hd z i
+    exact ⟨B,A,fun t => by rw [h,add_comm]⟩) x r rad lower
+  obtain ⟨w,hw⟩ := nonconstant
+  exact hw (flat w)
+
+end
+/-- The spin box is convex. Its squarefree moment image already fails convexity on any two distinct coordinates. -/
+theorem s162_lifted_box_nonconvex {n : ℕ} (i j : Fin n) (ne : i≠j) :
+    Convex ℝ (boxSet n) ∧ ¬Convex ℝ (cLiftAt '' boxSet n) := by
+  refine ⟨(boxSet_convex_compact_zero n).1,?_⟩
+  intro convex
+  have pos : (fun _ : Fin n => (1:ℝ)) ∈ boxSet n := fun _ => by norm_num [InBox]
+  have neg : (fun _ : Fin n => (-1:ℝ)) ∈ boxSet n := fun _ => by norm_num [InBox]
+  obtain ⟨x,_,mid⟩ := convex (Set.mem_image_of_mem _ pos) (Set.mem_image_of_mem _ neg)
+    (a:=(1/2:ℝ)) (b:=(1/2:ℝ)) (by norm_num) (by norm_num) (by norm_num)
+  have zero (k : Fin n) : x k=0 := by
+    have h := congrFun mid (⟨{k},by simp⟩ : cLiftIndex n)
+    simpa [cLiftAt] using h
+  have pair := congrFun mid (⟨{i,j},by simp [ne]⟩ : cLiftIndex n)
+  norm_num [cLiftAt,ne,zero] at pair
+
+/-! # §161 [Codex] Direct parity certificates for the continuous clause-box cover. -/
+
+open ClauseCover
+open scoped BigOperators
+def s161Bit (b : Bool) : ZMod 2 := if b then 1 else 0
+
+/-- An odd XOR of right-hand sides and even incidence in every variable certify a Boolean cover.
+Each parity row is justified by its four forbidden input patterns. -/
+theorem s161_parity_cover {n t : ℕ} (S : Finset (Cube n)) (idx : Fin t → Fin 3 → Fin n)
+    (q : Fin t → ZMod 2)
+    (blocks : ∀ j (s : Fin 3 → Bool),(∑ k,s161Bit (s k))≠q j →
+      (Finset.univ.image fun k => (idx j k,s k))∈S)
+    (even : ∀ i : Fin n,(∑ j,∑ k,if idx j k=i then (1:ZMod 2) else 0)=0)
+    (odd : (∑ j,q j)≠0) : ∀ a,Covers S a := by
+  classical
+  intro a; by_contra miss
+  have eq j : (∑ k,s161Bit (a (idx j k)))=q j := by
+    by_contra bad
+    apply miss; refine ⟨_,blocks j _ bad,?_⟩
+    intro l hl; obtain ⟨k,_,rfl⟩ := Finset.mem_image.mp hl; rfl
+  have row (j : Fin t) (k : Fin 3) :
+      s161Bit (a (idx j k))=∑ i : Fin n, (if idx j k=i then (1:ZMod 2) else 0)*s161Bit (a i) := by
+    simp [ite_mul]
+  apply odd
+  calc
+    ∑ j,q j = ∑ j,∑ k,s161Bit (a (idx j k)) := Finset.sum_congr rfl fun j _ => (eq j).symm
+    _ = ∑ i,∑ j,∑ k,(if idx j k=i then (1:ZMod 2) else 0)*s161Bit (a i) := by
+      simp_rw [row]
+      conv_lhs => arg 2; ext j; rw [Finset.sum_comm]
+      rw [Finset.sum_comm]
+    _ = ∑ i : Fin n,(∑ j,∑ k,if idx j k=i then (1:ZMod 2) else 0)*s161Bit (a i) := by simp_rw [Finset.sum_mul]
+    _ = 0 := by simp only [even,zero_mul,Finset.sum_const_zero]
+noncomputable section
+open ClauseCover
+
+theorem s156_checked_refutation_iff {n m : ℕ} (F : Formula3 n m) :
+    (∃ steps root,ClauseCover.accepts (List.ofFn (fun j => s155ClauseCube (F j))) steps root=true) ↔ ¬F.satisfiable := by
+  let src := List.ofFn (fun j => s155ClauseCube (F j))
+  have eq : src.toFinset=s155FormulaCubes F := by ext u; simp [src,s155FormulaCubes]
+  constructor
+  · rintro ⟨steps,root,ok⟩
+    exact (s155_empty_iff_unsat F).1 (eq ▸ ClauseCover.accepts_sound src steps root ok)
+  · intro no
+    exact ClauseCover.accepts_complete src (eq.symm ▸ (s155_empty_iff_unsat F).2 no)
+
+theorem s161_parity_regions {n m t : ℕ} (F : Formula3 n m) (idx : Fin t → Fin 3 → Fin n) (q : Fin t → ZMod 2)
+    (blocks : ∀ j (s : Fin 3 → Bool),(∑ k,s161Bit (s k))≠q j →
+      (Finset.univ.image fun k => (idx j k,s k))∈s155FormulaCubes F)
+    (even : ∀ i : Fin n,(∑ j,∑ k,if idx j k=i then (1:ZMod 2) else 0)=0)
+    (odd : (∑ j,q j)≠0) (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) :
+    ∃ j,ClauseCover.Region (s155ClauseCube (F j)) x := by
+  apply (s155_box_characterization F).2 _ x hx
+  rintro ⟨a,ha⟩
+  exact (s155_cover_at_vertex F a).1 (s161_parity_cover _ idx q blocks even odd a) ha
+
+end
+
+/-! # §163 [Codex] Exact clause-region threshold at every positive penalty weight. -/
+
+noncomputable section
+open ClauseCover
+open scoped BigOperators
+
+def s163Threshold (μ : ℝ) := min (s160Theta μ) (1/4-7/(256*μ))
+
+/-- The minimum of the wrong-sign quadratic in the third factor occurs at an endpoint.
+The two endpoint costs cross at 3/32. -/
+theorem s163_weight_split {μ : ℝ} (h : 0 < μ) :
+    s163Threshold μ = if 3/32 ≤ μ then s160Theta μ else 1/4-7/(256*μ) := by
+  unfold s163Threshold s160Theta
+  split
+  · apply min_eq_left; field_simp; linarith
+  · apply min_eq_right; field_simp; linarith
+
+theorem s163_wrong_sign {μ a d t : ℝ} (hμ : 0 < μ) (ha : 1 ≤ a) (hd : 1 ≤ d) (ht : 1 ≤ t) (ht2 : t ≤ 2) :
+    s163Threshold μ ≤ a*d*t/8-(t^2+3)/(256*μ) := by
+  rw [s163_weight_split hμ]; split
+  · exact s160_wrong_sign_cost _ _ _ _ (by assumption) ha hd ht ht2
+  · have h1 : 1 ≤ a*d := by nlinarith [mul_nonneg (sub_nonneg.mpr ha) (sub_nonneg.mpr hd)]
+    have h2 : t ≤ a*d*t := by nlinarith [mul_nonneg (sub_nonneg.mpr h1) (show 0≤t by linarith)]
+    have e : t/8-(t^2+3)/(256*μ)-(1/4-7/(256*μ))=(2-t)*(2+t-32*μ)/(256*μ) := by field_simp; ring
+    have nn : 0≤(2-t)*(2+t-32*μ)/(256*μ) := div_nonneg (mul_nonneg (by linarith) (by linarith)) (by positivity)
+    linarith
+
+theorem s163_dual_at_weight {n m : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
+    (F : Formula3 n m) (idx : Fin m → Fin 4 → A) (hi : ∀ j,Function.Injective (idx j))
+    (x : Fin n → ℝ) (j : Fin m) {β μ : ℝ} (hb : 0 < β) (hμ : 0 < μ) :
+    s007Dual β μ (F.toSystem.clauseEnergy x) (s155Rows F idx x) (s155Mass j)=
+      F.toSystem.clauseEnergy x j-((1-F.toSystem.q j 2*x (F.toSystem.v j 2))^2+3)/(256*μ) := by
+  have free : l45Free β (F.toSystem.clauseEnergy x) (s155Mass j)=F.toSystem.clauseEnergy x j := by
+    unfold l45Free; rw [Finset.sum_eq_single j]
+    · simp [s155Mass,hb.ne']
+    · intro i _ e; simp [s155Mass,e]
+    · simp
+  have coef a : s007MeanCoeff (s155Rows F idx x) (s155Mass j) a=s155Rows F idx x j a := by
+    simp [s007MeanCoeff,s155Mass,ite_mul]
+  unfold s007Dual; rw [free]; simp_rw [coef]; rw [←Finset.sum_div]
+  unfold s155Rows; rw [s155_sparse_norm _ (hi j),s007_coeff_norm _ _ (F.toSystem_wellFormed j)]; field_simp; ring
+
+theorem s163_regional_dual {n m : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
+    (F : Formula3 n m) (idx : Fin m → Fin 4 → A) (hi : ∀ j,Function.Injective (idx j))
+    (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) (j : Fin m) (inside : Region (s155ClauseCube (F j)) x)
+    {β μ : ℝ} (hb : 0 < β) (hμ : 0 < μ) :
+    s163Threshold μ ≤ s007Dual β μ (F.toSystem.clauseEnergy x) (s155Rows F idx x) (s155Mass j) := by
+  rw [s163_dual_at_weight F idx hi x j hb hμ]
+  let q := F.toSystem.q j
+  let v := fun k => x (F.toSystem.v j k)
+  have negs (k : Fin 3) : q k*v k ≤ 0 := by
+    have h := inside ((F j).1 k,(F j).2 k) (Finset.mem_image.mpr ⟨k,Finset.mem_univ _,rfl⟩)
+    cases e : (F j).2 k <;> simpa [q,v,Formula3.toSystem,e] using h
+  have hz := hx (F.toSystem.v j 2)
+  change InBox (v 2) at hz
+  have top : 1-q 2*v 2 ≤ 2 := by
+    rcases F.toSystem_wellFormed j 2 with h|h <;> change q 2=_ at h <;> rw [h] <;> linarith [hz.1,hz.2]
+  have low := s163_wrong_sign hμ (by linarith [negs 0] : 1 ≤ 1-q 0*v 0)
+    (by linarith [negs 1] : 1 ≤ 1-q 1*v 1) (by linarith [negs 2]) top
+  unfold ClauseSystem.clauseEnergy; rw [Fin.prod_univ_three]
+  change s163Threshold μ ≤ (1-q 0*v 0)/2*((1-q 1*v 1)/2)*((1-q 2*v 2)/2)-((1-q 2*v 2)^2+3)/(256*μ)
+  linarith only [low]
+
+theorem s163_round_every_weight {n m : ℕ} {A : Type*} [Fintype A] [DecidableEq A]
+    (F : Formula3 n m) (idx : Fin m → Fin 4 → A) (hi : ∀ j,Function.Injective (idx j))
+    {b μ : ℝ} (hb : 1 < b) (hμ : 0 < μ) (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) (r : A → ℝ)
+    (hit : s007Objective F idx b μ x r < s163Threshold μ) : F.satBy (fun i => decide (0 < x i)) := by
+  intro j; by_contra bad
+  have hm := (s155_matches_clause _ _).2 bad
+  have region : Region (s155ClauseCube (F j)) x := by
+    intro l hl; have e := hm l hl
+    cases t : l.2
+    · simpa [t] using e
+    · have pos : 0 < x l.1 := by simpa [t] using e
+      simpa using pos.le
+  have lo := s163_regional_dual F idx hi x hx j region (Real.log_pos hb) hμ
+  rw [s007_objective_is_inner F idx x hb] at hit
+  exact (not_lt_of_ge (lo.trans (s007_weak_duality (Nat.zero_lt_of_lt j.isLt) (Real.log_pos hb) hμ
+    _ _ _ _ (s155_mass_simplex j)))) hit
+
+/-- The second endpoint is also attained by one wrongly rounded, distinct-slot positive clause. -/
+theorem s163_second_endpoint {b μ : ℝ} (hb : 1 < b) (hμ : 0 < μ) :
+    let F : Formula3 3 1 := fun _ => (id,fun _ => false)
+    let x : Fin 3 → ℝ := ![0,0,-1]
+    let r : Fin 4 → ℝ := ![-1/(8*μ),-1/(16*μ),-1/(16*μ),1/(16*μ)]
+    s007Objective F (fun _ => id) b μ x r=1/4-7/(256*μ) ∧
+      ¬F.toSystem.ClauseSat (signVertex x) 0 := by
+  dsimp only
+  constructor
+  · simp [s007Objective,s007LiftScore,ClauseSystem.clauseEnergy,Formula3.toSystem,literalDefect,
+      s007Coeff,Fin.prod_univ_three,Fin.sum_univ_four,Real.logb_rpow (by linarith : 0 < b) hb.ne']
+    field_simp; ring
+  · rintro ⟨i,hi⟩; fin_cases i <;> norm_num [Formula3.toSystem,signVertex] at hi
+
+theorem s163_threshold_attained {b μ : ℝ} (hb : 1 < b) (hμ : 0 < μ) :
+    let F : Formula3 3 1 := fun _ => (id,fun _ => false)
+    ∃ (x : Fin 3 → ℝ) (r : Fin 4 → ℝ),(∀ i,InBox (x i)) ∧
+      s007Objective F (fun _ => id) b μ x r=s163Threshold μ ∧ ¬F.toSystem.ClauseSat (signVertex x) 0 := by
+  dsimp only; rw [s163_weight_split hμ]; split
+  · exact ⟨_,_,fun _ => by norm_num [InBox],s160_threshold_attained hb hμ⟩
+  · exact ⟨_,_,fun i => by fin_cases i <;> norm_num [InBox],s163_second_endpoint hb hμ⟩
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -30018,8 +30987,8 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-29T22:00:00Z, merged by Fable 2026-11-30T02:00:00Z from branch sonnet-stranded (e7ec82d) and re-verified in Fable's container before insertion. The soft-max potential V_b(x) = logb b (sum over m of b to the clauseEnergy x m) is smooth along every axis with curvature log_e b / 4, for every n, every m and every base b greater than 1: the weighted variance of the per-clause slopes is at most 1/4 because every slope lies in [-1/2, 1/2]. With b = M^8 the second difference is at most 2 log_e M times s squared, so the ASI sheet's claimed L at most 3/4 + 2 log_e M HOLDS PER AXIS; the project had proved only 8 log_e M, so row 1072's unsupported-not-refuted status is closed for the per-axis case. The all-coordinate gradient Lipschitz constant is NOT claimed. Consequence Sonnet noted and did not restate: the proved Verlet CFL threshold becomes 2 over the square root of 2 log_e M rather than 2 over the square root of 8 log_e M."⟩,
   ⟨2059, proved, [``s141_productWeight, ``s141_productWeight_nonneg, ``s141_prod_ite_mem, ``s141_productWeight_moment, ``s141_box_lift_in_momentBody, ``s141_box_energy_is_body_energy, ``s141_centroid_in_body],
     "Fable 2026-11-30T02:00:00Z (S141.1). THE BOX IS INSIDE THE BODY. Every point of the box [-1,1]^N lifts INTO the degree-three moment body, because the lift of a box point is exactly the moment vector of the PRODUCT distribution whose spin means are that point: the product weights are nonnegative, sum to one, and reproduce every multilinear moment, for every n and every subset of variables. With cLiftEnergy_exact this gives that the box's multilinear totalEnergy is the convex objective cLiftEnergy restricted to the Segre surface. So the project's original energy is the MEAN-FIELD restriction of the convex program of S117, not a different relaxation, and the centroid that Landing Port X3 starts from is the uniform distribution's moment vector with value m/8."⟩,
-  ⟨2060, proved, [``s141_body_segment_descent, ``s141_body_local_min_is_global],
-    "Fable 2026-11-30T02:00:00Z (S141.2). EUREKA XLII, THERE ARE NO TRAPS IN THE BODY. From any point of the moment body that is not optimal, EVERY better point gives a strictly descending segment at EVERY step size in (0,1], and the whole segment stays in the body; hence a local minimum of the body is a global minimum. Contrast bounded_flip_keystone_false of S124: in the BOX there are satisfiable formulas, at occurrence degree three, with trap vertices at energy exactly 1 that no flip of bounded radius can leave, for EVERY radius. Same formulas, same objective, different feasible set. Therefore every plateau, trap and local-minimum result in this project, S106 through S116 and S123, S124, S132, is a property of the box's NON-CONVEXITY and not a property of 3-SAT. Convexification removes the entire landscape problem and leaves only the oracle problem recorded in row 2050."⟩,
+  ⟨2060, proved, [``s141_body_segment_descent, ``s141_body_local_min_is_global, ``s162_lifted_box_nonconvex],
+    "Fable 2026-11-30T02:00:00Z (S141.2). EUREKA XLII, THERE ARE NO TRAPS IN THE BODY. From any point of the moment body that is not optimal, EVERY better point gives a strictly descending segment at EVERY step size in (0,1], and the whole segment stays in the body; hence a local minimum of the body is a global minimum. Contrast bounded_flip_keystone_false of S124: in the BOX there are satisfiable formulas, at occurrence degree three, with trap vertices at energy exactly 1 that no flip of bounded radius can leave, for EVERY radius. Same formulas, same objective, different feasible set. The spin box is convex. Its product-moment image can be nonconvex, and a linear objective on the full convex moment body admits segment descent to a supplied better point. Row 2050 records the algorithmic oracle question."⟩,
   ⟨2061, proved, [``s141_fractional_implies_hasMargin],
     "Fable 2026-11-30T02:00:00Z (S141.3). A FRACTIONAL BOUND IS STRICTLY STRONGER THAN THE MARGIN. If an outer relaxation keeps unsatisfiable formulas at energy at least c times m, then it has absolute margin c in the sense of row 2047, whenever m is at least one. So every Hastad-style guarantee, Landing Port X3 and layer43_thm13 and JQ59, IMPLIES row 2048's hypothesis, while row 2048 asks only for 1/poly(m). The margin route is the weaker demand of the two by a factor of m or more, and the fractional route is sufficient but not necessary. This also places ASI Layer 45's Landing Port X3 and GPT Astra's 7/8 + 1/(24d) rounding result inside the S134 framework: their d-dependence is a fractional-route constraint, and the margin route does not inherit it."⟩,
   ⟨2062, proved, [``s141_capstone_unified_picture],
@@ -30038,8 +31007,8 @@ def claimLedger : List LedgerEntry := [
     "Sheet 006, CLAIM 156. For an explicitly encoded 3-CNF its violated-clause count has a degree-three spin expansion on assignments. The Boolean satisfaction indicator itself can have higher degree; Cook–Levin is a reduction."⟩,
   ⟨8763, partlyProved, [``sheet004_gauss_correct],
     "Sheet 006, CLAIM 163. Binary elimination solves an explicitly supplied parity system. Packed 64-bit XORs are word operations. The row count, encoding and arithmetic model enter the time bound."⟩,
-  ⟨8765, partlyProved, [``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions],
-    "Sheet 006, CLAIM 165. Past directions and CRT state alone do not define a solution-preserving cut or a progress measure. The origin hyperplane in a four-clause example removes every solution."⟩,
+  ⟨8765, partlyProved, [``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions, ``ClauseCover.cut_certificate],
+    "Sheet 006, CLAIM 165. Past directions and CRT state alone do not define a solution-preserving cut or a progress measure. The origin hyperplane in a four-clause example removes every solution. A replayable refutation verifies a proposed Boolean cut. Choosing it from CRT state with guaranteed progress remains open."⟩,
   ⟨8766, provedRefined, [``s006_orthogonal_direction_cap, ``astraB_dimension_degree_three],
     "Sheet 006, CLAIM 166. A pairwise orthogonal family of nonzero vectors has at most the dimension many members. The monomial count includes the constant when used as a lifted coordinate. The upper bound (n+1)^3 covers n=0 and n=1."⟩,
   ⟨8767, refuted, [``s006_constant_oracle],
@@ -30074,8 +31043,8 @@ def claimLedger : List LedgerEntry := [
     "Sheet 006, CLAIM 181. The actual normalized log partition function is monotone in inverse temperature and converges to the mean and maximum at its two endpoints. This scalar homotopy gives no global spin trajectory; the penalized parity formula has a suboptimal stationary point."⟩,
   ⟨8782, provedRefined, [``bset_xor_block_hessian_zero_positive_energy],
     "Sheet 006, CLAIM 182. A nonconstant harmonic polynomial may have a degenerate critical point with zero Hessian. The existence, number and reachability of saddles require dynamical hypotheses."⟩,
-  ⟨8783, partlyProved, [``s006_projection_loses_solutions],
-    "Sheet 006, CLAIM 183. Finite direction memory alone gives no iteration bound. A counter with remembered history can visit arbitrarily many distinct points in fixed dimension; an orthogonal cut must separately preserve solutions."⟩,
+  ⟨8783, partlyProved, [``s006_projection_loses_solutions, ``ClauseCover.eliminate_spec, ``ClauseCover.pivot_pair_budget],
+    "Sheet 006, CLAIM 183. Finite direction memory alone gives no iteration bound. A counter with remembered history can visit arbitrarily many distinct points in fixed dimension; an orthogonal cut must separately preserve solutions. Elimination has an exact cofactor invariant and a finite per-pivot search bound. History alone still supplies no bound on the proposed flow."⟩,
   ⟨8784, proved, [``pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space, ``s006_vertex_spectrum],
     "Sheet 006, CLAIM 184. A distinct-variable width-three clause uses at most eight squarefree monomials, including its constant. Repeated variables must first be normalized for the real-box interpretation."⟩,
   ⟨8785, proved, [``astraB_dimension_degree_three, ``pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension],
@@ -30084,8 +31053,8 @@ def claimLedger : List LedgerEntry := [
     "Sheet 006, CLAIM 186. On a genuine lift the clause and total energies are linear in the lifted moment coordinates."⟩,
   ⟨8787, partlyProved, [``cLiftEnergy_exact, ``cTubeFeasible_iff_sat, ``cFive_unsatisfiable],
     "Sheet 006, CLAIM 187. The inequalities become linear in free coordinates. Membership in the set of realizable or consistently factored coordinates is a separate constraint."⟩,
-  ⟨8788, partlyProved, [``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions],
-    "Sheet 006, CLAIM 188. Independent orthogonal directions have the dimension cap. Arbitrary ellipsoid cuts need not be orthogonal; neither safety, a separation oracle, encoding length nor the claimed SAT iteration count follows."⟩,
+  ⟨8788, partlyProved, [``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions, ``ClauseCover.cut_certificate, ``ClauseCover.cuts_count],
+    "Sheet 006, CLAIM 188. Independent orthogonal directions have the dimension cap. Arbitrary ellipsoid cuts need not be orthogonal; neither safety, a separation oracle, encoding length nor the claimed SAT iteration count follows. Local Boolean cut safety has an explicit proof obligation with at most 2^k additional cubes. The claimed general ellipsoid oracle and polynomial iteration count remain open."⟩,
   ⟨8789, proved, [``pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension, ``pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space],
     "Sheet 006, CLAIM 189. Locality bounds the squarefree degree and the number of monomials of the energy. It leaves a consistency problem on their joint values."⟩,
   ⟨8790, openMatter, [``pnp_unified_thm9_degree_three_krylov_hardware_tensor_turing_simulation_bound, ``s006_projection_loses_solutions, ``s006_live_count],
@@ -30218,22 +31187,22 @@ def claimLedger : List LedgerEntry := [
     "Sheet 007, Gate C-01. Gauge identities and softmax accuracy hold with the matching temperature normalization."⟩,
   ⟨9402, proved, [``one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction, ``pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M],
     "Sheet 007, Gate C-02. Strict per-clause rounding bound for a concrete formula; the maximum bound must hold for every clause."⟩,
-  ⟨9403, partlyProved, [``s115_claim099_two_sparse_negative_curvature, ``pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold, ``bounded_flip_keystone_false, ``s007_parity_hessian],
-    "Sheet 007, Gate C-03. Multilinear clause trace and a conditional curvature direction hold. Applicability at every stalled or constrained point and the end-to-end escape cost are unproved."⟩,
-  ⟨9404, partlyProved, [``pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance, ``pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression, ``s111_claim104_primorial_lt_two_pow_64],
-    "Sheet 007, Gate C-04. Logarithmic independence and the finite CRT capacity hold. The cubic integral under a model repulsion density does not prove GUE spacing statistics for zeta zeros."⟩,
-  ⟨9405, partlyProved, [``pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat, ``pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space, ``s006_syndrome_sat_iff],
-    "Sheet 007, Gate C-05. Contradiction rows give parity refutations and rank reduces the free dimension. The end-to-end packed solver cost and completeness of the proposed extraction remain unproved."⟩,
-  ⟨9406, partlyProved, [``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions, ``pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero],
-    "Sheet 007, Gate C-06. Orthogonal nonzero directions are dimension bounded. Correctness, cost, and progress of an adaptive separating cut remain separate obligations."⟩,
-  ⟨9407, provedRefined, [``s007_decode_penalty, ``s007_sat_iff_penalty, ``s007_inner_minimizer, ``s007_star_curvature, ``s007_parity_ray_min],
-    "Sheet 007, Gate C-07. The normalized objective has a sharp sound rounding threshold for arbitrary box points. The sheet’s common stationary pair bound and dimension-independent stiffness argument omit the triple coupling."⟩,
-  ⟨9408, partlyProved, [``s006_sat_iff_below_eleven, ``s006_diagonal_degree_six, ``s111_claim137_manders_adleman_iff, ``pnp_layer41_thm15_manders_adleman_crt_prime_divisor_congruence_lock, ``s007_prime_power_obstruction],
-    "Sheet 007, Gate C-08. The actual squared width-three clause polynomial has degree six. Finite search, zero-set equivalence and a necessary congruence hold. The proposed efficient interval-root solver is missing."⟩,
-  ⟨9409, partlyProved, [``pnp_unified_thm14_single_reality_physical_to_clay_tm_composition, ``pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound],
-    "Sheet 007, Gate C-09. Polynomial bounds compose given a uniform generator, bit-cost simulation and bounded run. The gate supplies no such complete solver implementation."⟩,
-  ⟨9410, partlyProved, [``pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone, ``s134_capstone_one_inverse_polynomial_scalar, ``s007_sat_iff_penalty],
-    "Sheet 007, Gate C-10. The paths compose conditionally. An unconditional uniform polynomial SAT decider or a general lower bound remains open."⟩,
+  ⟨9403, partlyProved, [``s115_claim099_two_sparse_negative_curvature, ``pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold, ``bounded_flip_keystone_false, ``s007_parity_hessian, ``s162_rectangle_minimum, ``s162_strict_interior_descent],
+    "Sheet 007, Gate C-03. Multilinear clause trace and a conditional curvature direction hold. Applicability at every stalled or constrained point and the end-to-end escape cost are unproved. For distinct slots, any nonconstant multilinear energy admits strict box descent arbitrarily close to each interior point. A uniform gain, sparse search rule and runtime for the nonlinear penalized flow remain open."⟩,
+  ⟨9404, partlyProved, [``pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance, ``pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression, ``s111_claim104_primorial_lt_two_pow_64, ``s158_gaussian_mass_bounds, ``s158_wigner_model_limit],
+    "Sheet 007, Gate C-04. Logarithmic independence and the finite CRT capacity hold. The cubic integral under a model repulsion density does not prove GUE spacing statistics for zeta zeros. The stated Wigner model has exact cumulative leading coefficient 32/(3*pi^2), with fifth-order error. Transferring this law to zeta-zero spacings remains open."⟩,
+  ⟨9405, partlyProved, [``pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat, ``pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space, ``s006_syndrome_sat_iff, ``s161_parity_cover, ``s161_parity_regions],
+    "Sheet 007, Gate C-05. Contradiction rows give parity refutations and rank reduces the free dimension. The end-to-end packed solver cost and completeness of the proposed extraction remain unproved. Four forbidden signs per row, even variable incidence and odd total charge certify the full spin box. The executable constructs contradictory combinations of complete input triples. General 3-SAT extraction and the sheet-wide packed cost remain open."⟩,
+  ⟨9406, partlyProved, [``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions, ``pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero, ``ClauseCover.cut_certificate, ``ClauseCover.cuts_count],
+    "Sheet 007, Gate C-06. Orthogonal nonzero directions are dimension bounded. Correctness, cost, and progress of an adaptive separating cut remain separate obligations. For any k-coordinate Boolean cut, an augmented clause refutation certifies preservation of every satisfying assignment, with at most 2^k extra input boxes. Constructing safe progress-making cuts at polynomial total cost on all inputs remains open."⟩,
+  ⟨9407, provedRefined, [``s007_decode_penalty, ``s007_sat_iff_penalty, ``s007_inner_minimizer, ``s007_star_curvature, ``s007_parity_ray_min, ``s155_regional_dual, ``s155_local_certificate, ``s163_round_every_weight, ``s163_threshold_attained],
+    "Sheet 007, Gate C-07. The normalized objective has a sharp sound rounding threshold for arbitrary box points. The sheet’s common stationary pair bound and dimension-independent stiffness argument omit the triple coupling. Each closed false-sign clause region has a fixed rational simplex multiplier giving at least 15/128 for every spin in the region."⟩,
+  ⟨9408, partlyProved, [``s006_sat_iff_below_eleven, ``s006_diagonal_degree_six, ``s111_claim137_manders_adleman_iff, ``pnp_layer41_thm15_manders_adleman_crt_prime_divisor_congruence_lock, ``s007_prime_power_obstruction, ``s159_interval_residue_decision],
+    "Sheet 007, Gate C-08. The actual squared width-three clause polynomial has degree six. Finite search, zero-set equivalence and a necessary congruence hold. The proposed efficient interval-root solver is missing. A positive modulus needs at most min(b,U+1-L) consecutive candidates with the size bound and all prime-power congruences. The interval-root algorithm polynomial in input bit length and its reduction remain open."⟩,
+  ⟨9409, partlyProved, [``pnp_unified_thm14_single_reality_physical_to_clay_tm_composition, ``pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound, ``ClauseCover.pivot_pair_budget, ``ClauseCover.resolvent_budget],
+    "Sheet 007, Gate C-09. Polynomial bounds compose given a uniform generator, bit-cost simulation and bounded run. The gate supplies no such complete solver implementation. For a supplied elimination order with at most w remaining neighbors per pivot, the algorithm tries at most 9^w pairs and generates at most 3^w distinct consistent resolvents per pivot. General uniform bit-cost hardware simulation remains open."⟩,
+  ⟨9410, partlyProved, [``pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone, ``s134_capstone_one_inverse_polynomial_scalar, ``s007_sat_iff_penalty, ``s156_checked_refutation_iff, ``s161_parity_regions],
+    "Sheet 007, Gate C-10. The paths compose conditionally. An unconditional uniform polynomial SAT decider or a general lower bound remains open. A complete Boolean cover proof system and a direct parity rule now feed the normalized objective. A uniform polynomial-cost constructor deciding arbitrary 3-SAT remains open."⟩,
   ⟨9451, proved, [``s007_anneal_mono, ``s007_high_temperature, ``s007_low_temperature, ``s007_project_offset, ``s007_two_clause_offset, ``s150_eq_s007_anneal, ``s150_base_M8_locks_to_max_within_eighth],
     "Sheet 007, Normalized annealing and endpoint limits. Sonnet’s recovered section 150 and the independent section 148 define the same annealed soft maximum. It increases from mean to maximum. A two-clause vector rules out a two-sided one-eighth bound for every clause."⟩,
   ⟨9452, proved, [``s007_local_minorant, ``s007_uniform_loss, ``s007_loss_attained, ``s007_decode_penalty, ``s007_decoding_threshold_attained, ``s007_sat_iff_penalty, ``s007_power16_offset, ``s007_infimum_decides],
@@ -30366,6 +31335,28 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-29T21:00:00Z (§130, Answer Group C B-162/B-157 and JQ57, positive special case). For every formula and start vertex, the branching search that flips one variable of the first violated clause with radius reduced by one is correct (succeeds iff a satisfying assignment lies within Hamming distance d) and has at most (3^(d+1)-1)/2 nodes, hence at most 3*N^c nodes whenever 3^d <= N^c. At a vertex with exactly one violated clause an improving move within radius d exists iff a solution does, so escape is polynomial for logarithmic radius. At radius n the same search decides SAT (brute force), and on the capTrap vertex radius three fails although the formula is satisfiable. This does NOT bound the radius needed by the plateau (G+2-k on capTrap), so it does not settle P vs NP."⟩,
   ⟨5004, proved, [``s150_mean_le, ``s150_le_max, ``s150_ge_each, ``s150_anneal_mono, ``s150_logb_eq, ``s150_base_M8_locks_to_max_within_eighth, ``s150_eq_s007_anneal, ``s007_high_temperature, ``s007_low_temperature, ``s007_two_clause_offset],
     "Sonnet §150 proves the mean/maximum bounds, monotonicity, the one-sided individual-clause inequality and the project offset. Its definition equals the §148 potential. The endpoint limits follow there, and the two-clause counterexample distinguishes absolute from one-sided error."⟩,
+  ⟨9601, proved, [``s155_box_characterization, ``s155_cube_count, ``s155_dual_at_clause, ``s155_regional_dual, ``s155_local_certificate],
+    "Closed clause regions and local dual bounds. At most m boxes, at most three sign conditions per box. The one-hot multiplier certifies 15/128 across the closed region at mu=2 and every positive inverse temperature."⟩,
+  ⟨9602, proved, [``ClauseCover.region_of_resolution, ``ClauseCover.empty_certifies_box, ``ClauseCover.eliminate_spec, ``ClauseCover.run_complete, ``s155_empty_iff_unsat],
+    "Finite cover refutation and exact elimination. The complete elimination order derives the empty cube exactly when all vertices are covered. A derivation covers every real point, including coordinate zeros."⟩,
+  ⟨9603, proved, [``ClauseCover.accepts_sound, ``ClauseCover.accepts_complete, ``s156_checked_refutation_iff],
+    "Replayable certificate soundness and completeness. Existence of an accepted backward-reference DAG certificate is exactly unsatisfiability of the original formula."⟩,
+  ⟨9604, proved, [``ClauseCover.clean_eliminate_spec, ``ClauseCover.supported_count, ``ClauseCover.pivot_pair_budget, ``ClauseCover.resolvent_budget],
+    "Width-dependent generation bounds. Per pivot with w other live variables there are at most 9^w pairs and 3^w distinct consistent new cubes."⟩,
+  ⟨9605, proved, [``ClauseCover.cuts_spec, ``ClauseCover.cuts_count, ``ClauseCover.cut_certificate],
+    "Certified cut preservation. Any Boolean predicate on k selected input coordinates is checked for preservation of all satisfying vertices by an augmented refutation with at most 2^k extra boxes."⟩,
+  ⟨9606, proved, [``s157_isolated_upper, ``s157_one_multiplier_capacity, ``s157_cover_capacity, ``s157_chain_isolated, ``s157_chain_unsat, ``s157_chain_energy],
+    "Capacity of fixed multipliers. A fixed simplex multiplier can certify at most 36 distinct isolated violations at beta=16 log m. An arbitrary-length implication chain realizes all m isolated violations, hence at least ceiling(m/36) fixed multipliers are required there."⟩,
+  ⟨9607, proved, [``s158_gaussian_mass_bounds, ``s158_gaussian_mass_limit, ``s158_wigner_model_limit],
+    "Wigner model cumulative mass. Two-sided fifth-order error yields the exact cubic coefficient for the sheet density."⟩,
+  ⟨9608, proved, [``s159_interval_residue_decision],
+    "Short-interval modular root criterion. Exact finite interval decision by candidate size and simultaneous prime-power tests, including empty and short intervals."⟩,
+  ⟨9609, proved, [``s162_rectangle_minimum, ``s162_strict_interior_descent, ``s162_lifted_box_nonconvex],
+    "Strong interior minimum principle. A separately affine function having a rectangular-neighborhood minimum is globally constant. Every interior point of any nonconstant distinct-slot energy has strict descent in every neighborhood."⟩,
+  ⟨9610, proved, [``s161_parity_cover, ``s161_parity_regions],
+    "Contradictory parity triples certify the real cover. A set of justified three-variable parity rows with even incidence in each column and odd total right-hand side certifies the whole box directly."⟩,
+  ⟨9611, proved, [``s163_weight_split, ``s163_wrong_sign, ``s163_dual_at_weight, ``s163_regional_dual, ``s163_round_every_weight, ``s163_second_endpoint, ``s163_threshold_attained],
+    "Sharp regional dual threshold at every positive penalty weight. The wrong-sign threshold is the lesser of 1/8-1/(64 mu) and 1/4-7/(256 mu). The second endpoint is decisive below 3/32. Both are attained by one distinct-slot positive clause. Below the threshold sign rounding succeeds for all positive weights."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -32336,6 +33327,77 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1883, ``s160_gap_at_log),
   (1884, ``s160_slice_curvature_balanced),
   (1885, ``s160_balanced_contraction),
+  (1886, ``ClauseCover.region_of_resolution),
+  (1887, ``ClauseCover.derived_region),
+  (1888, ``ClauseCover.empty_certifies_box),
+  (1889, ``ClauseCover.mem_eliminate),
+  (1890, ``ClauseCover.inherited),
+  (1891, ``ClauseCover.match_other),
+  (1892, ``ClauseCover.erase_match),
+  (1893, ``ClauseCover.match_restore),
+  (1894, ``ClauseCover.eliminate_spec),
+  (1895, ``ClauseCover.eliminates_variable),
+  (1896, ``ClauseCover.preserves_absent),
+  (1897, ``ClauseCover.derived_trans),
+  (1898, ``ClauseCover.run_sound),
+  (1899, ``ClauseCover.run_covers),
+  (1900, ``ClauseCover.run_absent),
+  (1901, ``ClauseCover.run_complete),
+  (1902, ``ClauseCover.finite_cover_refutation),
+  (1903, ``s155_matches_clause),
+  (1904, ``s155_cover_at_vertex),
+  (1905, ``s155_region_vertex),
+  (1906, ``s155_box_characterization),
+  (1907, ``s155_cube_count),
+  (1908, ``s155_mass_simplex),
+  (1909, ``s155_sparse_norm),
+  (1910, ``s155_dual_at_clause),
+  (1911, ``s155_regional_dual),
+  (1912, ``s155_local_certificate),
+  (1913, ``s155_empty_iff_unsat),
+  (1914, ``ClauseCover.replay_sound),
+  (1915, ``ClauseCover.accepts_sound),
+  (1916, ``ClauseCover.replay_append),
+  (1917, ``ClauseCover.derivation_has_trace),
+  (1918, ``ClauseCover.accepts_complete),
+  (1919, ``ClauseCover.matching_consistent),
+  (1920, ``ClauseCover.clean_covers),
+  (1921, ``ClauseCover.state_eq_some),
+  (1922, ``ClauseCover.supported_count),
+  (1923, ``ClauseCover.branch_card),
+  (1924, ``ClauseCover.branch_count),
+  (1925, ``ClauseCover.pivot_pair_budget),
+  (1926, ``ClauseCover.resolvent_budget),
+  (1927, ``ClauseCover.clean_eliminate_spec),
+  (1928, ``ClauseCover.pattern_matches),
+  (1929, ``ClauseCover.cuts_spec),
+  (1930, ``ClauseCover.cuts_count),
+  (1931, ``ClauseCover.cut_certificate),
+  (1932, ``s157_isolated_upper),
+  (1933, ``s157_one_multiplier_capacity),
+  (1934, ``s157_cover_capacity),
+  (1935, ``s157_unit_holds),
+  (1936, ``s157_imp_holds),
+  (1937, ``s157_chain_isolated),
+  (1938, ``s157_chain_unsat),
+  (1939, ``s157_chain_energy),
+  (1940, ``s158_gaussian_mass_bounds),
+  (1941, ``s158_gaussian_mass_limit),
+  (1942, ``s158_wigner_model_limit),
+  (1943, ``s159_interval_residue_decision),
+  (1944, ``s162_rectangle_minimum),
+  (1945, ``s162_strict_interior_descent),
+  (1946, ``s162_lifted_box_nonconvex),
+  (1947, ``s161_parity_cover),
+  (1948, ``s156_checked_refutation_iff),
+  (1949, ``s161_parity_regions),
+  (1950, ``s163_weight_split),
+  (1951, ``s163_wrong_sign),
+  (1952, ``s163_dual_at_weight),
+  (1953, ``s163_regional_dual),
+  (1954, ``s163_round_every_weight),
+  (1955, ``s163_second_endpoint),
+  (1956, ``s163_threshold_attained),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -32359,7 +33421,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 1882 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 1953 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
@@ -32955,7 +34017,7 @@ CHANGE LOG (continued) — entries below signed Fable (Opus 5)
     descending segment at every step size, so a local minimum is global (s141_body_segment_descent,
     s141_body_local_min_is_global), in exact contrast with bounded_flip_keystone_false, which exhibits
     bounded-degree satisfiable formulas whose box trap vertices resist every bounded radius.  Every plateau and
-    trap result in this project is therefore a property of the box's non-convexity, not of 3-SAT.  EUREKA XLIII
+    trap result quoted here concerns a restricted class of moves or points. The spin box is convex; its lifted image can be nonconvex.  EUREKA XLIII
     (s141_fractional_implies_hasMargin and the capstone): a fractional Hastad-style bound implies row 2048's
     margin but not conversely, which places Layer 45's Landing Port X3 and the 7/8 + 1/(24d) rounding result
     inside the S134 framework and shows the margin route does not inherit their degree dependence.  Rows 5003

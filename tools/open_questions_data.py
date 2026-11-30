@@ -278,11 +278,11 @@ FOLLOW_UPS = [
     (
         'JQ97',
         (
-            '9452,9453,9457', 'Sheet 007', 'Q',
+            '9452,9453,9457,9601,9603,9604,9606,9610', 'Sheet 007', 'Q',
             'With b=m^16 and mu=2, can a uniform polynomial-bit-time algorithm construct and verify a polynomial-size cover of the base-spin box on every unsatisfiable instance, with rational lower bounds above 23/256 throughout each region using the fixed-spin Gibbs dual?',
             None, None,
-            's007_sat_iff_penalty; s007_penalty_dual_gap; s007_inner_global_certificate',
-            'A satisfying lift has cost 1/16, and unsatisfiable cost is at least 15/128. Extending fixed-spin certificates to regions with polynomial total construction and checking cost remains open.',
+            's007_sat_iff_penalty; s155_local_certificate; s156_checked_refutation_iff; ClauseCover.pivot_pair_budget; s161_parity_regions',
+            'The clauses give at most m closed regions with explicit rational fixed multipliers. Sound and complete resolution traces and direct parity certificates prove coverage. A uniform polynomial-time global decision for arbitrary inputs remains open.',
         ),
     ),
 ]

@@ -1,6 +1,6 @@
 # PROGRESS — ASI NP Sheets 001–004, 006–007 and Answer Groups A–C
 
-Generated 2026-11-30T06:00:00Z by Sonnet (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-30T02:22:03Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -135,7 +135,7 @@ Remaining partial or open claims include B-145 (partlyProved), B-146 (partlyProv
 | 8730 | openMatter | Q | A uniform successful simulated flow would suffice. P = NP would not establish that this particular flow succeeds. Worst-case selection and bit-time bounds remain open. |
 | 8736 | partlyProved | F | The classical undecidability statements concern general families and require their own theorems. The SAT polynomial in this sheet is a specific finite-encoding problem. |
 | 8763 | partlyProved | F | Binary elimination solves an explicitly supplied parity system. Packed 64-bit XORs are word operations. The row count, encoding and arithmetic model enter the time bound. |
-| 8765 | partlyProved | Q | Past directions and CRT state alone do not define a solution-preserving cut or a progress measure. The origin hyperplane in a four-clause example removes every solution. |
+| 8765 | partlyProved | Q | A replayable refutation verifies a proposed Boolean cut. Choosing it from CRT state with guaranteed progress remains open. |
 | 8768 | openMatter | F | The natural-proofs barrier has constructivity, largeness, usefulness, and a hardness assumption. The sheet's summary does not prove the cryptographic theorem. |
 | 8770 | partlyProved | F | Exactly 2^D distinct degree-at-most-three Boolean ANFs over GF(2) occur among 2^(2^n) Boolean tables. Rarity of the input representation does not demonstrate that a proof avoids naturalization. |
 | 8772 | openMatter | Q | Using real, parity and CRT operations together supplies no proof that the resulting argument is nonalgebrizing, nor a uniform SAT algorithm. |
@@ -144,17 +144,17 @@ Remaining partial or open claims include B-145 (partlyProved), B-146 (partlyProv
 | 8777 | partlyProved | M | Eliminating supplied independent equations decreases the number of free bits. With no XOR constraints, arbitrary 3-SAT remains. Substituting parities in a spin monomial may increase its degree in free signs. |
 | 8778 | openMatter | F | Shattering theorems depend on clause model, width, density and asymptotic quantifiers. The quoted numerical 3-SAT window and claims about all search algorithms receive no proof here. |
 | 8781 | partlyProved | Q | Both scalar endpoints and monotonicity are proved. A uniform trajectory that crosses the SAT threshold, with verified precision and polynomial bit cost, remains open. |
-| 8783 | partlyProved | M | Memory alone supplies no trajectory semantics or solution-preserving update. |
+| 8783 | partlyProved | M | Elimination has an exact cofactor invariant and a finite per-pivot search bound. History alone still supplies no bound on the proposed flow. |
 | 8787 | partlyProved | Q | The inequalities become linear in free coordinates. Membership in the set of realizable or consistently factored coordinates is a separate constraint. |
-| 8788 | partlyProved | Q | Independent orthogonal directions have the dimension cap. Arbitrary ellipsoid cuts need not be orthogonal; neither safety, a separation oracle, encoding length nor the claimed SAT iteration count follows. |
+| 8788 | partlyProved | Q | Local Boolean cut safety has an explicit proof obligation with at most 2^k additional cubes. The claimed general ellipsoid oracle and polynomial iteration count remain open. |
 | 8790 | openMatter | Q | A polynomial number of matrix entries is a storage count. Correct separating cuts, per-entry precision and a uniform run bound for the proposed solver are unproved. |
-| 9403 | partlyProved | Q | Multilinear clause trace and a conditional curvature direction hold. Applicability at every stalled or constrained point and the end-to-end escape cost are unproved. |
-| 9404 | partlyProved | M | Logarithmic independence and the finite CRT capacity hold. The cubic integral under a model repulsion density does not prove GUE spacing statistics for zeta zeros. |
-| 9405 | partlyProved | FQ | Contradiction rows give parity refutations and rank reduces the free dimension. The end-to-end packed solver cost and completeness of the proposed extraction remain unproved. |
-| 9406 | partlyProved | Q | Orthogonal nonzero directions are dimension bounded. Correctness, cost, and progress of an adaptive separating cut remain separate obligations. |
-| 9408 | partlyProved | Q | The actual squared width-three clause polynomial has degree six. Finite search, zero-set equivalence and a necessary congruence hold. The proposed efficient interval-root solver is missing. |
-| 9409 | partlyProved | FQ | Polynomial bounds compose given a uniform generator, bit-cost simulation and bounded run. The gate supplies no such complete solver implementation. |
-| 9410 | partlyProved | Q | The paths compose conditionally. An unconditional uniform polynomial SAT decider or a general lower bound remains open. |
+| 9403 | partlyProved | Q | For distinct slots, any nonconstant multilinear energy admits strict box descent arbitrarily close to each interior point. A uniform gain, sparse search rule and runtime for the nonlinear penalized flow remain open. |
+| 9404 | partlyProved | M | The stated Wigner model has exact cumulative leading coefficient 32/(3*pi^2), with fifth-order error. Transferring this law to zeta-zero spacings remains open. |
+| 9405 | partlyProved | FQ | Four forbidden signs per row, even variable incidence and odd total charge certify the full spin box. The executable constructs contradictory combinations of complete input triples. General 3-SAT extraction and the sheet-wide packed cost remain open. |
+| 9406 | partlyProved | Q | For any k-coordinate Boolean cut, an augmented clause refutation certifies preservation of every satisfying assignment, with at most 2^k extra input boxes. Constructing safe progress-making cuts at polynomial total cost on all inputs remains open. |
+| 9408 | partlyProved | Q | A positive modulus needs at most min(b,U+1-L) consecutive candidates with the size bound and all prime-power congruences. The interval-root algorithm polynomial in input bit length and its reduction remain open. |
+| 9409 | partlyProved | FQ | For a supplied elimination order with at most w remaining neighbors per pivot, the algorithm tries at most 9^w pairs and generates at most 3^w distinct consistent resolvents per pivot. General uniform bit-cost hardware simulation remains open. |
+| 9410 | partlyProved | Q | A complete Boolean cover proof system and a direct parity rule now feed the normalized objective. A uniform polynomial-cost constructor deciding arbitrary 3-SAT remains open. |
 
 Residual classes: ?: 11, E: 1, F: 18, FQ: 2, H: 7, M: 5, Q: 22, V: 2.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
