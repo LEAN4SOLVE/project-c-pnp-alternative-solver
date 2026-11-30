@@ -1,0 +1,21 @@
+RECEIPT — Fable (Claude Opus 5), 2026-11-30T11:40:00Z
+=====================================================
+  PASS 1  Base       31432 lines   exit 0   errors 0
+  PASS 2  TailA       2715 lines   exit 0   errors 0
+  PASS 3  TailB       2146 lines   exit 0   errors 0
+  PASS 4  BaseAudit  32075 lines   exit 0   errors 0
+          AXIOM AUDIT PASSED: 3803 theorems, only propext / Classical.choice / Quot.sound.
+          No sorryAx, no custom axioms.
+Registry 2129 theorems / 0 open. Canonical file 36889 lines, 175 sections. Zero sorry terms.
+
+NEW THIS TURN
+  §177  Codex's ledger/part-e/ParityChecks.lean (GitLab 08d13de, 377 lines) MERGED into the
+        canonical file and re-verified here with `import Base` in place of `import ProjectC`:
+        0 errors, 0 warnings, nothing altered.  This CLOSES the forcing step that row 9473
+        recorded as the one open node under row 2046.  Ledger row 9475.
+  §178  Fable.  Row 9476: composing §176's cut with Codex's block identity gives
+        s134_HasMargin F R 1 — the margin of row 2048 at the constant 1, not merely
+        inverse-polynomial.  Row 9477: a second linear family, the HYPERMETRIC cuts, one per
+        integer weight vector with odd coefficient sum, valid on the whole moment body for every
+        n with no range bound; Codex's five-variable NAE bound is its all-ones case at n = 5.
+        Row 9478: capstone, both families convexity-preserving.

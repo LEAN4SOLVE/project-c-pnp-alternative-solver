@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-30T08:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2086 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-30T10:55:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2129 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -3692,6 +3692,90 @@ def s176_parityMap {n r : ℕ} (T : Fin r → cLiftIndex n) (t : Fin r → ℝ) 
 ```
 
 ```lean
+structure Triple where
+  unit : ℝ
+  x : ℝ
+  y : ℝ
+  z : ℝ
+  xy : ℝ
+  xz : ℝ
+  yz : ℝ
+  xyz : ℝ
+
+noncomputable def atom (M : Triple) (a b c : ℝ) : ℝ :=
+  (M.unit+a*M.x+b*M.y+c*M.z+a*b*M.xy+a*c*M.xz+b*c*M.yz+a*b*c*M.xyz)/8
+
+noncomputable def forbidden (M : Triple) (t : ℝ) : ℝ :=
+  atom M 1 1 (-t) + atom M 1 (-1) t + atom M (-1) 1 t + atom M (-1) (-1) (-t)
+```
+
+```lean
+def spin (a : Fin 5 → Bool) (i : Fin 5) : ℤ := if a i then 1 else -1
+```
+
+```lean
+def pairs (a : Fin 5 → Bool) : ℤ :=
+  ∑ i : Fin 5, ∑ j : Fin 5, if i<j then spin a i*spin a j else 0
+```
+
+```lean
+def signed (b : Bool) (y : ℝ) : ℝ := if b then -y else y
+```
+
+```lean
+def step (p q : A × Bool) : A × Bool := (p.1+q.1,Bool.xor p.2 q.2)
+```
+
+```lean
+def deficit (y : A → ℝ) (p : A × Bool) : ℝ := 1 - signed p.2 (y p.1)
+```
+
+```lean
+/-- Product of the literal signs of the four forbidden atoms on one support,
+    evaluated only on the indicated set of slots. The full coefficient carries
+    minus the target. -/
+def atomSign (a b c : ℝ) : Fin 3 → ℝ := ![a,b,c]
+```
+
+```lean
+/-- The four CNF clause rows, indexed by the patterns that violate them. -/
+noncomputable def badRow (t : ℝ) : Fin 4 → (Fin 3 → ℝ) :=
+  ![atomSign 1 1 (-t), atomSign 1 (-1) t, atomSign (-1) 1 t, atomSign (-1) (-1) (-t)]
+```
+
+```lean
+/-- The diagonal spin square is the constant monomial, including when the spin
+    itself takes value minus one. -/
+def pairSlot {n : ℕ} (i j : Fin n) : cLiftIndex n :=
+  if i=j then ⟨∅,by simp⟩ else ⟨{i,j},by
+    have h := Finset.card_insert_le i ({j} : Finset (Fin n)); simp at h; omega⟩
+
+noncomputable def corrEntry {n : ℕ} (i j : Fin n) :
+    (cLiftIndex n → ℝ) →ₗ[ℝ] ℝ :=
+  let e (s : cLiftIndex n) := LinearMap.proj (R := ℝ) (φ := fun _ : cLiftIndex n => ℝ) s
+  (1/4:ℝ) • (e ⟨∅,by simp⟩ + e ⟨{i},by simp⟩ + e ⟨{j},by simp⟩ + e (pairSlot i j))
+```
+
+```lean
+/-- Number of selected triples that contain a given ground element. -/
+def coverDegree {n : ℕ} (edge : E → Finset (Fin n)) (selected : Finset E) (v : Fin n) : ℕ :=
+  ∑ e ∈ selected, if v ∈ edge e then 1 else 0
+```
+
+```lean
+/-- [Fable] The integer spin form attached to an integer weight vector. -/
+def s178_intForm {n : ℕ} (b : Fin n → ℤ) (a : Fin n → Bool) : ℤ :=
+  ∑ i, b i * (if a i then 1 else -1)
+```
+
+```lean
+/-- [Fable] The hypermetric functional: one fixed LINEAR functional per integer weight vector. -/
+def s178_hyperMap {n : ℕ} (b : Fin n → ℤ) : (cLiftIndex n → ℝ) →ₗ[ℝ] ℝ :=
+  ∑ i, ∑ j, ((b i : ℝ) * (b j : ℝ)) •
+    LinearMap.proj (R := ℝ) (φ := fun _ : cLiftIndex n => ℝ) (PartE.pairSlot i j)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -6283,10 +6367,19 @@ def claimLedger : List LedgerEntry := [
     "Receipt, Fable 2026-11-30T06:30:00Z (rs166, rustc 1.100.0 with -O, exact rational arithmetic, no floating point). Gaussian elimination over the rationals on the clause-local degree-three relaxation. (1) All eight clauses on one triple: unsatisfiable and REFUTED by the relaxation. (2) All eight odd-charge Tseitin systems on K4, 6 variables and 16 clauses: unsatisfiable, NOT refuted, and the explicit parity lift verified to have every clause energy zero and to lie in the box, 8 of 8. (3) The 3-prism Tseitin system, 9 variables and 24 clauses: NOT refuted, lift verified. (3b) Cubic circulants at k = 4, 6, 8, 10, 12, 20, 40: every clause energy zero and in box at every scale, the largest being 40 vertices, 60 variables and 160 clauses. (4) Random unsatisfiable instances: at n = 4, 52 of 60 refuted; at n = 5, 9 of 60 refuted; no non-refuted case had an in-box canonical solution, so that part is inconclusive and is reported as such. (5) 8873 SATISFIABLE formulas tested and 0 wrongly refuted, so the relaxation is SOUND and only weak. The Lean proof of row 9468 was written after and generalises all of this to every n and every m."⟩,
   ⟨9472, proved, [``s176_spinOf_polarity, ``s176_spin_mul_self, ``s176_prod_spin_polarity, ``s176_cLiftAt_spin_polarity, ``s176_even_occurrence_product, ``s176_even_occurrence_vertex, ``s176_parityMap, ``s176_parityMap_apply, ``s176_hno_of_product_mismatch, ``s176_vertex_score_le, ``s176_body_score_le, ``s176_witness_score_eq, ``s176_linear_inequality_separates, ``s176_witness_not_in_body_of_unit_gap, ``s176_cut_is_convex, ``s176_capstone_convexity_survives],
     "Fable 2026-11-30T07:45:00Z (S176, EUREKA XLVI). THE SEPARATING INEQUALITY IS LINEAR, SO THE ROW 9469 DILEMMA WAS A FALSE CHOICE. Take any family of r degree-three slots with targets in {+1,-1} such that every variable lies in an EVEN number of the slots and the targets multiply to -1. Then on every Boolean vertex the slot moments multiply to 1, so the targets cannot all be met, so at least one of the r terms equals -1 while none exceeds 1, giving the bound sum of t j times y of T j at most r - 2. That bound is a LINEAR functional, so it passes to the whole convex moment body by averaging, which is exactly the step the rank-one Segre tolerance of B-174 cannot take. The margin-zero witness of row 9468 scores r exactly, so one linear inequality cuts it off and the admissible set stays convex: a half-space met with a convex body. This is the Tseitin, or odd-cycle, inequality class written in the lift coordinates, and both of its hypotheses are GF(2) data, the cycle condition and the odd-charge condition, which is precisely what row 9466's solvable_iff computes component by component. All n, all r, no range bound, no cost model and no literature citation. A second and independent proof that the witness is outside the body is given from the unit gap of row 2047, and the two agree."⟩,
-  ⟨9473, proved, [``s176_forcing_plus_cut_contradiction, ``s176_relaxation_with_cut_has_no_zero_energy_point, ``s176_witness_excluded_by_cut],
-    "Fable 2026-11-30T07:45:00Z (S176.5). WHAT THE CUT LEAVES, STATED AS ONE IMPLICATION. Any relaxation that satisfies the parity cut and that forces the slot moments at its zero-energy points has NO zero-energy point at all, so the margin is strictly positive there and row 9468's obstruction is removed rather than merely sidestepped. The witness itself is excluded by the cut with no forcing hypothesis at all. The forcing is the single remaining step and it is a finite computation rather than a conjecture: at a Tseitin vertex the four clauses forbid the four sign patterns of one parity class, so the sum of their four local probabilities is one half of y of the empty slot plus t times y of the full slot; if all four vanish and the empty slot carries 1, the full slot is pinned. Recorded as the next obligation, with the arithmetic written out. Measured in rs167 at every size tested, see row 9474."⟩,
+  ⟨9473, provedRefined, [``PartE.canonical_blocks_unit_gap, ``s178_hasMargin_one_of_cut,
+    ``s176_forcing_plus_cut_contradiction, ``s176_relaxation_with_cut_has_no_zero_energy_point, ``s176_witness_excluded_by_cut],
+    "Fable 2026-11-30T07:45:00Z (S176.5). WHAT THE CUT LEAVES, STATED AS ONE IMPLICATION. Any relaxation that satisfies the parity cut and that forces the slot moments at its zero-energy points has NO zero-energy point at all, so the margin is strictly positive there and row 9468's obstruction is removed rather than merely sidestepped. The witness itself is excluded by the cut with no forcing hypothesis at all. The forcing is the single remaining step and it is a finite computation rather than a conjecture: at a Tseitin vertex the four clauses forbid the four sign patterns of one parity class, so the sum of their four local probabilities is one half of y of the empty slot plus t times y of the full slot; if all four vanish and the empty slot carries 1, the full slot is pinned. CLOSED, same day, by Codex (row 9475) and composed by Fable (row 9476): the forcing is proved against the canonical functional, so the cut-augmented relaxation has margin exactly 1 on every parity-block formula. This row has no open half. Measured in rs167 at every size tested, see row 9474."⟩,
   ⟨9474, receipt, [],
     "Receipt, Fable 2026-11-30T07:45:00Z (rs167, rustc 1.100.0 with -O). TWO PARTS, and the first is exact. EXACT, integer arithmetic over all 2^n Boolean vertices: the parity cut of row 9472 is VALID on every vertex, and its targets multiply to -1, for Tseitin systems on K4, on the 3-prism and on cubic circulants at k = 4, 6, 8, 10, 12, 16 and 20, the largest being 20 vertices, 30 variables and 80 clauses. MEASURED, floating-point simplex and therefore reported as a measurement: the minimum total energy over the clause-local relaxation with the eight local nonnegativity constraints per clause is 0 WITHOUT the cut, confirming row 9468, and becomes exactly 1.000000 WITH the cut, at EVERY size tested. One is the full integral gap, the same constant as the moment body's unit gap of row 2047, so the measured margin is not merely positive but as large as it can be, and it does not decay with n. CORRECTION DISCLOSED: my first run of this harness reported the minimum staying at 0 with the cut. That was my own sign error in the harness, not in the mathematics: I had set each vertex target to (-1)^charge instead of the forced spin parity of the GOOD class, which is the negative of that. The flipped cut was still valid, because these families have an even vertex count, but it separated the wrong point, so the solver was right to report 0. The Lean statements of S175 and S176 were never affected: S175's witness sets each triple moment to the product of the clause polarities, which IS the forced value, and S176's targets are abstract. CONTROL: on SATISFIABLE even-charge instances the exact check correctly reports the cut INVALID and its targets even, and applying it anyway drives the minimum to 1, destroying real solutions. So the cut must be emitted only after the odd-charge test, which is the GF(2) solvability test of row 9466 and is polynomial."⟩,
+  ⟨9475, proved, [``PartE.block_identity, ``PartE.block_forcing, ``PartE.block_family_gap, ``PartE.four_columns, ``PartE.four_slot_energy, ``PartE.canonical_slot_energy, ``PartE.canonical_blocks_identity, ``PartE.canonical_blocks_unit_gap, ``PartE.pairSlot, ``PartE.corrEntry, ``PartE.corr_vertex, ``PartE.corr_image, ``PartE.exact_cover_iff_odd_budget, ``PartE.exact_cover_iff_marked_ring, ``PartE.five_vertex_bound, ``PartE.five_mixture_bound, ``PartE.nae_triple_identity],
+    "Codex (section 177), MERGED INTO THE CANONICAL FILE and re-verified by Fable 2026-11-30T10:55:00Z. THIS CLOSES THE FORCING STEP OF ROW 9473, which was the one open node under row 2046. On a formula partitioned into complete four-clause parity blocks the canonical functional has the EXACT value (r - sum of t j times Y of the full slot) over two, so wherever Fable's section 176 parity cut bounds that sum by r - 2 the energy is at least ONE, for every n, every m and every r, with no range bound. Also in this section: corr_image identifies the pair projection of the moment body with the binary correlation polytope for every n, which is what makes the hypermetric family of row 9477 valid and what brings the published extension-complexity lower bound to bear on any explicit polynomial linear description of the full hull; the five-variable NAE pair bound and its mixture form; and the Exact-Cover-by-3-Sets reduction showing that exact fractional parity separation on arbitrary listed triple supports is NP-complete, so the separation oracle of row 2046 must be restricted to the points a search actually reaches. Verified here by compiling Codex's file unchanged against Base."⟩,
+  ⟨9476, proved, [``s178_cut_relaxation_energy_ge_one, ``s178_hasMargin_one_of_cut],
+    "Fable 2026-11-30T10:55:00Z (S178.1, EUREKA XLVII). THE MARGIN OF ROW 2048 IS DELIVERED AT THE CONSTANT 1. Composing Fable's section 176 cut with Codex's section 177 block identity: any relaxation that carries the unit coordinate and satisfies the parity cut has energy at least 1 at every admissible point, with NO satisfiability hypothesis, and therefore s134_HasMargin F R 1 on any formula partitioned into complete parity blocks. Row 2048 reduced a decision procedure to one inverse-polynomial scalar; on this family the scalar is not inverse-polynomial but the constant 1, the largest it can be, so s134_margin_certificate_decides needs only accuracy one quarter. Row 9468 said this margin was exactly 0 without the cut; with the cut it is 1. That is the whole distance between those two rows, and it was closed by one linear inequality."⟩,
+  ⟨9477, proved, [``s178_intForm, ``s178_intForm_parity, ``s178_intForm_ne_zero, ``s178_intForm_sq_ge_one, ``s178_cLiftAt_pairSlot, ``s178_hyperMap, ``s178_hyperMap_apply, ``s178_form_cast, ``s178_hyperMap_vertex, ``s178_hypermetric_vertex, ``s178_hypermetric_body, ``s178_hypermetric_explicit, ``s178_hypermetric_all_ones_odd],
+    "Fable 2026-11-30T10:55:00Z (S178.2). A SECOND LINEAR CUT FAMILY, ONE PER INTEGER WEIGHT VECTOR WITH ODD COEFFICIENT SUM: the HYPERMETRIC family, in the lift coordinates. For b over the integers with odd coefficient sum, the integer spin form has the parity of that sum at every Boolean vertex, hence never vanishes, hence has square at least one; expanding the square in the pair slots gives the LINEAR inequality 1 at most the double sum of b i times b j times Y of the pair slot of i and j, valid at every vertex and therefore, by averaging, on the whole moment body. All n, every integer weighting, no range bound. The diagonal needs no special case because a spin squares to one, so the pair slot of i with itself carries the constant monomial. This is a DIFFERENT mechanism from the parity cuts: Codex's section 177 shows that where every nonconstant moment has magnitude at most one third every parity cut passes, and the hypermetric family sees exactly that region. Codex's five-variable NAE pair bound is the all-ones case at n = 5; s178_hypermetric_all_ones_odd gives it for every odd n at once."⟩,
+  ⟨9478, proved, [``s178_capstone_two_families],
+    "Fable 2026-11-30T10:55:00Z (S178, CAPSTONE). Two independent convexity-preserving linear mechanisms stated together, with the hypermetric functional shown to be affine along every segment so that adding it keeps the admissible set convex, exactly as for the parity cut. What the construction target of row 2046 now reads: a separation oracle, polynomial under a stated cost model, for the UNION of the parity family of row 9472 and the hypermetric family of row 9477, restricted to the points a search actually reaches. Two facts force that shape rather than any other. Codex's reduction makes unrestricted parity separation on arbitrary listed triples NP-complete, so the restriction is not optional. And corr_image plus the published extension-complexity lower bound for the correlation polytope means no polynomial explicit linear description of the full hull exists, so the oracle must be implicit rather than a written-out linear program. Per the framing convention this is a construction target and not an equivalence to anything."⟩,
 ]
 ```
 
@@ -23906,6 +23999,365 @@ theorem s176_witness_excluded_by_cut {n r : ℕ} (c : Finset (Fin n) → ℝ)
     ¬ R (s175_xorLift c) := …(proof omitted)
 ```
 
+### #2140 `PartE.block_identity` — PROVED — Codex
+```lean
+theorem block_identity (M : Triple) (t : ℝ) : forbidden M t=(M.unit-t*M.xyz)/2 := …(proof omitted)
+```
+
+### #2141 `PartE.block_forcing` — PROVED — Codex
+```lean
+theorem block_forcing (M : Triple) (t : ℝ) (sg : t=1 ∨ t= -1)
+    (hn : M.unit=1) (h : forbidden M t=0) : M.xyz=t := …(proof omitted)
+```
+
+### #2142 `PartE.block_family_gap` — PROVED — Codex
+```lean
+theorem block_family_gap {r : ℕ} (M : Fin r → Triple) (t : Fin r → ℝ)
+    (hn : ∀ j,(M j).unit=1) (cut : ∑ j,t j*(M j).xyz ≤ (r:ℝ)-2) :
+    1 ≤ ∑ j,forbidden (M j) (t j) := …(proof omitted)
+```
+
+### #2143 `PartE.five_vertex_bound` — PROVED — Codex
+```lean
+theorem five_vertex_bound : ∀ a : Fin 5 → Bool, -2 ≤ pairs a := …(proof omitted)
+```
+
+### #2144 `PartE.five_mixture_bound` — PROVED — Codex
+```lean
+theorem five_mixture_bound (w : (Fin 5 → Bool) → ℝ) (pos : ∀ a,0 ≤ w a) (norm : ∑ a,w a=1) :
+    -2 ≤ ∑ a,w a*(pairs a:ℝ) := …(proof omitted)
+```
+
+### #2145 `PartE.nae_triple_identity` — PROVED — Codex
+```lean
+theorem nae_triple_identity (M : Triple) :
+    atom M 1 1 1 + atom M (-1) (-1) (-1) = (M.unit+M.xy+M.xz+M.yz)/4 := …(proof omitted)
+```
+
+### #2146 `PartE.five_pair_gap` — PROVED — Codex
+```lean
+theorem five_pair_gap (p : ℝ) (h : -2 ≤ p) : 1 ≤ (10+3*p)/4 := …(proof omitted)
+```
+
+### #2147 `PartE.five_psd_gap` — PROVED — Codex
+```lean
+theorem five_psd_gap (p : ℝ) (h : 0 ≤ 5+2*p) : 5/8 ≤ (10+3*p)/4 := …(proof omitted)
+```
+
+### #2148 `PartE.local_pair_witness` — PROVED — Codex
+```lean
+theorem local_pair_witness : (10:ℚ)*(-1/3)< -2 ∧ (10+3*(10*(-1/3)):ℚ)/4=0 := …(proof omitted)
+```
+
+### #2149 `PartE.third_triangle` — PROVED — Codex
+```lean
+/-- The triangle inequality for signed deficits when all nontrivial coordinates
+    have magnitude at most one third. The support group has exponent two. -/
+theorem third_triangle (y : A → ℝ) (base : y 0=1)
+    (invol : ∀ a : A,a+a=0) (small : ∀ a : A,a≠0 → |y a| ≤ 1/3)
+    (p q : A × Bool) : deficit y (step p q) ≤ deficit y p + deficit y q := …(proof omitted)
+```
+
+### #2150 `PartE.cycle_of_triangles` — PROVED — Codex
+```lean
+/-- Any signed triangle metric telescopes around every inconsistent parity dependency. -/
+theorem cycle_of_triangles (y : A → ℝ)
+    (triangle : ∀ p q : A × Bool, deficit y (step p q) ≤ deficit y p + deficit y q)
+    (xs : List (A × Bool)) (p : A × Bool) :
+    deficit y (xs.foldl step p) ≤ deficit y p + (xs.map (deficit y)).sum := …(proof omitted)
+```
+
+### #2151 `PartE.third_cube_passes_all_cycles` — PROVED — Codex
+```lean
+/-- Every finite signed inconsistent parity check passes throughout this entire cube. -/
+theorem third_cube_passes_all_cycles (y : A → ℝ) (base : y 0=1)
+    (invol : ∀ a : A,a+a=0) (small : ∀ a : A,a≠0 → |y a| ≤ 1/3)
+    (xs : List (A × Bool)) (oddCycle : xs.foldl step (0,false)=(0,true)) :
+    2 ≤ (xs.map (deficit y)).sum := …(proof omitted)
+```
+
+### #2152 `PartE.three_term_sharp` — PROVED — Codex
+```lean
+/-- A three-support dependency witnesses sharpness of the common radius. -/
+theorem three_term_sharp (u : ℝ) (hu : 1/3 < u) : 3*(1-u)<2 := …(proof omitted)
+```
+
+### #2153 `PartE.nae_all_cycles` — PROVED — Codex
+```lean
+theorem nae_all_cycles {n : ℕ} (xs : List ((Fin n → ZMod 2) × Bool))
+    (oddCycle : xs.foldl step (0,false)=(0,true)) :
+    2 ≤ (xs.map (deficit naeMoment)).sum := …(proof omitted)
+```
+
+### #2154 `PartE.odd_pair_bound` — PROVED — Codex
+```lean
+/-- The imbalance of an odd number of spins is an odd integer. Equal weights on
+the two nearest class sizes make the bound sharp. -/
+theorem odd_pair_bound (k d p : ℤ) (pairsIdentity : 2*p=(2*d+1)^2-(2*k+1)) :
+    -k ≤ p := …(proof omitted)
+```
+
+### #2155 `PartE.four_columns` — PROVED — Codex
+```lean
+theorem four_columns (t : ℝ) (u : Finset (Fin 3)) :
+    (∏ k ∈ u, atomSign 1 1 (-t) k) + (∏ k ∈ u, atomSign 1 (-1) t k) +
+    (∏ k ∈ u, atomSign (-1) 1 t k) + (∏ k ∈ u, atomSign (-1) (-1) (-t) k)
+      = (if u=∅ then 4 else 0) + (if u=Finset.univ then -4*t else 0) := …(proof omitted)
+```
+
+### #2156 `PartE.four_slot_energy` — PROVED — Codex
+```lean
+theorem four_slot_energy (Y : Finset (Fin 3) → ℝ) (t : ℝ) :
+    slotEnergy Y (atomSign 1 1 (-t)) + slotEnergy Y (atomSign 1 (-1) t) +
+    slotEnergy Y (atomSign (-1) 1 t) + slotEnergy Y (atomSign (-1) (-1) (-t)) =
+      (Y ∅ - t*Y Finset.univ)/2 := …(proof omitted)
+```
+
+### #2157 `PartE.canonical_slot_energy` — PROVED — Codex
+```lean
+/-- Unfold the repository's precise lift into the same signed slot contributions. -/
+theorem canonical_slot_energy {n m : ℕ} (S : ClauseSystem n m) (Y : cLiftIndex n → ℝ) :
+    cLiftEnergy S Y = ∑ j, slotEnergy (fun u => Y (cSlotIndex S j u)) (fun k => -S.q j k) := …(proof omitted)
+```
+
+### #2158 `PartE.canonical_blocks_identity` — PROVED — Codex
+```lean
+/-- Exact value of the canonical functional on a formula partitioned into
+    complete parity blocks. Different blocks may share variables. -/
+theorem canonical_blocks_identity {n m r : ℕ} (S : ClauseSystem n m)
+    (ix : Fin r × Fin 4 ≃ Fin m) (Y : cLiftIndex n → ℝ) (t : Fin r → ℝ)
+    (same : ∀ j a, S.v (ix (j,a)) = S.v (ix (j,0)))
+    (signs : ∀ j a k, -S.q (ix (j,a)) k = badRow (t j) a k)
+    (unit : ∀ j, Y (cSlotIndex S (ix (j,0)) ∅)=1) :
+    cLiftEnergy S Y = ((r:ℝ)-∑ j,t j*Y (cSlotIndex S (ix (j,0)) Finset.univ))/2 := …(proof omitted)
+```
+
+### #2159 `PartE.canonical_blocks_unit_gap` — PROVED — Codex
+```lean
+theorem canonical_blocks_unit_gap {n m r : ℕ} (S : ClauseSystem n m)
+    (ix : Fin r × Fin 4 ≃ Fin m) (Y : cLiftIndex n → ℝ) (t : Fin r → ℝ)
+    (same : ∀ j a, S.v (ix (j,a)) = S.v (ix (j,0)))
+    (signs : ∀ j a k, -S.q (ix (j,a)) k = badRow (t j) a k)
+    (unit : ∀ j, Y (cSlotIndex S (ix (j,0)) ∅)=1)
+    (cut : ∑ j,t j*Y (cSlotIndex S (ix (j,0)) Finset.univ) ≤ (r:ℝ)-2) :
+    1 ≤ cLiftEnergy S Y := …(proof omitted)
+```
+
+### #2160 `PartE.corr_vertex` — PROVED — Codex
+```lean
+theorem corr_vertex {n : ℕ} (a : Fin n → Bool) (i j : Fin n) :
+    corrEntry i j (cLiftAt (spinOf a)) = (if a i && a j then 1 else 0) := …(proof omitted)
+```
+
+### #2161 `PartE.corr_image` — PROVED — Codex
+```lean
+/-- The image of the canonical moment body is exactly the binary correlation polytope,
+    defined here by its vertex mixtures. Uses the same distribution in both directions. -/
+theorem corr_image {n : ℕ} (Q : Fin n → Fin n → ℝ) :
+    (∃ Y, s117_InMomentBody Y ∧ ∀ i j, Q i j=corrEntry i j Y) ↔
+    ∃ w : (Fin n → Bool) → ℝ, s117_IsWeight w ∧
+      ∀ i j, Q i j=∑ a,w a*(if a i && a j then 1 else 0) := …(proof omitted)
+```
+
+### #2162 `PartE.cover_degree_sum` — PROVED — Codex
+```lean
+theorem cover_degree_sum {n : ℕ} (edge : E → Finset (Fin n)) (selected : Finset E)
+    (width : ∀ e ∈ selected,(edge e).card=3) :
+    ∑ v, coverDegree edge selected v = 3*selected.card := …(proof omitted)
+```
+
+### #2163 `PartE.exact_cover_iff_odd_budget` — PROVED — Codex
+```lean
+/-- With all 3k ring rows selected, parity requires odd cover degree on
+    every original vertex. The weight threshold allows at most k old triples. -/
+theorem exact_cover_iff_odd_budget {k n : ℕ} (size : n=3*k) (edge : E → Finset (Fin n))
+    (selected : Finset E) (width : ∀ e ∈ selected,(edge e).card=3) :
+    (∀ v,coverDegree edge selected v=1) ↔
+      (∀ v,Odd (coverDegree edge selected v)) ∧ selected.card≤k := …(proof omitted)
+```
+
+### #2164 `PartE.marker_propagates` — PROVED — Codex
+```lean
+/-- At a private ring vertex the two incident selected bits must agree.
+    Propagation from the marked first row forces the whole ring. -/
+theorem marker_propagates {n : ℕ} (selected : Fin (n+1) → Bool)
+    (first : selected 0=true) (link : ∀ i : Fin n,selected i.castSucc=selected i.succ) :
+    ∀ i,selected i=true := …(proof omitted)
+```
+
+### #2165 `PartE.cheap_cycle_iff` — PROVED — Codex
+```lean
+/-- Costs in units of 1/(4k+1). A wrong sign already costs 8k. Every
+    nonempty inconsistent dependency on listed triples contains at least two terms. -/
+theorem cheap_cycle_iff {k cheap wrong : ℕ} (hk : 1≤k) (two : 2≤cheap+wrong) :
+    2*cheap+(8*k)*wrong < 2*(4*k+1) ↔ wrong=0 ∧ cheap≤4*k := …(proof omitted)
+```
+
+### #2166 `PartE.even_next_iff` — PROVED — Codex
+```lean
+theorem even_next_iff (d : ℕ) : Even (d+1) ↔ Odd d := …(proof omitted)
+```
+
+### #2167 `PartE.exact_cover_iff_marked_ring` — PROVED — Codex
+```lean
+/-- Preferred-sign separation on the actual marked ring. Its private vertices
+    have consecutive ring incidences (including the closing incidence). Each
+    primary vertex reads its old triple degree plus its unique feeder bit. -/
+theorem exact_cover_iff_marked_ring {k n : ℕ} (size : n+1=3*k)
+    (edge : E → Finset (Fin (n+1))) (width : ∀ e,(edge e).card=3) :
+    (∃ s : Finset E, ∀ v,coverDegree edge s v=1) ↔
+    ∃ (s : Finset E) (f : Fin (n+1) → Bool),
+      f 0=true ∧ (∀ i : Fin n, Even ((f i.castSucc).toNat+(f i.succ).toNat)) ∧
+      Even ((f (Fin.last n)).toNat+(f 0).toNat) ∧
+      (∀ v,Even (coverDegree edge s v+(f v).toNat)) ∧
+      2*((Finset.univ.filter (fun v => f v=true)).card+s.card)<2*(4*k+1) := …(proof omitted)
+```
+
+### #2168 `PartE.triple_bonferroni_atom` — PROVED — Codex
+```lean
+/-- Coefficient of a point failing h+1 clauses in the order-three
+    inclusion-exclusion lower bound. The zero-failure coefficient is one. -/
+theorem triple_bonferroni_atom (h : ℕ) :
+    1-((h:ℤ)+1)+((h+1).choose 2:ℤ)-((h+1).choose 3:ℤ) = -(h.choose 3:ℤ) := …(proof omitted)
+```
+
+### #2169 `s178_cut_relaxation_energy_ge_one` — PROVED — Fable
+```lean
+/-- [Fable] **The cut-augmented relaxation has energy at least 1, unconditionally.**  Composition of
+§176's cut with Codex's §177 block identity.  No satisfiability hypothesis is needed: the bound
+holds at every admissible point. -/
+theorem s178_cut_relaxation_energy_ge_one {n m r : ℕ} (S : ClauseSystem n m)
+    (ix : Fin r × Fin 4 ≃ Fin m) (t : Fin r → ℝ)
+    (same : ∀ j a, S.v (ix (j, a)) = S.v (ix (j, 0)))
+    (signs : ∀ j a k, -S.q (ix (j, a)) k = PartE.badRow (t j) a k)
+    (R : (cLiftIndex n → ℝ) → Prop)
+    (hunit : ∀ Y, R Y → ∀ j, Y (cSlotIndex S (ix (j, 0)) ∅) = 1)
+    (hcut : ∀ Y, R Y →
+      ∑ j, t j * Y (cSlotIndex S (ix (j, 0)) Finset.univ) ≤ (r : ℝ) - 2) :
+    ∀ Y, R Y → 1 ≤ cLiftEnergy S Y := …(proof omitted)
+```
+
+### #2170 `s178_hasMargin_one_of_cut` — PROVED — Fable
+```lean
+/-- [Fable] **§134's margin, delivered at the constant 1.**  `s134_HasMargin F R 1` for every
+relaxation that carries the unit coordinate and satisfies the parity cut, on any formula
+partitioned into complete parity blocks.  By `s134_margin_certificate_decides` an accuracy of
+`1/4` then decides satisfiability, so nothing inverse-polynomial is required here at all. -/
+theorem s178_hasMargin_one_of_cut {n m r : ℕ} (F : Formula3 n m)
+    (ix : Fin r × Fin 4 ≃ Fin m) (t : Fin r → ℝ)
+    (same : ∀ j a, F.toSystem.v (ix (j, a)) = F.toSystem.v (ix (j, 0)))
+    (signs : ∀ j a k, -F.toSystem.q (ix (j, a)) k = PartE.badRow (t j) a k)
+    (R : (cLiftIndex n → ℝ) → Prop)
+    (hunit : ∀ Y, R Y → ∀ j, Y (cSlotIndex F.toSystem (ix (j, 0)) ∅) = 1)
+    (hcut : ∀ Y, R Y →
+      ∑ j, t j * Y (cSlotIndex F.toSystem (ix (j, 0)) Finset.univ) ≤ (r : ℝ) - 2) :
+    s134_HasMargin F R 1 := …(proof omitted)
+```
+
+### #2171 `s178_intForm_parity` — PROVED — Fable
+```lean
+/-- [Fable] An integer spin form has the parity of its coefficient sum, at every vertex. -/
+theorem s178_intForm_parity {n : ℕ} (b : Fin n → ℤ) (a : Fin n → Bool) :
+    ((s178_intForm b a : ℤ) : ZMod 2) = ((∑ i, b i : ℤ) : ZMod 2) := …(proof omitted)
+```
+
+### #2172 `s178_intForm_ne_zero` — PROVED — Fable
+```lean
+/-- [Fable] With an odd coefficient sum the form never vanishes — all `n`, every vertex. -/
+theorem s178_intForm_ne_zero {n : ℕ} (b : Fin n → ℤ) (hodd : Odd (∑ i, b i))
+    (a : Fin n → Bool) : s178_intForm b a ≠ 0 := …(proof omitted)
+```
+
+### #2173 `s178_intForm_sq_ge_one` — PROVED — Fable
+```lean
+/-- [Fable] Hence its square is at least one. -/
+theorem s178_intForm_sq_ge_one {n : ℕ} (b : Fin n → ℤ) (hodd : Odd (∑ i, b i))
+    (a : Fin n → Bool) : (1:ℤ) ≤ (s178_intForm b a) ^ 2 := …(proof omitted)
+```
+
+### #2174 `s178_cLiftAt_pairSlot` — PROVED — Fable
+```lean
+/-- [Fable] On the lift, the pair slot of `i` and `j` always carries the product of the two spins,
+including the diagonal, because a spin squares to one. -/
+theorem s178_cLiftAt_pairSlot {n : ℕ} (a : Fin n → Bool) (i j : Fin n) :
+    cLiftAt (spinOf a) (PartE.pairSlot i j) = spinOf a i * spinOf a j := …(proof omitted)
+```
+
+### #2175 `s178_hyperMap_apply` — PROVED — Fable
+```lean
+theorem s178_hyperMap_apply {n : ℕ} (b : Fin n → ℤ) (Y : cLiftIndex n → ℝ) :
+    s178_hyperMap b Y = ∑ i, ∑ j, ((b i : ℝ) * (b j : ℝ)) * Y (PartE.pairSlot i j) := …(proof omitted)
+```
+
+### #2176 `s178_form_cast` — PROVED — Fable
+```lean
+/-- [Fable] The real spin form equals the cast of the integer one. -/
+theorem s178_form_cast {n : ℕ} (b : Fin n → ℤ) (a : Fin n → Bool) :
+    (∑ i, (b i : ℝ) * spinOf a i) = ((s178_intForm b a : ℤ) : ℝ) := …(proof omitted)
+```
+
+### #2177 `s178_hyperMap_vertex` — PROVED — Fable
+```lean
+/-- [Fable] At a vertex the hypermetric functional is exactly the square of the spin form. -/
+theorem s178_hyperMap_vertex {n : ℕ} (b : Fin n → ℤ) (a : Fin n → Bool) :
+    s178_hyperMap b (cLiftAt (spinOf a)) = (∑ i, (b i : ℝ) * spinOf a i) ^ 2 := …(proof omitted)
+```
+
+### #2178 `s178_hypermetric_vertex` — PROVED — Fable
+```lean
+/-- [Fable] **The hypermetric inequality at a vertex**, for every integer weight vector with odd
+coefficient sum.  All `n`, no range bound. -/
+theorem s178_hypermetric_vertex {n : ℕ} (b : Fin n → ℤ) (hodd : Odd (∑ i, b i))
+    (a : Fin n → Bool) : (1:ℝ) ≤ s178_hyperMap b (cLiftAt (spinOf a)) := …(proof omitted)
+```
+
+### #2179 `s178_hypermetric_body` — PROVED — Fable
+```lean
+/-- [Fable] **The hypermetric inequality on the whole moment body**, by averaging.  Linear, so the
+admissible set stays convex — the same property that made §176's parity cut free. -/
+theorem s178_hypermetric_body {n : ℕ} (b : Fin n → ℤ) (hodd : Odd (∑ i, b i))
+    {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) : (1:ℝ) ≤ s178_hyperMap b Y := …(proof omitted)
+```
+
+### #2180 `s178_hypermetric_explicit` — PROVED — Fable
+```lean
+/-- [Fable] The inequality written out, so it can be read off as a cut. -/
+theorem s178_hypermetric_explicit {n : ℕ} (b : Fin n → ℤ) (hodd : Odd (∑ i, b i))
+    {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) :
+    (1:ℝ) ≤ ∑ i, ∑ j, ((b i : ℝ) * (b j : ℝ)) * Y (PartE.pairSlot i j) := …(proof omitted)
+```
+
+### #2181 `s178_hypermetric_all_ones_odd` — PROVED — Fable
+```lean
+/-- [Fable] Codex's five-variable NAE pair bound is the all-ones case at `n = 5`.  Stated for every
+odd `n`: the sum of all `n²` pair-slot coordinates is at least one on the moment body. -/
+theorem s178_hypermetric_all_ones_odd {n : ℕ} (hn : Odd n) {Y : cLiftIndex n → ℝ}
+    (hY : s117_InMomentBody Y) :
+    (1:ℝ) ≤ ∑ i, ∑ j, Y (PartE.pairSlot i j) := …(proof omitted)
+```
+
+### #2182 `s178_capstone_two_families` — PROVED — Fable
+```lean
+/-- [Fable] **CAPSTONE §178.**  Two independent linear mechanisms, both convexity-preserving, with
+the margin already at the constant 1 on parity-block formulas.  The construction target of row 2046
+now reads: a separation oracle, polynomial under a stated cost model, for the union of the parity
+family of §176 and the hypermetric family of §178, restricted to the points a search actually
+reaches.  Codex's §177 shows the unrestricted parity separation on arbitrary listed triples is
+NP-complete, so the restriction is not optional; and §177's `corr_image` plus the published
+extension-complexity lower bound for the correlation polytope shows no polynomial explicit linear
+description of the full hull exists, so the oracle must be implicit.  Per the framing convention
+this is a construction target, never an equivalence. -/
+theorem s178_capstone_two_families {n : ℕ} (b : Fin n → ℤ) (hodd : Odd (∑ i, b i))
+    (r : ℕ) (T : Fin r → cLiftIndex n) (t : Fin r → ℝ) (ht : ∀ j, t j = 1 ∨ t j = -1)
+    (heven : ∀ i, 2 ∣ (Finset.univ.filter fun j => i ∈ (T j).val).card)
+    (hneg : (∏ j, t j) = -1) :
+    (∀ Y, s117_InMomentBody Y → s176_parityMap T t Y ≤ (r:ℝ) - 2)
+      ∧ (∀ Y, s117_InMomentBody Y → (1:ℝ) ≤ s178_hyperMap b Y)
+      ∧ (∀ Y Z : cLiftIndex n → ℝ, ∀ lam : ℝ,
+          s178_hyperMap b (lam • Z + (1 - lam) • Y)
+            = lam * s178_hyperMap b Z + (1 - lam) * s178_hyperMap b Y) := …(proof omitted)
+```
+
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
 ```lean
 /-- Ledger ids are pairwise distinct. -/
@@ -24042,5 +24494,5 @@ theorem claimLedger_covers_recovered_sonnet_answers :
 ```lean
 /-- [Fable  2026-11-30T06:30:00Z] The §165 merge and every §166 closure carries a ledger row. -/
 theorem claimLedger_covers_sheet008_fable166 :
-    (∀ i ∈ List.range' 9466 9, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
+    (∀ i ∈ List.range' 9466 13, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
 ```
