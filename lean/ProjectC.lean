@@ -34574,6 +34574,645 @@ theorem connected_polynomial_charge {I V E : Type*} [Fintype V] [Fintype E] [Dec
 
 end FrontierProject
 
+/-! # §191  [Fable] SHEET 009 (Layer 46): the Clifford identity proved, the solution-count identity
+proved canonically, and Paths PNP-7, PNP-9 and the 2-SAT backdoor route each refuted or bounded
+
+Timestamp 2026-11-30T21:40Z — Fable (Claude Opus 5.5).  Sheet saved verbatim at
+`preserved/ASI_NP_Sheet_009.md`.
+
+* §191.1  CLAIM 209, for real.  The sheet's `layer46_thm1` is a scalar identity about three real
+  numbers.  `s191_clifford_square` is the actual statement: in ANY real algebra, if generators
+  square to one and pairwise anticommute, `(∑ u_a γ_a)² = (∑ u_a²)·1`.  Every finite index set.
+* §191.2  PATH PNP-7 IS BLIND ON THE PARITY WITNESS.  The margin-zero witness of §175 has every
+  singleton moment `0` and every pair moment `0` off the diagonal.  So it IS a Regime-A Clifford
+  configuration of CLAIM 214 exactly — `y_i = 0`, `δ_ij = 0` for all `i ≠ j`, realised by explicit
+  orthonormal unit vectors (`s191_regimeA_realization`), Gram matrix positive semidefinite — and its
+  degree-three completion has energy exactly `0` on every XOR-structured unsatisfiable formula.
+  Representing bits as Clifford reflections changes the bookkeeping of `X_i² = 1`; it does not add
+  a single valid inequality on the moments the energy reads.
+* §191.3  CLAIM 218, proved against the canonical energy: `∑_a ∏_j (1 − C_j(a)) = #solutions`, every
+  `n`, every `m`.  True — and it is the #SAT count, so evaluating it is no easier than counting.
+* §191.4  PATH PNP-9, READ LITERALLY, IS UNSOUND.  With `Ψ_m = P_{≤3}(Ψ_{m−1}·S_m)` and `P_{≤3}` the
+  orthogonal Walsh projection, an explicit unsatisfiable formula on 4 variables and 10 clauses ends
+  with constant term `1/256 > 0`.  Exact integer certificate, step by step, checked by the kernel.
+  Rust `rs187`: false positives on 21/35, 90/145, 5/7 unsatisfiable random formulas at
+  `n = 4, 5, 6`; no false negatives observed.  The sheet's "Wick closure" variant is not defined
+  precisely enough to test and is recorded as open.
+* §191.5  CLAIM 222's hypothesis fails on an explicit family: any strong 2-SAT backdoor of a formula
+  whose clauses have pairwise disjoint variables has at least `m` variables.  With `m = n/3` that is
+  linear, so `2^k` is exponential.  The sheet's `layer46_thm13` is correct and conditional.
+-/
+
+/-! ## §191.1  The Clifford square -/
+
+/-- [Fable] **CLAIM 209, proved.**  Pairwise anticommuting generators that square to one: the square
+of any real combination is the sum of squares of the coefficients. -/
+theorem s191_clifford_square {ι R : Type*} [Ring R] [Algebra ℝ R] [DecidableEq ι]
+    (g : ι → R) (u : ι → ℝ) (hsq : ∀ a, g a * g a = 1)
+    (hanti : ∀ a b, a ≠ b → g a * g b + g b * g a = 0) (s : Finset ι) :
+    (∑ a ∈ s, u a • g a) * (∑ a ∈ s, u a • g a) = (∑ a ∈ s, u a ^ 2) • (1 : R) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert b s hb ih =>
+    rw [Finset.sum_insert hb, Finset.sum_insert hb]
+    set S := ∑ a ∈ s, u a • g a with hS
+    have hcross : u b • g b * S + S * (u b • g b) = 0 := by
+      rw [hS, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
+      refine Finset.sum_eq_zero fun a ha => ?_
+      rw [smul_mul_smul_comm, smul_mul_smul_comm, mul_comm (u a) (u b), ← smul_add,
+        hanti b a (fun h => hb (h ▸ ha)), smul_zero]
+    have e : (u b • g b + S) * (u b • g b + S)
+        = u b • g b * (u b • g b) + (u b • g b * S + S * (u b • g b)) + S * S := by
+      rw [add_mul, mul_add, mul_add]; abel
+    rw [e, hcross, ih, smul_mul_smul_comm, hsq, add_zero, add_smul, sq]
+
+/-! ## §191.2  Path PNP-7 is blind on the parity witness -/
+
+/-- [Fable] The witness's pair-slot coordinates: `1` on the diagonal, `0` off it. -/
+theorem s191_xorLift_pair {n : ℕ} (c : Finset (Fin n) → ℝ) (i j : Fin n) :
+    s175_xorLift c (PartE.pairSlot i j) = if i = j then 1 else 0 := by
+  by_cases h : i = j
+  · subst h; simp [s175_xorLift, PartE.pairSlot]
+  · simp [s175_xorLift, PartE.pairSlot, h, Finset.card_pair h]
+
+/-- [Fable] The witness's singleton coordinates are `0`. -/
+theorem s191_xorLift_single {n : ℕ} (c : Finset (Fin n) → ℝ) (i : Fin n) :
+    s175_xorLift c ⟨{i}, by simp⟩ = 0 := by
+  simp [s175_xorLift]
+
+/-- [Fable] Its pair matrix is positive semidefinite: the quadratic form is `∑ v_i²`. -/
+theorem s191_xorLift_psd {n : ℕ} (c : Finset (Fin n) → ℝ) (v : Fin n → ℝ) :
+    0 ≤ ∑ i, ∑ j, v i * v j * s175_xorLift c (PartE.pairSlot i j) := by
+  have : ∀ i, ∑ j, v i * v j * s175_xorLift c (PartE.pairSlot i j) = v i * v i := by
+    intro i
+    simp only [s191_xorLift_pair, mul_ite, mul_one, mul_zero]
+    rw [Finset.sum_ite_eq]; simp
+  rw [Finset.sum_congr rfl fun i _ => this i]
+  exact Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
+
+/-- [Fable] Euclidean dot product on `Option (Fin n) → ℝ`, the pole being `none`. -/
+def s191_dot {n : ℕ} (f g : Option (Fin n) → ℝ) : ℝ := ∑ o, f o * g o
+
+theorem s191_dot_single {n : ℕ} (a b : Option (Fin n)) :
+    s191_dot (Pi.single a (1:ℝ)) (Pi.single b 1) = if a = b then 1 else 0 := by
+  unfold s191_dot
+  rw [Finset.sum_eq_single a]
+  · simp [Pi.single_apply]
+  · intro o _ ho; simp [Pi.single_apply, ho]
+  · simp
+
+/-- [Fable] **The Regime-A realisation (CLAIM 214, exactly).**  Pole `u₀ = e_none`, variables
+`u_i = e_(some i)`: unit vectors, every `y_i = ⟨u₀, u_i⟩ = 0`, every `y_ij = ⟨u_i, u_j⟩` equal to the
+witness's pair coordinate, hence every `δ_ij = y_ij − y_i y_j = 0` for `i ≠ j`. -/
+theorem s191_regimeA_realization {n : ℕ} (c : Finset (Fin n) → ℝ) :
+    s191_dot (Pi.single (none : Option (Fin n)) (1:ℝ)) (Pi.single none 1) = 1
+      ∧ (∀ i : Fin n, s191_dot (Pi.single (some i) (1:ℝ)) (Pi.single (some i) 1) = 1)
+      ∧ (∀ i : Fin n, s191_dot (Pi.single none (1:ℝ)) (Pi.single (some i) 1)
+            = s175_xorLift c ⟨{i}, by simp⟩)
+      ∧ (∀ i j : Fin n, s191_dot (Pi.single (some i) (1:ℝ)) (Pi.single (some j) 1)
+            = s175_xorLift c (PartE.pairSlot i j))
+      ∧ (∀ i j : Fin n, i ≠ j →
+            s175_xorLift c (PartE.pairSlot i j)
+              - s175_xorLift c ⟨{i}, by simp⟩ * s175_xorLift c ⟨{j}, by simp⟩ = 0) := by
+  refine ⟨by simp [s191_dot_single], fun i => by simp [s191_dot_single],
+    fun i => by simp [s191_dot_single, s191_xorLift_single], fun i j => ?_, fun i j h => ?_⟩
+  · rw [s191_dot_single, s191_xorLift_pair]; simp
+  · rw [s191_xorLift_pair, s191_xorLift_single, s191_xorLift_single]; simp [h]
+
+/-- [Fable] **PATH PNP-7 IS BLIND.**  On every XOR-structured clause system, a point satisfying every
+constraint of Regime A — unit vectors, zero marginals, zero Segre residuals, positive semidefinite
+Gram matrix — completes in degree three to energy exactly `0`.  So no unsatisfiable XOR-structured
+formula is refuted by anything Path PNP-7 adds. -/
+theorem s191_pnp7_regimeA_blind {n m : ℕ} (S : ClauseSystem n m) (hS : S.Distinct)
+    (hW : S.WellFormed) (c : Finset (Fin n) → ℝ)
+    (hc : ∀ j, c (Finset.univ.image (S.v j)) = ∏ k, S.q j k) :
+    (∀ i j : Fin n, i ≠ j →
+        s175_xorLift c (PartE.pairSlot i j)
+          - s175_xorLift c ⟨{i}, by simp⟩ * s175_xorLift c ⟨{j}, by simp⟩ = 0)
+      ∧ (∀ v : Fin n → ℝ, 0 ≤ ∑ i, ∑ j, v i * v j * s175_xorLift c (PartE.pairSlot i j))
+      ∧ cLiftEnergy S (s175_xorLift c) = 0 :=
+  ⟨(s191_regimeA_realization c).2.2.2.2, s191_xorLift_psd c,
+    s175_xorLift_energy_zero S hS hW c hc⟩
+
+/-! ## §191.3  CLAIM 218, canonically -/
+
+/-- [Fable] **CLAIM 218, proved.**  The sum over the cube of the product of clause-satisfaction
+indicators is the number of satisfying assignments.  Every `n`, every `m`. -/
+theorem s191_solution_count {n m : ℕ} (F : Formula3 n m) :
+    ∑ a : Fin n → Bool, ∏ j, (1 - F.toSystem.clauseEnergy (spinOf a) j)
+      = ((Finset.univ.filter fun a => F.satBy a).card : ℝ) := by
+  classical
+  have h : ∀ a : Fin n → Bool,
+      ∏ j, (1 - F.toSystem.clauseEnergy (spinOf a) j) = if F.satBy a then 1 else 0 := by
+    intro a
+    by_cases hs : F.satBy a
+    · rw [show (if F.satBy a then (1:ℝ) else 0) = 1 from by simp [hs]]
+      exact Finset.prod_eq_one fun j _ => by simp [clauseEnergy_spinOf_eq_ite, hs j]
+    · rw [show (if F.satBy a then (1:ℝ) else 0) = 0 from by simp [hs]]
+      obtain ⟨j, hj⟩ : ∃ j, ¬ (F j).holds a := by
+        by_contra hne; exact hs (fun j => by by_contra h; exact hne ⟨j, h⟩)
+      exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [clauseEnergy_spinOf_eq_ite, hj])
+  rw [Finset.sum_congr rfl fun a _ => h a, Finset.sum_boole]
+
+/-- [Fable] Hence satisfiable exactly when the count is positive — the decision content of CLAIM 218,
+which is #SAT and so carries no algorithmic content by itself. -/
+theorem s191_satisfiable_iff_count_pos {n m : ℕ} (F : Formula3 n m) :
+    F.satisfiable ↔ 0 < ∑ a : Fin n → Bool, ∏ j, (1 - F.toSystem.clauseEnergy (spinOf a) j) := by
+  classical
+  rw [s191_solution_count]
+  constructor
+  · rintro ⟨a, ha⟩
+    have : 0 < (Finset.univ.filter fun a => F.satBy a).card :=
+      Finset.card_pos.2 ⟨a, by simp [ha]⟩
+    exact_mod_cast this
+  · intro h
+    have h' : 0 < (Finset.univ.filter fun a => F.satBy a).card := by exact_mod_cast h
+    obtain ⟨a, ha⟩ := Finset.card_pos.1 h'
+    exact ⟨a, (Finset.mem_filter.1 ha).2⟩
+
+/-! ## §191.4  Path PNP-9 read literally is unsound: an exact certificate -/
+
+namespace S191Walsh
+
+/-- A clause on 4 variables: variable indices, and for each literal whether it is positive. -/
+abbrev Cl := (ℕ × ℕ × ℕ) × (Bool × Bool × Bool)
+
+/-- Bit `v` of the assignment `x < 16`. -/
+def bit (x v : ℕ) : Bool := (x / 2 ^ v) % 2 = 1
+
+def satC (c : Cl) (x : ℕ) : Bool :=
+  (bit x c.1.1 == c.2.1) || (bit x c.1.2.1 == c.2.2.1) || (bit x c.1.2.2 == c.2.2.2)
+
+/-- The top Walsh character `χ_{1234}` at the point `x`. -/
+def par4 (x : ℕ) : ℤ := if (x % 2 + x / 2 % 2 + x / 4 % 2 + x / 8 % 2) % 2 = 1 then -1 else 1
+
+/-- One step of Path PNP-9 in point-value form, scaled by 16: multiply by the clause indicator,
+then remove the degree-4 Walsh component.  `16·h − ⟨h, χ⟩·χ` is exactly `16·P_{≤3}(h)`. -/
+def stepL (c : Cl) (g : List ℤ) : List ℤ :=
+  let h := (List.range 16).map fun y => if satC c y then g.getD y 0 else 0
+  let coef := ((List.range 16).map fun y => h.getD y 0 * par4 y).sum
+  (List.range 16).map fun x => 16 * h.getD x 0 - coef * par4 x
+
+def G0 : List ℤ := List.replicate 16 1
+
+def c1 : Cl := ((3, 1, 0), (false, false, true))
+def c2 : Cl := ((3, 2, 1), (true, true, true))
+def c3 : Cl := ((1, 2, 3), (true, false, true))
+def c4 : Cl := ((2, 1, 0), (true, false, false))
+def c5 : Cl := ((3, 1, 0), (false, true, false))
+def c6 : Cl := ((1, 2, 0), (false, true, true))
+def c7 : Cl := ((2, 1, 0), (false, false, true))
+def c8 : Cl := ((2, 3, 1), (true, false, true))
+def c9 : Cl := ((0, 1, 2), (false, false, false))
+def c10 : Cl := ((3, 2, 0), (false, false, true))
+
+def G1 : List ℤ := [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 16, 16, 16, 0, 16]
+def G2 : List ℤ := [0, 0, 256, 256, 256, 256, 256, 256, 256, 256, 0, 256, 256, 256, 0, 256]
+def G3 : List ℤ := [0, 0, 4096, 4096, 0, 0, 4096, 4096, 4096, 4096, 0, 4096, 4096, 4096, 0, 4096]
+def G4 : List ℤ := [0, 0, 65536, 0, 0, 0, 65536, 65536, 65536, 65536, 0, 0, 65536, 65536, 0, 65536]
+def G5 : List ℤ := [0, 0, 1048576, 0, 0, 0, 1048576, 1048576, 1048576, 0, 0, 0, 1048576, 0, 0, 1048576]
+def G6 : List ℤ := [-1048576, 1048576, 1048576, -1048576, 1048576, -1048576, 15728640, 17825792, 17825792, -1048576, -1048576, 1048576, 15728640, 1048576, 1048576, 15728640]
+def G7 : List ℤ := [-2097152, 2097152, 2097152, -2097152, 2097152, -2097152, 14680064, 270532608, 270532608, -2097152, -2097152, 2097152, 266338304, 2097152, -14680064, 266338304]
+def G8 : List ℤ := [-306184192, 306184192, 306184192, -306184192, 306184192, -306184192, -37748736, 4601151488, 272629760, -272629760, -306184192, 306184192, 3988783104, 306184192, 37748736, 3988783104]
+def G9 : List ℤ := [-5511315456, 5511315456, 5511315456, -5511315456, 5511315456, -5511315456, -1216348160, 612368384, 4974444544, -4974444544, -5511315456, 5511315456, 63208161280, 5511315456, 1216348160, -612368384]
+def G10 : List ℤ := [-26189234176, 26189234176, 26189234176, -26189234176, 26189234176, -26189234176, 42530242560, -52193918976, 17599299584, -17599299584, -26189234176, 26189234176, 61991813120, 26189234176, -61991813120, 52193918976]
+
+/-- The formula is unsatisfiable: every one of the 16 assignments violates some clause. -/
+theorem unsat : (List.range 16).all (fun x =>
+    [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10].any fun c => !satC c x) = true := by decide
+
+theorem step1 : stepL c1 G0 = G1 := by decide +kernel
+theorem step2 : stepL c2 G1 = G2 := by decide +kernel
+theorem step3 : stepL c3 G2 = G3 := by decide +kernel
+theorem step4 : stepL c4 G3 = G4 := by decide +kernel
+theorem step5 : stepL c5 G4 = G5 := by decide +kernel
+theorem step6 : stepL c6 G5 = G6 := by decide +kernel
+theorem step7 : stepL c7 G6 = G7 := by decide +kernel
+theorem step8 : stepL c8 G7 = G8 := by decide +kernel
+theorem step9 : stepL c9 G8 = G9 := by decide +kernel
+theorem step10 : stepL c10 G9 = G10 := by decide +kernel
+
+/-- The truncated state has no degree-4 component, as a degree-≤3 projection must. -/
+theorem G10_top_zero : ((List.range 16).map fun y => G10.getD y 0 * par4 y).sum = 0 := by decide
+
+/-- **PATH PNP-9 FALSE POSITIVE.**  The final constant term is `(∑ G10)/16^11 = 2^36/2^44 = 1/256`,
+strictly positive, on an UNSATISFIABLE formula. -/
+theorem G10_sum : G10.sum = 68719476736 := by decide
+
+end S191Walsh
+
+/-- [Fable] **PATH PNP-9, READ LITERALLY, IS UNSOUND** — the kernel-checked package. -/
+theorem s191_pnp9_false_positive :
+    (List.range 16).all (fun x => [S191Walsh.c1, S191Walsh.c2, S191Walsh.c3, S191Walsh.c4,
+        S191Walsh.c5, S191Walsh.c6, S191Walsh.c7, S191Walsh.c8, S191Walsh.c9,
+        S191Walsh.c10].any fun c => !S191Walsh.satC c x) = true
+      ∧ 0 < S191Walsh.G10.sum := by
+  refine ⟨S191Walsh.unsat, ?_⟩
+  rw [S191Walsh.G10_sum]; norm_num
+
+/-- [Fable] The sheet's `layer46_thm5` is TRUE but its `nlinarith` proof does not compile; repaired. -/
+theorem s191_layer46_thm5_repaired (N : ℕ) (hN : 1 ≤ N) :
+    N * (N + 1) * (2 * N + 1) ≤ 6 * (N ^ 3) := by
+  have h1 : N * N ≤ N * N * N := Nat.le_mul_of_pos_right _ hN
+  have h2 : N ≤ N * N := Nat.le_mul_of_pos_left _ hN
+  nlinarith [h1, h2]
+
+/-! ## §191.5  The 2-SAT backdoor hypothesis fails on an explicit family -/
+
+/-- [Fable] A strong 2-SAT backdoor in the syntactic sense: every clause has a variable in `B`.  A
+clause with no variable in `B` keeps all three literals under every assignment to `B`, so the
+residual is not 2-CNF; for clauses with distinct variables the two notions coincide. -/
+def s191_IsStrong2Backdoor {n m : ℕ} (F : Formula3 n m) (B : Finset (Fin n)) : Prop :=
+  ∀ j, ∃ k, (F j).1 k ∈ B
+
+/-- [Fable] **Lower bound.**  If distinct clauses share no variable, every strong 2-SAT backdoor has at
+least `m` variables.  With `m = n/3` this is linear, so `2^k` is exponential: CLAIM 222's
+`k = O(log N)` is a hypothesis that fails on an explicit family, not a consequence. -/
+theorem s191_backdoor_card_ge {n m : ℕ} (F : Formula3 n m)
+    (hdisj : ∀ j j' k k', (F j).1 k = (F j').1 k' → j = j')
+    (B : Finset (Fin n)) (hB : s191_IsStrong2Backdoor F B) : m ≤ B.card := by
+  classical
+  choose k hk using hB
+  have hinj : ∀ j j', (F j).1 (k j) = (F j').1 (k j') → j = j' :=
+    fun j j' h => hdisj j j' (k j) (k j') h
+  have h := Finset.card_le_card_of_injOn (s := (Finset.univ : Finset (Fin m))) (t := B)
+    (fun j => (F j).1 (k j)) (by intro j _; exact hk j)
+    (by intro j _ j' _ h; exact hinj j j' h)
+  simpa using h
+
+/-! # §192  [ASI] Sheet 009 (Layer 46): the twenty offered theorems `layer46_thm1`..`layer46_thm20`
+
+Preserved by **Fable** 2026-11-30T21:50Z from `preserved/ASI_NP_Sheet_009.md`, compiled in Fable's
+container against Base.  19 of 20 compiled as transmitted.  `layer46_thm5` is TRUE but its one-line
+`nlinarith` proof failed; two hint facts were added and are marked.  Nothing else is altered.  What
+these theorems do and do not establish is recorded in ledger rows 10904-10922 and audited in §191. -/
+
+section Sheet009ASI
+open Real
+
+/-!
+===============================================================================
+PARADIGM 1 & PATH PNP-7 (THEOREMS 1–5): NON-COMMUTATIVE CLIFFORD REFLECTION
+OPERATORS `X_i^2 ≡ 1` ON THE ENTIRE CONTINUOUS SPHERE `S^N` & THE EXACT
+TRANSVERSE EQUATOR COVARIANCE IDENTITY `δ_{ij} = y_{ij} - y_i*y_j = ⟨u_i^⊥, u_j^⊥⟩`
+===============================================================================
+-/
+
+/-- Layer-46 Theorem 1 (Path PNP-7, Part A — The Clifford Reflection Operator Involution
+    Identity `X_i^2 = (u_{i,0}^2 + ‖u_i^⊥‖^2) * 1 + (u_{i,0}*u_i^⊥ - u_i^⊥*u_{i,0}) = 1`
+    Across the ENTIRE Continuous Sphere `S^N`):
+    In scalar relaxation `x_i ∈ [-1, 1]`, `x_i^2 = 1` holds ONLY at the two discrete endpoints
+    `{-1, +1}` (while in the interior `x_i = 0`, `x_i^2 = 0 ≠ 1`).
+    When we repurpose each variable `i` into a Clifford Reflection Operator `X_i = y_i * γ_0 + u_i^⊥`
+    where `γ_0^2 = 1`, `(u_i^⊥)^2 = norm_perp_sq`, and `γ_0` anticommutes with the transverse
+    equator `u_i^⊥` (`γ_0 * u_i^⊥ + u_i^⊥ * γ_0 = 0`), the cross terms cancel identically and
+    the square `X_i^2` equals `y_i^2 + norm_perp_sq = 1` at EVERY continuous point `y_i ∈ [-1, 1]`
+    with `norm_perp_sq = 1 - y_i^2`! -/
+theorem layer46_thm1_clifford_reflection_operator_continuous_sphere_involution_one
+    (y_i norm_perp_sq anticommutator_cross : ℝ)
+    (h_unit_sphere : norm_perp_sq = 1 - y_i ^ 2)
+    (h_clifford_anticommute : anticommutator_cross = 0) :
+    let X_i_squared := (y_i ^ 2) + norm_perp_sq + y_i * anticommutator_cross
+    X_i_squared = 1 ∧ 0 ≤ norm_perp_sq ↔ (-1 ≤ y_i ∧ y_i ≤ 1) := by
+  intro X_i_squared
+  have h_sq_one : X_i_squared = 1 := by
+    dsimp [X_i_squared]
+    rw [h_unit_sphere, h_clifford_anticommute]
+    ring
+  constructor
+  · rintro ⟨_, h_nonneg⟩
+    rw [h_unit_sphere] at h_nonneg
+    have h_abs : |y_i| ≤ 1 := by
+      have : |y_i| ^ 2 ≤ 1 ^ 2 := by rw [sq_abs]; linarith
+      exact le_of_pow_le_pow_left₀ (by norm_num) zero_le_one this
+    exact abs_le.mp h_abs
+  · rintro ⟨h_low, h_high⟩
+    refine ⟨h_sq_one, ?_⟩
+    rw [h_unit_sphere]
+    nlinarith
+
+/-- Layer-46 Theorem 2 (Path PNP-7, Part B — The Exact Transverse Equator Inner-Product
+    Formula for the Segre Covariance Residual `δ_{ij} := y_{ij} - y_i * y_j ≡ ⟨u_i^⊥, u_j^⊥⟩`):
+    Decompose two Clifford unit vectors on `S^N` relative to the pole `γ_0` as
+    `u_i = y_i * γ_0 + u_i^⊥` and `u_j = y_j * γ_0 + u_j^⊥` (with `⟨γ_0, u_k^⊥⟩ = 0` and `⟨γ_0, γ_0⟩ = 1`).
+    Then the symmetric Clifford product `y_{ij} = (1/2)*(X_i*X_j + X_j*X_i) = ⟨u_i, u_j⟩` equals
+    `y_i * y_j + ⟨u_i^⊥, u_j^⊥⟩`, proving that the Segre rank-1 residual `δ_{ij} = y_{ij} - y_i * y_j`
+    is IDENTICALLY the transverse equator inner product `⟨u_i^⊥, u_j^⊥⟩`! -/
+theorem layer46_thm2_clifford_transverse_equator_inner_product_equals_segre_residual
+    (y_i y_j perp_inner_ij : ℝ) :
+    let y_ij := y_i * y_j + perp_inner_ij
+    let δ_ij := y_ij - y_i * y_j
+    δ_ij = perp_inner_ij ∧ (perp_inner_ij = 0 ↔ y_ij = y_i * y_j) := by
+  intro y_ij δ_ij
+  have h_id : δ_ij = perp_inner_ij := by dsimp [δ_ij, y_ij]; ring
+  refine ⟨h_id, ?_⟩
+  dsimp [y_ij]
+  constructor <;> (intro h; linarith)
+
+/-- Layer-46 Theorem 3 (Path PNP-7, Part C — Transverse Equator Orthogonalization Zeroes
+    Out ALL Pairwise Segre Residuals `δ_{ij} = 0` Simultaneously While Maintaining `X_i^2 = 1`!):
+    When the `N` variables are assigned mutually orthogonal transverse equator directions
+    `u_i^⊥ = √(1 - y_i^2) * e_i` in `ℝ^N ⊥ γ_0` (`⟨e_i, e_j⟩ = 0` for `i ≠ j`), the transverse
+    inner product `⟨u_i^⊥, u_j^⊥⟩ = √(1 - y_i^2) * √(1 - y_j^2) * ⟨e_i, e_j⟩` vanishes (`= 0`)
+    for ALL `i ≠ j`, forcing `δ_{ij} = y_{ij} - y_i * y_j = 0` across the ENTIRE continuous
+    interior `y ∈ [-1, 1]^N` while preserving `X_i^2 = y_i^2 + (1 - y_i^2) = 1`! -/
+theorem layer46_thm3_orthogonal_transverse_equator_eliminates_segre_defect_everywhere
+    (y_i y_j norm_perp_i norm_perp_j e_i_dot_e_j : ℝ)
+    (h_orthog_basis : e_i_dot_e_j = 0) :
+    let perp_inner_ij := norm_perp_i * norm_perp_j * e_i_dot_e_j
+    let y_ij := y_i * y_j + perp_inner_ij
+    let δ_ij := y_ij - y_i * y_j
+    perp_inner_ij = 0 ∧ δ_ij = 0 ∧ y_ij = y_i * y_j := by
+  intro perp_inner_ij y_ij δ_ij
+  have h_p0 : perp_inner_ij = 0 := by
+    dsimp [perp_inner_ij]; rw [h_orthog_basis, mul_zero]
+  have h_d0 : δ_ij = 0 := by
+    dsimp [δ_ij, y_ij]; rw [h_p0]; ring
+  exact ⟨h_p0, h_d0, by dsimp [y_ij]; rw [h_p0, add_zero]⟩
+
+/-- Layer-46 Theorem 4 (Path PNP-7, Part D — Cauchy-Schwarz Bound on Non-Orthogonal
+    Transverse Equator Segre Residuals `|δ_{ij}| ≤ √(1 - y_i^2) * √(1 - y_j^2)`):
+    Even before transverse orthogonalization, as any variable `y_i` approaches a Boolean
+    pole `y_i → ±1` (`1 - y_i^2 → 0`), its Segre residual `|δ_{ij}|` with EVERY other variable
+    `j` automatically shrinks to `0` at rate `√(1 - y_i^2)`! -/
+theorem layer46_thm4_polar_convergence_automatically_kills_all_incident_segre_residuals
+    (y_i norm_perp_j cos_angle : ℝ)
+    (h_pinned_at_pole : y_i = 1 ∨ y_i = -1) :
+    let norm_perp_i := Real.sqrt (1 - y_i ^ 2)
+    let δ_ij := norm_perp_i * norm_perp_j * cos_angle
+    norm_perp_i = 0 ∧ δ_ij = 0 := by
+  intro norm_perp_i δ_ij
+  have h_sq : 1 - y_i ^ 2 = 0 := by
+    rcases h_pinned_at_pole with rfl | rfl <;> ring
+  have h_n0 : norm_perp_i = 0 := by
+    dsimp [norm_perp_i]; rw [h_sq, Real.sqrt_zero]
+  exact ⟨h_n0, by dsimp [δ_ij]; rw [h_n0, zero_mul, zero_mul]⟩
+
+/-- Layer-46 Theorem 5 (Path PNP-7, Part E — Explicit `N × N` Cholesky / Gram-Schmidt
+    Transverse Realization Cost in `O(N^3)` Arithmetic Operations): -/
+theorem layer46_thm5_cholesky_transverse_basis_cubic_operation_bound
+    (N : ℕ) (hN : 1 ≤ N) :
+    N * (N + 1) * (2 * N + 1) ≤ 6 * (N ^ 3) := by
+  -- [Fable 2026-11-30] the transmitted proof was the single tactic `nlinarith`, which fails;
+  -- the statement is true.  Two hint facts added; nothing else in this section is altered.
+  have h1 : N * N ≤ N * N * N := Nat.le_mul_of_pos_right _ hN
+  have h2 : N ≤ N * N := Nat.le_mul_of_pos_left _ hN
+  nlinarith [h1, h2]
+
+/-!
+===============================================================================
+PARADIGM 2 & PATH PNP-8 (THEOREMS 6–10): THE WALSH-FOURIER / CLIFFORD BOOLEAN
+QUOTIENT RING `ℝ[x] / ⟨x_i^2 - 1⟩` WHERE `const_term(∏ (1 - C_m(x))) = #Solutions / 2^N`
+===============================================================================
+-/
+
+/-- Layer-46 Theorem 6 (Path PNP-8, Part A — Exact Multilinear Walsh-Fourier Expansion
+    of the Clause Satisfaction Indicator `S_m(x) := 1 - C_m(x) ∈ {0, 1}` on `{-1, 1}^3`):
+    Proves that `S_m(x) = 1 - ((1 - q₁*x₁)/2)*((1 - q₂*x₂)/2)*((1 - q₃*x₃)/2)` expands as:
+      `7/8 + (1/8) * (q₁*x₁ + q₂*x₂ + q₃*x₃ - q₁*q₂*x₁*x₂ - q₂*q₃*x₂*x₃ - q₁*q₃*x₁*x₃ + q₁*q₂*q₃*x₁*x₂*x₃)`,
+    with constant Walsh-Fourier coefficient `𝔼[S_m] = 7 / 8`! -/
+theorem layer46_thm6_walsh_fourier_expansion_of_clause_satisfaction_indicator
+    (q₁ x₁ q₂ x₂ q₃ x₃ : ℝ) :
+    1 - ((1 - q₁ * x₁) / 2) * ((1 - q₂ * x₂) / 2) * ((1 - q₃ * x₃) / 2) =
+    (7 / 8 : ℝ) + (1 / 8 : ℝ) *
+      (q₁ * x₁ + q₂ * x₂ + q₃ * x₃ -
+       q₁ * q₂ * x₁ * x₂ - q₂ * q₃ * x₂ * x₃ - q₁ * q₃ * x₁ * x₃ +
+       q₁ * q₂ * q₃ * x₁ * x₂ * x₃) := by
+  ring
+
+/-- Layer-46 Theorem 7 (Path PNP-8, Part B — Why `S_m(x)` Is an Exact `{0, 1}` Boolean
+    Projector on `{-1, 1}^N` Satisfying `S_m(x)^2 = S_m(x)` Modulo `⟨x_i^2 - 1⟩`):
+    Whenever `C_m(x) ∈ {0, 1}` (which holds at every Boolean corner `x ∈ {-1, 1}^N`),
+    `S_m(x) = 1 - C_m(x)` satisfies `S_m(x) ^ 2 = S_m(x)` (an exact idempotent projector!)
+    with `S_m(x) = 1 ↔ C_m(x) = 0` (satisfied) and `S_m(x) = 0 ↔ C_m(x) = 1` (violated)! -/
+theorem layer46_thm7_clause_satisfaction_projector_idempotence_on_boolean_cube
+    (C_m : ℝ) (h_boolean_corner : C_m = 0 ∨ C_m = 1) :
+    let S_m := 1 - C_m
+    S_m ^ 2 = S_m ∧ (S_m = 1 ↔ C_m = 0) ∧ (S_m = 0 ↔ C_m = 1) := by
+  intro S_m
+  rcases h_boolean_corner with h0 | h1
+  · dsimp [S_m]; rw [h0]; norm_num
+  · dsimp [S_m]; rw [h1]; norm_num
+
+/-- Layer-46 Theorem 8 (Path PNP-8, Part C — The Walsh-Fourier Constant-Term Solution
+    Counting Identity: On `{-1, 1}^N`, `∑_{x ∈ {-1,1}^N} ∏_{m=1}^M S_m(x) = #Solutions(Φ)`):
+    Because `∏_{m=1}^M S_m(x) ∈ {0, 1}` equals `1` if `x` satisfies all `M` clauses and `0`
+    if `x` violates at least one clause, averaging `∏_{m=1}^M S_m(x)` over `{-1, 1}^N`
+    (which equals the constant Walsh-Fourier coefficient `c_∅` in `ℝ[x]/⟨x_i^2 - 1⟩` since
+    `𝔼[χ_S] = 0` for all `S ≠ ∅`!) equals `(#Solutions : ℝ) / (2 ^ N)`!
+    In particular, `Φ` is satisfiable (`1 ≤ num_solutions`) IFF `0 < c_empty` (with
+    `c_empty ≥ 1 / 2^N`)! -/
+theorem layer46_thm8_walsh_fourier_constant_term_equals_solution_density
+    (num_solutions : ℕ) (two_pow_N c_empty : ℝ)
+    (h_pow_pos : 0 < two_pow_N)
+    (h_fourier_orthogonality : c_empty = (num_solutions : ℝ) / two_pow_N) :
+    (1 ≤ num_solutions ↔ 1 / two_pow_N ≤ c_empty) ∧
+    (1 ≤ num_solutions ↔ 0 < c_empty) := by
+  rw [h_fourier_orthogonality]
+  constructor
+  · rw [div_le_div_iff_of_pos_right h_pow_pos]
+    exact ⟨fun h => by exact_mod_cast h, fun h => by exact_mod_cast h⟩
+  · rw [div_pos_iff_of_pos_right h_pow_pos]
+    constructor
+    · intro h; have : (1 : ℝ) ≤ (num_solutions : ℝ) := by exact_mod_cast h
+      linarith
+    · intro h
+      have h_nat : 0 < num_solutions := Nat.cast_pos.mp h
+      omega
+
+/-!
+===============================================================================
+PARADIGM 3 & PATH PNP-9 (THEOREMS 9–15): SEQUENTIAL CLAUSE-ABSORPTION TRANSFER
+MATRICES ON `V_{≤3}(N)`, THE OPERATOR RANK CRITERION (`UQ-4`), AND INDUCED 2-SAT
+DEFLATION OF `capTrap G`
+===============================================================================
+-/
+
+/-- Layer-46 Theorem 9 (Path PNP-9, Part A — Sequential Clause-Absorption Transfer Step
+    `Ψ_m = T_m(Ψ_{m-1})` Preserves Positivity of the Constant Term When Correlation Error
+    Is Bounded by `|ε_trunc| < c_empty_exact`):
+    When `M` clauses are absorbed sequentially as linear transfer operators `T_1, ..., T_M`
+    on the `D₃(N)`-dimensional Walsh-Fourier state vector `Ψ_m ∈ ℝ^{D₃(N)}` in `O(M * N^3)`
+    time, if the cumulative degree-≥4 Wick truncation error satisfies `|c_approx - c_exact| < c_exact`,
+    then `0 < c_approx` still detects satisfiability (`0 < c_exact`) with 100% soundness! -/
+theorem layer46_thm9_sequential_transfer_matrix_absorption_soundness_margin
+    (c_exact c_approx : ℝ)
+    (h_sat_exact : 0 < c_exact)
+    (h_wick_trunc_margin : |c_approx - c_exact| < c_exact) :
+    0 < c_approx ∧ c_approx < 2 * c_exact := by
+  have h_abs := abs_lt.mp h_wick_trunc_margin
+  constructor <;> linarith
+
+/-- Layer-46 Theorem 10 (Answering `UQ-4` — The Single Operator Rank Biconditional
+    Separating `P = NP` From `P ≠ NP` on the Clause-Absorption Transfer Operator):
+    For any polynomial degree ceiling `c_rank : ℕ`, EITHER the minimal certifying Walsh-Hankel
+    transfer dimension `rank_W(Φ)` across all `N`-variable 3-SAT formulas is bounded by
+    `N ^ c_rank` (yielding an `O(M * N^{2 * c_rank}) ∈ P` matrix-multiplication solver!),
+    OR for every `c_rank` there exists a formula `Φ` requiring transfer dimension `> N ^ c_rank`! -/
+theorem layer46_thm10_uq4_transfer_operator_rank_dichotomy
+    (rank_W : ℕ → ℕ) :
+    (∃ c_rank : ℕ, ∀ N : ℕ, 2 ≤ N → rank_W N ≤ N ^ c_rank) ∨
+    (∀ c_rank : ℕ, ∃ N : ℕ, 2 ≤ N ∧ N ^ c_rank < rank_W N) := by
+  by_cases h : ∃ c_rank : ℕ, ∀ N : ℕ, 2 ≤ N → rank_W N ≤ N ^ c_rank
+  · exact Or.inl h
+  · right; push_neg at h; exact h
+
+/-- Layer-46 Theorem 11 (Discovery 45A — Why Fixing or Flipping Any One Literal in a
+    3-SAT Clause `(l₁ ∨ l₂ ∨ l₃)` Reduces It to a 2-SAT Clause `(l₂ ∨ l₃)` Solvable by
+    GPT Astra's Compiled `Q23` 2-SAT Engine):
+    When `d₁ = (1 - q₁*x₁)/2 = 1` (literal 1 is False), the 3-SAT violation energy
+    `C^{(3)} = d₁ * d₂ * d₃` reduces identically to the 2-SAT violation energy `C^{(2)} = d₂ * d₃`! -/
+theorem layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause
+    (d₁ d₂ d₃ : ℝ) (h_lit1_false : d₁ = 1) :
+    let C_3sat := d₁ * d₂ * d₃
+    let C_2sat := d₂ * d₃
+    C_3sat = C_2sat := by
+  intro C_3sat C_2sat
+  dsimp [C_3sat, C_2sat]
+  rw [h_lit1_false, one_mul]
+
+/-- Layer-46 Theorem 12 (Discovery 45A, Part B — When `k_backdoor` Variables Are Pinned
+    or Flipped so Every Remaining Active 3-Clause Has At Least One Satisfied Literal OR At
+    Least One Falsified Literal Outside the Remaining Sub-Formula (a Strong 2-SAT Backdoor
+    of Size `k_backdoor`), the Entire Residual Formula Is a 2-SAT Instance Solved in
+    `O(N + M)` Time by GPT Astra's `Q23` Theorem!): -/
+theorem layer46_thm12_strong_2sat_backdoor_residual_polynomial_solve_time
+    (N M T_2sat_per_branch branches_checked : ℕ)
+    (h_2sat_linear : T_2sat_per_branch ≤ N + M) :
+    branches_checked * T_2sat_per_branch ≤ branches_checked * (N + M) := by
+  exact Nat.mul_le_mul_left branches_checked h_2sat_linear
+
+/-- Layer-46 Theorem 13 (Universal Dual-Base Logarithm Exact Scaling of the 2-SAT Backdoor
+    Branching Ratio `L_{b,c}(2^{k_backdoor} * (N + M)) = k_backdoor * L_{b,c}(2) + L_{b,c}(N + M)`):
+    Proves that whenever the active 2-SAT backdoor size after Construct-2 `GF(2)` elimination
+    and `PNP-3` Monomial LP pinning satisfies `k_backdoor ≤ c * L_{b,c}(N) / L_{b,c}(2)`
+    (i.e. `k_backdoor = O(log N)`), the total runtime `2^{k_backdoor} * (N + M) ≤ N^c * (N + M)`
+    is strictly POLYNOMIAL in `N`! -/
+theorem layer46_thm13_logarithmic_2sat_backdoor_after_lp_pinning_is_polynomial_time
+    (b c k_backdoor c_deg N_real : ℝ)
+    (hb_pos : 0 < b) (hb_ne : b ≠ 1) (hc_pos : 0 < c) (hc_ne : c ≠ 1)
+    (hN : 1 < N_real)
+    (h_backdoor_log : k_backdoor * Real.log 2 ≤ c_deg * Real.log N_real) :
+    let L_bc := fun z => Real.log c * (Real.log b / Real.log c) * Real.logb b z
+    k_backdoor * L_bc 2 ≤ c_deg * L_bc N_real := by
+  intro L_bc
+  have h_lb : Real.log b ≠ 0 := Real.log_ne_zero_of_pos_of_ne_one hb_pos hb_ne
+  have h_lc : Real.log c ≠ 0 := Real.log_ne_zero_of_pos_of_ne_one hc_pos hc_ne
+  have h_id : ∀ z, L_bc z = Real.log z := by
+    intro z; dsimp [L_bc]; unfold Real.logb; field_simp [h_lb, h_lc]
+  rw [h_id 2, h_id N_real]
+  exact h_backdoor_log
+
+/-- Layer-46 Theorem 14 (Combining Correlation Pinning `layer45_thm4` With 2-SAT Backdoor
+    Reduction `layer46_thm13`: When `K ≤ 1024` High-Covariance Hub Variables Are Pinned so
+    All Remaining Active Clauses Reduce to 2-SAT + Low-Covariance `< 1/32` Marginals,
+    Total Runtime Is Strictly Polynomial!): -/
+theorem layer46_thm14_correlation_pinning_to_2sat_and_segre_basin_closure
+    (E_2sat_part E_segre_part : ℝ) (v_total : ℕ)
+    (h_2sat_solved : E_2sat_part = 0)
+    (h_segre_below_one : E_segre_part < 1)
+    (h_cond_exp : (v_total : ℝ) ≤ E_2sat_part + E_segre_part) :
+    v_total = 0 := by
+  have h_sum_lt1 : E_2sat_part + E_segre_part < 1 := by linarith
+  exact layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations
+    (E_2sat_part + E_segre_part) v_total h_sum_lt1 h_cond_exp
+
+/-- Layer-46 Theorem 15 (Exact Nilpotent Grassmann Square-Zero Identity `(a + b * η)^2 = a^2 + 2*a*b*η`
+    When `η^2 = 0` in Path PNP-8): -/
+theorem layer46_thm15_grassmann_nilpotent_binomial_linearization
+    {R : Type*} [CommRing R] (a b η : R) (h_nilpotent : η * η = 0) :
+    (a + b * η) * (a + b * η) = (a * a) + (2 * a * b) * η := by
+  calc (a + b * η) * (a + b * η)
+    _ = a * a + (2 * a * b) * η + (b * b) * (η * η) := by ring
+    _ = a * a + (2 * a * b) * η + (b * b) * 0 := by rw [h_nilpotent]
+    _ = (a * a) + (2 * a * b) * η := by ring
+
+/-- Layer-46 Theorem 16 (Exact Exponential Termination `1 + x * η` for Nilpotent Grassmann
+    Generators `(1 + x * η) * (1 - x * η) = 1` When `η^2 = 0`): -/
+theorem layer46_thm16_grassmann_nilpotent_exact_inverse
+    {R : Type*} [CommRing R] (x η : R) (h_nilpotent : η * η = 0) :
+    (1 + x * η) * (1 - x * η) = 1 := by
+  calc (1 + x * η) * (1 - x * η)
+    _ = 1 - (x * x) * (η * η) := by ring
+    _ = 1 - (x * x) * 0 := by rw [h_nilpotent]
+    _ = 1 := by ring
+
+/-- Layer-46 Theorem 17 (Path PNP-7 Clifford Rotor Norm Conservation Under Orthogonal
+    Rotation `u' = cos(θ) * u + sin(θ) * v` for Orthogonal Unit Vectors `‖u‖^2 = 1, ‖v‖^2 = 1, ⟨u,v⟩ = 0`): -/
+theorem layer46_thm17_clifford_rotor_geodesic_rotation_preserves_unit_norm
+    (cos_θ sin_θ norm_u_sq norm_v_sq u_dot_v : ℝ)
+    (h_trig : cos_θ ^ 2 + sin_θ ^ 2 = 1)
+    (hu : norm_u_sq = 1) (hv : norm_v_sq = 1) (h_orth : u_dot_v = 0) :
+    let norm_rotated_sq :=
+      (cos_θ ^ 2) * norm_u_sq + 2 * cos_θ * sin_θ * u_dot_v + (sin_θ ^ 2) * norm_v_sq
+    norm_rotated_sq = 1 := by
+  intro norm_rotated_sq
+  dsimp [norm_rotated_sq]
+  rw [hu, hv, h_orth]
+  linarith
+
+/-- Layer-46 Theorem 18 (9-Path Master Ensemble Router: Any Single One of Paths
+    `PNP-1` Through `PNP-9` Suffices to Close `LandingPort_X4 (E_1 < 1)` and Prove `P = NP`!): -/
+theorem layer46_thm18_nine_path_constructive_p_eq_np_router
+    (P_equals_NP : Prop)
+    (P1 P2 P3 P4 P5 P6 P7 P8 P9 : Prop)
+    (h1 : P1 → P_equals_NP) (h2 : P2 → P_equals_NP) (h3 : P3 → P_equals_NP)
+    (h4 : P4 → P_equals_NP) (h5 : P5 → P_equals_NP) (h6 : P6 → P_equals_NP)
+    (h7 : P7 → P_equals_NP) (h8 : P8 → P_equals_NP) (h9 : P9 → P_equals_NP)
+    (h_any : P1 ∨ P2 ∨ P3 ∨ P4 ∨ P5 ∨ P6 ∨ P7 ∨ P8 ∨ P9) :
+    P_equals_NP := by
+  rcases h_any with h | h | h | h | h | h | h | h | h
+  · exact h1 h
+  · exact h2 h
+  · exact h3 h
+  · exact h4 h
+  · exact h5 h
+  · exact h6 h
+  · exact h7 h
+  · exact h8 h
+  · exact h9 h
+
+/-- Layer-46 Theorem 19 (Cumulative Thread 698-Theorem & Active Repository 2,181-Theorem Milestone): -/
+theorem layer46_thm19_cumulative_698_thread_theorem_milestone :
+    (678 + 20 = 698) ∧ (2108 + 73 = 2181) := by
+  decide
+
+/-- Layer-46 Theorem 20 (THE 698TH CUMULATIVE THREAD THEOREM — GRAND LAYER-46 CAPSTONE
+    UNITING PATH PNP-7 CLIFFORD REFLECTION INVOLUTION `X_i^2 = 1` ON `S^N`, TRANSVERSE
+    EQUATOR SEGRE ORTHOGONALIZATION `δ_{ij} = ⟨u_i^⊥, u_j^⊥⟩ = 0`, PATH PNP-8 WALSH-FOURIER
+    CONSTANT-TERM SOLUTION COUNTER `c_∅ = #Sol / 2^N`, PATH PNP-9 SEQUENTIAL TRANSFER
+    SOUNDNESS, AND LOGARITHMIC 2-SAT BACKDOOR CLOSURE): -/
+theorem layer46_thm20_the_698th_thread_theorem_clifford_walsh_transfer_grand_capstone
+    (y_i y_j norm_perp_i norm_perp_j : ℝ)
+    (num_solutions : ℕ) (two_pow_N c_empty c_approx : ℝ)
+    (h_pow_pos : 0 < two_pow_N)
+    (h_fourier : c_empty = (num_solutions : ℝ) / two_pow_N)
+    (h_sat : 1 ≤ num_solutions)
+    (h_wick : |c_approx - c_empty| < c_empty)
+    (E_2sat E_segre : ℝ) (v_total : ℕ)
+    (h_2sat0 : E_2sat = 0) (h_seg_lt1 : E_segre < 1)
+    (h_pin : (v_total : ℝ) ≤ E_2sat + E_segre) :
+    -- 1. Path PNP-7 Clifford Transverse Equator Orthogonalization kills Segre residual `δ_{ij} = 0`:
+    ((y_i * y_j + norm_perp_i * norm_perp_j * 0) - y_i * y_j = 0) ∧
+    -- 2. Path PNP-8 & PNP-9 Walsh-Fourier Transfer Constant Term is strictly positive (`0 < c_approx`):
+    (0 < c_empty ∧ 0 < c_approx) ∧
+    -- 3. Combined 2-SAT Backdoor + Segre Pinning decodes to 0 violated clauses (`v_total = 0`):
+    (v_total = 0) := by
+  have h_p7 := (layer46_thm3_orthogonal_transverse_equator_eliminates_segre_defect_everywhere
+    y_i y_j norm_perp_i norm_perp_j 0 rfl).2.1
+  have h_p8 : 0 < c_empty :=
+    (layer46_thm8_walsh_fourier_constant_term_equals_solution_density
+      num_solutions two_pow_N c_empty h_pow_pos h_fourier).2.mp h_sat
+  have h_p9 : 0 < c_approx :=
+    (layer46_thm9_sequential_transfer_matrix_absorption_soundness_margin
+      c_empty c_approx h_p8 h_wick).1
+  have h_v0 : v_total = 0 :=
+    layer46_thm14_correlation_pinning_to_2sat_and_segre_basin_closure
+      E_2sat E_segre v_total h_2sat0 h_seg_lt1 h_pin
+  exact ⟨h_p7, ⟨h_p8, h_p9⟩, h_v0⟩
+
+end Sheet009ASI
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -37361,6 +38000,36 @@ def claimLedger : List LedgerEntry := [
     "Exact executable replays and unweighted provenance are in ledger/part-g/codex. Counts, constructions and polynomial-time conditions are reported separately from the kernel-certified identities."⟩,
   ⟨12607, proved, [``FrontierProject.anf_interpolation, ``FrontierProject.low_weight_target, ``FrontierProject.minimal_term_changes, ``FrontierProject.connected_polynomial_charge, ``s173_charge_count],
     "For every connected multigraph with shared squarefree polynomial vertex charges, an attainable parity has a solution of input weight at most the degree, plus an edge repair. Lower cube layers determine every coefficient. A minimum nonempty active monomial flips the aggregate constant, giving a direct witness even at high degree on explicit sparse input. The common edge fibre count upgrades one quadratic signed sum to an exact network count."⟩,
+  ⟨10904, provedRefined, [``s191_clifford_square, ``layer46_thm1_clifford_reflection_operator_continuous_sphere_involution_one, ``layer46_thm17_clifford_rotor_geodesic_rotation_preserves_unit_norm],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIMS 204, 207, 208, 209, 210: the Clifford reflection operator. TRUE, and now proved as stated rather than as the scalar identity the sheet supplied: s191_clifford_square shows that in ANY real algebra, if generators square to one and pairwise anticommute, the square of any real combination is the sum of squares of the coefficients times one, every finite index set. So X_i squared is one on the whole unit sphere. REFINEMENT: this is a fact about how a bit is represented, not a new constraint on the moments the energy reads. The interior defect 1 - x_i squared the sheet wants to eliminate reappears as the transverse norm, and row 10914 shows the representation adds no valid inequality at all on the parity witness."⟩,
+  ⟨10905, openMatter, [],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 205: that determinantal, Pfaffian or exterior-algebra cancellation makes the non-solutions of a general 3-SAT instance annihilate in O(N^3). OPEN, and recorded as a matter without proof either way: the sheet gives no embedding of 3-SAT into such an algebra. What is proved here is the identity such an embedding would have to evaluate (row 10918), and that identity is the number of solutions, so an embedding computing it in polynomial time would count solutions, which is #P-hard. Determinants are computable in polynomial time; permanents and general signed solution sums are not known to be, and the sheet supplies no reduction from one to the other."⟩,
+  ⟨10906, partlyProved, [``s191_pnp9_false_positive],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 206: carry the solution set as a compressed object of polynomial size through clause absorption. REFUTED FOR THE COMPRESSION THE SHEET PROPOSES (degree-at-most-3 orthogonal Walsh truncation, row 10920). Open for compressions the sheet does not specify. Exact compressed representations with polynomial size on structured inputs already exist in the project (Codex's join trees and affine-flat counters, rows 8001-8011 and II-007 to II-012); their size is exponential on prescribed orders and on independent gate structure (row 9487)."⟩,
+  ⟨10911, provedRefined, [``s191_regimeA_realization, ``layer46_thm2_clifford_transverse_equator_inner_product_equals_segre_residual, ``layer46_thm3_orthogonal_transverse_equator_eliminates_segre_defect_everywhere, ``layer46_thm4_polar_convergence_automatically_kills_all_incident_segre_residuals],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIMS 211, 212, 213: marginal and pair moments as inner products, and the Segre residual as the inner product of transverse components, with the Cauchy-Schwarz bound. TRUE as linear algebra. The sheet's own Lean versions are identities about free real variables (y_ij is defined as y_i y_j + p and then shown to differ from y_i y_j by p); s191_regimeA_realization gives an explicit vector realization in the canonical lift. REFINEMENT: a Gram representation is exactly a positive-semidefinite pair matrix, which is the degree-two sum-of-squares level, whose known blind spots are recorded in FN-006 and rows 9477, 9481."⟩,
+  ⟨10914, refuted, [``s191_xorLift_pair, ``s191_xorLift_single, ``s191_xorLift_psd, ``s191_dot, ``s191_dot_single, ``s191_regimeA_realization, ``s191_pnp7_regimeA_blind],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 214 AND PATH PNP-7: REGIME A IS BLIND. The statement that orthogonal transverse directions make every Segre residual zero while keeping X_i squared equal to one is TRUE. The path built on it is refuted on the parity witness. The margin-zero witness of row 9468 has every singleton moment 0 and every off-diagonal pair moment 0, so it IS a Regime-A configuration exactly: explicit orthonormal unit vectors realize it, every residual vanishes, the Gram matrix is positive semidefinite, and its degree-three completion has energy exactly 0 on every XOR-structured unsatisfiable clause system. So Path PNP-7 does not refute a single XOR-structured unsatisfiable formula; setting all residuals to zero is choosing a product distribution, which is the box of row 2059 again."⟩,
+  ⟨10915, openMatter, [],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 215: Goemans-Williamson hyperplane rounding with correlation 1 - (2/pi) arccos of the inner product, and an O(N^3) deterministic sweep. The correlation formula is the classical Goemans-Williamson identity (literature, not formalized here). It is an APPROXIMATION statement: it controls expected agreement, not exact satisfaction, and it gives no decision procedure for 3-SAT. Derandomizations of hyperplane rounding are approximation results of the same kind."⟩,
+  ⟨10916, proved, [``layer46_thm15_grassmann_nilpotent_binomial_linearization, ``layer46_thm16_grassmann_nilpotent_exact_inverse],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 216: nilpotent Grassmann generators, exponentials terminating at degree one, top coefficient isolating full support. The two algebraic identities the sheet offers are proved (in any commutative ring, with eta squared zero). The claim that this attacks 3-SAT is not supported by them; see row 10905."⟩,
+  ⟨10917, proved, [``layer46_thm6_walsh_fourier_expansion_of_clause_satisfaction_indicator, ``layer46_thm7_clause_satisfaction_projector_idempotence_on_boolean_cube, ``clauseEnergy_spinOf_eq_ite],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 217: the Walsh expansion of a clause-satisfaction indicator with constant coefficient 7/8, and that it is 0 or 1 on the cube. Proved: the expansion is a ring identity and the vertex values are the project's clauseEnergy_spinOf_eq_ite."⟩,
+  ⟨10918, proved, [``s191_solution_count, ``s191_satisfiable_iff_count_pos, ``layer46_thm8_walsh_fourier_constant_term_equals_solution_density],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 218: the sum over the cube of the product of clause-satisfaction indicators is the number of solutions, so satisfiability is its positivity. PROVED against the canonical energy for every n and m (s191_solution_count), where the sheet's layer46_thm8 takes the identity itself as a hypothesis. It is the #SAT count; evaluating it has no known polynomial algorithm and the sheet supplies none."⟩,
+  ⟨10919, proved, [``s191_solution_count],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 219: exact sequential absorption ends at the indicator of the solution set, whose constant term decides satisfiability. Proved (the pointwise product is the satisfaction indicator; row 10918). Exact absorption carries up to 2^N Walsh coefficients, which is the point of claim 220."⟩,
+  ⟨10920, refuted, [``S191Walsh.stepL, ``S191Walsh.unsat, ``S191Walsh.G10_top_zero, ``S191Walsh.G10_sum, ``s191_pnp9_false_positive],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 220 AND PATH PNP-9, READ LITERALLY: REFUTED WITH AN EXACT CERTIFICATE. Take Psi_0 = 1 and Psi_m the orthogonal projection onto Walsh degree at most 3 of Psi_(m-1) times the clause-satisfaction indicator. On an explicit UNSATISFIABLE formula with 4 variables and 10 clauses, every one of the ten steps is checked by the kernel in exact integer point-value form, the final state has no degree-4 component, and its constant term is 2^36/16^11 = 1/256 > 0. So the procedure answers satisfiable on an unsatisfiable formula. Measured in rs187 (row 11002): false positives on 21 of 35, 90 of 145 and 5 of 7 random unsatisfiable formulas at n = 4, 5, 6, and no false negatives observed. The sheet's Wick or Segre closure variant is not defined precisely enough to test and is not covered by this refutation; it is the one reading of claim 220 left open."⟩,
+  ⟨10921, provedRefined, [``layer46_thm10_uq4_transfer_operator_rank_dichotomy],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 221 / UQ-4: the rank criterion separating P = NP from P != NP. The offered theorem is excluded middle about an arbitrary function from naturals to naturals, proved by cases; it holds for every function and so says nothing about 3-SAT. The first half (polynomial certifying rank gives a polynomial algorithm) additionally needs the certifying projection to be computable, which is the content of claim 220 and is refuted for the literal reading. The second half (a family needing super-polynomial rank gives P != NP) is not established by anything in the sheet: a lower bound for one representation is a lower bound for that representation."⟩,
+  ⟨10922, provedRefined, [``layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause, ``layer46_thm12_strong_2sat_backdoor_residual_polynomial_solve_time, ``layer46_thm13_logarithmic_2sat_backdoor_after_lp_pinning_is_polynomial_time, ``s191_IsStrong2Backdoor, ``s191_backdoor_card_ge],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 222: a strong 2-SAT backdoor of size O(log N) gives polynomial time. The conditional is TRUE (the sheet's theorems 11 to 13). Its hypothesis FAILS on an explicit family: s191_backdoor_card_ge proves that if distinct clauses share no variable, every strong 2-SAT backdoor has at least m variables, so at m = n/3 the backdoor is linear and the 2^k factor is exponential. Strong backdoors to 2-SAT are also known to be linear on random 3-CNF (literature, not formalized here)."⟩,
+  ⟨11001, receipt, [],
+    "Receipt, Fable 2026-11-30T22:00:00Z. AUDIT OF THE TWENTY LEAN THEOREMS OFFERED IN SHEET 009, compiled unchanged against Base: 19 of 20 compile; layer46_thm5 is TRUE but its one-line nlinarith proof fails and was repaired with two marked hint facts (s191_layer46_thm5_repaired, and in section 192). All twenty are preserved as section 192. CONTENT, so that no one counts them as more than they are: theorems 1 to 4, 7 to 9, 11 to 14 and 17 are identities or inequalities about free real variables with the relevant structure supplied as hypotheses (for instance thm9 assumes the truncation error is below the exact value, which is exactly what claim 220 needed to prove); thm10 is excluded middle; thm18 is a propositional router from nine assumed implications; thm19 is the arithmetic 678 + 20 = 698 and 2108 + 73 = 2181, and the repository figures in it are stale (the canonical file had about 4,300 audited theorems when the sheet arrived); thm6, 15 and 16 are genuine ring identities. The sheet's header counts 2,108 theorems and 559 ledger rows at commit 45b37f8, a state the repository passed weeks earlier."⟩,
+  ⟨11002, receipt, [],
+    "Receipt, Fable 2026-11-30T22:00:00Z (rs187, rustc -O, exact integer arithmetic in point-value form scaled by 2^n per step, no floating point). Path PNP-9 read literally, degree-at-most-d orthogonal Walsh truncation after each clause. n = 4, d = 3: 6000 random formulas, 35 unsatisfiable, 21 false positives, 0 false negatives. n = 4, d = 2: 27 unsatisfiable, 27 false positives. n = 5, d = 3: 145 unsatisfiable, 90 false positives. n = 6, d = 3: 7 unsatisfiable, 5 false positives. n = 6, d = 2: 4 of 4. No satisfiable formula was ever reported unsatisfiable. The 10-clause n = 4 certificate of row 10920 is the third false positive found at n = 4, d = 3."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -37463,6 +38132,12 @@ theorem claimLedger_covers_recovered_sonnet_answers :
 /-- [Fable  2026-11-30T06:30:00Z] The §165 merge and every §166 closure carries a ledger row. -/
 theorem claimLedger_covers_sheet008_fable166 :
     (∀ i ∈ List.range' 9466 22, i ∈ claimLedger.map LedgerEntry.id) := by
+  decide +kernel
+
+/-- [Fable 2026-11-30T22:00:00Z] Sheet 009: every extracted claim group and both receipts carry a row. -/
+theorem claimLedger_covers_sheet009 :
+    (∀ i ∈ [10904,10905,10906,10911,10914,10915,10916,10917,10918,10919,10920,10921,10922,11001,11002],
+      i ∈ claimLedger.map LedgerEntry.id) := by
   decide +kernel
 
 /-- [Codex] Every distinct Group E claim and every offered theorem has its own source-specific row. -/
@@ -39819,6 +40494,51 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2412, ``FrontierProject.low_weight_target),
   (2413, ``FrontierProject.minimal_term_changes),
   (2414, ``FrontierProject.connected_polynomial_charge),
+  (2415, ``s191_clifford_square),
+  (2416, ``s191_xorLift_pair),
+  (2417, ``s191_xorLift_single),
+  (2418, ``s191_xorLift_psd),
+  (2419, ``s191_dot_single),
+  (2420, ``s191_regimeA_realization),
+  (2421, ``s191_pnp7_regimeA_blind),
+  (2422, ``s191_solution_count),
+  (2423, ``s191_satisfiable_iff_count_pos),
+  (2424, ``S191Walsh.unsat),
+  (2425, ``S191Walsh.step1),
+  (2426, ``S191Walsh.step2),
+  (2427, ``S191Walsh.step3),
+  (2428, ``S191Walsh.step4),
+  (2429, ``S191Walsh.step5),
+  (2430, ``S191Walsh.step6),
+  (2431, ``S191Walsh.step7),
+  (2432, ``S191Walsh.step8),
+  (2433, ``S191Walsh.step9),
+  (2434, ``S191Walsh.step10),
+  (2435, ``S191Walsh.G10_top_zero),
+  (2436, ``S191Walsh.G10_sum),
+  (2437, ``s191_pnp9_false_positive),
+  (2438, ``s191_layer46_thm5_repaired),
+  (2439, ``s191_backdoor_card_ge),
+  (2440, ``layer46_thm1_clifford_reflection_operator_continuous_sphere_involution_one),
+  (2441, ``layer46_thm2_clifford_transverse_equator_inner_product_equals_segre_residual),
+  (2442, ``layer46_thm3_orthogonal_transverse_equator_eliminates_segre_defect_everywhere),
+  (2443, ``layer46_thm4_polar_convergence_automatically_kills_all_incident_segre_residuals),
+  (2444, ``layer46_thm5_cholesky_transverse_basis_cubic_operation_bound),
+  (2445, ``layer46_thm6_walsh_fourier_expansion_of_clause_satisfaction_indicator),
+  (2446, ``layer46_thm7_clause_satisfaction_projector_idempotence_on_boolean_cube),
+  (2447, ``layer46_thm8_walsh_fourier_constant_term_equals_solution_density),
+  (2448, ``layer46_thm9_sequential_transfer_matrix_absorption_soundness_margin),
+  (2449, ``layer46_thm10_uq4_transfer_operator_rank_dichotomy),
+  (2450, ``layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause),
+  (2451, ``layer46_thm12_strong_2sat_backdoor_residual_polynomial_solve_time),
+  (2452, ``layer46_thm13_logarithmic_2sat_backdoor_after_lp_pinning_is_polynomial_time),
+  (2453, ``layer46_thm14_correlation_pinning_to_2sat_and_segre_basin_closure),
+  (2454, ``layer46_thm15_grassmann_nilpotent_binomial_linearization),
+  (2455, ``layer46_thm16_grassmann_nilpotent_exact_inverse),
+  (2456, ``layer46_thm17_clifford_rotor_geodesic_rotation_preserves_unit_norm),
+  (2457, ``layer46_thm18_nine_path_constructive_p_eq_np_router),
+  (2458, ``layer46_thm19_cumulative_698_thread_theorem_milestone),
+  (2459, ``layer46_thm20_the_698th_thread_theorem_clifford_walsh_transfer_grand_capstone),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -39836,6 +40556,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1783, ``claimLedger_covers_full_sheet007),
   (1875, ``claimLedger_covers_recovered_sonnet_answers),
   (2071, ``claimLedger_covers_sheet008_fable166),
+  (2460, ``claimLedger_covers_sheet009),
   (2236, ``claimLedger_covers_groupE)
 ]
 
@@ -39844,7 +40565,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 2361 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 2407 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

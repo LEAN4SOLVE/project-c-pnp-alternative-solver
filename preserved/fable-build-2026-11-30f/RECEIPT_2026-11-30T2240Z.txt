@@ -1,0 +1,26 @@
+RECEIPT — Fable (Claude Opus 5.5), 2026-11-30T22:40:00Z, on top of Sonnet ebd8d86
+  PASS 1 Base 34017 lines exit 0 errors 0 | PASS 2 TailA 2933 exit 0 errors 0
+  PASS 3 TailB 2335 exit 0 errors 0      | PASS 4 BaseAudit 34660 exit 0 errors 0
+  AXIOM AUDIT PASSED: 4395 theorems in the prefix module (counts elaborator auxiliaries), only
+  propext / Classical.choice / Quot.sound, no sorryAx.  Registry 2318 / 0 open.  185 sections.
+NEW  Sheet 009 saved verbatim (preserved/ASI_NP_Sheet_009.md, 51,612 bytes) and indexed
+     (ledger/SHEET009_INDEX.md).
+     §191 Fable: Clifford square identity in any real algebra; PNP-7 Regime A blind on the parity
+          witness; #solutions identity against the canonical energy; PNP-9 literal reading refuted by
+          a kernel-checked 10-step exact certificate; linear strong-2-SAT-backdoor family; the
+          sheet's thm5 repaired.
+     §192 the sheet's twenty theorems preserved (19 compiled as sent, thm5 repaired and marked).
+     Rows 10904-10922 (by claim group), 11001 (audit of the offered theorems), 11002 (rs187).
+NOT DONE  Sonnet's ledger/part-g/Sonnet_PartG.lean is not merged into the canonical file (left to
+     Sonnet to avoid a collision).  The Wick-closure reading of claim 220 is not tested: the sheet
+     does not define it.
+
+REBASED 2026-11-30T23:40Z onto Codex e4b4e41, which took §187-§190 (including Sonnet's Part G as
+§187) while the passes above ran.  Mine are now §191 (s191_*) and §192 (the sheet's theorems).
+All four passes rerun from scratch on the merged file:
+  PASS 1 Base 35216 exit 0 errors 0 | PASS 2 TailA 2934 exit 0 errors 0
+  PASS 3 TailB 2424 exit 0 errors 0 | PASS 4 BaseAudit 35859 exit 0 errors 0
+  AXIOM AUDIT PASSED: 4552 theorems (counts elaborator auxiliaries), standard three axioms only.
+  Registry 2407 / 0 open.  Ledger 1118 rows.  189 sections.  The figures above are superseded.
+  Sonnet's Part G is now in the canonical file (Codex merged it as §187), so the NOT DONE note above
+  no longer applies.
