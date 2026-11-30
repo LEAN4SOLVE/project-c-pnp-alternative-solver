@@ -1,0 +1,2130 @@
+stable_id	canonical_theorem	registry_credit	section	canonical_line_at_1b0c9f2	ASI_same_name_occurrences	Part_II_families_of_section
+1	projectC_thm1_clause_violation_energy_nonneg	Sheet/Sonnet	2	135	preserved/ASI_NP_Sheet_001.md:146	II-025
+2	projectC_thm2_clause_energy_zero_iff_literal_satisfied	Sheet/Sonnet	2	144	preserved/ASI_NP_Sheet_001.md:159	II-025
+3	projectC_thm3_satisfied_clause_exerts_zero_transverse_force_for_all_memory_weights	Sheet/Sonnet	2	166	preserved/ASI_NP_Sheet_001.md:186	II-025
+4	projectC_thm4_violated_clause_forces_strict_memory_inflation_destabilizing_traps	Sheet/Sonnet	2	180	preserved/ASI_NP_Sheet_001.md:206	II-025
+5	projectC_thm5_bounded_memory_clamp_prevents_exponential_stiffness_blowup	Sheet/Sonnet	2	194	preserved/ASI_NP_Sheet_001.md:224	II-025
+6	projectC_thm6_beyond_tm_to_standard_tm_polynomial_simulation_bound	Sheet/Sonnet	2	208	preserved/ASI_NP_Sheet_001.md:244	II-025
+7	projectC_thm7_bare_metal_swar_64bit_register_parallel_divisor	Sheet/Sonnet	2	229	preserved/ASI_NP_Sheet_001.md:267	II-025
+8	projectC_thm8_dual_base_log_polynomial_degree_ratio_invariance	Sheet/Sonnet	2	242	preserved/ASI_NP_Sheet_001.md:280	II-025
+9	projectC_thm9_convergent_exponent_uniform_finite_ceiling	Sheet/Sonnet	2	263	preserved/ASI_NP_Sheet_001.md:305	II-025
+10	projectC_thm10_cook_levin_np_complete_polynomial_closure	Sheet/Sonnet	2	275	preserved/ASI_NP_Sheet_001.md:320	II-025
+11	projectC_thm11_self_reducibility_decision_to_witness_construction	Sheet/Sonnet	2	286	preserved/ASI_NP_Sheet_001.md:333	II-025
+12	projectC_thm12_master_foundation_capstone	Sheet/Sonnet	2	294	preserved/ASI_NP_Sheet_001.md:343	II-025
+13	literalDefect_eq_zero_iff	Sheet/Sonnet	3	310		II-026
+14	literalDefect_eq_one_iff	Sheet/Sonnet	3	314		II-026
+15	mul_le_one_aux	Sheet/Sonnet	3	319		II-026
+16	literalDefect_mem_unit	Sheet/Sonnet	3	322		II-026
+17	projectC_thm1_genuine_energy_in_unit_interval	Sheet/Sonnet	3	330		II-026
+18	claim012_energyMin_in_unit_interval	Sheet/Sonnet	3	343		II-026
+19	min3_eq_zero_iff_of_nonneg	Sheet/Sonnet	3	355		II-026
+20	claim013_prod_zero_iff_literal_satisfied	Sheet/Sonnet	3	381		II-026
+21	claim013_min_zero_iff_literal_satisfied	Sheet/Sonnet	3	387		II-026
+22	claim012_prod_zero_iff_min_zero	Sheet/Sonnet	3	400		II-026
+23	unit_prod3_eq_one_iff	Sheet/Sonnet	3	409		II-026
+24	claim014_prod_eq_one_iff_all_literals_false	Sheet/Sonnet	3	425		II-026
+25	claim015_frustrated_critical_nonsolution_point	Sheet/Sonnet	4	444		II-024,II-026
+26	claim017_sign_violated_clause_energy_ge_eighth	Sheet/Sonnet	4	453		II-024,II-026
+27	claim017_memory_growth_when_sign_violated	Sheet/Sonnet	4	465		II-024,II-026
+28	claim018_false_as_stated_counterexample	Sheet/Sonnet	4	478		II-024,II-026
+29	claim018_corrected_force_pushes_outward	Sheet/Sonnet	4	486		II-024,II-026
+30	claim019_exp_memory_has_no_stationary_satisfied_vertex	Sheet/Sonnet	4	502		II-024,II-026
+31	claim019_bounded_memory_satisfied_vertex_stationary	Sheet/Sonnet	4	511		II-024,II-026
+32	claim019_clause_energy_zero_iff_sat	Sheet/Sonnet	4	526		II-024,II-026
+33	clauseEnergy_nonneg_of_boolVertex	Sheet/Sonnet	4	532		II-024,II-026
+34	claim019_core_zero_energy_iff_all_clauses_sat	Sheet/Sonnet	4	542		II-024,II-026
+35	claim035_nonsolution_vertex_energy_ge_one	Sheet/Sonnet	4	552		II-024,II-026
+36	claim030_bounded_memory_invariant_interval	Sheet/Sonnet	5	578		II-024,II-026
+37	claim030_ceiling_zero_drift_when_violated	Sheet/Sonnet	5	595		II-024,II-026
+38	claim031_polynomial_stiffness_arithmetic	Sheet/Sonnet	5	604		II-024,II-026
+39	claim029_exp_memory_closed_form	Sheet/Sonnet	5	612		II-024,II-026
+40	claim029_exp_superpolynomial	Sheet/Sonnet	5	622		II-024,II-026
+41	claim036_ode_step_count_polynomial	Sheet/Sonnet	6	630		II-024,II-025
+42	claim028_step_exponent	Sheet/Sonnet	6	636		II-024,II-025
+43	claim028_precision_bits_not_logarithmic	Sheet/Sonnet	6	647		II-024,II-025
+44	claim028_linear_error_growth_solution	Sheet/Sonnet	6	659		II-024,II-025
+45	claim033_conditional_decider	Sheet/Sonnet	7	670		II-025
+46	swar_clause_unsat_lane_semantics	Sheet/Sonnet	8	688		II-025
+47	swar_polarity_lane	Sheet/Sonnet	8	694		II-025
+48	claim037_swar_accounting_identity	Sheet/Sonnet	8	703		II-025
+49	Lbc_eq_logb_e	Sheet/Sonnet	9	710		II-023
+50	logb_ratio_base_independent	Sheet/Sonnet	9	719		II-023
+51	degree_le_iff_logb_ratio_le	Sheet/Sonnet	9	729		II-023
+52	claim015_trap_instance_satisfiable	Fable	12	753		II-014,II-026
+53	claim015_trap_vertex_energy	Fable	12	757		II-014,II-026
+54	trap_poly_aux	Fable	12	760		II-014,II-026
+55	claim015_strict_nonsolution_local_minimum	Fable	12	771		II-014,II-026
+56	claim015_local_minimum_is_strict	Fable	12	781		II-014,II-026
+57	claim016_hasDerivAt_clauseEnergy_first	Fable	12	792		II-014,II-026
+58	claim016_force_eq_neg_weighted_gradient	Fable	12	803		II-014,II-026
+59	claim017_trap_force_formula	Fable	12	811		II-014,II-026
+60	claim017_trap_released_by_memory_dominance	Fable	12	816		II-014,II-026
+61	fin3_trichotomy	Fable	13	834		II-015,II-026
+62	ClauseSystem.clauseEnergy_eq_defect_mul_cofactor	Fable	13	836		II-015,II-026
+63	boolVertex_inBox	Fable	13	843		II-015,II-026
+64	ClauseSystem.slotCofactor_mem_unit	Fable	13	846		II-015,II-026
+65	ClauseSystem.all_literals_false_of_not_sat	Fable	13	855		II-015,II-026
+66	ClauseSystem.mul_force	Fable	13	861		II-015,II-026
+67	claim019_solution_vertex_force_outward	Fable	13	873		II-015,II-026
+68	ClauseSystem.slot_term_le_half	Fable	13	898		II-015,II-026
+69	claim017_memory_dominance_forces_flip	Fable	13	914		II-015,II-026
+70	signVertex_isBoolVertex	Fable	13	951		II-015,II-026
+71	claim019_low_energy_point_decodes_to_solution	Fable	13	957		II-015,II-026
+72	claim019_memory_quiescent_state_decodes_to_solution	Fable	13	987		II-015,II-026
+73	claim019_unsat_instance_memory_never_rests	Fable	13	1001		II-015,II-026
+74	claim019_satisfiable_iff_memory_quiescent_state_exists	Fable	13	1012		II-015,II-026
+75	claim019_solution_is_rest_point_of_confined_system	Fable	13	1030		II-015,II-026
+76	claim030_ode_solution_stays_in_interval	Fable	14	1050		II-024
+77	claim029_ode_solution_two_sided_exponential_bounds	Fable	14	1098		II-024
+78	claim017_exponential_memory_exceeds_any_level	Fable	14	1148		II-024
+79	claim030_euler_step_preserves_interval	Fable	14	1163		II-024
+80	claim030_euler_orbit_bounded_forever	Fable	14	1182		II-024
+81	claim028_discrete_gronwall	Fable	15	1197		II-024
+82	claim028_euler_global_error_bound	Fable	15	1218		II-024
+83	claim028_polynomial_amplification_when_LT_logarithmic	Fable	15	1233		II-024
+84	claim033_total_cost_exponent	Fable	15	1243		II-024
+85	claim038_effective_degree_is_logb_N	Fable	15	1253		II-024
+86	thm10_polynomial_bounds_compose	Fable	15	1261		II-024
+87	claim009_assignment_space_card	Fable	16	1273		II-016,II-025
+88	thm11_self_reduction_constructs_witness	Fable	16	1291		II-016,II-025
+89	thm11_witness_from_empty_prefix	Fable	16	1325		II-016,II-025
+90	Clause3.card_all	Fable	17	1356		II-026
+91	Clause3.card_violated	Fable	17	1361		II-026
+92	Clause3.card_holds	Fable	17	1378		II-026
+93	Formula3.card_satBy	Fable	17	1386		II-026
+94	Formula3.card_all	Fable	17	1400		II-026
+95	claim040_first_moment_bound	Fable	17	1405		II-026
+96	claim040_satisfiable_fraction_bound	Fable	17	1422		II-026
+97	first_moment_numeric	Fable	17	1429		II-026
+98	claim040_density_5_2_satisfiable_fraction_decays	Fable	17	1434		II-026
+99	claim007_xorsat_solutions_closed_under_triple_sum	Fable	18	1448		II-026
+100	claim007_3sat_solutions_not_closed_under_triple_sum	Fable	18	1459		II-026
+101	claim039_phase_register_range	Fable	19	1477		II-025,II-028
+102	claim039_memory_register_invariant	Fable	19	1485		II-025,II-028
+103	claim039_memory_dynamic_range	Fable	19	1492		II-025,II-028
+104	swar_foldl_lane	Fable	20	1503		II-025,II-028
+105	claim022_swar_formula_lane_semantics	Fable	20	1516		II-025,II-028
+106	prod_diff_bound	Fable	21	1530		II-024
+107	literalDefect_diff	Fable	21	1538		II-024
+108	ClauseSystem.slotCofactor_lipschitz	Fable	21	1544		II-024
+109	claim031_force_lipschitz	Fable	21	1557		II-024
+110	claim031_force_lipschitz_three_M_N_sq	Fable	21	1600		II-024
+111	claim019_exact_symmetric_trajectory	Fable	22	1615		II-024,II-026
+112	ClauseSystem.clauseEnergy_nonneg_of_inBox	Fable	23	1638		II-015,II-026
+113	claim035_vertex_energy_counts_violated_clauses	Fable	23	1646		II-015,II-026
+114	claim033_energy_below_eighth_decodes_to_solution	Fable	23	1664		II-015,II-026
+115	claim033_unsat_instance_energy_gap	Fable	23	1676		II-015,II-026
+116	claim033_satisfiable_iff_energy_dips_below_eighth	Fable	23	1686		II-015,II-026
+117	claim033_any_trajectory_decoder_sound	Fable	23	1700		II-015,II-026
+118	claim005_time_rescaling	Fable	24	1710		II-024,II-026
+119	claim005_convergence_time_scales_inversely	Fable	24	1721		II-024,II-026
+120	claim005_time_times_stiffness_invariant	Fable	24	1729		II-024,II-026
+121	claim040_planted_formula_satisfiable	Fable	25	1739		II-026
+122	claim040_planted_sample_space_card	Fable	25	1743		II-026
+123	claim007_xorsat_solution_count_is_power_of_two	Fable	25	1761		II-026
+124	claim007_single_3sat_clause_has_seven_solutions	Fable	25	1772		II-026
+125	ClauseSystem.slot_term_abs_le_half	Fable	26	1779		II-024,II-026
+126	claim031_force_lipschitz_in_memory	Fable	26	1791		II-024,II-026
+127	claim031_primal_field_jointly_lipschitz	Fable	26	1820		II-024,II-026
+128	claim031_clause_energy_lipschitz	Fable	26	1837		II-024,II-026
+129	claim031_memory_field_lipschitz	Fable	26	1855		II-024,II-026
+130	claim030_interval_inside_one_to_N_sq	Fable	26	1875		II-024,II-026
+131	PolyBounded.mul	Fable	26	1886		II-024,II-026
+132	PolyBounded.add	Fable	26	1892		II-024,II-026
+133	PolyBounded.pow	Fable	26	1904		II-024,II-026
+134	claim028_C1_and_C2_give_polynomial_total_cost	Fable	26	1911		II-024,II-026
+135	Formula3.toSystem_wellFormed	Fable	27	1925		II-026
+136	spinOf_isBoolVertex	Fable	27	1934		II-026
+137	Formula3.clauseSat_spinOf_iff	Fable	27	1937		II-026
+138	Formula3.satisfiable_iff_vertex	Fable	27	1945		II-026
+139	headline_satisfiable_iff_energy_below_eighth	Fable	27	1965		II-026
+140	headline_satisfiable_iff_memory_quiescent	Fable	27	1972		II-026
+141	headline_decoded_assignment_satisfies	Fable	27	1981		II-026
+142	headline_unsat_energy_gap	Fable	27	1992		II-026
+143	clauseEnergy_update_affine	Sonnet	28	2008		II-005,II-015,II-026
+144	totalEnergy_update_affine	Sonnet	28	2041		II-005,II-015,II-026
+145	exists_endpoint_le	Sonnet	28	2050		II-005,II-015,II-026
+146	rounding_to_vertex	Sonnet	28	2059		II-005,II-015,II-026
+147	eureka_gap_one	Sonnet	28	2097		II-005,II-015,II-026
+148	eureka_box_min_at_vertex	Sonnet	28	2113		II-005,II-015,II-026
+149	Formula3.toSystem_distinct	Sonnet	28	2132		II-005,II-015,II-026
+150	headline_gap_one	Sonnet	28	2137		II-005,II-015,II-026
+151	eureka_repeated_variable_counterexample	Sonnet	28	2150		II-005,II-015,II-026
+152	clampBox_inBox	Sonnet	28	2174		II-005,II-015,II-026
+153	clampBox_of_inBox	Sonnet	28	2180		II-005,II-015,II-026
+154	ClauseSystem.flowStep_inBox	Sonnet	28	2187		II-005,II-015,II-026
+155	flowStep_fixes_solution_vertex	Sonnet	28	2192		II-005,II-015,II-026
+169	ClauseSystem.flowStateFrom_inBox	Sonnet	28	2221		II-005,II-015,II-026
+158	flow_conjecture_implies_bounded_horizon_criterion	Sonnet	28	2249		II-005,II-015,II-026
+159	clauseEnergyProd_expansion	Sonnet	28	2270		II-005,II-015,II-026
+160	totalEnergy_origin	Sonnet	28	2279		II-005,II-015,II-026
+170	force_at_origin_of_balanced	Sonnet	28	2291		II-005,II-015,II-026
+171	flowState_origin_stuck	Sonnet	28	2310		II-005,II-015,II-026
+172	flowState_origin_energy_constant	Sonnet	28	2332		II-005,II-015,II-026
+173	balancedF_satisfiable	Sonnet	28	2343		II-005,II-015,II-026
+174	balancedF_distinct	Sonnet	28	2345		II-005,II-015,II-026
+175	balancedF_balanced	Sonnet	28	2348		II-005,II-015,II-026
+176	flow_origin_start_conjecture_false	Sonnet	28	2356		II-005,II-015,II-026
+161	clause_violation_is_one_ternlog	Sonnet	28	2373		II-005,II-015,II-026
+162	planted_clause_counts	Sonnet	28	2379		II-005,II-015,II-026
+163	planted_literal_agreement_four_sevenths	Sonnet	28	2385		II-005,II-015,II-026
+164	no_isolated_interior_minimum	Sonnet	28	2397		II-005,II-015,II-026
+177	ClauseSystem.clauseEnergy_eq_prod_varFactor	Fable	29	2449		II-005,II-015,II-026
+178	ClauseSystem.varFactor_affine	Fable	29	2458		II-005,II-015,II-026
+179	affine_interpolation	Fable	29	2487		II-005,II-015,II-026
+180	roundProb_nonneg	Fable	29	2491		II-005,II-015,II-026
+181	roundProb_sum_eq_one	Fable	29	2499		II-005,II-015,II-026
+182	clauseEnergy_is_expectation	Fable	29	2510		II-005,II-015,II-026
+183	energy_is_expected_violations	Fable	29	2534		II-005,II-015,II-026
+184	rounding_success_probability_ge_one_sub_energy	Fable	29	2544		II-005,II-015,II-026
+185	solution_count_lower_bound	Fable	29	2570		II-005,II-015,II-026
+186	seven_clauses_always_satisfiable	Fable	29	2588		II-005,II-015,II-026
+187	clauseEnergy_update_exact	Fable	30	2609		II-015,II-026
+188	totalEnergy_update_exact	Fable	30	2637		II-015,II-026
+189	flip_gain_eq_two_mul_spin_force	Fable	30	2646		II-015,II-026
+190	clampBox_eq_one_iff	Fable	30	2651		II-015,II-026
+191	clampBox_eq_neg_one_iff	Fable	30	2662		II-015,II-026
+192	naive_flow_rest_vertex_iff_hamming_local_min	Fable	30	2677		II-015,II-026
+193	mixed_product_le	Fable	31	2726		II-024
+194	cubic_product_upper	Fable	31	2730		II-024
+195	clauseEnergy_quadratic_upper	Fable	31	2743		II-024
+196	ClauseSystem.sum_slots_by_variable	Fable	31	2772		II-024
+197	ClauseSystem.force_eq_slot_sum	Fable	31	2782		II-024
+198	weightedEnergy_quadratic_upper	Fable	31	2793		II-024
+199	clamp_step_inequality	Fable	31	2822		II-024
+200	descent_lemma	Fable	31	2837		II-024
+201	ClauseSystem.naiveOrbit_inBox	Fable	31	2867		II-024
+202	ClauseSystem.weightedEnergy_one	Fable	31	2873		II-024
+203	naive_flow_step_descent	Fable	31	2879		II-024
+204	naive_flow_energy_antitone	Fable	31	2887		II-024
+205	totalEnergy_le_card	Fable	31	2896		II-024
+206	naive_flow_total_movement_bounded	Fable	31	2909		II-024
+207	naive_flow_reaches_near_stationarity	Fable	31	2929		II-024
+208	symmetricF_balanced	Fable	32	2946		II-024,II-026
+209	symmetricF_origin_stuck	Fable	32	2952		II-024,II-026
+210	force_at_origin_eq_signed_degree	Fable	32	2962		II-024,II-026
+211	origin_force_free_iff_balanced	Fable	32	2979		II-024,II-026
+212	P_vs_NP_exactly_one_holds	Fable	32	3013		II-024,II-026
+213	PequalsNP_gives_total_correct_decider	Fable	32	3017		II-024,II-026
+215	one_univ_pnp_thm1_concrete_clause_eval_iff	Sonnet	33	3061	preserved/ASI_NP_Sheet_002.md:209	source/ledger infrastructure
+216	one_univ_pnp_thm2_continuous_literal_defect_bounds	Sonnet	33	3072	preserved/ASI_NP_Sheet_002.md:220	source/ledger infrastructure
+217	one_univ_pnp_thm3_cubic_clause_energy_unit_interval_bounds	Sonnet	33	3083	preserved/ASI_NP_Sheet_002.md:231	source/ledger infrastructure
+218	one_univ_pnp_thm4_zero_energy_iff_boundary_satisfied	Sonnet	33	3102	preserved/ASI_NP_Sheet_002.md:250	source/ledger infrastructure
+219	one_univ_pnp_thm5_wrong_sign_clause_forces_energy_at_least_one_eighth	Sonnet	33	3134	preserved/ASI_NP_Sheet_002.md:282	source/ledger infrastructure
+220	one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction	Sonnet	33	3164	preserved/ASI_NP_Sheet_002.md:312	source/ledger infrastructure
+221	one_univ_pnp_thm7_total_energy_below_one_eighth_forces_every_clause_satisfied	Sonnet	33	3179	preserved/ASI_NP_Sheet_002.md:327	source/ledger infrastructure
+222	one_univ_pnp_thm8_stationary_attractor_zero_transverse_force	Sonnet	33	3200	preserved/ASI_NP_Sheet_002.md:348	source/ledger infrastructure
+223	one_univ_pnp_thm9_violated_clause_strict_memory_inflation	Sonnet	33	3214	preserved/ASI_NP_Sheet_002.md:362	source/ledger infrastructure
+224	one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness	Sonnet	33	3232	preserved/ASI_NP_Sheet_002.md:380	source/ledger infrastructure
+225	one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction	Sonnet	33	3247	preserved/ASI_NP_Sheet_002.md:395	source/ledger infrastructure
+226	one_univ_pnp_thm12_swar_64_lane_majority_gate_speedup	Sonnet	33	3256	preserved/ASI_NP_Sheet_002.md:404	source/ledger infrastructure
+227	one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave	Sonnet	33	3272	preserved/ASI_NP_Sheet_002.md:420	source/ledger infrastructure
+228	one_univ_pnp_thm14_convergent_exponent_uniform_polynomial_bound	Sonnet	33	3293	preserved/ASI_NP_Sheet_002.md:442	source/ledger infrastructure
+229	one_univ_pnp_thm15_one_universe_excluded_middle_dichotomy	Sonnet	33	3322	preserved/ASI_NP_Sheet_002.md:477	source/ledger infrastructure
+230	one_univ_pnp_thm16_master_pathA_constructive_p_eq_np_closure	Sonnet	33	3334	preserved/ASI_NP_Sheet_002.md:489	source/ledger infrastructure
+231	one_univ_pnp_thm17_master_pathB_conductance_barrier_refutes_degree_c	Sonnet	33	3366	preserved/ASI_NP_Sheet_002.md:521	source/ledger infrastructure
+232	one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound	Sonnet	33	3379	preserved/ASI_NP_Sheet_002.md:534	source/ledger infrastructure
+233	one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree	Sonnet	33	3390	preserved/ASI_NP_Sheet_002.md:546	source/ledger infrastructure
+234	one_univ_pnp_thm20_grand_one_universe_p_vs_np_capstone	Sonnet	33	3413	preserved/ASI_NP_Sheet_002.md:572	source/ledger infrastructure
+235	evalConcreteClause3_iff_holds	Sonnet	33	3443		source/ledger infrastructure
+236	evalConcreteFormula3_iff_satBy	Sonnet	33	3452		source/ledger infrastructure
+237	IsSatisfiable3_iff_formula3	Sonnet	33	3464		source/ledger infrastructure
+238	claim063_eval_true_iff_spin_energy_zero	Sonnet	33	3471		source/ledger infrastructure
+239	satDecider_correct	Sonnet	33	3489		source/ledger infrastructure
+240	IsSatisfiable3_nil	Sonnet	33	3495		source/ledger infrastructure
+241	cube8_unsatisfiable	Sonnet	33	3503		source/ledger infrastructure
+242	claim066_sign_rounding_satisfies_concrete_formula	Sonnet	33	3509		source/ledger infrastructure
+243	claim068_wrong_sign_clause_energy_ge_eighth	Sonnet	33	3516		source/ledger infrastructure
+244	keystone_origin_start_false	Sonnet	33	3541		source/ledger infrastructure
+245	keystoneEighth_implies_032	Sonnet	33	3548		source/ledger infrastructure
+247	clamp_interval_mem	Sonnet	33	3560		source/ledger infrastructure
+248	claim050_momentum_stays_in_range	Sonnet	33	3566		source/ledger infrastructure
+249	claim050_momentum_cubic_range	Sonnet	33	3582		source/ledger infrastructure
+250	claim051_register_width_log_bound	Sonnet	33	3589		source/ledger infrastructure
+251	claim051_width_at_most_three_log_two_plus_two	Sonnet	33	3593		source/ledger infrastructure
+252	maj3_lane	Sonnet	33	3611		source/ledger infrastructure
+253	majBool_iff_two_of_three	Sonnet	33	3615		source/ledger infrastructure
+254	backboneMask_lane	Sonnet	33	3620		source/ledger infrastructure
+255	clause_zhegalkin	Sonnet	33	3627		source/ledger infrastructure
+256	xor3Cnf_iff_parity	Sonnet	33	3634		source/ledger infrastructure
+257	claim054_single_flip_from_solution_violates_exactly_one	Sonnet	33	3642		source/ledger infrastructure
+258	exists_vertex_energy_le_origin	Sonnet	33	3649		source/ledger infrastructure
+259	satisfiable_system_has_vertex_strictly_below_origin	Sonnet	33	3656		source/ledger infrastructure
+260	ClauseSystem.greedyStep_spec	Sonnet	33	3673		source/ledger infrastructure
+261	ClauseSystem.greedyRound_vertex_and_energy	Sonnet	33	3692		source/ledger infrastructure
+262	planted_pattern_signed_sum	Sonnet	33	3722		source/ledger infrastructure
+264	Clause3.holds_congr	Sonnet	34	3763		II-016,II-025
+265	Clause3.idx_lt	Sonnet	34	3770		II-016,II-025
+266	agree_succ_update	Sonnet	34	3772		II-016,II-025
+267	dpllAux_correct	Sonnet	34	3791		II-016,II-025
+268	dpll_correct	Sonnet	34	3831		II-016,II-025
+269	dpllAux_nodes_le	Sonnet	34	3838		II-016,II-025
+270	dpll_nodes_bound	Sonnet	34	3859		II-016,II-025
+271	dpll_unsat_returns_false	Sonnet	34	3864		II-016,II-025
+272	claim039_fixed_point_error_bound	Sonnet	35	3883		II-024,II-025
+273	claim028_bits_suffice	Sonnet	35	3896		II-024,II-025
+274	claim028_bits_dual_base	Sonnet	35	3911		II-024,II-025
+275	claim028_bits_polylog	Sonnet	35	3918		II-024,II-025
+276	ClauseSystem.clauseEnergy_le_one	Fable	36	3943		II-024
+277	ClauseSystem.flowStateFrom_succ	Fable	36	3950		II-024
+278	ClauseSystem.coupled_memory_in_interval	Fable	36	3960		II-024
+279	ClauseSystem.coupled_weightedEnergy_split	Fable	36	3976		II-024
+280	ClauseSystem.coupled_rise_bound	Fable	36	3991		II-024
+281	ClauseSystem.coupled_step_descent	Fable	36	4037		II-024
+282	ClauseSystem.weightedEnergy_nonneg	Fable	36	4065		II-024
+283	ClauseSystem.coupled_total_movement_bound	Fable	36	4073		II-024
+284	ClauseSystem.coupled_reaches_near_stationarity	Fable	36	4121		II-024
+285	ClauseSystem.augmented_potential_drift_identity	Fable	36	4143		II-024
+286	balanced_obstruction_is_null	Fable	37	4161		II-015,II-024
+287	momentum_step_energy_change	Fable	37	4174		II-015,II-024
+288	momentum_step_raises_energy	Fable	37	4180		II-015,II-024
+289	symplectic_flow_not_monotone	Fable	37	4192		II-015,II-024
+290	rowParity_xor	Fable	38	4231		II-009,II-025,II-028
+291	GF2System.addRow_sat_iff	Fable	38	4249		II-009,II-025,II-028
+292	GF2System.unit_row_pins_variable	Fable	38	4275		II-009,II-025,II-028
+293	gf2_word_operation_count	Fable	38	4307		II-009,II-025,II-028
+294	gf2_word_count_dual_base_degree_three	Fable	38	4323		II-009,II-025,II-028
+295	xorGadget_sat_iff_odd_parity	Fable	38	4347		II-009,II-025,II-028
+296	xorGadget_distinct	Fable	38	4351		II-009,II-025,II-028
+297	xorGadget_every_single_flip_breaks	Fable	38	4360		II-009,II-025,II-028
+298	xorGadget_solutions_distance_two	Fable	38	4364		II-009,II-025,II-028
+299	pinned_collapse_equisatisfiable	Fable	38	4372		II-009,II-025,II-028
+300	pinned_dimension_drop	Fable	38	4385		II-009,II-025,II-028
+301	xorGadget_balanced	Fable	43	4391		II-015
+302	xorGadget_zero_gradient_at_origin	Fable	43	4400		II-015
+303	xorGadget_origin_energy	Fable	43	4404		II-015
+304	maxsat_seven_eighths_vertex	Fable	39	4418		II-017
+305	maxsat_seven_eighths_formula	Fable	39	4445		II-017
+306	greedy_decodes_low_energy	Fable	39	4467		II-017
+307	claim024_energy_threshold_equivalent	Fable	40	4491		II-023,II-026
+308	claim024_decider_transfers	Fable	40	4494		II-023,II-026
+309	claim107_stiff_field_with_trivial_trajectory	Fable	40	4505		II-023,II-026
+310	Lbc_pow	Fable	41	4521		II-023,II-025
+311	Lbc_mono	Fable	41	4525		II-023,II-025
+312	claim064_per_tick_cost_count	Fable	41	4536		II-023,II-025
+313	claim064_per_tick_cost_dual_base	Fable	41	4540		II-023,II-025
+314	unit_clause_forced	Fable	42	4571		II-022,II-025
+315	assignCnf_of_model	Fable	42	4579		II-022,II-025
+316	model_of_assignCnf	Fable	42	4602		II-022,II-025
+317	unit_propagation_equisatisfiable	Fable	42	4619		II-022,II-025
+318	resolution_sound	Fable	42	4629		II-022,II-025
+319	two_clause_count_poly	Fable	42	4645		II-022,II-025
+320	momentum_coord_inequality	Sonnet	44	4660		II-024
+321	momentum_lyapunov_step	Sonnet	44	4670		II-024
+322	momentum_lyapunov_telescoped	Sonnet	44	4710		II-024
+323	cycle_implications_force_equal	Sonnet	44	4733		II-024
+324	split_copy_degree	Sonnet	44	4754		II-024
+325	Gate.ev_congr	Fable	45	4788		II-022,II-025
+326	gateClauses_sat_iff	Fable	45	4824		II-022,II-025
+327	gateClauses_width_le_three	Fable	45	4840		II-022,II-025
+328	tseitinAt_width_le_three	Fable	45	4850		II-022,II-025
+329	satCnfN_append	Fable	45	4861		II-022,II-025
+330	runGates_below	Fable	45	4874		II-022,II-025
+331	runGates_sat_tseitin	Fable	45	4883		II-022,II-025
+332	sat_tseitin_eq_runGates	Fable	45	4905		II-022,II-025
+333	circuitSat_iff_cnfSat	Fable	45	4933		II-022,II-025
+334	circuitCnf_size	Fable	45	4956		II-022,II-025
+335	volume_solutionBasin	Fable	46	4996		II-026
+336	mem_solutionBasin_coord	Fable	46	5008		II-026
+337	solutionBasin_subset_box	Fable	46	5012		II-026
+338	totalEnergy_le_on_solutionBasin	Fable	46	5024		II-026
+339	decodable_basin_has_positive_volume	Fable	46	5060		II-026
+340	swar_majority_lane	Fable	47	5091		II-025,II-028
+341	seven_clauses_exponentially_many_solutions	Fable	47	5101		II-025,II-028
+342	cube8_distinct	GPT Astra	48	5114		II-014,II-018,II-026
+343	cube8_origin_energy_one	GPT Astra	48	5118		II-014,II-018,II-026
+344	distinct_decoding_threshold_sharp	GPT Astra	48	5123		II-014,II-018,II-026
+345	astraEdge_energy	GPT Astra	48	5136		II-014,II-018,II-026
+346	astraEdge_force	GPT Astra	48	5139		II-014,II-018,II-026
+347	astraEdge_coupled_fixed	GPT Astra	48	5144		II-014,II-018,II-026
+348	satisfying_vertex_fails_local_attraction	GPT Astra	48	5164		II-014,II-018,II-026
+349	astra_endpoint_satisfies	GPT Astra	48	5183		II-014,II-018,II-026
+350	majority_of_models_can_fail	GPT Astra	48	5188		II-014,II-018,II-026
+351	cpopNatRec_eq_sum_bits	GPT Astra	48	5197		II-014,II-018,II-026
+352	rowParity_eq_masked_popcount	GPT Astra	48	5205		II-014,II-018,II-026
+353	astraPack_lane	GPT Astra	48	5218		II-014,II-018,II-026
+354	rowParity_popcount_assignment	GPT Astra	48	5224		II-014,II-018,II-026
+355	register_payload_fits_four_KiB_iff	GPT Astra	48	5233		II-014,II-018,II-026
+356	register_payload_exceeds_four_KiB	GPT Astra	48	5237		II-014,II-018,II-026
+357	fixed_shift_remainder	GPT Astra	48	5242		II-014,II-018,II-026
+358	q10_pair_shift_not_nearest	GPT Astra	48	5252		II-014,II-018,II-026
+359	astraEdge_constant_ode	GPT Astra	48	5259		II-014,II-018,II-026
+360	degree_three_clause_matching	GPT Astra	49	5274		II-017,II-025,II-026
+361	exact_three_degree_three_satisfiable	GPT Astra	49	5296		II-017,II-025,II-026
+362	cube8_has_no_exact_three_degree_three_reduction	GPT Astra	49	5310		II-017,II-025,II-026
+363	occurrenceIndex_variable	GPT Astra	49	5327		II-017,II-025,II-026
+364	cyclic_binary_links_equal	GPT Astra	49	5335		II-017,II-025,II-026
+365	occurrence_split_equisatisfiable	GPT Astra	49	5347		II-017,II-025,II-026
+366	occurrence_split_degree_exact	GPT Astra	49	5367		II-017,II-025,II-026
+367	clause_energy_continuous	GPT Astra	50	5375		II-024,II-026
+368	flow_step_continuous	GPT Astra	50	5380		II-024,II-026
+369	coupled_state_continuous	GPT Astra	50	5395		II-024,II-026
+370	strict_hit_is_open	GPT Astra	50	5413		II-024,II-026
+371	strict_hit_has_rational_start	GPT Astra	50	5422		II-024,II-026
+372	astraNeg_involutive	GPT Astra	51	5456		II-009,II-016,II-017,II-025
+373	implication_contrapositive	GPT Astra	51	5459		II-009,II-016,II-017,II-025
+374	neg_literal_truth	GPT Astra	51	5463		II-009,II-016,II-017,II-025
+375	binary_cnf_satisfiable_iff_scc	GPT Astra	51	5468		II-009,II-016,II-017,II-025
+376	sparse_clause_force_slope	GPT Astra	52	5526		II-024,II-025,II-026
+377	sparse_clause_weight_lower_bound	GPT Astra	52	5533		II-024,II-025,II-026
+378	safe_majority_from_certified_parent	GPT Astra	52	5542		II-024,II-025,II-026
+379	q10_energy_truncation	GPT Astra	52	5549		II-024,II-025,II-026
+380	q10_gradient_term_range	GPT Astra	52	5560		II-024,II-025,II-026
+381	q10_degree_three_accumulator_safe	GPT Astra	52	5568		II-024,II-025,II-026
+382	finite_starts_miss_full_measure_open_set	GPT Astra	52	5576		II-024,II-025,II-026
+383	packed_parity_three_word_ops	GPT Astra	52	5604		II-024,II-025,II-026
+384	packed_xor_one_word_op	GPT Astra	52	5612		II-024,II-025,II-026
+385	tick_budget_linear_in_clauses	GPT Astra	52	5621		II-024,II-025,II-026
+386	tick_budget_linear_in_variables	GPT Astra	52	5626		II-024,II-025,II-026
+387	no_uniform_clause_only_budget	GPT Astra	52	5631		II-024,II-025,II-026
+388	equality_row_models_iff	GPT Astra	52	5640		II-024,II-025,II-026
+389	equality_row_has_no_pinned_column	GPT Astra	52	5646		II-024,II-025,II-026
+390	shared_clause_expectation	GPT Astra	53	5659		II-018,II-026
+391	shared_clause_agrees_for_distinct	GPT Astra	53	5671		II-018,II-026
+392	shared_total_expectation	GPT Astra	53	5675		II-018,II-026
+393	shared_gap_one_all_formulas	GPT Astra	53	5680		II-018,II-026
+394	force_lipschitz_by_incidence	GPT Astra	53	5697		II-018,II-026
+395	sparse_clause_degree_at_most_one	GPT Astra	53	5722		II-018,II-026
+396	astraEdge_unit_memory_ode	GPT Astra	53	5732		II-018,II-026
+397	astraEdge_constant_no_real_time_attraction	GPT Astra	53	5738		II-018,II-026
+398	failed_restart_lists_card	GPT Astra	54	5748		II-018,II-026
+399	simultaneous_finite_grid_hitting	GPT Astra	54	5754		II-018,II-026
+400	half_failure_grid_budget	GPT Astra	54	5768		II-018,II-026
+401	ordered_formula3_count	GPT Astra	54	5781		II-018,II-026
+402	formula3_nonuniform_seed_list	GPT Astra	54	5787		II-018,II-026
+403	astra_pin_endpoint	Sonnet	55	5810		II-015,II-017,II-026
+404	astra_decoder_exists	Sonnet	55	5824		II-015,II-017,II-026
+405	astraCube8_distinct	Sonnet	55	5832		II-015,II-017,II-026
+406	astraCube8_unsat	Sonnet	55	5834		II-015,II-017,II-026
+407	astraCube8_origin_energy	Sonnet	55	5838		II-015,II-017,II-026
+408	astra_gap_one_threshold_sharp	Sonnet	55	5845		II-015,II-017,II-026
+409	astra_energy_harmonic_coord	Sonnet	55	5852		II-015,II-017,II-026
+410	astra_energy_laplacian_zero	Sonnet	55	5858		II-015,II-017,II-026
+411	astra_energy_affine_coord	Sonnet	55	5864		II-015,II-017,II-026
+412	astra_energy_bilinear	Sonnet	55	5880		II-015,II-017,II-026
+413	astraGrid_base	Sonnet	55	5896		II-015,II-017,II-026
+414	astra_pair_flip_second_difference	Sonnet	55	5902		II-015,II-017,II-026
+415	astra_pair_flip_negative_curvature	Sonnet	55	5914		II-015,II-017,II-026
+416	astra_softmax_lower	Sonnet	55	5927		II-015,II-017,II-026
+417	astra_softmax_upper	Sonnet	55	5934		II-015,II-017,II-026
+418	astra_logb_pow8_self	Sonnet	55	5950		II-015,II-017,II-026
+419	astra_softmax_gap_eighth	Sonnet	55	5959		II-015,II-017,II-026
+420	astra_softmax_weights_sum_one	Sonnet	55	5971		II-015,II-017,II-026
+421	astra_weight_above_half	Sonnet	55	5979		II-015,II-017,II-026
+422	astra_weight_above_half_pow8	Sonnet	55	5983		II-015,II-017,II-026
+423	astra_floor_div_error	Sonnet	55	5988		II-015,II-017,II-026
+424	astra_shift10_error	Sonnet	55	6003		II-015,II-017,II-026
+425	astra_tovey_hall	Sonnet	55	6018		II-015,II-017,II-026
+426	layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing	ASI	56	6059	preserved/ASI_Answer_GroupA.md:377 | preserved/ASI_NP_Answers_Part_A.md:386	source/ledger infrastructure
+427	layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations	ASI	56	6083	preserved/ASI_Answer_GroupA.md:410 | preserved/ASI_NP_Answers_Part_A.md:419	source/ledger infrastructure
+428	layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise	ASI	56	6094	preserved/ASI_Answer_GroupA.md:428 | preserved/ASI_NP_Answers_Part_A.md:437	source/ledger infrastructure
+429	layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time	ASI	56	6115	preserved/ASI_Answer_GroupA.md:451 | preserved/ASI_NP_Answers_Part_A.md:460	source/ledger infrastructure
+430	layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero	ASI	56	6130	preserved/ASI_Answer_GroupA.md:470 | preserved/ASI_NP_Answers_Part_A.md:479	source/ledger infrastructure
+431	layer43_thm6_klee_minty_simplex_exponential_step_count	ASI	56	6145	preserved/ASI_Answer_GroupA.md:486 | preserved/ASI_NP_Answers_Part_A.md:495	source/ledger infrastructure
+432	layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin	ASI	56	6156	preserved/ASI_Answer_GroupA.md:499 | preserved/ASI_NP_Answers_Part_A.md:508	source/ledger infrastructure
+433	layer43_thm8_derived_euler_local_truncation_error_from_lipschitz	ASI	56	6164	preserved/ASI_Answer_GroupA.md:509 | preserved/ASI_NP_Answers_Part_A.md:518	source/ledger infrastructure
+434	layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap	ASI	56	6173	preserved/ASI_Answer_GroupA.md:521 | preserved/ASI_NP_Answers_Part_A.md:530	source/ledger infrastructure
+435	layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting	ASI	56	6190	preserved/ASI_Answer_GroupA.md:547 | preserved/ASI_NP_Answers_Part_A.md:556	source/ledger infrastructure
+436	layer43_thm11_unit_propagation_n_round_termination_bound	ASI	56	6221	preserved/ASI_Answer_GroupA.md:584 | preserved/ASI_NP_Answers_Part_A.md:593	source/ledger infrastructure
+437	layer43_thm12_batch1_derandomization_and_safety_grand_capstone	ASI	56	6228	preserved/ASI_Answer_GroupA.md:593 | preserved/ASI_NP_Answers_Part_A.md:602	source/ledger infrastructure
+438	astraB_xor_energy	GPT Astra	57	6246		II-015,II-018,II-026
+439	astraB_xor_ray	GPT Astra	57	6252		II-015,II-018,II-026
+440	astraB_xor_two_coordinate_plateau	GPT Astra	57	6256		II-015,II-018,II-026
+441	astraB_xor_diagonal_escape	GPT Astra	57	6262		II-015,II-018,II-026
+442	astraB_xor_ray_deriv	GPT Astra	57	6267		II-015,II-018,II-026
+443	astraB_xor_ray_flat_through_order_two	GPT Astra	57	6274		II-015,II-018,II-026
+444	astraB_xor_flow_threshold_separation	GPT Astra	57	6285		II-015,II-018,II-026
+445	astraB_face_distinct	GPT Astra	57	6295		II-015,II-018,II-026
+446	astraB_face_energy	GPT Astra	57	6297		II-015,II-018,II-026
+447	astraB_face_zero	GPT Astra	57	6303		II-015,II-018,II-026
+448	astraB_face_exact_width	GPT Astra	57	6307		II-015,II-018,II-026
+449	astraB_no_uniform_sqrt_face_tube	GPT Astra	57	6312		II-015,II-018,II-026
+450	astraB_satisfying_orthant_outside_eighth	GPT Astra	57	6332		II-015,II-018,II-026
+451	astraB_doubleParity_sat	GPT Astra	57	6345		II-015,II-018,II-026
+452	astraB_doubleParity_energy	GPT Astra	57	6347		II-015,II-018,II-026
+453	astraB_doubleParity_pair_obstruction	GPT Astra	57	6353		II-015,II-018,II-026
+454	astraB_doubleParity_balanced	GPT Astra	57	6359		II-015,II-018,II-026
+455	astraB_doubleParity_flow_never_hits	GPT Astra	57	6363		II-015,II-018,II-026
+456	astraB_redundant_clause_no_neutral_edge	GPT Astra	57	6367		II-015,II-018,II-026
+457	astraB_nonintegral_weight_force	GPT Astra	57	6375		II-015,II-018,II-026
+458	astraB_xor4_aux_split	GPT Astra	57	6385		II-015,II-018,II-026
+459	astraB_unverified_equality_removes_models	GPT Astra	57	6389		II-015,II-018,II-026
+460	astraB_soft_eq	GPT Astra	58	6400		II-020,II-024
+461	astraB_dual_log_scale_mismatch	GPT Astra	58	6404		II-020,II-024
+462	astraB_partition_floor	GPT Astra	58	6412		II-020,II-024
+463	astraB_soft_threshold_unreachable	GPT Astra	58	6416		II-020,II-024
+464	astraB_soft_at_zero	GPT Astra	58	6423		II-020,II-024
+465	astraB_partition_one_bad	GPT Astra	58	6429		II-020,II-024
+466	astraB_soft_repaired_trigger	GPT Astra	58	6441		II-020,II-024
+467	astraB_soft_decodes_formula	GPT Astra	58	6460		II-020,II-024
+468	astraB_soft_formula_sat_iff	GPT Astra	58	6473		II-020,II-024
+469	astraB_weights	GPT Astra	58	6493		II-020,II-024
+470	astraB_soft_path_derivative	GPT Astra	58	6501		II-020,II-024
+471	astraB_soft_gradient_flow_identity	GPT Astra	58	6520		II-020,II-024
+472	astraB_projected_descent	GPT Astra	58	6532		II-020,II-024
+473	astraB_soft_trigger_sharp	GPT Astra	58	6551		II-020,II-024
+474	astraB_power_support	GPT Astra	59	6574		II-015,II-018,II-026
+475	astraB_soft_mean_lower	GPT Astra	59	6581		II-015,II-018,II-026
+476	astraB_soft_doubleParity_origin	GPT Astra	59	6593		II-015,II-018,II-026
+477	astraB_soft_doubleParity_no_pair_descent	GPT Astra	59	6605		II-015,II-018,II-026
+478	astraB_bit_surjective	GPT Astra	60	6623		II-023,II-024,II-025,II-026
+479	astraB_defect_zero	GPT Astra	60	6625		II-023,II-024,II-025,II-026
+480	astraB_clause_quadratic	GPT Astra	60	6628		II-023,II-024,II-025,II-026
+481	astraB_formula_quadratic_GF2	GPT Astra	60	6652		II-023,II-024,II-025,II-026
+482	astraB_precision_over_word	GPT Astra	60	6664		II-023,II-024,II-025,II-026
+483	astraB_signed_nearest_q10	GPT Astra	60	6668		II-023,II-024,II-025,II-026
+484	astraB_signed_nearest_sharp	GPT Astra	60	6672		II-023,II-024,II-025,II-026
+485	astraB_threshold_requires_margin	GPT Astra	60	6675		II-023,II-024,II-025,II-026
+486	astraB_verlet_modified_invariant	GPT Astra	60	6686		II-023,II-024,II-025,II-026
+487	astraB_verlet_subcritical_weight	GPT Astra	60	6691		II-023,II-024,II-025,II-026
+488	astraB_verlet_physical_energy_rises	GPT Astra	60	6695		II-023,II-024,II-025,II-026
+489	astraB_raw_weight_update	GPT Astra	60	6699		II-023,II-024,II-025,II-026
+490	astraB_weight_offset_mismatch	GPT Astra	60	6702		II-023,II-024,II-025,II-026
+491	astraB_centered_weight_exact	GPT Astra	60	6705		II-023,II-024,II-025,II-026
+492	astraB_tied_dominant_weight	GPT Astra	60	6708		II-023,II-024,II-025,II-026
+493	astraB_uniform_drop_steps	GPT Astra	60	6712		II-023,II-024,II-025,II-026
+494	astraB_uniform_drop_forces_hit	GPT Astra	60	6721		II-023,II-024,II-025,II-026
+495	astraB_block_update	GPT Astra	61	6734		II-018,II-026
+496	astraB_block_strict_min	GPT Astra	61	6743		II-018,II-026
+497	astraB_trap_pack_injective	GPT Astra	61	6755		II-018,II-026
+498	astraB_nonempty_trap_energy	GPT Astra	61	6761		II-018,II-026
+499	astraB_nonempty_pattern_count	GPT Astra	61	6770		II-018,II-026
+500	astraB_parallel_orbit	GPT Astra	61	6774		II-018,II-026
+501	astraB_pair_escape	GPT Astra	61	6782		II-018,II-026
+502	astraB_dimension_degree_three	GPT Astra	61	6792		II-018,II-026
+503	astraB_trap_truth_table	GPT Astra	61	6818		II-018,II-026
+504	astraB_trap_bit_increase	GPT Astra	61	6821		II-018,II-026
+505	astraB_trapCopies_distinct	GPT Astra	61	6833		II-018,II-026
+506	astraB_trapCopies_energy	GPT Astra	61	6837		II-018,II-026
+507	astraB_trapCopies_satisfiable	GPT Astra	61	6846		II-018,II-026
+508	astraB_trapCopies_flip	GPT Astra	61	6851		II-018,II-026
+509	astraB_trapCopies_positive	GPT Astra	61	6862		II-018,II-026
+510	astraB_trapCopies_pattern_injective	GPT Astra	61	6871		II-018,II-026
+511	astraB_flatten_flip	GPT Astra	61	6877		II-018,II-026
+512	astraB_trapCopies_all_single_flips	GPT Astra	61	6884		II-018,II-026
+513	astraB_vertex_violation_sum	GPT Astra	61	6894		II-018,II-026
+514	astraB_spin_flip	GPT Astra	61	6902		II-018,II-026
+515	astraB_trapCopies_naive_rest	GPT Astra	61	6909		II-018,II-026
+516	astraB_trap_mixed_has_descent	GPT Astra	61	6921		II-018,II-026
+517	astraB_trapCopies_classify	GPT Astra	61	6925		II-018,II-026
+518	astraB_trapCopies_count_strict	GPT Astra	61	6957		II-018,II-026
+519	astraB_trapCopies_positive_iff	GPT Astra	61	6969		II-018,II-026
+520	astraB_trapCopies_count_nonsolutions	GPT Astra	61	6984		II-018,II-026
+521	astraB_cancel_real_force	GPT Astra	62	7015		II-024,II-025,II-026,II-028
+522	astraB_cancel_rust_tick	GPT Astra	62	7021		II-024,II-025,II-026,II-028
+523	astraB_rust_real_tick_mismatch	GPT Astra	62	7025		II-024,II-025,II-026,II-028
+524	astraB_pivot_restriction_gap	GPT Astra	62	7040		II-024,II-025,II-026,II-028
+525	astraB_pivot_corners_agree	GPT Astra	62	7045		II-024,II-025,II-026,II-028
+526	astraB_pivot_field_mismatch	GPT Astra	62	7049		II-024,II-025,II-026,II-028
+527	astraB_seed4128_initializes	GPT Astra	62	7072		II-024,II-025,II-026,II-028
+528	astraB_seed4128_first_tick	GPT Astra	62	7079		II-024,II-025,II-026,II-028
+529	astraB_euler_local_remainder	GPT Astra	63	7110		II-023,II-024,II-026
+530	astraB_expansive_euler_perturbation	GPT Astra	63	7136		II-023,II-024,II-026
+531	astraB_expansive_euler_power_two	GPT Astra	63	7142		II-023,II-024,II-026
+532	astraB_skew_two_det	GPT Astra	63	7145		II-023,II-024,II-026
+533	astraB_single_flip_clause_count	GPT Astra	63	7148		II-023,II-024,II-026
+534	astraB_first_moment_fixed_slack	GPT Astra	63	7155		II-023,II-024,II-026
+535	bset_pin_convex_combination	Sonnet	64	7169		II-024,II-025,II-026
+536	bset_decoder_zero_violations	Sonnet	64	7176		II-024,II-025,II-026
+537	bset_clause_zero_on_face	Sonnet	64	7194		II-024,II-025,II-026
+538	bsetCube7_distinct	Sonnet	64	7202		II-024,II-025,II-026
+539	bsetCube7_zero_set	Sonnet	64	7204		II-024,II-025,II-026
+540	bset_choose_two	Sonnet	64	7234		II-024,II-025,II-026
+541	bset_choose_three	Sonnet	64	7239		II-024,II-025,II-026
+542	bset_D3_closed_form	Sonnet	64	7246		II-024,II-025,II-026
+543	bset_formula_count	Sonnet	64	7253		II-024,II-025,II-026
+544	bset_xor_block_energy_even	Sonnet	64	7258		II-024,II-025,II-026
+545	bset_xor_block_energy_odd	Sonnet	64	7263		II-024,II-025,II-026
+546	bset_xor_mixed_difference	Sonnet	64	7269		II-024,II-025,II-026
+547	PolynomiallyBoundedPhysicalSystem.simulation_bound	Sonnet	64	7286		II-024,II-025,II-026
+548	bset_weight_complement_lt	Sonnet	64	7296		II-024,II-025,II-026
+549	bset_floor_margin	Sonnet	64	7307		II-024,II-025,II-026
+550	bset_rounded_shift_error	Sonnet	64	7310		II-024,II-025,II-026
+551	bset_skew_det_two	Sonnet	64	7322		II-024,II-025,II-026
+552	bset_euler_constants_splitting	Sonnet	64	7326		II-024,II-025,II-026
+553	bset_euler_constants_softmax	Sonnet	64	7329		II-024,II-025,II-026
+554	bset_gf2_row_substitution	Sonnet	64	7333		II-024,II-025,II-026
+555	bset_equivalence_pair_sound	Sonnet	64	7337		II-024,II-025,II-026
+556	bset_softmax_hasDerivAt	Sonnet	64	7344		II-024,II-025,II-026
+557	bset_gradient_flow_rate	Sonnet	64	7363		II-024,II-025,II-026
+558	bset_energy_coord_second_deriv_zero	Sonnet	64	7371		II-024,II-025,II-026
+559	bset_euler_local_error	Sonnet	64	7383		II-024,II-025,II-026
+560	bset_euler_local_error_lipschitz	Sonnet	64	7418		II-024,II-025,II-026
+561	bset_disjoint_union_traps	Sonnet	64	7428		II-024,II-025,II-026
+562	bset_orthant_not_in_eighth_tube	Sonnet	64	7486		II-024,II-025,II-026
+563	bset_first_moment_threshold	Sonnet	64	7498		II-024,II-025,II-026
+564	bset_memory_escape_time	Sonnet	64	7509		II-024,II-025,II-026
+565	bset_tautology_energy	Sonnet	64	7519		II-024,II-025,II-026
+566	bset_subst_preserves_distinct	Sonnet	64	7525		II-024,II-025,II-026
+567	bset_xor_block_sound_even	Sonnet	64	7538		II-024,II-025,II-026
+568	bset_xor_block_sound_odd	Sonnet	64	7543		II-024,II-025,II-026
+570	shield_at	GPT Astra	65	7559		II-014,II-026
+571	shield_distinct	GPT Astra	65	7563		II-014,II-026
+572	shield_sat	GPT Astra	65	7565		II-014,II-026
+573	shield_corner_clause	GPT Astra	65	7572		II-014,II-026
+574	shield_corner_energy	GPT Astra	65	7578		II-014,II-026
+575	shield_corner_slot	GPT Astra	65	7584		II-014,II-026
+576	shield_corner_margin	GPT Astra	65	7593		II-014,II-026
+577	shield_positive_basin	GPT Astra	65	7614		II-014,II-026
+578	shield_basin_energy	GPT Astra	65	7638		II-014,II-026
+579	flowCopies_at	GPT Astra	66	7670		II-018,II-026
+580	flowCopies_sat	GPT Astra	66	7677		II-018,II-026
+581	flowCopies_distinct	GPT Astra	66	7685		II-018,II-026
+582	flowCopies_clause	GPT Astra	66	7689		II-018,II-026
+583	flowCopies_energy	GPT Astra	66	7694		II-018,II-026
+584	flowCopies_force	GPT Astra	66	7700		II-018,II-026
+585	flowCopies_autonomous	GPT Astra	66	7716		II-018,II-026
+586	shield_flatten_preserving	GPT Astra	67	7746		II-018,II-026
+587	blockAvoid_volume	GPT Astra	67	7771		II-018,II-026
+588	shield_corner_volume	GPT Astra	67	7787		II-018,II-026
+589	shield_good_volume	GPT Astra	67	7792		II-018,II-026
+590	shield_fraction_power	GPT Astra	67	7804		II-018,II-026
+591	shield_basin_invariant	GPT Astra	68	7828		II-014,II-026
+592	shield_ever_hit_bound	GPT Astra	68	7854		II-014,II-026
+593	shield_refutes_half_volume	GPT Astra	68	7886		II-014,II-026
+594	shield_refutes_eighth	GPT Astra	68	7898		II-014,II-026
+595	shield_implication_vacuous	GPT Astra	68	7901		II-014,II-026
+596	shield_keystones_iff	GPT Astra	68	7905		II-014,II-026
+214	open_matter_033_flow_convergence_implies_PequalsNP	GPT Astra	68	7909		II-014,II-026
+597	shield_unit_snap	GPT Astra	69	7921		II-026
+598	shield_corner_holds	GPT Astra	69	7937		II-026
+599	shield_snap_orbit	GPT Astra	69	7946		II-026
+600	shield_dimension_schedule_obstruction	GPT Astra	69	7964		II-026
+601	shieldLift_at	GPT Astra	70	8021		II-014,II-026
+602	shieldLift_distinct	GPT Astra	70	8026		II-014,II-026
+603	shieldLift_no_repeated_clauses	GPT Astra	70	8030		II-014,II-026
+604	shieldLift_sat	GPT Astra	70	8042		II-014,II-026
+605	shieldLift_corner_force	GPT Astra	70	8048		II-014,II-026
+606	positive_corner_tube	GPT Astra	70	8080		II-014,II-026
+607	shieldLift_energy_floor	GPT Astra	70	8099		II-014,II-026
+608	shieldLift_unique_support	GPT Astra	70	8126		II-014,II-026
+609	flowCopies_unique_support	GPT Astra	70	8145		II-014,II-026
+610	phaseBox_volume	GPT Astra	71	8174		II-014,II-026
+611	phaseBox_amplification	GPT Astra	71	8177		II-014,II-026
+612	positive_corner_invariant	GPT Astra	71	8201		II-014,II-026
+613	shield_unique_support_half_failure	GPT Astra	71	8221		II-014,II-026
+614	soft_deriv_ratio	GPT Astra	72	8268		II-015,II-021,II-024,II-026
+615	soft_stationary_curvature	GPT Astra	72	8278		II-015,II-021,II-024,II-026
+616	soft_twin_distinct	GPT Astra	72	8308		II-015,II-021,II-024,II-026
+617	soft_twin_clause	GPT Astra	72	8313		II-015,II-021,II-024,II-026
+618	soft_twin_second	GPT Astra	72	8318		II-015,II-021,II-024,II-026
+619	soft_twin_inside	GPT Astra	72	8341		II-015,II-021,II-024,II-026
+620	soft_twin_direction_norm	GPT Astra	72	8346		II-015,II-021,II-024,II-026
+621	soft_twin_exceeds_claimed_curvature	GPT Astra	72	8349		II-015,II-021,II-024,II-026
+622	soft_twin_gradient_bound_fails	GPT Astra	72	8357		II-015,II-021,II-024,II-026
+623	twin_repetition_adds_constant	GPT Astra	72	8369		II-015,II-021,II-024,II-026
+624	twin_repetition_curvature	GPT Astra	72	8381		II-015,II-021,II-024,II-026
+625	soft_no_uniform_curvature_bound	GPT Astra	72	8391		II-015,II-021,II-024,II-026
+626	star_distinct	GPT Astra	73	8429		II-014,II-016,II-026
+627	star_sat	GPT Astra	73	8438		II-014,II-016,II-026
+628	star_energy	GPT Astra	73	8444		II-014,II-016,II-026
+629	star_top_energy	GPT Astra	73	8457		II-014,II-016,II-026
+630	star_pinned_floor	GPT Astra	73	8460		II-014,II-016,II-026
+631	star_strict_move_all_primary	GPT Astra	73	8470		II-014,II-016,II-026
+632	star_neutral_then_solve	GPT Astra	73	8480		II-014,II-016,II-026
+633	star_neutral_face	GPT Astra	73	8488		II-014,II-016,II-026
+634	shield_memory_geometric	GPT Astra	74	8503		II-014,II-026
+635	shield_full_state_limit	GPT Astra	74	8522		II-014,II-026
+636	shield_positive_wrong_basin	GPT Astra	74	8545		II-014,II-026
+637	shield_rest_fixed	GPT Astra	74	8562		II-014,II-026
+638	clauseEnergy_le_on_solutionBasin	Fable	75	8602		II-018,II-024,II-026
+639	eighth_tube_volume_lower_bound	Fable	75	8632		II-018,II-024,II-026
+640	softMax_shift_mono	Fable	75	8646		II-018,II-024,II-026
+641	softMax_lipschitz	Fable	75	8669		II-018,II-024,II-026
+642	softMax_potential_lipschitz_on_box	Fable	75	8682		II-018,II-024,II-026
+643	pair_flip_strict_decrease	Fable	75	8696		II-018,II-024,II-026
+644	symmetricF_energy	Fable	75	8717		II-018,II-024,II-026
+645	pair_flip_escapes_stuck_balanced_centroid	Fable	75	8732		II-018,II-024,II-026
+646	trap_release_time_logarithmic	Fable	75	8758		II-018,II-024,II-026
+647	trap_competing_weight_bound	Fable	75	8782		II-018,II-024,II-026
+648	keystone_reduces_to_per_epoch_drop	Fable	76	8810		II-015,II-016,II-024
+649	keystone_epochs_bounded_by_M_times_poly	Fable	76	8832		II-015,II-016,II-024
+650	softMax_dominant_weight_quantitative	Fable	76	8849		II-015,II-016,II-024
+651	saps_update_is_euler_step_of_memBounded	Fable	76	8869		II-015,II-016,II-024
+652	saps_decay_increment_ratio	Fable	76	8875		II-015,II-016,II-024
+653	L1_corner_threshold	Fable	76	8888		II-015,II-016,II-024
+654	astraCube8_energy_identically_one	Fable	77	8921		II-015,II-016,II-024
+655	per_epoch_drop_fails_on_unsat_cube	Fable	77	8930		II-015,II-016,II-024
+656	keystone_hypothesis_requires_satisfiability	Fable	77	8937		II-015,II-016,II-024
+657	keystone_hypothesis_fails_for_plain_flow_on_satisfiable	Fable	77	8951		II-015,II-016,II-024
+658	keystone_from_average_drop	Fable	77	8961		II-015,II-016,II-024
+659	keystone_epochs_from_average_drop	Fable	77	8973		II-015,II-016,II-024
+660	keystone_epochs_le_M_at_drop_one_eighth	Fable	77	8988		II-015,II-016,II-024
+661	average_drop_of_per_epoch_drop	Fable	77	8998		II-015,II-016,II-024
+662	doubleParity_all_pair_coefficients_vanish	Fable	77	9014		II-015,II-016,II-024
+663	doubleParity_diagonal_escape	Fable	77	9023		II-015,II-016,II-024
+664	pair_escape_not_universal_on_satisfiable	Fable	77	9033		II-015,II-016,II-024
+665	bset_expsum_symm_core	Sonnet	78	9050		II-020,II-021,II-024
+666	bset_lse_second_difference	Sonnet	78	9101		II-020,II-021,II-024
+667	bset_clause_slope_bound	Sonnet	78	9166		II-020,II-021,II-024
+668	bset_softmax_axis_lipschitz	Sonnet	78	9194		II-020,II-021,II-024
+669	bset_softmax_coordinate_second_difference	Sonnet	78	9213		II-020,II-021,II-024
+670	bset_lse_descent	Sonnet	78	9245		II-020,II-021,II-024
+671	bset_softmax_coordinate_descent	Sonnet	78	9331		II-020,II-021,II-024
+672	bset_softmax_coordinate_step_decrease	Sonnet	78	9367		II-020,II-021,II-024
+673	bset_softmax_second_difference_pow8	Sonnet	78	9386		II-020,II-021,II-024
+674	bset_lse_tangent_lower	Sonnet	78	9407		II-020,II-021,II-024
+675	bset_softmax_tangent_two_sided	Sonnet	78	9455		II-020,II-021,II-024
+676	bset_pin_step	Sonnet	78	9491		II-020,II-021,II-024
+677	bset_decode_list	Sonnet	78	9514		II-020,II-021,II-024
+678	bset_decode_correct	Sonnet	78	9542		II-020,II-021,II-024
+679	bset_sign_rounding_fails	Sonnet	78	9563		II-020,II-021,II-024
+680	degree_two_always_satisfiable	Fable	79	9597		II-015,II-017,II-021,II-024,II-026
+681	degree_two_decision_is_constant	Fable	79	9602		II-015,II-017,II-021,II-024,II-026
+682	ClauseSystem.mem_occ	Fable	79	9612		II-015,II-017,II-021,II-024,II-026
+683	sum_four_comb	Fable	79	9634		II-015,II-017,II-021,II-024,II-026
+684	wMixed_eq_weighted_sum	Fable	79	9639		II-015,II-017,II-021,II-024,II-026
+685	clauseMixed_eq_zero_of_not_mem	Fable	79	9646		II-015,II-017,II-021,II-024,II-026
+686	wMixed_eq_sum_over_occ	Fable	79	9664		II-015,II-017,II-021,II-024,II-026
+687	clauseMixed_closed_form_01	Fable	79	9673		II-015,II-017,II-021,II-024,II-026
+688	clauseMixed_closed_form_02	Fable	79	9691		II-015,II-017,II-021,II-024,II-026
+689	clauseMixed_closed_form_12	Fable	79	9709		II-015,II-017,II-021,II-024,II-026
+690	clauseMixed_closed_form_all_slots	Fable	79	9730		II-015,II-017,II-021,II-024,II-026
+691	slot_sum_single	Fable	79	9745		II-015,II-017,II-021,II-024,II-026
+692	force_bound_of_degree_clamp	Fable	79	9757		II-015,II-017,II-021,II-024,II-026
+693	force_lipschitz_of_degree_clamp	Fable	79	9794		II-015,II-017,II-021,II-024,II-026
+694	stiffness_constants_degree_three_clamp	Fable	79	9856		II-015,II-017,II-021,II-024,II-026
+695	flowCopies_parallel_escape	Fable	79	9878		II-015,II-017,II-021,II-024,II-026
+696	origin_force_at_least_eighth	Fable	79	9902		II-015,II-017,II-021,II-024,II-026
+697	origin_escape_time_order_epsilon	Fable	79	9914		II-015,II-017,II-021,II-024,II-026
+698	verletStep_invariant	Fable	79	9930		II-015,II-017,II-021,II-024,II-026
+699	verletStep_cfl_bounded	Fable	79	9939		II-015,II-017,II-021,II-024,II-026
+700	verlet_claimed_curvature_below_proved	Fable	79	9962		II-015,II-017,II-021,II-024,II-026
+701	verlet_proved_threshold_below_claimed	Fable	79	9978		II-015,II-017,II-021,II-024,II-026
+702	softSweep_decrease	Fable	80	10025		II-015,II-017,II-021,II-024
+703	softSweep_full_epoch_drop	Fable	80	10063		II-015,II-017,II-021,II-024
+704	softSweep_monotone	Fable	80	10072		II-015,II-017,II-021,II-024
+705	xorGadget_parity_barrier	Fable	80	10092		II-015,II-017,II-021,II-024
+706	one_lt_M_pow_eight	Fable	81	10125		II-020,II-024
+707	clauseEnergy_origin_eq_eighth	Fable	81	10133		II-020,II-024
+708	softmax_origin_sandwich	Fable	81	10141		II-020,II-024
+709	softmax_sublevel_does_not_bound_energy	Fable	81	10160		II-020,II-024
+710	softmax_sublevel_strictly_larger	Fable	81	10171		II-020,II-024
+711	softmax_bounds_max_not_sum	Fable	81	10182		II-020,II-024
+712	layer43_thm13_karloff_zwick_seven_eighths_deterministic_achievability_from_centroid	ASI	82	10212	preserved/ASI_Answer_GroupB.md:376	source/ledger infrastructure
+713	layer43_thm14_q51_np_verifier_witness_composition_polynomial_faithfulness	ASI	82	10227	preserved/ASI_Answer_GroupB.md:391	source/ledger infrastructure
+714	layer43_thm15_q52_decision_to_search_prefix_witness_construction	ASI	82	10243	preserved/ASI_Answer_GroupB.md:407	source/ledger infrastructure
+715	layer43_thm16_q54_box_clamp_overshoot_at_satisfying_boundary_sets_energy_zero	ASI	82	10259	preserved/ASI_Answer_GroupB.md:423	source/ledger infrastructure
+716	layer43_thm17_q59_energy_gated_swar_recombination_soundness	ASI	82	10276	preserved/ASI_Answer_GroupB.md:440	source/ledger infrastructure
+717	layer43_thm18_q64_four_stage_pipeline_composition_soundness	ASI	82	10290	preserved/ASI_Answer_GroupB.md:454	source/ledger infrastructure
+718	layer43_thm19_q67_continuous_unit_propagation_constant_force_boundary_arrival	ASI	82	10302	preserved/ASI_Answer_GroupB.md:466	source/ledger infrastructure
+719	layer43_thm20_q74_neutral_face_transverse_finite_time_landing	ASI	82	10323	preserved/ASI_Answer_GroupB.md:487	source/ledger infrastructure
+720	layer43_thm21_q75_off_diagonal_degree3_split_transfers_to_equal_copy_solution	ASI	82	10344	preserved/ASI_Answer_GroupB.md:509	source/ledger infrastructure
+721	layer43_thm22_q77_affine_gf2_pivot_reconstruction_quadratic_bit_cost	ASI	82	10360	preserved/ASI_Answer_GroupB.md:525	source/ledger infrastructure
+722	layer43_thm23_q78_active_variable_compaction_linear_in_clauses	ASI	82	10374	preserved/ASI_Answer_GroupB.md:539	source/ledger infrastructure
+723	layer43_thm24_degree_three_multilinear_taylor_exact_termination	ASI	82	10395	preserved/ASI_Answer_GroupB.md:560	source/ledger infrastructure
+724	layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence	ASI	82	10416	preserved/ASI_Answer_GroupB.md:581	source/ledger infrastructure
+725	layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation	ASI	82	10439	preserved/ASI_Answer_GroupB.md:604	source/ledger infrastructure
+726	layer43_thm27_total_nonzero_one_two_three_sparse_directions_linear_in_M	ASI	82	10455	preserved/ASI_Answer_GroupB.md:620	source/ledger infrastructure
+727	layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat	ASI	82	10470	preserved/ASI_Answer_GroupB.md:635	source/ledger infrastructure
+728	layer43_thm29_projectC_150_and_thread_655_milestone	ASI	82	10480	preserved/ASI_Answer_GroupB.md:645	source/ledger infrastructure
+729	layer43_thm30_the_150th_projectC_and_655th_thread_grand_capstone	ASI	82	10489	preserved/ASI_Answer_GroupB.md:654	source/ledger infrastructure
+730	bset_line_cubic	Sonnet	83	10538		II-015,II-017,II-024,II-025,II-026
+731	bset_cubic_coefficient_formula	Sonnet	83	10556		II-015,II-017,II-024,II-025,II-026
+732	bset_taylor_vanishing_implies_constant	Sonnet	83	10564		II-015,II-017,II-024,II-025,II-026
+733	bset_taylor_unsat_certificate	Sonnet	83	10575		II-015,II-017,II-024,II-025,II-026
+734	bset_taylor_dichotomy	Sonnet	83	10594		II-015,II-017,II-024,II-025,II-026
+735	bset_unit_clause_force	Sonnet	83	10620		II-015,II-017,II-024,II-025,II-026
+736	bset_unit_step_spin	Sonnet	83	10630		II-015,II-017,II-024,II-025,II-026
+737	bset_unit_iter_spin	Sonnet	83	10641		II-015,II-017,II-024,II-025,II-026
+738	bset_unit_propagation_arrives	Sonnet	83	10660		II-015,II-017,II-024,II-025,II-026
+739	bset_cyclic_implications_force_equal	Sonnet	83	10673		II-015,II-017,II-024,II-025,II-026
+740	bset_repeated_literal_idempotent	Sonnet	83	10699		II-015,II-017,II-024,II-025,II-026
+741	bset_active_variables_card_le	Sonnet	83	10705		II-015,II-017,II-024,II-025,II-026
+742	bset_total_memory_balance	Sonnet	83	10712		II-015,II-017,II-024,II-025,II-026
+743	bset_total_memory_clock	Sonnet	83	10718		II-015,II-017,II-024,II-025,II-026
+744	bset_epoch_count_bound	Sonnet	83	10724		II-015,II-017,II-024,II-025,II-026
+745	bset_restart_failure_bound	Sonnet	83	10736		II-015,II-017,II-024,II-025,II-026
+746	bset_or_clause_not_xor_definable	Sonnet	83	10755		II-015,II-017,II-024,II-025,II-026
+747	bset_clause_monomial_expansion	Sonnet	83	10762		II-015,II-017,II-024,II-025,II-026
+748	bset_energy_axis_second_difference_zero	Sonnet	83	10774		II-015,II-017,II-024,II-025,II-026
+749	bset_PL_fails_in_degree_two_class	Sonnet	83	10788		II-015,II-017,II-024,II-025,II-026
+750	astra43_clause_taylor	GPT Astra	84	10830		II-015
+751	astra43_weighted_taylor	GPT Astra	84	10839		II-015
+752	astra43_flat_implies_constant	GPT Astra	84	10853		II-015
+753	astra43_negative_order_to_zero	GPT Astra	84	10868		II-015
+754	astra43_threshold_drop	GPT Astra	84	10884		II-015
+755	astra43_unique_pair_nonzero	GPT Astra	84	10887		II-015
+756	astra43_incidence_budget	GPT Astra	84	10892		II-015
+757	astra43_guard_endpoints	GPT Astra	84	10907		II-015
+758	astra43_guard_three_flip_barrier	GPT Astra	84	10911		II-015
+759	astra43_guard_strict_neighbors	GPT Astra	84	10915		II-015
+760	astra43_guard_diagonal	GPT Astra	84	10921		II-015
+761	astra43_guard_diagonal_above_one	GPT Astra	84	10924		II-015
+762	astra43_xor_certificate_sound	GPT Astra	85	10957		II-009,II-017,II-024,II-025,II-028
+763	astra43_all_extracted_rows_preserve_solutions	GPT Astra	85	10971		II-009,II-017,II-024,II-025,II-028
+764	astra43_radix4_injective	GPT Astra	85	10982		II-009,II-017,II-024,II-025,II-028
+765	astra43_anf_or	GPT Astra	85	11003		II-009,II-017,II-024,II-025,II-028
+766	astra43_total_memory_balance	GPT Astra	85	11007		II-009,II-017,II-024,II-025,II-028
+767	astra43_memory_sum_derivative	GPT Astra	85	11012		II-009,II-017,II-024,II-025,II-028
+768	astra43_undamped_clock	GPT Astra	85	11018		II-009,II-017,II-024,II-025,II-028
+769	astra43_unit_force_cancellation	GPT Astra	85	11027		II-009,II-017,II-024,II-025,II-028
+770	astra43_dominant_unit_force	GPT Astra	85	11032		II-009,II-017,II-024,II-025,II-028
+771	astra43_two_disjoint_clause_PL_ratio	GPT Astra	85	11040		II-009,II-017,II-024,II-025,II-028
+772	astra43_decode_arbitrary_counter	GPT Astra	85	11058		II-009,II-017,II-024,II-025,II-028
+773	astra43_decode_below_one	GPT Astra	85	11094		II-009,II-017,II-024,II-025,II-028
+774	astra43_binary_padding	GPT Astra	85	11101		II-009,II-017,II-024,II-025,II-028
+775	astra43_unary_padding	GPT Astra	85	11103		II-009,II-017,II-024,II-025,II-028
+776	astra43_soft_total_threshold	GPT Astra	85	11107		II-009,II-017,II-024,II-025,II-028
+777	astra43_repaired_soft_gap	GPT Astra	85	11118		II-009,II-017,II-024,II-025,II-028
+778	astra43_ordered_sweep_stationary	GPT Astra	85	11143		II-009,II-017,II-024,II-025,II-028
+779	astra43_clause_mixed_absent_second	GPT Astra	85	11156		II-009,II-017,II-024,II-025,II-028
+780	astra43_mixed_unique_clause	GPT Astra	85	11170		II-009,II-017,II-024,II-025,II-028
+781	astra43_unique_pair_01	GPT Astra	85	11183		II-009,II-017,II-024,II-025,II-028
+783	wEnergy_update_exact	Fable	86	11209		II-015
+784	wGrad_eq_neg_force	Fable	86	11223		II-015
+785	wTriple_eq_weighted_sum	Fable	86	11237		II-015
+786	clauseTriple_closed_form	Fable	86	11245		II-015
+787	clauseTriple_eq_zero_of_not_mem	Fable	86	11262		II-015
+788	wTriple_const_of_clause_support	Fable	86	11286		II-015
+789	clauseMixed_symm	Fable	86	11296		II-015
+790	wMixed_ne_zero_of_unique_clause	Fable	86	11308		II-015
+791	wMixed_eq_zero_of_no_shared_clause	Fable	86	11331		II-015
+792	sharedPairs_card_le	Fable	86	11355		II-015
+793	sharedTriples_card_le	Fable	86	11367		II-015
+794	sparse_candidate_count	Fable	86	11376		II-015
+795	const_of_update_invariant	Fable	87	11402		II-015
+796	wGrad_update_self	Fable	87	11432		II-015
+797	wGrad_update_exact	Fable	87	11439		II-015
+798	wGrad_invariant_of_wMixed'_zero	Fable	87	11459		II-015
+799	wMixed'_update_self	Fable	87	11468		II-015
+800	wMixed'_update_diff_self	Fable	87	11474		II-015
+801	wMixed'_update_exact	Fable	87	11483		II-015
+802	wMixed'_invariant_of_wTriple'_zero	Fable	87	11502		II-015
+803	wEnergy_const_of_sparse_vanishing	Fable	87	11520		II-015
+804	sparse_coefficient_nonzero_of_positive_energy	Fable	87	11554		II-015
+805	one_sparse_descent	Fable	87	11572		II-015
+806	wEnergy_pair_update_exact	Fable	87	11587		II-015
+807	two_sparse_antipodal_descent	Fable	87	11611		II-015
+808	clauseEnergy_update_of_not_mem	Fable	88	11645		II-015,II-024
+809	exists_not_in_clause	Fable	88	11653		II-015,II-024
+810	wEnergy_triple_update_exact	Fable	88	11671		II-015,II-024
+811	three_sparse_descent	Fable	88	11712		II-015,II-024
+812	sparse_descent_exists	Fable	88	11742		II-015,II-024
+813	sparse_pigeonhole_drop	Fable	88	11771		II-015,II-024
+814	mem_touchedClauses	Fable	88	11793		II-015,II-024
+815	wEnergy_diff_eq_sum_over_touched	Fable	88	11801		II-015,II-024
+816	touched_card_le	Fable	88	11824		II-015,II-024
+817	clauseMixed_at_centroid	Fable	88	11845		II-015,II-024
+818	clauseMixed_abs_le_quarter	Fable	88	11856		II-015,II-024
+819	ClauseSystem.toGen_clauseEnergy	Fable	89	11894		II-023
+820	ClauseSystem.toGen_totalEnergy	Fable	89	11897		II-023
+821	GenClauseSystem.disjSum_clauseEnergy_inl	Fable	89	11910		II-023
+822	GenClauseSystem.disjSum_clauseEnergy_inr	Fable	89	11914		II-023
+823	GenClauseSystem.disjSum_totalEnergy	Fable	89	11920		II-023
+824	GenClauseSystem.disjSum_zero_energy_iff	Fable	89	11930		II-023
+825	GenClauseSystem.copies_totalEnergy	Fable	89	11954		II-023
+826	GenClauseSystem.substPivot_clauseEnergy	Fable	89	11970		II-023
+827	GenClauseSystem.substPivot_totalEnergy	Fable	89	11982		II-023
+828	recoveryChecker_geometry	GPT Astra	90	12011		II-025,II-026
+829	recoveryChecker_balanced	GPT Astra	90	12020		II-025,II-026
+830	recoveryChecker_block_step	GPT Astra	90	12036		II-025,II-026
+831	recoveryChecker_invariant	GPT Astra	90	12071		II-025,II-026
+832	recoveryChecker_basis_never_hits	GPT Astra	90	12088		II-025,II-026
+833	recoveryChecker_no_signed_average	GPT Astra	90	12123		II-025,II-026
+834	recoveryChecker_all_three_modes	GPT Astra	90	12159		II-025,II-026
+835	pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P	ASI	91	12192	preserved/ASI_NP_Sheet_003.md:172	source/ledger infrastructure
+836	pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost	ASI	91	12217	preserved/ASI_NP_Sheet_003.md:197	source/ledger infrastructure
+837	pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm	ASI	91	12238	preserved/ASI_NP_Sheet_003.md:218	source/ledger infrastructure
+838	pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero	ASI	91	12268	preserved/ASI_NP_Sheet_003.md:248	source/ledger infrastructure
+839	pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace	ASI	91	12295	preserved/ASI_NP_Sheet_003.md:274	source/ledger infrastructure
+840	pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound	ASI	91	12317	preserved/ASI_NP_Sheet_003.md:296	source/ledger infrastructure
+841	pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease	ASI	91	12334	preserved/ASI_NP_Sheet_003.md:313	source/ledger infrastructure
+842	pnp_theory_thm8_energy_descent_telescoping_bounds_total_epochs	ASI	91	12355	preserved/ASI_NP_Sheet_003.md:332	source/ledger infrastructure
+843	pnp_theory_thm9_zhegalkin_anf_cubic_boolean_polynomial_expansion	ASI	91	12374	preserved/ASI_NP_Sheet_003.md:351	source/ledger infrastructure
+844	pnp_theory_thm10_degree_three_variable_splitting_linear_size_bound	ASI	91	12386	preserved/ASI_NP_Sheet_003.md:363	source/ledger infrastructure
+845	pnp_theory_thm11_nullstellensatz_refutation_soundness	ASI	91	12399	preserved/ASI_NP_Sheet_003.md:376	source/ledger infrastructure
+846	pnp_theory_thm12_mixed_off_diagonal_hessian_entry_nonzero_in_interior	ASI	91	12416	preserved/ASI_NP_Sheet_003.md:393	source/ledger infrastructure
+847	pnp_theory_thm13_trace_zero_nonzero_frobenius_forces_strict_negative_eigenvalue	ASI	91	12433	preserved/ASI_NP_Sheet_003.md:410	source/ledger infrastructure
+848	pnp_theory_thm14_centroid_pure_3sat_hessian_curvature_lower_bound	ASI	91	12457	preserved/ASI_NP_Sheet_003.md:434	source/ledger infrastructure
+849	pnp_theory_thm15_dual_base_log_conductance_vs_polynomial_threshold	ASI	91	12468	preserved/ASI_NP_Sheet_003.md:445	source/ledger infrastructure
+850	pnp_theory_thm16_five_path_master_decision_router	ASI	91	12487	preserved/ASI_NP_Sheet_003.md:464	source/ledger infrastructure
+851	pnp_theory_thm17_harmonic_hessian_epoch_bound_to_one_eighth_basin	ASI	91	12516	preserved/ASI_NP_Sheet_003.md:493	source/ledger infrastructure
+852	pnp_theory_thm18_shared_bsd_and_pnp_linear_algebra_core	ASI	91	12531	preserved/ASI_NP_Sheet_003.md:507	source/ledger infrastructure
+853	pnp_theory_thm19_weighted_energy_below_one_eighth_forces_unweighted_rounding	ASI	91	12547	preserved/ASI_NP_Sheet_003.md:523	source/ledger infrastructure
+854	pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone	ASI	91	12563	preserved/ASI_NP_Sheet_003.md:539	source/ledger infrastructure
+855	bset_sum_sq_update	Sonnet	92	12599		II-015,II-024,II-025
+856	bset_radial_axis_second_difference	Sonnet	92	12611		II-015,II-024,II-025
+857	bset_radial_laplacian	Sonnet	92	12621		II-015,II-024,II-025
+858	bset_radial_axis_descent	Sonnet	92	12631		II-015,II-024,II-025
+859	bset_radial_no_interior_local_min	Sonnet	92	12644		II-015,II-024,II-025
+860	bset_energy_no_strict_local_min	Sonnet	92	12666		II-015,II-024,II-025
+861	bset_pair_negative_curvature	Sonnet	92	12680		II-015,II-024,II-025
+862	bset_pair_not_psd	Sonnet	92	12699		II-015,II-024,II-025
+863	levinStage_add_one	Sonnet	92	12718		II-015,II-024,II-025
+864	levinTotal_closed_form	Sonnet	92	12731		II-015,II-024,II-025
+865	bset_levin_total_le	Sonnet	92	12742		II-015,II-024,II-025
+866	bset_pow_clog_le	Sonnet	92	12745		II-015,II-024,II-025
+867	bset_levin_total_le_const_mul	Sonnet	92	12758		II-015,II-024,II-025
+868	bset_levin_displayed_equality_refuted	Sonnet	92	12769		II-015,II-024,II-025
+869	bset_hardware_simulation_quadratic	Sonnet	92	12776		II-015,II-024,II-025
+870	bset_hardware_cost_ge_size	Sonnet	92	12788		II-015,II-024,II-025
+871	bset_free_face_harmonic	Sonnet	92	12794		II-015,II-024,II-025
+872	bset_two_clause_xor	Sonnet	92	12801		II-015,II-024,II-025
+873	bset_circle_lift_nonzero	Sonnet	92	12805		II-015,II-024,II-025
+874	bset_xor_block_hessian_zero_positive_energy	Sonnet	92	12815		II-015,II-024,II-025
+875	bset_frobenius_trace	Sonnet	92	12826		II-015,II-024,II-025
+876	bset_pair_not_posSemidef	Sonnet	92	12831		II-015,II-024,II-025
+877	bset_nonconstructive_needs_correctness	Sonnet	92	12841		II-015,II-024,II-025
+879	np003_trace	GPT Astra	93	12857		II-014,II-015,II-025,II-028
+880	np003_frobenius	GPT Astra	93	12861		II-014,II-015,II-025,II-028
+881	np003_pair_curvature	GPT Astra	93	12866		II-014,II-015,II-025,II-028
+882	np003_hessian_not_psd	GPT Astra	93	12888		II-014,II-015,II-025,II-028
+883	np003_complementary_pair	GPT Astra	93	12897		II-014,II-015,II-025,II-028
+884	np003_guard_sum_budget	GPT Astra	93	12903		II-014,II-015,II-025,II-028
+885	np003_no_zero_phase_exclusion	GPT Astra	93	12911		II-014,II-015,II-025,II-028
+886	np003_power_wrong_sign	GPT Astra	93	12915		II-014,II-015,II-025,II-028
+900	np003_trace_zero_not_psd	GPT Astra	93	12923		II-014,II-015,II-025,II-028
+901	np003_trace_only_pair_counterexample	GPT Astra	93	12934		II-014,II-015,II-025,II-028
+902	np003_cubic_antipodal	GPT Astra	93	12938		II-014,II-015,II-025,II-028
+908	np003_phase_flip	GPT Astra	93	12943		II-014,II-015,II-025,II-028
+910	np003_shifted_eigenvalue	GPT Astra	93	12948		II-014,II-015,II-025,II-028
+903	np003_crt_table	GPT Astra	93	12962		II-014,II-015,II-025,II-028
+904	np003_crt_moduli	GPT Astra	93	12965		II-014,II-015,II-025,II-028
+905	np003_crt_word	GPT Astra	93	12971		II-014,II-015,II-025,II-028
+906	np003_crt_decode	GPT Astra	93	12974		II-014,II-015,II-025,II-028
+907	np003_crt_clause	GPT Astra	93	12990		II-014,II-015,II-025,II-028
+887	np003_energy_axis	GPT Astra	93	13005		II-014,II-015,II-025,II-028
+888	np003_hessian_diag	GPT Astra	93	13018		II-014,II-015,II-025,II-028
+889	np003_hessian_offdiag	GPT Astra	93	13022		II-014,II-015,II-025,II-028
+890	np003_hessian_symmetric	GPT Astra	93	13031		II-014,II-015,II-025,II-028
+891	np003_actual_hessian_not_psd	GPT Astra	93	13041		II-014,II-015,II-025,II-028
+892	np003_face_laplacian	GPT Astra	93	13048		II-014,II-015,II-025,II-028
+893	np003_flat_satisfiable	GPT Astra	93	13054		II-014,II-015,II-025,II-028
+894	np003_guard_face	GPT Astra	93	13070		II-014,II-015,II-025,II-028
+895	np003_no_witness_stop	GPT Astra	93	13091		II-014,II-015,II-025,II-028
+896	np003_no_constant_decider	GPT Astra	93	13096		II-014,II-015,II-025,II-028
+897	np003_quantifier_negation	GPT Astra	93	13103		II-014,II-015,II-025,II-028
+898	np003_guard_two_untouched	GPT Astra	93	13110		II-014,II-015,II-025,II-028
+899	np003_guard_no_uniform_aggregate	GPT Astra	93	13120		II-014,II-015,II-025,II-028
+909	np003_nine_pinned_barrier	GPT Astra	93	13144		II-014,II-015,II-025,II-028
+911	np003_shifted_axis_escape	GPT Astra	93	13164		II-014,II-015,II-025,II-028
+912	np003_actual_shifted_eigenvalue	GPT Astra	93	13176		II-014,II-015,II-025,II-028
+913	np003_layer_head_active	GPT Astra	94	13226		II-014
+914	np003_layer_propagates	GPT Astra	94	13231		II-014
+915	np003_layer_path_lower	GPT Astra	94	13237		II-014
+916	np003_layer_uniform	GPT Astra	94	13251		II-014
+917	np003_layered_escape_radius	GPT Astra	94	13262		II-014
+918	np003_layer_step_count	GPT Astra	94	13293		II-014
+919	np003_layer_occurrence_count	GPT Astra	94	13299		II-014
+920	np003_layer_degree_three	GPT Astra	94	13312		II-014
+921	np003_layer_literal_slots	GPT Astra	94	13317		II-014
+922	np003_layer_expected_barrier	GPT Astra	94	13328		II-014
+923	wEnergy_interp	Fable	95	13385		II-014,II-015,II-016,II-026
+924	convex_ge	Sheet/Sonnet	95	13394		II-014,II-015,II-016,II-026
+925	wEnergy_one	Sheet/Sonnet	95	13397		II-014,II-015,II-016,II-026
+926	wEnergy_ge_of_endpoints_one	Fable	95	13404		II-014,II-015,II-016,II-026
+927	wEnergy_ge_of_vertices	Fable	95	13420		II-014,II-015,II-016,II-026
+928	spinOf_update_true	Sheet/Sonnet	95	13463		II-014,II-015,II-016,II-026
+929	spinOf_update_false	Sheet/Sonnet	95	13470		II-014,II-015,II-016,II-026
+930	clauseEnergy_eq_one_of_not_clauseSat	Fable	95	13478		II-014,II-015,II-016,II-026
+931	one_le_totalEnergy_of_violated_vertex	Fable	95	13493		II-014,II-015,II-016,II-026
+932	one_le_totalEnergy_spinOf_of_not_satBy	Sheet/Sonnet	95	13502		II-014,II-015,II-016,II-026
+933	doubleXor_distinct	Sheet/Sonnet	95	13521		II-014,II-015,II-016,II-026
+934	doubleXor_satisfiable	Sheet/Sonnet	95	13526		II-014,II-015,II-016,II-026
+935	doubleXor_energy	Fable	95	13529		II-014,II-015,II-016,II-026
+936	doubleXor_interior_trap	Fable	95	13540		II-014,II-015,II-016,II-026
+937	flipTrap_distinct	Sheet/Sonnet	95	13576		II-014,II-015,II-016,II-026
+938	flipTrap_satisfiable	Sheet/Sonnet	95	13581		II-014,II-015,II-016,II-026
+939	flipTrap_solutions_far	Fable	95	13589		II-014,II-015,II-016,II-026
+940	trueSet_update_three_card_le	Fable	95	13593		II-014,II-015,II-016,II-026
+941	flipTrap_three_flips_all_violate	Fable	95	13617		II-014,II-015,II-016,II-026
+942	flipTrap_boundary_trap	Fable	95	13631		II-014,II-015,II-016,II-026
+943	cubeF_distinct	Sheet/Sonnet	96	13732		II-014,II-015,II-016,II-026
+944	cubeF_unsat	Sheet/Sonnet	96	13736		II-014,II-015,II-016,II-026
+945	cubeF_centroid_energy	Sheet/Sonnet	96	13738		II-014,II-015,II-016,II-026
+946	cubeF_box_min_one	Sheet/Sonnet	96	13743		II-014,II-015,II-016,II-026
+947	gap_one_threshold_sharp	Fable	96	13751		II-014,II-015,II-016,II-026
+948	totalEnergy_lipschitz_sup	Fable	96	13759		II-014,II-015,II-016,II-026
+949	spinOf_allFalse	Sheet/Sonnet	96	13779		II-014,II-015,II-016,II-026
+950	clauseEnergy_eq_zero_of_clauseSat	Fable	96	13783		II-014,II-015,II-016,II-026
+951	clauseEnergy_spinOf_eq_ite	Fable	96	13796		II-014,II-015,II-016,II-026
+952	flipTrap_cl_allFalse	Sheet/Sonnet	96	13807		II-014,II-015,II-016,II-026
+953	flipTrap_allFalse_energy	Fable	96	13818		II-014,II-015,II-016,II-026
+954	flipTrap_interior_point	Fable	96	13838		II-014,II-015,II-016,II-026
+955	flipTrap_interior_inBox	Sheet/Sonnet	96	13842		II-014,II-015,II-016,II-026
+956	flipTrap_interior_drop_small	Fable	96	13849		II-014,II-015,II-016,II-026
+957	flipTrap_interior_energy_ge	Fable	96	13902		II-014,II-015,II-016,II-026
+958	sparseDropConstant_false	Fable	96	13921		II-014,II-015,II-016,II-026
+959	spinOf_b7	Sheet/Sonnet	96	13941		II-014,II-015,II-016,II-026
+960	flipTrap_cl_b7	Sheet/Sonnet	96	13948		II-014,II-015,II-016,II-026
+961	flipTrap_wEnergy_allFalse	Sheet/Sonnet	96	13957		II-014,II-015,II-016,II-026
+962	flipTrap_wEnergy_b7	Sheet/Sonnet	96	13963		II-014,II-015,II-016,II-026
+963	weighted_escape_beats_sparse_trap	Fable	96	13974		II-014,II-015,II-016,II-026
+964	flipTrap_trap_general	Fable	97	14003		II-014,II-015
+965	trapCopies_satisfiable	Sheet/Sonnet	97	14038		II-014,II-015
+966	trapCopies_vertex_energy	Sheet/Sonnet	97	14053		II-014,II-015
+967	trapCopies_trapped	Fable	97	14067		II-014,II-015
+968	flipTrap_interior_witness	Fable	98	14136		II-014,II-026
+969	sparseDropSizeBound_false	Fable	98	14167		II-014,II-026
+970	no_decoding_threshold_above_one	Fable	98	14179		II-014,II-026
+971	wEnergy_lipschitz_sup	Fable	98	14187		II-014,II-026
+972	trapWeights_le_four	Sheet/Sonnet	98	14208		II-014,II-026
+973	flipTrap_weighted_interior_escape	Fable	98	14215		II-014,II-026
+974	frontier_map	Fable	98	14273		II-014,II-026
+975	inBox_update_three	Fable	99	14309		II-014,II-026
+976	sum_sq_le_card_of_inBox	Fable	99	14324		II-014,II-026
+977	sum_sq_eq_card_of_boolVertex	Fable	99	14333		II-014,II-026
+978	radial_shift_no_escape_at_vertex	Fable	99	14345		II-014,II-026
+979	flipTrap_radial_trap	Fable	99	14360		II-014,II-026
+980	radialBridge_mono	Sheet/Sonnet	99	14379		II-014,II-026
+981	totalEnergy_le_radialBridge	Sheet/Sonnet	99	14383		II-014,II-026
+982	radialBridge_eq_totalEnergy_of_boolVertex	Sheet/Sonnet	99	14391		II-014,II-026
+983	qr_bridge_answer	Fable	99	14402		II-014,II-026
+984	weightTrap_distinct	Sonnet	100	14441		II-014,II-026
+985	weightTrap_allFalse_holds	Sonnet	100	14447		II-014,II-026
+986	weightTrap_flip_cost_0	Sonnet	100	14455		II-014,II-026
+987	weightTrap_flip_cost_1	Sonnet	100	14460		II-014,II-026
+988	weightTrap_flip_cost_2	Sonnet	100	14465		II-014,II-026
+989	weightTrap_flip_cost	Sonnet	100	14470		II-014,II-026
+990	bool_eq_of_trueSet	Sonnet	100	14478		II-014,II-026
+991	weightTrap_flip_cost_general	Sonnet	100	14491		II-014,II-026
+992	weightTrap_vertex_ge	Sonnet	100	14537		II-014,II-026
+993	weightTrap_trap_general	Sonnet	100	14561		II-014,II-026
+994	weightTrap_wEnergy_vertex	Sonnet	100	14588		II-014,II-026
+995	weightedEscape_false	Sonnet	100	14604		II-014,II-026
+996	bset_min_eigenvalue_le_trace_div	Sonnet	101	14685		II-015
+997	bset_spectral_trace_neg	Sonnet	101	14699		II-015
+998	bset_shifted_spectrum	Sonnet	101	14710		II-015
+999	bset_trace_zero_nonzero_neg_eigenvalue	Sonnet	101	14722		II-015
+1000	mem_levinPairs	Sonnet	102	14747		II-025,II-027
+1001	levinSearch_sound	Sonnet	102	14760		II-025,II-027
+1002	levinSearch_none_of_no_witness	Sonnet	102	14771		II-025,II-027
+1003	levinStage_range	Sonnet	102	14782		II-025,II-027
+1004	levinFuel_closed	Sonnet	102	14795		II-025,II-027
+1005	levinFuel_eq_levinTotal	Sonnet	102	14805		II-025,II-027
+1006	levinPairs_length	Sonnet	102	14810		II-025,II-027
+1007	levinSearch_complete	Sonnet	102	14822		II-025,II-027
+1008	Tm1.head_dist	Sonnet	103	14869		II-025,II-027
+1009	Tm1.tape_unchanged_far	Sonnet	103	14883		II-025,II-027
+1010	Tm1.changed_cells_window	Sonnet	103	14899		II-025,II-027
+1011	Tm1.nonblank_window	Sonnet	103	14907		II-025,II-027
+1012	Tm1.window_card	Sonnet	103	14923		II-025,II-027
+1013	recovered_T0001_scaffold	Sonnet	104	14937		II-023,II-025,II-028
+1014	ConcreteClause3V.eval_mapVar	Sonnet	104	14963		II-023,II-025,II-028
+1015	ConcreteClause3V.mapVar_comp	Sheet/Sonnet	104	14966		II-023,II-025,II-028
+1016	ConcreteClause3V.mapVar_id	Sheet/Sonnet	104	14969		II-023,II-025,II-028
+1017	concreteClause3_equiv_eval	Sheet/Sonnet	104	14978		II-023,II-025,II-028
+1018	ConcreteClause3V.eval_inl	Sonnet	104	14983		II-023,II-025,II-028
+1019	ConcreteClause3V.eval_inr	Sheet/Sonnet	104	14986		II-023,II-025,II-028
+1020	classes_equal_iff_PequalsNP	Sonnet	104	14997		II-023,II-025,II-028
+1021	not_PequalsNP_iff_separating_language	Sonnet	104	15002		II-023,II-025,II-028
+1022	classes_differ_iff_not_PequalsNP	Sonnet	104	15009		II-023,II-025,II-028
+1023	open_matter_065_statement_implies_032	Sonnet	104	15022		II-023,II-025,II-028
+1024	xorGadget_energy_formula	Sonnet	104	15029		II-023,II-025,II-028
+1025	bset_xorGadget_centre_hessian_zero	Sonnet	104	15037		II-023,II-025,II-028
+1026	wEnergy_spinOf_eq_sum_viol	Fable	106	15075		II-014,II-016
+1027	violCard_le_wEnergy	Sheet/Sonnet	106	15083		II-014,II-016
+1028	wEnergy_le_cap_mul_violCard	Sheet/Sonnet	106	15089		II-014,II-016
+1029	spinOf_const_false	Sheet/Sonnet	106	15096		II-014,II-016
+1030	capTrap_zero	Sheet/Sonnet	106	15127		II-014,II-016
+1031	capTrap_guard	Sheet/Sonnet	106	15131		II-014,II-016
+1032	capTrap_distinct	Sheet/Sonnet	106	15146		II-014,II-016
+1155	capSol_satBy	Sheet/Sonnet	106	15176		II-014,II-016
+1033	capTrap_satisfiable	Sheet/Sonnet	106	15190		II-014,II-016
+1034	capTrap_viol_allFalse	Fable	106	15194		II-014,II-016
+1156	capRescued_card_budget	Codex	106	15215		II-014,II-016
+1035	capRescued_card_le	Fable	106	15252		II-014,II-016
+1036	capTrap_viol_card_ge	Fable	106	15259		II-014,II-016
+1037	capTrap_weighted_vertex_trap	Fable	106	15293		II-014,II-016
+1038	capTrap_box_trap	Sheet/Sonnet	107	15348		II-014,II-026
+1039	capTrap_vertex_total_energy	Sheet/Sonnet	107	15408		II-014,II-026
+1040	capTrap_interior_energy_ge	Fable	107	15415		II-014,II-026
+1041	capTrap_interior_weighted_drop_le	Fable	107	15433		II-014,II-026
+1042	exists_eps_for_cap	Fable	107	15494		II-014,II-026
+1043	weightedEscape_cap_false	Fable	107	15524		II-014,II-026
+1044	GenClauseSystem.copies_wEnergy	Fable	107	15561		II-014,II-026
+1045	boxSet_eq_pi	Sheet/Sonnet	107	15574		II-014,II-026
+1046	boxSet_convex_compact_zero	Fable	107	15581		II-014,II-026
+1047	usedVars_card_le	Fable	107	15595		II-014,II-026
+1048	totalEnergy_spinOf_eq_violCard	Sheet/Sonnet	107	15604		II-014,II-026
+1049	capX_val	Sheet/Sonnet	107	15608		II-014,II-026
+1050	capA_val	Sheet/Sonnet	107	15611		II-014,II-026
+1051	capB_val	Sheet/Sonnet	107	15614		II-014,II-026
+1052	capGuard_val	Sheet/Sonnet	107	15617		II-014,II-026
+1053	capRepair_x0	Sheet/Sonnet	107	15620		II-014,II-026
+1054	capRepair_x1	Sheet/Sonnet	107	15624		II-014,II-026
+1055	capRepair_x2	Sheet/Sonnet	107	15628		II-014,II-026
+1056	capRepair_a	Sheet/Sonnet	107	15632		II-014,II-026
+1057	capRepair_b	Sheet/Sonnet	107	15636		II-014,II-026
+1058	capGuard_ne_zero	Sheet/Sonnet	107	15640		II-014,II-026
+1059	capGuard_injective	Sheet/Sonnet	107	15648		II-014,II-026
+1060	capRepair_violSet	Sheet/Sonnet	107	15657		II-014,II-026
+1061	capRepair_viol_card	Sheet/Sonnet	107	15688		II-014,II-026
+1062	capTrap_weights_buy_nothing	Fable	107	15699		II-014,II-026
+1063	capTrap_viol_of_no_repair	Fable	108	15756		II-014,II-026
+1064	capTrap_no_simultaneous_descent	Fable	108	15787		II-014,II-026
+1065	hammingLe_allFalse_iff	Sheet/Sonnet	108	15815		II-014,II-026
+1066	simultaneousEscape_false	Fable	108	15841		II-014,II-026
+1067	affine_slot_count	Fable	108	15858		II-014,II-026
+1068	clauseEnergy_spinOf_congr_of_violSet	Fable	109	15894		II-014,II-026
+1069	capTrap_no_clause_energy_certificate	Fable	109	15918		II-014,II-026
+1070	no_clause_energy_certificate_exists	Fable	109	15945		II-014,II-026
+1071	pairCurvature_min	Codex	110	15970		II-015,II-023
+1072	pairCurvature_escape_iff	Codex	110	15975		II-015,II-023
+1073	vertexPartition_eq	Codex	110	15992		II-015,II-023
+1074	vertexPartition_lt_iff	Codex	110	16002		II-015,II-023
+1075	vertexPartition_decode	Codex	110	16010		II-015,II-023
+1076	vertexPartition_improving_move_iff	Codex	110	16018		II-015,II-023
+1077	binaryEnergy_partition	Codex	110	16032		II-015,II-023
+1078	binaryEnergy_softmax_lt_iff	Codex	110	16042		II-015,II-023
+1079	formula_softmax_vertex_lt_iff	Codex	110	16055		II-015,II-023
+1080	s111_dbScale_eq	Sheet/Sonnet	111	16139		II-019,II-020,II-021,II-023
+1081	s111_dbLam_eq	Sheet/Sonnet	111	16141		II-019,II-020,II-021,II-023
+1082	s111_dbKappa_eq	Sheet/Sonnet	111	16143		II-019,II-020,II-021,II-023
+1083	s111_kappa_scale	Fable	111	16147		II-019,II-020,II-021,II-023
+1084	s111_claim002_dbUniv_gauge_independent	Fable	111	16154		II-019,II-020,II-021,II-023
+1085	s111_claim002_dbUniv_normal_form	Fable	111	16163		II-019,II-020,II-021,II-023
+1086	s111_claim131_relative_gauge	Fable	111	16172		II-019,II-020,II-021,II-023
+1087	s111_dbLam_le_dbLam	Fable	111	16179		II-019,II-020,II-021,II-023
+1088	s111_dbLam_rpow_self	Fable	111	16187		II-019,II-020,II-021,II-023
+1089	s111_claim038_degree_invariant	Fable	111	16194		II-019,II-020,II-021,II-023
+1090	s111_claim142_radix_power_scaling	Fable	111	16202		II-019,II-020,II-021,II-023
+1091	s111_claim142_degree_invariant_under_radix	Fable	111	16212		II-019,II-020,II-021,II-023
+1092	s111_claim132_radix_flow	Fable	111	16226		II-019,II-020,II-021,II-023
+1093	s111_claim141_data_flow	Fable	111	16239		II-019,II-020,II-021,II-023
+1094	s111_claim141_data_scaled	Fable	111	16251		II-019,II-020,II-021,II-023
+1095	s111_claim132_radix_scaled	Fable	111	16257		II-019,II-020,II-021,II-023
+1096	s111_claim140_radix_data_conservation	Fable	111	16265		II-019,II-020,II-021,II-023
+1097	s111_claim140_displayed_defect	Fable	111	16273		II-019,II-020,II-021,II-023
+1098	s111_claim140_displayed_iff	Fable	111	16283		II-019,II-020,II-021,II-023
+1099	s111_claim140_displayed_false	Fable	111	16306		II-019,II-020,II-021,II-023
+1100	s111_claim153_dPhi_nonneg	Fable	111	16340		II-019,II-020,II-021,II-023
+1101	s111_claim153_dPhi_eq_zero_iff	Fable	111	16350		II-019,II-020,II-021,II-023
+1102	s111_claim138_sat_iff_dPhi_zero	Fable	111	16382		II-019,II-020,II-021,II-023
+1103	s111_claim154_height_coercive	Fable	111	16395		II-019,II-020,II-021,II-023
+1104	s111_claim154_zero_forces_unit_height	Fable	111	16403		II-019,II-020,II-021,II-023
+1105	s111_claim135_prime_channel_capacity	Fable	111	16410		II-019,II-020,II-021,II-023
+1106	s111_claim135_prime_channel_capacity_pos	Fable	111	16417		II-019,II-020,II-021,II-023
+1107	s111_claim136_bounded_quadratic_finite_search	Fable	111	16429		II-019,II-020,II-021,II-023
+1108	s111_claim137_manders_adleman_iff	Fable	111	16447		II-019,II-020,II-021,II-023
+1109	s111_claim104_primorial_lt_two_pow_64	Fable	111	16458		II-019,II-020,II-021,II-023
+1110	s111_claim122_crt_primorial_lift	Fable	111	16465		II-019,II-020,II-021,II-023
+1111	s111_dbZ_pos	Sheet/Sonnet	111	16508		II-019,II-020,II-021,II-023
+1112	s111_claim143_oplus_collapse	Fable	111	16515		II-019,II-020,II-021,II-023
+1113	s111_claim133_oplus_identity	Fable	111	16530		II-019,II-020,II-021,II-023
+1114	s111_claim144_sandwich	Fable	111	16560		II-019,II-020,II-021,II-023
+1115	s111_claim145_binary_carry	Fable	111	16577		II-019,II-020,II-021,II-023
+1116	s111_claim146_carry_defect_tendsto_zero	Fable	111	16585		II-019,II-020,II-021,II-023
+1117	s111_claim146_defect_below_eighth	Fable	111	16594		II-019,II-020,II-021,II-023
+1118	s111_claim150_gibbs_sum_one	Fable	111	16614		II-019,II-020,II-021,II-023
+1119	s111_claim158_gibbs_nonneg	Sheet/Sonnet	111	16619		II-019,II-020,II-021,II-023
+1120	s111_claim158_convex_combination_bound	Fable	111	16625		II-019,II-020,II-021,II-023
+1121	s111_claim147_softmax_sandwich	Fable	111	16638		II-019,II-020,II-021,II-023
+1122	s111_claim149_softmax_gradient	Fable	111	16674		II-019,II-020,II-021,II-023
+1123	s111_claim151_gibbs_max_ge	Fable	111	16713		II-019,II-020,II-021,II-023
+1124	s111_claim151_gibbs_gap_decay	Fable	111	16729		II-019,II-020,II-021,II-023
+1125	s111_wVar_eq_centered	Sheet/Sonnet	111	16752		II-019,II-020,II-021,II-023
+1126	s111_wVar_nonneg	Sheet/Sonnet	111	16773		II-019,II-020,II-021,II-023
+1127	s111_wVar_le_sum_sq	Sheet/Sonnet	111	16778		II-019,II-020,II-021,II-023
+1128	s111_wVar_le_quarter	Sheet/Sonnet	111	16783		II-019,II-020,II-021,II-023
+1129	s111_wVar_sub	Sheet/Sonnet	111	16792		II-019,II-020,II-021,II-023
+1130	s111_wVar_add	Sheet/Sonnet	111	16812		II-019,II-020,II-021,II-023
+1131	s111_claim159_cov_abs_le	Fable	111	16834		II-019,II-020,II-021,II-023
+1132	s111_claim159_cov_le_quarter	Fable	111	16845		II-019,II-020,II-021,II-023
+1133	s111_claim159_entrywise_hessian_bound	Fable	111	16855		II-019,II-020,II-021,II-023
+1134	s111_claim159_entrywise_bound_does_not_bound_operator_norm	Fable	111	16868		II-019,II-020,II-021,II-023
+1135	s111_claim105_sup_criterion_decides	Fable	111	16880		II-019,II-020,II-021,II-023
+1136	s111_claim105_sup_strictly_weaker_than_sum	Fable	111	16887		II-019,II-020,II-021,II-023
+1137	s111_claim134_tropical_objective_decides	Fable	111	16899		II-019,II-020,II-021,II-023
+1138	s111_claim134_tropical_objective_not_convex	Fable	111	16915		II-019,II-020,II-021,II-023
+1139	s111_claim156_energy_not_a_truth_table_functional	Fable	111	16928		II-019,II-020,II-021,II-023
+1140	s111_claim157_wide_center	Sheet/Sonnet	111	16947		II-019,II-020,II-021,II-023
+1141	s111_claim157_wide_swing	Fable	111	16955		II-019,II-020,II-021,II-023
+1142	s111_claim157_width_three_beats_width_N	Sheet/Sonnet	111	16973		II-019,II-020,II-021,II-023
+1143	s111_claim160_xor3_cnf_equiv	Fable	111	16981		II-019,II-020,II-021,II-023
+1144	s111_claim163_xor3_gf2_row	Fable	111	16989		II-019,II-020,II-021,II-023
+1145	s111_claim161_zhegalkin_lift	Fable	111	16996		II-019,II-020,II-021,II-023
+1146	s111_claim162_bounded_epochs_poly	Fable	111	17003		II-019,II-020,II-021,II-023
+1147	s111_claim164_wiring_linear	Fable	111	17010		II-019,II-020,II-021,II-023
+1148	capIdxNonempty	Fable	111	17021		II-019,II-020,II-021,II-023
+1149	s111_capstone_softmax_blind_at_cap_trap	Fable	111	17028		II-019,II-020,II-021,II-023
+1150	s111_capstone_gibbs_weights_blind_at_cap_trap	Fable	111	17039		II-019,II-020,II-021,II-023
+1151	s111_capstone_tropical_blind_at_cap_trap	Fable	111	17050		II-019,II-020,II-021,II-023
+1152	s111_capstone_no_dual_base_softmax_certificate	Fable	111	17064		II-019,II-020,II-021,II-023
+1153	s111_eureka_softmax_decides_3sat	Fable	111	17078		II-019,II-020,II-021,II-023
+1157	pnp_dualbase_dioph_thm1_variable_base_radix_scaling_and_degree_invariance	ASI	112	17112	preserved/ASI_NP_Sheet_005.md:204	source/ledger infrastructure
+1158	pnp_dualbase_dioph_thm2_dual_base_radix_data_conservation_pde	ASI	112	17132	preserved/ASI_NP_Sheet_005.md:229	source/ledger infrastructure
+1159	pnp_dualbase_dioph_thm3_tropical_homotopy_sandwich_and_one_eighth_defect_bound	ASI	112	17141	preserved/ASI_NP_Sheet_005.md:248	source/ledger infrastructure
+1160	pnp_dualbase_dioph_thm4_closed_form_dual_base_softmax_weight_normalization_and_o1_gradient	ASI	112	17161	preserved/ASI_NP_Sheet_005.md:277	source/ledger infrastructure
+1161	pnp_dualbase_dioph_thm5_multi_base_adelic_prime_channel_capacity_pos	ASI	112	17176	preserved/ASI_NP_Sheet_005.md:296	source/ledger infrastructure
+1162	pnp_dualbase_dioph_thm6_quartic_diophantine_sum_of_squares_boolean_and_sat_lock	ASI	112	17185	preserved/ASI_NP_Sheet_005.md:319	source/ledger infrastructure
+1163	pnp_dualbase_dioph_thm7_manders_adleman_two_variable_diophantine_modular_equivalence	ASI	112	17210	preserved/ASI_NP_Sheet_005.md:350	source/ledger infrastructure
+1164	pnp_dualbase_dioph_thm8_circle_method_major_arc_dominance_guarantees_solution	ASI	112	17217	preserved/ASI_NP_Sheet_005.md:363	source/ledger infrastructure
+1165	pnp_dualbase_dioph_thm9_abc_conjecture_bound_on_diophantine_square_part	ASI	112	17227	preserved/ASI_NP_Sheet_005.md:377	source/ledger infrastructure
+1166	pnp_dualbase_dioph_thm10_coercive_diophantine_height_zero_submanifold	ASI	112	17234	preserved/ASI_NP_Sheet_005.md:387	source/ledger infrastructure
+1167	pnp_dualbase_dioph_thm11_width_three_vs_width_n_centroid_gradient_separation	ASI	112	17242	preserved/ASI_NP_Sheet_005.md:408	source/ledger infrastructure
+1168	pnp_dualbase_dioph_thm12_tao_hq3_logarithmic_hessian_stiffness_at_b_eq_M_pow_8	ASI	112	17249	preserved/ASI_NP_Sheet_005.md:419	source/ledger infrastructure
+1169	pnp_dualbase_dioph_thm13_cook_hq9_linear_blueprint_wiring_complexity	ASI	112	17259	preserved/ASI_NP_Sheet_005.md:431	source/ledger infrastructure
+1170	pnp_dualbase_dioph_thm14_scholze_hq11_fifteen_prime_primorial_fits_in_u64	ASI	112	17267	preserved/ASI_NP_Sheet_005.md:442	source/ledger infrastructure
+1171	pnp_dualbase_dioph_thm15_williams_hq6_poly_beats_brute_force_at_n16	ASI	112	17271	preserved/ASI_NP_Sheet_005.md:448	source/ledger infrastructure
+1172	pnp_dualbase_dioph_thm16_razborov_hq4_four_cnf_clauses_collapse_to_one_gf2_row	ASI	112	17275	preserved/ASI_NP_Sheet_005.md:455	source/ledger infrastructure
+1173	pnp_dualbase_dioph_thm17_arora_barak_hq8_hybrid_gf2_and_wave_poly_bound	ASI	112	17284	preserved/ASI_NP_Sheet_005.md:466	source/ledger infrastructure
+1174	pnp_dualbase_dioph_thm18_mulmuley_hq5_cubic_anf_degree_bound_under_linear_change	ASI	112	17292	preserved/ASI_NP_Sheet_005.md:476	source/ledger infrastructure
+1175	pnp_dualbase_dioph_thm19_eighty_projectC_and_585_total_theorem_milestone	ASI	112	17296	preserved/ASI_NP_Sheet_005.md:481	source/ledger infrastructure
+1176	pnp_dualbase_dioph_thm20_the_80th_projectC_dualbase_and_diophantine_grand_capstone	ASI	112	17300	preserved/ASI_NP_Sheet_005.md:495	source/ledger infrastructure
+1177	capA_injective	Codex	113	17335		II-014,II-016
+1178	capPrepared_core	Codex	113	17342		II-014,II-016
+1179	capPrepared_violSet	Codex	113	17351		II-014,II-016
+1180	capPrepared_trueSet	Codex	113	17355		II-014,II-016
+1181	capSol_trueSet	Codex	113	17360		II-014,II-016
+1182	capSol_trueSet_card	Codex	113	17379		II-014,II-016
+1183	capTrap_solution_weight_lower	Codex	113	17385		II-014,II-016
+1184	capPrepared_solution_radius_iff	Codex	113	17410		II-014,II-016
+1185	capPrepared_one_step	Codex	113	17441		II-014,II-016
+1186	capTrap_radius_not_violation_function	Codex	113	17453		II-014,II-016
+1187	capPrepared_injective	Codex	113	17463		II-014,II-016
+1188	capTrap_plateau_exponential	Codex	113	17469		II-014,II-016
+1189	formula_full_hamming_ball_iff	Codex	113	17481		II-014,II-016
+1190	s114_upd_ne	Sheet/Sonnet	114	17549		II-015,II-018,II-026
+1191	s114_claim019_zero_energy_face	Fable	114	17553		II-015,II-018,II-026
+1192	s114_claim019_face_free_off_the_witnesses	Fable	114	17562		II-015,II-018,II-026
+1193	s114_claim019_face_one_free_coordinate	Fable	114	17570		II-015,II-018,II-026
+1194	s114_claim019_satisfiable_has_witness_face	Fable	114	17578		II-015,II-018,II-026
+1195	s114_claim055_gap_one_basin_strictly_wider	Fable	114	17593		II-015,II-018,II-026
+1196	s114_claim040_first_moment_criterion	Fable	114	17606		II-015,II-018,II-026
+1197	s114_claim040_first_moment_antitone_in_clauses	Fable	114	17615		II-015,II-018,II-026
+1198	s114_capTrap_energy_at_trap_eq_one	Fable	114	17632		II-015,II-018,II-026
+1199	s114_capTrap_gap_one_threshold_never_met	Fable	114	17641		II-015,II-018,II-026
+1200	s114_capstone_gap_one_decoder_does_not_defeat_the_trap	Fable	114	17662		II-015,II-018,II-026
+1201	s114_capTrap_satisfiable_and_stuck_at_one	Fable	114	17676		II-015,II-018,II-026
+1203	s115_claim085_totalEnergy_pure_second_derivative_zero	Fable	115	17757		II-015,II-024
+1204	s115_claim084_radial_shift_pure_second_derivative_eq_neg_lambda	Fable	115	17773		II-015,II-024
+1205	s115_claim100_harmonic_on_every_pinned_face	Fable	115	17795		II-015,II-024
+1206	s115_claim097_trace_zero_of_zero_diag	Fable	115	17808		II-015,II-024
+1207	s115_claim097_frobenius_trace_eq_sum_sq	Fable	115	17814		II-015,II-024
+1208	s115_sum_pair	Sheet/Sonnet	115	17823		II-015,II-024
+1209	s115_two_sparse_quadratic_form	Fable	115	17835		II-015,II-024
+1210	s115_claim099_two_sparse_negative_curvature	Fable	115	17852		II-015,II-024
+1211	s115_claim097_not_positive_semidefinite	Fable	115	17875		II-015,II-024
+1212	s115_claim101_two_clause_pair_is_exactly_xor	Fable	115	17886		II-015,II-024
+1213	s115_lin_lt_two_pow	Sheet/Sonnet	115	17890		II-015,II-024
+1214	s115_claim079_exponential_hardware_exceeds_every_fixed_polynomial	Fable	115	17907		II-015,II-024
+1216	s116_claim083_lift_amplitude_never_zero	Sheet/Sonnet	116	17970		II-015,II-026
+1217	s116_claim083_lift_into_box	Sheet/Sonnet	116	17974		II-015,II-026
+1218	s116_claim083_lift_covers_box	Sheet/Sonnet	116	17977		II-015,II-026
+1219	s116_claim083_circle_lift_decides_iff	Fable	116	17984		II-015,II-026
+1220	s116_claim080_negation_symmetric_energy	Fable	116	18000		II-015,II-026
+1221	s116_claim080_energy_constant_on_centroid_lines	Fable	116	18021		II-015,II-026
+1222	s116_totalEnergy_update2_bilinear	Fable	116	18061		II-015,II-026
+1223	s116_exact_single_move	Fable	116	18083		II-015,II-026
+1224	s116_exact_two_flip_identity	Fable	116	18101		II-015,II-026
+1225	s116_two_flip_escape_is_exactly_the_mixed_term	Fable	116	18117		II-015,II-026
+1226	s116_vertex_two_flip_feasible_and_exact	Fable	116	18141		II-015,II-026
+1227	layerTrap_distinct	Codex	124	18174		II-006,II-014,II-015,II-016
+1228	layerTrap_degree	Codex	124	18185		II-006,II-014,II-015,II-016
+1229	layerTrap_live	Codex	124	18211		II-006,II-014,II-015,II-016
+1230	layerTrap_solution_weight	Codex	124	18231		II-006,II-014,II-015,II-016
+1231	layerTrap_witness	Codex	124	18251		II-006,II-014,II-015,II-016
+1232	layerWitness_card	Codex	124	18259		II-006,II-014,II-015,II-016
+1233	layerTrap_origin_viol	Codex	124	18279		II-006,II-014,II-015,II-016
+1258	layerSuffix_endpoints	Codex	124	18293		II-006,II-014,II-015,II-016
+1259	layerSuffix_one_flip	Codex	124	18300		II-006,II-014,II-015,II-016
+1260	layerSuffix_viol	Codex	124	18315		II-006,II-014,II-015,II-016
+1234	vertex_drop_at_least_one	Codex	124	18339		II-006,II-014,II-015,II-016
+1235	vertex_descent_length_le	Codex	124	18346		II-006,II-014,II-015,II-016
+1236	vertex_subunit_iff_satBy	Codex	124	18364		II-006,II-014,II-015,II-016
+1237	sparse_box_subunit_iff	Codex	124	18381		II-006,II-014,II-015,II-016
+1238	capPrepared_box_escape_iff	Codex	124	18422		II-006,II-014,II-015,II-016
+1239	layerTrap_box_escape_iff	Codex	124	18428		II-006,II-014,II-015,II-016
+1240	box_min_half_approx_decides	Codex	124	18440		II-006,II-014,II-015,II-016
+1241	bounded_flip_keystone_false	Codex	124	18457		II-006,II-014,II-015,II-016
+1261	capTrap_energy_probability	Codex	124	18501		II-006,II-014,II-015,II-016
+1262	capTrap_dense_box_barrier	Codex	124	18519		II-006,II-014,II-015,II-016
+1263	capTrap_dense_box_escape_iff	Codex	124	18539		II-006,II-014,II-015,II-016
+1242	sevenClause_energy_exact	Codex	124	18566		II-006,II-014,II-015,II-016
+1243	sevenClause_flat_pair_faces	Codex	124	18571		II-006,II-014,II-015,II-016
+1244	sevenClause_diagonal_gain	Codex	124	18577		II-006,II-014,II-015,II-016
+1245	totalEnergy_update3_trilinear	Codex	124	18583		II-006,II-014,II-015,II-016
+1246	parityCycle_inconsistent	Codex	124	18610		II-006,II-014,II-015,II-016
+1247	tripleParity_uniform_pair_marginals	Codex	124	18616		II-006,II-014,II-015,II-016
+1248	parityCycle_local_global_gap	Codex	124	18623		II-006,II-014,II-015,II-016
+1249	assignment_extreme_iff	Codex	124	18636		II-006,II-014,II-015,II-016
+1250	assignment_integral_cost	Codex	124	18644		II-006,II-014,II-015,II-016
+1251	single_copy_link_not_affine	Codex	124	18655		II-006,II-014,II-015,II-016
+1252	cosine_lift_stationary_at_nonminimum	Codex	124	18665		II-006,II-014,II-015,II-016
+1253	countedEnergy_spec	Codex	124	18684		II-006,II-014,II-015,II-016
+1254	countedEnergy_formula	Codex	124	18692		II-006,II-014,II-015,II-016
+1255	quadraticTrajectory_solves	Codex	124	18703		II-006,II-014,II-015,II-016
+1256	quadraticEuler_exact_error	Codex	124	18707		II-006,II-014,II-015,II-016
+1257	quadraticEuler_block_lower	Codex	124	18719		II-006,II-014,II-015,II-016
+1264	skew_real_quadratic_zero	Codex	124	18734		II-006,II-014,II-015,II-016
+1265	skew_real_det_nonneg	Codex	124	18742		II-006,II-014,II-015,II-016
+1266	skew_real_det_odd	Codex	124	18760		II-006,II-014,II-015,II-016
+1267	distinct_prime_logs_no_common_return	Codex	124	18768		II-006,II-014,II-015,II-016
+1268	skew_four_det_pfaffian_square	Codex	124	18799		II-006,II-014,II-015,II-016
+1269	pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement	ASI	125	18825	preserved/ASI_Answer_GroupC.md:60 | preserved/ASI_NP_Sheet_006.md:169	source/ledger infrastructure
+1270	pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction	ASI	125	18838	preserved/ASI_Answer_GroupC.md:73 | preserved/ASI_NP_Sheet_006.md:187	source/ledger infrastructure
+1271	pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk	ASI	125	18844	preserved/ASI_Answer_GroupC.md:79 | preserved/ASI_NP_Sheet_006.md:202	source/ledger infrastructure
+1272	pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension	ASI	125	18852	preserved/ASI_Answer_GroupC.md:87 | preserved/ASI_NP_Sheet_006.md:226	source/ledger infrastructure
+1273	pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space	ASI	125	18868	preserved/ASI_Answer_GroupC.md:103 | preserved/ASI_NP_Sheet_006.md:248	source/ledger infrastructure
+1274	pnp_unified_thm6_krylov_orthogonal_saddle_deflation_cubic_step_cap	ASI	125	18882	preserved/ASI_Answer_GroupC.md:117 | preserved/ASI_NP_Sheet_006.md:271	source/ledger infrastructure
+1275	pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin	ASI	125	18890	preserved/ASI_Answer_GroupC.md:125 | preserved/ASI_NP_Sheet_006.md:284	source/ledger infrastructure
+1276	pnp_unified_thm8_segre_rank_one_quadratic_penalty_zero_iff	ASI	125	18899	preserved/ASI_Answer_GroupC.md:134 | preserved/ASI_NP_Sheet_006.md:298	source/ledger infrastructure
+1277	pnp_unified_thm14_single_reality_physical_to_clay_tm_composition	ASI	125	18918	preserved/ASI_Answer_GroupC.md:153 | preserved/ASI_NP_Sheet_006.md:391	source/ledger infrastructure
+1278	pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space	ASI	125	18929	preserved/ASI_Answer_GroupC.md:164 | preserved/ASI_NP_Sheet_006.md:416	source/ledger infrastructure
+1279	pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter	ASI	125	18935	preserved/ASI_Answer_GroupC.md:170 | preserved/ASI_NP_Sheet_006.md:424	source/ledger infrastructure
+1280	pnp_layer41_thm1_exact_segre_residual_four_term_decomposition	ASI	125	18962	preserved/ASI_Answer_GroupC.md:197 | preserved/ASI_NP_Sheet_007.md:201	source/ledger infrastructure
+1281	pnp_layer41_thm2_three_bit_segre_residual_triangle_inequality_bound	ASI	125	18981	preserved/ASI_Answer_GroupC.md:216 | preserved/ASI_NP_Sheet_007.md:223	source/ledger infrastructure
+1282	pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps	ASI	125	18994	preserved/ASI_Answer_GroupC.md:229 | preserved/ASI_NP_Sheet_007.md:240	source/ledger infrastructure
+1283	pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance	ASI	125	19001	preserved/ASI_Answer_GroupC.md:236 | preserved/ASI_NP_Sheet_007.md:257	source/ledger infrastructure
+1284	pnp_layer41_thm5_end_to_end_mu_two_segre_balance_to_one_eighth_sign_rounding	ASI	125	19015	preserved/ASI_Answer_GroupC.md:250 | preserved/ASI_NP_Sheet_007.md:273	source/ledger infrastructure
+1285	fable_q23_two_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y	ASI	125	19051	preserved/ASI_Answer_GroupC.md:286	source/ledger infrastructure
+1286	fable_q7_three_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y	ASI	125	19075	preserved/ASI_Answer_GroupC.md:310	source/ledger infrastructure
+1287	layer44_thm3_jq93_one_flip_plus_2sat_closure_solves_captrap_all_G	ASI	125	19114	preserved/ASI_Answer_GroupC.md:517	source/ledger infrastructure
+1288	layer44_thm4_fable_q3_q5_vertex_two_flip_drop_is_at_least_one_integer	ASI	125	19133	preserved/ASI_Answer_GroupC.md:536	source/ledger infrastructure
+1289	layer44_thm5_fable_q15_q16_vanishing_mixed_derivative_forces_overlapping_opposite_clause	ASI	125	19148	preserved/ASI_Answer_GroupC.md:551	source/ledger infrastructure
+1290	layer44_thm6_jq94_boolean_solution_is_exact_rank_one_feasible_in_pnp3	ASI	125	19159	preserved/ASI_Answer_GroupC.md:562	source/ledger infrastructure
+1291	cFive_distinct	Codex	126	19201		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1292	cFive_unsatisfiable	Codex	126	19205		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1293	cFive_local_marginals	Codex	126	19211		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1294	cFive_support_solves_local	Codex	126	19219		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1295	cFive_no_local_parities	Codex	126	19224		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1296	cResolve_three	Codex	126	19230		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1297	cResolve_no_binary	Codex	126	19234		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1298	cResolve_cancel_at_origin	Codex	126	19237		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1299	cSplit_single_copy	Codex	126	19249		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1300	cCos_stationary_on_face	Codex	126	19262		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1301	cCap_residual_iff	Codex	126	19270		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1302	cCap_core_slice	Codex	126	19292		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1303	cLayer_one_round_insufficient	Codex	126	19304		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1304	cGeometric_hit	Codex	126	19313		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1305	cLiftEnergy_exact	Codex	126	19349		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1306	cLiftSign_exact	Codex	126	19375		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1307	cAllFlip_linear	Codex	126	19384		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1308	cDirac_moments	Codex	126	19392		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1309	cDirac_sat	Codex	126	19399		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1310	cChained_round	Codex	126	19408		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1311	cChained_formula_decodes	Codex	126	19433		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1347	cTubeFeasible_iff_sat	Codex	126	19466		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1312	cClause_quarters	Codex	126	19489		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1313	cMixed_census	Codex	126	19529		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1314	cMixed_quarter_gap	Codex	126	19548		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1315	cMixed_cancellation	Codex	126	19566		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1316	cSingle_numerator	Codex	126	19583		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1317	cViolated_three_quarters	Codex	126	19604		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1318	cSigned_pair_integer	Codex	126	19620		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1319	cImprovement_requires_shared	Codex	126	19634		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1320	cBlocks_energy	Codex	126	19665		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1321	cBlocks_improvement_iff	Codex	126	19681		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1322	cBlocks_solution_iff	Codex	126	19686		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1323	cBlocks_one_block	Codex	126	19699		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1324	cBlocks_weight	Codex	126	19710		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1325	cCap_neutral_finish	Codex	126	19726		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1326	cCos_interior_chain	Codex	126	19731		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1327	cSegre_midpoint	Codex	126	19739		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1328	cNAE_pair_moment_from_counts	Codex	126	19745		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1329	cCap_direct_output	Codex	126	19750		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1330	cIncident_scan_scope	Codex	126	19762		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1331	cGlued_trap	Codex	126	19775		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1332	cAntipodal_centroid	Codex	126	19786		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1333	cCap_core_degree	Codex	126	19792		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1334	cIdentical_energy_vector	Codex	126	19838		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1335	cCap_neutral_path	Codex	126	19849		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1336	cLocal_table_size	Codex	126	19867		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1337	cLocal_joint_witness	Codex	126	19874		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1338	cBoolCoeff_large	Codex	126	19901		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1339	cBoolCoeff_eval	Codex	126	19916		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1340	cRadius_three_coefficients	Codex	126	19952		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1341	cRadius_three_oracle	Codex	126	19977		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1342	cRadius_three_query_count	Codex	126	19987		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1343	cRecoverCoeff_spec	Codex	126	20013		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1344	cRecover_energy	Codex	126	20032		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1345	cRadius_three_sat_iff	Codex	126	20045		II-004,II-006,II-007,II-014,II-015,II-016,II-020
+1348	pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape	ASI	127	20100	preserved/ASI_NP_Sheet_004.md:173	source/ledger infrastructure
+1349	pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature	ASI	127	20127	preserved/ASI_NP_Sheet_004.md:200	source/ledger infrastructure
+1350	pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold	ASI	127	20149	preserved/ASI_NP_Sheet_004.md:222	source/ledger infrastructure
+1351	pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance	ASI	127	20174	preserved/ASI_NP_Sheet_004.md:247	source/ledger infrastructure
+1352	pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression	ASI	127	20204	preserved/ASI_NP_Sheet_004.md:277	source/ledger infrastructure
+1353	pnp_rh_qudit_thm6_calogero_moser_rh_zero_repulsion_energy_pos	ASI	127	20221	preserved/ASI_NP_Sheet_004.md:294	source/ledger infrastructure
+1354	pnp_rh_qudit_thm7_all_base_crt_qudit_ring_isomorphism_card	ASI	127	20230	preserved/ASI_NP_Sheet_004.md:303	source/ledger infrastructure
+1355	pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M	ASI	127	20250	preserved/ASI_NP_Sheet_004.md:323	source/ledger infrastructure
+1356	pnp_rh_qudit_thm9_linfinity_succeeds_when_l1_sum_equals_100	ASI	127	20262	preserved/ASI_NP_Sheet_004.md:335	source/ledger infrastructure
+1357	pnp_rh_qudit_thm10_symplectic_energy_transfer_balance	ASI	127	20271	preserved/ASI_NP_Sheet_004.md:344	source/ledger infrastructure
+1358	pnp_rh_qudit_thm11_positive_dual_energy_lower_bound_certifies_unsat	ASI	127	20281	preserved/ASI_NP_Sheet_004.md:354	source/ledger infrastructure
+1359	pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat	ASI	127	20297	preserved/ASI_NP_Sheet_004.md:370	source/ledger infrastructure
+1360	pnp_rh_qudit_thm13_dynamic_gf2_rank_increments_bounded_by_N	ASI	127	20306	preserved/ASI_NP_Sheet_004.md:379	source/ledger infrastructure
+1361	pnp_rh_qudit_thm14_primorial_p6_and_p15_single_register_verification	ASI	127	20315	preserved/ASI_NP_Sheet_004.md:388	source/ledger infrastructure
+1362	pnp_rh_qudit_thm15_antipodal_nae3sat_first_order_cancels_while_hessian_doubles	ASI	127	20328	preserved/ASI_NP_Sheet_004.md:401	source/ledger infrastructure
+1363	pnp_rh_qudit_thm16_dual_base_log_primorial_channel_capacity_sum	ASI	127	20345	preserved/ASI_NP_Sheet_004.md:418	source/ledger infrastructure
+1364	pnp_rh_qudit_thm17_kasteleyn_skew_symmetric_pfaffian_square_positivity	ASI	127	20361	preserved/ASI_NP_Sheet_004.md:434	source/ledger infrastructure
+1365	pnp_rh_qudit_thm18_crt_parallel_qudit_step_efficiency	ASI	127	20372	preserved/ASI_NP_Sheet_004.md:445	source/ledger infrastructure
+1366	pnp_rh_qudit_thm19_sixty_projectC_theorem_milestone	ASI	127	20378	preserved/ASI_NP_Sheet_004.md:451	source/ledger infrastructure
+1367	pnp_rh_qudit_thm20_the_60th_projectC_rh_qudit_and_toroidal_grand_capstone	ASI	127	20386	preserved/ASI_NP_Sheet_004.md:459	source/ledger infrastructure
+1368	sheet004_prime_exponent	Codex	128	20422		II-015,II-023,II-025,II-028
+1369	sheet004_log_prime_product	Codex	128	20430		II-015,II-023,II-025,II-028
+1370	sheet004_nat_log_injective	Codex	128	20437		II-015,II-023,II-025,II-028
+1371	sheet004_integer_log_independent	Codex	128	20448		II-015,II-023,II-025,II-028
+1372	sheet004_rational_log_independent	Codex	128	20461		II-015,II-023,II-025,II-028
+1373	sheet004_missing_baker_prefactor	Codex	128	20481		II-015,II-023,II-025,II-028
+1374	sheet004_crt_coprime	Codex	128	20484		II-015,II-023,II-025,II-028
+1375	sheet004_crt_product	Codex	128	20488		II-015,II-023,II-025,II-028
+1376	sheet004_crt_polynomial_zero	Codex	128	20495		II-015,II-023,II-025,II-028
+1377	sheet004_word_product_overflow	Codex	128	20509		II-015,II-023,II-025,II-028
+1378	sheet004_margins_exact	Codex	128	20514		II-015,II-023,II-025,II-028
+1379	sheet004_block_det	Codex	128	20519		II-015,II-023,II-025,II-028
+1380	sheet004_block_congruence_det	Codex	128	20525		II-015,II-023,II-025,II-028
+1381	sheet004_height_one_counterexample	Codex	128	20531		II-015,II-023,II-025,II-028
+1382	sheet004_effective_log_gap	Codex	128	20538		II-015,II-023,II-025,II-028
+1383	sheet004_positive_repulsion_small_gap	Codex	128	20549		II-015,II-023,II-025,II-028
+1384	sheet004_orbit_continuous	Codex	128	20563		II-015,II-023,II-025,II-028
+1385	sheet004_time_lipschitz	Codex	128	20583		II-015,II-023,II-025,II-028
+1386	sheet004_haar_lipschitz	Codex	128	20593		II-015,II-023,II-025,II-028
+1387	sheet004_character_flow	Codex	128	20601		II-015,II-023,II-025,II-028
+1388	sheet004_haar_character	Codex	128	20611		II-015,II-023,II-025,II-028
+1389	sheet004_character_time	Codex	128	20617		II-015,II-023,II-025,II-028
+1390	sheet004_prime_torus_equidistribution	Codex	128	20645		II-015,II-023,II-025,II-028
+1391	sheet004_character_correlation	Codex	128	20674		II-015,II-023,II-025,II-028
+1392	sheet004_schur_skew	Codex	128	20720		II-015,II-023,II-025,II-028
+1393	sheet004_det_eq_pfaffian_sq	Codex	128	20735		II-015,II-023,II-025,II-028
+1394	sheet004_poisson_peak	Codex	128	20790		II-015,II-023,II-025,II-028
+1395	sheet004_poisson_probability	Codex	128	20794		II-015,II-023,II-025,II-028
+1396	sheet004_model_cubic_mass	Codex	128	20799		II-015,II-023,II-025,II-028
+1397	sheet004_wigner_ratio	Codex	128	20804		II-015,II-023,II-025,II-028
+1398	sheet004_wigner_mass_bound	Codex	128	20816		II-015,II-023,II-025,II-028
+1399	sheet004_weyl_mode	Codex	128	20829		II-015,II-023,II-025,II-028
+1400	sheet004_angular_derivatives	Codex	128	20846		II-015,II-023,II-025,II-028
+1401	sheet004_formula_angular_slice	Codex	128	20855		II-015,II-023,II-025,II-028
+1402	sheet004_clause_corner	Codex	128	20866		II-015,II-023,II-025,II-028
+1403	sheet004_even_coordinate	Codex	128	20882		II-015,II-023,II-025,II-028
+1404	sheet004_lift_mask	Codex	128	20903		II-015,II-023,II-025,II-028
+1405	sheet004_even_lift_pairs	Codex	128	20911		II-015,II-023,II-025,II-028
+1406	sheet004_even_energy_pair_sum	Codex	128	20930		II-015,II-023,II-025,II-028
+1407	sheet004_satisfiable_nae_pair_escape	Codex	128	20943		II-015,II-023,II-025,II-028
+1408	sheet004_even_radial_exact	Codex	128	20968		II-015,II-023,II-025,II-028
+1409	sheet004_nae_pair_quantitative	Codex	128	20986		II-015,II-023,II-025,II-028
+1410	sheet004_binary_certificate	Codex	128	21032		II-015,II-023,II-025,II-028
+1411	sheet004_rank_epochs	Codex	128	21048		II-015,II-023,II-025,II-028
+1412	sheet004_uniform_pass_fraction	Codex	128	21062		II-015,II-023,II-025,II-028
+1413	sheet004_constant_residue_pass	Codex	128	21068		II-015,II-023,II-025,II-028
+1414	sheet004_global_dual_unsat	Codex	128	21073		II-015,II-023,II-025,II-028
+1415	sheet004_angular_escape	Codex	128	21086		II-015,II-023,II-025,II-028
+1416	sheet004_trace_overlap	Codex	128	21093		II-015,II-023,II-025,II-028
+1417	sheet004_duplicate_trace	Codex	128	21101		II-015,II-023,II-025,II-028
+1418	sheet004_full_polarity_flat	Codex	128	21103		II-015,II-023,II-025,II-028
+1419	sheet004_full_polarity_no_descent	Codex	128	21108		II-015,II-023,II-025,II-028
+1420	sheet004_logbase_capacity	Codex	128	21112		II-015,II-023,II-025,II-028
+1421	sheet004_commensurate_period	Codex	128	21117		II-015,II-023,II-025,II-028
+1422	sheet004_period_scale	Codex	128	21129		II-015,II-023,II-025,II-028
+1423	sheet004_crt_isomorphism	Codex	128	21139		II-015,II-023,II-025,II-028
+1424	sheet004_crt_primes	Codex	128	21143		II-015,II-023,II-025,II-028
+1425	sheet004_round_not_necessary	Codex	128	21145		II-015,II-023,II-025,II-028
+1426	sheet004_formula_corner_derivative	Codex	128	21155		II-015,II-023,II-025,II-028
+1427	sheet004_corner_cases	Codex	128	21167		II-015,II-023,II-025,II-028
+1428	sheet004_trace_direction	Codex	128	21179		II-015,II-023,II-025,II-028
+1429	sheet004_trace_overlap_example	Codex	128	21185		II-015,II-023,II-025,II-028
+1431	sheet004_dot_xor	Codex	128	21203		II-015,II-023,II-025,II-028
+1432	sheet004_row_reduction	Codex	128	21223		II-015,II-023,II-025,II-028
+1433	sheet004_eliminate_one	Codex	128	21232		II-015,II-023,II-025,II-028
+1434	sheet004_gauss_correct	Codex	128	21269		II-015,II-023,II-025,II-028
+1435	sheet004_row_xor_bound	Codex	128	21317		II-015,II-023,II-025,II-028
+1436	sheet004_packed_xor_charge	Codex	128	21328		II-015,II-023,II-025,II-028
+1437	sheet004_square_xor_charge	Codex	128	21332		II-015,II-023,II-025,II-028
+1438	s117_violSet_eq_empty_iff	Sheet/Sonnet	117	21406		II-003,II-005,II-006,II-007,II-015,II-016
+1439	s117_violCard_eq_zero_iff	Sheet/Sonnet	117	21419		II-003,II-005,II-006,II-007,II-015,II-016
+1440	s117_momentBody_energy	Fable	117	21426		II-003,II-005,II-006,II-007,II-015,II-016
+1441	s117_momentBody_energy_nonneg	Fable	117	21436		II-003,II-005,II-006,II-007,II-015,II-016
+1442	s117_sat_iff_momentBody_zero	Fable	117	21445		II-003,II-005,II-006,II-007,II-015,II-016
+1443	s117_momentBody_convex	Fable	117	21487		II-003,II-005,II-006,II-007,II-015,II-016
+1444	s117_momentBody_energy_ge_min	Fable	117	21503		II-003,II-005,II-006,II-007,II-015,II-016
+1445	s117_momentBody_min_attained	Fable	117	21518		II-003,II-005,II-006,II-007,II-015,II-016
+1446	s117_flipOn_mem	Sheet/Sonnet	117	21536		II-003,II-005,II-006,II-007,II-015,II-016
+1447	s117_flipOn_not_mem	Sheet/Sonnet	117	21540		II-003,II-005,II-006,II-007,II-015,II-016
+1448	s117_holds_iff_trueSlots_nonempty	Sheet/Sonnet	117	21548		II-003,II-005,II-006,II-007,II-015,II-016
+1449	s117_viol_after_flip_iff	Fable	117	21558		II-003,II-005,II-006,II-007,II-015,II-016
+1450	s117_violated_repaired_of_touch	Fable	117	21584		II-003,II-005,II-006,II-007,II-015,II-016
+1451	s117_two_true_slots_survive_single_flip	Fable	117	21592		II-003,II-005,II-006,II-007,II-015,II-016
+1452	s117_critical_other_slots_false	Fable	117	21607		II-003,II-005,II-006,II-007,II-015,II-016
+1453	s117_no_critical_implies_strict_descent	Fable	117	21626		II-003,II-005,II-006,II-007,II-015,II-016
+1454	s117_strict_descent_everywhere_implies_sat	Fable	117	21649		II-003,II-005,II-006,II-007,II-015,II-016
+1455	s117_hammingLe_iff_disagree	Sheet/Sonnet	117	21674		II-003,II-005,II-006,II-007,II-015,II-016
+1456	s117_solution_differs_on_violated	Fable	117	21680		II-003,II-005,II-006,II-007,II-015,II-016
+1457	s117_mem_varsOf	Sheet/Sonnet	117	21691		II-003,II-005,II-006,II-007,II-015,II-016
+1458	s117_mem_occurrences	Sheet/Sonnet	117	21696		II-003,II-005,II-006,II-007,II-015,II-016
+1459	s117_violSet_subset_biUnion	Sheet/Sonnet	117	21701		II-003,II-005,II-006,II-007,II-015,II-016
+1460	s117_violCard_le_sum_occurrences	Sheet/Sonnet	117	21708		II-003,II-005,II-006,II-007,II-015,II-016
+1461	s117_every_solution_far	Fable	117	21717		II-003,II-005,II-006,II-007,II-015,II-016
+1462	s117_no_solution_within_radius	Fable	117	21730		II-003,II-005,II-006,II-007,II-015,II-016
+1463	s117_false_slot_flipped_satisfies	Fable	117	21742		II-003,II-005,II-006,II-007,II-015,II-016
+1464	s117_induced_binary_always_satisfiable	Fable	117	21759		II-003,II-005,II-006,II-007,II-015,II-016
+1465	s117_capstone_sat_is_linear_feasibility_over_a_convex_body	Fable	117	21782		II-003,II-005,II-006,II-007,II-015,II-016
+1466	s117_min_violCard_exists	Sheet/Sonnet	117	21792		II-003,II-005,II-006,II-007,II-015,II-016
+1467	s117_momentBody_isLeast	Fable	117	21801		II-003,II-005,II-006,II-007,II-015,II-016
+1468	s117_momentBody_energy_ge_one_of_unsat	Fable	117	21816		II-003,II-005,II-006,II-007,II-015,II-016
+1469	s117_half_precision_decides_sat	Fable	117	21834		II-003,II-005,II-006,II-007,II-015,II-016
+1470	s117_capstone_convex_program_with_unit_margin	Fable	117	21870		II-003,II-005,II-006,II-007,II-015,II-016
+1471	s117_cLiftEnergy_congr_on_slots	Fable	117	21899		II-003,II-005,II-006,II-007,II-015,II-016
+1472	s117_slotCoords_card_le	Sheet/Sonnet	117	21908		II-003,II-005,II-006,II-007,II-015,II-016
+1473	s117_capstone_objective_blind_outside_linear_many_coordinates	Fable	117	21930		II-003,II-005,II-006,II-007,II-015,II-016
+1474	ClauseJoin.models_join	Codex	131	21966		II-006,II-007,II-008,II-022,II-027
+1475	ClauseJoin.slot_mem_vars	Codex	131	21970		II-006,II-007,II-008,II-022,II-027
+1476	ClauseJoin.models_congr	Codex	131	21983		II-006,II-007,II-008,II-022,II-027
+1477	ClauseJoin.joinTables_mem	Codex	131	22005		II-006,II-007,II-008,II-022,II-027
+1478	ClauseJoin.table_exact	Codex	131	22012		II-006,II-007,II-008,II-022,II-027
+1479	ClauseJoin.root_decides	Codex	131	22065		II-006,II-007,II-008,II-022,II-027
+1480	ClauseJoin.table_card_le	Codex	131	22078		II-006,II-007,II-008,II-022,II-027
+1481	ClauseJoin.boundary_le_width	Codex	131	22098		II-006,II-007,II-008,II-022,II-027
+1482	ClauseJoin.candidate_bound	Codex	131	22110		II-006,II-007,II-008,II-022,II-027
+1483	ClauseJoin.chain_clauses	Codex	131	22139		II-006,II-007,II-008,II-022,II-027
+1484	ClauseJoin.chain_nodes	Codex	131	22144		II-006,II-007,II-008,II-022,II-027
+1485	ClauseJoin.decideSAT_spec	Codex	131	22152		II-006,II-007,II-008,II-022,II-027
+1486	ClauseJoin.table_le_peak	Codex	131	22164		II-006,II-007,II-008,II-022,II-027
+1487	ClauseJoin.candidates_of_peak	Codex	131	22167		II-006,II-007,II-008,II-022,II-027
+1488	ClauseJoin.table_full_iff	Codex	131	22184		II-006,II-007,II-008,II-022,II-027
+1489	ClauseMessages.run_exact	Codex	131	22216		II-006,II-007,II-008,II-022,II-027
+1490	ClauseMessages.root_decides	Codex	131	22223		II-006,II-007,II-008,II-022,II-027
+1491	joinGuard_distinct	Codex	131	22234		II-006,II-007,II-008,II-022,II-027
+1492	joinGuard_exponential_table	Codex	131	22238		II-006,II-007,II-008,II-022,II-027
+1493	radiusDiff_mem	Codex	132	22279		II-016
+1494	radius_toggle_erase	Codex	132	22282		II-016
+1495	radius_toggle_reach	Codex	132	22290		II-016
+1496	radiusConflict_none	Codex	132	22305		II-016
+1497	radiusConflict_some	Codex	132	22308		II-016
+1498	radiusSolve_exact	Codex	132	22322		II-016
+1499	radiusFullNodes_exact	Codex	132	22360		II-016
+1500	radiusSolve_nodes	Codex	132	22365		II-016
+1501	radiusSolve_nodes_of_failure	Codex	132	22378		II-016
+1502	radiusSolve_all	Codex	132	22393		II-016
+1503	radiusSolve_capPrepared	Codex	132	22398		II-016
+1504	radiusSolve_cap_full	Codex	132	22402		II-016
+1505	radiusSolve_energy_one	Codex	132	22409		II-016
+1506	radiusSolve_centers	Codex	132	22420		II-016
+1507	radiusSolve_centers_cost	Codex	132	22426		II-016
+1508	pnpChar_empty	Codex	133	22443		II-005,II-006
+1509	pnpChar_abs	Codex	133	22446		II-005,II-006
+1510	pnpToggle_involutive	Codex	133	22452		II-005,II-006
+1511	pnpChar_toggle	Codex	133	22456		II-005,II-006
+1512	pnpChar_orthogonal	Codex	133	22471		II-005,II-006
+1513	pnpChar_mean	Codex	133	22493		II-005,II-006
+1514	pnpMoment_inner_l1	Codex	133	22499		II-005,II-006
+1515	pnpMoment_inner_box	Codex	133	22538		II-005,II-006
+1516	pnpMoment_outer_box	Codex	133	22547		II-005,II-006
+1517	pnpMoment_vertex	Codex	133	22558		II-005,II-006
+1518	pnpAllSigns_empty	Codex	133	22567		II-005,II-006
+1519	pnpAllSigns_private_pivot	Codex	133	22571		II-005,II-006
+1520	pnpMoment_cube_of_allSigns	Codex	133	22590		II-005,II-006
+1521	pnpMoment_forbidden_cut	Codex	133	22628		II-005,II-006
+1522	pnpMoment_cube_iff_allSigns	Codex	133	22658		II-005,II-006
+1523	pnpCorrelation_vertex	Codex	133	22686		II-005,II-006
+1524	pnpCorrelation_mixture	Codex	133	22693		II-005,II-006
+1525	pnpCorrelation_image	Codex	133	22702		II-005,II-006
+1526	pnpLiftEnergy_stability	Codex	133	22711		II-005,II-006
+1527	pnpLowEnergy_relaxation_decides	Codex	133	22735		II-005,II-006
+1528	pnpRelaxed_min_precision	Codex	133	22755		II-005,II-006
+1530	pnpRelaxation_certificate_decides	Codex	133	22764		II-005,II-006
+1529	idsNoDupB_sound	Sonnet	133	22789		II-005,II-006
+1531	s134_hull_hasMargin_one	Fable	134	22864		II-003,II-005,II-006
+1532	s134_hasMargin_mono	Fable	134	22873		II-003,II-005,II-006
+1533	s134_hasMargin_antitone	Fable	134	22879		II-003,II-005,II-006
+1534	s134_margin_decides	Fable	134	22887		II-003,II-005,II-006
+1535	s134_decides_iff_hasMargin	Fable	134	22902		II-003,II-005,II-006
+1536	s134_margin_certificate_decides	Fable	134	22920		II-003,II-005,II-006
+1537	s134_repair_implies_hasMargin_half	Fable	134	22940		II-003,II-005,II-006
+1538	s134_witF_distinct	Sheet/Sonnet	134	22962		II-003,II-005,II-006
+1539	s134_witF_satisfiable	Sheet/Sonnet	134	22964		II-003,II-005,II-006
+1540	s134_witEmpty_mem_slots	Sheet/Sonnet	134	22970		II-003,II-005,II-006
+1541	s134_hull_empty_coord	Fable	134	22977		II-003,II-005,II-006
+1542	s134_margin_strictly_weaker_than_repair	Fable	134	22990		II-003,II-005,II-006
+1543	s134_body_min_le_iff_exists_assignment	Fable	134	23012		II-003,II-005,II-006
+1544	s134_energy_eq_sum_clause_probs	Fable	134	23032		II-003,II-005,II-006
+1545	s134_solution_mass_ge_one_sub_energy	Fable	134	23060		II-003,II-005,II-006
+1546	s134_conditioning_monovariant	Fable	134	23096		II-003,II-005,II-006
+1547	s134_capstone_one_inverse_polynomial_scalar	Fable	134	23174		II-003,II-005,II-006
+1548	s134_energy_chain_le	Sheet/Sonnet	134	23187		II-003,II-005,II-006
+1549	s134_decoder_correct	Fable	134	23201		II-003,II-005,II-006
+1550	s134_some_clause_violated_with_prob_ge_one_over_m	Fable	134	23225		II-003,II-005,II-006
+1551	layer45_thm1_jq59_jq61_captrap_energy_one_already_below_hastad_fraction_for_large_M	ASI	135	23270	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:212	source/ledger infrastructure
+1552	layer45_thm2_landing_port_X3_fractional_energy_drop_beats_hastad_seven_eighths	ASI	135	23290	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:232	source/ledger infrastructure
+1553	layer45_thm3_landing_port_X1_correlation_pinning_variance_drop_lower_bound	ASI	135	23319	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:261	source/ledger infrastructure
+1554	layer45_thm4_landing_port_X1_high_covariance_pinning_step_cap	ASI	135	23338	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:280	source/ledger infrastructure
+1555	layer45_thm5_bidirectional_rung_ladder_X1_to_X4_complete_chain	ASI	135	23362	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:304	source/ledger infrastructure
+1556	layer45_thm6_jq70_unpropagated_vertex_k_flip_stalls_on_captrap	ASI	135	23394	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:336	source/ledger infrastructure
+1557	layer45_thm7_jq93_one_flip_2sat_strictly_beats_unpropagated_k_flip_on_captrap	ASI	135	23407	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:349	source/ledger infrastructure
+1558	layer45_thm8_jq86_six_paths_converge_on_landing_port_X4	ASI	135	23421	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:363	source/ledger infrastructure
+1559	layer45_thm9_jq88_explicit_rational_parameters_zero_nonuniform_advice	ASI	135	23439	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:381	source/ledger infrastructure
+1560	layer45_thm10_jq89_certified_polylog_bit_precision_preserves_poly_bit_complexity	ASI	135	23456	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:398	source/ledger infrastructure
+1561	layer45_thm11_dual_base_log_pinning_count_bound	ASI	135	23468	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:410	source/ledger infrastructure
+1562	layer45_thm12_repository_2108_plus_relayed_milestone	ASI	135	23485	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:427	source/ledger infrastructure
+1563	layer45_thm13_jq67_small_instruction_register_tableau_size	ASI	135	23491	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:433	source/ledger infrastructure
+1564	layer45_thm14_jq69_four_by_four_skew_symmetric_pfaffian_square_nonneg	ASI	135	23502	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:444	source/ledger infrastructure
+1565	layer45_thm15_the_678th_thread_theorem_grand_bidirectional_rung_ladder_capstone	ASI	135	23514	preserved/ASI_Layer_045_Sheets_006_007_Preview.md:456	source/ledger infrastructure
+1566	l45_block_rows_satisfy	Codex	136	23558		II-017,II-018
+1567	l45_block_full_pairs	Codex	136	23561		II-017,II-018
+1568	l45_block_full_affine_span	Codex	136	23564		II-017,II-018
+1569	l45_block_statistics	Codex	136	23567		II-017,II-018
+1570	l45_prob_bounds	Codex	136	23572		II-017,II-018
+1571	l45_cost_nonneg	Codex	136	23583		II-017,II-018
+1572	l45_untouched_rows	Codex	136	23592		II-017,II-018
+1573	l45_product_law	Codex	136	23599		II-017,II-018
+1574	l45_pinned_support	Codex	136	23606		II-017,II-018
+1575	l45_pinned_product_normalized	Codex	136	23612		II-017,II-018
+1576	l45_untouched_card	Codex	136	23619		II-017,II-018
+1577	l45_sparse_obstruction	Codex	136	23627		II-017,II-018
+1578	l45_fraction_needs_many_pins	Codex	136	23649		II-017,II-018
+1579	l45_total_variance_binary	Codex	136	23655		II-017,II-018
+1580	l45_pair_independence_triple_failure	Codex	136	23664		II-017,II-018
+1581	l45_edge_pinning_lower	Codex	136	23673		II-017,II-018
+1582	l45_clause_covariance_requires_linear_pins	Codex	136	23685		II-017,II-018
+1583	l45_dimension_64	Codex	136	23689		II-017,II-018
+1584	l45_fixed_budget_asymptotic	Codex	136	23691		II-017,II-018
+1585	l45_relative_entropy_nonneg	Codex	136	23699		II-017,II-018
+1586	l45_gibbs_variational	Codex	136	23717		II-017,II-018
+1587	l45_cross_block_independence	Codex	136	23743		II-017,II-018
+1588	l45_projection_orthogonal	Codex	136	23766		II-017,II-018
+1589	l45_weighted_variance_drop	Codex	136	23771		II-017,II-018
+1590	l45_parity_clause_counterexample	Codex	136	23783		II-017,II-018
+1591	l45_NAE_distinct	Codex	136	23797		II-017,II-018
+1592	l45_NAE_all_samples_satisfy	Codex	136	23801		II-017,II-018
+1593	l45_gap_decider	Codex	136	23814		II-017,II-018
+1594	l45_actual_cap_fraction	Codex	136	23826		II-017,II-018
+1595	l45_NAE_pair_rounding	Codex	136	23834		II-017,II-018
+1596	l45_triples_are_small	Codex	137	23862		II-017,II-018
+1597	l45_packing_signs	Codex	137	23865		II-017,II-018
+1598	l45_packing_symmetry	Codex	137	23881		II-017,II-018
+1599	l45_packed_moment_realizable	Codex	137	23921		II-017,II-018
+1600	l45_packed_objective	Codex	137	23964		II-017,II-018
+1601	l45_parity_packing_gain	Codex	137	24006		II-017,II-018
+1602	l45_greedy_spec	Codex	137	24027		II-017,II-018
+1603	l45_cover_card	Codex	137	24072		II-017,II-018
+1604	l45_hits_shrink	Codex	137	24078		II-017,II-018
+1605	l45_degree_cover	Codex	137	24096		II-017,II-018
+1606	l45_bias_unique	Codex	137	24111		II-017,II-018
+1607	l45_greedy_fraction_or_backdoor	Codex	137	24121		II-017,II-018
+1608	l45_bounded_occurrence_advantage	Codex	137	24147		II-017,II-018
+1609	l45_restriction_equivalence	Codex	137	24162		II-017,II-018
+1610	l45_backdoor_branches	Codex	137	24175		II-017,II-018
+1611	l45_mixed_objective	Codex	137	24183		II-017,II-018
+1612	l45_mixed_packing_gain	Codex	137	24217		II-017,II-018
+1613	l45_full_gain_solves	Codex	137	24233		II-017,II-018
+1614	l45_affine_falsifies_iff	Codex	138	24262		II-012,II-017,II-018
+1615	l45_affine_fiber_cost	Codex	138	24270		II-012,II-017,II-018
+1616	l45_affine_total_cost	Codex	138	24284		II-012,II-017,II-018
+1617	l45_affine_expected_cost	Codex	138	24295		II-012,II-017,II-018
+1618	l45_affine_round_le	Codex	138	24308		II-012,II-017,II-018
+1619	l45_rows_local	Codex	139	24331		II-018
+1620	l45_pin_count_partition	Codex	139	24337		II-018
+1621	l45_single_pin_covariance	Codex	139	24347		II-018
+1622	l45_local_edge_bound	Codex	139	24350		II-018
+1623	l45_sharp_covariance_necessary	Codex	139	24373		II-018
+1624	l45_two_stage_rows	Codex	139	24386		II-018
+1625	l45_two_stage_cost	Codex	139	24401		II-018
+1626	l45_pin_budget_iff	Codex	139	24421		II-018
+1627	S140_pos	Sheet/Sonnet	140	24512		II-014,II-021,II-024,II-026
+1628	term140_deriv	Sheet/Sonnet	140	24517		II-014,II-021,II-024,II-026
+1629	S140_deriv	Sheet/Sonnet	140	24524		II-014,II-021,II-024,II-026
+1630	P140_deriv	Sheet/Sonnet	140	24534		II-014,II-021,II-024,II-026
+1631	g140_deriv	Sheet/Sonnet	140	24544		II-014,II-021,II-024,II-026
+1632	D140_deriv	Sheet/Sonnet	140	24553		II-014,II-021,II-024,II-026
+1633	D140_deriv_le	Sheet/Sonnet	140	24558		II-014,II-021,II-024,II-026
+1634	s140_lse_smooth	Sheet/Sonnet	140	24574		II-014,II-021,II-024,II-026
+1635	s140_axis_potential_eq	Sheet/Sonnet	140	24629		II-014,II-021,II-024,II-026
+1636	s140_axis_descent	Sheet/Sonnet	140	24651		II-014,II-021,II-024,II-026
+1637	s140_softmax_second_difference_quarter	Sheet/Sonnet	140	24667		II-014,II-021,II-024,II-026
+1638	s140_claimed_curvature_holds	Sheet/Sonnet	140	24682		II-014,II-021,II-024,II-026
+1639	s141_productWeight_nonneg	Sheet/Sonnet	141	24705		II-005
+1640	s141_prod_ite_mem	Sheet/Sonnet	141	24714		II-005
+1641	s141_productWeight_moment	Fable	141	24725		II-005
+1642	s141_box_lift_in_momentBody	Fable	141	24750		II-005
+1643	s141_box_energy_is_body_energy	Fable	141	24766		II-005
+1644	s141_centroid_in_body	Fable	141	24774		II-005
+1645	s141_body_segment_descent	Fable	141	24789		II-005
+1646	s141_body_local_min_is_global	Fable	141	24801		II-005
+1647	s141_fractional_implies_hasMargin	Fable	141	24818		II-005
+1648	s141_capstone_unified_picture	Fable	141	24835		II-005
+1649	pnp_unified_thm9_degree_three_krylov_hardware_tensor_turing_simulation_bound	ASI	142	24853	preserved/ASI_NP_Sheet_006.md:322	source/ledger infrastructure
+1650	pnp_unified_thm10_variable_base_annealing_homotopy_endpoint_interpolation	ASI	142	24862	preserved/ASI_NP_Sheet_006.md:333	source/ledger infrastructure
+1651	pnp_unified_thm11_dual_base_log_monomial_dimension_vs_brute_force	ASI	142	24876	preserved/ASI_NP_Sheet_006.md:356	source/ledger infrastructure
+1652	pnp_unified_thm12_cubic_monomial_space_smaller_than_boolean_cube_at_n15	ASI	142	24893	preserved/ASI_NP_Sheet_006.md:377	source/ledger infrastructure
+1653	pnp_unified_thm13_cubic_monomial_compression_at_n64	ASI	142	24897	preserved/ASI_NP_Sheet_006.md:383	source/ledger infrastructure
+1654	pnp_unified_thm15_three_way_equivalence_diophantine_toroidal_and_segre	ASI	142	24901	preserved/ASI_NP_Sheet_006.md:404	source/ledger infrastructure
+1704	Sheet006.pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter	ASI	142	24908		source/ledger infrastructure
+1655	pnp_unified_thm18_seven_historical_barriers_deconstructed_count	ASI	142	24922	preserved/ASI_NP_Sheet_006.md:440	source/ledger infrastructure
+1656	pnp_unified_thm19_one_hundred_projectC_and_605_total_theorem_milestone	ASI	142	24926	preserved/ASI_NP_Sheet_006.md:445	source/ledger infrastructure
+1657	pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone	ASI	142	24930	preserved/ASI_NP_Sheet_006.md:453	source/ledger infrastructure
+1658	s006_source_polynomial	Codex	143	24978		II-019
+1659	s006_fold_box	Codex	143	24985		II-019
+1660	s006_fold_factor	Codex	143	24990		II-019
+1661	s006_fold_identity	Codex	143	24995		II-019
+1662	s006_local_gap	Codex	143	25006		II-019
+1663	s006_unary_on_clause	Codex	143	25013		II-019
+1664	s006_weight_positive	Codex	143	25020		II-019
+1665	s006_gap_from_fold	Codex	143	25025		II-019
+1666	s006_decode_below_eleven	Codex	143	25048		II-019
+1667	s006_origin	Codex	143	25057		II-019
+1668	s006_threshold_sharp	Codex	143	25060		II-019
+1669	s006_gap_from_boolean_min	Codex	143	25064		II-019
+1670	s006_sat_iff_below_eleven	Codex	143	25073		II-019
+1671	s006_corner_cost	Codex	143	25088		II-019
+1672	s006_orthogonal_direction_cap	Codex	143	25100		II-019
+1673	s006_group_coeff	Codex	144	25112		II-002,II-012
+1674	s006_constant_coeff	Codex	144	25130		II-002,II-012
+1675	s006_vertex_spectrum	Codex	144	25137		II-002,II-012
+1676	s006_sign_add	Codex	144	25155		II-002,II-012
+1677	s006_sign_sum	Codex	144	25159		II-002,II-012
+1678	s006_character	Codex	144	25166		II-002,II-012
+1679	s006_signed_cost	Codex	144	25179		II-002,II-012
+1680	s006_decoding_identity	Codex	144	25191		II-002,II-012
+1681	s006_same_syndrome	Codex	144	25202		II-002,II-012
+1682	s006_syndrome_sat_iff	Codex	144	25215		II-002,II-012
+1683	s006_live_count	Codex	145	25257		II-002,II-012,II-028
+1684	s006_best_dominates	Codex	145	25275		II-002,II-012,II-028
+1685	s006_step_dominates	Codex	145	25281		II-002,II-012,II-028
+1686	s006_table_correct	Codex	145	25300		II-002,II-012,II-028
+1687	s006_table_threshold	Codex	145	25318		II-002,II-012,II-028
+1688	s006_missing_pair	Codex	146	25333		II-009,II-012
+1689	s006_segre_iff	Codex	146	25337		II-009,II-012
+1690	s006_unit_distinct	Codex	146	25364		II-009,II-012
+1691	s006_unit_energy	Codex	146	25367		II-009,II-012
+1692	s006_unit_body	Codex	146	25372		II-009,II-012
+1693	s006_projection_loses_solutions	Codex	146	25381		II-009,II-012
+1694	s006_chord_barrier	Codex	146	25391		II-009,II-012
+1695	s006_anf_injective	Codex	146	25406		II-009,II-012
+1696	s006_cubic_anf_injective	Codex	146	25422		II-009,II-012
+1697	s006_cubic_boolean_count	Codex	146	25428		II-009,II-012
+1698	s006_constant_oracle	Codex	146	25434		II-009,II-012
+1699	s006_odd_field_counterexample	Codex	146	25439		II-009,II-012
+1700	s006_squarefree_budget	Codex	146	25441		II-009,II-012
+1701	s006_bounded_integer_search	Codex	146	25446		II-009,II-012
+1702	s006_rice_nontrivial	Codex	146	25460		II-009,II-012
+1705	s006_diagonal_degree_six	Codex	146	25468		II-009,II-012
+1706	s006_zero_error_insufficient	Codex	146	25472		II-009,II-012
+1707	Sheet002.one_univ_pnp_thm14_convergent_exponent_uniform_polynomial_bound	Codex	146	25475		II-009,II-012
+1708	Sheet002.one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree	Codex	146	25493		II-009,II-012
+1709	pnp_layer41_thm6_zero_segre_residuals_give_exact_clause_equality	ASI	147	25514	preserved/ASI_NP_Sheet_007.md:294	source/ledger infrastructure
+1710	pnp_layer41_thm7_legendre_fenchel_gibbs_kl_divergence_identity	ASI	147	25528	preserved/ASI_NP_Sheet_007.md:324	source/ledger infrastructure
+1711	pnp_layer41_thm8_gibbs_distribution_attains_exact_variational_maximum	ASI	147	25545	preserved/ASI_NP_Sheet_007.md:343	source/ledger infrastructure
+1712	pnp_layer41_thm9_variational_optimality_of_closed_form_softmax	ASI	147	25560	preserved/ASI_NP_Sheet_007.md:361	source/ledger infrastructure
+1713	pnp_layer41_thm10_dual_base_shannon_entropy_scale_transformation	ASI	147	25569	preserved/ASI_NP_Sheet_007.md:372	source/ledger infrastructure
+1714	pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero	ASI	147	25577	preserved/ASI_NP_Sheet_007.md:392	source/ledger infrastructure
+1715	pnp_layer41_thm12_actual_matrix_mulvec_two_sparse_hessian_negative_curvature	ASI	147	25586	preserved/ASI_NP_Sheet_007.md:406	source/ledger infrastructure
+1716	pnp_layer41_thm13_actual_matrix_multilinear_hessian_trace_zero	ASI	147	25604	preserved/ASI_NP_Sheet_007.md:426	source/ledger infrastructure
+1717	pnp_layer41_thm14_monomial_dimension_crossover_at_n3_and_n4	ASI	147	25611	preserved/ASI_NP_Sheet_007.md:437	source/ledger infrastructure
+1718	pnp_layer41_thm15_manders_adleman_crt_prime_divisor_congruence_lock	ASI	147	25616	preserved/ASI_NP_Sheet_007.md:445	source/ledger infrastructure
+1719	pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound	ASI	147	25625	preserved/ASI_NP_Sheet_007.md:456	source/ledger infrastructure
+1720	pnp_layer41_thm17_quarter_lp_and_quarter_segre_yields_sixteenth_energy	ASI	147	25632	preserved/ASI_NP_Sheet_007.md:465	source/ledger infrastructure
+1721	pnp_layer41_thm18_ten_gate_practical_proof_program_coverage_count	ASI	147	25639	preserved/ASI_NP_Sheet_007.md:475	source/ledger infrastructure
+1722	pnp_layer41_thm19_one_hundred_twenty_projectC_and_625_total_theorem_milestone	ASI	147	25643	preserved/ASI_NP_Sheet_007.md:480	source/ledger infrastructure
+1723	pnp_layer41_thm20_the_120th_projectC_practical_gates_grand_capstone	ASI	147	25647	preserved/ASI_NP_Sheet_007.md:489	source/ledger infrastructure
+1724	s007_uniform	Codex	148	25699		II-020,II-021
+1725	s007_Z_pos	Codex	148	25705		II-020,II-021
+1726	s007_gibbs_simplex	Codex	148	25708		II-020,II-021
+1727	s007_log_gibbs	Codex	148	25713		II-020,II-021
+1728	s007_kl_point	Codex	148	25717		II-020,II-021
+1729	s007_kl_zero_iff	Codex	148	25726		II-020,II-021
+1730	s007_gibbs_gap	Codex	148	25741		II-020,II-021
+1731	s007_free_eq_iff	Codex	148	25748		II-020,II-021
+1732	s007_center_free	Codex	148	25759		II-020,II-021
+1733	s007_anneal_test	Codex	148	25768		II-020,II-021
+1734	s007_anneal_at_gibbs	Codex	148	25773		II-020,II-021
+1735	s007_anneal_mono	Codex	148	25778		II-020,II-021
+1736	s007_mean_le	Codex	148	25787		II-020,II-021
+1737	s007_le_gibbs_mean	Codex	148	25792		II-020,II-021
+1738	s007_max_bounds	Codex	148	25799		II-020,II-021
+1739	s007_high_temperature	Codex	148	25812		II-020,II-021
+1740	s007_low_temperature	Codex	148	25823		II-020,II-021
+1741	s007_project_offset	Codex	148	25831		II-020,II-021
+1742	s007_two_clause_offset	Codex	148	25836		II-020,II-021
+1743	s007_one_kl_term_negative	Codex	148	25845		II-020,II-021
+1744	s007_prime_power_obstruction	Codex	148	25848		II-020,II-021
+1745	s007_lift_expansion	Codex	149	25860		II-020,II-021
+1746	s007_coeff_norm	Codex	149	25866		II-020,II-021
+1747	s007_square_minorant	Codex	149	25871		II-020,II-021
+1748	s007_local_minorant	Codex	149	25875		II-020,II-021
+1749	s007_clause_majorized	Codex	149	25895		II-020,II-021
+1750	s007_uniform_loss	Codex	149	25909		II-020,II-021
+1751	s007_wrong_sign_cost	Codex	149	25920		II-020,II-021
+1752	s007_decode_penalty	Codex	149	25926		II-020,II-021
+1753	s007_sat_iff_penalty	Codex	149	25952		II-020,II-021
+1754	s007_power16_offset	Codex	149	25968		II-020,II-021
+1755	s007_loss_attained	Codex	149	25972		II-020,II-021
+1756	s007_weighted_bound	Codex	149	25977		II-020,II-021
+1757	s007_residual_line	Codex	149	25985		II-020,II-021
+1758	s007_pair_penalty_derivative	Codex	149	26006		II-020,II-021
+1759	s007_inner_square_identity	Codex	149	26013		II-020,II-021
+1760	s007_inner_minimizer	Codex	149	26017		II-020,II-021
+1761	s007_star_penalty	Codex	149	26025		II-020,II-021
+1762	s007_star_curvature	Codex	149	26028		II-020,II-021
+1763	s007_decoding_threshold_attained	Codex	149	26033		II-020,II-021
+1764	s007_stationary_residual_bound	Codex	149	26046		II-020,II-021
+1765	s007_walsh_sums	Codex	151	26079		II-021
+1766	s007_parity_line	Codex	151	26084		II-021
+1767	s007_poly_der	Codex	151	26099		II-021
+1768	s007_poly_second	Codex	151	26105		II-021
+1769	s007_parity_der	Codex	151	26111		II-021
+1770	s007_parity_stationary	Codex	151	26121		II-021
+1771	s007_parity_hessian	Codex	151	26125		II-021
+1772	s007_curvature_squares	Codex	151	26134		II-021
+1773	s007_parity_curvature_pos	Codex	151	26139		II-021
+1774	s007_parity_better	Codex	151	26160		II-021
+1775	s007_curvature_threshold	Codex	151	26165		II-021
+1776	s007_parity_formula	Codex	151	26172		II-021
+1777	s007_parity_raw_score	Codex	151	26175		II-021
+1778	s007_parity_ray_min	Codex	151	26181		II-021
+1784	s007_parity_is_one_xor	Codex	151	26190		II-021
+1779	s007_affine_free	Codex	152	26208		II-021
+1780	s007_penalty_dual_gap	Codex	152	26220		II-021
+1781	s007_weak_duality	Codex	152	26232		II-021
+1782	s007_inner_global_certificate	Codex	152	26241		II-021
+1785	s007_inner_error_certificate	Codex	153	26267		II-021
+1786	s007_clause_slope_sq	Codex	153	26282		II-021
+1787	s007_variance_range	Codex	153	26299		II-021
+1788	s007_line_variance	Codex	153	26314		II-021
+1789	s007_slice_curvature	Codex	153	26330		II-021
+1790	s007_objective_is_inner	Codex	153	26350		II-021
+1791	s007_raw_scale	Codex	154	26374		II-020,II-021
+1792	s007_raw_wrong_cost	Codex	154	26384		II-020,II-021
+1793	s007_raw_wrong_as_cheap	Codex	154	26404		II-020,II-021
+1794	s007_infimum_decides	Codex	154	26412		II-020,II-021
+1795	s120_E_update_slot	Sonnet	120	26468		II-015,II-023,II-024,II-025
+1796	s120_E_update_off	Sonnet	120	26479		II-015,II-023,II-024,II-025
+1797	s120_theta_first	Sonnet	120	26487		II-015,II-023,II-024,II-025
+1798	s120_theta_second	Sonnet	120	26493		II-015,II-023,II-024,II-025
+1799	s120_corner_critical	Sonnet	120	26499		II-015,II-023,II-024,II-025
+1800	s120_clause_angle	Sonnet	120	26508		II-015,II-023,II-024,II-025
+1801	s120_claim110	Sonnet	120	26521		II-015,II-023,II-024,II-025
+1802	s120_clause_angle_off	Sonnet	120	26537		II-015,II-023,II-024,II-025
+1803	s120_curv_all_violated	Sonnet	120	26551		II-015,II-023,II-024,II-025
+1804	s120_curv_unique	Sonnet	120	26558		II-015,II-023,II-024,II-025
+1805	s120_curv_zero_of_other_sat	Sonnet	120	26567		II-015,II-023,II-024,II-025
+1806	s120_curv_le	Sonnet	120	26575		II-015,II-023,II-024,II-025
+1807	s120_unpinning_trace	Sonnet	120	26619		II-015,II-023,II-024,II-025
+1808	s120_unpinning_threshold	Sonnet	120	26664		II-015,II-023,II-024,II-025
+1809	s120_V_angular	Sonnet	120	26682		II-015,II-023,II-024,II-025
+1810	s120_clause_lt_eighth_has_pos	Sonnet	120	26737		II-015,II-023,II-024,II-025
+1811	s120_linf_sign_rounding	Sonnet	120	26756		II-015,II-023,II-024,II-025
+1812	s120_linf_max_rounding	Sonnet	120	26773		II-015,II-023,II-024,II-025
+1813	s120_energy_nonneg	Sonnet	120	26778		II-015,II-023,II-024,II-025
+1814	s120_l1_implies_linf	Sonnet	120	26788		II-015,II-023,II-024,II-025
+1815	s120_claim106_energy	Sonnet	120	26802		II-015,II-023,II-024,II-025
+1816	s120_claim106	Sonnet	120	26810		II-015,II-023,II-024,II-025
+1817	s120_linf_not_necessary	Sonnet	120	26823		II-015,II-023,II-024,II-025
+1818	s120_eighth_sharp	Sonnet	120	26832		II-015,II-023,II-024,II-025
+1819	s120_factorization_prod_pow	Sonnet	120	26843		II-015,II-023,II-024,II-025
+1820	s120_prime_nat_independence	Sonnet	120	26856		II-015,II-023,II-024,II-025
+1821	s120_prime_log_independence	Sonnet	120	26875		II-015,II-023,II-024,II-025
+1822	s120_two_primes_no_resonance	Sonnet	120	26894		II-015,II-023,II-024,II-025
+1823	s120_rational_resonance_periodic	Sonnet	120	26908		II-015,II-023,II-024,II-025
+1824	s120_primes_no_common_period	Sonnet	120	26916		II-015,II-023,II-024,II-025
+1825	s120_gue_level_repulsion	Sonnet	120	26938		II-015,II-023,II-024,II-025
+1826	s120_poisson_max_at_zero	Sonnet	120	26952		II-015,II-023,II-024,II-025
+1827	s120_gue_vs_poisson_mass	Sonnet	120	26957		II-015,II-023,II-024,II-025
+1828	s120_log_variance_lt_linear	Sonnet	120	26983		II-015,II-023,II-024,II-025
+1829	s120_primes_pairwise_coprime	Sonnet	120	27002		II-015,II-023,II-024,II-025
+1830	s120_crt_primes	Sonnet	120	27007		II-015,II-023,II-024,II-025
+1831	s120_crt_componentwise	Sonnet	120	27012		II-015,II-023,II-024,II-025
+1832	s120_crt_polynomial_filter	Sonnet	120	27020		II-015,II-023,II-024,II-025
+1833	s120_primes15_prime	Sonnet	120	27046		II-015,II-023,II-024,II-025
+1834	s120_primes15_inj	Sonnet	120	27049		II-015,II-023,II-024,II-025
+1835	s120_primorial15	Sonnet	120	27053		II-015,II-023,II-024,II-025
+1836	s120_claim104	Sonnet	120	27058		II-015,II-023,II-024,II-025
+1837	s120_unsat_certificate	Sonnet	120	27069		II-015,II-023,II-024,II-025
+1838	s120_unsat_certificate_complete	Sonnet	120	27080		II-015,II-023,II-024,II-025
+1839	s120_gf2_certificate	Sonnet	120	27096		II-015,II-023,II-024,II-025
+1840	s120_independent_rows_le	Sonnet	120	27111		II-015,II-023,II-024,II-025
+1841	s120_d1_hasDeriv	Sonnet	120	27127		II-015,II-023,II-024,II-025
+1842	s120_d12_hasDeriv	Sonnet	120	27135		II-015,II-023,II-024,II-025
+1843	s120_antipodal_hessian_doubles	Sonnet	120	27145		II-015,II-023,II-024,II-025
+1844	s120_skew_det_odd	Sonnet	120	27170		II-015,II-023,II-024,II-025
+1845	s120_skew_det_two	Sonnet	120	27176		II-015,II-023,II-024,II-025
+1846	s120_skew_det_four	Sonnet	120	27180		II-015,II-023,II-024,II-025
+1847	s120_dualbase_log_prod	Sonnet	120	27189		II-015,II-023,II-024,II-025
+1848	s121_quantifier_order_matters	Sheet/Sonnet	121	27212		II-009,II-016,II-017,II-025
+1849	s121_clamp_overshoot_clause_energy	Sheet/Sonnet	121	27222		II-009,II-016,II-017,II-025
+1850	s121_affine_pivot_reconstruction	Sheet/Sonnet	121	27237		II-009,II-016,II-017,II-025
+1851	s122_skew_quadratic_zero	Sheet/Sonnet	122	27260		II-023
+1852	s122_det_one_add_smul_ne_zero	Sheet/Sonnet	122	27272		II-023
+1853	s122_det_one_add_smul_pos	Sheet/Sonnet	122	27283		II-023
+1854	s122_det_shift_pos	Sheet/Sonnet	122	27294		II-023
+1855	s122_skew_det_nonneg	Sheet/Sonnet	122	27303		II-023
+1856	s122_prime_phase_flow_no_closed_orbit	Sheet/Sonnet	122	27318		II-023
+1857	s123_no_improving_flip_le_three	Sheet/Sonnet	123	27340		II-014,II-016
+1858	s123_keystone_vertex_no	Sheet/Sonnet	123	27352		II-014,II-016
+1859	hdist130_flip_toward	Sheet/Sonnet	130	27391		II-016
+1860	hdist130_flip_back	Sheet/Sonnet	130	27411		II-016
+1861	s130_radSearch_iff	Sheet/Sonnet	130	27425		II-016
+1862	s130_radNodes_le	Sheet/Sonnet	130	27465		II-016
+1863	s130_radSearch_n_decides_sat	Sheet/Sonnet	130	27486		II-016
+1864	s130_poly_radius	Sheet/Sonnet	130	27499		II-016
+1865	s130_energy_one_escape	Sheet/Sonnet	130	27507		II-016
+1866	s130_capTrap_radius_three_fails	Sheet/Sonnet	130	27527		II-016
+1867	mean150_pos	Sonnet	150	27558		II-020,II-024
+1868	s150_mean_le	Sonnet	150	27564		II-020,II-024
+1869	s150_le_max	Sonnet	150	27584		II-020,II-024
+1870	s150_ge_each	Sonnet	150	27599		II-020,II-024
+1871	s150_anneal_mono	Sonnet	150	27614		II-020,II-024
+1872	s150_logb_eq	Sonnet	150	27640		II-020,II-024
+1873	s150_base_M8_locks_to_max_within_eighth	Sonnet	150	27656		II-020,II-024
+1874	s150_eq_s007_anneal	Codex	150	27671		II-020,II-024
+1876	s160_wrong_sign_cost	Sheet/Sonnet	160	27693		II-020,II-021
+1877	s160_decode_penalty	Sheet/Sonnet	160	27710		II-020,II-021
+1878	s160_threshold_attained	Sheet/Sonnet	160	27738		II-020,II-021
+1879	s160_sat_iff_penalty	Sheet/Sonnet	160	27755		II-020,II-021
+1880	s160_infimum_decides	Sheet/Sonnet	160	27776		II-020,II-021
+1881	s160_gap_pos	Sheet/Sonnet	160	27825		II-020,II-021
+1882	s160_theta_mono	Sheet/Sonnet	160	27830		II-020,II-021
+1883	s160_gap_at_log	Sheet/Sonnet	160	27836		II-020,II-021
+1884	s160_slice_curvature_balanced	Sheet/Sonnet	160	27847		II-020,II-021
+1885	s160_balanced_contraction	Sheet/Sonnet	160	27865		II-020,II-021
+1886	ClauseCover.region_of_resolution	Codex	155	27889		II-020,II-022
+1887	ClauseCover.derived_region	Codex	155	27903		II-020,II-022
+1888	ClauseCover.empty_certifies_box	Codex	155	27912		II-020,II-022
+1889	ClauseCover.mem_eliminate	Codex	155	27923		II-020,II-022
+1890	ClauseCover.inherited	Codex	155	27929		II-020,II-022
+1891	ClauseCover.match_other	Codex	155	27935		II-020,II-022
+1892	ClauseCover.erase_match	Codex	155	27939		II-020,II-022
+1893	ClauseCover.match_restore	Codex	155	27949		II-020,II-022
+1894	ClauseCover.eliminate_spec	Codex	155	27957		II-020,II-022
+1895	ClauseCover.eliminates_variable	Codex	155	27976		II-020,II-022
+1896	ClauseCover.preserves_absent	Codex	155	27982		II-020,II-022
+1897	ClauseCover.derived_trans	Codex	155	27989		II-020,II-022
+1898	ClauseCover.run_sound	Codex	155	27997		II-020,II-022
+1899	ClauseCover.run_covers	Codex	155	28003		II-020,II-022
+1900	ClauseCover.run_absent	Codex	155	28016		II-020,II-022
+1901	ClauseCover.run_complete	Codex	155	28028		II-020,II-022
+1902	ClauseCover.finite_cover_refutation	Codex	155	28040		II-020,II-022
+1903	s155_matches_clause	Codex	155	28054		II-020,II-022
+1904	s155_cover_at_vertex	Codex	155	28064		II-020,II-022
+1905	s155_region_vertex	Codex	155	28072		II-020,II-022
+1906	s155_box_characterization	Codex	155	28080		II-020,II-022
+1907	s155_cube_count	Codex	155	28097		II-020,II-022
+1908	s155_mass_simplex	Codex	155	28102		II-020,II-022
+1909	s155_sparse_norm	Codex	155	28111		II-020,II-022
+1910	s155_dual_at_clause	Codex	155	28119		II-020,II-022
+1911	s155_regional_dual	Codex	155	28134		II-020,II-022
+1912	s155_local_certificate	Codex	155	28155		II-020,II-022
+1913	s155_empty_iff_unsat	Codex	155	28165		II-020,II-022
+1914	ClauseCover.replay_sound	Codex	156	28195		II-022,II-025
+1915	ClauseCover.accepts_sound	Codex	156	28214		II-022,II-025
+1916	ClauseCover.replay_append	Codex	156	28222		II-022,II-025
+1917	ClauseCover.derivation_has_trace	Codex	156	28235		II-022,II-025
+1918	ClauseCover.accepts_complete	Codex	156	28250		II-022,II-025
+1919	ClauseCover.matching_consistent	Codex	156	28264		II-022,II-025
+1920	ClauseCover.clean_covers	Codex	156	28268		II-022,II-025
+1921	ClauseCover.state_eq_some	Codex	156	28277		II-022,II-025
+1922	ClauseCover.supported_count	Codex	156	28282		II-022,II-025
+1923	ClauseCover.branch_card	Codex	156	28298		II-022,II-025
+1924	ClauseCover.branch_count	Codex	156	28306		II-022,II-025
+1925	ClauseCover.pivot_pair_budget	Codex	156	28320		II-022,II-025
+1926	ClauseCover.resolvent_budget	Codex	156	28327		II-022,II-025
+1927	ClauseCover.clean_eliminate_spec	Codex	156	28341		II-022,II-025
+1928	ClauseCover.pattern_matches	Codex	156	28354		II-022,II-025
+1929	ClauseCover.cuts_spec	Codex	156	28363		II-022,II-025
+1930	ClauseCover.cuts_count	Codex	156	28370		II-022,II-025
+1931	ClauseCover.cut_certificate	Codex	156	28378		II-022,II-025
+1932	s157_isolated_upper	Codex	157	28403		II-022
+1933	s157_one_multiplier_capacity	Codex	157	28418		II-022
+1934	s157_cover_capacity	Codex	157	28434		II-022
+1935	s157_unit_holds	Codex	157	28454		II-022
+1936	s157_imp_holds	Codex	157	28457		II-022
+1937	s157_chain_isolated	Codex	157	28473		II-022
+1938	s157_chain_unsat	Codex	157	28488		II-022
+1939	s157_chain_energy	Codex	157	28501		II-022
+1940	s158_gaussian_mass_bounds	Codex	158	28514		II-023
+1941	s158_gaussian_mass_limit	Codex	158	28534		II-023
+1942	s158_wigner_model_limit	Codex	158	28552		II-023
+1943	s159_interval_residue_decision	Codex	159	28564		II-023,II-025,II-028
+1944	s162_rectangle_minimum	Codex	162	28594		II-005,II-015
+1945	s162_strict_interior_descent	Codex	162	28651		II-005,II-015
+1946	s162_lifted_box_nonconvex	Codex	162	28671		II-005,II-015
+1947	s161_parity_cover	Codex	161	28693		II-013,II-022,II-028
+1948	s156_checked_refutation_iff	Codex	161	28720		II-013,II-022,II-028
+1949	s161_parity_regions	Codex	161	28730		II-013,II-022,II-028
+1950	s163_weight_split	Codex	163	28752		II-020
+1951	s163_wrong_sign	Codex	163	28759		II-020
+1952	s163_dual_at_weight	Codex	163	28769		II-020
+1953	s163_regional_dual	Codex	163	28784		II-020
+1954	s163_round_every_weight	Codex	163	28805		II-020
+1955	s163_second_endpoint	Codex	163	28823		II-020
+1956	s163_threshold_attained	Codex	163	28836		II-020
+1957	s164_body_descent_gain_exact	Fable	164	28900		II-004,II-005,II-018,II-022
+1958	s164_body_gain_at_half	Fable	164	28910		II-004,II-005,II-018,II-022
+1959	s164_body_gain_full_at_one	Fable	164	28922		II-004,II-005,II-018,II-022
+1960	s164_subcover_iff_sub_unsat	Fable	164	28937		II-004,II-005,II-018,II-022
+1961	s164_full_subcover_of_unsat	Fable	164	28955		II-004,II-005,II-018,II-022
+1962	s164_minimal_unsat_forces_every_clause	Fable	164	28966		II-004,II-005,II-018,II-022
+1963	s164_local_parity_extraction_incomplete	Fable	164	28989		II-004,II-005,II-018,II-022
+1964	s164_optimal_direction_is_a_vertex	Fable	164	29006		II-004,II-005,II-018,II-022
+1965	s164_capstone_sheet007_inventory	Fable	164	29041		II-004,II-005,II-018,II-022
+1966	s008_unit_eval	Codex	165	29066		II-010,II-028
+1967	s008_cut_eval	Codex	165	29074		II-010,II-028
+1968	s008_run_eval	Codex	165	29090		II-010,II-028
+1969	s008_sum_eval	Codex	165	29100		II-010,II-028
+1970	s008_count_exact	Codex	165	29110		II-010,II-028
+1971	s008_count_mod_exact	Codex	165	29121		II-010,II-028
+1972	s008_cut_support	Codex	165	29130		II-010,II-028
+1973	s008_matrix_spec	Codex	165	29146		II-010,II-028
+1974	s008_consistent_flat_count	Codex	165	29159		II-010,II-028
+1975	s008_first_charged	Codex	166	29185		II-011,II-028
+1976	s008_score_minorant	Codex	166	29201		II-011,II-028
+1977	s008_pair_bound	Codex	166	29213		II-011,II-028
+1978	s008_pair_witness	Codex	166	29222		II-011,II-028
+1979	s008_positive_child	Codex	166	29236		II-011,II-028
+1980	s008_models_formula	Codex	167	29251		II-010,II-011,II-022,II-023,II-028
+1981	s008_zero_iff_box_cover	Codex	167	29257		II-010,II-011,II-022,II-023,II-028
+1982	s008_independent_injective	Codex	167	29264		II-010,II-011,II-022,II-023,II-028
+1983	s008_submitted_receipt2_false	Codex	167	29277		II-010,II-011,II-022,II-023,II-028
+1984	s008_sieve_all_feasible	Codex	167	29280		II-010,II-011,II-022,II-023,II-028
+1985	s008_root_upper	Codex	167	29283		II-010,II-011,II-022,II-023,II-028
+1986	s008_sieve_natural_roots	Codex	167	29288		II-010,II-011,II-022,II-023,II-028
+1987	s008_pair_kick_fixture	Codex	167	29299		II-010,II-011,II-022,II-023,II-028
+1988	s008_parity_core_empty	Codex	167	29304		II-010,II-011,II-022,II-023,II-028
+1989	s008_petal_pair_saving	Codex	167	29307		II-010,II-011,II-022,II-023,II-028
+1990	s008_tropical_equal_endpoint	Codex	167	29313		II-010,II-011,II-022,II-023,II-028
+1991	s008_round_sign_at_zero	Codex	167	29321		II-010,II-011,II-022,II-023,II-028
+1992	s008_charge_pair_card	Codex	167	29338		II-010,II-011,II-022,II-023,II-028
+1993	s008_independent_count	Codex	167	29344		II-010,II-011,II-022,II-023,II-028
+1994	s008_partition_count	Codex	167	29367		II-010,II-011,II-022,II-023,II-028
+1995	s008_sunflower_count	Codex	167	29381		II-010,II-011,II-022,II-023,II-028
+1996	s008_fixed_filter_counterfamily	Codex	167	29401		II-010,II-011,II-022,II-023,II-028
+1997	s008_zero_subcount_iff_cover	Codex	167	29432		II-010,II-011,II-022,II-023,II-028
+1998	s008_minimal_core_count	Codex	167	29438		II-010,II-011,II-022,II-023,II-028
+1999	s008_local_parity_counter_count	Codex	167	29443		II-010,II-011,II-022,II-023,II-028
+2000	rust_receipt1_primorial_p15_fits_in_u64	Codex	168	29452		II-010,II-025,II-028
+2001	rust_receipt2_manders_adleman_diophantine_witness_verified	Codex	168	29455		II-010,II-025,II-028
+2002	rust_receipt3_n16_critical_3sat_68_clauses_kernel_verified	Codex	168	29460		II-010,II-025,II-028
+2003	rust_receipt4_n16_supplied_xors_verified	Codex	168	29530		II-010,II-025,II-028
+2004	ResidualDiagram.erase_sum	Codex	169	29562		II-008,II-009,II-027,II-028
+2005	ResidualDiagram.restrict_exact	Codex	169	29568		II-008,II-009,II-027,II-028
+2006	ResidualDiagram.dead_sound	Codex	169	29598		II-008,II-009,II-027,II-028
+2007	ResidualDiagram.done_sound	Codex	169	29604		II-008,II-009,II-027,II-028
+2008	ResidualDiagram.join_value	Codex	169	29628		II-008,II-009,II-027,II-028
+2009	ResidualDiagram.terminal_exact	Codex	169	29654		II-008,II-009,II-027,II-028
+2010	ResidualDiagram.replay_exact	Codex	169	29661		II-008,II-009,II-027,II-028
+2011	s170_fiber_sum	Codex	170	29688		II-008,II-009,II-027,II-028
+2012	s170_cut_separation	Codex	170	29700		II-008,II-009,II-027,II-028
+2013	s170_equality_cut_width	Codex	170	29707		II-008,II-009,II-027,II-028
+2014	s170_hidden_equality	Codex	170	29714		II-008,II-009,II-027,II-028
+2015	s170_walsh_extreme	Codex	170	29718		II-008,II-009,II-027,II-028
+2016	s170_small_linear_sample	Codex	170	29730		II-008,II-009,II-027,II-028
+2017	s170_homogeneous_row	Codex	170	29752		II-008,II-009,II-027,II-028
+2018	s170_affine_sample	Codex	170	29756		II-008,II-009,II-027,II-028
+2019	s170_span_grows	Codex	170	29763		II-008,II-009,II-027,II-028
+2020	s170_complete_parity_queries	Codex	170	29774		II-008,II-009,II-027,II-028
+2021	CoverSimulation.shadow_step	Codex	171	29805		II-022,II-027,II-028
+2022	CoverSimulation.shadow_replay	Codex	171	29823		II-022,II-027,II-028
+2023	CoverSimulation.strict_refutation_of_accepts	Codex	171	29848		II-022,II-027,II-028
+2024	CoverSimulation.lower_bound_transfers	Codex	171	29861		II-022,II-027,II-028
+2025	s172_union_models	Codex	172	29872		II-007,II-008,II-009,II-027,II-028
+2026	s172_guard_count	Codex	172	29892		II-007,II-008,II-009,II-027,II-028
+2027	s172_transition_budget	Codex	172	29898		II-007,II-008,II-009,II-027,II-028
+2028	s172_path_iff_all_invariants	Codex	172	29910		II-007,II-008,II-009,II-027,II-028
+2029	s172_wellFounded_closure	Codex	172	29924		II-007,II-008,II-009,II-027,II-028
+2030	s172_consensus	Codex	172	29939		II-007,II-008,II-009,II-027,II-028
+2031	s172_binary_to_parity	Codex	172	29945		II-007,II-008,II-009,II-027,II-028
+2032	s173_edge	Codex	173	29962		II-013,II-028
+2033	s173_path_charge	Codex	173	29969		II-013,II-028
+2034	s173_total_unit	Codex	173	29982		II-013,II-028
+2035	s173_range_eq	Codex	173	29985		II-013,II-028
+2036	s173_charge_solvable	Codex	173	30002		II-013,II-028
+2037	s173_cycle_rank	Codex	173	30008		II-013,II-028
+2038	s173_charge_count	Codex	173	30021		II-013,II-028
+2090	S165.incF_apply	Sonnet	174	30075		II-002,II-013,II-028
+2091	S165.compSum_apply	Sonnet	174	30100		II-002,II-013,II-028
+2092	S165.two_eq_zero'	Sonnet	174	30103		II-002,II-013,II-028
+2093	S165.compSum_incF	Sonnet	174	30105		II-002,II-013,II-028
+2094	S165.range_le_ker	Sonnet	174	30134		II-002,II-013,II-028
+2095	S165.incF_single	Sonnet	174	30140		II-002,II-013,II-028
+2096	S165.single_add_self	Sonnet	174	30146		II-002,II-013,II-028
+2097	S165.pair_mem	Sonnet	174	30151		II-002,II-013,II-028
+2098	S165.repf_mk	Sonnet	174	30169		II-002,II-013,II-028
+2099	S165.ker_le_range	Sonnet	174	30172		II-002,II-013,II-028
+2100	S165.range_eq_ker	Sonnet	174	30204		II-002,II-013,II-028
+2101	S165.compSum_surj	Sonnet	174	30207		II-002,II-013,II-028
+2102	S165.solvable_iff	Sonnet	174	30228		II-002,II-013,II-028
+2103	S165.card_unsolvable	Sonnet	174	30239		II-002,II-013,II-028
+2104	S165.natCard_ker	Sonnet	174	30251		II-002,II-013,II-028
+2105	S165.count_formula	Sonnet	174	30257		II-002,II-013,II-028
+2106	S165.count_connected	Sonnet	174	30272		II-002,II-013,II-028
+2107	s175_seven_not_two_pow	Fable	175	30303		II-003,II-004,II-009,II-013,II-028
+2108	s175_no_affine_system_has_seven_solutions	Fable	175	30314		II-003,II-004,II-009,II-013,II-028
+2109	s175_no_change_of_variables_linearises_a_clause	Fable	175	30337		II-003,II-004,II-009,II-013,II-028
+2110	s175_cLiftAt_zero	Fable	175	30363		II-003,II-004,II-009,II-013,II-028
+2111	s175_xorLift_eq	Fable	175	30376		II-003,II-004,II-009,II-013,II-028
+2112	s175_tripleLift_energy	Fable	175	30386		II-003,II-004,II-009,II-013,II-028
+2113	s175_xorLift_energy	Fable	175	30414		II-003,II-004,II-009,II-013,II-028
+2114	s175_prod_q_sq	Fable	175	30422		II-003,II-004,II-009,II-013,II-028
+2115	s175_xorLift_energy_zero	Fable	175	30437		II-003,II-004,II-009,II-013,II-028
+2116	s175_relax_contains_body	Fable	175	30458		II-003,II-004,II-009,II-013,II-028
+2117	s175_no_margin_of_zero_energy_point	Fable	175	30466		II-003,II-004,II-009,II-013,II-028
+2118	s175_segre_residual_one	Fable	175	30481		II-003,II-004,II-009,II-013,II-028
+2119	s175_capstone_margin_or_convexity	Fable	175	30510		II-003,II-004,II-009,II-013,II-028
+2120	s175_one_odd_component_kills	Fable	175	30532		II-003,II-004,II-009,II-013,II-028
+2121	s175_odd_component_count_zero	Fable	175	30539		II-003,II-004,II-009,II-013,II-028
+2122	s176_spinOf_polarity	Fable	176	30583		II-002,II-003,II-004,II-028
+2123	s176_spin_mul_self	Fable	176	30587		II-002,II-003,II-004,II-028
+2124	s176_prod_spin_polarity	Fable	176	30592		II-002,II-003,II-004,II-028
+2125	s176_cLiftAt_spin_polarity	Fable	176	30602		II-002,II-003,II-004,II-028
+2126	s176_even_occurrence_product	Fable	176	30611		II-002,II-003,II-004,II-028
+2127	s176_even_occurrence_vertex	Fable	176	30626		II-002,II-003,II-004,II-028
+2128	s176_parityMap_apply	Fable	176	30639		II-002,II-003,II-004,II-028
+2129	s176_hno_of_product_mismatch	Fable	176	30646		II-002,II-003,II-004,II-028
+2130	s176_vertex_score_le	Fable	176	30659		II-002,II-003,II-004,II-028
+2131	s176_body_score_le	Fable	176	30691		II-002,II-003,II-004,II-028
+2132	s176_witness_score_eq	Fable	176	30711		II-002,II-003,II-004,II-028
+2133	s176_linear_inequality_separates	Fable	176	30729		II-002,II-003,II-004,II-028
+2134	s176_witness_not_in_body_of_unit_gap	Fable	176	30749		II-002,II-003,II-004,II-028
+2135	s176_cut_is_convex	Fable	176	30761		II-002,II-003,II-004,II-028
+2136	s176_capstone_convexity_survives	Fable	176	30778		II-002,II-003,II-004,II-028
+2137	s176_forcing_plus_cut_contradiction	Fable	176	30798		II-002,II-003,II-004,II-028
+2138	s176_relaxation_with_cut_has_no_zero_energy_point	Fable	176	30822		II-002,II-003,II-004,II-028
+2139	s176_witness_excluded_by_cut	Fable	176	30834		II-002,II-003,II-004,II-028
+2140	PartE.block_identity	Codex	177	30877		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2141	PartE.block_forcing	Codex	177	30880		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2142	PartE.block_family_gap	Codex	177	30884		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2143	PartE.five_vertex_bound	Codex	177	30896		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2144	PartE.five_mixture_bound	Codex	177	30898		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2145	PartE.nae_triple_identity	Codex	177	30907		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2146	PartE.five_pair_gap	Codex	177	30910		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2147	PartE.five_psd_gap	Codex	177	30911		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2148	PartE.local_pair_witness	Codex	177	30913		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2149	PartE.third_triangle	Codex	177	30923		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2150	PartE.cycle_of_triangles	Codex	177	30948		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2151	PartE.third_cube_passes_all_cycles	Codex	177	30961		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2152	PartE.three_term_sharp	Codex	177	30969		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2153	PartE.nae_all_cycles	Codex	177	30975		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2154	PartE.odd_pair_bound	Codex	177	30988		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2155	PartE.four_columns	Codex	177	31002		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2156	PartE.four_slot_energy	Codex	177	31015		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2157	PartE.canonical_slot_energy	Codex	177	31026		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2158	PartE.canonical_blocks_identity	Codex	177	31036		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2159	PartE.canonical_blocks_unit_gap	Codex	177	31058		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2160	PartE.corr_vertex	Codex	177	31077		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2161	PartE.corr_image	Codex	177	31086		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2162	PartE.cover_degree_sum	Codex	177	31105		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2163	PartE.exact_cover_iff_odd_budget	Codex	177	31118		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2164	PartE.marker_propagates	Codex	177	31140		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2165	PartE.cheap_cycle_iff	Codex	177	31147		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2166	PartE.even_next_iff	Codex	177	31160		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2167	PartE.exact_cover_iff_marked_ring	Codex	177	31168		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2168	PartE.triple_bonferroni_atom	Codex	177	31193		II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+2169	s178_cut_relaxation_energy_ge_one	Fable	178	31269		II-001,II-003,II-004
+2170	s178_hasMargin_one_of_cut	Fable	178	31285		II-001,II-003,II-004
+2171	s178_intForm_parity	Fable	178	31304		II-001,II-003,II-004
+2172	s178_intForm_ne_zero	Fable	178	31312		II-001,II-003,II-004
+2173	s178_intForm_sq_ge_one	Fable	178	31324		II-001,II-003,II-004
+2174	s178_cLiftAt_pairSlot	Fable	178	31334		II-001,II-003,II-004
+2175	s178_hyperMap_apply	Fable	178	31348		II-001,II-003,II-004
+2176	s178_form_cast	Fable	178	31354		II-001,II-003,II-004
+2177	s178_hyperMap_vertex	Fable	178	31362		II-001,II-003,II-004
+2178	s178_hypermetric_vertex	Fable	178	31371		II-001,II-003,II-004
+2179	s178_hypermetric_body	Fable	178	31378		II-001,II-003,II-004
+2180	s178_hypermetric_explicit	Fable	178	31389		II-001,II-003,II-004
+2181	s178_hypermetric_all_ones_odd	Fable	178	31397		II-001,II-003,II-004
+2182	s178_capstone_two_families	Fable	178	31415		II-001,II-003,II-004
+165	claimLedger_ids_nodup	Sheet/Sonnet	10	34045		II-027
+166	claimLedger_covers_claims_1_to_40	Sheet/Sonnet	10	34049		II-027
+167	claimLedger_covers_sheet_theorems	Sheet/Sonnet	10	34053		II-027
+263	claimLedger_covers_sheet002	Sonnet	10	34057		II-027
+878	claimLedger_covers_sheet003	Sonnet	10	34064		II-027
+1154	claimLedger_covers_sheet004	Fable	10	34070		II-027
+1202	claimLedger_covers_asi_part_a	Fable	10	34077		II-027
+1215	claimLedger_covers_sheet003_claims	Fable	10	34084		II-027
+569	claimLedger_covers_bset	Sonnet	10	34090		II-027
+782	claimLedger_covers_answer_group_b	GPT Astra	10	34095		II-027
+168	claimLedger_no_flag_without_lean_proof	Fable	10	34100		II-027
+1346	claimLedger_covers_answer_group_c	Codex	10	34105		II-027
+1430	claimLedger_covers_true_sheet004	Codex	10	34112		II-027
+1703	claimLedger_covers_full_sheet006	Codex	10	34120		II-027
+1783	claimLedger_covers_full_sheet007	Codex	10	34128		II-027
+1875	claimLedger_covers_recovered_sonnet_answers	Codex	10	34136		II-027
+2071	claimLedger_covers_sheet008_fable166	Sheet/Sonnet	10	34142		II-027

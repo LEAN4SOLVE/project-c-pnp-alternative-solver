@@ -1,0 +1,176 @@
+section	first_header_line	canonical_heading	registry_theorems	registered_names_also_offered	Part_II_families
+0	34	Ledger vocabulary	0	0	infrastructure
+1	55	Definitions (clause energies, forces, memory laws, dual-base logarithm)	0	0	II-026
+2	129	The twelve sheet theorems (ledger ids 201–212)	12	12	II-025
+3	308	Clause energy: claims 012, 013, 014	12	0	II-026
+4	437	Naive gradient flow and the memory ODE: claims 015–019	11	0	II-024,II-026
+5	574	Bounded memory: claims 029, 030, 031	5	0	II-024,II-026
+6	626	ODE → Turing-machine bridge: claims 025–028, 036	4	0	II-024,II-025
+7	663	CLAIM 033 (conditional decision procedure)	1	0	II-025
+8	681	SWAR (claims 021, 022, 037)	3	0	II-025
+9	706	Dual-base logarithm (claims 002, 038) — `logb` forms	3	0	II-023
+10	31432	The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either	17	0	II-027
+11	36291	Axiom audit: every theorem in THIS file uses only the three standard axioms	0	0	II-027
+12	742	[Fable] CLAIM 015 in full: a satisfiable instance with a strict non-solution local minimum	9	0	II-014,II-026
+13	821	[Fable] System-level force field; CLAIMS 017, 018, 019 for arbitrary `N`, `M`	15	0	II-015,II-026
+14	1045	[Fable] Genuine continuous-time memory bounds (CLAIMS 029, 030)	5	0	II-024
+15	1193	[Fable] Discrete Gronwall / Euler error (CLAIMS 025–028)	6	0	II-024
+16	1270	[Fable] Search space, verification, and genuine self-reducibility (CLAIM 009, THEOREM 11)	3	0	II-016,II-025
+17	1332	[Fable] First-moment counting over ALL formulas (CLAIMS 005, 040; all `n`, all `m`)	9	0	II-026
+18	1444	[Fable] XOR-SAT versus 3-SAT structure (CLAIM 007, sheet Part I row 2)	2	0	II-026
+19	1464	[Fable] Lean model of the Rust fixed-point update (CLAIMS 023, 039)	3	0	II-025,II-028
+20	1497	[Fable] SWAR at formula level (CLAIMS 021, 022)	2	0	II-025,II-028
+21	1528	[Fable] Polynomial stiffness: Lipschitz constant of the force field (CLAIM 031)	5	0	II-024
+22	1608	[Fable] An exact symmetric trajectory of the memory ODE (sheet Part I row 3, CLAIM 019)	1	0	II-024,II-026
+23	1634	[Fable] Energy counts violated clauses; the 1/8 energy gap (CLAIMS 019, 032, 033, 035)	6	0	II-015,II-026
+24	1707	[Fable] Continuous time is rescalable: the invariant is time × speed (sheet Part I row 3, CLAIMS 005, 024)	3	0	II-024,II-026
+25	1735	[Fable] Planted instances (CLAIM 040) and XOR-SAT solution counts (CLAIM 007)	4	0	II-026
+26	1777	[Fable] Full vector-field Lipschitz bounds and polynomial-boundedness calculus (CLAIMS 026, 027, 030, 031)	10	0	II-024,II-026
+27	1918	[Fable] Boolean formulas ↔ spin systems: the headline equivalences for `Formula3` (CLAIMS 011, 019, 032, 033)	8	0	II-026
+28	2001	[Sonnet] EUREKA I — multilinearity: the energy box-minimum is MAX-SAT, and the gap is ONE	28	0	II-005,II-015,II-026
+29	2441	[Fable] EUREKA II — the energy IS an expectation: `E(x)` = expected number of violated clauses	10	0	II-005,II-015,II-026
+30	2604	[Fable] EUREKA III — exact first-order law: force = −gradient = half the flip gain; rest vertices of	6	0	II-015,II-026
+31	2715	[Fable] EUREKA IV — the DESCENT LEMMA (answers Sonnet Q2): the memory-weighted energy is a Lyapunov	15	0	II-024
+32	2940	[Fable] Sonnet's request: §22's symmetric trajectory as the `M = 2` case of the balanced rest point;	6	0	II-024,II-026
+33	3024	"[Sonnet] ASI NP Sheet 002 — the 20 ""One-Universe"" theorems ported to Lean 4.36 / Mathlib (thm14 and thm19"	47	20	ASI source block
+34	3728	[Sonnet] CLAIM 009 — a formal DPLL model (branching with conflict pruning): correctness and the `2^(n+1)` node bound	8	0	II-016,II-025
+35	3871	[Sonnet] CLAIMS 028 / 039 — fixed-point rounding is a per-step perturbation: error bound and the number of bits	4	0	II-024,II-025
+36	3938	[Fable] EUREKA V — the COUPLED (x, a) energy balance: answers Sonnet's QE.	10	0	II-024
+37	4155	[Fable] Sonnet's Q1 and Q2 answered	4	0	II-015,II-024
+38	4212	[Fable] EUREKA VI — the GF(2) bit-sliced eliminator, verified: word XOR IS row addition over	11	0	II-009,II-025,II-028
+39	4409	[Fable] EUREKA VII — the 7/8 theorem: deterministic MAX-3-SAT approximation falls out of the	3	0	II-017
+40	4481	"[Fable] CLAIM 024 — the reduction runs BOTH ways; CLAIM 107 — the ""only if"" is refuted"	3	0	II-023,II-026
+41	4516	[Fable] CLAIM 064 — per-step bit cost, with every logarithm in dual-base form	4	0	II-023,II-025
+42	4548	[Fable] CLAIM 045 — unit propagation, verified: the wave-front that 2-SAT and Horn-SAT run on.	6	0	II-022,II-025
+43	4388	[Fable] the XOR gadget has literally zero continuous gradient at the symmetric point	3	0	II-015
+44	4650	[Sonnet] Fable's Q1 — a MECHANICAL Lyapunov function for the damped momentum (heavy-ball / symplectic-Euler) flow;	5	0	II-024
+45	4760	[Fable] COOK–LEVIN, combinatorial half: CIRCUIT-SAT reduces to 3-SAT, verified.	10	0	II-022,II-025
+46	4984	[Fable] THE FIRST MEASURE STATEMENT OVER STARTS: the decodable basin around any solution	5	0	II-026
+47	5085	[Fable] the SWAR majority gate, lane-exact (sheet-002 CLAIMS 059, 071)	2	0	II-025,II-028
+48	5112	[GPT Astra] Exact decoding thresholds, neutral directions, and bit-level certificates	18	0	II-014,II-018,II-026
+49	5265	[GPT Astra] Variable splitting: exact-three obstruction and mixed-width construction	7	0	II-017,II-025,II-026
+50	5373	[GPT Astra] Finite-time robustness and rational starting points	5	0	II-024,II-026
+51	5445	[GPT Astra] Binary-clause satisfiability by implication reachability	4	0	II-009,II-016,II-017,II-025
+52	5520	[GPT Astra] Force sensitivity, precision, and certificate-preserving warm starts	14	0	II-024,II-025,II-026
+53	5651	[GPT Astra] Shared-variable rounding for clauses with repeated literals	8	0	II-018,II-026
+54	5745	[GPT Astra] Independent restarts and simultaneous hitting on finite seed grids	5	0	II-018,II-026
+55	5804	[Sonnet] ASI Answer Group A (B-set): pinning step, sharp gap-one threshold, harmonic energy and	23	0	II-015,II-017,II-026
+56	6056	[ASI] ASI Part A, supplied Layer 43 statements (proofs as supplied)	12	12	ASI source block
+57	6242	[GPT Astra] Ternary parity, satisfying faces and flow counterexamples	22	0	II-015,II-018,II-026
+58	6393	[GPT Astra] Normalized weights, potential thresholds and the actual projected step	14	0	II-020,II-024
+59	6570	[GPT Astra] Parity under the soft objective	4	0	II-015,II-018,II-026
+60	6615	[GPT Astra] Quadratic GF(2), precision, memory recurrences and hitting budgets	17	0	II-023,II-024,II-025,II-026
+61	6728	[GPT Astra] Products, independent trajectories and the cubic monomial count	26	0	II-018,II-026
+62	6999	[GPT Astra] Concrete Rust step and equality substitution	8	0	II-024,II-025,II-026,II-028
+63	7105	[GPT Astra] ODE truncation, amplification, determinants and finite counting	6	0	II-023,II-024,II-026
+64	7162	[Sonnet] ASI Answer Group A (B-set), per-claim pass: further Lean proofs of B-claims about this model.	34	0	II-024,II-025,II-026
+65	7549	[GPT Astra] A satisfiable corner with an outward force. Signed GPT Astra · 2026-11-25T05:40:47Z.	9	0	II-014,II-026
+66	7660	[GPT Astra] Disjoint copies of the full primal and memory map. Signed GPT Astra · 2026-11-25T05:40:47Z.	7	0	II-018,II-026
+67	7737	[GPT Astra] Volume and independent block amplification. Signed GPT Astra · 2026-11-25T05:40:47Z.	5	0	II-018,II-026
+68	7823	[GPT Astra] Refutation of both fixed-parameter convergence statements. Signed GPT Astra · 2026-11-25T05:40:47Z.	7	0	II-014,II-026
+69	7914	[GPT Astra] Parameters chosen by dimension. Signed GPT Astra · 2026-11-25T05:40:47Z.	4	0	II-026
+70	8007	[GPT Astra] Matched copies with distinct unordered supports. Signed GPT Astra · 2026-11-25T05:40:47Z.	9	0	II-014,II-026
+71	8167	[GPT Astra] Volume obstruction without repeated variable triples. Signed GPT Astra · 2026-11-25T05:40:47Z.	4	0	II-014,II-026
+72	8261	[GPT Astra] Directional curvature of the soft maximum. Signed GPT Astra · 2026-11-25T05:40:47Z.	12	0	II-015,II-021,II-024,II-026
+73	8410	[GPT Astra] Strict improvement and neutral motion on a star. Signed GPT Astra · 2026-11-25T05:40:47Z.	8	0	II-014,II-016,II-026
+74	8494	[GPT Astra] A full-state attracting nonsolution. Signed GPT Astra · 2026-11-25T05:40:47Z.	4	0	II-014,II-026
+75	8592	[Fable] ASI Answer Group A, the open B-claims this turn: the `1/8`-tube volume (B-012, B-020),	10	0	II-018,II-024,II-026
+76	8803	[Fable] Reducing the Keystone to a LOCAL quantity (ASI `pnp_theory_thm8`, B-030, B-034), the	6	0	II-015,II-016,II-024
+77	8908	[Fable] EUREKA XI — the Keystone hypothesis made EXACT.  §76 reduced Path PNP-1 to a per-epoch	11	0	II-015,II-016,II-024
+78	9043	[Sonnet] Q-g and Q-h answered: the soft-max potential along one coordinate (second difference, tangent	15	0	II-020,II-021,II-024
+79	9582	[Fable] Answer Group A — the OPEN and PARTLY-PROVED rows, attacked directly.	22	0	II-015,II-017,II-021,II-024,II-026
+80	9995	[Fable] B-081 — the GAUSS-SEIDEL SWEEP of the soft-max potential, and B-042 — the parity	4	0	II-015,II-017,II-021,II-024
+81	10113	[Fable] EUREKA XII — the soft-max potential CANNOT certify the decoder's threshold.	6	0	II-020,II-024
+82	10199	[ASI] Answer Group B — `layer43_thm13` … `layer43_thm30`, statements and proof bodies AS SUPPLIED by the ASI.	18	18	ASI source block
+83	10510	[Sonnet] Answer Group B — the model-level claims.	20	0	II-015,II-017,II-024,II-025,II-026
+84	10808	[GPT Astra] Exact cubic expansion and sparse descent certificates	12	0	II-015
+85	10932	[GPT Astra] Extraction certificates, radix four, and force and memory identities	20	0	II-009,II-017,II-024,II-025,II-028
+86	11200	[Fable] ASI Answer Group B, the clause-pair and clause-triple structure of the weighted energy:	12	0	II-015
+87	11384	[Fable] EUREKA XIII — the ASI's `{1,2,3}`-SPARSE COMPLETENESS THEOREM, PROVED AT THE MODEL	13	0	II-015
+88	11638	[Fable] Completing the ASI's `{1,2,3}`-sparse programme at the point itself: the FOURTH	11	0	II-015,II-024
+89	11868	[Fable] B-112 / `Q61` / the ASI's `Q89` assignment to Fable: the clause system over ARBITRARY	9	0	II-023
+90	11991	[GPT Astra] Reconstruction of the prescribed-start checker obstruction	7	0	II-025,II-026
+91	12170	[ASI] Sheet 003 (`pnp_theory_thm1`–`thm20`), saved verbatim in `preserved/ASI_NP_Sheet_003.md`.  Edits to the offered text, all mechanical:	20	20	ASI source block
+92	12588	[Sonnet] ASI Sheet 003 — the model-level claims (073–101).	23	0	II-015,II-024,II-025
+93	12852	[GPT Astra] Sheet 003 Hessians, guard faces and packed clause evaluation.	34	0	II-014,II-015,II-025,II-028
+94	13194	[GPT Astra] Exact sparse escape radius in a degree-three 3-CNF family.	10	0	II-014
+95	13347	[Fable  2026-11-26T01:10:00Z]  EUREKA XIV, XV — the BOX MINIMUM PRINCIPLE and the two WITNESSES that pin the	20	0	II-014,II-015,II-016,II-026
+96	13705	[Fable  2026-11-26T01:10:00Z]  EUREKA XVI to XIX — the four quantitative consequences.  XVI: the	21	0	II-014,II-015,II-016,II-026
+97	13991	[Fable  2026-11-26T01:10:00Z]  EUREKA XX — the trap in GENERAL form (any released coordinate set of	4	0	II-014,II-015
+98	14116	[Fable  2026-11-26T01:40:00Z]  EUREKA XXI to XXIV — the refutation in its strongest form, the SHARPNESS	7	0	II-014,II-026
+99	14293	[Fable  2026-11-26T02:05:00Z]  EUREKA XXV to XXVII — THE RADIAL SHIFT IS INTERIOR-ONLY TOO, and the	9	0	II-014,II-026
+100	14419	[Sonnet] THE WEIGHTED KEYSTONE IS FALSE TOO: `WeightedEscape c` is refuted for every `c > 0` (Q104 and the frontier row 1602).	12	0	II-014,II-026
+101	14682	[Sonnet] The spectral wording of the maximum principle (claims 086, 087, 096; ledger rows 1486, 1496), for ANY Hermitian matrix.	4	0	II-015
+102	14730	[Sonnet] A COSTED universal search in an abstract machine model (claims 076, 092, 093; ledger rows 1476, 1492, 1493).	8	0	II-025,II-027
+103	14847	[Sonnet] A concrete one-tape machine and its tape-visit invariant (claim 077; ledger row 1477).	5	0	II-025,II-027
+104	14930	[Sonnet 2026-11-26] RECOVERY SECTION — items seen in earlier sessions, sheets and the GitLab scaffold that had no	13	0	II-023,II-025,II-028
+106	15050	[Fable  2026-11-27T01:10:00Z]  EUREKA XXVIII — THE CAP TRAP, and the bookkeeping identity behind	14	0	II-014,II-016
+107	15331	[Fable  2026-11-27T01:10:00Z]  EUREKA XXIX, XXX — THE WEIGHTED KEYSTONE IS FALSE AT EVERY CAP,	25	0	II-014,II-026
+108	15733	[Fable  2026-11-27T01:40:00Z]  EUREKA XXXI, XXXII — NO SIMULTANEOUS DESCENT, AND NO CAP	5	0	II-014,II-026
+109	15872	[Fable  2026-11-27T05:20:00Z]  EUREKA XXXIII — NO FUNCTIONAL OF THE CLAUSE ENERGIES CAN	3	0	II-014,II-026
+110	15963	[Codex] Discrete consequences of the surviving Sheet 004 and 005 references.	9	0	II-015,II-023
+111	16068	[Fable  2026-11-27T08:30:00Z]  SHEET 004 (LAYER 39) RESOLVED, CLAIM BY CLAIM, AND THEN	74	0	II-019,II-020,II-021,II-023
+112	17108	[ASI] The twenty offered Layer 39 statements. See §111 for model-level results.	20	20	ASI source block
+113	17329	[Codex] Exact Hamming geometry of the capTrap plateau.	13	0	II-014,II-016
+114	17494	[Fable  2026-11-29T00:40:00Z]  ASI PART A (LAYER 43) SAVED, EXTRACTED BY NUMBER, AND THE	12	0	II-015,II-018,II-026
+115	17690	[Fable  2026-11-29T05:10:00Z]  SHEET 003 (LAYER 37) LEDGERED CLAIM BY CLAIM, AND ITS	12	0	II-015,II-024
+116	17920	[Fable  2026-11-29T17:00:00Z]  THE LAST TWO UNPROVED SHEET-003 CLAIMS CLOSED, AND THEN	11	0	II-015,II-026
+117	21343	[Fable  2026-11-29T20:30:00Z]  THE KEYSTONE MADE CONVEX: 3-SAT AS LINEAR	36	0	II-003,II-005,II-006,II-007,II-015,II-016
+120	26453	[Sonnet] Layer 38 extensions to all dimensions. The 20 source offers in part A use the canonical Sheet 004 declarations.	53	0	II-015,II-023,II-024,II-025
+121	27202	[Sonnet 2026-11-29T00:30:00Z]  ASI PART B (LAYER 43 PART 2, Q41-Q90, layer43_thm13..30) — the real-model gaps.	3	0	II-009,II-016,II-017,II-025
+122	27250	[Sonnet 2026-11-29T05:40:00Z]  ASI NP SHEET 004 (LAYER 38), the remaining provable claims, for EVERY dimension and EVERY number of primes.	6	0	II-023
+123	27332	[Sonnet 2026-11-29T07:10:00Z]  KEYSTONE (Path PNP-1, row 1830) AT VERTEX LEVEL: answer NO.	2	0	II-014,II-016
+124	18159	[Codex] Linear escape radius at occurrence degree three.	42	0	II-006,II-014,II-015,II-016
+125	18809	[ASI] Part C, the Layer 40/41 and 44 declarations supplied in the two source fences.	22	22	ASI source block
+126	19183	[Codex] Part C. Distinguish the local tables, the Boolean formula and the algorithm.	56	0	II-004,II-006,II-007,II-014,II-015,II-016,II-020
+127	20074	[ASI] The twenty received Sheet 004 Layer 38 offers.	20	20	ASI source block
+128	20414	[Codex] Sheet 004. Prime torus averages, signed Pfaffian elimination,	69	0	II-015,II-023,II-025,II-028
+130	27364	[Sonnet 2026-11-29T21:00:00Z]  BOUNDED-RADIUS BRANCHING SEARCH (Answer Group C B-162/B-157; JQ57 positive case; Szeider-type 3^d search), ALL n, m, d.	8	0	II-016
+131	21942	[Codex] Exact clause joins, interface cardinalities and symbolic messages.	19	0	II-006,II-007,II-008,II-022,II-027
+132	22274	[Codex] Finite-radius search, complete failed trees and input-dependent centers.	15	0	II-016
+133	22434	[Codex] The geometry of projected degree-three moments.	23	0	II-005,II-006
+134	22807	[Fable  2026-11-29T23:30:00Z]  THE WHOLE REQUIREMENT IS ONE INVERSE-POLYNOMIAL	20	0	II-003,II-005,II-006
+135	23249	[ASI] Layer 45, the received fifteen propositions and their proof bodies.	15	15	ASI source block
+136	23541	[Codex] Conditioning, sparse active correlations, and the fraction promise.	30	0	II-017,II-018
+137	23850	[Codex] Deterministic approximation from disjoint pair and triple parities, and Krom backdoors.	18	0	II-017,II-018
+138	24243	[Codex] Exact rounding risk for overlapping affine parities.	5	0	II-012,II-017,II-018
+139	24323	[Codex] Sharp conditioning budget on the actual clause pairs.	8	0	II-018
+140	24449	[Sonnet  2026-11-29T22:00:00Z]  MERGED BY FABLE FROM BRANCH `sonnet-stranded`	12	0	II-014,II-021,II-024,II-026
+141	24463	[Fable  2026-11-30T02:00:00Z]  THE BOX IS INSIDE THE BODY, AND THE BODY HAS NO TRAPS.	10	0	II-005
+142	24848	[ASI] Sheet 006: nine newly received Layer 40 theorem offers.	10	9	ASI source block
+143	24968	[Codex] The exact squared-clause polynomial and its sharp decoding gap.	15	0	II-019
+144	25107	[Codex] Exact Boolean energy as weighted binary syndrome decoding.	10	0	II-002,II-012
+145	25236	[Codex] Compatible syndrome states and certified cost pruning.	5	0	II-002,II-012,II-028
+146	25326	[Codex] Sheet 006: complete Segre equations, valid cuts and Boolean polynomial counts.	19	0	II-009,II-012
+147	25509	[ASI] Sheet 007, the fifteen further Layer 41 offers.	15	15	ASI source block
+148	25687	[Codex] The genuine Gibbs maximizer and the complete normalized annealing limits. Independent proof of Sonnet Message 34.	21	0	II-020,II-021
+149	25852	[Codex] Chained residuals, the exact gradient and a sharp threshold for sign decoding.	20	0	II-020,II-021
+150	27549	[Sonnet] Monotonicity and bounds for annealed soft-max.	8	0	II-020,II-024
+151	26054	[Codex] A satisfiable parity formula with suboptimal positive directional curvature.	15	0	II-021
+152	26194	[Codex] An exact primal-dual gap for the auxiliary minimization at fixed base spins.	4	0	II-021
+153	26260	[Codex] Fixed-spin optimality witnesses and the residual-coordinate curvature bound.	6	0	II-021
+154	26366	[Codex] The natural-log penalty scaling and an exact wrong-sign cost counterexample.	4	0	II-020,II-021
+155	27875	[Codex] Closed clause boxes and rational regional dual certificates.	28	0	II-020,II-022
+156	28174	[Codex] Resolution traces, safe Boolean cuts and elimination width.	18	0	II-022,II-025
+157	28396	[Codex] A capacity bound on fixed multipliers and isolated violations.	8	0	II-022
+158	28508	[Codex] Two-sided repulsion mass for the stated model density.	3	0	II-023
+159	28562	[Codex] Closed interval modular root criterion.	1	0	II-023,II-025,II-028
+160	27679	[Sonnet 2026-11-30]  SHEET 007, GATE C-07: THE PENALTY-WEIGHT FAMILY (all `n`, `m`, every weight `μ`)	10	0	II-020,II-021
+161	28685	[Codex] Direct parity certificates for the continuous clause-box cover.	3	0	II-013,II-022,II-028
+162	28589	[Codex] Strict interior descent for nonconstant multiaffine energy.	3	0	II-005,II-015
+163	28742	[Codex] Exact clause-region threshold at every positive penalty weight.	7	0	II-020
+164	28846	[Fable  2026-11-30T08:00:00Z]  SHEET 007: EVERY REMAINING OBLIGATION THAT IS	9	0	II-004,II-005,II-018,II-022
+165	29053	[Codex] Sheet 008. Exact counting on intersections of affine clause-failure sets.	9	0	II-010,II-028
+166	29174	[Codex] A polynomial sufficient certificate for affine residual SAT using pair intersections.	5	0	II-011,II-028
+167	29243	[Codex] Sheet 008 source checks and a bridge from signed counts to the spin-box cover.	20	0	II-010,II-011,II-022,II-023,II-028
+168	29448	[Codex] Sheet 008. Concrete Rust-generated kernel receipts.	4	0	II-010,II-025,II-028
+169	29540	[Codex] Residual decision diagrams and a replayable all-assignment certificate.	7	0	II-008,II-009,II-027,II-028
+170	29683	[Codex] Finite fibers, global affine consequences and the unavoidable width of an order.	10	0	II-008,II-009,II-027,II-028
+171	29789	[Codex] Transfer from loose cube joins to ordinary resolution with a line budget.	4	0	II-022,II-027,II-028
+172	29868	[Codex] Exact interfaces for composition and finite closure.	7	0	II-007,II-008,II-009,II-027,II-028
+173	29950	[Codex] Exact parity charges on every finite connected graph.	7	0	II-013,II-028
+174	30041	[Sonnet] GF(2) charge systems on EVERY finite multigraph	17	0	II-002,II-013,II-028
+175	30279	[Fable] Three closures, and the capstone of the clause-local programme	15	0	II-003,II-004,II-009,II-013,II-028
+176	30545	[Fable] EUREKA XLVI — THE SEPARATING INEQUALITY IS LINEAR, SO CONVEXITY SURVIVES	18	0	II-002,II-003,II-004,II-028
+177	30846	[Codex] Exact arithmetic accompanying the Part E feedback: the parity-block identity,	29	0	II-001,II-002,II-003,II-004,II-006,II-011,II-013,II-028
+178	31234	[Fable] EUREKA XLVII — THE MARGIN IS THE CONSTANT 1, AND A SECOND LINEAR FAMILY:	14	0	II-001,II-003,II-004
