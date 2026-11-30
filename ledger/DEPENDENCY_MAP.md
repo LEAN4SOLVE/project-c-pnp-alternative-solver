@@ -1,5 +1,17 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Verified union of Sheet 007 and Sonnet’s recovered work
+
+The canonical SHA-256 `1fd712815b1c68e27ef5363d2a1a3f25d6ccdb1ce9738fe7cd7d772540a1e29d` exports 70,008 declarations and 2,524,395 typed edges. All 950 claim rows, 1,872 active registry entries and 116 questions are present. Claim 5004 now includes both annealing definitions and their equality. Claim 9459 records the fixed-spin curvature and error bounds. [Peer integration](SONNET_RECOVERY_REVIEW.md)
+
+## Sheet 007 · Gibbs duality, sharp rounding and stationary parity
+
+At canonical SHA-256 `6987867b9cd86e48a6f6f0ccd3321cf1c888eaab84443809a48598f2861233a8`, the graph has 69,742 declarations and 2,503,148 typed edges, with 1,791 active registry entries, 895 claims and 116 questions. Use claim 9452 for the sharp gap, 9453 for the full stationary example, and 9457 for fixed-spin certificates. [Review](SHEET007_REVIEW.md)
+
+## Sheet 006 · The real decision gap and exact binary decoding
+
+The full canonical module at SHA-256 `88808a45008aad94c2478834e3699ba0f39757df24052bcd4bceb599a90fe066` exports 69,414 declarations, 2,478,920 typed edges, 1,705 active registry entries, 843 claim rows and 115 questions. This refresh includes the merged §§140–141. Query `claim:8951` for the sharp polynomial gap, `claim:8952` for the exact syndrome, `claim:8953` for the compatible states and cost pruning, or `claim:8954` for the corrected lift and projection obstruction. [Source review and scope](SHEET006_REVIEW.md)
+
 ## Layer 45 · Conditioning and parity rounding
 
 The compiled canonical module at SHA-256 `562bf623009fa8c90cc44b3e60384e984568a227ca6b372f0986d7c707a933d4` exports 68,495 declarations, 2,441,613 typed edges, 1,623 active registry entries, 776 claim rows and 115 registered questions. Query `claim:8403` for the first lower bound on individual pins, `claim:8415` for the sharp threshold, `claim:8407` for disjoint pair and triple rounding, `claim:8414` for exact overlapping-affine risk, and `JQ96` for the remaining uniform selection problem. [Layer 45 review](LAYER45_REVIEW.md)

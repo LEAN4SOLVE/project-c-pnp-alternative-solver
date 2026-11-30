@@ -71,6 +71,14 @@ The search branches on the three slots of a violated clause. If there is a solut
 
 A uniform deterministic polynomial-time algorithm for general 3-SAT implies $\mathrm P=\mathrm{NP}$ by Cook–Levin. In this repository `PequalsNP` quantifies over bit languages, polynomial verifiers, and Mathlib's `TM2ComputableInPolyTime`. A kernel-checked class equality would additionally need a costed implementation on that model and the missing machine-to-formula part of the reduction. The new theorems settle correctness, precision, and several specific cost bounds. The general-purpose algorithm remains the decisive missing result. [Stanford CS154, Cook–Levin and the reduction to 3-SAT.](https://theory.stanford.edu/~trevisan/cs154-12/cook.pdf)
 
+## 6. Exact threshold in a binary code
+
+Sections 144–145 express the Boolean objective as a weighted cost on a single GF(2) syndrome. The decoder is exact on every completed run, with a polynomial bit-time bound when the largest prefix/suffix intersection dimension is logarithmic in input size. A second decision procedure branches on violated parity checks and runs in polynomial bit time for fixed affordable error depth, independently of width. An explicit satisfiable family forces exponential tables in every raw term order. A threshold-only representation with a polynomial worst-case update cost would suffice and would answer a more specific version of JQ95. The separate real certificate in §143 has sharp threshold 11. [Derivations, counterexamples and tests](SHEET006_REVIEW.md)
+
+## 7. A sharp gap for the normalized penalized lift
+
+For at least two clauses take `μ=2` and `b=m^16`. A satisfying Boolean lift costs 1/16. On every unsatisfiable instance all lifted points over the box cost at least 15/128. An estimate of the global infimum within absolute error strictly less than 7/256 would therefore decide SAT by comparing with 23/256. Section 152 gives a computable lower certificate for each fixed base point. JQ97 asks for uniformly generated certificates over regions of the entire box. An explicit satisfiable instance already has a suboptimal stationary point with positive directional Hessian. A proof of progress needs a global argument. [Sheet 007 results and proofs](SHEET007_REVIEW.md)
+
 ## Theorem index
 
 | Canonical section | New named theorems | Stable registry IDs | Claims |

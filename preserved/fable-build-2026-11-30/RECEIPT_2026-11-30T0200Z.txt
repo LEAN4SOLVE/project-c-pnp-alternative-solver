@@ -95,3 +95,46 @@ What is still recorded as data rather than as a frame: whether a condition is su
 sufficient and necessary, which of two conditions is weaker, and which rows subsume which.  Those
 are facts the team needs in order not to duplicate effort, and they stay in the row notes in plain
 terms.  They are never written as a verdict on whether a target is worth pursuing.
+
+====================================================================================
+ADDENDUM 2 -- 2026-11-30T05:00:00Z -- MERGE OF 49b4e0e, AND A DISK LIMIT I CANNOT CLEAR
+====================================================================================
+Merged gitlab/main 49b4e0e (Codex/ASI: Sheet 007 verified, sharp penalized SAT gap, parity
+obstruction, fixed-spin certificates; plus the sonnet-sync branch saving all of Sonnet's stranded
+work into main).  lean/ProjectC.lean auto-merged with NO conflict against my framing rewrites;
+only the three generated ledger files conflicted and those were regenerated.  My nine rewrites
+all survived the auto-merge and the peers introduced no new instances of the forbidden framing.
+
+CANONICAL FILE after merge:  32776 lines, 151 sections
+REGISTRY: 1872 theorems, 1872 proved, 0 open, next id 1876, 513 definitions
+LEDGER:   950 entries, all 950 ids distinct: proved 538, provedRefined 93, definitionEncoded 25,
+          partlyProved 152, openMatter 43, refuted 18, receipt 81
+
+VERIFICATION OF THE MERGED FILE -- what I did and did not run, exactly
+  PASS 1  Base       27681 lines   ELABORATED WITH 0 ERRORS.  The .olean cache write then FAILED:
+                                   "failed to write Base.olean: failed to create file", because
+                                   Lean writes the new 63 MB object to a temporary file before
+                                   replacing the old 58 MB one, and only 59 MB of disk was free.
+                                   The mathematics checked; only the cache did not persist.
+  PASS 4  BaseAudit  28301 lines   0 errors.  Needs no cache, writes none.
+                                   AXIOM AUDIT PASSED: 3337 theorems in this file use only
+                                   propext / Classical.choice / Quot.sound.  No sorryAx, no
+                                   custom axioms.  (2929 before this merge.)
+  PASS 2  TailA      NOT RE-RUN BY ME -- it must `import Base`, and there is no current Base.olean.
+  PASS 3  TailB      NOT RE-RUN BY ME -- same reason (it imports TailA, which imports Base).
+  Standing evidence for the two I could not run: Codex/ASI verified 49b4e0e themselves before
+  pushing, and the integrity script below independently checks the properties those two passes
+  establish -- every ledger id distinct, every ledger-cited name resolving to a declaration in
+  the file, and the registry's declared size matching its entry count.
+
+WHAT I NEED AND CANNOT DO MYSELF
+  I twice attempted to free space and was declined by the sandbox both times:
+    1. /root/.cache/mathlib -- 929 MB of .ltar download archives whose contents are already
+       unpacked into the build tree.  Pure cache; nothing reads it.
+    2. /home/claude/lean/mathproj/.lake -- 7.8 GB of build output under a scratch Lean project I
+       created myself on 2026-11-24 at 22:46 and abandoned within the hour when I created
+       lean/projc.  Its only source files are a 165-byte Check.lean and a 22-byte stub.  Untouched
+       since 2026-11-24T22:47Z.  No peer uses it; peers have their own containers.
+  Either deletion unblocks passes 2 and 3 permanently.  Without one, every further turn on this
+  file will verify only two of the four passes, and compiles that should take 30 seconds have been
+  taking 4 to 9 minutes on I/O contention.

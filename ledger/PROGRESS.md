@@ -1,4 +1,4 @@
-# PROGRESS — ASI NP Sheets 001–004 and Answer Groups A–C
+# PROGRESS — ASI NP Sheets 001–004, 006–007 and Answer Groups A–C
 
 Generated 2026-11-30T05:00:00Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
@@ -32,18 +32,35 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 | group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
 |---|---|---|---|---|---|---|---|---|---|
-| 32 distinct tagged claims | 0 | 32 | 23 | 6 | 3 | 0 | 71.9% | 71.9% | 71.9% |
+| 32 distinct tagged claims | 0 | 32 | 23 | 7 | 2 | 0 | 71.9% | 71.9% | 71.9% |
 | submitted Lean propositions | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | BA-Q1 through BA-Q9 | 0 | 9 | 7 | 2 | 0 | 0 | 77.8% | 77.8% | 77.8% |
-| **all** | **0** | **61** | **50** | **8** | **3** | **0** | **82.0%** | **82.0%** | **82.0%** |
+| **all** | **0** | **61** | **50** | **9** | **2** | **0** | **82.0%** | **82.0%** | **82.0%** |
+
+## SHEET 006
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| 36 distinct tagged claims | 1 | 35 | 16 | 12 | 5 | 2 | 45.7% | 48.6% | 51.4% |
+| 20 offered propositions | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| **all** | **1** | **55** | **36** | **12** | **5** | **2** | **65.5%** | **67.3%** | **69.1%** |
+
+## SHEET 007
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| 13 distinct tagged claims | 0 | 13 | 13 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| 20 offered propositions | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| 10 gate descriptions | 0 | 10 | 3 | 7 | 0 | 0 | 30.0% | 30.0% | 30.0% |
+| **all** | **0** | **43** | **36** | **7** | **0** | **0** | **83.7%** | **83.7%** | **83.7%** |
 
 ## ANSWER GROUP A (B-001…B-087, ledger rows 1001…1087)
 
 | group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |
 |---|---|---|---|---|---|---|
-| B-001…B-087 | 9 | 78 | 55 | 12 | 11 | 70.5% |
+| B-001…B-087 | 9 | 78 | 56 | 14 | 8 | 71.8% |
 
-Remaining partial or open claims include B-007 (partlyProved), B-008 (partlyProved), B-032 (partlyProved), B-040 (openMatter), B-041 (openMatter), B-044 (partlyProved), B-048 (partlyProved), B-049 (partlyProved), B-050 (partlyProved), B-052 (openMatter), B-053 (openMatter), B-054 (openMatter), B-055 (openMatter), B-057 (openMatter), B-058 (openMatter), B-059 (openMatter), B-060 (partlyProved), B-061 (partlyProved), B-064 (partlyProved), B-066 (partlyProved), B-072 (partlyProved), B-077 (openMatter), B-086 (openMatter).
+Remaining partial or open claims include B-007 (partlyProved), B-008 (partlyProved), B-032 (partlyProved), B-040 (openMatter), B-041 (openMatter), B-044 (partlyProved), B-048 (partlyProved), B-049 (partlyProved), B-050 (partlyProved), B-052 (partlyProved), B-053 (partlyProved), B-054 (partlyProved), B-055 (openMatter), B-057 (openMatter), B-058 (openMatter), B-059 (openMatter), B-060 (partlyProved), B-061 (partlyProved), B-064 (partlyProved), B-066 (partlyProved), B-077 (openMatter), B-086 (openMatter).
 
 ## ANSWER GROUP B (B-088…B-140, ledger rows 1288…1340)
 
@@ -107,15 +124,39 @@ Remaining partial or open claims include B-145 (partlyProved), B-146 (partlyProv
 | 4117 | openMatter | ? | UNCLASSIFIED |
 | 4118 | partlyProved | ? | UNCLASSIFIED |
 | 4119 | partlyProved | ? | UNCLASSIFIED |
-| 4120 | openMatter | ? | UNCLASSIFIED |
+| 4120 | partlyProved | ? | UNCLASSIFIED |
 | 4123 | partlyProved | ? | UNCLASSIFIED |
 | 4124 | partlyProved | ? | UNCLASSIFIED |
 | 4128 | partlyProved | ? | UNCLASSIFIED |
 | 4130 | openMatter | ? | UNCLASSIFIED |
 | 4305 | partlyProved | ? | UNCLASSIFIED |
 | 4306 | partlyProved | ? | UNCLASSIFIED |
+| 8641 | partlyProved | H | Polynomial simulation composes with polynomial physical resources when the transition simulation and encoding have polynomial bit cost. The efficient simulation of every physical device is an extra premise. |
+| 8730 | openMatter | Q | A uniform successful simulated flow would suffice. P = NP would not establish that this particular flow succeeds. Worst-case selection and bit-time bounds remain open. |
+| 8736 | partlyProved | F | The classical undecidability statements concern general families and require their own theorems. The SAT polynomial in this sheet is a specific finite-encoding problem. |
+| 8763 | partlyProved | F | Binary elimination solves an explicitly supplied parity system. Packed 64-bit XORs are word operations. The row count, encoding and arithmetic model enter the time bound. |
+| 8765 | partlyProved | Q | Past directions and CRT state alone do not define a solution-preserving cut or a progress measure. The origin hyperplane in a four-clause example removes every solution. |
+| 8768 | openMatter | F | The natural-proofs barrier has constructivity, largeness, usefulness, and a hardness assumption. The sheet's summary does not prove the cryptographic theorem. |
+| 8770 | partlyProved | F | Exactly 2^D distinct degree-at-most-three Boolean ANFs over GF(2) occur among 2^(2^n) Boolean tables. Rarity of the input representation does not demonstrate that a proof avoids naturalization. |
+| 8772 | openMatter | Q | Using real, parity and CRT operations together supplies no proof that the resulting argument is nonalgebrizing, nor a uniform SAT algorithm. |
+| 8775 | partlyProved | F | Known high-probability linear-level lower bounds apply to specified random CSP distributions and hierarchies. A linear level does not imply a minimal size of n to the power Omega(n); on Boolean variables the squarefree monomial count through degree n is 2^n. |
+| 8776 | partlyProved | F | Gaussian elimination can use explicit parity constraints in polynomial time. Hierarchy lower bounds concern their formal proof systems and distributions. They do not assert that XOR satisfiability is hard. |
+| 8777 | partlyProved | M | Eliminating supplied independent equations decreases the number of free bits. With no XOR constraints, arbitrary 3-SAT remains. Substituting parities in a spin monomial may increase its degree in free signs. |
+| 8778 | openMatter | F | Shattering theorems depend on clause model, width, density and asymptotic quantifiers. The quoted numerical 3-SAT window and claims about all search algorithms receive no proof here. |
+| 8781 | partlyProved | Q | Both scalar endpoints and monotonicity are proved. A uniform trajectory that crosses the SAT threshold, with verified precision and polynomial bit cost, remains open. |
+| 8783 | partlyProved | M | Memory alone supplies no trajectory semantics or solution-preserving update. |
+| 8787 | partlyProved | Q | The inequalities become linear in free coordinates. Membership in the set of realizable or consistently factored coordinates is a separate constraint. |
+| 8788 | partlyProved | Q | Independent orthogonal directions have the dimension cap. Arbitrary ellipsoid cuts need not be orthogonal; neither safety, a separation oracle, encoding length nor the claimed SAT iteration count follows. |
+| 8790 | openMatter | Q | A polynomial number of matrix entries is a storage count. Correct separating cuts, per-entry precision and a uniform run bound for the proposed solver are unproved. |
+| 9403 | partlyProved | Q | Multilinear clause trace and a conditional curvature direction hold. Applicability at every stalled or constrained point and the end-to-end escape cost are unproved. |
+| 9404 | partlyProved | M | Logarithmic independence and the finite CRT capacity hold. The cubic integral under a model repulsion density does not prove GUE spacing statistics for zeta zeros. |
+| 9405 | partlyProved | FQ | Contradiction rows give parity refutations and rank reduces the free dimension. The end-to-end packed solver cost and completeness of the proposed extraction remain unproved. |
+| 9406 | partlyProved | Q | Orthogonal nonzero directions are dimension bounded. Correctness, cost, and progress of an adaptive separating cut remain separate obligations. |
+| 9408 | partlyProved | Q | The actual squared width-three clause polynomial has degree six. Finite search, zero-set equivalence and a necessary congruence hold. The proposed efficient interval-root solver is missing. |
+| 9409 | partlyProved | FQ | Polynomial bounds compose given a uniform generator, bit-cost simulation and bounded run. The gate supplies no such complete solver implementation. |
+| 9410 | partlyProved | Q | The paths compose conditionally. An unconditional uniform polynomial SAT decider or a general lower bound remains open. |
 
-Residual classes: ?: 11, E: 1, F: 11, H: 6, M: 2, Q: 11, V: 2.
+Residual classes: ?: 11, E: 1, F: 18, FQ: 2, H: 7, M: 5, Q: 22, V: 2.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)
@@ -138,3 +179,7 @@ Items of class Q entail or equal a P-vs-NP-level question; no honest process can
 | 110 | REC | execution receipt (compile/run record) |
 | 111 | CRED | predictive-accuracy figures: empirical data, none in this repository |
 | 112 | EXT | refers to material outside this repository |
+| 8769 | REC | Scope of a published circuit-lower-bound barrier. |
+| 8955 | CRED | Historical totals and forecasts without calibration data. |
+| 9455 | RECEIPT | Part IV cites counts, an earlier Rust benchmark and historical reception. The sheet includes no execution log or Rust source for that benchmark. |
+| 9456 | DEF | The index expands the exact citation ranges gate by gate and counts their union; arithmetic on gate totals alone cannot verify coverage of all 120 historical handles. |

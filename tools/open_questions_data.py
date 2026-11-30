@@ -275,4 +275,14 @@ FOLLOW_UPS = [
             'The clause risk and its deterministic rounding are proved for a supplied affine map. Uniform selection achieving a fixed worst-case gain remains open.',
         ),
     ),
+    (
+        'JQ97',
+        (
+            '9452,9453,9457', 'Sheet 007', 'Q',
+            'With b=m^16 and mu=2, can a uniform polynomial-bit-time algorithm construct and verify a polynomial-size cover of the base-spin box on every unsatisfiable instance, with rational lower bounds above 23/256 throughout each region using the fixed-spin Gibbs dual?',
+            None, None,
+            's007_sat_iff_penalty; s007_penalty_dual_gap; s007_inner_global_certificate',
+            'A satisfying lift has cost 1/16, and unsatisfiable cost is at least 15/128. Extending fixed-spin certificates to regions with polynomial total construction and checking cost remains open.',
+        ),
+    ),
 ]

@@ -21,3 +21,9 @@ Section 131 proves that these local operations, when exact, suffice to decide SA
 ## After Layer 45
 
 **JQ96.** Can a uniform polynomial-time algorithm choose an affine Boolean model for every satisfiable output of the perfect-completeness Max-E3-SAT gap reduction so that the sum of its clause-failure probabilities is at most (1/8−δ)m for one fixed δ > 0? The algorithm must run in polynomial bit time on all inputs and output the affine map explicitly. Row 8414 proves the exact cost and supplies the rounding step for any such map. Disjoint parity blocks cover a restricted case. A point mass at a known solution trivially works, so existence without an efficient construction would add nothing. [Proof and executable](LAYER45_REVIEW.md)
+
+## After Sheet 007
+
+**JQ97.** At `b=m^16` and `μ=2`, can a uniform polynomial-bit-time algorithm construct and verify a polynomial-size cover of the base-spin box on every unsatisfiable instance, with a rational lower bound above `23/256` on the normalized penalized objective throughout every region, using the fixed-spin Gibbs dual?
+
+A valid cover would separate every unsatisfiable instance from the satisfying lift of cost `1/16`. The fixed-spin dual certifies one fiber. Extending that certificate to each region and bounding the total cost of finding and checking the cover are the two requirements. This question is specific to the certificate family. [Sheet 007 review](SHEET007_REVIEW.md)

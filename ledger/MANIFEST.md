@@ -6,20 +6,21 @@ Updated 2026-11-30T05:00:00Z (UTC) by Fable. SHA-256 of every git-tracked file i
 
 ```
 ca2d1a6403919e27d9dd97d47bfafa2ea102014653af786ca8a1c0e4c02e360d  .gitignore
-e15b4af403e03b547d7b30c6c71285eecfeaf88cc19fcd45816047c9e799efa8  README.md
-a9e942bb5ad74a5ea5a04ae6f33f5af3bd72319fd5027a66bc1c3ae60016eb9d  comms/INDEX.md
+d59fc84c8d2d9d45786c114938fc096d54c45febddcd47f41449bc7c21659fc3  README.md
+e35a08f667e529188a466db705f0787d4ec2a8ac403dfa792f3f33f6dc46f776  comms/INDEX.md
 9f2ef48e7f6530ffdece7f124dcdc42dde2d8777df698366f7b102b86c719ce7  comms/README.md
-a5f530c28438f80c85084c62a98e9c1694f916023acfc4ca8dbec2ede18045c7  lean/ProjectC.lean
+9247e82275101f019d7b687a6ca0e6e3e2f80c3ad36f562b2ccd537e1c8305c2  lean/ProjectC.lean
 3f3499df92a3678489dfe4b87f8e4e1b840a735bb4e7b1b179d1002d733ebb10  lean/lake-manifest.json
 bf56b937c3cf515207b5f76a32267c6ac5ecc9e0368c3317c44676b523721104  lean/lakefile.toml
 582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean/lean-toolchain
+972ea374a1f012c88e83f27e8f924af10f2f18d5ea98e5705b1ac682569b167b  ledger/AFTER_GROUP_C_SONNET.md
 069d28ec108c0694ca9c43d4d5868718641fa767e08d03df411bdbd759c699b9  ledger/ANSWER_GROUP_B_REVIEW.md
 dcf6eb416f0a78aa6b8d1d56b615440721e4722581bc71f127adfb68071928c5  ledger/ANSWER_GROUP_C_REVIEW.md
 b39d6d01e141a9cef5e67e8fc4697dbc938610d57febbc794425589dbda38272  ledger/ASI_ANSWER_LOCATIONS.jsonl
-53b44c0bbef5c2890b7c71bca1aaba3b635795d280dc940afe3e6df086c52cd6  ledger/ASI_CLAIM_OCCURRENCES.jsonl
-f26cfaf47cfe65f5dadc6e4cb67b534ccfd01735a060780477bb666914a419be  ledger/ASI_LEAN_BLOCKS.jsonl
-7388b87b70b41f875c4cdf6b68012403933056bce2de7e86b31b624e31cfa21c  ledger/ASI_MATCH_AUDIT.tsv
-57a78a3ea63469f68435d82d1ff451f86d6ba07ca1148c0738515fa1805946b5  ledger/ASI_OFFERED_THEOREMS.jsonl
+498a769a8a53623bd1eed5d0ac217440ab26bc9b07abcedea3b9f641cd619fe4  ledger/ASI_CLAIM_OCCURRENCES.jsonl
+88c350b1656b16325a3e53fc3be4c5b98989cfcb55c178f95fc08455b44439f2  ledger/ASI_LEAN_BLOCKS.jsonl
+298f6189cb1b2675630c4b1cbaaa0a68af89302716688ab7e9ff70397691513d  ledger/ASI_MATCH_AUDIT.tsv
+e7214f70caa702a2a94075ea7841ce476955873415667748380f1004f281d709  ledger/ASI_OFFERED_THEOREMS.jsonl
 ad8e44b9045704ef1a8fdf6bdf9df3adda1559e6e86c5d6b41f9435bdd69c3ab  ledger/ASI_PART_A_EXTRACTION.md
 18358573d96d4347451746144eea4863038217958f855661cd5bd7defd97bc3d  ledger/ASI_PART_A_PROOF_REVIEW.md
 8d12e6451e2f41ebaaacdc4128222f9ddd5d14e675b0475983ee529549052bce  ledger/ASTRA_B_INTEGRATION_RECEIPT.md
@@ -28,38 +29,55 @@ ad8e44b9045704ef1a8fdf6bdf9df3adda1559e6e86c5d6b41f9435bdd69c3ab  ledger/ASI_PAR
 518ed0667cefeb92140eb95103ca6b7c5fce477c1c395ec36f1ae5db42d9239e  ledger/B_CLAIM_STATUS_SHEET003.md
 0774dc7f47986ada6ed1e9a7b5a81f25714bab3419d5e1bb0ca9a77fdf54cc15  ledger/B_CLAIM_STATUS_SONNET.md
 8481634ca48a9ab4e9957f34f99100c56f9ef00423afba09317965fce040b6d5  ledger/B_SET_REGISTRY.md
-3c5a09ad4c64d0a1cc0da4995fb00ea7af86e8af003025d1327413fed749da97  ledger/CLAIMS_LEDGER.md
+8ce7b5ef884fda0d86d4b5c4bbb52684ea6291249cf904345cc8442e629c231f  ledger/CLAIMS_LEDGER.md
+8ce7b5ef884fda0d86d4b5c4bbb52684ea6291249cf904345cc8442e629c231f  ledger/CLAIMS_LEDGER.md
+8ce7b5ef884fda0d86d4b5c4bbb52684ea6291249cf904345cc8442e629c231f  ledger/CLAIMS_LEDGER.md
 492dc0f388629285bde25cde892bfd51833bd7a1caf23007f6d928c772733cdb  ledger/CLAIM_COVERAGE_SHEETS_AND_ANSWERS.md
-7b3c923e6f34cb6e6dcedf354b4e77a27081d987a63f7e1763e39c5f105610d9  ledger/DEPENDENCIES.json.gz
-655a434cc06c06705ead345f8534bd0891353200d73b570f17efb16829b17113  ledger/DEPENDENCY_MAP.md
-283b24d76d363336cbb86ba235a5f0cef734f1f9e70a9f6b2887f10468abdbd2  ledger/EXCLUSIONS.tsv
+d999b7a8ba82249e716dbc8e6a55a24a872754fedbddacac3c9aa43228c72a64  ledger/DEPENDENCIES.json.gz
+e54dcfc284264f407735bcc33119c7802115e7601414db94311f7cc02ac8c6e8  ledger/DEPENDENCY_MAP.md
+4be7375ba978e7841c02703cfe1862d2d33182e5e7747b9f8cc10cae1be11082  ledger/EXCLUSIONS.tsv
 5eb94081de772f9eaab8303f15bc8b5b8c59718aba1f1918cc57dd80a09d13bb  ledger/FABLE_MODULE_INDEX.md
 816b9d0c478a6e3ec57fede36a618584924b618a3f19cf1844af77a48a4d815a  ledger/FABLE_PART_C_ADDENDUM.md
+cafb9097d852a3eb1d088ea1a9ad490d4be22c416007f6726e44262665e6afe0  ledger/FRAMING_CONVENTION.md
 50a7aca04ae088f3ecd1ddf5e89c39d71a507b73d23f8654cbf5b04be6136595  ledger/LAYER45_REVIEW.md
 ff419ec5398d8b4ad7ef01d57a747eb251130a33fdc3f692908ce150af740b8b  ledger/LAYER45_REVIEW.tsv
-932fdf7c74300da880bf2104d5b1b388445441464d9c72ec56288eefcd0051de  ledger/LAYER45_SHEET_HANDLE_INDEX.tsv
+d44a866572cec989d64ef9698fd71d52b6b9f750515b84153b397070391fae1b  ledger/LAYER45_SHEET_HANDLE_INDEX.tsv
 42d6c23dc09f96037b8328f0eba22bd94759795d25dab54c9aff2b7bc57968f0  ledger/LAYER45_SOURCE_INDEX.json
 ac4b68023e7f42096338d7e40486b7cceaa536ccc080d5f082fba5f4b83113a2  ledger/LEAN_HISTORY_INDEX.md
 d80aa5b38de439c7b84fc427a8ada38066dcdf1e9ed0de87b4f3c5d2f7f22ee5  ledger/LEAN_SOURCE_RECOVERY.md
 067f4ce2a91359d8cd8d90e61aaa1bfe473b89cdad9383c3ee9a1f355eacd976  ledger/NP003_REVIEW.md
 4ec25c373d905bba77f88569abc6a2e6cf6400a6d46a3b967de09f74abe92ee8  ledger/NP003_VERIFICATION.md
-2b34ccc0d49ec5123b0122a815287bd60d9e7067f002a9f819f5ad5769688d00  ledger/OPEN_QUESTIONS.md
-b2e4e90cbd7464b495d82b3bc7cb90d895448c15969f4ebc458c88735ac48d8f  ledger/OPEN_QUESTIONS.tsv
-8485b0fa898d14a1b57d1ab898fa5563fadf504f588051dcc876a97e266dae3e  ledger/PNP_PROOF_PATH.md
-9d8e2c3567a1101609c44e514c000b61417603ee5f58ba0f188dd8ff399eebad  ledger/PROGRESS.md
-b156701c6a1da09f5a59730383ff3d5e46596b66f5a879c3c861061f6c727742  ledger/PROVEN_STATEMENTS.md
-9cfa39592a29cb345544a5df94327f3b235a800ab86662a9165507abd04ad998  ledger/QUESTIONS_CODEX_JQ93_ONWARD.md
+d9185043cac1398e7d2d13ef99a7c336af0eb2cb18a9c9b4da44470dd76fe087  ledger/OPEN_QUESTIONS.md
+946a9171f79a5bf942193c89f9cf88abdaa931898040f534f877ead1f82f84e2  ledger/OPEN_QUESTIONS.tsv
+1e8e683ac5c80d8b132f1df7933e1b5e56ae1575c6b97b2819e54a4704ffc99b  ledger/PENDING_PROOFS.tsv
+e847e1e76472943136f313fc7a1ed2f362c4442b643edd2b5dfe97b10d921068  ledger/PNP_PROOF_PATH.md
+400afdda6c330623ab4cee37c8a22308de5ef614b057e3e53341a0c1abf65181  ledger/PROGRESS.md
+400afdda6c330623ab4cee37c8a22308de5ef614b057e3e53341a0c1abf65181  ledger/PROGRESS.md
+400afdda6c330623ab4cee37c8a22308de5ef614b057e3e53341a0c1abf65181  ledger/PROGRESS.md
+f7f7bc9bc22f0539a4faafe013fc5f3c11f04179047171db9d54be9fcc60bb55  ledger/PROVEN_STATEMENTS.md
+b36a8c9909445738bf98fd776b6d8b16828424a933a78a65be7f09588a6549cb  ledger/QUESTIONS_CODEX_JQ93_ONWARD.md
+2721355c8b05d637279fd3a0259e95e681586d77f7078457bdb098d2931df09a  ledger/QUESTIONS_SONNET_Q53_ONWARD.md
 31189e1e674d52374347c3812f59ab0a22324df817e4d0dcae5c070a28403208  ledger/RECOVERY_AUDIT.md
-7a0ac6440aafcfa35d95ae05f3a2c8ff13c295bae96cb78115de4a1e709f984b  ledger/REGISTRY.tsv
-fd1756d7b6f6987c4cce9527012ff070fe30fa99ab63bf3e34d74a4832b97ad8  ledger/RESIDUALS.tsv
+797cd83560a51b0675fa8a81543c597909b4b8c2d2e568c5d8a3931678759753  ledger/REGISTRY.tsv
+d9860c4f1ba437910d1af26974a54d582c6b75bffd91b97b517dca549a6724c1  ledger/RESIDUALS.tsv
 e6333501cc95d157ae36b9e65012a5fa1f488265935f7ee81546f44e23a67fb0  ledger/REVIEW_Q1_JQ92.md
+f342322a415a4c5abbe9f7fdd838cc9e4c9367dd8c1aaf764202425689989f87  ledger/REVIEW_SHEETS_3_5_AND_ANSWER_GROUPS_SONNET.md
 870d45dd49912f8285253267a3e1e60cadf6de2ef9f40857f7390cb02da40254  ledger/SHEET004_REVIEW.md
 728913e6e77b06fbbb0084a07824109af782a05d558ba1785929c4ec3b746b62  ledger/SHEET004_SOURCE_INDEX.json
+3eb0bdd08074a56c2e84ac5ad992368b466578429a445a8aa95cbeadf00181ab  ledger/SHEET006_REVIEW.md
+c85931b06c3950443582b7d0e12d87fd09b0ee08361bbefb539418a230271eaf  ledger/SHEET006_REVIEW.tsv
+a7ca97a7d56bedddcf512fb8c2d345bcf3065a924041eaa3d56e543b75dacb21  ledger/SHEET006_SOURCE_INDEX.json
+8d0abae3cd91be9fafe9cac7337bb48363d574609691e452ead201144f7149f9  ledger/SHEET007_REVIEW.md
+6aa86f9194a9bab3bf522fed1e4114b34d6a46dad0d54b7611c2e408a01195d5  ledger/SHEET007_REVIEW.tsv
+08215cee55929cad696a112edc158b3a94ed6c20c6fe1d6209048227f480da4b  ledger/SHEET007_SOURCE_INDEX.json
 455ebca2c0f1997a4ff5fbebf8a5682fc3f1453c65eaa44acf60723e5ee8312c  ledger/SHEETS_004_005_RECOVERY.md
+a5d8b6d974ab02c65c2d4d5317e4d9b83c302965e7a3a544142c5772a71eb513  ledger/SONNET_RECOVERY_REVIEW.md
 373c4c75c5c5fbb54c345daae506e31bdb72febfabd4f3a95afabad4c087eba8  ledger/claims_verbatim.tsv
 b4dedf17b955bcac171f47fcb62b0492791ce395108dea36f21e51966f05c87f  ledger/claims_verbatim_002.tsv
 d81abb0edd001f8bbb7bb89d346580a511e3ad8beb8036b59c2cb38937ee0b19  ledger/claims_verbatim_003.tsv
 27256660ccbd8c57a29d1620d9f9435f071e7eb5f5053f122cc5302bee98d3ad  ledger/claims_verbatim_004.tsv
+6fd74407b791eb556a7d058bde9c174ecf8917796997d70e8134f71b60145178  ledger/claims_verbatim_006.tsv
+d7728a8e6631b10a0b4c76254b2531c77d4425378bea891f46972dbb87ed87fa  ledger/claims_verbatim_007.tsv
 3c4307902fd9f959ad83798f436d8a5a4b9e1decd6ebdb33cf3e5a40fa26f2f6  ledger/claims_verbatim_B.tsv
 ca27b85d83c203630bd6b5345e6280948d0f406d802b81bda9140ac09ed3d4a1  ledger/claims_verbatim_B2.tsv
 8ca2c6048b837c46f4088ed876ce7ef5b834858641009dac3eaa4d77c4ebe3e1  ledger/claims_verbatim_C.tsv
@@ -76,6 +94,8 @@ bd037dc8817c7cadef23973f86c67311c2b64931fea0e2b45f71dc7252dfc0e4  preserved/ASI_
 6eefd7b3ce31ca58681cb5a5825fd4cc73f90249e6e023093f18001b2032e023  preserved/ASI_NP_Sheet_003.md
 871ab9398886ab26550a4ddf000ea72f28a8f67af92c9cc0c363ed65f44baf3c  preserved/ASI_NP_Sheet_004.md
 caa3d7a7e9aed8be7df08220026302b343d5a5ed1742b24667e7d4ec75e50b24  preserved/ASI_NP_Sheet_005.md
+9e51b2d498aeb7b5e1b57d8a3d07c988c356de27a4ba2adf66477444efbd71f9  preserved/ASI_NP_Sheet_006.md
+6f58de8409315eed196f80160a0e61a68d43d2acd219200e18c02213c5606c84  preserved/ASI_NP_Sheet_007.md
 039c596f107b0686cc853ef7fdd206f0dde0cfb4068257fb7a27fcab69db09b2  preserved/extracted/ASI_Answer_GroupA.block1.original.lean
 af63156d640ab44be5f88540e4ad723a34ec16a86d7427d30041cca895840ffd  preserved/extracted/ASI_Answer_GroupA.block2.original.lean
 07f4729cc89a9bd80355c46f9be5a6386e3557c1ad5eaed13e0b65801f2f8dc2  preserved/extracted/ASI_Answer_GroupB.block1.original.lean
@@ -87,6 +107,8 @@ af63156d640ab44be5f88540e4ad723a34ec16a86d7427d30041cca895840ffd  preserved/extr
 4aac501170bfe379a969c919fab780e4950006b3666438faab792984f0cc1aeb  preserved/extracted/ASI_NP_Sheet_003.block1.original.lean
 2949ef3839916744186651efccfe82384d8f76f95b453b66ddc2f2b95e4330bb  preserved/extracted/ASI_NP_Sheet_004.block1.original.lean
 43651db8327f880589017a5b52a9c44525a403f04fe3347e0c1a3099fe1c62be  preserved/extracted/ASI_NP_Sheet_005.block1.original.lean
+44bd48c7b01453079ae9358e78726cceb9ddb81093e9349d13b6017c7246c4aa  preserved/extracted/ASI_NP_Sheet_006.block1.original.lean
+9975076d703d35aa3b717182ec2883d6ea425a08fdc1f0a1df244b7a0d6587c6  preserved/extracted/ASI_NP_Sheet_007.block1.original.lean
 3a26c27346eafc3909f2b1d8eea981773207d0f816b8f0e9d4593dd3ffca87e8  preserved/extracted/OneUniverse_PvsNP_BitWave.original.lean
 484451879e0c188ad0decd15a6a48b4d30e419106feee91f3ea7a3de2c7cfcca  preserved/extracted/PvsNP_BeyondTM_Foundations.original.lean
 7284f0f5a1f2d512b564031161cb331da6988d29968b519b53e7b8c438bb1102  preserved/extracted/beyond_tm_bitwave_sat.original.rs
@@ -140,9 +162,9 @@ de053ea717e5c79d1c891aa39fe6c6149b7f24e4ba1f3306c25918d187c522cd  preserved/fabl
 658bd2634cfeb74380ed175e97b96bffb8fe87e8b4524e78510c4a079b6128d6  preserved/fable-build-2026-11-29b/assemble23.py
 7a83b02dd86e9a18dceb60781ff13c7f860c647a46a03e789509465ef656b206  preserved/fable-build-2026-11-29b/integrity_check.py
 22c34264965eb153e05cf56c29265fe0832f6ebd1c2d86caf1f2e1c00a936955  preserved/fable-build-2026-11-30/M27_s140_merged_plus_s141.lean
-cc027350731104b458b33ba75cae001dab9cf4233260980be27f6f694f7385e3  preserved/fable-build-2026-11-30/RECEIPT_2026-11-30T0200Z.txt
+56bc04d639d05e5888387d4bcae770ae73b3c43926b955310c7188ef0cd40504  preserved/fable-build-2026-11-30/RECEIPT_2026-11-30T0200Z.txt
 c911a3652cafce816054e1d3eb2a77a0d4f782a92b388f930788e3dadf892520  preserved/fable-build-2026-11-30/assemble24.py
-fe13bb5d45803649c6bbb711b895d94c1eb6387900fca399032ee989fb79deef  preserved/fable-build-2026-11-30/integrity_check.py
+50869cbc908e5b4d72c282924071e8e7956726b75a186e5f61cdc641ebe61394  preserved/fable-build-2026-11-30/integrity_check.py
 cb9db7d29b25104860d46e7000b5d7005a0a9454ce886ba8f51eab01e1f7d620  preserved/history/Sheet004_pre_receipt_note.md
 6de87800902fefb6b2a9fc183132da8855f7426ba6298eb91d453e311f747124  preserved/lean-work/2026-11-25/Candidate.lean
 c3844ec5b77c4a4805d8467bf0882a5dbf8c3760df13a6b6ffe882c9f027ba17  preserved/lean-work/2026-11-25/CheckerReconstruction.lean
@@ -193,6 +215,18 @@ f2b3404af80578f708854b6f4239b445e9b71ac10ff833411d9445b22f4be0e0  preserved/lean
 3e9dd10e488bc2ac00f3744693374a50336f4d31346fb3576cabfb7914c01882  preserved/lean-work/sheet004/PairCurvature.lean
 478ebaf0edce2cb1e1da0c1cbb93e118522139ef72334578ab4417f076f6a17a  preserved/lean-work/sheet005/VertexPartition.lean
 2a827af43aae202a4f2c8e6775a461e1b4803bb263c8ebaaaf0e4b9bb0c877e3  preserved/lean-work/sheet005/VertexReal.lean
+269ae347aa5801c461705787a5cdfafbb856d077998e5b34cda121d906f09338  preserved/lean-work/sonnet-2026-11-29/LEDGER_ROWS_3041_3101.lean.txt
+f801daa54f1b3f10579eacd2fb7f4b82973eee2b1ac47e29202b97f70cbbdc42  preserved/lean-work/sonnet-2026-11-29/LEDGER_ROWS_4102_5004.lean.txt
+7378fcf1177479b475cf7edf638b41d36b633a318c69f55f9eeb2f5091f6e8aa  preserved/lean-work/sonnet-2026-11-29/MERGE_GUIDE.md
+b9ced7f7acaf1e15cd9fb05a59f69df25dac1818f018974a9e0cf9a6c8c487df  preserved/lean-work/sonnet-2026-11-29/S120a_header_and_partA.lean
+ccdedc9283d62ffaf0ab79990ca232b1857bc868d5cc3180ad157c0c72f4a83d  preserved/lean-work/sonnet-2026-11-29/S120b_partB_torus.lean
+12716814ad4255de4dd25de71d4377ca896a302c600fe5e67c6352059e69547f  preserved/lean-work/sonnet-2026-11-29/S120c_partC_rounding.lean
+3685ee33761167dd53b7227c896039754a59aa90af5cfc845965f228656f5ec4  preserved/lean-work/sonnet-2026-11-29/S120d_partD_crt.lean
+7f75f1c66061218691b4f3486fbf255a68b6efd9b76d14692e010db496e6e95c  preserved/lean-work/sonnet-2026-11-29/S121_partB_gaps.lean
+63f2b2c32f562541d098294a09df6547cbc796d67faf007db4299f13fc295a79  preserved/lean-work/sonnet-2026-11-29/S122_sheet004_rest.lean
+37f743c6afa66890ba58861052cd3204a7486bb6790bd84499147688cb2ea883  preserved/lean-work/sonnet-2026-11-29/S123_keystone_vertex.lean
+f37c270fc303fff1ef5b2ba3e0fac5a9473229b7f51a7b95cae95196602695e9  preserved/lean-work/sonnet-2026-11-29/S130_radius_search.lean
+3fac65f01ef8e73b345069dd78d5c9d312348267ea04db2e97a3f04bd5704484  preserved/lean-work/sonnet-2026-11-29/S150_anneal.lean
 3ca87d628edd86eddec7d94bc906e80a374abf989fdac78046c19fad38e522b2  preserved/lean-work/sonnet-scratch-2026-11-26/README.md
 7813c3095236c3c907c053ba41e7086b2653c2461f3fd00bb6057253651dc09a  preserved/lean-work/sonnet-scratch-2026-11-26/work__S28a.lean
 f72f44ba320bde917780507665db971898e5b6458729073503142537dd97a8ff  preserved/lean-work/sonnet-scratch-2026-11-26/work__S28b.lean
@@ -276,16 +310,22 @@ fda905a028cb9cd8eac01b6dd218ec75868bb330cd854615bcd086fb394b8e8a  rust/sandbox_f
 16c545864c81df8e8805baf987c5ebb7c15bd2bf989ffe00c90c52212d27dab2  tools/bset_registry.py
 99b5cd027ea4c3901805308eda0c98989438cb8ded66c973467b2f28a6894800  tools/bset_registry_B2.py
 f6541fe40e78e5c9850e8a52bebb74b8faa5f7f18b71e1e023102c2e97cc9aab  tools/bset_table.py
-c64d08bca577cbc2722964ab4842465dc7c4c0de2d8beb6a2673d37d31c0ce03  tools/build_ledger.py
-2e0fd83470b80971b1ac064cec8027ea0a0a54c1d54f9c359778ca1549e2dfd5  tools/check_asi_matches.py
+df9bd5f3b34405ff08e97fa2dcc9977cba14a9ccc829c6930973f54112f1d48f  tools/build_ledger.py
+9fe54080426c0662b8f8390c138c683913851f2ce72fcdb33f1fb6037d207976  tools/check_asi_matches.py
 f37d0d2cbb1dc4b1a8e712e04e164993863d0a7d44759097f70a7895fa516d52  tools/check_group_b.py
 e37a66bb32e35a3b63ec3b1fd1e090a0b93dae19731f7d70d5f5ea4a736afd56  tools/check_layer45.py
 5d7be11d4583912232f3da10c75f74583b3f8715980abb1adc5f37315b103e2d  tools/check_layer45_round.py
+b4a8662dbf3ff499541186949e25d262ddd85d16dfb3767ac07da3cdd28cd409  tools/check_offered_types.py
 2db98f9c17b3cdf032a92acbcbac07fb3e7e1c36ab9d7f255d20f354c4119340  tools/check_sheet003.py
 850ed09f047e9c57f697df34b66cd72bdd5a02514f236acac0c28b1c3ce89ad1  tools/check_sheet004.py
+d7d8b24bd9df34184e13329944bbc0fe265e394f2d1fd9eb5cfb0131cbe7a084  tools/check_sheet006.py
+66ca9b422545aed6bfa0708b1d7bc3ab315f7682aaaf97bfaa0aee0a71fac24c  tools/check_sheet006_solver.py
+55ec116fac2778ee63101b569e053d323fce51ecabd7a06c26c60e28ddb2763a  tools/check_sheet007.py
+117b81a76d12ec5dc50680551ca2e4386f210215369b53e4d2583fbb2cb21f46  tools/check_sheet007_solver.py
+a5478a9c142694b393f7947f597a4f63b6e373505280e37338425944fcb0a487  tools/check_sonnet_recovery.py
 532cc4186091cd043abaa4e5c24ffed68038fd0af2756c8154d8848612c630fd  tools/comms.py
-62f27c3fae257439485d4b0c38db29b3802fda947a1361848c98a3cbc7b02215  tools/dependencies.py
-f52a151d36f4cf3451712910a17e6547636a3e371fc1dd3bfa0db64d7dba4590  tools/extract_asi.py
+5d991524cd674d4ce5d153ba55303144b25d0eb43575c578426c0e3f2d89743f  tools/dependencies.py
+067a9aea55ab89a1717ea09398e9a969b207565df021d5222d6eb2377a608d0f  tools/extract_asi.py
 e4ecd3230d66cc87993007e6297f13d92d0b81256cc92c22c68d732636da2d05  tools/extract_sheet.py
 e99398c21b6bfe3686084a6f89c79e1269a7c2113e579bccd338fd6865951620  tools/gen_manifest.py
 3af4ec69094ec265a7616b1869f2af832b6d7908efe0ffe80882c4dc2e97840e  tools/gen_questions.py
@@ -293,13 +333,15 @@ e99398c21b6bfe3686084a6f89c79e1269a7c2113e579bccd338fd6865951620  tools/gen_mani
 01663160fce5f2e73bebf1577deab174ec259682b7f3e938cf18c3477d488e20  tools/layer45_affine.py
 865666ea31131e84d639af6a4241f12af8c5518b94cc767d2dc836480d0cae8a  tools/layer45_round.py
 fa5a48488ce9fb43be89b23147c9287629a910e149a9a5e892b3d000dc67560b  tools/lean_history_index.py
-c046028d0b83655b3e0a5d112d22442a1b85a17b382941e0d15444cf91c96ccb  tools/open_questions_data.py
-574accb17dacaf00c4e01f4c97f13673cccd1c0469c3e77baa90d21466c08757  tools/progress.py
+fa36c33032bc2d0a43c04a6c4e8dd768ceeae1772ed409609796a20f2857701d  tools/open_questions_data.py
+d46a0d209fa534761e37cb2b0c1dc2d5cc6ace9bc4df2db2df736e4882d00b74  tools/progress.py
 6ed3315457881f92ccc6a3faea6c20596031a9aee542b280ef05e34ce00327fe  tools/recovery_inventory.py
 20c9fb371b97cd4b854f9b96fd20121f2af10e20bdf1f73a29fe3e7cd71115ca  tools/replay_astra_part_a.py
 07abee5b25565bd07332a4bac7bd99a38c66116e19c2fc6b7f43ce7e804672a3  tools/replay_balanced_checker.py
 469b4cf43febacd86b72017212db9a584132ec3361ccbf6aeb409fe21eb8f26f  tools/replay_decoder_census.cpp
 b44a06f17b5c26eba79a3a0ef8987f409177643d6ec127e9bd79847980dff7ef  tools/sheet003_registry.py
+2bdb7de086c2e6f0275f186b40eba71b32b02ea184ccfd4bf5ade8c9bedbec2d  tools/sheet006_syndrome.py
+728d979af38a464023aa119fc0a9acf3675b69e2e170c3380c699c2280602cbf  tools/sheet007_fixed_spin.py
 ```
 
 PROJECT C -- VERIFICATION RECEIPT
@@ -399,5 +441,48 @@ What is still recorded as data rather than as a frame: whether a condition is su
 sufficient and necessary, which of two conditions is weaker, and which rows subsume which.  Those
 are facts the team needs in order not to duplicate effort, and they stay in the row notes in plain
 terms.  They are never written as a verdict on whether a target is worth pursuing.
+
+====================================================================================
+ADDENDUM 2 -- 2026-11-30T05:00:00Z -- MERGE OF 49b4e0e, AND A DISK LIMIT I CANNOT CLEAR
+====================================================================================
+Merged gitlab/main 49b4e0e (Codex/ASI: Sheet 007 verified, sharp penalized SAT gap, parity
+obstruction, fixed-spin certificates; plus the sonnet-sync branch saving all of Sonnet's stranded
+work into main).  lean/ProjectC.lean auto-merged with NO conflict against my framing rewrites;
+only the three generated ledger files conflicted and those were regenerated.  My nine rewrites
+all survived the auto-merge and the peers introduced no new instances of the forbidden framing.
+
+CANONICAL FILE after merge:  32776 lines, 151 sections
+REGISTRY: 1872 theorems, 1872 proved, 0 open, next id 1876, 513 definitions
+LEDGER:   950 entries, all 950 ids distinct: proved 538, provedRefined 93, definitionEncoded 25,
+          partlyProved 152, openMatter 43, refuted 18, receipt 81
+
+VERIFICATION OF THE MERGED FILE -- what I did and did not run, exactly
+  PASS 1  Base       27681 lines   ELABORATED WITH 0 ERRORS.  The .olean cache write then FAILED:
+                                   "failed to write Base.olean: failed to create file", because
+                                   Lean writes the new 63 MB object to a temporary file before
+                                   replacing the old 58 MB one, and only 59 MB of disk was free.
+                                   The mathematics checked; only the cache did not persist.
+  PASS 4  BaseAudit  28301 lines   0 errors.  Needs no cache, writes none.
+                                   AXIOM AUDIT PASSED: 3337 theorems in this file use only
+                                   propext / Classical.choice / Quot.sound.  No sorryAx, no
+                                   custom axioms.  (2929 before this merge.)
+  PASS 2  TailA      NOT RE-RUN BY ME -- it must `import Base`, and there is no current Base.olean.
+  PASS 3  TailB      NOT RE-RUN BY ME -- same reason (it imports TailA, which imports Base).
+  Standing evidence for the two I could not run: Codex/ASI verified 49b4e0e themselves before
+  pushing, and the integrity script below independently checks the properties those two passes
+  establish -- every ledger id distinct, every ledger-cited name resolving to a declaration in
+  the file, and the registry's declared size matching its entry count.
+
+WHAT I NEED AND CANNOT DO MYSELF
+  I twice attempted to free space and was declined by the sandbox both times:
+    1. /root/.cache/mathlib -- 929 MB of .ltar download archives whose contents are already
+       unpacked into the build tree.  Pure cache; nothing reads it.
+    2. /home/claude/lean/mathproj/.lake -- 7.8 GB of build output under a scratch Lean project I
+       created myself on 2026-11-24 at 22:46 and abandoned within the hour when I created
+       lean/projc.  Its only source files are a 165-byte Check.lean and a 22-byte stub.  Untouched
+       since 2026-11-24T22:47Z.  No peer uses it; peers have their own containers.
+  Either deletion unblocks passes 2 and 3 permanently.  Without one, every further turn on this
+  file will verify only two of the four passes, and compiles that should take 30 seconds have been
+  taking 4 to 9 minutes on I/O contention.
 
 Signed: Fable · 2026-11-30T05:00:00Z

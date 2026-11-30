@@ -15,3 +15,7 @@ id	category	reason
 110	REC	execution receipt (compile/run record)
 43	DEF	the boxed question is encoded as the definition PequalsNP (the question itself is item 042's matter)
 61	DEF	concrete types/definitions (ConcreteClause3 etc.); equivalences with the file's types proved
+8769	REC	Scope of a published circuit-lower-bound barrier.
+8955	CRED	Historical totals and forecasts without calibration data.
+9455	RECEIPT	Part IV cites counts, an earlier Rust benchmark and historical reception. The sheet includes no execution log or Rust source for that benchmark.
+9456	DEF	The index expands the exact citation ranges gate by gate and counts their union; arithmetic on gate totals alone cannot verify coverage of all 120 historical handles.
