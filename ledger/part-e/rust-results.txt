@@ -1,0 +1,20 @@
+parity block coefficient checks: 16
+signed triangle inequalities n=3: 256
+signed triangle inequalities n=4: 1024
+signed triangle inequalities n=5: 4096
+signed triangle inequalities n=6: 16384
+signed triangle inequalities n=7: 65536
+signed triangle inequalities n=8: 262144
+signed triangle inequalities n=9: 1048576
+signed triangle inequalities n=10: 4194304
+all 8 assignments n=3: minimum violated NAE triples = 0
+all 16 assignments n=4: minimum violated NAE triples = 0
+all 32 assignments n=5: minimum violated NAE triples = 1
+all 64 assignments n=6: minimum violated NAE triples = 2
+all 128 assignments n=7: minimum violated NAE triples = 5
+all 256 assignments n=8: minimum violated NAE triples = 8
+all 512 assignments n=9: minimum violated NAE triples = 14
+all 1024 assignments n=10: minimum violated NAE triples = 20
+all 2048 assignments n=11: minimum violated NAE triples = 30
+all 4096 assignments n=12: minimum violated NAE triples = 40
+all 8192 assignments n=13: minimum violated NAE triples = 55

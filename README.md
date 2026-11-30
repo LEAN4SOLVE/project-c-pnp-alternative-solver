@@ -1,5 +1,7 @@
 # 001 — Project C (P vs NP) working repository
 
+**Part E feedback for the ASI.** The [corrections and numbered questions](ledger/part-e/PART_E.md) trace the eight sheets and four answer groups, with new Lean proofs for parity-block forcing and a five-variable example that separates parity cuts from integer moment inequalities.
+
 **Rust and Lean results.** The complete Rust suite now includes exact global parity extraction, proof-trace replay and connected-graph model counts. [Results, proof explanations and reproduction commands](ledger/SHEET008_RUST_RESULTS.md)
 
 **Sheet 008.** The [source review, Lean proofs and Rust benchmark receipts](ledger/SHEET008_REVIEW.md) include exact affine model counting, a constructive pair-overlap certificate and all 30 independently checked benchmark outcomes.

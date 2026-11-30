@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Part E review through §§174–176
+
+Canonical SHA-256 `0d3852b343893f2220fa38b24b6693fc35fc9f9515e2f3bda8bccfdb4bf29d8e`. The regenerated kernel graph covers 70,807 declarations and 2,569,002 typed edges, including 3,784 canonical theorems, all 1,004 ledger entries and 2,086 active registry references. The [Part E review](part-e/PART_E.md) distinguishes mathematical proof dependencies from the remaining algorithm-construction choices.
+
 ## Sheet 008 residuals and connected-graph parity
 
 For canonical source `304ffd22191a3a938d4ef0232ce51e25866c7ada54536633966407f2587e7d7b` the regenerated graph has 70703 declarations, 2561773 typed edges. The all-theorem dependency summary and complete audit accompany the Sheet 008 results. [Root index](sheet008/rust-suite/theorem-roots.tsv) · [Verification](sheet008/rust-suite/VERIFICATION.md)

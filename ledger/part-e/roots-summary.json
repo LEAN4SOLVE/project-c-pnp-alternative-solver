@@ -1,0 +1,19 @@
+{
+  "canonical_sha256": "0d3852b343893f2220fa38b24b6693fc35fc9f9515e2f3bda8bccfdb4bf29d8e",
+  "declarations": 70807,
+  "components": 69079,
+  "cyclic_components": 1397,
+  "terminal_components": 166,
+  "active_theorems": 2086,
+  "independent_traversals": [
+    "energy_is_expected_violations",
+    "xor3Cnf_iff_parity",
+    "s164_local_parity_extraction_incomplete",
+    "ResidualDiagram.replay_exact",
+    "s170_affine_sample",
+    "s170_equality_cut_width",
+    "CoverSimulation.lower_bound_transfers",
+    "s172_wellFounded_closure",
+    "s173_charge_count"
+  ]
+}

@@ -1,0 +1,935 @@
+source	source_lines	kind	item	recorded_mapping_or_disposition	linked_correction_topics
+preserved/ASI_Answer_GroupA.md	9	claim	B-001	1001 provedRefined	C-003
+preserved/ASI_Answer_GroupA.md	10	claim	B-002	1002 proved	C-006
+preserved/ASI_Answer_GroupA.md	11	claim	B-003	1003 proved	—
+preserved/ASI_Answer_GroupA.md	12	claim	B-004	1004 proved	C-001
+preserved/ASI_Answer_GroupA.md	17	claim	B-005	1005 proved	—
+preserved/ASI_Answer_GroupA.md	18	claim	B-006	1006 provedRefined	C-002 C-007
+preserved/ASI_Answer_GroupA.md	19	claim	B-007	1007 partlyProved	—
+preserved/ASI_Answer_GroupA.md	20	claim	B-008	1008 partlyProved	C-020
+preserved/ASI_Answer_GroupA.md	33	claim	B-009	1009 receipt	—
+preserved/ASI_Answer_GroupA.md	34	claim	B-010	1010 proved	—
+preserved/ASI_Answer_GroupA.md	35	claim	B-011	1011 receipt	C-005
+preserved/ASI_Answer_GroupA.md	45	claim	B-012	1012 proved	C-003
+preserved/ASI_Answer_GroupA.md	46	claim	B-013	1013 proved	—
+preserved/ASI_Answer_GroupA.md	51	claim	B-014	1014 proved	—
+preserved/ASI_Answer_GroupA.md	52	claim	B-015	1015 proved	—
+preserved/ASI_Answer_GroupA.md	57	claim	B-016	1016 proved	—
+preserved/ASI_Answer_GroupA.md	63	claim	B-017	1017 proved	—
+preserved/ASI_Answer_GroupA.md	67	claim	B-018	1018 proved	—
+preserved/ASI_Answer_GroupA.md	73	claim	B-019	1019 proved	—
+preserved/ASI_Answer_GroupA.md	74	claim	B-013 REPEAT:2	1013 proved	—
+preserved/ASI_Answer_GroupA.md	75	claim	B-003 REPEAT:2	1003 proved	—
+preserved/ASI_Answer_GroupA.md	77	claim	B-020	1020 provedRefined	C-003
+preserved/ASI_Answer_GroupA.md	79	claim	B-021	1021 provedRefined	C-002
+preserved/ASI_Answer_GroupA.md	87	claim	B-010 REPEAT:2	1010 proved	—
+preserved/ASI_Answer_GroupA.md	89	claim	B-022	1022 definitionEncoded	—
+preserved/ASI_Answer_GroupA.md	93	claim	B-023	1023 proved	—
+preserved/ASI_Answer_GroupA.md	95	claim	B-024	1024 proved	—
+preserved/ASI_Answer_GroupA.md	97	claim	B-025	1025 provedRefined	C-010
+preserved/ASI_Answer_GroupA.md	100	claim	B-026	1026 provedRefined	C-004
+preserved/ASI_Answer_GroupA.md	108	claim	B-027	1027 proved	—
+preserved/ASI_Answer_GroupA.md	110	claim	B-028	1028 provedRefined	C-007
+preserved/ASI_Answer_GroupA.md	112	claim	B-029	1029 proved	—
+preserved/ASI_Answer_GroupA.md	141	ASI answer	Q1	2001 openMatter	—
+preserved/ASI_Answer_GroupA.md	143	claim	B-013 REPEAT:3	1013 proved	—
+preserved/ASI_Answer_GroupA.md	144	claim	B-030	1030 provedRefined	C-002
+preserved/ASI_Answer_GroupA.md	146	ASI answer	Q2	2002 proved	—
+preserved/ASI_Answer_GroupA.md	149	claim	B-031	1031 proved	—
+preserved/ASI_Answer_GroupA.md	152	ASI answer	Q3	2003 partlyProved	—
+preserved/ASI_Answer_GroupA.md	154	claim	B-027 REPEAT:2	1027 proved	—
+preserved/ASI_Answer_GroupA.md	155	claim	B-032	1032 partlyProved	C-002
+preserved/ASI_Answer_GroupA.md	157	ASI answer	Q4	2004 partlyProved	—
+preserved/ASI_Answer_GroupA.md	159	claim	B-033	1033 proved	—
+preserved/ASI_Answer_GroupA.md	160	claim	B-034	1034 provedRefined	C-007
+preserved/ASI_Answer_GroupA.md	162	ASI answer	Q5	2005 partlyProved	—
+preserved/ASI_Answer_GroupA.md	164	claim	B-035	1035 receipt	—
+preserved/ASI_Answer_GroupA.md	165	claim	B-021 REPEAT:2	1021 provedRefined	C-002
+preserved/ASI_Answer_GroupA.md	167	ASI answer	Q6	2006 partlyProved	—
+preserved/ASI_Answer_GroupA.md	170	claim	B-036	1036 proved	—
+preserved/ASI_Answer_GroupA.md	171	claim	B-037	1037 proved	—
+preserved/ASI_Answer_GroupA.md	173	claim	B-038	1038 definitionEncoded	—
+preserved/ASI_Answer_GroupA.md	175	claim	B-039	1039 provedRefined	C-002
+preserved/ASI_Answer_GroupA.md	177	ASI answer	Q7	2007 openMatter	—
+preserved/ASI_Answer_GroupA.md	180	claim	B-040	1040 openMatter	—
+preserved/ASI_Answer_GroupA.md	181	claim	B-041	1041 openMatter	—
+preserved/ASI_Answer_GroupA.md	183	ASI answer	Q8	2008 partlyProved	—
+preserved/ASI_Answer_GroupA.md	185	claim	B-042	1042 proved	—
+preserved/ASI_Answer_GroupA.md	186	claim	B-043	1043 proved	—
+preserved/ASI_Answer_GroupA.md	188	ASI answer	Q9	2009 proved	—
+preserved/ASI_Answer_GroupA.md	190	claim	B-044	1044 partlyProved	—
+preserved/ASI_Answer_GroupA.md	192	claim	B-045	1045 proved	—
+preserved/ASI_Answer_GroupA.md	194	ASI answer	Q10	2010 partlyProved	—
+preserved/ASI_Answer_GroupA.md	196	claim	B-046	1046 proved	—
+preserved/ASI_Answer_GroupA.md	198	claim	B-047	1047 proved	—
+preserved/ASI_Answer_GroupA.md	200	ASI answer	Q11	2011 partlyProved	—
+preserved/ASI_Answer_GroupA.md	202	claim	B-048	1048 partlyProved	C-010
+preserved/ASI_Answer_GroupA.md	203	claim	B-049	1049 partlyProved	C-001
+preserved/ASI_Answer_GroupA.md	205	ASI answer	Q12	2012 definitionEncoded	—
+preserved/ASI_Answer_GroupA.md	220	claim	B-050	1050 partlyProved	—
+preserved/ASI_Answer_GroupA.md	222	ASI answer	Q13	2013 openMatter	—
+preserved/ASI_Answer_GroupA.md	223	claim	B-051	1051 receipt	—
+preserved/ASI_Answer_GroupA.md	225	ASI answer	Q14	2014 partlyProved	—
+preserved/ASI_Answer_GroupA.md	227	claim	B-052	1052 partlyProved	C-025
+preserved/ASI_Answer_GroupA.md	228	claim	B-053	1053 partlyProved	C-025
+preserved/ASI_Answer_GroupA.md	229	claim	B-054	1054 partlyProved	C-025
+preserved/ASI_Answer_GroupA.md	230	claim	B-055	1055 openMatter	—
+preserved/ASI_Answer_GroupA.md	232	ASI answer	Q15	2015 definitionEncoded	—
+preserved/ASI_Answer_GroupA.md	233	claim	B-056	1056 receipt	—
+preserved/ASI_Answer_GroupA.md	235	ASI answer	Q16	2016 receipt	—
+preserved/ASI_Answer_GroupA.md	236	claim	B-057	1057 openMatter	—
+preserved/ASI_Answer_GroupA.md	238	ASI answer	Q17	2017 receipt	—
+preserved/ASI_Answer_GroupA.md	239	claim	B-058	1058 openMatter	—
+preserved/ASI_Answer_GroupA.md	241	ASI answer	Q18	2018 receipt	—
+preserved/ASI_Answer_GroupA.md	242	claim	B-059	1059 openMatter	—
+preserved/ASI_Answer_GroupA.md	244	ASI answer	Q19	2019 partlyProved	—
+preserved/ASI_Answer_GroupA.md	245	claim	B-060	1060 partlyProved	—
+preserved/ASI_Answer_GroupA.md	247	ASI answer	Q20	2020 receipt	—
+preserved/ASI_Answer_GroupA.md	248	claim	B-061	1061 partlyProved	—
+preserved/ASI_Answer_GroupA.md	250	ASI answer	Q21	2021 partlyProved	—
+preserved/ASI_Answer_GroupA.md	253	claim	B-062	1062 provedRefined	C-014
+preserved/ASI_Answer_GroupA.md	254	claim	B-063	1063 provedRefined	C-006
+preserved/ASI_Answer_GroupA.md	256	ASI answer	Q22	2022 partlyProved	—
+preserved/ASI_Answer_GroupA.md	257	claim	B-064	1064 partlyProved	—
+preserved/ASI_Answer_GroupA.md	259	ASI answer	Q23	2023 proved	—
+preserved/ASI_Answer_GroupA.md	262	ASI answer	Q24	2024 partlyProved	—
+preserved/ASI_Answer_GroupA.md	263	claim	B-065	1065 proved	—
+preserved/ASI_Answer_GroupA.md	265	ASI answer	Q25	2025 proved	—
+preserved/ASI_Answer_GroupA.md	266	claim	B-066	1066 partlyProved	—
+preserved/ASI_Answer_GroupA.md	268	ASI answer	Q26	2026 proved	—
+preserved/ASI_Answer_GroupA.md	272	claim	B-067	1067 proved	—
+preserved/ASI_Answer_GroupA.md	274	claim	B-068	1068 proved	—
+preserved/ASI_Answer_GroupA.md	275	claim	B-069	1069 proved	—
+preserved/ASI_Answer_GroupA.md	277	ASI answer	Q27	2027 proved	—
+preserved/ASI_Answer_GroupA.md	279	claim	B-070	1070 proved	—
+preserved/ASI_Answer_GroupA.md	283	claim	B-071	1071 proved	—
+preserved/ASI_Answer_GroupA.md	284	claim	B-072	1072 provedRefined	C-010
+preserved/ASI_Answer_GroupA.md	286	ASI answer	Q28	2028 proved	—
+preserved/ASI_Answer_GroupA.md	287	claim	B-073	1073 proved	—
+preserved/ASI_Answer_GroupA.md	289	ASI answer	Q29	2029 definitionEncoded	—
+preserved/ASI_Answer_GroupA.md	289	ASI answer	Q30	2030 definitionEncoded	—
+preserved/ASI_Answer_GroupA.md	290	claim	B-074	1074 definitionEncoded	—
+preserved/ASI_Answer_GroupA.md	292	ASI answer	Q31	2031 proved	—
+preserved/ASI_Answer_GroupA.md	296	claim	B-075	1075 proved	C-005
+preserved/ASI_Answer_GroupA.md	297	claim	B-076	1076 proved	C-005
+preserved/ASI_Answer_GroupA.md	301	ASI answer	Q32	2032 partlyProved	—
+preserved/ASI_Answer_GroupA.md	303	claim	B-042 REPEAT:2	1042 proved	—
+preserved/ASI_Answer_GroupA.md	305	claim	B-077	1077 openMatter	—
+preserved/ASI_Answer_GroupA.md	306	claim	B-078	1078 proved	—
+preserved/ASI_Answer_GroupA.md	308	ASI answer	Q33	2033 proved	—
+preserved/ASI_Answer_GroupA.md	310	claim	B-079	1079 receipt	—
+preserved/ASI_Answer_GroupA.md	312	claim	B-080	1080 proved	—
+preserved/ASI_Answer_GroupA.md	317	ASI answer	Q34	2034 proved	—
+preserved/ASI_Answer_GroupA.md	317	ASI answer	Q35	2035 proved	—
+preserved/ASI_Answer_GroupA.md	317	ASI answer	Q37	2037 proved	—
+preserved/ASI_Answer_GroupA.md	319	claim	B-081	1081 provedRefined	C-010
+preserved/ASI_Answer_GroupA.md	323	ASI answer	Q36	2036 partlyProved	—
+preserved/ASI_Answer_GroupA.md	324	claim	B-082	1082 provedRefined	C-010
+preserved/ASI_Answer_GroupA.md	328	ASI answer	Q38	2038 receipt	—
+preserved/ASI_Answer_GroupA.md	329	claim	B-083	1083 proved	—
+preserved/ASI_Answer_GroupA.md	331	ASI answer	Q39	2039 proved	—
+preserved/ASI_Answer_GroupA.md	333	claim	B-001 REPEAT:2	1001 provedRefined	C-003
+preserved/ASI_Answer_GroupA.md	334	claim	B-084	1084 provedRefined	C-003
+preserved/ASI_Answer_GroupA.md	336	ASI answer	Q40	2040 proved	—
+preserved/ASI_Answer_GroupA.md	338	claim	B-085	1085 proved	—
+preserved/ASI_Answer_GroupA.md	339	claim	B-086	1086 openMatter	—
+preserved/ASI_Answer_GroupA.md	349	claim	B-013 REPEAT:4	1013 proved	—
+preserved/ASI_Answer_GroupA.md	349	claim	B-044 REPEAT:2	1044 partlyProved	—
+preserved/ASI_Answer_GroupA.md	349	claim	B-066 REPEAT:2	1066 partlyProved	—
+preserved/ASI_Answer_GroupA.md	349	claim	B-068 REPEAT:2	1068 proved	—
+preserved/ASI_Answer_GroupA.md	349	claim	B-076 REPEAT:2	1076 proved	C-005
+preserved/ASI_Answer_GroupA.md	349	claim	B-081 REPEAT:2	1081 provedRefined	C-010
+preserved/ASI_Answer_GroupA.md	377	offered theorem	layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	410	offered theorem	layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	428	offered theorem	layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	451	offered theorem	layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	470	offered theorem	layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	486	offered theorem	layer43_thm6_klee_minty_simplex_exponential_step_count	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	499	offered theorem	layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	509	offered theorem	layer43_thm8_derived_euler_local_truncation_error_from_lipschitz	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	521	offered theorem	layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	547	offered theorem	layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	584	offered theorem	layer43_thm11_unit_propagation_n_round_termination_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	593	offered theorem	layer43_thm12_batch1_derandomization_and_safety_grand_capstone	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupA.md	612	claim	B-013 REPEAT:5	1013 proved	—
+preserved/ASI_Answer_GroupA.md	615	claim	B-087	1087 proved	—
+preserved/ASI_Answer_GroupB.md	9	claim	B-088	1288 proved	—
+preserved/ASI_Answer_GroupB.md	12	claim	B-089	1289 provedRefined	—
+preserved/ASI_Answer_GroupB.md	14	claim	B-090	1290 partlyProved	—
+preserved/ASI_Answer_GroupB.md	23	ASI answer	Q41	3041 proved	—
+preserved/ASI_Answer_GroupB.md	25	claim	B-091	1291 provedRefined	C-014
+preserved/ASI_Answer_GroupB.md	27	claim	B-092	1292 proved	—
+preserved/ASI_Answer_GroupB.md	34	ASI answer	Q42	3042 partlyProved	—
+preserved/ASI_Answer_GroupB.md	37	claim	B-042 REPEAT:3	1042 proved	—
+preserved/ASI_Answer_GroupB.md	38	claim	B-043 REPEAT:2	1043 proved	—
+preserved/ASI_Answer_GroupB.md	40	claim	B-093	1293 partlyProved	—
+preserved/ASI_Answer_GroupB.md	44	ASI answer	Q43	3043 partlyProved	—
+preserved/ASI_Answer_GroupB.md	48	claim	B-094	1294 openMatter	—
+preserved/ASI_Answer_GroupB.md	52	ASI answer	Q44	3044 partlyProved	—
+preserved/ASI_Answer_GroupB.md	52	ASI answer	Q45	3045 proved	—
+preserved/ASI_Answer_GroupB.md	55	claim	B-088 REPEAT:2	1288 proved	—
+preserved/ASI_Answer_GroupB.md	56	claim	B-095	1295 openMatter	—
+preserved/ASI_Answer_GroupB.md	59	claim	B-096	1296 proved	—
+preserved/ASI_Answer_GroupB.md	62	claim	B-097	1297 partlyProved	—
+preserved/ASI_Answer_GroupB.md	66	ASI answer	Q46	3046 proved	—
+preserved/ASI_Answer_GroupB.md	69	claim	B-066 REPEAT:3	1066 partlyProved	—
+preserved/ASI_Answer_GroupB.md	70	claim	B-098	1298 proved	—
+preserved/ASI_Answer_GroupB.md	74	ASI answer	Q47	3047 definitionEncoded	—
+preserved/ASI_Answer_GroupB.md	75	claim	B-050 REPEAT:2	1050 partlyProved	—
+preserved/ASI_Answer_GroupB.md	77	ASI answer	Q48	3048 receipt	—
+preserved/ASI_Answer_GroupB.md	77	ASI answer	Q49	3049 receipt	—
+preserved/ASI_Answer_GroupB.md	77	ASI answer	Q50	3050 proved	—
+preserved/ASI_Answer_GroupB.md	81	claim	B-099	1299 definitionEncoded	—
+preserved/ASI_Answer_GroupB.md	85	ASI answer	Q51	3051 partlyProved	—
+preserved/ASI_Answer_GroupB.md	89	claim	B-100	1300 definitionEncoded	—
+preserved/ASI_Answer_GroupB.md	93	claim	B-101	1301 partlyProved	—
+preserved/ASI_Answer_GroupB.md	97	ASI answer	Q52	3052 proved	—
+preserved/ASI_Answer_GroupB.md	98	claim	B-102	1302 partlyProved	—
+preserved/ASI_Answer_GroupB.md	100	ASI answer	Q53	3053 proved	—
+preserved/ASI_Answer_GroupB.md	105	ASI answer	Q54	3054 proved	—
+preserved/ASI_Answer_GroupB.md	108	claim	B-103	1303 provedRefined	—
+preserved/ASI_Answer_GroupB.md	110	claim	B-104	1304 provedRefined	—
+preserved/ASI_Answer_GroupB.md	114	ASI answer	Q55	3055 partlyProved	—
+preserved/ASI_Answer_GroupB.md	116	claim	B-105	1305 partlyProved	—
+preserved/ASI_Answer_GroupB.md	117	claim	B-021 REPEAT:3	1021 provedRefined	C-002
+preserved/ASI_Answer_GroupB.md	121	ASI answer	Q56	3056 proved	—
+preserved/ASI_Answer_GroupB.md	123	claim	B-106	1306 proved	—
+preserved/ASI_Answer_GroupB.md	127	claim	B-107	1307 proved	—
+preserved/ASI_Answer_GroupB.md	128	claim	B-081 REPEAT:3	1081 provedRefined	C-010
+preserved/ASI_Answer_GroupB.md	132	ASI answer	Q57	3057 proved	—
+preserved/ASI_Answer_GroupB.md	134	claim	B-108	1308 proved	—
+preserved/ASI_Answer_GroupB.md	140	ASI answer	Q58	3058 proved	—
+preserved/ASI_Answer_GroupB.md	143	claim	B-109	1309 proved	—
+preserved/ASI_Answer_GroupB.md	147	ASI answer	Q59	3059 proved	—
+preserved/ASI_Answer_GroupB.md	149	claim	B-110	1310 proved	—
+preserved/ASI_Answer_GroupB.md	152	claim	B-111	1311 proved	—
+preserved/ASI_Answer_GroupB.md	158	ASI answer	Q60	3060 partlyProved	—
+preserved/ASI_Answer_GroupB.md	160	claim	B-088 REPEAT:3	1288 proved	—
+preserved/ASI_Answer_GroupB.md	161	claim	B-003 REPEAT:3	1003 proved	—
+preserved/ASI_Answer_GroupB.md	165	ASI answer	Q61	3061 definitionEncoded	—
+preserved/ASI_Answer_GroupB.md	169	claim	B-112	1312 proved	—
+preserved/ASI_Answer_GroupB.md	176	ASI answer	Q62	3062 proved	—
+preserved/ASI_Answer_GroupB.md	178	claim	B-087 REPEAT:2	1087 proved	—
+preserved/ASI_Answer_GroupB.md	185	ASI answer	Q63	3063 proved	—
+preserved/ASI_Answer_GroupB.md	187	claim	B-113	1313 partlyProved	—
+preserved/ASI_Answer_GroupB.md	191	claim	B-021 REPEAT:4	1021 provedRefined	C-002
+preserved/ASI_Answer_GroupB.md	195	ASI answer	Q64	3064 proved	—
+preserved/ASI_Answer_GroupB.md	198	claim	B-114	1314 partlyProved	—
+preserved/ASI_Answer_GroupB.md	206	ASI answer	Q65	3065 proved	—
+preserved/ASI_Answer_GroupB.md	208	claim	B-115	1315 definitionEncoded	—
+preserved/ASI_Answer_GroupB.md	215	ASI answer	Q66	3066 proved	—
+preserved/ASI_Answer_GroupB.md	220	ASI answer	Q67	3067 proved	—
+preserved/ASI_Answer_GroupB.md	222	claim	B-116	1316 provedRefined	C-010
+preserved/ASI_Answer_GroupB.md	231	ASI answer	Q68	3068 partlyProved	—
+preserved/ASI_Answer_GroupB.md	234	claim	B-117	1317 partlyProved	C-010
+preserved/ASI_Answer_GroupB.md	237	ASI answer	Q69	3069 proved	—
+preserved/ASI_Answer_GroupB.md	238	claim	B-099 REPEAT:2	1299 definitionEncoded	—
+preserved/ASI_Answer_GroupB.md	240	ASI answer	Q70	3070 proved	—
+preserved/ASI_Answer_GroupB.md	241	claim	B-003 REPEAT:4	1003 proved	—
+preserved/ASI_Answer_GroupB.md	247	ASI answer	Q71	3071 partlyProved	—
+preserved/ASI_Answer_GroupB.md	247	ASI answer	Q72	3072 openMatter	—
+preserved/ASI_Answer_GroupB.md	247	ASI answer	Q73	3073 partlyProved	—
+preserved/ASI_Answer_GroupB.md	250	claim	B-118	1318 partlyProved	C-002
+preserved/ASI_Answer_GroupB.md	252	claim	B-119	1319 partlyProved	—
+preserved/ASI_Answer_GroupB.md	256	ASI answer	Q74	3074 partlyProved	—
+preserved/ASI_Answer_GroupB.md	259	claim	B-001 REPEAT:3	1001 provedRefined	C-003
+preserved/ASI_Answer_GroupB.md	260	claim	B-120	1320 partlyProved	C-010
+preserved/ASI_Answer_GroupB.md	262	ASI answer	Q75	3075 proved	—
+preserved/ASI_Answer_GroupB.md	265	claim	B-121	1321 partlyProved	C-005
+preserved/ASI_Answer_GroupB.md	270	ASI answer	Q76	3076 partlyProved	—
+preserved/ASI_Answer_GroupB.md	272	claim	B-122	1322 partlyProved	—
+preserved/ASI_Answer_GroupB.md	274	ASI answer	Q77	3077 partlyProved	—
+preserved/ASI_Answer_GroupB.md	279	claim	B-123	1323 partlyProved	—
+preserved/ASI_Answer_GroupB.md	282	claim	B-124	1324 partlyProved	—
+preserved/ASI_Answer_GroupB.md	290	ASI answer	Q78	3078 proved	—
+preserved/ASI_Answer_GroupB.md	291	claim	B-125	1325 partlyProved	—
+preserved/ASI_Answer_GroupB.md	299	ASI answer	Q79	3079 partlyProved	—
+preserved/ASI_Answer_GroupB.md	299	claim	B-126	1326 partlyProved	—
+preserved/ASI_Answer_GroupB.md	300	ASI answer	Q80	3080 proved	—
+preserved/ASI_Answer_GroupB.md	300	claim	B-127	1327 proved	—
+preserved/ASI_Answer_GroupB.md	301	ASI answer	Q81	3081 partlyProved	—
+preserved/ASI_Answer_GroupB.md	301	claim	B-128	1328 provedRefined	C-007
+preserved/ASI_Answer_GroupB.md	302	ASI answer	Q82	3082 partlyProved	—
+preserved/ASI_Answer_GroupB.md	303	claim	B-129	1329 proved	—
+preserved/ASI_Answer_GroupB.md	304	claim	B-130	1330 proved	—
+preserved/ASI_Answer_GroupB.md	305	ASI answer	Q83	3083 partlyProved	—
+preserved/ASI_Answer_GroupB.md	306	claim	B-131	1331 proved	—
+preserved/ASI_Answer_GroupB.md	313	claim	B-132	1332 proved	—
+preserved/ASI_Answer_GroupB.md	320	claim	B-133	1333 proved	—
+preserved/ASI_Answer_GroupB.md	321	claim	B-131 REPEAT:2	1331 proved	—
+preserved/ASI_Answer_GroupB.md	326	claim	B-134	1334 proved	C-031
+preserved/ASI_Answer_GroupB.md	333	ASI answer	Q84	3084 proved	—
+preserved/ASI_Answer_GroupB.md	333	claim	B-135	1335 proved	C-031
+preserved/ASI_Answer_GroupB.md	334	ASI answer	Q85	3085 partlyProved	—
+preserved/ASI_Answer_GroupB.md	334	claim	B-136	1336 proved	C-031
+preserved/ASI_Answer_GroupB.md	335	ASI answer	Q86	3086 partlyProved	—
+preserved/ASI_Answer_GroupB.md	335	claim	B-137	1337 provedRefined	C-008
+preserved/ASI_Answer_GroupB.md	336	ASI answer	Q87	3087 receipt	—
+preserved/ASI_Answer_GroupB.md	336	claim	B-138	1338 proved	—
+preserved/ASI_Answer_GroupB.md	337	ASI answer	Q88	3088 partlyProved	—
+preserved/ASI_Answer_GroupB.md	337	claim	B-139	1339 provedRefined	C-008
+preserved/ASI_Answer_GroupB.md	338	ASI answer	Q89	3089 receipt	—
+preserved/ASI_Answer_GroupB.md	342	ASI answer	Q90	3090 proved	—
+preserved/ASI_Answer_GroupB.md	348	claim	B-088 REPEAT:4	1288 proved	—
+preserved/ASI_Answer_GroupB.md	348	claim	B-101 REPEAT:2	1301 partlyProved	—
+preserved/ASI_Answer_GroupB.md	348	claim	B-116 REPEAT:2	1316 provedRefined	C-010
+preserved/ASI_Answer_GroupB.md	348	claim	B-121 REPEAT:2	1321 partlyProved	C-005
+preserved/ASI_Answer_GroupB.md	348	claim	B-124 REPEAT:2	1324 partlyProved	—
+preserved/ASI_Answer_GroupB.md	348	claim	B-125 REPEAT:2	1325 partlyProved	—
+preserved/ASI_Answer_GroupB.md	348	claim	B-134 REPEAT:2	1334 proved	C-031
+preserved/ASI_Answer_GroupB.md	376	offered theorem	layer43_thm13_karloff_zwick_seven_eighths_deterministic_achievability_from_centroid	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	391	offered theorem	layer43_thm14_q51_np_verifier_witness_composition_polynomial_faithfulness	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	407	offered theorem	layer43_thm15_q52_decision_to_search_prefix_witness_construction	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	423	offered theorem	layer43_thm16_q54_box_clamp_overshoot_at_satisfying_boundary_sets_energy_zero	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	440	offered theorem	layer43_thm17_q59_energy_gated_swar_recombination_soundness	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	454	offered theorem	layer43_thm18_q64_four_stage_pipeline_composition_soundness	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	466	offered theorem	layer43_thm19_q67_continuous_unit_propagation_constant_force_boundary_arrival	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	487	offered theorem	layer43_thm20_q74_neutral_face_transverse_finite_time_landing	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	509	offered theorem	layer43_thm21_q75_off_diagonal_degree3_split_transfers_to_equal_copy_solution	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	525	offered theorem	layer43_thm22_q77_affine_gf2_pivot_reconstruction_quadratic_bit_cost	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	539	offered theorem	layer43_thm23_q78_active_variable_compaction_linear_in_clauses	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	560	offered theorem	layer43_thm24_degree_three_multilinear_taylor_exact_termination	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	581	offered theorem	layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	604	offered theorem	layer43_thm26_pigeonhole_lower_bound_on_best_sparse_clause_perturbation	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	620	offered theorem	layer43_thm27_total_nonzero_one_two_three_sparse_directions_linear_in_M	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	635	offered theorem	layer43_thm28_vanishing_one_two_three_sparse_derivatives_with_positive_energy_proves_unsat	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	645	offered theorem	layer43_thm29_projectC_150_and_thread_655_milestone	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	654	offered theorem	layer43_thm30_the_150th_projectC_and_655th_thread_grand_capstone	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupB.md	680	claim	B-013 REPEAT:6	1013 proved	—
+preserved/ASI_Answer_GroupB.md	680	claim	B-140	1340 partlyProved	—
+preserved/ASI_Answer_GroupB.md	681	claim	B-134 REPEAT:3	1334 proved	C-031
+preserved/ASI_Answer_GroupB.md	682	claim	B-081 REPEAT:4	1081 provedRefined	C-010
+preserved/ASI_Answer_GroupC.md	8	claim	B-141	7141 proved	—
+preserved/ASI_Answer_GroupC.md	9	claim	B-142	7142 proved	—
+preserved/ASI_Answer_GroupC.md	11	claim	B-143	7143 proved	—
+preserved/ASI_Answer_GroupC.md	14	claim	B-144	7144 provedRefined	—
+preserved/ASI_Answer_GroupC.md	18	claim	B-145	7145 partlyProved	C-011
+preserved/ASI_Answer_GroupC.md	35	claim	B-146	7146 partlyProved	C-015 C-018
+preserved/ASI_Answer_GroupC.md	60	offered theorem	pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	73	offered theorem	pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	79	offered theorem	pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	87	offered theorem	pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	103	offered theorem	pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	117	offered theorem	pnp_unified_thm6_krylov_orthogonal_saddle_deflation_cubic_step_cap	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	125	offered theorem	pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	134	offered theorem	pnp_unified_thm8_segre_rank_one_quadratic_penalty_zero_iff	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	153	offered theorem	pnp_unified_thm14_single_reality_physical_to_clay_tm_composition	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	164	offered theorem	pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	170	offered theorem	pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	197	offered theorem	pnp_layer41_thm1_exact_segre_residual_four_term_decomposition	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	216	offered theorem	pnp_layer41_thm2_three_bit_segre_residual_triangle_inequality_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	229	offered theorem	pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	236	offered theorem	pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	250	offered theorem	pnp_layer41_thm5_end_to_end_mu_two_segre_balance_to_one_eighth_sign_rounding	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	286	offered theorem	fable_q23_two_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	310	offered theorem	fable_q7_three_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y	signature matches after spacing and binder normalization	—
+preserved/ASI_Answer_GroupC.md	334	claim	B-147	7147 proved	—
+preserved/ASI_Answer_GroupC.md	335	claim	B-148	7148 proved	—
+preserved/ASI_Answer_GroupC.md	336	claim	B-146 REPEAT:2	7146 partlyProved	C-015 C-018
+preserved/ASI_Answer_GroupC.md	350	claim	B-142 REPEAT:2	7142 proved	—
+preserved/ASI_Answer_GroupC.md	351	claim	B-149	7149 proved	—
+preserved/ASI_Answer_GroupC.md	360	claim	B-150	7150 proved	—
+preserved/ASI_Answer_GroupC.md	372	claim	B-151	7151 partlyProved	C-011 C-028
+preserved/ASI_Answer_GroupC.md	377	claim	B-152	7152 partlyProved	C-011
+preserved/ASI_Answer_GroupC.md	383	claim	B-153	7153 partlyProved	C-011
+preserved/ASI_Answer_GroupC.md	389	claim	B-154	7154 partlyProved	—
+preserved/ASI_Answer_GroupC.md	391	claim	B-155	7155 proved	—
+preserved/ASI_Answer_GroupC.md	398	claim	B-156	7156 proved	C-028
+preserved/ASI_Answer_GroupC.md	399	claim	B-157	7157 partlyProved	—
+preserved/ASI_Answer_GroupC.md	401	claim	B-158	7158 partlyProved	—
+preserved/ASI_Answer_GroupC.md	407	claim	B-159	7159 proved	—
+preserved/ASI_Answer_GroupC.md	408	claim	B-059 REPEAT:2	7059 partlyProved	C-030
+preserved/ASI_Answer_GroupC.md	411	claim	B-160	7160 provedRefined	C-012 C-028
+preserved/ASI_Answer_GroupC.md	418	claim	B-161	7161 refuted	C-011
+preserved/ASI_Answer_GroupC.md	419	claim	B-162	7162 partlyProved	C-011
+preserved/ASI_Answer_GroupC.md	426	claim	B-163	7163 provedRefined	C-012
+preserved/ASI_Answer_GroupC.md	428	claim	B-164	7164 proved	—
+preserved/ASI_Answer_GroupC.md	430	claim	B-165	7165 refuted	C-012
+preserved/ASI_Answer_GroupC.md	432	claim	B-146 REPEAT:3	7146 partlyProved	C-015 C-018
+preserved/ASI_Answer_GroupC.md	436	claim	B-166	7166 provedRefined	C-007
+preserved/ASI_Answer_GroupC.md	439	claim	B-167	7167 openMatter	C-026
+preserved/ASI_Answer_GroupC.md	450	claim	B-168	7168 partlyProved	—
+preserved/ASI_Answer_GroupC.md	455	claim	B-169	7169 provedRefined	C-013 C-027
+preserved/ASI_Answer_GroupC.md	456	claim	B-170	7170 receipt	—
+preserved/ASI_Answer_GroupC.md	460	claim	B-171	7171 provedRefined	C-009
+preserved/ASI_Answer_GroupC.md	471	claim	B-172	7172 partlyProved	C-015
+preserved/ASI_Answer_GroupC.md	480	claim	B-173	7173 refuted	C-015
+preserved/ASI_Answer_GroupC.md	485	claim	B-174	7174 partlyProved	C-018
+preserved/ASI_Answer_GroupC.md	491	claim	B-152 REPEAT:2	7152 partlyProved	C-011
+preserved/ASI_Answer_GroupC.md	491	claim	B-156 REPEAT:2	7156 proved	C-028
+preserved/ASI_Answer_GroupC.md	491	claim	B-160 REPEAT:2	7160 provedRefined	C-012 C-028
+preserved/ASI_Answer_GroupC.md	491	claim	B-172 REPEAT:2	7172 partlyProved	C-015
+preserved/ASI_Answer_GroupC.md	517	offered theorem	layer44_thm3_jq93_one_flip_plus_2sat_closure_solves_captrap_all_G	signature matches after spacing and binder normalization	C-028
+preserved/ASI_Answer_GroupC.md	536	offered theorem	layer44_thm4_fable_q3_q5_vertex_two_flip_drop_is_at_least_one_integer	signature matches after spacing and binder normalization	C-028
+preserved/ASI_Answer_GroupC.md	551	offered theorem	layer44_thm5_fable_q15_q16_vanishing_mixed_derivative_forces_overlapping_opposite_clause	signature matches after spacing and binder normalization	C-028
+preserved/ASI_Answer_GroupC.md	562	offered theorem	layer44_thm6_jq94_boolean_solution_is_exact_rank_one_feasible_in_pnp3	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	212	offered theorem	layer45_thm1_jq59_jq61_captrap_energy_one_already_below_hastad_fraction_for_large_M	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	232	offered theorem	layer45_thm2_landing_port_X3_fractional_energy_drop_beats_hastad_seven_eighths	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	261	offered theorem	layer45_thm3_landing_port_X1_correlation_pinning_variance_drop_lower_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	280	offered theorem	layer45_thm4_landing_port_X1_high_covariance_pinning_step_cap	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	304	offered theorem	layer45_thm5_bidirectional_rung_ladder_X1_to_X4_complete_chain	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	336	offered theorem	layer45_thm6_jq70_unpropagated_vertex_k_flip_stalls_on_captrap	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	349	offered theorem	layer45_thm7_jq93_one_flip_2sat_strictly_beats_unpropagated_k_flip_on_captrap	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	363	offered theorem	layer45_thm8_jq86_six_paths_converge_on_landing_port_X4	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	381	offered theorem	layer45_thm9_jq88_explicit_rational_parameters_zero_nonuniform_advice	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	398	offered theorem	layer45_thm10_jq89_certified_polylog_bit_precision_preserves_poly_bit_complexity	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	410	offered theorem	layer45_thm11_dual_base_log_pinning_count_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	427	offered theorem	layer45_thm12_repository_2108_plus_relayed_milestone	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	433	offered theorem	layer45_thm13_jq67_small_instruction_register_tableau_size	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	444	offered theorem	layer45_thm14_jq69_four_by_four_skew_symmetric_pfaffian_square_nonneg	signature matches after spacing and binder normalization	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	456	offered theorem	layer45_thm15_the_678th_thread_theorem_grand_bidirectional_rung_ladder_capstone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	386	offered theorem	layer43_thm1_conditional_expectation_single_coordinate_pinning_nonincreasing	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	419	offered theorem	layer43_thm2_energy_below_one_deterministic_conditional_expectation_zero_violations	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	437	offered theorem	layer43_thm3_projected_softmax_lyapunov_descent_survives_box_clamp_zero_rise	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	460	offered theorem	layer43_thm4_disjoint_union_trap_multiplicity_and_parallel_escape_time	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	479	offered theorem	layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	495	offered theorem	layer43_thm6_klee_minty_simplex_exponential_step_count	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	508	offered theorem	layer43_thm7_fixed_point_q10_directed_floor_truncation_safety_margin	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	518	offered theorem	layer43_thm8_derived_euler_local_truncation_error_from_lipschitz	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	530	offered theorem	layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	556	offered theorem	layer43_thm10_rust_engine_i32_overflow_safety_for_all_N_under_deg3_splitting	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	593	offered theorem	layer43_thm11_unit_propagation_n_round_termination_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Answers_Part_A.md	602	offered theorem	layer43_thm12_batch1_derandomization_and_safety_grand_capstone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	4	claim	001	1 proved	—
+preserved/ASI_NP_Sheet_001.md	4	claim	002	2 provedRefined	—
+preserved/ASI_NP_Sheet_001.md	8	claim	003	3 definitionEncoded	—
+preserved/ASI_NP_Sheet_001.md	9	claim	004	4 definitionEncoded	—
+preserved/ASI_NP_Sheet_001.md	12	claim	005	5 partlyProved	—
+preserved/ASI_NP_Sheet_001.md	13	claim	006	6 openMatter	—
+preserved/ASI_NP_Sheet_001.md	14	claim	007	7 partlyProved	—
+preserved/ASI_NP_Sheet_001.md	21	claim	001 REPEAT:2	1 proved	—
+preserved/ASI_NP_Sheet_001.md	35	claim	008	8 partlyProved	—
+preserved/ASI_NP_Sheet_001.md	38	claim	009	9 proved	—
+preserved/ASI_NP_Sheet_001.md	40	claim	010	10 partlyProved	—
+preserved/ASI_NP_Sheet_001.md	44	claim	011	11 definitionEncoded	—
+preserved/ASI_NP_Sheet_001.md	46	claim	012	12 proved	—
+preserved/ASI_NP_Sheet_001.md	49	claim	013	13 proved	—
+preserved/ASI_NP_Sheet_001.md	50	claim	014	14 proved	—
+preserved/ASI_NP_Sheet_001.md	53	claim	015	15 proved	—
+preserved/ASI_NP_Sheet_001.md	56	claim	016	16 proved	—
+preserved/ASI_NP_Sheet_001.md	64	claim	017	17 proved	—
+preserved/ASI_NP_Sheet_001.md	65	claim	018	18 provedRefined	C-003
+preserved/ASI_NP_Sheet_001.md	67	claim	019	19 provedRefined	C-003
+preserved/ASI_NP_Sheet_001.md	74	claim	020	20 openMatter	—
+preserved/ASI_NP_Sheet_001.md	77	claim	021	21 proved	—
+preserved/ASI_NP_Sheet_001.md	78	claim	022	22 partlyProved	—
+preserved/ASI_NP_Sheet_001.md	84	claim	023	23 partlyProved	C-001
+preserved/ASI_NP_Sheet_001.md	90	claim	024	24 proved	—
+preserved/ASI_NP_Sheet_001.md	95	claim	025	25 partlyProved	—
+preserved/ASI_NP_Sheet_001.md	96	claim	026	26 definitionEncoded	—
+preserved/ASI_NP_Sheet_001.md	97	claim	027	27 definitionEncoded	—
+preserved/ASI_NP_Sheet_001.md	99	claim	028	28 proved	—
+preserved/ASI_NP_Sheet_001.md	103	claim	027 REPEAT:2	27 definitionEncoded	—
+preserved/ASI_NP_Sheet_001.md	104	claim	029	29 proved	—
+preserved/ASI_NP_Sheet_001.md	106	claim	030	30 proved	—
+preserved/ASI_NP_Sheet_001.md	108	claim	031	31 proved	—
+preserved/ASI_NP_Sheet_001.md	110	claim	032	32 refuted	C-002
+preserved/ASI_NP_Sheet_001.md	111	claim	033	33 partlyProved	—
+preserved/ASI_NP_Sheet_001.md	112	claim	034	34 openMatter	—
+preserved/ASI_NP_Sheet_001.md	119	claim	012 REPEAT:2	12 proved	—
+preserved/ASI_NP_Sheet_001.md	120	claim	013 REPEAT:2	13 proved	—
+preserved/ASI_NP_Sheet_001.md	121	claim	018 REPEAT:2	18 provedRefined	C-003
+preserved/ASI_NP_Sheet_001.md	122	claim	035	35 proved	—
+preserved/ASI_NP_Sheet_001.md	123	claim	036	36 proved	—
+preserved/ASI_NP_Sheet_001.md	124	claim	037	37 proved	—
+preserved/ASI_NP_Sheet_001.md	125	claim	038	38 provedRefined	—
+preserved/ASI_NP_Sheet_001.md	146	offered theorem	projectC_thm1_clause_violation_energy_nonneg	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	159	offered theorem	projectC_thm2_clause_energy_zero_iff_literal_satisfied	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	186	offered theorem	projectC_thm3_satisfied_clause_exerts_zero_transverse_force_for_all_memory_weights	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	206	offered theorem	projectC_thm4_violated_clause_forces_strict_memory_inflation_destabilizing_traps	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	224	offered theorem	projectC_thm5_bounded_memory_clamp_prevents_exponential_stiffness_blowup	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	244	offered theorem	projectC_thm6_beyond_tm_to_standard_tm_polynomial_simulation_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	267	offered theorem	projectC_thm7_bare_metal_swar_64bit_register_parallel_divisor	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	280	offered theorem	projectC_thm8_dual_base_log_polynomial_degree_ratio_invariance	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	305	offered theorem	projectC_thm9_convergent_exponent_uniform_finite_ceiling	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	320	offered theorem	projectC_thm10_cook_levin_np_complete_polynomial_closure	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	333	offered theorem	projectC_thm11_self_reducibility_decision_to_witness_construction	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	343	offered theorem	projectC_thm12_master_foundation_capstone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_001.md	369	claim	022 REPEAT:2	22 partlyProved	—
+preserved/ASI_NP_Sheet_001.md	370	claim	039	39 provedRefined	C-001
+preserved/ASI_NP_Sheet_001.md	371	claim	038 REPEAT:2	38 provedRefined	—
+preserved/ASI_NP_Sheet_001.md	371	claim	040	40 partlyProved	—
+preserved/ASI_NP_Sheet_001.md	663	claim	032 REPEAT:2	32 refuted	C-002
+preserved/ASI_NP_Sheet_001.md	663	claim	038 REPEAT:3	38 provedRefined	—
+preserved/ASI_NP_Sheet_002.md	8	claim	041	41 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	9	claim	042	42 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	13	claim	007 REPEAT:2	7 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	14	claim	006 REPEAT:2	6 openMatter	—
+preserved/ASI_NP_Sheet_002.md	22	claim	043	43 definitionEncoded	—
+preserved/ASI_NP_Sheet_002.md	31	claim	044	44 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	32	claim	045	45 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	33	claim	046	46 openMatter	—
+preserved/ASI_NP_Sheet_002.md	34	claim	047	47 openMatter	—
+preserved/ASI_NP_Sheet_002.md	37	claim	047 REPEAT:2	47 openMatter	—
+preserved/ASI_NP_Sheet_002.md	41	claim	009 REPEAT:2	9 proved	—
+preserved/ASI_NP_Sheet_002.md	41	claim	048	48 proved	—
+preserved/ASI_NP_Sheet_002.md	54	claim	029 REPEAT:2	29 proved	—
+preserved/ASI_NP_Sheet_002.md	57	claim	049	49 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	67	claim	050	50 proved	—
+preserved/ASI_NP_Sheet_002.md	69	claim	051	51 proved	—
+preserved/ASI_NP_Sheet_002.md	70	claim	052	52 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	71	claim	053	53 proved	—
+preserved/ASI_NP_Sheet_002.md	78	claim	054	54 proved	—
+preserved/ASI_NP_Sheet_002.md	79	claim	055	55 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	83	claim	056	56 proved	—
+preserved/ASI_NP_Sheet_002.md	85	claim	057	57 proved	—
+preserved/ASI_NP_Sheet_002.md	86	claim	058	58 partlyProved	C-001
+preserved/ASI_NP_Sheet_002.md	92	claim	021 REPEAT:2	21 proved	—
+preserved/ASI_NP_Sheet_002.md	93	claim	022 REPEAT:3	22 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	95	claim	059	59 proved	—
+preserved/ASI_NP_Sheet_002.md	115	claim	060	60 provedRefined	C-006
+preserved/ASI_NP_Sheet_002.md	124	claim	061	61 definitionEncoded	—
+preserved/ASI_NP_Sheet_002.md	128	claim	062	62 proved	—
+preserved/ASI_NP_Sheet_002.md	134	claim	063	63 proved	—
+preserved/ASI_NP_Sheet_002.md	135	claim	064	64 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	137	claim	065	65 refuted	C-002
+preserved/ASI_NP_Sheet_002.md	139	claim	066	66 proved	—
+preserved/ASI_NP_Sheet_002.md	142	claim	067	67 proved	—
+preserved/ASI_NP_Sheet_002.md	144	claim	068	68 proved	—
+preserved/ASI_NP_Sheet_002.md	150	claim	066 REPEAT:2	66 proved	—
+preserved/ASI_NP_Sheet_002.md	153	claim	067 REPEAT:2	67 proved	—
+preserved/ASI_NP_Sheet_002.md	156	claim	034 REPEAT:2	34 openMatter	—
+preserved/ASI_NP_Sheet_002.md	157	claim	069	69 openMatter	—
+preserved/ASI_NP_Sheet_002.md	209	offered theorem	one_univ_pnp_thm1_concrete_clause_eval_iff	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	220	offered theorem	one_univ_pnp_thm2_continuous_literal_defect_bounds	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	231	offered theorem	one_univ_pnp_thm3_cubic_clause_energy_unit_interval_bounds	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	250	offered theorem	one_univ_pnp_thm4_zero_energy_iff_boundary_satisfied	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	282	offered theorem	one_univ_pnp_thm5_wrong_sign_clause_forces_energy_at_least_one_eighth	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	312	offered theorem	one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	327	offered theorem	one_univ_pnp_thm7_total_energy_below_one_eighth_forces_every_clause_satisfied	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	348	offered theorem	one_univ_pnp_thm8_stationary_attractor_zero_transverse_force	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	362	offered theorem	one_univ_pnp_thm9_violated_clause_strict_memory_inflation	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	380	offered theorem	one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	395	offered theorem	one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	404	offered theorem	one_univ_pnp_thm12_swar_64_lane_majority_gate_speedup	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	420	offered theorem	one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	442	offered theorem	one_univ_pnp_thm14_convergent_exponent_uniform_polynomial_bound	original log-based signature restored and checked	—
+preserved/ASI_NP_Sheet_002.md	477	offered theorem	one_univ_pnp_thm15_one_universe_excluded_middle_dichotomy	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	489	offered theorem	one_univ_pnp_thm16_master_pathA_constructive_p_eq_np_closure	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	521	offered theorem	one_univ_pnp_thm17_master_pathB_conductance_barrier_refutes_degree_c	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	534	offered theorem	one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	546	offered theorem	one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree	original log-based signature restored and checked	—
+preserved/ASI_NP_Sheet_002.md	572	offered theorem	one_univ_pnp_thm20_grand_one_universe_p_vs_np_capstone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_002.md	602	claim	070	70 proved	—
+preserved/ASI_NP_Sheet_002.md	603	claim	071	71 proved	—
+preserved/ASI_NP_Sheet_002.md	604	claim	072	72 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	1022	claim	041 REPEAT:2	41 partlyProved	—
+preserved/ASI_NP_Sheet_002.md	1022	claim	066 REPEAT:3	66 proved	—
+preserved/ASI_NP_Sheet_003.md	8	claim	073	1473 partlyProved | 73 partlyProved	—
+preserved/ASI_NP_Sheet_003.md	9	claim	074	1474 partlyProved | 74 proved	—
+preserved/ASI_NP_Sheet_003.md	11	claim	074 REPEAT:2	1474 partlyProved | 74 proved	—
+preserved/ASI_NP_Sheet_003.md	15	claim	075	1475 openMatter | 75 receipt	—
+preserved/ASI_NP_Sheet_003.md	16	claim	076	1476 partlyProved | 76 proved	—
+preserved/ASI_NP_Sheet_003.md	32	claim	077	1477 proved | 77 definitionEncoded	—
+preserved/ASI_NP_Sheet_003.md	33	claim	078	1478 partlyProved | 78 partlyProved	—
+preserved/ASI_NP_Sheet_003.md	36	claim	074 REPEAT:3	1474 partlyProved | 74 proved	—
+preserved/ASI_NP_Sheet_003.md	37	claim	079	1479 provedRefined | 79 proved	C-013 C-027
+preserved/ASI_NP_Sheet_003.md	38	claim	074 REPEAT:4	1474 partlyProved | 74 proved	—
+preserved/ASI_NP_Sheet_003.md	50	claim	080	1480 proved | 80 proved	—
+preserved/ASI_NP_Sheet_003.md	53	claim	081	1481 proved | 81 partlyProved	—
+preserved/ASI_NP_Sheet_003.md	55	claim	082	1482 proved | 82 receipt	—
+preserved/ASI_NP_Sheet_003.md	56	claim	083	1483 partlyProved | 83 provedRefined	—
+preserved/ASI_NP_Sheet_003.md	57	claim	084	1484 proved | 84 proved	—
+preserved/ASI_NP_Sheet_003.md	60	claim	085	1485 proved | 85 proved	—
+preserved/ASI_NP_Sheet_003.md	66	claim	085 REPEAT:2	1485 proved | 85 proved	—
+preserved/ASI_NP_Sheet_003.md	69	claim	086	1486 proved | 86 proved	—
+preserved/ASI_NP_Sheet_003.md	71	claim	084 REPEAT:2	1484 proved | 84 proved	—
+preserved/ASI_NP_Sheet_003.md	73	claim	087	1487 proved | 87 proved	—
+preserved/ASI_NP_Sheet_003.md	75	claim	088	1488 provedRefined | 88 partlyProved	C-009
+preserved/ASI_NP_Sheet_003.md	78	claim	009 REPEAT:3	1709 partlyProved | 9 proved	—
+preserved/ASI_NP_Sheet_003.md	79	claim	085 REPEAT:3	1485 proved | 85 proved	—
+preserved/ASI_NP_Sheet_003.md	80	claim	089	1489 provedRefined | 89 proved	—
+preserved/ASI_NP_Sheet_003.md	80	claim	090	1490 provedRefined | 90 provedRefined	C-009
+preserved/ASI_NP_Sheet_003.md	91	claim	091	1491 provedRefined | 91 receipt	C-027
+preserved/ASI_NP_Sheet_003.md	96	claim	092	1492 partlyProved | 92 partlyProved	—
+preserved/ASI_NP_Sheet_003.md	98	claim	093	1493 definitionEncoded | 93 definitionEncoded	—
+preserved/ASI_NP_Sheet_003.md	101	claim	094	1494 provedRefined | 94 proved	—
+preserved/ASI_NP_Sheet_003.md	104	claim	076 REPEAT:2	1476 partlyProved | 76 proved	—
+preserved/ASI_NP_Sheet_003.md	112	claim	095	1495 refuted | 95 partlyProved	C-007
+preserved/ASI_NP_Sheet_003.md	135	claim	074 REPEAT:5	1474 partlyProved | 74 proved	—
+preserved/ASI_NP_Sheet_003.md	136	claim	076 REPEAT:3	1476 partlyProved | 76 proved	—
+preserved/ASI_NP_Sheet_003.md	137	claim	096	1496 proved | 96 proved	—
+preserved/ASI_NP_Sheet_003.md	172	offered theorem	pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P	signature matches after spacing and binder normalization	C-028
+preserved/ASI_NP_Sheet_003.md	197	offered theorem	pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	218	offered theorem	pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm	signature matches after spacing and binder normalization	C-028
+preserved/ASI_NP_Sheet_003.md	248	offered theorem	pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	274	offered theorem	pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	296	offered theorem	pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	313	offered theorem	pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	332	offered theorem	pnp_theory_thm8_energy_descent_telescoping_bounds_total_epochs	signature matches after spacing and binder normalization	C-028
+preserved/ASI_NP_Sheet_003.md	351	offered theorem	pnp_theory_thm9_zhegalkin_anf_cubic_boolean_polynomial_expansion	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	363	offered theorem	pnp_theory_thm10_degree_three_variable_splitting_linear_size_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	376	offered theorem	pnp_theory_thm11_nullstellensatz_refutation_soundness	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	393	offered theorem	pnp_theory_thm12_mixed_off_diagonal_hessian_entry_nonzero_in_interior	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	410	offered theorem	pnp_theory_thm13_trace_zero_nonzero_frobenius_forces_strict_negative_eigenvalue	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	434	offered theorem	pnp_theory_thm14_centroid_pure_3sat_hessian_curvature_lower_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	445	offered theorem	pnp_theory_thm15_dual_base_log_conductance_vs_polynomial_threshold	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	464	offered theorem	pnp_theory_thm16_five_path_master_decision_router	signature matches after spacing and binder normalization	C-028
+preserved/ASI_NP_Sheet_003.md	493	offered theorem	pnp_theory_thm17_harmonic_hessian_epoch_bound_to_one_eighth_basin	signature matches after spacing and binder normalization	C-028
+preserved/ASI_NP_Sheet_003.md	507	offered theorem	pnp_theory_thm18_shared_bsd_and_pnp_linear_algebra_core	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	523	offered theorem	pnp_theory_thm19_weighted_energy_below_one_eighth_forces_unweighted_rounding	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	539	offered theorem	pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_003.md	577	claim	097	1497 proved | 97 proved	—
+preserved/ASI_NP_Sheet_003.md	587	claim	098	1498 refuted | 98 receipt	C-007
+preserved/ASI_NP_Sheet_003.md	597	claim	099	1499 provedRefined | 99 proved	—
+preserved/ASI_NP_Sheet_003.md	598	claim	099 REPEAT:2	1499 provedRefined | 99 proved	—
+preserved/ASI_NP_Sheet_003.md	602	claim	100	1500 proved | 100 proved	—
+preserved/ASI_NP_Sheet_003.md	603	claim	101	1501 provedRefined | 101 proved	—
+preserved/ASI_NP_Sheet_003.md	604	claim	062 REPEAT:2	1762 proved | 62 proved	—
+preserved/ASI_NP_Sheet_004.md	8	claim	099 REPEAT:3	4099 proved	—
+preserved/ASI_NP_Sheet_004.md	8	claim	102	4102 provedRefined	C-007
+preserved/ASI_NP_Sheet_004.md	9	claim	103	4103 partlyProved	—
+preserved/ASI_NP_Sheet_004.md	10	claim	104	4104 proved	—
+preserved/ASI_NP_Sheet_004.md	11	claim	105	4105 provedRefined	C-004
+preserved/ASI_NP_Sheet_004.md	25	claim	066 REPEAT:4	4066 proved	—
+preserved/ASI_NP_Sheet_004.md	27	claim	106	4106 provedRefined	—
+preserved/ASI_NP_Sheet_004.md	31	claim	105 REPEAT:2	4105 provedRefined	C-004
+preserved/ASI_NP_Sheet_004.md	33	claim	107	4107 proved	—
+preserved/ASI_NP_Sheet_004.md	40	claim	085 REPEAT:4	4085 provedRefined	C-009
+preserved/ASI_NP_Sheet_004.md	43	claim	108	4108 proved	—
+preserved/ASI_NP_Sheet_004.md	46	claim	109	4109 proved	—
+preserved/ASI_NP_Sheet_004.md	49	claim	110	4110 proved	—
+preserved/ASI_NP_Sheet_004.md	53	claim	111	4111 proved	—
+preserved/ASI_NP_Sheet_004.md	57	claim	112	4112 proved	—
+preserved/ASI_NP_Sheet_004.md	59	claim	102 REPEAT:2	4102 provedRefined	C-007
+preserved/ASI_NP_Sheet_004.md	63	claim	099 REPEAT:4	4099 proved	—
+preserved/ASI_NP_Sheet_004.md	73	claim	113	4113 provedRefined	C-023
+preserved/ASI_NP_Sheet_004.md	78	claim	114	4114 proved	—
+preserved/ASI_NP_Sheet_004.md	82	claim	115	4115 proved	—
+preserved/ASI_NP_Sheet_004.md	84	claim	116	4116 provedRefined	C-023
+preserved/ASI_NP_Sheet_004.md	87	claim	117	4117 openMatter	C-023
+preserved/ASI_NP_Sheet_004.md	88	claim	118	4118 partlyProved	—
+preserved/ASI_NP_Sheet_004.md	89	claim	119	4119 partlyProved	—
+preserved/ASI_NP_Sheet_004.md	92	claim	120	4120 partlyProved	—
+preserved/ASI_NP_Sheet_004.md	99	claim	104 REPEAT:2	4104 proved	—
+preserved/ASI_NP_Sheet_004.md	105	claim	121	4121 provedRefined	C-022
+preserved/ASI_NP_Sheet_004.md	106	claim	122	4122 provedRefined	C-022
+preserved/ASI_NP_Sheet_004.md	114	answer	BA-Q1	4301 proved	—
+preserved/ASI_NP_Sheet_004.md	115	claim	099 REPEAT:5	4099 proved	—
+preserved/ASI_NP_Sheet_004.md	116	answer	BA-Q2	4302 provedRefined	—
+preserved/ASI_NP_Sheet_004.md	117	claim	102 REPEAT:3	4102 provedRefined	C-007
+preserved/ASI_NP_Sheet_004.md	117	claim	109 REPEAT:2	4109 proved	—
+preserved/ASI_NP_Sheet_004.md	118	answer	BA-Q3	4303 proved	—
+preserved/ASI_NP_Sheet_004.md	119	claim	105 REPEAT:3	4105 provedRefined	C-004
+preserved/ASI_NP_Sheet_004.md	120	answer	BA-Q4	4304 proved	—
+preserved/ASI_NP_Sheet_004.md	121	claim	115 REPEAT:2	4115 proved	—
+preserved/ASI_NP_Sheet_004.md	122	answer	BA-Q5	4305 partlyProved	—
+preserved/ASI_NP_Sheet_004.md	123	claim	123	4123 partlyProved	—
+preserved/ASI_NP_Sheet_004.md	124	answer	BA-Q6	4306 partlyProved	—
+preserved/ASI_NP_Sheet_004.md	125	claim	124	4124 partlyProved	—
+preserved/ASI_NP_Sheet_004.md	126	answer	BA-Q7	4307 proved	—
+preserved/ASI_NP_Sheet_004.md	127	claim	125	4125 provedRefined	C-023
+preserved/ASI_NP_Sheet_004.md	128	answer	BA-Q8	4308 proved	—
+preserved/ASI_NP_Sheet_004.md	129	claim	126	4126 proved	—
+preserved/ASI_NP_Sheet_004.md	130	answer	BA-Q9	4309 proved	—
+preserved/ASI_NP_Sheet_004.md	131	claim	127	4127 proved	—
+preserved/ASI_NP_Sheet_004.md	132	answer	BA-Q10	4310 receipt	—
+preserved/ASI_NP_Sheet_004.md	173	offered theorem	pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	200	offered theorem	pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	222	offered theorem	pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	247	offered theorem	pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	277	offered theorem	pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	294	offered theorem	pnp_rh_qudit_thm6_calogero_moser_rh_zero_repulsion_energy_pos	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	303	offered theorem	pnp_rh_qudit_thm7_all_base_crt_qudit_ring_isomorphism_card	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	323	offered theorem	pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	335	offered theorem	pnp_rh_qudit_thm9_linfinity_succeeds_when_l1_sum_equals_100	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	344	offered theorem	pnp_rh_qudit_thm10_symplectic_energy_transfer_balance	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	354	offered theorem	pnp_rh_qudit_thm11_positive_dual_energy_lower_bound_certifies_unsat	signature matches after spacing and binder normalization	C-028
+preserved/ASI_NP_Sheet_004.md	370	offered theorem	pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	379	offered theorem	pnp_rh_qudit_thm13_dynamic_gf2_rank_increments_bounded_by_N	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	388	offered theorem	pnp_rh_qudit_thm14_primorial_p6_and_p15_single_register_verification	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	401	offered theorem	pnp_rh_qudit_thm15_antipodal_nae3sat_first_order_cancels_while_hessian_doubles	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	418	offered theorem	pnp_rh_qudit_thm16_dual_base_log_primorial_channel_capacity_sum	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	434	offered theorem	pnp_rh_qudit_thm17_kasteleyn_skew_symmetric_pfaffian_square_positivity	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	445	offered theorem	pnp_rh_qudit_thm18_crt_parallel_qudit_step_efficiency	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	451	offered theorem	pnp_rh_qudit_thm19_sixty_projectC_theorem_milestone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	459	offered theorem	pnp_rh_qudit_thm20_the_60th_projectC_rh_qudit_and_toroidal_grand_capstone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_004.md	495	claim	128	4128 partlyProved	—
+preserved/ASI_NP_Sheet_004.md	496	claim	129	4129 provedRefined	C-007
+preserved/ASI_NP_Sheet_004.md	497	claim	102 REPEAT:4	4102 provedRefined	C-007
+preserved/ASI_NP_Sheet_004.md	498	claim	105 REPEAT:4	4105 provedRefined	C-004
+preserved/ASI_NP_Sheet_004.md	500	claim	130	4130 openMatter	—
+preserved/ASI_NP_Sheet_005.md	19	claim	002 REPEAT:2	2 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	25	claim	131	131 proved	—
+preserved/ASI_NP_Sheet_005.md	27	claim	132	132 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	30	claim	133	133 proved	—
+preserved/ASI_NP_Sheet_005.md	34	claim	134	134 refuted	C-018
+preserved/ASI_NP_Sheet_005.md	36	claim	135	135 proved	—
+preserved/ASI_NP_Sheet_005.md	39	claim	136	136 partlyProved	—
+preserved/ASI_NP_Sheet_005.md	40	claim	137	137 partlyProved	—
+preserved/ASI_NP_Sheet_005.md	42	claim	138	138 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	43	claim	139	139 partlyProved	—
+preserved/ASI_NP_Sheet_005.md	53	claim	131 REPEAT:2	131 proved	—
+preserved/ASI_NP_Sheet_005.md	54	claim	002 REPEAT:3	2 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	60	claim	140	140 refuted	C-024
+preserved/ASI_NP_Sheet_005.md	63	claim	141	141 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	64	claim	132 REPEAT:2	132 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	65	claim	038 REPEAT:4	38 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	65	claim	142	142 proved	—
+preserved/ASI_NP_Sheet_005.md	72	claim	143	143 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	74	claim	144	144 proved	—
+preserved/ASI_NP_Sheet_005.md	77	claim	145	145 proved	—
+preserved/ASI_NP_Sheet_005.md	79	claim	146	146 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	83	claim	105 REPEAT:5	105 provedRefined	C-004
+preserved/ASI_NP_Sheet_005.md	84	claim	147	147 proved	—
+preserved/ASI_NP_Sheet_005.md	87	claim	148	148 proved	—
+preserved/ASI_NP_Sheet_005.md	90	claim	149	149 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	94	claim	150	150 proved	—
+preserved/ASI_NP_Sheet_005.md	95	claim	151	151 proved	—
+preserved/ASI_NP_Sheet_005.md	107	claim	152	152 proved	—
+preserved/ASI_NP_Sheet_005.md	110	claim	153	153 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	114	claim	138 REPEAT:2	138 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	118	claim	154	154 proved	—
+preserved/ASI_NP_Sheet_005.md	129	claim	155	155 partlyProved	—
+preserved/ASI_NP_Sheet_005.md	140	claim	156	156 proved	—
+preserved/ASI_NP_Sheet_005.md	142	claim	157	157 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	144	claim	158	158 proved	—
+preserved/ASI_NP_Sheet_005.md	146	claim	159	159 partlyProved	—
+preserved/ASI_NP_Sheet_005.md	149	claim	160	160 proved	—
+preserved/ASI_NP_Sheet_005.md	151	claim	161	161 proved	—
+preserved/ASI_NP_Sheet_005.md	153	claim	162	162 partlyProved	—
+preserved/ASI_NP_Sheet_005.md	155	claim	046 REPEAT:2	46 openMatter	—
+preserved/ASI_NP_Sheet_005.md	157	claim	163	163 proved	—
+preserved/ASI_NP_Sheet_005.md	159	claim	164	164 proved	—
+preserved/ASI_NP_Sheet_005.md	163	claim	122 REPEAT:2	122 partlyProved	—
+preserved/ASI_NP_Sheet_005.md	204	offered theorem	pnp_dualbase_dioph_thm1_variable_base_radix_scaling_and_degree_invariance	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	229	offered theorem	pnp_dualbase_dioph_thm2_dual_base_radix_data_conservation_pde	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	248	offered theorem	pnp_dualbase_dioph_thm3_tropical_homotopy_sandwich_and_one_eighth_defect_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	277	offered theorem	pnp_dualbase_dioph_thm4_closed_form_dual_base_softmax_weight_normalization_and_o1_gradient	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	296	offered theorem	pnp_dualbase_dioph_thm5_multi_base_adelic_prime_channel_capacity_pos	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	319	offered theorem	pnp_dualbase_dioph_thm6_quartic_diophantine_sum_of_squares_boolean_and_sat_lock	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	350	offered theorem	pnp_dualbase_dioph_thm7_manders_adleman_two_variable_diophantine_modular_equivalence	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	363	offered theorem	pnp_dualbase_dioph_thm8_circle_method_major_arc_dominance_guarantees_solution	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	377	offered theorem	pnp_dualbase_dioph_thm9_abc_conjecture_bound_on_diophantine_square_part	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	387	offered theorem	pnp_dualbase_dioph_thm10_coercive_diophantine_height_zero_submanifold	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	408	offered theorem	pnp_dualbase_dioph_thm11_width_three_vs_width_n_centroid_gradient_separation	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	419	offered theorem	pnp_dualbase_dioph_thm12_tao_hq3_logarithmic_hessian_stiffness_at_b_eq_M_pow_8	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	431	offered theorem	pnp_dualbase_dioph_thm13_cook_hq9_linear_blueprint_wiring_complexity	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	442	offered theorem	pnp_dualbase_dioph_thm14_scholze_hq11_fifteen_prime_primorial_fits_in_u64	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	448	offered theorem	pnp_dualbase_dioph_thm15_williams_hq6_poly_beats_brute_force_at_n16	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	455	offered theorem	pnp_dualbase_dioph_thm16_razborov_hq4_four_cnf_clauses_collapse_to_one_gf2_row	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	466	offered theorem	pnp_dualbase_dioph_thm17_arora_barak_hq8_hybrid_gf2_and_wave_poly_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	476	offered theorem	pnp_dualbase_dioph_thm18_mulmuley_hq5_cubic_anf_degree_bound_under_linear_change	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	481	offered theorem	pnp_dualbase_dioph_thm19_eighty_projectC_and_585_total_theorem_milestone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	495	offered theorem	pnp_dualbase_dioph_thm20_the_80th_projectC_dualbase_and_diophantine_grand_capstone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_005.md	529	claim	150 REPEAT:2	150 proved	—
+preserved/ASI_NP_Sheet_005.md	529	claim	151 REPEAT:2	151 proved	—
+preserved/ASI_NP_Sheet_005.md	529	claim	159 REPEAT:2	159 partlyProved	—
+preserved/ASI_NP_Sheet_005.md	531	claim	104 REPEAT:3	104 proved	—
+preserved/ASI_NP_Sheet_005.md	531	claim	138 REPEAT:3	138 provedRefined	—
+preserved/ASI_NP_Sheet_005.md	531	claim	155 REPEAT:2	155 partlyProved	—
+preserved/ASI_NP_Sheet_006.md	8	claim	041 REPEAT:3	8641 partlyProved	—
+preserved/ASI_NP_Sheet_006.md	12	claim	165	8765 partlyProved	C-020
+preserved/ASI_NP_Sheet_006.md	14	claim	166	8766 provedRefined	C-020
+preserved/ASI_NP_Sheet_006.md	30	claim	167	8767 refuted	C-025
+preserved/ASI_NP_Sheet_006.md	32	claim	156 REPEAT:2	8756 provedRefined	C-021
+preserved/ASI_NP_Sheet_006.md	40	claim	168	8768 openMatter	—
+preserved/ASI_NP_Sheet_006.md	42	claim	169	8769 receipt	—
+preserved/ASI_NP_Sheet_006.md	43	claim	170	8770 partlyProved	—
+preserved/ASI_NP_Sheet_006.md	50	claim	171	8771 refuted	C-025
+preserved/ASI_NP_Sheet_006.md	52	claim	172	8772 openMatter	—
+preserved/ASI_NP_Sheet_006.md	57	claim	136 REPEAT:2	8736 partlyProved	—
+preserved/ASI_NP_Sheet_006.md	59	claim	173	8773 provedRefined	C-021
+preserved/ASI_NP_Sheet_006.md	61	claim	152 REPEAT:2	8752 provedRefined	C-021
+preserved/ASI_NP_Sheet_006.md	63	claim	154 REPEAT:2	8754 proved	—
+preserved/ASI_NP_Sheet_006.md	64	claim	174	8774 provedRefined	C-021
+preserved/ASI_NP_Sheet_006.md	69	claim	175	8775 partlyProved	C-021 C-026
+preserved/ASI_NP_Sheet_006.md	71	claim	176	8776 partlyProved	—
+preserved/ASI_NP_Sheet_006.md	74	claim	163 REPEAT:2	8763 partlyProved	—
+preserved/ASI_NP_Sheet_006.md	74	claim	177	8777 partlyProved	C-030
+preserved/ASI_NP_Sheet_006.md	79	claim	178	8778 openMatter	—
+preserved/ASI_NP_Sheet_006.md	81	claim	179	8779 provedRefined	C-009
+preserved/ASI_NP_Sheet_006.md	84	claim	180	8780 provedRefined	C-009
+preserved/ASI_NP_Sheet_006.md	84	claim	181	8781 partlyProved	—
+preserved/ASI_NP_Sheet_006.md	89	claim	182	8782 provedRefined	C-009
+preserved/ASI_NP_Sheet_006.md	91	claim	183	8783 partlyProved	C-020
+preserved/ASI_NP_Sheet_006.md	95	claim	184	8784 proved	—
+preserved/ASI_NP_Sheet_006.md	97	claim	185	8785 proved	—
+preserved/ASI_NP_Sheet_006.md	100	claim	186	8786 proved	—
+preserved/ASI_NP_Sheet_006.md	102	claim	187	8787 partlyProved	—
+preserved/ASI_NP_Sheet_006.md	104	claim	188	8788 partlyProved	—
+preserved/ASI_NP_Sheet_006.md	108	claim	189	8789 proved	—
+preserved/ASI_NP_Sheet_006.md	111	claim	190	8790 openMatter	—
+preserved/ASI_NP_Sheet_006.md	112	claim	166 REPEAT:2	8766 provedRefined	C-020
+preserved/ASI_NP_Sheet_006.md	128	claim	130 REPEAT:2	8730 openMatter	—
+preserved/ASI_NP_Sheet_006.md	129	claim	191	8791 provedRefined	C-018
+preserved/ASI_NP_Sheet_006.md	130	claim	192	8792 provedRefined	C-018
+preserved/ASI_NP_Sheet_006.md	133	claim	130 REPEAT:3	8730 openMatter	—
+preserved/ASI_NP_Sheet_006.md	169	offered theorem	pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	187	offered theorem	pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction	type checked by Sheet 006 kernel probe	—
+preserved/ASI_NP_Sheet_006.md	202	offered theorem	pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk	type checked by Sheet 006 kernel probe	—
+preserved/ASI_NP_Sheet_006.md	226	offered theorem	pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	248	offered theorem	pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space	type checked by Sheet 006 kernel probe	—
+preserved/ASI_NP_Sheet_006.md	271	offered theorem	pnp_unified_thm6_krylov_orthogonal_saddle_deflation_cubic_step_cap	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	284	offered theorem	pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin	type checked by Sheet 006 kernel probe	—
+preserved/ASI_NP_Sheet_006.md	298	offered theorem	pnp_unified_thm8_segre_rank_one_quadratic_penalty_zero_iff	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	322	offered theorem	pnp_unified_thm9_degree_three_krylov_hardware_tensor_turing_simulation_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	333	offered theorem	pnp_unified_thm10_variable_base_annealing_homotopy_endpoint_interpolation	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	356	offered theorem	pnp_unified_thm11_dual_base_log_monomial_dimension_vs_brute_force	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	377	offered theorem	pnp_unified_thm12_cubic_monomial_space_smaller_than_boolean_cube_at_n15	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	383	offered theorem	pnp_unified_thm13_cubic_monomial_compression_at_n64	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	391	offered theorem	pnp_unified_thm14_single_reality_physical_to_clay_tm_composition	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	404	offered theorem	pnp_unified_thm15_three_way_equivalence_diophantine_toroidal_and_segre	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	416	offered theorem	pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	424	offered theorem	pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter	type checked by Sheet 006 kernel probe	—
+preserved/ASI_NP_Sheet_006.md	440	offered theorem	pnp_unified_thm18_seven_historical_barriers_deconstructed_count	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	445	offered theorem	pnp_unified_thm19_one_hundred_projectC_and_605_total_theorem_milestone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	453	offered theorem	pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_006.md	496	claim	041 REPEAT:4	8641 partlyProved	—
+preserved/ASI_NP_Sheet_006.md	499	claim	186 REPEAT:2	8786 proved	—
+preserved/ASI_NP_Sheet_006.md	500	claim	166 REPEAT:3	8766 provedRefined	C-020
+preserved/ASI_NP_Sheet_006.md	501	claim	193	8793 provedRefined	C-018
+preserved/ASI_NP_Sheet_007.md	5	claim	002 REPEAT:4	9002 proved	—
+preserved/ASI_NP_Sheet_007.md	9	claim	186 REPEAT:3	9186 proved	—
+preserved/ASI_NP_Sheet_007.md	9	claim	193 REPEAT:2	9193 proved	—
+preserved/ASI_NP_Sheet_007.md	13	claim	194	9194 proved	—
+preserved/ASI_NP_Sheet_007.md	15	claim	195	9195 provedRefined	C-018
+preserved/ASI_NP_Sheet_007.md	19	claim	196	9196 provedRefined	C-019
+preserved/ASI_NP_Sheet_007.md	23	claim	197	9197 provedRefined	C-019
+preserved/ASI_NP_Sheet_007.md	42	claim	186 REPEAT:4	9186 proved	—
+preserved/ASI_NP_Sheet_007.md	47	claim	194 REPEAT:2	9194 proved	—
+preserved/ASI_NP_Sheet_007.md	53	claim	195 REPEAT:2	9195 provedRefined	C-018
+preserved/ASI_NP_Sheet_007.md	55	claim	198	9198 proved	—
+preserved/ASI_NP_Sheet_007.md	58	claim	195 REPEAT:3	9195 provedRefined	C-018
+preserved/ASI_NP_Sheet_007.md	68	claim	199	9199 provedRefined	C-019
+preserved/ASI_NP_Sheet_007.md	72	claim	151 REPEAT:3	9151 proved	—
+preserved/ASI_NP_Sheet_007.md	73	claim	196 REPEAT:2	9196 provedRefined	C-019
+preserved/ASI_NP_Sheet_007.md	87	claim	197 REPEAT:2	9197 provedRefined	C-019
+preserved/ASI_NP_Sheet_007.md	201	offered theorem	pnp_layer41_thm1_exact_segre_residual_four_term_decomposition	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	223	offered theorem	pnp_layer41_thm2_three_bit_segre_residual_triangle_inequality_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	240	offered theorem	pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps	type checked by Sheet 007 kernel probe	—
+preserved/ASI_NP_Sheet_007.md	257	offered theorem	pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	273	offered theorem	pnp_layer41_thm5_end_to_end_mu_two_segre_balance_to_one_eighth_sign_rounding	type checked by Sheet 007 kernel probe	—
+preserved/ASI_NP_Sheet_007.md	294	offered theorem	pnp_layer41_thm6_zero_segre_residuals_give_exact_clause_equality	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	324	offered theorem	pnp_layer41_thm7_legendre_fenchel_gibbs_kl_divergence_identity	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	343	offered theorem	pnp_layer41_thm8_gibbs_distribution_attains_exact_variational_maximum	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	361	offered theorem	pnp_layer41_thm9_variational_optimality_of_closed_form_softmax	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	372	offered theorem	pnp_layer41_thm10_dual_base_shannon_entropy_scale_transformation	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	392	offered theorem	pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	406	offered theorem	pnp_layer41_thm12_actual_matrix_mulvec_two_sparse_hessian_negative_curvature	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	426	offered theorem	pnp_layer41_thm13_actual_matrix_multilinear_hessian_trace_zero	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	437	offered theorem	pnp_layer41_thm14_monomial_dimension_crossover_at_n3_and_n4	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	445	offered theorem	pnp_layer41_thm15_manders_adleman_crt_prime_divisor_congruence_lock	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	456	offered theorem	pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	465	offered theorem	pnp_layer41_thm17_quarter_lp_and_quarter_segre_yields_sixteenth_energy	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	475	offered theorem	pnp_layer41_thm18_ten_gate_practical_proof_program_coverage_count	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	480	offered theorem	pnp_layer41_thm19_one_hundred_twenty_projectC_and_625_total_theorem_milestone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	489	offered theorem	pnp_layer41_thm20_the_120th_projectC_practical_gates_grand_capstone	signature matches after spacing and binder normalization	—
+preserved/ASI_NP_Sheet_007.md	535	claim	194 REPEAT:3	9194 proved	—
+preserved/ASI_NP_Sheet_007.md	535	claim	196 REPEAT:3	9196 provedRefined	C-019
+preserved/ASI_NP_Sheet_007.md	536	claim	197 REPEAT:3	9197 provedRefined	C-019
+preserved/ASI_NP_Sheet_007.md	537	claim	099 REPEAT:6	9099 proved	—
+preserved/ASI_NP_Sheet_007.md	537	claim	200	9200 proved	—
+preserved/ASI_NP_Sheet_007.md	537	claim	201	9201 proved	—
+preserved/ASI_NP_Sheet_008.md	8	claim	202	10202 refuted	C-029
+preserved/ASI_NP_Sheet_008.md	36	claim	202 REPEAT:2	10202 refuted	C-029
+preserved/ASI_NP_Sheet_008.md	835	claim	203	10203 refuted	C-029
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	23-32	Part D preview or review	preview 165	8165 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	23-32	Part D preview or review	preview 166	8166 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	33-35	Part D preview or review	preview 167	8167 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	33-35	Part D preview or review	preview 168	8168 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	33-35	Part D preview or review	preview 169	8169 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	33-35	Part D preview or review	preview 170	8170 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	33-35	Part D preview or review	preview 171	8171 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	33-35	Part D preview or review	preview 172	8172 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	33-35	Part D preview or review	preview 173	8173 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	33-35	Part D preview or review	preview 174	8174 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	36-38	Part D preview or review	preview 175	8175 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	36-38	Part D preview or review	preview 176	8176 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	36-38	Part D preview or review	preview 177	8177 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	36-38	Part D preview or review	preview 178	8178 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	36-38	Part D preview or review	preview 179	8179 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	36-38	Part D preview or review	preview 180	8180 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	36-38	Part D preview or review	preview 181	8181 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 182	8182 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 183	8183 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 184	8184 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 185	8185 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 186	8186 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 187	8187 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 188	8188 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 189	8189 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 190	8190 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 191	8191 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 192	8192 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	39-42	Part D preview or review	preview 193	8193 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	50-53	Part D preview or review	preview 194	8194 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	50-53	Part D preview or review	preview 195	8195 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	54-56	Part D preview or review	preview 196	8196 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	57-59	Part D preview or review	preview 197	8197 provedRefined	C-019
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	50-53	Part D preview or review	preview 198	8198 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	54-56	Part D preview or review	preview 199	8199 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	60-61	Part D preview or review	preview 200	8200 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	60-61	Part D preview or review	preview 201	8201 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	204-223	Part D preview or review	Layer 45 offer 1	8301 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	225-242	Part D preview or review	Layer 45 offer 2	8302 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	251-271	Part D preview or review	Layer 45 offer 3	8303 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	273-287	Part D preview or review	Layer 45 offer 4	8304 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	296-326	Part D preview or review	Layer 45 offer 5	8305 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	328-343	Part D preview or review	Layer 45 offer 6	8306 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	345-359	Part D preview or review	Layer 45 offer 7	8307 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	361-376	Part D preview or review	Layer 45 offer 8	8308 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	378-394	Part D preview or review	Layer 45 offer 9	8309 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	396-406	Part D preview or review	Layer 45 offer 10	8310 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	408-423	Part D preview or review	Layer 45 offer 11	8311 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	425-429	Part D preview or review	Layer 45 offer 12	8312 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	431-439	Part D preview or review	Layer 45 offer 13	8313 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	441-450	Part D preview or review	Layer 45 offer 14	8314 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	452-479	Part D preview or review	Layer 45 offer 15	8315 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	7-12;77-87;119-123	Part D preview or review	45A and Krom backdoors	8401 provedRefined	C-017
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	13-20;114-118	Part D preview or review	45B and X2-A	8402 refuted	C-016
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	125-130;148-155;169-175	Part D preview or review	Binary pinning and X1	8403 refuted	C-017
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	95-113;138-146	Part D preview or review	X3 fractional gap and X4	8404 partlyProved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	85-90;119-123;138-144;490-492	Part D preview or review	capTrap and local search	8405 provedRefined	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	148-155;169-175	Part D preview or review	Dense versus active pairs	8406 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	13-20;114-130;172-175	Part D preview or review	Parity-aware block rounding	8407 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	7-12;119-123;167-175	Part D preview or review	Greedy packing and cover	8408 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	29-42	Part D preview or review	Sheet 006 numeric and energy corrections	8409 provedRefined	C-021
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	76-104;159-175;363-407;427-442	Part D preview or review	PT accounting and the six routes	8410 partlyProved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	159-175;486-495	Part D preview or review	Structured families and claimed separation	8411 partlyProved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	46-61	Part D preview or review	Gibbs normalization and named geometric kernels	8412 provedRefined	C-019
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	3-6;21-32;159-175;484-497	Part D preview or review	Forecasts, historical counts and missing material	8413 receipt	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	13-20;114-130;172-175	Part D preview or review	Affine rounding with overlapping parities	8414 proved	—
+preserved/ASI_Layer_045_Sheets_006_007_Preview.md	125-130;148-155;169-175	Part D preview or review	Exact minimal pinning budget on the satisfying block family	8415 proved	C-017
+preserved/ASI_NP_Sheet_008.md	18	Sheet 008 assertion or task	R01.a	observed	—
+preserved/ASI_NP_Sheet_008.md	18	Sheet 008 assertion or task	R01.b	proved and tested	—
+preserved/ASI_NP_Sheet_008.md	18	Sheet 008 assertion or task	R01.c	refuted at equality	C-004
+preserved/ASI_NP_Sheet_008.md	19	Sheet 008 assertion or task	R02.a	proved	—
+preserved/ASI_NP_Sheet_008.md	19	Sheet 008 assertion or task	R02.b	proved by example	—
+preserved/ASI_NP_Sheet_008.md	19	Sheet 008 assertion or task	R02.c	missing telemetry	—
+preserved/ASI_NP_Sheet_008.md	20	Sheet 008 assertion or task	R03.a	proved with assumptions	—
+preserved/ASI_NP_Sheet_008.md	20	Sheet 008 assertion or task	R03.b	proved	—
+preserved/ASI_NP_Sheet_008.md	20	Sheet 008 assertion or task	R03.c	conditional or unproved	C-007
+preserved/ASI_NP_Sheet_008.md	21	Sheet 008 assertion or task	R04.a	proved with assumptions	—
+preserved/ASI_NP_Sheet_008.md	21	Sheet 008 assertion or task	R04.b	proved and tested	—
+preserved/ASI_NP_Sheet_008.md	21	Sheet 008 assertion or task	R04.c	unsupported	C-023
+preserved/ASI_NP_Sheet_008.md	21	Sheet 008 assertion or task	R04.d	unsupported	C-023
+preserved/ASI_NP_Sheet_008.md	22	Sheet 008 assertion or task	R05.a	proved with conventions	—
+preserved/ASI_NP_Sheet_008.md	22	Sheet 008 assertion or task	R05.b	conditional	C-019
+preserved/ASI_NP_Sheet_008.md	22	Sheet 008 assertion or task	R05.c	proved and tested	—
+preserved/ASI_NP_Sheet_008.md	22	Sheet 008 assertion or task	R05.d	proved with assumptions	—
+preserved/ASI_NP_Sheet_008.md	22	Sheet 008 assertion or task	R05.e	conditional	C-020
+preserved/ASI_NP_Sheet_008.md	23	Sheet 008 assertion or task	R06.a	proved	—
+preserved/ASI_NP_Sheet_008.md	23	Sheet 008 assertion or task	R06.b	refuted as a universal degree bound	C-021
+preserved/ASI_NP_Sheet_008.md	23	Sheet 008 assertion or task	R06.c	proved	—
+preserved/ASI_NP_Sheet_008.md	23	Sheet 008 assertion or task	R06.d	corrected	C-029
+preserved/ASI_NP_Sheet_008.md	23	Sheet 008 assertion or task	R06.e	refuted	C-022
+preserved/ASI_NP_Sheet_008.md	23	Sheet 008 assertion or task	R06.f	unsupported	C-022
+preserved/ASI_NP_Sheet_008.md	24	Sheet 008 assertion or task	R07.a	corrected	C-029
+preserved/ASI_NP_Sheet_008.md	24	Sheet 008 assertion or task	R07.b	verified for the supplied extension	C-029
+preserved/ASI_NP_Sheet_008.md	24	Sheet 008 assertion or task	R07.c	unsupported as measured	C-029
+preserved/ASI_NP_Sheet_008.md	24	Sheet 008 assertion or task	R07.d	refuted for this run	C-029
+preserved/ASI_NP_Sheet_008.md	24	Sheet 008 assertion or task	R07.e	qualified	C-029
+preserved/ASI_NP_Sheet_008.md	24	Sheet 008 assertion or task	R07.f	corrected	C-029
+preserved/ASI_NP_Sheet_008.md	24	Sheet 008 assertion or task	R07.g	unsupported	C-029
+preserved/ASI_NP_Sheet_008.md	24	Sheet 008 assertion or task	R07.h	proved for corrected generator	—
+preserved/ASI_NP_Sheet_008.md	8	Sheet 008 assertion or task	Meta.a	refuted as submitted	C-029
+preserved/ASI_NP_Sheet_008.md	4	Sheet 008 assertion or task	Meta.b	partial	C-029
+preserved/ASI_NP_Sheet_008.md	835	Sheet 008 assertion or task	Meta.c	unverified	—
+preserved/ASI_NP_Sheet_008.md	841	Sheet 008 assertion or task	Meta.d	unverified provenance	—
+preserved/ASI_NP_Sheet_008.md	831	Sheet 008 assertion or task	Task.1	Rust compiled for both targets	—
+preserved/ASI_NP_Sheet_008.md	834	Sheet 008 assertion or task	Task.2	partially fulfilled	—
+preserved/ASI_NP_Sheet_008.md	836	Sheet 008 assertion or task	Task.3	fulfilled	—
+preserved/ASI_NP_Sheet_008.md	778	Rust-embedded Lean template	Offered receipt 1, primorial	10401 proved	—
+preserved/ASI_NP_Sheet_008.md	785	Rust-embedded Lean template	Offered receipt 2, numerical witness	10402 refuted	C-029
+preserved/ASI_NP_Sheet_008.md	801	Rust-embedded Lean template	Offered receipt 3, 68-clause witness	10403 proved	—

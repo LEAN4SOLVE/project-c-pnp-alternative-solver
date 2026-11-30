@@ -1,0 +1,23 @@
+declaration	source	line	related_canonical_rows	result_family
+PartE.block_identity	ParityChecks.lean	23	9473,9474	normalized four-atom identity, zero forcing and gap
+PartE.block_forcing	ParityChecks.lean	26	9473,9474	normalized four-atom identity, zero forcing and gap
+PartE.block_family_gap	ParityChecks.lean	30	9473,9474	normalized four-atom identity, zero forcing and gap
+PartE.five_vertex_bound	ParityChecks.lean	42	7173,9464	global Boolean and mixture pair bound on five spins
+PartE.five_mixture_bound	ParityChecks.lean	44	7173,9464	global Boolean and mixture pair bound on five spins
+PartE.nae_triple_identity	ParityChecks.lean	53	7173,9464,9473	local NAE energy and global quadratic marginal cuts
+PartE.five_pair_gap	ParityChecks.lean	56	7173,9464,9473	local NAE energy and global quadratic marginal cuts
+PartE.five_psd_gap	ParityChecks.lean	57	7173,9464,9473	local NAE energy and global quadratic marginal cuts
+PartE.local_pair_witness	ParityChecks.lean	59	7173,9464,9473	local NAE energy and global quadratic marginal cuts
+PartE.third_triangle	ParityChecks.lean	69	9464,9473,9474	parity deficits, their triangle inequality, cycle bounds and sharp radius arithmetic
+PartE.cycle_of_triangles	ParityChecks.lean	94	9464,9473,9474	parity deficits, their triangle inequality, cycle bounds and sharp radius arithmetic
+PartE.third_cube_passes_all_cycles	ParityChecks.lean	107	9464,9473,9474	parity deficits, their triangle inequality, cycle bounds and sharp radius arithmetic
+PartE.three_term_sharp	ParityChecks.lean	115	9464,9473,9474	parity deficits, their triangle inequality, cycle bounds and sharp radius arithmetic
+PartE.nae_all_cycles	ParityChecks.lean	121	7173,9464	zero singles/triples and pair value −1/3 obey all signed dependency checks in every size
+PartE.odd_pair_bound	ParityChecks.lean	134	7173,9464	odd-spin pair-sum inequality from an integer imbalance
+PartE.four_columns	ParityChecks.lean	148	9473,9474	four canonical slot columns, coefficient cancellation and the canonical formula identity
+PartE.four_slot_energy	ParityChecks.lean	161	9473,9474	four canonical slot columns, coefficient cancellation and the canonical formula identity
+PartE.canonical_slot_energy	ParityChecks.lean	172	9473,9474	four canonical slot columns, coefficient cancellation and the canonical formula identity
+PartE.canonical_blocks_identity	ParityChecks.lean	182	9473,9474	four canonical slot columns, coefficient cancellation and the canonical formula identity
+PartE.canonical_blocks_unit_gap	ParityChecks.lean	204	9473,9474	four canonical slot columns, coefficient cancellation and the canonical formula identity
+PartE.corr_vertex	ParityChecks.lean	223	2046,2050	exact projection of the full moment body onto the correlation polytope
+PartE.corr_image	ParityChecks.lean	232	2046,2050	exact projection of the full moment body onto the correlation polytope
