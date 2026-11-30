@@ -1,0 +1,48 @@
+R-01 18 base pairs; degree error=4.440892098500626e-16, Gibbs error=8.881784197001252e-16
+R-02 3896 strict-threshold triggers across 5832 sign/grid cases; L1>1 fixture verified
+R-03 measured NAE Hessian trace=0, H12=0.25, negative direction and ascending heuristic direction checked
+R-04 1024 CRT reconstructions, 31 tabulated gaps, minimum=1.21929019; GUE and recurrence untested
+R-05 16 direct Segre residual patterns; max difference=0.25; independent directions=3
+R-06 gamma=1329121, candidates=265, roots=[17, 137, 193]; integer witnesses checked
+R-06 fixed-prime counterexample: both candidates are nonroots, one passes all 15 filters (50% rejected).
+Component factorization: 512 independent unit clauses counted at peak 2 per component; 512 free bits returned exactly 2^512.
+Connected sunflower: 514 variables, 512 clauses, four branches on two shared variables, exact count 3 * 2^512 + 1, component key budget 2.
+Pure CNF pigeonhole 4 into 3: 22 clauses, no extracted parities, zero models, peak 2281 keys; removing the fourth positive clause gives exactly six.
+Independent triples: 170 components, exact count limbs (little endian) [6880905010996113905, 11311449028102359521, 2322614816496144262, 11140730415572907344, 15175613631554826099, 11648718287398438221, 2571870172450452706, 638599751].
+Fable NAE-5: zero models with all 20 clauses, zero extracted parity rows, exactly one model after each of 20 single-clause deletions.
+Pair-overlap certificate: 12 petals, ordinary union bound 12/8, certified model fraction >= 3/16. Independent unit failures: 2^n retained keys through n=10.
+Mixed-XOR negative control: submitted solver reports invalid SAT at seed 2
+Exact affine counting: 360 model-count and witness comparisons; 7 multiword cases through n=512, 1024 duplicate clauses, peak=2.
+R-07
+family	n	clauses	supplied_xors	seed	status	rank	affine_walk_moves
+F1-planted	16	68	0	159568	SAT	0	6
+source-F1+F2-mixed	16	68	5	159568	SAT	5	4
+F2-XOR3-CNF	16	56	0	159568	SAT	14	0
+F3-antipodal	16	32	0	159568	SAT	0	0
+F4-XOR-core	16	0	3	159568	UNSAT-XOR	2	0
+F1-planted	32	136	0	319136	SAT	0	8
+source-F1+F2-mixed	32	136	10	319136	SAT	10	181
+F2-XOR3-CNF	32	120	0	319136	SAT	30	0
+F3-antipodal	32	64	0	319136	SAT	0	0
+F4-XOR-core	32	0	3	319136	UNSAT-XOR	2	0
+F1-planted	64	273	0	638272	SAT	0	21
+source-F1+F2-mixed	64	273	21	638272	SAT	21	170
+F2-XOR3-CNF	64	248	0	638272	SAT	62	0
+F3-antipodal	64	128	0	638272	SAT	0	0
+F4-XOR-core	64	0	3	638272	UNSAT-XOR	2	0
+F1-planted	128	546	0	1276544	SAT	0	110
+source-F1+F2-mixed	128	546	42	1276544	SAT	42	212
+F2-XOR3-CNF	128	504	0	1276544	SAT	126	0
+F3-antipodal	128	256	0	1276544	SAT	0	0
+F4-XOR-core	128	0	3	1276544	UNSAT-XOR	2	0
+F1-planted	256	1092	0	2553088	SAT	0	491
+source-F1+F2-mixed	256	1092	85	2553088	SAT	85	531
+F2-XOR3-CNF	256	1016	0	2553088	SAT	254	0
+F3-antipodal	256	512	0	2553088	SAT	0	0
+F4-XOR-core	256	0	3	2553088	UNSAT-XOR	2	0
+F1-planted	512	2184	0	5106176	SAT	0	3029
+source-F1+F2-mixed	512	2184	170	5106176	SAT	170	843
+F2-XOR3-CNF	512	2040	0	5106176	SAT	510	0
+F3-antipodal	512	1024	0	5106176	SAT	0	0
+F4-XOR-core	512	0	3	5106176	UNSAT-XOR	2	0
+Generated kernel receipt; unknown runs=0

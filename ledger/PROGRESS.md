@@ -1,6 +1,6 @@
-# PROGRESS — ASI NP Sheets 001–004, 006–007 and Answer Groups A–C
+# PROGRESS — ASI NP Sheets 001–004, 006–008 and Answer Groups A–C
 
-Generated 2026-11-30T08:00:00Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-30T03:39:11Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -53,6 +53,15 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | 20 offered propositions | 0 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | 10 gate descriptions | 0 | 10 | 3 | 7 | 0 | 0 | 30.0% | 30.0% | 30.0% |
 | **all** | **0** | **43** | **36** | **7** | **0** | **0** | **83.7%** | **83.7%** | **83.7%** |
+
+## SHEET 008
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 distinct tagged claims | 0 | 2 | 0 | 0 | 0 | 2 | 0.0% | 0.0% | 100.0% |
+| 7 empirical gate descriptions | 0 | 7 | 1 | 6 | 0 | 0 | 14.3% | 28.6% | 14.3% |
+| 3 submitted receipt templates | 0 | 3 | 2 | 0 | 0 | 1 | 66.7% | 66.7% | 100.0% |
+| **all** | **0** | **12** | **3** | **6** | **0** | **3** | **25.0%** | **33.3%** | **50.0%** |
 
 ## ANSWER GROUP A (B-001…B-087, ledger rows 1001…1087)
 
@@ -148,15 +157,21 @@ Remaining partial or open claims include B-145 (partlyProved), B-146 (partlyProv
 | 8787 | partlyProved | Q | The inequalities become linear in free coordinates. Membership in the set of realizable or consistently factored coordinates is a separate constraint. |
 | 8788 | partlyProved | Q | Local Boolean cut safety has an explicit proof obligation with at most 2^k additional cubes. The claimed general ellipsoid oracle and polynomial iteration count remain open. |
 | 8790 | openMatter | Q | A polynomial number of matrix entries is a storage count. Correct separating cuts, per-entry precision and a uniform run bound for the proposed solver are unproved. |
-| 9403 | partlyProved | Q | For distinct slots, any nonconstant multilinear energy admits strict box descent arbitrarily close to each interior point. A uniform gain, sparse search rule and runtime for the nonlinear penalized flow remain open. |
+| 9403 | partlyProved | Q | Strict interior descent is known for nonconstant distinct-slot multilinear energies. In the convex body, gain toward a given better point is exact and an optimal direction can target a vertex. Uniform efficient discovery and runtime for the nonlinear penalized flow remain open. |
 | 9404 | partlyProved | M | The stated Wigner model has exact cumulative leading coefficient 32/(3*pi^2), with fifth-order error. Transferring this law to zeta-zero spacings remains open. |
-| 9405 | partlyProved | FQ | Four forbidden signs per row, even variable incidence and odd total charge certify the full spin box. The executable constructs contradictory combinations of complete input triples. General 3-SAT extraction and the sheet-wide packed cost remain open. |
+| 9405 | partlyProved | FQ | Fully justified odd parity contradictions certify the spin box. Local affine-parity extraction alone misses the five-variable NAE formula. Stronger global extraction and end-to-end packed cost remain open. Exact counting certifies zero in this example. |
 | 9406 | partlyProved | Q | For any k-coordinate Boolean cut, an augmented clause refutation certifies preservation of every satisfying assignment, with at most 2^k extra input boxes. Constructing safe progress-making cuts at polynomial total cost on all inputs remains open. |
 | 9408 | partlyProved | Q | A positive modulus needs at most min(b,U+1-L) consecutive candidates with the size bound and all prime-power congruences. The interval-root algorithm polynomial in input bit length and its reduction remain open. |
 | 9409 | partlyProved | FQ | For a supplied elimination order with at most w remaining neighbors per pivot, the algorithm tries at most 9^w pairs and generates at most 3^w distinct consistent resolvents per pivot. General uniform bit-cost hardware simulation remains open. |
 | 9410 | partlyProved | Q | A complete Boolean cover proof system and a direct parity rule now feed the normalized objective. A uniform polynomial-cost constructor deciding arbitrary 3-SAT remains open. |
+| 10302 | partlyProved | E | Sign rounding at zero has positive tie convention. All formulas decode below the strict threshold. Grid and large total energy tests pass. No all-input first-hitting-time bound is established. |
+| 10303 | partlyProved | F | Trace and a sign-selected negative direction have exact proofs under the stated hypotheses. A same-sign kick can ascend. End-to-end discovery of a usable direction in constant time is unsupported. |
+| 10304 | partlyProved | L | The 15-prime CRT and nonperiodicity of the specified prime-log flow are proved. The Rust check reconstructs 1024 residues. The 32 finite-precision ordinates give 31 gaps. GUE and assertions about all solver trajectories remain unsupported. |
+| 10305 | partlyProved | F | Direct residuals of magnitude 1/16 give a sharp four-term error of 1/4. An orthogonal nonzero family is dimension bounded. An arbitrary iterate need not satisfy the stationary hypothesis. |
+| 10306 | partlyProved | Q | The integer example has three roots. Five primes cover this modulus. The polynomial may have degree six. A coprime counterfamily disproves uniform 99.9 percent nonroot filtering. A polynomial-time general interval solver remains open. |
+| 10307 | partlyProved | Q | The repaired five benchmark variants at six sizes have checked outcomes. Negative controls identify a false mixed-XOR SAT result and a 64-variable NAE assertion failure in the source solver. A timeout yields unknown. No uniform polynomial bound follows. |
 
-Residual classes: ?: 11, E: 1, F: 18, FQ: 2, H: 7, M: 5, Q: 22, V: 2.
+Residual classes: ?: 11, E: 2, F: 20, FQ: 2, H: 7, L: 1, M: 5, Q: 24, V: 2.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)

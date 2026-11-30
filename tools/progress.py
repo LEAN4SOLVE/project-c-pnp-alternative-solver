@@ -30,10 +30,13 @@ SHEETS.append(("SHEET 006", [("36 distinct tagged claims", range(8641,8794)),
 SHEETS.append(("SHEET 007", [("13 distinct tagged claims", [9002,9099,9151,9186,*range(9193,9202)]),
                             ("20 offered propositions", range(9301,9321)),
                             ("10 gate descriptions", range(9401,9411))]))
+SHEETS.append(("SHEET 008", [("2 distinct tagged claims", [10202, 10203]),
+                            ("7 empirical gate descriptions", range(10301, 10308)),
+                            ("3 submitted receipt templates", range(10401, 10404))]))
 groups = [g for _, gs in SHEETS for g in gs]
 NOT_LEAN = set("HEV")
 out = []; w = out.append
-w("# PROGRESS — ASI NP Sheets 001–004, 006–007 and Answer Groups A–C"); w("")
+w("# PROGRESS — ASI NP Sheets 001–004, 006–008 and Answer Groups A–C"); w("")
 w(f"Generated {stamp} by {signer} (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.")
 w("Every number below is recomputed from the ledger; nothing here is typed by hand."); w("")
 # Signed GPT Astra · 2026-11-25T05:40:47Z. Report proved negations separately.

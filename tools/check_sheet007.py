@@ -56,11 +56,12 @@ def main():
     ids = [*(9000+i for i in TAGS), *range(9301, 9321), *range(9401, 9411), *range(9451, 9460)]
     assert [int(r["ledger_id"]) for r in review] == ids
     canonical = (ROOT / "lean/ProjectC.lean").read_text()
+    canonical_whitespace = " ".join(canonical.split())
     spans = []
     for row in review:
         number = int(row["ledger_id"])
         names = ", ".join("``" + name for name in row["lean_handles"].split())
-        assert f"⟨{number}, {row['status']}, [{names}]," in canonical, number
+        assert f"⟨{number}, {row['status']}, [{names}]," in canonical_whitespace, number
         if number < 9300:
             occ = [c for c in claims if int(c["claim"]) == number-9000]
             assert row["occurrences"].split(",") == [str(c["occurrence"]) for c in occ]

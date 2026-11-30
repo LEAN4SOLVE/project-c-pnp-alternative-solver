@@ -1,0 +1,2 @@
+'_private._stdin.0.Sheet008Replay.deletion_model_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheet008Replay.every_clause_required' depends on axioms: [propext, Classical.choice, Quot.sound]

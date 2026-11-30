@@ -285,4 +285,14 @@ FOLLOW_UPS = [
             'The clauses give at most m closed regions with explicit rational fixed multipliers. Sound and complete resolution traces and direct parity certificates prove coverage. A uniform polynomial-time global decision for arbitrary inputs remains open.',
         ),
     ),
+    (
+        'JQ98',
+        (
+            '10501,10502,10503,10504,10505', 'Sheet 008', 'Q',
+            'Can a uniform deterministic algorithm choose parity reductions and branching variables in polynomial total bit time so that every 3-CNF yields either a checked satisfying assignment or an exhaustive set of restrictions whose zero affine-intersection counts it verifies within that same budget?',
+            None, None,
+            's008_zero_iff_box_cover; s008_pair_witness; s008_independent_count; s008_partition_count',
+            'The restricted counters and positive pair certificate have exact semantics. Selecting and verifying the restrictions within a uniform worst-case budget is open.',
+        ),
+    ),
 ]

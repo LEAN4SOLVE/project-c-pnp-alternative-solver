@@ -1,0 +1,30 @@
+'Sheet008Bench.benchmark_01_16' depends on axioms: [propext]
+'Sheet008Bench.benchmark_02_16' depends on axioms: [propext]
+'Sheet008Bench.benchmark_03_16' depends on axioms: [propext]
+'Sheet008Bench.benchmark_04_16' depends on axioms: [propext]
+'Sheet008Bench.benchmark_05_16' does not depend on any axioms
+'Sheet008Bench.benchmark_06_32' depends on axioms: [propext]
+'Sheet008Bench.benchmark_07_32' depends on axioms: [propext]
+'Sheet008Bench.benchmark_08_32' depends on axioms: [propext]
+'Sheet008Bench.benchmark_09_32' depends on axioms: [propext]
+'Sheet008Bench.benchmark_10_32' does not depend on any axioms
+'Sheet008Bench.benchmark_11_64' depends on axioms: [propext]
+'Sheet008Bench.benchmark_12_64' depends on axioms: [propext]
+'Sheet008Bench.benchmark_13_64' depends on axioms: [propext]
+'Sheet008Bench.benchmark_14_64' depends on axioms: [propext]
+'Sheet008Bench.benchmark_15_64' does not depend on any axioms
+'Sheet008Bench.benchmark_16_128' depends on axioms: [propext]
+'Sheet008Bench.benchmark_17_128' depends on axioms: [propext]
+'Sheet008Bench.benchmark_18_128' depends on axioms: [propext]
+'Sheet008Bench.benchmark_19_128' depends on axioms: [propext]
+'Sheet008Bench.benchmark_20_128' does not depend on any axioms
+'Sheet008Bench.benchmark_21_256' depends on axioms: [propext]
+'Sheet008Bench.benchmark_22_256' depends on axioms: [propext]
+'Sheet008Bench.benchmark_23_256' depends on axioms: [propext]
+'Sheet008Bench.benchmark_24_256' depends on axioms: [propext]
+'Sheet008Bench.benchmark_25_256' does not depend on any axioms
+'Sheet008Bench.benchmark_26_512' depends on axioms: [propext]
+'Sheet008Bench.benchmark_27_512' depends on axioms: [propext]
+'Sheet008Bench.benchmark_28_512' depends on axioms: [propext]
+'Sheet008Bench.benchmark_29_512' depends on axioms: [propext]
+'Sheet008Bench.benchmark_30_512' does not depend on any axioms

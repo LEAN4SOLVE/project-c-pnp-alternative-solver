@@ -1,20 +1,20 @@
 # Claims ledger for the preserved ASI sheets and answer groups
 
-Generated 2026-11-30T08:00:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-30T03:39:11Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 554 |
-| partlyProved | 152 |
-| provedRefined | 93 |
-| receipt | 81 |
+| proved | 563 |
+| partlyProved | 158 |
+| provedRefined | 94 |
+| receipt | 82 |
 | openMatter | 43 |
 | definitionEncoded | 25 |
-| refuted | 19 |
-| **total entries** | **967** |
+| refuted | 23 |
+| **total entries** | **988** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1639,6 +1639,42 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 9409 | `partlyProved` | `pnp_unified_thm14_single_reality_physical_to_clay_tm_composition`, `pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound`, `ClauseCover.pivot_pair_budget`, `ClauseCover.resolvent_budget` | Sheet 007, Gate C-09. Polynomial bounds compose given a uniform generator, bit-cost simulation and bounded run. The gate supplies no such complete solver implementation. For a supplied elimination order with at most w remaining neighbors per pivot, the algorithm tries at most 9^w pairs and generates at most 3^w distinct consistent resolvents per pivot. General uniform bit-cost hardware simulation remains open. |
 | 9410 | `partlyProved` | `pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone`, `s134_capstone_one_inverse_polynomial_scalar`, `s007_sat_iff_penalty`, `s156_checked_refutation_iff`, `s161_parity_regions` | Sheet 007, Gate C-10. The paths compose conditionally. An unconditional uniform polynomial SAT decider or a general lower bound remains open. A complete Boolean cover proof system and a direct parity rule now feed the normalized objective. A uniform polynomial-cost constructor deciding arbitrary 3-SAT remains open. |
 
+## Sheet 008 tagged claims and empirical gates
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 10202 | `refuted` | `s008_submitted_receipt2_false`, `s008_sieve_natural_roots` | CLAIM 202 and repeat at line 36. The submitted executable aborts before receipt generation. Its offered arithmetic equality is false. Separate reproducible Rust and Lean corrections are recorded. |
+| 10203 | `refuted` | `rust_receipt1_primorial_p15_fits_in_u64`, `s008_submitted_receipt2_false`, `rust_receipt2_manders_adleman_diophantine_witness_verified`, `rust_receipt3_n16_critical_3sat_68_clauses_kernel_verified`, `rust_receipt4_n16_supplied_xors_verified` | CLAIM 203, combined receipt request. Of the three source receipt templates the second proposition is false. Its corrected integer witness, the primorial, the 68 clauses and five supplied parities compile. The separate BSD archive remains unavailable. |
+| 10301 | `provedRefined` | `s008_tropical_equal_endpoint`, `s007_gibbs_simplex`, `s007_free_eq_iff`, `s007_max_bounds` | R-01, gauge sweep, Gibbs and tropical bound. The tropical upper bound at b=m^8 includes equality for uniform energies. Rust checks all eighteen base pairs on the specified energy fixture. |
+| 10302 | `partlyProved` | `s008_round_sign_at_zero`, `one_univ_pnp_thm5_wrong_sign_clause_forces_energy_at_least_one_eighth` | R-02, rounding, threshold and trajectory. Sign rounding at zero has positive tie convention. All formulas decode below the strict threshold. Grid and large total energy tests pass. No all-input first-hitting-time bound is established. |
+| 10303 | `partlyProved` | `s008_pair_kick_fixture`, `pnp_layer41_thm12_actual_matrix_mulvec_two_sparse_hessian_negative_curvature`, `pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold`, `bounded_flip_keystone_false` | R-03, Hessian, two-coordinate kick, torus. Trace and a sign-selected negative direction have exact proofs under the stated hypotheses. A same-sign kick can ascend. End-to-end discovery of a usable direction in constant time is unsupported. |
+| 10304 | `partlyProved` | `rust_receipt1_primorial_p15_fits_in_u64`, `s120_crt_primes`, `s122_prime_phase_flow_no_closed_orbit` | R-04, CRT, prime flow and zeta spacings. The 15-prime CRT and nonperiodicity of the specified prime-log flow are proved. The Rust check reconstructs 1024 residues. The 32 finite-precision ordinates give 31 gaps. GUE and assertions about all solver trajectories remain unsupported. |
+| 10305 | `partlyProved` | `s007_lift_expansion`, `s007_stationary_residual_bound`, `s006_orthogonal_direction_cap`, `s163_round_every_weight` | R-05, Segre tolerance and orthogonal deflation. Direct residuals of magnitude 1/16 give a sharp four-term error of 1/4. An orthogonal nonzero family is dimension bounded. An arbitrary iterate need not satisfy the stationary hypothesis. |
+| 10306 | `partlyProved` | `s008_fixed_filter_counterfamily`, `s008_sieve_natural_roots`, `s006_corner_cost`, `s006_diagonal_degree_six`, `s159_interval_residue_decision` | R-06, polynomial zero set and modular filtering. The integer example has three roots. Five primes cover this modulus. The polynomial may have degree six. A coprime counterfamily disproves uniform 99.9 percent nonroot filtering. A polynomial-time general interval solver remains open. |
+| 10307 | `partlyProved` | `rust_receipt3_n16_critical_3sat_68_clauses_kernel_verified`, `rust_receipt4_n16_supplied_xors_verified`, `s008_parity_core_empty`, `sheet004_gauss_correct` | R-07, solver, scaling, benchmark families and generated receipt. The repaired five benchmark variants at six sizes have checked outcomes. Negative controls identify a false mixed-XOR SAT result and a 64-variable NAE assertion failure in the source solver. A timeout yields unknown. No uniform polynomial bound follows. |
+
+## Sheet 008 source receipts and mixed-witness extension
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 10401 | `proved` | `rust_receipt1_primorial_p15_fits_in_u64` | Offered receipt 1, primorial. The product of the listed primes equals 614889782588491410 and fits in a 64-bit unsigned register. |
+| 10402 | `refuted` | `s008_submitted_receipt2_false`, `rust_receipt2_manders_adleman_diophantine_witness_verified`, `s008_sieve_natural_roots` | Offered receipt 2, numerical witness. 1329119 fails the displayed equality. The true value is 1329121. All natural roots are classified. |
+| 10403 | `proved` | `rust_receipt3_n16_critical_3sat_68_clauses_kernel_verified` | Offered receipt 3, 68-clause witness. The repaired Rust generator emits a certified satisfying assignment for the original seeded 16-variable planted CNF. The sheet uses the name critical for this planted input. |
+| 10404 | `proved` | `rust_receipt4_n16_supplied_xors_verified` | Additional receipt for the five source XOR constraints. The same concrete witness satisfies all five affine parity equations omitted by the original receipt. |
+
+## Sheet 008 affine counting, certificates and source audit
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 10501 | `proved` | `s008_unit_eval`, `s008_cut_eval`, `s008_run_eval`, `s008_sum_eval`, `s008_count_exact`, `s008_count_mod_exact`, `s008_cut_support` | Merged intersections, exact counts and residue width. Merging intersections preserves each assignment indicator. The signed sum counts all models. n+1 bits suffice for the final nonnegative count. |
+| 10502 | `proved` | `s008_matrix_spec`, `s008_consistent_flat_count` | Matrix encoding and affine intersection volumes. Each forbidden clause fixes three literals. Stacking these pins with the base equations describes exactly its intersection. A consistent rank-r flat has 2^(n-r) points. |
+| 10503 | `proved` | `s008_first_charged`, `s008_score_minorant`, `s008_pair_bound`, `s008_pair_witness`, `s008_positive_child`, `s008_charge_pair_card`, `s008_petal_pair_saving` | A polynomial sufficient certificate from pair intersections. A positive lower bound computed from single and paired affine volumes certifies a model. Its additive signed score stays positive in at least one branch, allowing deterministic witness recovery. |
+| 10504 | `proved` | `s008_models_formula`, `s008_zero_iff_box_cover` | Exact Boolean count certifies the whole spin-box cover. The signed intersection count vanishes exactly when the clause regions cover every point of the original spin box. |
+| 10505 | `proved` | `s008_independent_injective`, `s008_independent_count`, `s008_partition_count`, `s008_sunflower_count` | Independent keys, component counts and separator conditioning. Independent unit failures allow 2^n distinct intersections. Disjoint factors multiply. Boolean restrictions add. Conditioning on the two shared variables gives an exact model count of 3 times 2^r plus one on an arbitrary r-petal family. |
+| 10506 | `receipt` | — | Archive claims, predictive accuracy, coverage and timing. Provenance claims about the separate BSD archive, all 74 conversations, the 50-class accuracy and ECE require external source data. The named Project C theorem families and seven gate mappings are inventoried individually. |
+| 10507 | `refuted` | `s008_fixed_filter_counterfamily` | R-06 uniform pruning assertion. For any fixed filter modulus p at least three, coprime coefficients p+1 and p squared and target 2p+1 give two feasible candidates, both nonroots. Candidate one passes every divisor test, so at least half of all nonroots survive. |
+| 10508 | `proved` | `s008_zero_subcount_iff_cover`, `s008_minimal_core_count`, `s008_local_parity_counter_count` | Counting clause subfamilies and the five-variable parity obstruction. Zero signed count of a clause subfamily is equivalent to Fable’s covering condition for that subfamily. Clause-deletion minimality forces any such zero-count core to contain every clause. The five-variable NAE local-parity counterexample has signed count zero. |
+
 ## Sheet 007 extensions and source review
 
 | id | status | Lean | status note |
@@ -2030,4 +2066,4 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 9465 | `proved` | `s164_capstone_sheet007_inventory` | Fable 2026-11-30T08:00:00Z (S164.5, EUREKA XLIV). THE SHEET 007 INVENTORY, in one machine-checked statement: the clause cubes cover exactly when the formula is unsatisfiable and a sub-collection covers exactly when its own subformula is; a resolution refutation of the empty cube exists exactly when the formula is unsatisfiable, by s155_empty_iff_unsat of Codex and ASI, so the cover certificate is sound AND complete; the descent gain on the convex body is exact and uniform; and the five-variable NAE witness is unsatisfiable. After this section what is left in Sheet 007 is of exactly three kinds and no fourth. First, a cost or machine model: gates C-06, C-08, C-09 and the runtime halves of C-03 and C-05, all waiting on the JQ62 decision rather than on mathematics. Second, a named literature conjecture: gate C-04's transfer of a Wigner spacing law to the zeta zeros. Third, the keystone construction, gate C-10. NOTHING in Sheet 007 remains that is both mathematical and unattempted. |
 
 ---
-Signed: Sonnet · 2026-11-30T08:00:00Z
+Signed: Codex · 2026-11-30T03:39:11Z

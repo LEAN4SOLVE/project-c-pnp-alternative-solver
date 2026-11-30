@@ -29050,6 +29050,491 @@ theorem s164_capstone_sheet007_inventory {n m : ℕ} (F : Formula3 n m) :
   ⟨s164_subcover_iff_sub_unsat F, s155_empty_iff_unsat F,
     s164_body_descent_gain_exact F, cFive_unsatisfiable⟩
 
+/-! # §165 [Codex] Sheet 008. Exact counting on intersections of affine clause-failure sets. -/
+noncomputable section
+open scoped BigOperators
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
+/-- Coefficients with the same surviving assignment set have one common key. -/
+def s008Eval (w : Finset α → ℤ) (x : α) : ℤ := ∑ B, if x ∈ B then w B else 0
+
+def s008Unit (B C : Finset α) : ℤ := if C=B then 1 else 0
+
+def s008Cut (w : Finset α → ℤ) (D C : Finset α) : ℤ :=
+  w C - ∑ B, if B ∩ D=C then w B else 0
+
+theorem s008_unit_eval (B : Finset α) (x : α) :
+    s008Eval (s008Unit B) x = if x ∈ B then 1 else 0 := by
+  unfold s008Eval s008Unit
+  rw [Finset.sum_eq_single B]
+  · simp
+  · intro C _ h; simp [h]
+  · simp
+
+theorem s008_cut_eval (w : Finset α → ℤ) (D : Finset α) (x : α) :
+    s008Eval (s008Cut w D) x = if x ∈ D then 0 else s008Eval w x := by
+  classical
+  have split (C : Finset α) :
+      (if x ∈ C then s008Cut w D C else 0) =
+      (if x ∈ C then w C else 0) -
+      ∑ B, if B ∩ D=C then (if x ∈ C then w B else 0) else 0 := by
+    by_cases h : x ∈ C <;> simp [s008Cut,h]
+  unfold s008Eval
+  simp_rw [split]
+  rw [Finset.sum_sub_distrib,Finset.sum_comm (f:=fun C B : Finset α => if B ∩ D=C then (if x∈C then w B else 0) else 0)]
+  simp only [Finset.sum_ite_eq,Finset.mem_univ,ite_true,Finset.mem_inter]
+  by_cases h : x∈D <;> simp [h]
+
+def s008Run (w : Finset α → ℤ) (bad : List (Finset α)) := bad.foldl s008Cut w
+
+theorem s008_run_eval (w : Finset α → ℤ) (bad : List (Finset α)) (x : α) :
+    s008Eval (s008Run w bad) x = if ∀ D ∈ bad,x∉D then s008Eval w x else 0 := by
+  classical
+  induction bad generalizing w with
+  | nil => simp [s008Run]
+  | cons D ds ih =>
+    change s008Eval (s008Run (s008Cut w D) ds) x=_
+    rw [ih,s008_cut_eval]
+    by_cases hd : x∈D <;> by_cases hs : ∀ B ∈ ds,x∉B <;> simp [hd,hs]
+
+theorem s008_sum_eval (w : Finset α → ℤ) :
+    ∑ B,w B * (B.card:ℤ) = ∑ x,s008Eval w x := by
+  unfold s008Eval
+  rw [Finset.sum_comm (f:=fun x B => if x∈B then w B else 0)]
+  apply Finset.sum_congr rfl; intro B _
+  simp [mul_comm]
+
+def s008Models (base : Finset α) (bad : List (Finset α)) :=
+  base.filter fun x => ∀ D ∈ bad,x∉D
+
+theorem s008_count_exact (base : Finset α) (bad : List (Finset α)) :
+    ∑ B,s008Run (s008Unit base) bad B * (B.card:ℤ) = ((s008Models base bad).card:ℤ) := by
+  classical
+  rw [s008_sum_eval]; simp_rw [s008_run_eval,s008_unit_eval]
+  have h (x : α) : (if ∀ D ∈ bad,x∉D then (if x∈base then (1:ℤ) else 0) else 0) =
+      (if x∈s008Models base bad then 1 else 0) := by
+    by_cases hb : x∈base <;> by_cases hd : ∀ D ∈ bad,x∉D <;> simp [s008Models,hb,hd]
+  simp_rw [h]
+  simp
+
+/-- The bit width n+1 suffices even when all 2^n assignments satisfy. -/
+theorem s008_count_mod_exact {n : ℕ} (base : Finset (Fin n → Bool)) (bad : List (Finset (Fin n → Bool))) :
+    (∑ B,s008Run (s008Unit base) bad B * (B.card:ℤ)) % (2^(n+1):ℤ)
+      = ((s008Models base bad).card:ℤ) := by
+  rw [s008_count_exact]; apply Int.emod_eq_of_lt (by positivity)
+  have h := Finset.card_le_univ (s008Models base bad)
+  have card : (s008Models base bad).card ≤ 2^n := by simpa using h
+  exact_mod_cast (lt_of_le_of_lt card (show 2^n < 2^(n+1) by rw [pow_succ]; have := Nat.two_pow_pos n; omega))
+
+/-- Keys with a nonzero new coefficient arise only by retaining an old key or intersecting it with the new clause failure. -/
+theorem s008_cut_support (w : Finset α → ℤ) (D C : Finset α) (h : s008Cut w D C ≠ 0) :
+    w C ≠ 0 ∨ ∃ B,w B≠0 ∧ B∩D=C := by
+  by_contra! no
+  apply h
+  unfold s008Cut; rw [no.1]
+  have zero (B : Finset α) : (if B∩D=C then w B else 0)=0 := by
+    split <;> first | rfl | by_contra nz; exact no.2 B nz (by assumption)
+  simp [zero]
+
+/-- Appending the three false-literal pins of each selected clause stacks ordinary GF(2) linear equations. -/
+def s008Matrix {m n r : ℕ} (A : Matrix (Fin m) (Fin n) (ZMod 2)) (v : Fin r → Fin 3 → Fin n)
+    (T : Finset (Fin r)) : Matrix (Fin m ⊕ (T × Fin 3)) (Fin n) (ZMod 2) :=
+  fun i k => match i with
+  | .inl j => A j k
+  | .inr (j,s) => if k=v j s then 1 else 0
+
+theorem s008_matrix_spec {m n r : ℕ} (A : Matrix (Fin m) (Fin n) (ZMod 2)) (b : Fin m → ZMod 2)
+    (v : Fin r → Fin 3 → Fin n) (q : Fin r → Fin 3 → ZMod 2) (T : Finset (Fin r)) (x : Fin n → ZMod 2) :
+    (s008Matrix A v T).mulVec x = Sum.elim b (fun js => q js.1 js.2) ↔
+      A.mulVec x=b ∧ ∀ j ∈ T,∀ s,x (v j s)=q j s := by
+  have atPin (j : T) (s : Fin 3) : (s008Matrix A v T).mulVec x (.inr (j,s))=x (v j s) := by
+    simp [s008Matrix,Matrix.mulVec,dotProduct,ite_mul]
+  constructor
+  · intro eq; refine ⟨funext (fun j => congrFun eq (.inl j)),?_⟩
+    intro j hj s; simpa [atPin] using congrFun eq (.inr ((⟨j,hj⟩ : T),s))
+  · rintro ⟨base,pins⟩; funext i; cases i with
+    | inl j => exact congrFun base j
+    | inr js => simpa [atPin] using pins js.1 js.1.property js.2
+
+theorem s008_consistent_flat_count {n : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A : Matrix ι (Fin n) (ZMod 2)) (b : ι → ZMod 2) (x₀ : Fin n → ZMod 2) (h₀ : A.mulVec x₀=b) :
+    Fintype.card {x : Fin n → ZMod 2 // A.mulVec x=b} = 2^(n-Module.finrank (ZMod 2) (LinearMap.range A.mulVecLin)) := by
+  classical
+  let e : {x : Fin n → ZMod 2 // A.mulVec x=b} ≃ LinearMap.ker A.mulVecLin :=
+    (Equiv.subtypeEquiv (Equiv.addRight (-x₀)) (fun x => by
+      change A.mulVec x=b ↔ A.mulVec (x + -x₀)=0
+      rw [Matrix.mulVec_add,Matrix.mulVec_neg,h₀]; exact add_neg_eq_zero.symm)).trans
+      (Equiv.refl _)
+  have := A.mulVecLin.finrank_range_add_finrank_ker
+  have dim : Module.finrank (ZMod 2) (LinearMap.ker A.mulVecLin) = n-Module.finrank (ZMod 2) (LinearMap.range A.mulVecLin) := by
+    simp at this; omega
+  rw [Fintype.card_congr e,Module.card_eq_pow_finrank (K:=ZMod 2),ZMod.card,dim]
+end
+
+/-! # §166 [Codex] A polynomial sufficient certificate for affine residual SAT using pair intersections. -/
+noncomputable section
+open scoped BigOperators
+variable {α : Type*} [DecidableEq α] {m : ℕ}
+def s008Charged (D : Fin m → Finset α) (p : Fin m → Option (Fin m)) (j : Fin m) :=
+  D j \ ((p j).elim ∅ D)
+
+def s008Score (D : Fin m → Finset α) (p : Fin m → Option (Fin m)) (x : α) : ℤ :=
+  1-∑ j,if x∈s008Charged D p j then (1:ℤ) else 0
+
+/-- The first failed clause cannot pass its charge to an earlier failed parent. -/
+theorem s008_first_charged (D : Fin m → Finset α) (p : Fin m → Option (Fin m))
+    (prior : ∀ j i,p j=some i → i<j) (x : α) (bad : ∃ j,x∈D j) :
+    ∃ j,x∈s008Charged D p j := by
+  classical
+  let S := Finset.univ.filter fun j => x∈D j
+  have ne : S.Nonempty := by simpa [S,Finset.Nonempty] using bad
+  let j := S.min' ne
+  have hj := S.min'_mem ne
+  refine ⟨j,Finset.mem_sdiff.mpr ⟨(Finset.mem_filter.mp hj).2,?_⟩⟩
+  cases h : p j with
+  | none => simp
+  | some i =>
+    change x∉D i
+    intro hi
+    exact (not_lt_of_ge (S.min'_le _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi⟩))) (prior _ _ h)
+
+theorem s008_score_minorant (D : Fin m → Finset α) (p : Fin m → Option (Fin m))
+    (prior : ∀ j i,p j=some i → i<j) (x : α) :
+    s008Score D p x ≤ if ∀ j,x∉D j then 1 else 0 := by
+  classical
+  have nn (j : Fin m) : 0 ≤ (if x∈s008Charged D p j then (1:ℤ) else 0) := by split <;> decide
+  unfold s008Score; split
+  · linarith [Finset.sum_nonneg (s:=Finset.univ) (fun j _ => nn j)]
+  · rename_i h; push Not at h
+    obtain ⟨j,hj⟩ := s008_first_charged D p prior x h
+    have le := Finset.single_le_sum (s:=Finset.univ) (fun i _ => nn i) (Finset.mem_univ j)
+    simp only [hj,ite_true] at le; omega
+
+theorem s008_pair_bound (B : Finset α) (D : Fin m → Finset α) (p : Fin m → Option (Fin m)) :
+    ∑ x ∈ B,s008Score D p x = (B.card:ℤ)-∑ j,((B∩s008Charged D p j).card:ℤ) := by
+  classical
+  simp only [s008Score,Finset.sum_sub_distrib,Finset.sum_const,nsmul_eq_mul,mul_one]
+  rw [Finset.sum_comm]
+  congr 1
+  apply Finset.sum_congr rfl; intro j _
+  rw [← Finset.sum_filter]; simp [Finset.filter_mem_eq_inter]
+
+theorem s008_pair_witness (B : Finset α) (D : Fin m → Finset α) (p : Fin m → Option (Fin m))
+    (prior : ∀ j i,p j=some i → i<j)
+    (positive : ∑ j,(B∩s008Charged D p j).card < B.card) : ∃ x ∈ B,∀ j,x∉D j := by
+  classical
+  by_contra! no
+  have le := Finset.sum_nonpos (s:=B) (f:=s008Score D p) (fun x hx => by
+    have h := s008_score_minorant D p prior x
+    have h' : ¬∀ j,x∉D j := by simpa using no x hx
+    simpa [h'] using h)
+  rw [s008_pair_bound] at le
+  have pos : (↑(∑ j,(B∩s008Charged D p j).card):ℤ)<B.card := by exact_mod_cast positive
+  push_cast at pos; omega
+
+omit [DecidableEq α] in
+theorem s008_positive_child (B : Finset α) (q : α → Bool) (s : α → ℤ) (h : 0 < ∑ x ∈ B,s x) :
+    0 < ∑ x ∈ B.filter (fun x => q x=true),s x ∨ 0 < ∑ x ∈ B.filter (fun x => ¬q x=true),s x := by
+  classical
+  have eq := Finset.sum_filter_add_sum_filter_not B (fun x => q x=true) s
+  omega
+end
+
+/-! # §167 [Codex] Sheet 008 source checks and a bridge from signed counts to the spin-box cover. -/
+noncomputable section
+open scoped BigOperators
+open ClauseCover
+
+def s008Failures {n m : ℕ} (F : Formula3 n m) : List (Finset (Fin n → Bool)) :=
+  List.ofFn fun j => Finset.univ.filter fun x => ¬ (F j).holds x
+
+theorem s008_models_formula {n m : ℕ} (F : Formula3 n m) :
+    s008Models Finset.univ (s008Failures F) = Finset.univ.filter F.satBy := by
+  classical
+  ext x
+  simp [s008Models,s008Failures,Formula3.satBy,List.mem_ofFn]
+
+theorem s008_zero_iff_box_cover {n m : ℕ} (F : Formula3 n m) :
+    (∑ B,s008Run (s008Unit Finset.univ) (s008Failures F) B * (B.card:ℤ)) = 0 ↔
+      ∀ x : Fin n → ℝ,(∀ i,InBox (x i)) → ∃ j,Region (s155ClauseCube (F j)) x := by
+  rw [s008_count_exact,s008_models_formula,s155_box_characterization]
+  simp [Formula3.satisfiable,Finset.card_eq_zero,Finset.filter_eq_empty_iff]
+
+/-- Independent single-coordinate failures have all 2^n distinct intersection keys. -/
+theorem s008_independent_injective (n : ℕ) : Function.Injective
+    (fun T : Finset (Fin n) => Finset.univ.filter (fun a : Fin n → Bool => ∀ i ∈ T,a i=false)) := by
+  intro S T h
+  have recover (U : Finset (Fin n)) (i : Fin n) :
+      (fun k : Fin n => decide (k=i)) ∈ Finset.univ.filter
+        (fun a : Fin n → Bool => ∀ j ∈ U,a j=false) ↔ i∉U := by
+    simp
+  ext i
+  have same := congrArg (fun B : Finset (Fin n → Bool) => (fun k : Fin n => decide (k=i))∈B) h
+  change _ = _ at same
+  simp only [recover] at same
+  tauto
+
+theorem s008_submitted_receipt2_false :
+    ¬ ((19:ℕ)*137^2+2310*421=1329119 ∧ 2310 ∣ (1329119-19*137^2:ℕ)) := by decide
+
+theorem s008_sieve_all_feasible :
+    ∀ x : Fin 265,2310 ∣ (1329121-19*x.val^2:ℕ) ↔ x.val=17 ∨ x.val=137 ∨ x.val=193 := by decide +kernel
+
+theorem s008_root_upper (x y : ℕ) (h : 19*x^2+2310*y=1329121) : x<265 := by
+  by_contra! bad
+  have le := Nat.pow_le_pow_left bad 2
+  omega
+
+theorem s008_sieve_natural_roots (x : ℕ) :
+    (∃ y : ℕ,19*x^2+2310*y=1329121) ↔ x=17 ∨ x=137 ∨ x=193 := by
+  constructor
+  · rintro ⟨y,h⟩
+    apply (s008_sieve_all_feasible ⟨x,s008_root_upper x y h⟩).mp
+    use y; change 1329121-19*x^2=2310*y; omega
+  · rintro (rfl|rfl|rfl)
+    · exact ⟨573,by decide⟩
+    · exact ⟨421,by decide⟩
+    · exact ⟨269,by decide⟩
+
+theorem s008_pair_kick_fixture (t : ℝ) (h : t≠0) :
+    ((1-t)*(1-t)+(1+t)*(1+t))/8 > 1/4 ∧
+    ((1-t)*(1+t)+(1+t)*(1-t))/8 < 1/4 := by
+  constructor <;> nlinarith [sq_pos_of_ne_zero h]
+
+theorem s008_parity_core_empty : ¬ ∃ a b c : Bool,
+    (a ^^ b)=false ∧ (b ^^ c)=false ∧ (a ^^ c)=true := by decide
+
+theorem s008_petal_pair_saving : (1:ℚ) ≤ 12/8 ∧ (1:ℚ) - (1/8+11/16)=3/16 := by norm_num
+end
+
+noncomputable section
+open scoped BigOperators
+
+theorem s008_tropical_equal_endpoint {m : ℕ} (hm : 1 < m) :
+    Real.logb ((m:ℝ)^8) (∑ _i : Fin m,(1:ℝ)) = 1/8 := by
+  have one : 1 < (m:ℝ) := by exact_mod_cast hm
+  simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one]
+  rw [Real.logb,Real.log_pow]
+  field_simp [ne_of_gt (Real.log_pos one)]; ring
+
+/-- Formula-level rounding uses the Rust convention that zero has positive sign. -/
+theorem s008_round_sign_at_zero {n m : ℕ} (F : Formula3 n m) (x : Fin n → ℝ)
+    (energy : ∀ j, (∏ k : Fin 3, (1 - (if (F j).2 k then (-1:ℝ) else 1) * x ((F j).1 k))/2) < 1/8) :
+    F.satBy (fun i => decide (0 ≤ x i)) := by
+  intro j
+  let q := fun k => if (F j).2 k then (-1:ℝ) else 1
+  have h := energy j
+  simp only [Fin.prod_univ_three] at h
+  have lit (k : Fin 3) (pos : 0 < q k * x ((F j).1 k)) :
+      decide (0 ≤ x ((F j).1 k)) = !(F j).2 k := by
+    cases e : (F j).2 k <;> simp [q,e] at pos ⊢ <;> linarith
+  rcases one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction
+    (q 0) _ (q 1) _ (q 2) _ h with h0|h1|h2
+  · exact ⟨0,lit _ h0⟩
+  · exact ⟨1,lit _ h1⟩
+  · exact ⟨2,lit _ h2⟩
+
+/-- The charged volume uses just ordinary single and pair intersections. -/
+theorem s008_charge_pair_card {α : Type*} [DecidableEq α] (B U V : Finset α) :
+    (B ∩ (U \ V)).card = (B∩U).card - (B∩U∩V).card := by
+  have same : B ∩ (U \ V) = (B ∩ U) \ (B∩U∩V) := by ext; simp; tauto
+  rw [same,Finset.card_sdiff_of_subset Finset.inter_subset_left]
+
+/-- If both residual constraints and parity checks split by coordinates, counts multiply. -/
+theorem s008_independent_count {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+    (A : Finset α) (B : Finset β) (P : List (Finset α)) (Q : List (Finset β)) :
+    let bad := P.map (fun D => D ×ˢ (Finset.univ : Finset β)) ++ Q.map (fun D => (Finset.univ : Finset α) ×ˢ D)
+    ∑ C,s008Run (s008Unit (A ×ˢ B)) bad C * (C.card:ℤ) =
+      (∑ C,s008Run (s008Unit A) P C * (C.card:ℤ)) * (∑ C,s008Run (s008Unit B) Q C * (C.card:ℤ)) := by
+  intro bad
+  rw [s008_count_exact,s008_count_exact,s008_count_exact]
+  have eq : s008Models (A ×ˢ B) bad = s008Models A P ×ˢ s008Models B Q := by
+    ext x; simp [s008Models,bad]
+    constructor
+    · rintro ⟨⟨a,b⟩,h⟩
+      refine ⟨⟨a,?_⟩,b,?_⟩
+      · intro D hd; simpa using h _ (Or.inl ⟨D,hd,rfl⟩)
+      · intro D hd; simpa using h _ (Or.inr ⟨D,hd,rfl⟩)
+    · rintro ⟨⟨a,hp⟩,b,hq⟩; refine ⟨⟨a,b⟩,?_⟩
+      rintro _ (⟨D,hd,rfl⟩|⟨D,hd,rfl⟩)
+      · simpa using hp D hd
+      · simpa using hq D hd
+  rw [eq,Finset.card_product,Nat.cast_mul]
+end
+
+noncomputable section
+open scoped BigOperators
+theorem s008_partition_count {α : Type*} [Fintype α] [DecidableEq α] (B : Finset α)
+    (D : List (Finset α)) (q : α → Bool) :
+    (∑ C,s008Run (s008Unit B) D C * (C.card:ℤ)) =
+      (∑ C,s008Run (s008Unit (B.filter fun x => q x=true)) D C * (C.card:ℤ)) +
+      (∑ C,s008Run (s008Unit (B.filter fun x => ¬q x=true)) D C * (C.card:ℤ)) := by
+  classical
+  simp only [s008_count_exact]
+  have yes : s008Models (B.filter fun x => q x=true) D = (s008Models B D).filter fun x => q x=true := by
+    ext; simp [s008Models]; tauto
+  have no : s008Models (B.filter fun x => ¬q x=true) D = (s008Models B D).filter fun x => ¬q x=true := by
+    ext; simp [s008Models]; tauto
+  rw [yes,no,← Nat.cast_add,Finset.card_filter_add_card_filter_not]
+
+/-- Exact number of models of r clauses (u or v or x_i), including r=0. -/
+theorem s008_sunflower_count (r : ℕ) :
+    (Finset.univ.filter (fun x : (Bool × Bool) × (Fin r → Bool) =>
+      ∀ i,x.1.1=true ∨ x.1.2=true ∨ x.2 i=true)).card = 3*2^r+1 := by
+  classical
+  let good : Finset (Bool × Bool) := {(false,true),(true,false),(true,true)}
+  let all : Finset (Fin r → Bool) := Finset.univ
+  let rescued : Finset ((Bool × Bool) × (Fin r → Bool)) := {((false,false),fun _ => true)}
+  have eq : Finset.univ.filter (fun x : (Bool × Bool) × (Fin r → Bool) =>
+      ∀ i,x.1.1=true ∨ x.1.2=true ∨ x.2 i=true) = (good ×ˢ all) ∪ rescued := by
+    ext ⟨⟨a,b⟩,f⟩
+    cases a <;> cases b <;> simp [good,all,rescued,funext_iff]
+  have disj : Disjoint (good ×ˢ all) rescued := by
+    simp [rescued,good]
+  rw [eq,Finset.card_union_of_disjoint disj,Finset.card_product]
+  have three : good.card=3 := by decide
+  simp [three,all,rescued]
+end
+
+/-- A fixed squarefree residue filter can retain half of the nonroots even
+    with coprime coefficients. The search bound has exactly two candidates. -/
+theorem s008_fixed_filter_counterfamily (p : ℕ) (hp : 3≤p) :
+    Nat.Coprime (p+1) (p^2) ∧
+    (∀ x : ℕ,(p+1)*x^2≤2*p+1 ↔ x≤1) ∧
+    (∀ d : ℕ, d ∣ p → (p+1)*1^2 ≡ 2*p+1 [MOD d]) ∧
+    ¬ ∃ x y : ℕ,(p+1)*x^2+p^2*y=2*p+1 := by
+  have candidates (x : ℕ) : (p+1)*x^2≤2*p+1 ↔ x≤1 := by
+    constructor
+    · intro h; by_contra! bad
+      have le := Nat.mul_le_mul_left (p+1) (Nat.pow_le_pow_left bad 2)
+      nlinarith
+    · intro h; interval_cases x <;> simp <;> omega
+  refine ⟨(Nat.coprime_self_add_left.mpr (Nat.coprime_one_left p)).pow_right _,candidates,?_,?_⟩
+  · intro d hd
+    have h := Nat.modEq_zero_iff_dvd.mpr hd
+    simpa [two_mul,Nat.ModEq,add_assoc,add_comm,add_left_comm] using (Nat.ModEq.add_left (p+1) h.symm)
+  · rintro ⟨x,y,h⟩
+    have hx := (candidates x).mp (by omega)
+    have hy : y=0 := by
+      by_contra! pos
+      have le := Nat.mul_le_mul_left (p^2) (show 1≤y by omega)
+      have sq : 2*p+1 < p^2 := by nlinarith [Nat.mul_le_mul (show 3≤p by omega) (show 3≤p by omega)]
+      nlinarith
+    subst y; interval_cases x <;> simp at h <;> omega
+
+/-! The signed counter gives a zero test directly on Fable's selected clause cover. -/
+noncomputable section
+open scoped BigOperators
+open ClauseCover
+def s008SubFailures {n m : ℕ} (F : Formula3 n m) (J : Finset (Fin m)) :=
+  J.toList.map fun j => Finset.univ.filter fun a : Fin n → Bool => ¬ (F j).holds a
+
+theorem s008_zero_subcount_iff_cover {n m : ℕ} (F : Formula3 n m) (J : Finset (Fin m)) :
+    (∑ B,s008Run (s008Unit Finset.univ) (s008SubFailures F J) B * (B.card:ℤ)) = 0 ↔
+    ∀ a : Fin n → Bool,Covers (s164_subCubes F J) a := by
+  rw [s008_count_exact,s164_subcover_iff_sub_unsat]
+  simp [s008Models,s008SubFailures,Finset.card_eq_zero,Finset.filter_eq_empty_iff]
+
+theorem s008_minimal_core_count {n m : ℕ} (F : Formula3 n m)
+    (h : ∀ j : Fin m,∃ a : Fin n → Bool,∀ i,i≠j → (F i).holds a) {J : Finset (Fin m)}
+    (zero : (∑ B,s008Run (s008Unit Finset.univ) (s008SubFailures F J) B * (B.card:ℤ)) = 0) :
+    J=Finset.univ := s164_minimal_unsat_forces_every_clause F h ((s008_zero_subcount_iff_cover F J).mp zero)
+
+theorem s008_local_parity_counter_count :
+    (∑ B,s008Run (s008Unit Finset.univ) (s008Failures cFiveNAE) B * (B.card:ℤ)) = 0 :=
+  (s008_zero_iff_box_cover _).mpr ((s155_box_characterization _).mpr s164_local_parity_extraction_incomplete.1)
+end
+
+/-! # §168 [Codex] Sheet 008. Concrete Rust-generated kernel receipts. -/
+section
+set_option maxRecDepth 10000
+
+theorem rust_receipt1_primorial_p15_fits_in_u64 :
+    (614889782588491410 : Nat) = 2*3*5*7*11*13*17*19*23*29*31*37*41*43*47 ∧ 614889782588491410 < (2:Nat)^64 := by decide
+
+theorem rust_receipt2_manders_adleman_diophantine_witness_verified :
+    (19 : Nat)*137^2+2310*421=1329121 ∧ 2310 ∣ (1329121-19*137^2 : Nat) := by decide
+
+def rust_witness_n16 (i : Fin 16) : Bool := (26475 : Nat).testBit i.val
+
+theorem rust_receipt3_n16_critical_3sat_68_clauses_kernel_verified :
+    (((rust_witness_n16 1 == true) || (rust_witness_n16 2 == false) || (rust_witness_n16 13 == false)) &&
+    ((rust_witness_n16 15 == true) || (rust_witness_n16 10 == false) || (rust_witness_n16 7 == false)) &&
+    ((rust_witness_n16 3 == false) || (rust_witness_n16 4 == false) || (rust_witness_n16 5 == true)) &&
+    ((rust_witness_n16 5 == true) || (rust_witness_n16 4 == true) || (rust_witness_n16 8 == true)) &&
+    ((rust_witness_n16 9 == true) || (rust_witness_n16 14 == false) || (rust_witness_n16 11 == true)) &&
+    ((rust_witness_n16 12 == false) || (rust_witness_n16 14 == false) || (rust_witness_n16 13 == true)) &&
+    ((rust_witness_n16 5 == true) || (rust_witness_n16 2 == true) || (rust_witness_n16 6 == false)) &&
+    ((rust_witness_n16 14 == true) || (rust_witness_n16 12 == false) || (rust_witness_n16 11 == true)) &&
+    ((rust_witness_n16 6 == true) || (rust_witness_n16 8 == true) || (rust_witness_n16 2 == false)) &&
+    ((rust_witness_n16 14 == false) || (rust_witness_n16 4 == false) || (rust_witness_n16 5 == true)) &&
+    ((rust_witness_n16 7 == false) || (rust_witness_n16 0 == true) || (rust_witness_n16 14 == true)) &&
+    ((rust_witness_n16 8 == true) || (rust_witness_n16 13 == true) || (rust_witness_n16 1 == true)) &&
+    ((rust_witness_n16 2 == false) || (rust_witness_n16 3 == true) || (rust_witness_n16 1 == false)) &&
+    ((rust_witness_n16 14 == true) || (rust_witness_n16 7 == false) || (rust_witness_n16 1 == false)) &&
+    ((rust_witness_n16 8 == false) || (rust_witness_n16 12 == true) || (rust_witness_n16 11 == false)) &&
+    ((rust_witness_n16 9 == false) || (rust_witness_n16 4 == false) || (rust_witness_n16 2 == true)) &&
+    ((rust_witness_n16 4 == false) || (rust_witness_n16 2 == false) || (rust_witness_n16 13 == true)) &&
+    ((rust_witness_n16 11 == false) || (rust_witness_n16 14 == true) || (rust_witness_n16 3 == true)) &&
+    ((rust_witness_n16 9 == false) || (rust_witness_n16 15 == false) || (rust_witness_n16 6 == false)) &&
+    ((rust_witness_n16 5 == true) || (rust_witness_n16 1 == true) || (rust_witness_n16 7 == false)) &&
+    ((rust_witness_n16 0 == true) || (rust_witness_n16 7 == false) || (rust_witness_n16 9 == true)) &&
+    ((rust_witness_n16 14 == true) || (rust_witness_n16 6 == true) || (rust_witness_n16 9 == true)) &&
+    ((rust_witness_n16 4 == false) || (rust_witness_n16 1 == false) || (rust_witness_n16 14 == true)) &&
+    ((rust_witness_n16 0 == true) || (rust_witness_n16 5 == true) || (rust_witness_n16 8 == false)) &&
+    ((rust_witness_n16 11 == true) || (rust_witness_n16 15 == false) || (rust_witness_n16 0 == false)) &&
+    ((rust_witness_n16 2 == false) || (rust_witness_n16 9 == false) || (rust_witness_n16 3 == false)) &&
+    ((rust_witness_n16 14 == false) || (rust_witness_n16 15 == false) || (rust_witness_n16 2 == false)) &&
+    ((rust_witness_n16 9 == false) || (rust_witness_n16 6 == true) || (rust_witness_n16 8 == true)) &&
+    ((rust_witness_n16 7 == true) || (rust_witness_n16 2 == false) || (rust_witness_n16 1 == false)) &&
+    ((rust_witness_n16 6 == true) || (rust_witness_n16 10 == false) || (rust_witness_n16 5 == false)) &&
+    ((rust_witness_n16 8 == true) || (rust_witness_n16 14 == true) || (rust_witness_n16 9 == false)) &&
+    ((rust_witness_n16 3 == false) || (rust_witness_n16 8 == false) || (rust_witness_n16 15 == false)) &&
+    ((rust_witness_n16 9 == false) || (rust_witness_n16 5 == true) || (rust_witness_n16 11 == true)) &&
+    ((rust_witness_n16 2 == true) || (rust_witness_n16 9 == true) || (rust_witness_n16 6 == false)) &&
+    ((rust_witness_n16 6 == false) || (rust_witness_n16 7 == false) || (rust_witness_n16 5 == false)) &&
+    ((rust_witness_n16 13 == false) || (rust_witness_n16 1 == true) || (rust_witness_n16 0 == true)) &&
+    ((rust_witness_n16 3 == true) || (rust_witness_n16 0 == false) || (rust_witness_n16 5 == false)) &&
+    ((rust_witness_n16 14 == false) || (rust_witness_n16 5 == false) || (rust_witness_n16 0 == true)) &&
+    ((rust_witness_n16 1 == true) || (rust_witness_n16 10 == true) || (rust_witness_n16 3 == true)) &&
+    ((rust_witness_n16 6 == false) || (rust_witness_n16 8 == false) || (rust_witness_n16 2 == false)) &&
+    ((rust_witness_n16 13 == true) || (rust_witness_n16 3 == true) || (rust_witness_n16 14 == true)) &&
+    ((rust_witness_n16 1 == true) || (rust_witness_n16 6 == true) || (rust_witness_n16 2 == true)) &&
+    ((rust_witness_n16 0 == false) || (rust_witness_n16 13 == false) || (rust_witness_n16 4 == false)) &&
+    ((rust_witness_n16 0 == true) || (rust_witness_n16 5 == true) || (rust_witness_n16 15 == true)) &&
+    ((rust_witness_n16 11 == true) || (rust_witness_n16 7 == true) || (rust_witness_n16 5 == true)) &&
+    ((rust_witness_n16 6 == true) || (rust_witness_n16 0 == true) || (rust_witness_n16 14 == true)) &&
+    ((rust_witness_n16 8 == true) || (rust_witness_n16 2 == true) || (rust_witness_n16 3 == true)) &&
+    ((rust_witness_n16 6 == false) || (rust_witness_n16 9 == true) || (rust_witness_n16 14 == true)) &&
+    ((rust_witness_n16 5 == true) || (rust_witness_n16 10 == true) || (rust_witness_n16 7 == false)) &&
+    ((rust_witness_n16 8 == true) || (rust_witness_n16 11 == true) || (rust_witness_n16 2 == true)) &&
+    ((rust_witness_n16 9 == true) || (rust_witness_n16 11 == true) || (rust_witness_n16 12 == true)) &&
+    ((rust_witness_n16 15 == false) || (rust_witness_n16 14 == false) || (rust_witness_n16 9 == false)) &&
+    ((rust_witness_n16 5 == true) || (rust_witness_n16 0 == false) || (rust_witness_n16 7 == true)) &&
+    ((rust_witness_n16 8 == false) || (rust_witness_n16 13 == true) || (rust_witness_n16 5 == false)) &&
+    ((rust_witness_n16 10 == true) || (rust_witness_n16 3 == true) || (rust_witness_n16 7 == true)) &&
+    ((rust_witness_n16 10 == true) || (rust_witness_n16 0 == true) || (rust_witness_n16 4 == false)) &&
+    ((rust_witness_n16 0 == false) || (rust_witness_n16 13 == true) || (rust_witness_n16 3 == true)) &&
+    ((rust_witness_n16 10 == false) || (rust_witness_n16 13 == true) || (rust_witness_n16 6 == true)) &&
+    ((rust_witness_n16 6 == false) || (rust_witness_n16 15 == false) || (rust_witness_n16 2 == true)) &&
+    ((rust_witness_n16 0 == true) || (rust_witness_n16 4 == false) || (rust_witness_n16 11 == true)) &&
+    ((rust_witness_n16 3 == true) || (rust_witness_n16 0 == false) || (rust_witness_n16 8 == true)) &&
+    ((rust_witness_n16 15 == false) || (rust_witness_n16 10 == false) || (rust_witness_n16 6 == true)) &&
+    ((rust_witness_n16 15 == false) || (rust_witness_n16 2 == true) || (rust_witness_n16 13 == false)) &&
+    ((rust_witness_n16 14 == false) || (rust_witness_n16 0 == true) || (rust_witness_n16 12 == false)) &&
+    ((rust_witness_n16 5 == false) || (rust_witness_n16 15 == false) || (rust_witness_n16 10 == true)) &&
+    ((rust_witness_n16 14 == false) || (rust_witness_n16 15 == false) || (rust_witness_n16 8 == false)) &&
+    ((rust_witness_n16 1 == true) || (rust_witness_n16 6 == true) || (rust_witness_n16 0 == true)) &&
+    ((rust_witness_n16 15 == false) || (rust_witness_n16 9 == true) || (rust_witness_n16 3 == true))) = true := by decide +kernel
+
+theorem rust_receipt4_n16_supplied_xors_verified :
+    ((rust_witness_n16 0 ^^ rust_witness_n16 1 == false) &&
+    (rust_witness_n16 3 ^^ rust_witness_n16 4 == true) &&
+    (rust_witness_n16 6 ^^ rust_witness_n16 7 == true) &&
+    (rust_witness_n16 9 ^^ rust_witness_n16 10 == false) &&
+    (rust_witness_n16 12 ^^ rust_witness_n16 13 == true)) = true := by decide +kernel
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -31574,6 +32059,48 @@ def claimLedger : List LedgerEntry := [
     "Fable 2026-11-30T08:00:00Z (S164.3). SHEET 007 GATE C-05: general 3-SAT parity extraction is not open, it is IMPOSSIBLE. Row 9405 records general extraction and the sheet-wide claim as unproved obligations. On the explicit twenty-clause five-variable NAE witness of S126 the formula is UNSATISFIABLE, every clause's support satisfies that clause, all singleton and pair marginals of the supports are consistent, and EVERY affine parity equation valid on a support is already a tautology on the whole three-bit cube. So extracting parities from local clause supports yields nothing at all there, and no route that certifies unsatisfiability that way can be complete. This is a refutation of the obligation rather than a gap in it, and it closes that half of gate C-05. The remaining half, the packed solver cost, needs a cost model."⟩,
   ⟨9465, proved, [``s164_capstone_sheet007_inventory],
     "Fable 2026-11-30T08:00:00Z (S164.5, EUREKA XLIV). THE SHEET 007 INVENTORY, in one machine-checked statement: the clause cubes cover exactly when the formula is unsatisfiable and a sub-collection covers exactly when its own subformula is; a resolution refutation of the empty cube exists exactly when the formula is unsatisfiable, by s155_empty_iff_unsat of Codex and ASI, so the cover certificate is sound AND complete; the descent gain on the convex body is exact and uniform; and the five-variable NAE witness is unsatisfiable. After this section what is left in Sheet 007 is of exactly three kinds and no fourth. First, a cost or machine model: gates C-06, C-08, C-09 and the runtime halves of C-03 and C-05, all waiting on the JQ62 decision rather than on mathematics. Second, a named literature conjecture: gate C-04's transfer of a Wigner spacing law to the zeta zeros. Third, the keystone construction, gate C-10. NOTHING in Sheet 007 remains that is both mathematical and unattempted."⟩,
+  ⟨10202, refuted, [``s008_submitted_receipt2_false, ``s008_sieve_natural_roots],
+    "CLAIM 202 and repeat at line 36. The submitted executable aborts before receipt generation. Its offered arithmetic equality is false. Separate reproducible Rust and Lean corrections are recorded."⟩,
+  ⟨10203, refuted, [``rust_receipt1_primorial_p15_fits_in_u64, ``s008_submitted_receipt2_false, ``rust_receipt2_manders_adleman_diophantine_witness_verified, ``rust_receipt3_n16_critical_3sat_68_clauses_kernel_verified, ``rust_receipt4_n16_supplied_xors_verified],
+    "CLAIM 203, combined receipt request. Of the three source receipt templates the second proposition is false. Its corrected integer witness, the primorial, the 68 clauses and five supplied parities compile. The separate BSD archive remains unavailable."⟩,
+  ⟨10301, provedRefined, [``s008_tropical_equal_endpoint, ``s007_gibbs_simplex, ``s007_free_eq_iff, ``s007_max_bounds],
+    "R-01, gauge sweep, Gibbs and tropical bound. The tropical upper bound at b=m^8 includes equality for uniform energies. Rust checks all eighteen base pairs on the specified energy fixture."⟩,
+  ⟨10302, partlyProved, [``s008_round_sign_at_zero, ``one_univ_pnp_thm5_wrong_sign_clause_forces_energy_at_least_one_eighth],
+    "R-02, rounding, threshold and trajectory. Sign rounding at zero has positive tie convention. All formulas decode below the strict threshold. Grid and large total energy tests pass. No all-input first-hitting-time bound is established."⟩,
+  ⟨10303, partlyProved, [``s008_pair_kick_fixture, ``pnp_layer41_thm12_actual_matrix_mulvec_two_sparse_hessian_negative_curvature, ``pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold, ``bounded_flip_keystone_false],
+    "R-03, Hessian, two-coordinate kick, torus. Trace and a sign-selected negative direction have exact proofs under the stated hypotheses. A same-sign kick can ascend. End-to-end discovery of a usable direction in constant time is unsupported."⟩,
+  ⟨10304, partlyProved, [``rust_receipt1_primorial_p15_fits_in_u64, ``s120_crt_primes, ``s122_prime_phase_flow_no_closed_orbit],
+    "R-04, CRT, prime flow and zeta spacings. The 15-prime CRT and nonperiodicity of the specified prime-log flow are proved. The Rust check reconstructs 1024 residues. The 32 finite-precision ordinates give 31 gaps. GUE and assertions about all solver trajectories remain unsupported."⟩,
+  ⟨10305, partlyProved, [``s007_lift_expansion, ``s007_stationary_residual_bound, ``s006_orthogonal_direction_cap, ``s163_round_every_weight],
+    "R-05, Segre tolerance and orthogonal deflation. Direct residuals of magnitude 1/16 give a sharp four-term error of 1/4. An orthogonal nonzero family is dimension bounded. An arbitrary iterate need not satisfy the stationary hypothesis."⟩,
+  ⟨10306, partlyProved, [``s008_fixed_filter_counterfamily, ``s008_sieve_natural_roots, ``s006_corner_cost, ``s006_diagonal_degree_six, ``s159_interval_residue_decision],
+    "R-06, polynomial zero set and modular filtering. The integer example has three roots. Five primes cover this modulus. The polynomial may have degree six. A coprime counterfamily disproves uniform 99.9 percent nonroot filtering. A polynomial-time general interval solver remains open."⟩,
+  ⟨10307, partlyProved, [``rust_receipt3_n16_critical_3sat_68_clauses_kernel_verified, ``rust_receipt4_n16_supplied_xors_verified, ``s008_parity_core_empty, ``sheet004_gauss_correct],
+    "R-07, solver, scaling, benchmark families and generated receipt. The repaired five benchmark variants at six sizes have checked outcomes. Negative controls identify a false mixed-XOR SAT result and a 64-variable NAE assertion failure in the source solver. A timeout yields unknown. No uniform polynomial bound follows."⟩,
+  ⟨10401, proved, [``rust_receipt1_primorial_p15_fits_in_u64],
+    "Offered receipt 1, primorial. The product of the listed primes equals 614889782588491410 and fits in a 64-bit unsigned register."⟩,
+  ⟨10402, refuted, [``s008_submitted_receipt2_false, ``rust_receipt2_manders_adleman_diophantine_witness_verified, ``s008_sieve_natural_roots],
+    "Offered receipt 2, numerical witness. 1329119 fails the displayed equality. The true value is 1329121. All natural roots are classified."⟩,
+  ⟨10403, proved, [``rust_receipt3_n16_critical_3sat_68_clauses_kernel_verified],
+    "Offered receipt 3, 68-clause witness. The repaired Rust generator emits a certified satisfying assignment for the original seeded 16-variable planted CNF. The sheet uses the name critical for this planted input."⟩,
+  ⟨10404, proved, [``rust_receipt4_n16_supplied_xors_verified],
+    "Additional receipt for the five source XOR constraints. The same concrete witness satisfies all five affine parity equations omitted by the original receipt."⟩,
+  ⟨10501, proved, [``s008_unit_eval, ``s008_cut_eval, ``s008_run_eval, ``s008_sum_eval, ``s008_count_exact, ``s008_count_mod_exact, ``s008_cut_support],
+    "Merged intersections, exact counts and residue width. Merging intersections preserves each assignment indicator. The signed sum counts all models. n+1 bits suffice for the final nonnegative count."⟩,
+  ⟨10502, proved, [``s008_matrix_spec, ``s008_consistent_flat_count],
+    "Matrix encoding and affine intersection volumes. Each forbidden clause fixes three literals. Stacking these pins with the base equations describes exactly its intersection. A consistent rank-r flat has 2^(n-r) points."⟩,
+  ⟨10503, proved, [``s008_first_charged, ``s008_score_minorant, ``s008_pair_bound, ``s008_pair_witness, ``s008_positive_child, ``s008_charge_pair_card, ``s008_petal_pair_saving],
+    "A polynomial sufficient certificate from pair intersections. A positive lower bound computed from single and paired affine volumes certifies a model. Its additive signed score stays positive in at least one branch, allowing deterministic witness recovery."⟩,
+  ⟨10504, proved, [``s008_models_formula, ``s008_zero_iff_box_cover],
+    "Exact Boolean count certifies the whole spin-box cover. The signed intersection count vanishes exactly when the clause regions cover every point of the original spin box."⟩,
+  ⟨10505, proved, [``s008_independent_injective, ``s008_independent_count, ``s008_partition_count, ``s008_sunflower_count],
+    "Independent keys, component counts and separator conditioning. Independent unit failures allow 2^n distinct intersections. Disjoint factors multiply. Boolean restrictions add. Conditioning on the two shared variables gives an exact model count of 3 times 2^r plus one on an arbitrary r-petal family."⟩,
+  ⟨10506, receipt, [],
+    "Archive claims, predictive accuracy, coverage and timing. Provenance claims about the separate BSD archive, all 74 conversations, the 50-class accuracy and ECE require external source data. The named Project C theorem families and seven gate mappings are inventoried individually."⟩,
+  ⟨10507, refuted, [``s008_fixed_filter_counterfamily],
+    "R-06 uniform pruning assertion. For any fixed filter modulus p at least three, coprime coefficients p+1 and p squared and target 2p+1 give two feasible candidates, both nonroots. Candidate one passes every divisor test, so at least half of all nonroots survive."⟩,
+  ⟨10508, proved, [``s008_zero_subcount_iff_cover, ``s008_minimal_core_count, ``s008_local_parity_counter_count],
+    "Counting clause subfamilies and the five-variable parity obstruction. Zero signed count of a clause subfamily is equivalent to Fable’s covering condition for that subfamily. Clause-deletion minimality forces any such zero-count core to contain every clause. The five-variable NAE local-parity counterexample has signed count zero."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -33624,6 +34151,44 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1963, ``s164_local_parity_extraction_incomplete),
   (1964, ``s164_optimal_direction_is_a_vertex),
   (1965, ``s164_capstone_sheet007_inventory),
+  (1966, ``s008_unit_eval),
+  (1967, ``s008_cut_eval),
+  (1968, ``s008_run_eval),
+  (1969, ``s008_sum_eval),
+  (1970, ``s008_count_exact),
+  (1971, ``s008_count_mod_exact),
+  (1972, ``s008_cut_support),
+  (1973, ``s008_matrix_spec),
+  (1974, ``s008_consistent_flat_count),
+  (1975, ``s008_first_charged),
+  (1976, ``s008_score_minorant),
+  (1977, ``s008_pair_bound),
+  (1978, ``s008_pair_witness),
+  (1979, ``s008_positive_child),
+  (1980, ``s008_models_formula),
+  (1981, ``s008_zero_iff_box_cover),
+  (1982, ``s008_independent_injective),
+  (1983, ``s008_submitted_receipt2_false),
+  (1984, ``s008_sieve_all_feasible),
+  (1985, ``s008_root_upper),
+  (1986, ``s008_sieve_natural_roots),
+  (1987, ``s008_pair_kick_fixture),
+  (1988, ``s008_parity_core_empty),
+  (1989, ``s008_petal_pair_saving),
+  (1990, ``s008_tropical_equal_endpoint),
+  (1991, ``s008_round_sign_at_zero),
+  (1992, ``s008_charge_pair_card),
+  (1993, ``s008_independent_count),
+  (1994, ``s008_partition_count),
+  (1995, ``s008_sunflower_count),
+  (1996, ``s008_fixed_filter_counterfamily),
+  (1997, ``s008_zero_subcount_iff_cover),
+  (1998, ``s008_minimal_core_count),
+  (1999, ``s008_local_parity_counter_count),
+  (2000, ``rust_receipt1_primorial_p15_fits_in_u64),
+  (2001, ``rust_receipt2_manders_adleman_diophantine_witness_verified),
+  (2002, ``rust_receipt3_n16_critical_3sat_68_clauses_kernel_verified),
+  (2003, ``rust_receipt4_n16_supplied_xors_verified),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -33647,7 +34212,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 1962 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 2000 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

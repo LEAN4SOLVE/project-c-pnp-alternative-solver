@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Sheet 008 affine counting and Rust certificates
+
+Canonical SHA-256 `0782632eba1ecd9c07269bff04817dea9daeaed2ecbfba636bbd3a249f59f9dd`. The kernel export has 70496 declarations, 2554509 typed edges. All 988 claims, 2,000 active theorem entries, and 117 indexed questions are present. [Sheet 008 verification](sheet008/VERIFICATION.md)
+
 ## Clause-region certificates and sharp thresholds for every positive weight
 
 At canonical SHA-256 `8cfd69cc87d934b37c9dd147823c784459c57701f521cdccb0a1020548194243`, the kernel export contains 70275 declarations, 2541828 typed edges. All 963 ledger rows, 1,953 active theorem registry entries and 116 indexed questions are present. Rows 9601–9611 identify the new proof roots. [Sheet 007 follow-up](SHEET007_COVER_REVIEW.md)

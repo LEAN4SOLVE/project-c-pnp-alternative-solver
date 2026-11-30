@@ -1,0 +1,357 @@
+{
+  "source": "preserved/ASI_NP_Sheet_008.md",
+  "byte_length": 44389,
+  "sha256": "1fcbd37e4218fc082e261692ed0667a8a97593463690baa13d894878182476cd",
+  "rust_fence": {
+    "first_line": 39,
+    "last_line": 822,
+    "start_byte": 8413,
+    "end_byte": 41515,
+    "sha256": "3d0390b2f53f54973d68fd22e2a79fc0d7d19e307e216b6f74a86a972ad7b943"
+  },
+  "project_theorems": [
+    "one_univ_pnp_thm10_degree_three_bounded_memory_polynomial_stiffness",
+    "one_univ_pnp_thm11_gf2_backbone_telescoping_dimension_reduction",
+    "one_univ_pnp_thm12_swar_64_lane_majority_gate_speedup",
+    "one_univ_pnp_thm13_standard_turing_machine_polynomial_simulation_of_bitwave",
+    "one_univ_pnp_thm14_convergent_exponent_uniform_polynomial_bound",
+    "one_univ_pnp_thm15_one_universe_excluded_middle_dichotomy",
+    "one_univ_pnp_thm16_master_pathA_constructive_p_eq_np_closure",
+    "one_univ_pnp_thm17_master_pathB_conductance_barrier_refutes_degree_c",
+    "one_univ_pnp_thm18_2sat_and_3xorsat_exact_polynomial_subspace_bound",
+    "one_univ_pnp_thm19_dual_base_log_secant_slope_recovers_exact_degree",
+    "one_univ_pnp_thm1_concrete_clause_eval_iff",
+    "one_univ_pnp_thm20_grand_one_universe_p_vs_np_capstone",
+    "one_univ_pnp_thm2_continuous_literal_defect_bounds",
+    "one_univ_pnp_thm3_cubic_clause_energy_unit_interval_bounds",
+    "one_univ_pnp_thm4_zero_energy_iff_boundary_satisfied",
+    "one_univ_pnp_thm5_wrong_sign_clause_forces_energy_at_least_one_eighth",
+    "one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction",
+    "one_univ_pnp_thm7_total_energy_below_one_eighth_forces_every_clause_satisfied",
+    "one_univ_pnp_thm8_stationary_attractor_zero_transverse_force",
+    "one_univ_pnp_thm9_violated_clause_strict_memory_inflation",
+    "pnp_dualbase_dioph_thm10_coercive_diophantine_height_zero_submanifold",
+    "pnp_dualbase_dioph_thm11_width_three_vs_width_n_centroid_gradient_separation",
+    "pnp_dualbase_dioph_thm12_tao_hq3_logarithmic_hessian_stiffness_at_b_eq_M_pow_8",
+    "pnp_dualbase_dioph_thm13_cook_hq9_linear_blueprint_wiring_complexity",
+    "pnp_dualbase_dioph_thm14_scholze_hq11_fifteen_prime_primorial_fits_in_u64",
+    "pnp_dualbase_dioph_thm15_williams_hq6_poly_beats_brute_force_at_n16",
+    "pnp_dualbase_dioph_thm16_razborov_hq4_four_cnf_clauses_collapse_to_one_gf2_row",
+    "pnp_dualbase_dioph_thm17_arora_barak_hq8_hybrid_gf2_and_wave_poly_bound",
+    "pnp_dualbase_dioph_thm18_mulmuley_hq5_cubic_anf_degree_bound_under_linear_change",
+    "pnp_dualbase_dioph_thm19_eighty_projectC_and_585_total_theorem_milestone",
+    "pnp_dualbase_dioph_thm1_variable_base_radix_scaling_and_degree_invariance",
+    "pnp_dualbase_dioph_thm20_the_80th_projectC_dualbase_and_diophantine_grand_capstone",
+    "pnp_dualbase_dioph_thm2_dual_base_radix_data_conservation_pde",
+    "pnp_dualbase_dioph_thm3_tropical_homotopy_sandwich_and_one_eighth_defect_bound",
+    "pnp_dualbase_dioph_thm4_closed_form_dual_base_softmax_weight_normalization_and_o1_gradient",
+    "pnp_dualbase_dioph_thm5_multi_base_adelic_prime_channel_capacity_pos",
+    "pnp_dualbase_dioph_thm6_quartic_diophantine_sum_of_squares_boolean_and_sat_lock",
+    "pnp_dualbase_dioph_thm7_manders_adleman_two_variable_diophantine_modular_equivalence",
+    "pnp_dualbase_dioph_thm8_circle_method_major_arc_dominance_guarantees_solution",
+    "pnp_dualbase_dioph_thm9_abc_conjecture_bound_on_diophantine_square_part",
+    "pnp_layer41_thm10_dual_base_shannon_entropy_scale_transformation",
+    "pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero",
+    "pnp_layer41_thm12_actual_matrix_mulvec_two_sparse_hessian_negative_curvature",
+    "pnp_layer41_thm13_actual_matrix_multilinear_hessian_trace_zero",
+    "pnp_layer41_thm14_monomial_dimension_crossover_at_n3_and_n4",
+    "pnp_layer41_thm15_manders_adleman_crt_prime_divisor_congruence_lock",
+    "pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound",
+    "pnp_layer41_thm17_quarter_lp_and_quarter_segre_yields_sixteenth_energy",
+    "pnp_layer41_thm18_ten_gate_practical_proof_program_coverage_count",
+    "pnp_layer41_thm19_one_hundred_twenty_projectC_and_625_total_theorem_milestone",
+    "pnp_layer41_thm1_exact_segre_residual_four_term_decomposition",
+    "pnp_layer41_thm20_the_120th_projectC_practical_gates_grand_capstone",
+    "pnp_layer41_thm2_three_bit_segre_residual_triangle_inequality_bound",
+    "pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps",
+    "pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance",
+    "pnp_layer41_thm5_end_to_end_mu_two_segre_balance_to_one_eighth_sign_rounding",
+    "pnp_layer41_thm6_zero_segre_residuals_give_exact_clause_equality",
+    "pnp_layer41_thm7_legendre_fenchel_gibbs_kl_divergence_identity",
+    "pnp_layer41_thm8_gibbs_distribution_attains_exact_variational_maximum",
+    "pnp_layer41_thm9_variational_optimality_of_closed_form_softmax",
+    "pnp_rh_qudit_thm10_symplectic_energy_transfer_balance",
+    "pnp_rh_qudit_thm11_positive_dual_energy_lower_bound_certifies_unsat",
+    "pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat",
+    "pnp_rh_qudit_thm13_dynamic_gf2_rank_increments_bounded_by_N",
+    "pnp_rh_qudit_thm14_primorial_p6_and_p15_single_register_verification",
+    "pnp_rh_qudit_thm15_antipodal_nae3sat_first_order_cancels_while_hessian_doubles",
+    "pnp_rh_qudit_thm16_dual_base_log_primorial_channel_capacity_sum",
+    "pnp_rh_qudit_thm17_kasteleyn_skew_symmetric_pfaffian_square_positivity",
+    "pnp_rh_qudit_thm18_crt_parallel_qudit_step_efficiency",
+    "pnp_rh_qudit_thm19_sixty_projectC_theorem_milestone",
+    "pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape",
+    "pnp_rh_qudit_thm20_the_60th_projectC_rh_qudit_and_toroidal_grand_capstone",
+    "pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature",
+    "pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold",
+    "pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance",
+    "pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression",
+    "pnp_rh_qudit_thm6_calogero_moser_rh_zero_repulsion_energy_pos",
+    "pnp_rh_qudit_thm7_all_base_crt_qudit_ring_isomorphism_card",
+    "pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M",
+    "pnp_rh_qudit_thm9_linfinity_succeeds_when_l1_sum_equals_100",
+    "pnp_theory_thm10_degree_three_variable_splitting_linear_size_bound",
+    "pnp_theory_thm11_nullstellensatz_refutation_soundness",
+    "pnp_theory_thm12_mixed_off_diagonal_hessian_entry_nonzero_in_interior",
+    "pnp_theory_thm13_trace_zero_nonzero_frobenius_forces_strict_negative_eigenvalue",
+    "pnp_theory_thm14_centroid_pure_3sat_hessian_curvature_lower_bound",
+    "pnp_theory_thm15_dual_base_log_conductance_vs_polynomial_threshold",
+    "pnp_theory_thm16_five_path_master_decision_router",
+    "pnp_theory_thm17_harmonic_hessian_epoch_bound_to_one_eighth_basin",
+    "pnp_theory_thm18_shared_bsd_and_pnp_linear_algebra_core",
+    "pnp_theory_thm19_weighted_energy_below_one_eighth_forces_unweighted_rounding",
+    "pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P",
+    "pnp_theory_thm20_the_40th_projectC_harmonic_and_hardware_grand_capstone",
+    "pnp_theory_thm2_hardware_size_lower_bounds_sequential_simulation_cost",
+    "pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm",
+    "pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero",
+    "pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace",
+    "pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound",
+    "pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease",
+    "pnp_theory_thm8_energy_descent_telescoping_bounds_total_epochs",
+    "pnp_theory_thm9_zhegalkin_anf_cubic_boolean_polynomial_expansion",
+    "pnp_unified_thm10_variable_base_annealing_homotopy_endpoint_interpolation",
+    "pnp_unified_thm11_dual_base_log_monomial_dimension_vs_brute_force",
+    "pnp_unified_thm12_cubic_monomial_space_smaller_than_boolean_cube_at_n15",
+    "pnp_unified_thm13_cubic_monomial_compression_at_n64",
+    "pnp_unified_thm14_single_reality_physical_to_clay_tm_composition",
+    "pnp_unified_thm15_three_way_equivalence_diophantine_toroidal_and_segre",
+    "pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space",
+    "pnp_unified_thm17_toroidal_mixed_angular_hessian_bounded_by_quarter",
+    "pnp_unified_thm18_seven_historical_barriers_deconstructed_count",
+    "pnp_unified_thm19_one_hundred_projectC_and_605_total_theorem_milestone",
+    "pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement",
+    "pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone",
+    "pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction",
+    "pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk",
+    "pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension",
+    "pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space",
+    "pnp_unified_thm6_krylov_orthogonal_saddle_deflation_cubic_step_cap",
+    "pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin",
+    "pnp_unified_thm8_segre_rank_one_quadratic_penalty_zero_iff",
+    "pnp_unified_thm9_degree_three_krylov_hardware_tensor_turing_simulation_bound"
+  ],
+  "gate_citations": [
+    {
+      "gate": "R-01",
+      "row": 10301,
+      "source": {
+        "first_line": 18,
+        "last_line": 18,
+        "start_byte": 2622,
+        "end_byte": 3300,
+        "sha256": "6ac35796eb71d95c75fe4bead2f4d953640a6ca179241b3be38fbaeac43939e3"
+      },
+      "assertions": "| **Gate R-01: 2D $(b, c)$ Variable-Base Manifold & Tropical Sandwich Audit** | Sweeps variable probe base $b \\in \\{2, e, 10, M^2, M^4, M^8\\}$ and anchor base $c \\in \\{2, e, 10\\}$ on live clause energies, measuring $\\deg_{b,c}(T) = \\frac{\\Lambda_{b,c}(T)}{\\Lambda_{b,c}(N)}$, the Tropical defect $V_{b,c}(x) - E_{\\max}$, and the Legendre-Fenchel Gibbs KL identity $V_{b,c}(x) - \\mathcal{F}_{b,c}(x, a^*) = D_{\\text{KL}}^{b,c}(a^* \\| a^*) = 0$. | `pnp_dualbase_dioph_thm1`–`4`, `pnp_layer41_thm7`–`10` | `\\|deg_{b,c} - deg_{e,2}\\| < 10^{-14}`; at $b = M^8$, `0 ≤ V_{b,c} - E_max < 0.125` ($1/8$); `∑ a_m^* = 1.000000000000` and `\\|V_{b,c} - F_{b,c}(a^*)\\| < 10^{-14}`! |",
+      "cited_theorems": [
+        "pnp_dualbase_dioph_thm1_variable_base_radix_scaling_and_degree_invariance",
+        "pnp_dualbase_dioph_thm2_dual_base_radix_data_conservation_pde",
+        "pnp_dualbase_dioph_thm3_tropical_homotopy_sandwich_and_one_eighth_defect_bound",
+        "pnp_dualbase_dioph_thm4_closed_form_dual_base_softmax_weight_normalization_and_o1_gradient",
+        "pnp_layer41_thm7_legendre_fenchel_gibbs_kl_divergence_identity",
+        "pnp_layer41_thm8_gibbs_distribution_attains_exact_variational_maximum",
+        "pnp_layer41_thm9_variational_optimality_of_closed_form_softmax",
+        "pnp_layer41_thm10_dual_base_shannon_entropy_scale_transformation"
+      ]
+    },
+    {
+      "gate": "R-02",
+      "row": 10302,
+      "source": {
+        "first_line": 19,
+        "last_line": 19,
+        "start_byte": 3300,
+        "end_byte": 3923,
+        "sha256": "92243dcd229fc0290ca1060065337ab0c9b3f3d0622c6261d39b57edfdd85daa"
+      },
+      "assertions": "| **Gate R-02: The $L_\\infty < 1/8$ ($0.125$) Continuous-to-Discrete Sign-Bit Rounding Horizon** | Tracks both the $L_1$ sum $\\sum_{m=1}^M \\widetilde{\\mathcal{C}}_m(x(t))$ and the $L_\\infty$ maximum $\\max_{m} \\widetilde{\\mathcal{C}}_m(x(t))$ at the exact tick $t_*$ where hardware sign-bit rounding $\\text{sign}(x(t_*))$ satisfies 100% of clauses. | `one_univ_pnp_thm5`–`6`, `pnp_rh_qudit_thm8` | Confirms **100% of the time** that whenever $\\max_m \\widetilde{\\mathcal{C}}_m(x) < 0.125$, `sign(x)` is a **0-violation discrete 3-SAT solution** (even when total $L_1$ energy $\\sum_m \\widetilde{\\mathcal{C}}_m(x) \\gg 1$)! |",
+      "cited_theorems": [
+        "one_univ_pnp_thm5_wrong_sign_clause_forces_energy_at_least_one_eighth",
+        "one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction",
+        "pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M"
+      ]
+    },
+    {
+      "gate": "R-03",
+      "row": 10303,
+      "source": {
+        "first_line": 20,
+        "last_line": 20,
+        "start_byte": 3923,
+        "end_byte": 4681,
+        "sha256": "25d4b51107c8426f732a992887900fbea619055c674de69ae267de28494b84f0"
+      },
+      "assertions": "| **Gate R-03: Multilinear Harmonic Laplacian ($\\Delta_x V_a \\equiv 0$), $O(1)$ 2-Sparse Pair Escape, & Toroidal Corner Unpinning** | Computes the exact $N \\times N$ Hessian $H_{ij}(x)$ at interior saddle points (including the $x = 0$ centroid of antipodal NAE-3-SAT), verifies $\\text{Tr}(H) = \\sum H_{ii} = 0.0$, executes the $O(1)$ 2-sparse pair kick $v = e_i - \\text{sign}(H_{ij})e_j$, and verifies toroidal unpinning $\\text{Tr}_{\\text{ang}}(C_m) = -\\frac{3}{2}a_m + \\frac{1}{2}A_{\\text{nbr}} < 0$ at wrong Boolean corners! | `pnp_theory_thm4`–`6`, `pnp_rh_qudit_thm1`–`3`, `pnp_layer41_thm12` | `Tr(H) == 0.0`; `v^T H v == -2 * \\|H_ij\\| < 0`; and wrong Boolean corners unpin in $1$ toroidal phase kick as soon as $a_m > \\frac{1}{3}A_{\\text{nbr}}$! |",
+      "cited_theorems": [
+        "pnp_theory_thm4_multilinear_clause_second_partial_derivative_identically_zero",
+        "pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace",
+        "pnp_theory_thm6_no_interior_local_minima_minimum_eigenvalue_bound",
+        "pnp_rh_qudit_thm1_o1_two_sparse_hessian_pair_flip_negative_curvature_escape",
+        "pnp_rh_qudit_thm2_toroidal_violated_corner_negative_angular_curvature",
+        "pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold",
+        "pnp_layer41_thm12_actual_matrix_mulvec_two_sparse_hessian_negative_curvature"
+      ]
+    },
+    {
+      "gate": "R-04",
+      "row": 10304,
+      "source": {
+        "first_line": 21,
+        "last_line": 21,
+        "start_byte": 4681,
+        "end_byte": 5316,
+        "sha256": "1a525dce28eac340e67a448d62742717b14b887f23b7fef243c50a0a90efa3de"
+      },
+      "assertions": "| **Gate R-04: Prime-Logarithm Non-Resonance, `RH` GUE Zero-Spacing Level Repulsion, & 15-Prime Primorial CRT `u64` Qudit Sieve** | Embeds the first 32 exact Riemann zeta zero ordinates $\\gamma_1 \\dots \\gamma_{32}$ and prime-log frequencies $\\omega_i = \\mathcal{L}_{b,c}(p_i)$, and runs simultaneous modular arithmetic modulo the 15-prime primorial $P_{15} = 614,889,782,588,491,410 < 2^{64}$ inside a single `u64` register (`ZMod P_15`). | `pnp_rh_qudit_thm4`–`6`, `pnp_dualbase_dioph_thm14` | Verifies $P_{15} < 2^{64}$, 15-base CRT reconstruction accuracy `100%`, and zero periodic limit-cycle trapping across all trajectories! |",
+      "cited_theorems": [
+        "pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance",
+        "pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression",
+        "pnp_rh_qudit_thm6_calogero_moser_rh_zero_repulsion_energy_pos",
+        "pnp_dualbase_dioph_thm14_scholze_hq11_fifteen_prime_primorial_fits_in_u64"
+      ]
+    },
+    {
+      "gate": "R-05",
+      "row": 10305,
+      "source": {
+        "first_line": 22,
+        "last_line": 22,
+        "start_byte": 5316,
+        "end_byte": 6069,
+        "sha256": "078d3c7d944a8c27d4ee9049ddd9295c6a96bfbb7be593cea3704abf14c88c0b"
+      },
+      "assertions": "| **Gate R-05: 3-Bit ($|\\delta_\\alpha| < 1/8$) Segre Rank-1 Tolerance, $\\mu = 2$ Penalty Lock, & $D_3(N)$ Krylov Subspace Deflation** | Lifts 3-SAT into the degree-3 monomial space $\\mathcal{Y} = (y_i, y_{ij}, y_{ijk})$ of dimension $D_3(N) = \\frac{N^3+5N+6}{6}$, verifies that $\\mu = 2$ with $\\sum a_m^* = 1$ locks $|\\delta_\\alpha| \\le \\frac{1}{16} < \\frac{1}{8}$ (`\\|8 C_m - L_m(Y)\\| \\le 1/4 < 1/2`), and tracks orthogonal Krylov saddle projections confirming $k_{\\text{defl}} \\le D_3(N)$. | `pnp_unified_thm4`–`8`, `pnp_layer41_thm1`–`5`, `pnp_layer41_thm11` | `\\|δ_12\\|, \\|δ_23\\|, \\|δ_13\\|, \\|δ_123\\| ≤ 0.0625 < 0.125`; `\\|8*C_m - L_m(Y)\\| ≤ 0.25 < 0.50`; and $L_m(\\mathcal{Y}) \\le 0.50 \\implies \\widetilde{\\mathcal{C}}_m(x) < 0.125$! |",
+      "cited_theorems": [
+        "pnp_unified_thm4_degree_three_multilinear_monomial_subspace_cubic_dimension",
+        "pnp_unified_thm5_exact_linearization_of_3sat_clause_in_degree_three_monomial_space",
+        "pnp_unified_thm6_krylov_orthogonal_saddle_deflation_cubic_step_cap",
+        "pnp_unified_thm7_segre_consistency_tolerance_preserves_one_eighth_rounding_basin",
+        "pnp_unified_thm8_segre_rank_one_quadratic_penalty_zero_iff",
+        "pnp_layer41_thm1_exact_segre_residual_four_term_decomposition",
+        "pnp_layer41_thm2_three_bit_segre_residual_triangle_inequality_bound",
+        "pnp_layer41_thm3_cubic_segre_residual_from_two_quadratic_steps",
+        "pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance",
+        "pnp_layer41_thm5_end_to_end_mu_two_segre_balance_to_one_eighth_sign_rounding",
+        "pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero"
+      ]
+    },
+    {
+      "gate": "R-06",
+      "row": 10306,
+      "source": {
+        "first_line": 23,
+        "last_line": 23,
+        "start_byte": 6069,
+        "end_byte": 6713,
+        "sha256": "1946f5da82d96cad86be0b3bf65741955e590336de42422955b66454642ec3f6"
+      },
+      "assertions": "| **Gate R-06: Quartic Diophantine Sum-of-Squares $D_\\Phi(x) = 0$ & Manders-Adleman 2-Variable Quadratic Diophantine Sieve** | Evaluates the Quartic Diophantine polynomial $D_\\Phi(x) = \\sum(x_i^2-1)^2 + \\sum(8\\widetilde{\\mathcal{C}}_m(x))^2$ (confirming $D_\\Phi(x^*) = 0 \\iff x^*$ is a Boolean 3-SAT solution) and runs the Manders-Adleman 2-variable Diophantine reduction $\\alpha x^2 + \\beta y = \\gamma$ with $P_{15}$ CRT qudit filtering! | `pnp_dualbase_dioph_thm6`–`7`, `pnp_unified_thm1`, `pnp_layer41_thm15` | `D_Phi(x*) == 0` on all solved instances; $P_{15}$ CRT filter eliminates $>99.9\\%$ of non-roots in $O(1)$ bitwise operations! |",
+      "cited_theorems": [
+        "pnp_dualbase_dioph_thm6_quartic_diophantine_sum_of_squares_boolean_and_sat_lock",
+        "pnp_dualbase_dioph_thm7_manders_adleman_two_variable_diophantine_modular_equivalence",
+        "pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement",
+        "pnp_layer41_thm15_manders_adleman_crt_prime_divisor_congruence_lock"
+      ]
+    },
+    {
+      "gate": "R-07",
+      "row": 10307,
+      "source": {
+        "first_line": 24,
+        "last_line": 24,
+        "start_byte": 6713,
+        "end_byte": 7555,
+        "sha256": "8421221497cc9aa6824c1db65cdfab46fc6ee09d20c078a3a4328f658ed4b9ed"
+      },
+      "assertions": "| **Gate R-07: Multi-Family Adversarial Scaling Suite ($N = 16 \\to 512$) & Auto-Generation of `EmpiricalReceipts.lean`** | Runs the unified 3-Construct Engine across **4 Benchmark Families**: (F1) Critical $\\alpha = 4.267$ Random 3-SAT, (F2) Disguised 3-XORSAT Parity Chains (Grigoriev SoS counterexample!), (F3) Antipodal Symmetric NAE-3-SAT ($x=0$ saddle trap!), and (F4) Unsatisfiable Certified Core (`GF(2)` `[0..0\\|1]` + Timeout Certificate), computing the Dual-Base Secant Slope $c_{\\text{sec}}(N, 2N)$ and writing `EmpiricalReceipts.lean`! | `pnp_theory_thm1`, `pnp_rh_qudit_thm11`–`12`, `pnp_rh_qudit_thm15`, `pnp_unified_thm2` | 100% solve/refute accuracy across all 4 families; F2 (Grigoriev 3-XORSAT) solves in **1 step ($O(N^3/64)$)** via Construct 2; and `EmpiricalReceipts.lean` compiles in `lake build` with **0 `sorry`**! |",
+      "cited_theorems": [
+        "pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P",
+        "pnp_rh_qudit_thm11_positive_dual_energy_lower_bound_certifies_unsat",
+        "pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat",
+        "pnp_rh_qudit_thm15_antipodal_nae3sat_first_order_cancels_while_hessian_doubles",
+        "pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction"
+      ]
+    }
+  ],
+  "distinct_explicitly_cited": 42,
+  "source_templates": [
+    {
+      "name": "rust_receipt1_primorial_p15_fits_in_u64",
+      "row": 10401,
+      "source": {
+        "first_line": 778,
+        "last_line": 778,
+        "start_byte": 39020,
+        "end_byte": 39099,
+        "sha256": "8b267e72bed7dee9f39d1eb46724a2977cf83a49697327b4ee147009a45d6e8a"
+      }
+    },
+    {
+      "name": "rust_receipt2_manders_adleman_diophantine_witness_verified",
+      "row": 10402,
+      "source": {
+        "first_line": 785,
+        "last_line": 785,
+        "start_byte": 39542,
+        "end_byte": 39640,
+        "sha256": "20734f7f8ae94f2939fa8ec2607ef8a32b3afde4c4eb760d66dff90dda6bca8b"
+      }
+    },
+    {
+      "name": "rust_receipt3_n16_critical_3sat_68_clauses_kernel_verified",
+      "row": 10403,
+      "source": {
+        "first_line": 801,
+        "last_line": 801,
+        "start_byte": 40388,
+        "end_byte": 40486,
+        "sha256": "dfb6e95b084ff748f66bc5846a025156918a841ebd519b8c85e01b50b7a6d2c8"
+      }
+    }
+  ],
+  "individually_reviewed": 39,
+  "tagged_claim_lines": [
+    8,
+    36,
+    835
+  ],
+  "tasks": [
+    {
+      "first_line": 831,
+      "last_line": 833,
+      "start_byte": 41704,
+      "end_byte": 42086,
+      "sha256": "2edf81d282e0cda09d577b9f5a676b0d49b5d7609f03cccc5af60d7019bcf1ec"
+    },
+    {
+      "first_line": 834,
+      "last_line": 835,
+      "start_byte": 42086,
+      "end_byte": 42833,
+      "sha256": "5a38cd467b6e4c166af6e60a6b1d45d7bc1449ab9769bede6317a76291aef4a8"
+    },
+    {
+      "first_line": 836,
+      "last_line": 837,
+      "start_byte": 42833,
+      "end_byte": 43019,
+      "sha256": "ca7bfad7c5758359589dc999111b51508f4430764c6fd67772f30af5aa0ded60"
+    }
+  ],
+  "provenance": [
+    {
+      "first_line": 4,
+      "last_line": 8,
+      "start_byte": 56,
+      "end_byte": 1931,
+      "sha256": "d2b12cbaf8d01e65ef45c06186bdcf6e4fe3b93dd517c2f9490debac0fe7a089"
+    },
+    {
+      "first_line": 841,
+      "last_line": 841,
+      "start_byte": 43076,
+      "end_byte": 44355,
+      "sha256": "22f6c10bcf87e1a4974f753beed450741a433b18886e2c02a762467acc0457c9"
+    }
+  ]
+}

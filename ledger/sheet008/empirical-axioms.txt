@@ -1,0 +1,4 @@
+'rust_receipt1_primorial_p15_fits_in_u64' does not depend on any axioms
+'rust_receipt2_manders_adleman_diophantine_witness_verified' depends on axioms: [propext]
+'rust_receipt3_n16_critical_3sat_68_clauses_kernel_verified' depends on axioms: [propext]
+'rust_receipt4_n16_supplied_xors_verified' depends on axioms: [propext]

@@ -29,3 +29,9 @@ Section 131 proves that these local operations, when exact, suffice to decide SA
 A valid cover would separate every unsatisfiable instance from the satisfying lift of cost `1/16`. The fixed-spin dual certifies one fiber. Extending that certificate to each region and bounding the total cost of finding and checking the cover are the two requirements. This question is specific to the certificate family. [Sheet 007 review](SHEET007_REVIEW.md)
 
 **JQ97 refinement.** The original m clauses now give the boxes themselves and a fixed unit multiplier certifies every point in each box. Two coverage procedures are available. Resolution by a supplied low-width order has a proved width-dependent bound. Direct parity certificates handle contradictory complete XOR blocks, including the trivalent odd-charge graph family. The outstanding question is how to establish coverage or find a satisfying vertex uniformly in polynomial bit time on the remaining inputs. [Proofs and implementations](SHEET007_COVER_REVIEW.md)
+
+## After Sheet 008
+
+**JQ98.** Can a uniform deterministic algorithm choose parity reductions and branching variables in polynomial total bit time so that every 3-CNF yields either a checked satisfying assignment or an exhaustive set of restrictions whose zero affine-intersection counts it verifies within that same budget?
+
+A positive answer supplies a decision algorithm. A lower bound for this proof system would locate a limit of the proposed method. Exact counts on arbitrary satisfiable formulas are unnecessary for this decision target. [Proofs and experiments](SHEET008_REVIEW.md)

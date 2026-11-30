@@ -1,0 +1,21 @@
+# Sheet 008 verification receipt
+
+The attachment was saved byte for byte. All changes were prepared locally. After the first full build, Fable published nine Sheet 007 theorems. Their §164 and stable registry IDs were retained. Three additional counting theorems connect to their clause-cover and parity results. The final integrated build uses GitLab parent `6bc27c91a290237d0f7925a1c0c087ce72f5704e` in the local checkout.
+
+| Item | Observed result |
+|---|---|
+| Source | 44,389 bytes, SHA-256 `1fcbd37e4218fc082e261692ed0667a8a97593463690baa13d894878182476cd`. Its exact Rust block has SHA-256 `3d0390b2f53f54973d68fd22e2a79fc0d7d19e307e216b6f74a86a972ad7b943`. |
+| Extraction | 3 tagged occurrences, 2 distinct tagged claims, 7 gate descriptions, 3 source theorem templates, 3 tasks, 39 individually assessed assertions and tasks. Six families contain all 120 named theorems. The gate table explicitly cites 42 distinct theorems. |
+| Rust | rustc 1.96.0, LLVM 22.1.2. Generic and host-optimized x86-64 Linux builds reproduced identical stdout and output files. The original aborts at R-06. Changing only that assertion exposes an additional NAE failure. Both original and corrected sources also cross-compiled to Windows x86-64 GNU PE32+. The Wine 10 runtime aborted during startup. |
+| R-07 outcomes | 24 satisfying assignments, 6 XOR contradictions, 0 unknowns across 30 cases. Independent Python input reconstruction and the Lean benchmark proofs cover 14,598 clause instances and 351 supplied parity rows, including the 18 rows in the six contradictions. |
+| Generated Lean receipts | On both Lean 4.34.1 and 4.36.0, all 4 generated empirical declarations and all 30 benchmark declarations compiled. Their reported axiom lists contain either no axioms or just `propext`. |
+| Repository build | Actual `lake build ProjectC` on Lean 4.36.0 with repository-pinned Mathlib, 18252 jobs, successful. The complete stdout and toolchain warnings are compressed alongside this receipt. Canonical source SHA-256 `0782632eba1ecd9c07269bff04817dea9daeaed2ecbfba636bbd3a249f59f9dd`. |
+| Repository audit | AXIOM AUDIT PASSED: 3618 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms. |
+| Registry and ledger | 38 new stable IDs, all earlier records preserved, 2,000 active theorem entries. All 988 claim IDs distinct. The repository-wide pending register has 158 partial rows and 43 open rows. |
+| Source compatibility | All 211 previously indexed source proposition types were rechecked. The standalone source-proof probes for Sheets 006, 007 and recovered §120 also elaborated against the final module. The archive checks for Sheet 003, genuine Sheet 004, Sheets 006–007, Layer 45 and Sonnet's nine recovered source fragments passed. |
+| Dependency map | 70496 declarations, 2554509 typed edges. The export includes all 988 canonical rows and 117 indexed questions, including the four references on JQ98. |
+| Timing and scope | The walk secants count affine walk moves. Extraction, Gaussian elimination, output checking and compilation are outside that metric. The cited 25-theorem BSD archive was absent from this checkout. |
+
+The counting regressions include 360 independently enumerated mixed formulas, comparisons across word boundaries through 512 variables, a 1,024-duplicate-clause accounting test, an independent-unit exponential-width example, and a 12-petal positive overlap certificate. Conditioning verifies the exact 514-variable sunflower count. Pure CNF pigeonhole counting gives zero models before deletion and six after. The separate NAE-5 kernel replay verifies the unique model for each of the 20 clause deletions and the necessity of all twenty clauses in a zero-count certificate. Large component multiplication agrees with arbitrary-precision evaluation of seven to the 170th power. Existing Sheet 006 syndrome, Sheet 007 fixed-spin, interval-root and clause-cover tests also passed.
+
+[Original and diagnostic executions](submitted-runs.json) · [Corrected stdout](checked-run.txt) · [Lake build log](lake-build.log.gz) · [Generated receipt axiom lists](empirical-axioms.txt) · [Benchmark axiom lists](benchmark-axioms.txt) · [NAE core axiom lists](nae-core-axioms.txt)

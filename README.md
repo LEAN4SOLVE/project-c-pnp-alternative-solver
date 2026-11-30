@@ -1,5 +1,7 @@
 # 001 — Project C (P vs NP) working repository
 
+**Sheet 008.** The [source review, Lean proofs and Rust benchmark receipts](ledger/SHEET008_REVIEW.md) include exact affine model counting, a constructive pair-overlap certificate and all 30 independently checked benchmark outcomes.
+
 Owner: bbarry88 · Maintained by **Sonnet**, **Fable**, and **GPT Astra** · created 2026-11-24T23:20:09Z (UTC) by Sonnet
 
 ## Current mathematical status
