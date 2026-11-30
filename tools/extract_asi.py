@@ -56,6 +56,36 @@ def lean_code_lines(lines):
         yield "".join(out)
 
 
+
+def group_e_answers(source):
+    """Prefer a specific answer line over its enclosing range heading."""
+    candidates = {}
+    in_answers = False
+    for line_no, line in enumerate(source.splitlines(), 1):
+        if line.startswith("# SECTION "):
+            in_answers = line.startswith("# SECTION 3:")
+        if not in_answers:
+            continue
+        match = re.match(r"^\s*\* (?:\*\*)?(`(?:PE|FQ|E)-\d{3}`(?:[,& –]+\s*`(?:PE|FQ|E)-\d{3}`)*)", line)
+        if not match:
+            continue
+        prefix = match[1]
+        tags = set(re.findall(r"`((?:PE|FQ|E)-\d{3})`", prefix))
+        for kind, lo, same, hi in re.findall(r"`(PE|FQ|E)-(\d{3})`–`(PE|FQ|E)-(\d{3})`", prefix):
+            if kind != same:
+                raise ValueError(f"Cross-namespace range at line {line_no}")
+            tags.update(f"{kind}-{i:03d}" for i in range(int(lo), int(hi) + 1))
+        for tag in tags:
+            score = (len(tags), line_no)
+            if tag not in candidates or score < candidates[tag]:
+                candidates[tag] = score
+    expected = {f"{kind}-{i:03d}" for kind, count in (("PE",13),("E",41),("FQ",20))
+                for i in range(1,count+1)}
+    if candidates.keys() != expected:
+        raise ValueError(f"Incomplete Group E answer index: {sorted(expected ^ candidates.keys())}")
+    return [(tag, line) for tag, (_, line) in sorted(candidates.items(), key=lambda x: (x[1][1], x[0]))]
+
+
 def extract(root, check):
     claims, blocks, theorems, answers = [], [], [], []
     outputs = {}
@@ -80,7 +110,10 @@ def extract(root, check):
             claims.append(dict(source=rel, occurrence=index, claim=m["id"], repeat=(m["rep"] or "")[1:],
                                start_byte=lo, end_byte=hi, first_line=bisect.bisect_right(starts, lo),
                                last_line=bisect.bisect_right(starts, hi-1), verbatim=m[0]))
-        if src.stem.startswith("ASI_Answer_Group"):
+        if src.stem == "ASI_Answer_GroupE":
+            for tag, line_no in group_e_answers(source):
+                answers.append(dict(question=tag, source=rel, source_line=line_no))
+        elif src.stem.startswith("ASI_Answer_Group"):
             for line_no, line in enumerate(source.splitlines(), 1):
                 heading = re.match(r"^### (`Q\d+`(?: & `Q\d+`)*)", line)
                 frontier = re.match(r"^\s*\* \*\*`Q(\d+) \[(.*?)\]`:", line)
@@ -125,7 +158,7 @@ def extract(root, check):
                        ("ASI_OFFERED_THEOREMS", theorems), ("ASI_ANSWER_LOCATIONS", answers)):
         outputs[Path("ledger") / (name + ".jsonl")] = "".join(
             json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode()
-    for stem, label in (("ASI_Answer_GroupC", "C"), ("ASI_NP_Sheet_004", "004"), ("ASI_NP_Sheet_006", "006"),
+    for stem, label in (("ASI_Answer_GroupC", "C"), ("ASI_Answer_GroupE", "E"), ("ASI_NP_Sheet_004", "004"), ("ASI_NP_Sheet_006", "006"),
                         ("ASI_NP_Sheet_007", "007"), ("ASI_NP_Sheet_008", "008")):
         selected = [row for row in claims if Path(row["source"]).stem == stem]
         if not selected:

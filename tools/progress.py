@@ -74,7 +74,7 @@ for sname, gs in SHEETS:
 # --- B-set (ASI Answer Group A, B-001..B-087 = ledger rows 1001..1087).  Added by Fable 2026-11-25.
 # Rows whose status is `definitionEncoded` or `receipt` are not propositions and are not scored,
 # exactly as EXCLUSIONS.tsv treats the sheet items.
-for label, first, last, offset in [("A", 1, 87, 1000), ("B", 88, 140, 1200), ("C", 141, 174, 7000)]:
+for label, first, last, offset in [("A", 1, 87, 1000), ("B", 88, 140, 1200), ("C", 141, 174, 7000), ("E", 141, 182, 12000)]:
     counts = collections.Counter()
     remaining = []
     for number in range(first, last + 1):

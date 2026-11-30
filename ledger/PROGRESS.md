@@ -1,6 +1,6 @@
 # PROGRESS — ASI NP Sheets 001–004, 006–008 and Answer Groups A–C
 
-Generated 2026-11-30T11:40:00Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-30T11:22:00Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -86,6 +86,14 @@ Remaining partial or open claims include B-090 (partlyProved), B-093 (partlyProv
 | B-141…B-174 | 1 | 33 | 20 | 12 | 1 | 60.6% |
 
 Remaining partial or open claims include B-145 (partlyProved), B-146 (partlyProved), B-151 (partlyProved), B-152 (partlyProved), B-153 (partlyProved), B-154 (partlyProved), B-157 (partlyProved), B-158 (partlyProved), B-162 (partlyProved), B-167 (openMatter), B-168 (partlyProved), B-172 (partlyProved), B-174 (partlyProved).
+
+## ANSWER GROUP E (B-141…B-182, ledger rows 12141…12182)
+
+| group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |
+|---|---|---|---|---|---|---|
+| B-141…B-182 | 1 | 41 | 24 | 15 | 2 | 58.5% |
+
+Remaining partial or open claims include B-144 (partlyProved), B-147 (partlyProved), B-149 (partlyProved), B-150 (partlyProved), B-159 (openMatter), B-160 (partlyProved), B-161 (openMatter), B-162 (partlyProved), B-164 (partlyProved), B-167 (partlyProved), B-168 (partlyProved), B-169 (partlyProved), B-171 (partlyProved), B-172 (partlyProved), B-179 (partlyProved), B-181 (partlyProved), B-182 (partlyProved).
 
 
 *Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.

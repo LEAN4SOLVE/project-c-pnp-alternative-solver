@@ -1,0 +1,6 @@
+FQ6 triangle=false minimum=1.000000
+FQ6 triangle=true minimum=1.000000
+TF2 K4 odd=false local=0.000000 AND=0.000000 AND+triangle=0.000000 AND+triangle+applicable-parity=0.000000
+TF2 K4 odd=true local=0.000000 AND=0.000000 AND+triangle=0.000000 AND+triangle+applicable-parity=1.000000
+TF2 prism odd=false local=0.000000 AND=0.000000 AND+triangle=0.000000 AND+triangle+applicable-parity=0.000000
+TF2 prism odd=true local=0.000000 AND=0.000000 AND+triangle=0.000000 AND+triangle+applicable-parity=1.000000

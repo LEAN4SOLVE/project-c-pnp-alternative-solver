@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Answer Group E, §§179–180
+
+Canonical SHA-256 `c7bac7cdc2d48befe12eb871c067563b2b3e262cc11994bf9e22102b704f0f67`. The kernel dependency graph contains 71,096 declarations, 2,590,163 typed edges and all 1,076 canonical ledger entries. The whole-file audit checks 3,958 locally declared theorems. Group E claim rows 12141–12182, source theorem rows 12201–12215 and extension rows 12301–12311 lead directly to the [proofs and exact certificates](group-e/REVIEW.md).
+
 ## Part E review through §§174–176
 
 Canonical SHA-256 `0d3852b343893f2220fa38b24b6693fc35fc9f9515e2f3bda8bccfdb4bf29d8e`. The regenerated kernel graph covers 70,807 declarations and 2,569,002 typed edges, including 3,784 canonical theorems, all 1,004 ledger entries and 2,086 active registry references. The [Part E review](part-e/PART_E.md) distinguishes mathematical proof dependencies from the remaining algorithm-construction choices.

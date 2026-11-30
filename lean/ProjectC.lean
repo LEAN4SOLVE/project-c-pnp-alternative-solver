@@ -31429,6 +31429,705 @@ theorem s178_capstone_two_families {n : ℕ} (b : Fin n → ℤ) (hodd : Odd (�
   · intro Y Z lam
     rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
 
+/-! # §179 [ASI] Answer Group E (Layer 50). Exact recoverable source types and the corrected numeric receipt. -/
+section
+open Real
+
+theorem partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution
+    (u v : ℝ) (hu : u ^ 2 = 1) (hv : v ^ 2 = 1) :
+    let e_spin := (-1 + u + v + u * v) / 2
+    e_spin ^ 2 = 1 ∧
+    ((u = 1 ∧ v = 1) → e_spin = 1) ∧
+    ((u = 1 ∧ v = -1) → e_spin = -1) ∧
+    ((u = -1 ∧ v = 1) → e_spin = -1) ∧
+    ((u = -1 ∧ v = -1) → e_spin = -1) := by
+  intro e_spin
+  have h_sq : e_spin ^ 2 = 1 := by
+    dsimp [e_spin]
+    calc ((-1 + u + v + u * v) / 2) ^ 2
+      _ = (1 + (u ^ 2) + (v ^ 2) + (u ^ 2) * (v ^ 2) +
+           2 * u * (v ^ 2 - 1) + 2 * v * (u ^ 2 - 1)) / 4 := by ring
+      _ = (1 + 1 + 1 + 1 * 1 + 2 * u * (1 - 1) + 2 * v * (1 - 1)) / 4 := by rw [hu, hv]
+      _ = 1 := by ring
+  refine ⟨h_sq, ?_, ?_, ?_, ?_⟩
+  · rintro ⟨rfl, rfl⟩; dsimp [e_spin]; norm_num
+  · rintro ⟨rfl, rfl⟩; dsimp [e_spin]; norm_num
+  · rintro ⟨rfl, rfl⟩; dsimp [e_spin]; norm_num
+  · rintro ⟨rfl, rfl⟩; dsimp [e_spin]; norm_num
+
+theorem partE_thm3_fq006_explicit_non_parity_formula_unit_margin_via_metric_triangle_cut
+    (Y₁ Y₂ Y₃ Y₁₂ Y₁₃ Y₂₃ : ℝ)
+    (h_metric_triangle_cut : Y₁₂ + Y₁₃ - Y₂₃ ≤ 1) :
+    let E_A := (1 - Y₁) / 2
+    let E_B := (1 + Y₁ - Y₂ - Y₁₂) / 4
+    let E_C := (1 + Y₁ - Y₃ - Y₁₃) / 4
+    let E_D := (1 + Y₂ + Y₃ + Y₂₃) / 4
+    let E_total := E_A + E_B + E_C + E_D
+    E_total = (5 - (Y₁₂ + Y₁₃ - Y₂₃)) / 4 ∧ 1 ≤ E_total := by
+  intro E_A E_B E_C E_D E_total
+  have h_id : E_total = (5 - (Y₁₂ + Y₁₃ - Y₂₃)) / 4 := by
+    dsimp [E_total, E_A, E_B, E_C, E_D]; ring
+  exact ⟨h_id, by rw [h_id]; linarith⟩
+
+theorem partE_thm4_metric_triangle_cut_validity_on_spins
+    (x₁ x₂ x₃ : ℝ) (hx1_sq : x₁ ^ 2 = 1)
+    (h12 : x₁ * x₂ ≤ 1) (h13 : x₁ * x₃ ≤ 1) :
+    (x₁ * x₂) + (x₁ * x₃) - (x₂ * x₃) ≤ 1 := by
+  have h_prod_nonneg : 0 ≤ (1 - x₁ * x₂) * (1 - x₁ * x₃) :=
+    mul_nonneg (by linarith) (by linarith)
+  have h_expand : (1 - x₁ * x₂) * (1 - x₁ * x₃) =
+      1 - (x₁ * x₂ + x₁ * x₃ - (x₁ ^ 2) * (x₂ * x₃)) := by ring
+  rw [hx1_sq, one_mul] at h_expand
+  linarith
+
+theorem partE_thm5_fq005_six_clause_antipodal_line_pins_all_three_pair_moments
+    (Y₁₂ Y₂₃ Y₁₃ a₁ a₂ a₃ : ℝ)
+    (h12 : 1 - (a₁ * a₂) * Y₁₂ = 0)
+    (h23 : 1 - (a₂ * a₃) * Y₂₃ = 0)
+    (h13 : 1 - (a₁ * a₃) * Y₁₃ = 0)
+    (ha1 : a₁ ^ 2 = 1) (ha2 : a₂ ^ 2 = 1) (ha3 : a₃ ^ 2 = 1) :
+    Y₁₂ = a₁ * a₂ ∧ Y₂₃ = a₂ * a₃ ∧ Y₁₃ = a₁ * a₃ := by
+  have p12 : Y₁₂ = a₁ * a₂ := by
+    calc Y₁₂ = (a₁ ^ 2) * (a₂ ^ 2) * Y₁₂ := by rw [ha1, ha2]; ring
+      _ = (a₁ * a₂) * ((a₁ * a₂) * Y₁₂) := by ring
+      _ = (a₁ * a₂) * 1 := by rw [show (a₁ * a₂) * Y₁₂ = 1 by linarith]
+      _ = a₁ * a₂ := mul_one _
+  have p23 : Y₂₃ = a₂ * a₃ := by
+    calc Y₂₃ = (a₂ ^ 2) * (a₃ ^ 2) * Y₂₃ := by rw [ha2, ha3]; ring
+      _ = (a₂ * a₃) * ((a₂ * a₃) * Y₂₃) := by ring
+      _ = (a₂ * a₃) * 1 := by rw [show (a₂ * a₃) * Y₂₃ = 1 by linarith]
+      _ = a₂ * a₃ := mul_one _
+  have p13 : Y₁₃ = a₁ * a₃ := by
+    calc Y₁₃ = (a₁ ^ 2) * (a₃ ^ 2) * Y₁₃ := by rw [ha1, ha3]; ring
+      _ = (a₁ * a₃) * ((a₁ * a₃) * Y₁₃) := by ring
+      _ = (a₁ * a₃) * 1 := by rw [show (a₁ * a₃) * Y₁₃ = 1 by linarith]
+      _ = a₁ * a₃ := mul_one _
+  exact ⟨p12, p23, p13⟩
+
+theorem partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated
+    (deficit_on_cycle deficit_outside_cycle E_total : ℝ)
+    (h_outside_nonneg : 0 ≤ deficit_outside_cycle)
+    (h_codex_identity : deficit_on_cycle + deficit_outside_cycle = 2 * E_total)
+    (h_low_energy_promise : E_total < 1) :
+    deficit_on_cycle < 2 := by
+  linarith
+
+theorem partE_thm7_e004_tropical_maximum_is_convex_on_moment_body
+    (L1_Y L1_Z L2_Y L2_Z t : ℝ)
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    let L1_mid := (1 - t) * L1_Y + t * L1_Z
+    let L2_mid := (1 - t) * L2_Y + t * L2_Z
+    max L1_mid L2_mid ≤ (1 - t) * (max L1_Y L2_Y) + t * (max L1_Z L2_Z) := by
+  intro L1_mid L2_mid
+  have h1 : L1_mid ≤ (1 - t) * (max L1_Y L2_Y) + t * (max L1_Z L2_Z) :=
+    add_le_add (mul_le_mul_of_nonneg_left (le_max_left L1_Y L2_Y) (by linarith))
+               (mul_le_mul_of_nonneg_left (le_max_left L1_Z L2_Z) ht0)
+  have h2 : L2_mid ≤ (1 - t) * (max L1_Y L2_Y) + t * (max L1_Z L2_Z) :=
+    add_le_add (mul_le_mul_of_nonneg_left (le_max_right L1_Y L2_Y) (by linarith))
+               (mul_le_mul_of_nonneg_left (le_max_right L1_Z L2_Z) ht0)
+  exact max_le h1 h2
+
+theorem partE_thm8_e006_elementary_rational_logarithm_separation
+    (A B : ℕ) (hA : 1 ≤ A) (hB : 1 ≤ B) (h_lt : B < A) :
+    (1 : ℝ) ≤ (A : ℝ) - (B : ℝ) ∧ (0 : ℝ) < (A : ℝ) / (B : ℝ) - 1 := by
+  have h_diff : 1 ≤ A - B := by omega
+  have hB_r : (0 : ℝ) < (B : ℝ) := by exact_mod_cast hB
+  have hA_gt_B : (B : ℝ) < (A : ℝ) := by exact_mod_cast h_lt
+  refine ⟨?_, ?_⟩
+  · have : (B + 1 : ℕ) ≤ A := by omega
+    have h_cast : ((B : ℝ) + 1) ≤ (A : ℝ) := by exact_mod_cast this
+    linarith
+  · rw [lt_sub_iff_add_lt, zero_add, lt_div_iff₀ hB_r, one_mul]
+    exact hA_gt_B
+
+theorem partE_thm9_e014_pigeonhole_principle_unit_linear_margin_on_moment_body
+    (n : ℕ) (total_pigeon_demand total_hole_capacity : ℝ)
+    (h_pigeons : (n : ℝ) + 1 ≤ total_pigeon_demand)
+    (h_holes : total_hole_capacity ≤ (n : ℝ)) :
+    1 ≤ total_pigeon_demand - total_hole_capacity := by
+  linarith
+
+theorem partE_thm10_fq007_ii006_threshold_quarter_decides_with_eighth_error
+    (inf_true est_val : ℝ)
+    (h_est_err : |est_val - inf_true| ≤ 1 / 8) :
+    (inf_true = 0 → est_val ≤ 1 / 8 ∧ est_val < 1 / 4) ∧
+    (1 / 2 ≤ inf_true → 3 / 8 ≤ est_val ∧ 1 / 4 < est_val) := by
+  have h_abs := abs_le.mp h_est_err
+  constructor
+  · intro h0; rw [h0] at h_abs; constructor <;> linarith
+  · intro h_half; constructor <;> linarith
+
+/-- [Codex] The first ordinate is corrected using the original receipt equation. -/
+theorem partE_thm11_cn035_e008_corrected_manders_adleman_all_three_roots_corrected :
+    (19 * (17 ^ 2) + 2310 * 573 : ℕ) = 1329121 ∧
+    (19 * (137 ^ 2) + 2310 * 421 : ℕ) = 1329121 ∧
+    (19 * (193 ^ 2) + 2310 * 269 : ℕ) = 1329121 := by
+  decide
+
+theorem partE_thm12_cn013_u012_corrected_levin_fuel_bound_at_p1_T5 :
+    let p_star : ℕ := 1
+    let T_star : ℕ := 5
+    let actual_work : ℕ := 26
+    let sonnet_fuel_bound : ℕ := (2 ^ (p_star + 2)) * T_star
+    actual_work ≤ sonnet_fuel_bound ∧ sonnet_fuel_bound = 40 := by
+  decide
+
+theorem partE_thm13_ft027_fq020_bolting_third_mechanism_preserves_and_extends_unit_margin
+    (min_R_base min_R_bolted : ℝ)
+    (h_subset_tightening : min_R_base ≤ min_R_bolted)
+    (h_either_margin_one : 1 ≤ min_R_base ∨ 1 ≤ min_R_bolted) :
+    1 ≤ min_R_bolted := by
+  rcases h_either_margin_one with h1 | h2
+  · linarith
+  · exact h2
+
+theorem partE_thm14_pe012_complete_proof_to_code_decision_interface
+    (IsSat : Prop) (inf_true est_val : ℝ)
+    (h_sat_zero : IsSat → inf_true = 0)
+    (h_unsat_half : ¬IsSat → 1 / 2 ≤ inf_true)
+    (h_err : |est_val - inf_true| ≤ 1 / 8) :
+    IsSat ↔ (est_val < 1 / 4) := by
+  have h10 := partE_thm10_fq007_ii006_threshold_quarter_decides_with_eighth_error
+    inf_true est_val h_err
+  constructor
+  · intro h_s
+    exact (h10.1 (h_sat_zero h_s)).2
+  · intro h_lt
+    by_contra h_ns
+    have h_gt := (h10.2 (h_unsat_half h_ns)).2
+    linarith
+
+theorem partE_thm15_the_773rd_thread_and_3818th_repo_partE_grand_capstone
+    (Y₁ Y₂ Y₃ Y₁₂ Y₁₃ Y₂₃ : ℝ) (h_tri : Y₁₂ + Y₁₃ - Y₂₃ ≤ 1)
+    (def_cycle def_out E_tot : ℝ) (h_out : 0 ≤ def_out)
+    (h_codex : def_cycle + def_out = 2 * E_tot) (h_low : E_tot < 1)
+    (IsSat : Prop) (inf_true est_val : ℝ)
+    (hs0 : IsSat → inf_true = 0) (hu_half : ¬IsSat → 1 / 2 ≤ inf_true)
+    (herr : |est_val - inf_true| ≤ 1 / 8) :
+    -- 1. FQ-006 Metric-Triangle Cut forces exact unit margin `1 ≤ E_total` on `Φ_{FQ6}`:
+    (1 ≤ (1 - Y₁) / 2 + (1 + Y₁ - Y₂ - Y₁₂) / 4 +
+         (1 + Y₁ - Y₃ - Y₁₃) / 4 + (1 + Y₂ + Y₃ + Y₂₃) / 4) ∧
+    -- 2. PE-003 Low-Energy Promise forces every inconsistent cycle deficit `< 2`:
+    (def_cycle < 2) ∧
+    -- 3. PE-012 Proof-to-Code Decision Interface `IsSat ↔ est_val < 1/4`:
+    (IsSat ↔ (est_val < 1 / 4)) ∧
+    -- 4. CN-035 Corrected Manders-Adleman Root `(137, 421)` Verified:
+    ((19 * (137 ^ 2) + 2310 * 421 : ℕ) = 1329121) := by
+  have h3 := (partE_thm3_fq006_explicit_non_parity_formula_unit_margin_via_metric_triangle_cut
+    Y₁ Y₂ Y₃ Y₁₂ Y₁₃ Y₂₃ h_tri).2
+  have h6 := partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated
+    def_cycle def_out E_tot h_out h_codex h_low
+  have h14 := partE_thm14_pe012_complete_proof_to_code_decision_interface
+    IsSat inf_true est_val hs0 hu_half herr
+  have h11 := partE_thm11_cn035_e008_corrected_manders_adleman_all_three_roots_corrected.2.1
+  exact ⟨h3, h6, h14, h11⟩
+
+/-! ## §180 [Codex] Local distributions, affine consequences and quantitative margins for Group E. -/
+
+namespace GroupE
+open scoped BigOperators
+
+/-- A mask indexes one of the eight squarefree characters of three spins.
+A set bit in the assignment means the spin is negative. -/
+def chi (a k : Fin 8) : ℤ :=
+  (if a.val.testBit 0 && k.val.testBit 0 then -1 else 1) *
+  (if a.val.testBit 1 && k.val.testBit 1 then -1 else 1) *
+  (if a.val.testBit 2 && k.val.testBit 2 then -1 else 1)
+
+theorem orthogonal_eight : ∀ a b : Fin 8,
+    ∑ k : Fin 8, chi a k * chi b k = if a = b then 8 else 0 := by decide +kernel
+
+def moment (p : Fin 8 → ℝ) (k : Fin 8) : ℝ := ∑ a, p a * (chi a k : ℝ)
+
+theorem local_fourier_inverse (p : Fin 8 → ℝ) (b : Fin 8) :
+    ∑ k, moment p k * (chi b k : ℝ) = 8 * p b := by
+  have ho (a : Fin 8) : ∑ k : Fin 8, (chi a k : ℝ) * (chi b k : ℝ) =
+      if a = b then 8 else 0 := by
+    split_ifs with h <;> simpa [h] using
+      congrArg (fun z : ℤ => (z : ℝ)) (orthogonal_eight a b)
+  simp only [moment, Finset.sum_mul, mul_assoc]
+  rw [Finset.sum_comm]
+  simp_rw [← Finset.mul_sum, ho]
+  simp [Finset.sum_ite_eq', mul_comm]
+
+theorem forbidden_fourier (p : Fin 8 → ℝ) (S : Finset (Fin 8)) :
+    8 * ∑ a ∈ S, p a = ∑ a ∈ S, ∑ k, moment p k * (chi a k : ℝ) := by
+  simp_rw [local_fourier_inverse]; rw [Finset.mul_sum]
+
+theorem forbidden_zero {α : Type*} (S : Finset α) (p : α → ℝ) (hp : ∀ a, 0 ≤ p a) :
+    (∑ a ∈ S, p a) = 0 ↔ ∀ a ∈ S, p a = 0 :=
+  Finset.sum_eq_zero_iff_of_nonneg (fun a _ => hp a)
+
+/-- A bounded observable equal to zero on every allowed atom leaks by at most K times the forbidden mass. -/
+theorem observable_leak {α : Type*} [Fintype α] (p f : α → ℝ) (bad : α → ℝ)
+    (K : ℝ) (hp : ∀ a, 0 ≤ p a) (h : ∀ a, |f a| ≤ K * bad a) :
+    |∑ a, p a * f a| ≤ K * ∑ a, p a * bad a := by
+  calc
+    _ ≤ ∑ a, |p a * f a| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ a, K * (p a * bad a) := by
+      apply Finset.sum_le_sum; intro a _
+      rw [abs_mul, abs_of_nonneg (hp a)]
+      calc
+        _ ≤ p a * (K * bad a) := mul_le_mul_of_nonneg_left (h a) (hp a)
+        _ = _ := by ring
+    _ = _ := (Finset.mul_sum ..).symm
+
+/-- The three actual AND clauses, with e,u,v in bit positions 0,1,2. -/
+def gateCost (a : Fin 8) : ℤ :=
+  (if !a.val.testBit 0 && a.val.testBit 1 then 1 else 0) +
+  (if !a.val.testBit 0 && a.val.testBit 2 then 1 else 0) +
+  (if a.val.testBit 0 && !a.val.testBit 1 && !a.val.testBit 2 then 1 else 0)
+
+def gateError (a : Fin 8) : ℤ := 2*chi a 1 + 1 - chi a 2 - chi a 4 - chi a 6
+
+theorem gate_error_atom : ∀ a : Fin 8, |gateError a| ≤ 4 * gateCost a := by decide +kernel
+
+theorem and_gate_stability (p : Fin 8 → ℝ) (hp : ∀ a, 0 ≤ p a) (one : ∑ a, p a = 1) :
+    |2*moment p 1 + 1 - moment p 2 - moment p 4 - moment p 6| ≤
+      4 * ∑ a, p a * (gateCost a : ℝ) := by
+  have id : ∑ a, p a * (gateError a : ℝ) =
+      2*moment p 1 + 1 - moment p 2 - moment p 4 - moment p 6 := by
+    simp only [gateError, Int.cast_sub, Int.cast_add, Int.cast_mul, Int.cast_ofNat,
+      Int.cast_one, mul_sub, mul_add, mul_one, Finset.sum_sub_distrib,
+      Finset.sum_add_distrib, one, moment]
+    congr 4
+    rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intros; ring
+  rw [← id]
+  apply observable_leak _ _ _ _ hp
+  intro a; exact_mod_cast gate_error_atom a
+
+theorem partE_thm2_corrected (p : Fin 8 → ℝ) (hp : ∀ a, 0 ≤ p a) (one : ∑ a, p a = 1)
+    (zero : ∑ a, p a * (gateCost a : ℝ) = 0) :
+    moment p 1 = (-1 + moment p 2 + moment p 4 + moment p 6)/2 := by
+  have h := and_gate_stability p hp one
+  rw [zero, mul_zero, abs_nonpos_iff] at h; linarith
+
+theorem thm2_scalar_counterexample :
+    ∃ e u v uv eu ev : ℝ, 1+e-u-eu=0 ∧ 1+e-v-ev=0 ∧ 1-e-uv+eu+ev=0 ∧
+      e ≠ (-1+u+v+uv)/2 := by
+  exact ⟨0,1,1,1,0,0,by norm_num⟩
+
+theorem thm11_counterexample : 19 * 17^2 + 2310 * 575 ≠ (1329121 : ℕ) := by decide
+
+theorem receipt_all_roots (x y : ℕ) : 19*x^2+2310*y=1329121 ↔
+    (x=17 ∧ y=573) ∨ (x=137 ∧ y=421) ∨ (x=193 ∧ y=269) := by
+  constructor
+  · intro h
+    have hx : x < 265 := by
+      by_contra! hn
+      have hh := Nat.pow_le_pow_left hn 2
+      nlinarith
+    have hr : (1329121 - 19*x^2)%2310=0 := by omega
+    have small : ∀ a : Fin 265, (1329121 - 19*a.val^2)%2310=0 →
+        a.val=17 ∨ a.val=137 ∨ a.val=193 := by decide +kernel
+    rcases small ⟨x,hx⟩ hr with hh | hh | hh <;> change x = _ at hh <;> subst x <;> simp_all <;> omega
+  · rintro (⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩) <;> decide
+
+theorem metric_is_odd_square (a b c : ℝ) :
+    1 ≤ 3+2*(-a-b+c) ↔ a+b-c ≤ 1 := by constructor <;> intro h <;> linarith
+
+/-- For the listed atomic table on support 123, the extra cost over one is
+the mass of its two atoms having x₂=x₃ opposite to x₁. -/
+theorem fq6_atom_slack : ∀ a : Fin 8, 1-chi a 3-chi a 5+chi a 6 =
+    if a=1 ∨ a=6 then 4 else 0 := by decide +kernel
+
+theorem fq6_local_gap (p : Fin 8 → ℝ) (one : ∑ a, p a=1) :
+    (5-(moment p 3 +moment p 5-moment p 6))/4=1+p 1+p 6 := by
+  have h (a : Fin 8) : 1-(chi a 3 : ℝ)-chi a 5+chi a 6 =
+      if a=1 ∨ a=6 then 4 else 0 := by
+    split_ifs with ha <;> simpa [ha] using
+      congrArg (fun z : ℤ => (z : ℝ)) (fq6_atom_slack a)
+  have hs := congrArg (fun f : Fin 8 → ℝ => ∑ a, p a * f a) (funext h)
+  simp only [mul_add,mul_sub,mul_one,Finset.sum_add_distrib,Finset.sum_sub_distrib,one] at hs
+  have hh : (∑ a : Fin 8, p a * (if a=1 ∨ a=6 then (4:ℝ) else 0)) = 4*(p 1+p 6) := by
+    simp [Fin.sum_univ_succ]; ring
+  unfold moment
+  linear_combination (hs.trans hh)/4
+
+set_option maxRecDepth 4000 in
+/-- A parity-inconsistent collection of clause rows gives a linear dual witness over GF(2). -/
+theorem affine_alternative {X Y : Type*} [AddCommGroup X] [Module (ZMod 2) X]
+    [AddCommGroup Y] [Module (ZMod 2) Y] (A : X →ₗ[ZMod 2] Y) (q : Y) :
+    (∃ x, A x = q) ∨ ∃ f : Y →ₗ[ZMod 2] ZMod 2, f q ≠ 0 ∧ ∀ x, f (A x)=0 := by
+  classical
+  by_cases h : q ∈ LinearMap.range A
+  · exact Or.inl h
+  · obtain ⟨f,hq,hf⟩ := Submodule.exists_dual_map_eq_bot_of_notMem h inferInstance
+    refine Or.inr ⟨f,hq,fun x => ?_⟩
+    have hx : f (A x) ∈ (LinearMap.range A).map f := ⟨A x, ⟨x,rfl⟩, rfl⟩
+    rw [hf] at hx
+    exact (Submodule.mem_bot (R := ZMod 2)).mp hx
+
+/-- A fixed odd dependency of chosen clause rows controls even points near the pair-uniform slice.
+On a triple the six lower moments contribute at most 6ε in the atom polynomial. -/
+theorem slice_gap {ι : Type*} [Fintype ι] (C : Finset ι) (p deficit : ι → ℝ) (ε : ℝ)
+    (nonneg : ∀ j, 0≤p j) (cut : 2≤∑ j ∈ C, deficit j)
+    (localLaw : ∀ j ∈ C, deficit j ≤ 8*p j + 6*ε) :
+    1/4 ≤ (∑ j, p j) + (3/4)*(C.card:ℝ)*ε := by
+  have h := Finset.sum_le_sum localLaw
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul] at h
+  have hs : (∑ j ∈ C, p j) ≤ ∑ j, p j :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ C) (fun j _ _ => nonneg j)
+  linarith
+
+/-- Weighted clause energy admits this cut whenever each zero-cost parity block is
+a constraint and satisfying all those constraints forces violation of the extra clause. -/
+theorem forced_clause_cut {A : Type*} (base extra : A → ℕ)
+    (forces : ∀ a, base a=0 → 1≤extra a) (a : A) : 1 ≤ base a + extra a := by
+  by_cases h : base a=0
+  · simpa [h] using forces a h
+  · omega
+
+theorem forced_clause_cut_mixture {A : Type*} [Fintype A] (base extra : A → ℕ)
+    (forces : ∀ a, base a=0 → 1≤extra a) (w : A → ℝ)
+    (positive : ∀ a, 0≤w a) (one : ∑ a, w a=1) :
+    1≤∑ a, w a * ((base a : ℝ)+extra a) := by
+  rw [← one]
+  apply Finset.sum_le_sum
+  intro a _
+  have hh : (1:ℝ) ≤ (base a : ℝ)+extra a := by exact_mod_cast forced_clause_cut base extra forces a
+  simpa using mul_le_mul_of_nonneg_left hh (positive a)
+
+/-- Integer occupancy gives a robust hole inequality even when mutexes have positive cost. -/
+theorem hole_integer (k : ℕ) : k ≤ 1 + k.choose 2 := by
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    cases k with
+    | zero => decide
+    | succ k => rw [Nat.choose_succ_succ, Nat.choose_one_right]; omega
+
+theorem php_unit (holes demand missing collisions : ℝ)
+    (rows : holes+1 ≤ demand+missing) (capacity : demand ≤ holes+collisions) :
+    1 ≤ missing+collisions := by linarith
+
+/-- Variance nonnegativity also gives a gap, using one direction per hole. -/
+theorem php_psd_tangent (m c t : ℝ) (variance : m^2 ≤ m+2*c) :
+    (2*t-1)*m-t^2 ≤ 2*c := by nlinarith [sq_nonneg (m-t)]
+
+theorem php_psd_gap {n : ℕ} (hn : 2 ≤ n) (μ c : Fin n → ℝ) (A : ℝ)
+    (hA : 0 ≤ A) (rows : (n:ℝ)+1 ≤ ∑ h, μ h + A)
+    (variance : ∀ h, (μ h)^2 ≤ μ h + 2*c h) :
+    ((n:ℝ)+1)/(2*n) ≤ A+∑ h, c h := by
+  have npos : 0 < (n:ℝ) := by exact_mod_cast (by omega : 0<n)
+  have hn2 : 2 ≤ (n:ℝ) := by exact_mod_cast hn
+  have h := Finset.sum_le_sum (s:=Finset.univ) (fun i _ => php_psd_tangent (μ i) (c i) (1+1/(n:ℝ)) (variance i))
+  simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul] at h
+  field_simp [ne_of_gt npos] at h ⊢
+  nlinarith [mul_nonneg (sub_nonneg.mpr rows) (by positivity : 0≤(n:ℝ)*((n:ℝ)+2)),
+    mul_nonneg hA (mul_nonneg (sub_nonneg.mpr hn2) (le_of_lt npos))]
+
+theorem implication_triangle (a b c ab bc ac : ℝ) (metric : ab+bc-ac ≤ 1) :
+    (1+a-c-ac)/4 ≤ (1+a-b-ab)/4+(1+b-c-bc)/4 := by linarith
+
+theorem fq6_tight_at_plus : (5-(1+1-1):ℝ)/4=1 := by norm_num
+
+/-- A degree-six witness. Two parity-conditioned laws on six fair inputs agree through degree five. -/
+def chi6 (a k : Fin 64) : ℤ :=
+  ∏ i : Fin 6, if a.val.testBit i.val && k.val.testBit i.val then -1 else 1
+
+def andProduct (a : Fin 64) : ℤ := ∏ i : Fin 3,
+  if !a.val.testBit (2*i.val) && !a.val.testBit (2*i.val+1) then 1 else -1
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 2000000 in
+theorem degree_six_witness :
+    (∀ k : Fin 64, k.val < 63 → (∑ a : Fin 64, chi6 a 63 * chi6 a k)=0) ∧
+    (∑ a : Fin 64, chi6 a 63 * andProduct a)=8 := by decide +kernel
+
+/-- The four complements-of-singleton rows on four bits span every bit. -/
+theorem seed_forces : ∀ a b c d : Bool,
+    xor a (xor b c)=false → xor a (xor b d)=false →
+    xor a (xor c d)=false → xor b (xor c d)=false →
+    a=false ∧ b=false ∧ c=false ∧ d=false := by decide +kernel
+
+/-- The first three forced bits violate the additional all-plus forbidden clause.
+Extra triples through a and b propagate the same value to every new coordinate. -/
+theorem connected_seed_extension {n : ℕ} (a b c d : Bool) (z : Fin n → Bool)
+    (h1 : xor a (xor b c)=false) (h2 : xor a (xor b d)=false)
+    (h3 : xor a (xor c d)=false) (h4 : xor b (xor c d)=false)
+    (hz : ∀ i, xor a (xor b (z i)) = false) :
+    (a=false ∧ b=false ∧ c=false ∧ d=false) ∧ ∀ i, z i=false := by
+  obtain ⟨rfl,rfl,rfl,rfl⟩ := seed_forces a b c d h1 h2 h3 h4
+  exact ⟨by decide,by simpa using hz⟩
+
+/-- On a local triple with uniform singles/pairs and target +1, four allowed
+atoms each carry one quarter and the opposite four have zero mass. -/
+def evenTable (a : Fin 8) : ℝ := if chi a 7 = 1 then 1/4 else 0
+
+theorem quarter_witness : (∑ a, evenTable a)=1 ∧
+    (∀ k : Fin 8, moment evenTable k = if k=0 ∨ k=7 then 1 else 0) ∧
+    evenTable 0=1/4 := by
+  refine ⟨?_,?_,?_⟩
+  · norm_num [Fin.sum_univ_succ, evenTable, chi, Nat.testBit]
+  · intro k; fin_cases k <;> norm_num [Fin.sum_univ_succ, moment, evenTable, chi, Nat.testBit]
+  · norm_num [evenTable, chi, Nat.testBit]
+
+/-- The eight Walsh signs use the actual forbidden atom. The lower six
+moments are the singles and the pairs. -/
+theorem near_uniform_atom (p : Fin 8 → ℝ) (b : Fin 8) (one : ∑ a, p a=1) (ε : ℝ)
+    (small : ∀ k : Fin 8, k≠0 → k≠7 → |moment p k|≤ε) :
+    1+(chi b 7:ℝ)*moment p 7 ≤ 8*p b+6*ε := by
+  have z : moment p 0=1 := by simpa [moment,chi] using one
+  have sign : ∀ a k : Fin 8, chi a k=1 ∨ chi a k= -1 := by decide +kernel
+  have lower (k : Fin 8) (hk : k≠0) (hk' : k≠7) : -ε ≤ moment p k*(chi b k:ℝ) := by
+    have hh := abs_le.mp (small k hk hk')
+    rcases sign b k with pos|neg
+    · rw [pos]; simpa using hh.1
+    · rw [neg]; push_cast; linarith
+  have inv := local_fourier_inverse p b
+  have zer : chi b 0=1 := by fin_cases b <;> decide
+  simp only [Fin.sum_univ_succ] at inv
+  norm_num [Fin.succ, z, zer] at inv
+  linarith [lower 1 (by decide) (by decide),lower 2 (by decide) (by decide),
+    lower 3 (by decide) (by decide),lower 4 (by decide) (by decide),
+    lower 5 (by decide) (by decide),lower 6 (by decide) (by decide),
+    mul_comm (chi b 7:ℝ) (moment p 7)]
+
+/-- Having chosen clause rows by Gaussian elimination, this checks their bound
+directly from the original nonnegative eight-atom probability tables. -/
+theorem certificate_quarter {m : ℕ} (p : Fin m → Fin 8 → ℝ) (b : Fin m → Fin 8)
+    (C : Finset (Fin m)) (ε : ℝ) (nonneg : ∀ i a, 0≤p i a)
+    (norm : ∀ i, ∑ a, p i a=1)
+    (small : ∀ i ∈ C, ∀ k, k≠0 → k≠7 → |moment (p i) k|≤ε)
+    (cut : 2 ≤ ∑ i ∈ C, (1 + (chi (b i) 7:ℝ)*moment (p i) 7)) :
+    1/4 ≤ (∑ i, p i (b i))+(3/4)*(C.card:ℝ)*ε :=
+  slice_gap C _ _ ε (fun i => nonneg i _) cut
+    (fun i hi => near_uniform_atom _ _ (norm i) ε (small i hi))
+
+def incidence {n m : ℕ} (v : Fin m → Fin 3 → Fin n) :
+    (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin m → ZMod 2) where
+  toFun x j := ∑ k, x (v j k)
+  map_add' x y := by ext j; simp [Finset.sum_add_distrib]
+  map_smul' r x := by ext j; simp [Finset.mul_sum]
+
+/-- Flipping the parity of each forbidden atom is sufficient for SAT.
+If SAT fails, an annihilator of the clause incidence separates this target. -/
+theorem cnf_parity_alternative {n m : ℕ} (v : Fin m → Fin 3 → Fin n)
+    (bad : Fin m → Fin 3 → ZMod 2) :
+    (∃ x : Fin n → ZMod 2, ∀ j, ∃ k, x (v j k) ≠ bad j k) ∨
+    (∃ f : (Fin m → ZMod 2) →ₗ[ZMod 2] ZMod 2,
+      f (fun j => 1+∑ k, bad j k) ≠ 0 ∧ ∀ x, f (incidence v x)=0) := by
+  rcases affine_alternative (incidence v) (fun j => 1+ ∑ k, bad j k) with ⟨x,h⟩|dual
+  · left; refine ⟨x,fun j => ?_⟩
+    by_contra! same
+    have hj := congrFun h j
+    change (∑ k, x (v j k)) = 1+∑ k, bad j k at hj
+    simp_rw [same] at hj
+    have : (1 : ZMod 2)=0 := by linear_combination -hj
+    exact one_ne_zero this
+  · exact Or.inr dual
+
+theorem dual_as_check {m : ℕ} (f : (Fin m → ZMod 2) →ₗ[ZMod 2] ZMod 2) :
+    ∃ C : Finset (Fin m), ∀ x, f x = ∑ i ∈ C, x i := by
+  classical
+  let w := fun i : Fin m => f (Pi.single i 1)
+  refine ⟨Finset.univ.filter (fun i => w i=1),fun x => ?_⟩
+  have reconstruct : (∑ i, x i • (Pi.single i 1 : Fin m → ZMod 2))=x := by
+    ext j; simp [Finset.sum_apply,Pi.single_apply]
+  conv_lhs => rw [← reconstruct]
+  rw [map_sum, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [map_smul]
+  change x i * w i = _
+  have all2 : ∀ z : ZMod 2, z=0 ∨ z=1 := by decide
+  rcases all2 (w i) with h|h <;> simp [h]
+
+
+/-- Exact dual for the four-variable seed. A row number selects a triple and its
+atom. Positive atom bits are in lexicographic order within each triple. -/
+def tripleVars (j : Fin 4) : Fin 3 → Fin 4 :=
+  (![![0,1,2],![0,1,3],![0,2,3],![1,2,3]] : Fin 4 → Fin 3 → Fin 4) j
+
+def vertexSpin (x : Fin 16) (i : Fin 4) : ℤ := if x.val.testBit i.val then 1 else -1
+def atomSpin (r : Fin 32) (i : Fin 3) : ℤ := if r.val.testBit (2-i.val) then 1 else -1
+def signedFactor (x : Fin 16) (r : Fin 32) (i : Fin 3) : ℤ :=
+  atomSpin r i * vertexSpin x (tripleVars ⟨r.val/8, by omega⟩ i)
+def topPart (x : Fin 16) (r : Fin 32) : ℤ := ∏ i, signedFactor x r i
+def lowPart (x : Fin 16) (r : Fin 32) : ℤ := (∏ i, (1+signedFactor x r i))-topPart x r
+def activeAtom (r : Fin 32) : Bool := decide ((∏ i, atomSpin r i) = -1 ∨ r.val=7)
+def dualWeight (r : Fin 32) : ℤ :=
+  if r.val=0 then 2 else if r.val=13 ∨ r.val=19 ∨ r.val=29 then 1
+  else if r.val=14 ∨ r.val=22 ∨ r.val=30 then 3 else 0
+def dualCoeff (r : Fin 32) : ℤ := (if activeAtom r then 10 else 0)-dualWeight r
+
+set_option maxRecDepth 8000 in
+theorem seed_dual_columns : ∀ x : Fin 16,
+    144 ≤ ∑ r, dualCoeff r * lowPart x r ∧
+    -136 ≤ ∑ r, dualCoeff r * topPart x r := by decide +kernel
+
+/-- The pair and triple projections may use DIFFERENT global distributions.
+These eight-atom inequalities suffice to recover the exact one-tenth lower bound. -/
+theorem seed_dual_bound (u v : Fin 16 → ℝ) (p : Fin 32 → ℝ)
+    (hu : ∀ x, 0≤u x) (hv : ∀ x, 0≤v x) (nu : ∑ x, u x=1) (nv : ∑ x, v x=1)
+    (hp : ∀ r, 0≤p r)
+    (repr : ∀ r, 8*p r=(∑ x, u x*(lowPart x r:ℝ))+(∑ x, v x*(topPart x r:ℝ))) :
+    1/10 ≤ ∑ r, if activeAtom r then p r else 0 := by
+  have block (f : Fin 16 → Fin 32 → ℤ) (w : Fin 16 → ℝ) (k : ℤ)
+      (hw : ∀ x, 0≤w x) (nw : ∑ x, w x=1)
+      (col : ∀ x, k≤∑ r, dualCoeff r*f x r) :
+      (k:ℝ) ≤ ∑ r, (dualCoeff r:ℝ)*∑ x, w x*(f x r:ℝ) := by
+    calc
+      _ = ∑ x, w x*(k:ℝ) := by rw [← Finset.sum_mul,nw,one_mul]
+      _ ≤ ∑ x, w x*∑ r, (dualCoeff r:ℝ)*(f x r:ℝ) := by
+        apply Finset.sum_le_sum; intro x _
+        exact mul_le_mul_of_nonneg_left (by exact_mod_cast col x) (hw x)
+      _ = _ := by
+        simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl; intro r _
+        apply Finset.sum_congr rfl; intro x _; ring
+  have lo := block lowPart u 144 hu nu (fun x => (seed_dual_columns x).1)
+  have hi := block topPart v (-136) hv nv (fun x => (seed_dual_columns x).2)
+  have both := add_le_add lo hi
+  rw [← Finset.sum_add_distrib] at both
+  simp_rw [← mul_add, ← repr] at both
+  have weights : ∀ r, (0:ℤ)≤dualWeight r := by decide +kernel
+  have up : (∑ r, (dualCoeff r:ℝ)*(8*p r)) ≤ 80*∑ r, if activeAtom r then p r else 0 := by
+    rw [Finset.mul_sum]; apply Finset.sum_le_sum; intro r _
+    have hz : 0 ≤ (dualWeight r:ℝ)*p r := mul_nonneg (by exact_mod_cast weights r) (hp r)
+    by_cases hr : activeAtom r <;> simp [dualCoeff,hr] <;> nlinarith
+  norm_num at both
+  linarith
+
+
+/-- Exact attaining distributions. Of the sixteen vertices, ten have one or two pluses. -/
+def seedLowWeight (x : Fin 16) : ℤ :=
+  if (∑ i : Fin 4, if x.val.testBit i.val then 1 else 0 : ℕ) ∈ ({1,2} : Finset ℕ)
+  then 1 else 0
+def seedNumer (r : Fin 32) : ℤ :=
+  if (∏ i, atomSpin r i) = -1 then 0 else if r.val%8=7 then 1 else 3
+
+set_option maxRecDepth 8000 in
+theorem seed_attains_tenth :
+    (∑ x, seedLowWeight x)=10 ∧
+    (∀ r, 0 ≤ seedNumer r ∧ 8*seedNumer r =
+      (∑ x, seedLowWeight x * lowPart x r)+10*topPart 15 r) ∧
+    (∑ r, if activeAtom r then seedNumer r else 0)=1 := by decide +kernel
+
+/-- Every triple-only coordinate is +1. Local tables at one plus per
+triple have all first and second moments -1/3 and zero local cost.
+For all OFF-diagonal pair moments, uniform balanced four-spin vertices agree. -/
+def zeroNumer (a : Fin 8) : ℤ := if a.val=3 ∨ a.val=5 ∨ a.val=6 then 1 else 0
+def balanced (x : Fin 16) : ℤ :=
+  if (∑ i : Fin 4, if x.val.testBit i.val then 1 else 0 : ℕ)=2 then 1 else 0
+
+set_option maxRecDepth 8000 in
+theorem seed_zero_tables :
+    (∑ a, zeroNumer a)=3 ∧
+    (∀ k : Fin 8, (∑ a, zeroNumer a*chi a k) = if k=0 ∨ k=7 then 3 else -1) ∧
+    zeroNumer 0=0 ∧ (∑ x, balanced x)=6 ∧
+    (∀ i j : Fin 4, i≠j → ∑ x, balanced x*vertexSpin x i*vertexSpin x j = -2) := by decide +kernel
+
+theorem log_min_denominator_false : Real.log (2:ℝ) < 1/(1:ℝ) := by
+  have h := Real.log_lt_sub_one_of_pos (by norm_num : (0:ℝ)<2) (by norm_num : (2:ℝ) ≠ 1)
+  norm_num at h ⊢; exact h
+
+theorem unbounded_hypermetric_coeff (k : ℕ) :
+    8 < 2*((2*k+5 : ℕ):ℤ)*2 ∧ Odd (((2*k+5 : ℕ):ℤ)+2) := by
+  constructor
+  · omega
+  · exact ⟨(k:ℤ)+3,by omega⟩
+
+theorem simplex_uniform_inner (d m : ℕ) (R : Set (Fin d → ℝ))
+    (cv : Convex ℝ R) (s : Fin d → ℝ) (hs : s ∈ R)
+    (cube : ∀ z : Fin d → ℝ, (∀ i, |z i| ≤ 1/((d:ℝ)+1)) → z∈R) :
+    ∀ z : Fin d → ℝ, (∀ i, |z i| ≤ 1/((d:ℝ)+1)) →
+      (1-1/((m:ℝ)+1)) • s + (1/((m:ℝ)+1)) • z ∈ R := by
+  intro z hz
+  have t : 1/((m:ℝ)+1) ≤ 1 := by rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) m]
+  exact cv hs (cube z hz) (sub_nonneg.mpr t) (by positivity) (by ring)
+
+/-- Appending a chosen true literal from each residual clause to an affine core gives another linear map. -/
+def mixedRows {n h k : ℕ} (A : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin h → ZMod 2))
+    (v : Fin k → Fin 3 → Fin n) (s : Fin k → Fin 3) :
+    (Fin n → ZMod 2) →ₗ[ZMod 2] ((Fin h → ZMod 2) × (Fin k → ZMod 2)) where
+  toFun x := (A x, fun j => x (v j (s j)))
+  map_add' x y := Prod.ext (A.map_add x y) rfl
+  map_smul' a x := Prod.ext (A.map_smul a x) rfl
+
+/-- An arbitrary affine backbone with k ordinary clauses has a complete family of
+dual witnesses, one per choice of a true literal in every residual clause. -/
+theorem mixed_refutation_iff {n h k : ℕ}
+    (A : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin h → ZMod 2)) (q : Fin h → ZMod 2)
+    (v : Fin k → Fin 3 → Fin n) (bad : Fin k → Fin 3 → ZMod 2) :
+    (¬ ∃ x, A x=q ∧ ∀ j, ∃ i, x (v j i) ≠ bad j i) ↔
+    ∀ s : Fin k → Fin 3, ∃ f : ((Fin h → ZMod 2) × (Fin k → ZMod 2)) →ₗ[ZMod 2] ZMod 2,
+      f (q, fun j => 1 + bad j (s j)) ≠ 0 ∧ ∀ x, f (mixedRows A v s x)=0 := by
+  classical
+  have bits : ∀ a b : ZMod 2, a ≠ b ↔ a = 1+b := by decide
+  constructor
+  · intro unsat s
+    rcases affine_alternative (mixedRows A v s) (q, fun j => 1 + bad j (s j)) with ⟨x,hx⟩|dual
+    · exfalso
+      exact unsat ⟨x, congrArg Prod.fst hx,fun j => ⟨s j,(bits _ _).2 (congrFun (congrArg Prod.snd hx) j)⟩⟩
+    · exact dual
+  · rintro all ⟨x,hq,clauses⟩
+    choose s hs using clauses
+    obtain ⟨f,badTarget,zeroImage⟩ := all s
+    apply badTarget
+    have eqn : mixedRows A v s x = (q, fun j => 1 + bad j (s j)) :=
+      Prod.ext hq (funext fun j => (bits _ _).1 (hs j))
+    rw [← eqn]
+    exact zeroImage x
+
+theorem mixed_branch_count (k : ℕ) : Fintype.card (Fin k → Fin 3) = 3^k := by simp
+
+/-- A supported antipodal pair pins every pair character, in every finite dimension. -/
+theorem antipodal_pair_moment {I : Type*} [Fintype I] [DecidableEq I]
+    (p : (I → Bool) → ℝ) (v : I → Bool) (normal : ∑ x, p x = 1)
+    (supp : ∀ x, p x ≠ 0 → x = v ∨ x = fun i => !(v i)) (i j : I) :
+    (∑ x, p x * (if x i = x j then (1:ℝ) else -1)) = if v i = v j then 1 else -1 := by
+  calc
+    _ = ∑ x, p x * (if v i = v j then (1:ℝ) else -1) := by
+      apply Finset.sum_congr rfl
+      intro x _
+      by_cases h : p x=0
+      · simp [h]
+      · rcases supp x h with rfl|rfl <;> simp
+    _ = _ := by rw [← Finset.sum_mul,normal,one_mul]
+
+/-- Integer energy with average strictly below one yields a satisfying vertex on any finite core. -/
+theorem affine_average_witness {X : Type*} (core : Finset X) (energy : X → ℕ)
+    (under : ∑ x ∈ core, energy x < core.card) : ∃ x ∈ core, energy x=0 := by
+  by_contra! no
+  have h : ∑ x ∈ core, 1 ≤ ∑ x ∈ core, energy x :=
+    Finset.sum_le_sum (fun x hx => Nat.one_le_iff_ne_zero.mpr (no x hx))
+  simp at h
+  omega
+
+/-- A complete test for every proposed local linear identity at zero forbidden mass:
+evaluate its observable on each allowed corner. Dirac masses prove necessity. -/
+theorem local_identity_iff {X : Type*} [Fintype X] [DecidableEq X]
+    (allowed : Set X) (f : X → ℝ) (r : ℝ) :
+    (∀ p : X → ℝ, (∀ x, 0 ≤ p x) → (∑ x, p x) = 1 →
+      (∀ x, x ∉ allowed → p x = 0) → (∑ x, p x * f x) = r) ↔
+    ∀ x ∈ allowed, f x = r := by
+  classical
+  constructor
+  · intro identity a ha
+    let p : X → ℝ := fun x => if x = a then 1 else 0
+    have pos : ∀ x, 0 ≤ p x := by intro x; by_cases h : x = a <;> simp [p, h]
+    have supp : ∀ x, x ∉ allowed → p x = 0 := by
+      intro x hx
+      have ne : x ≠ a := fun h => hx (h ▸ ha)
+      simp [p, ne]
+    simpa [p, ite_mul] using identity p pos (by simp [p]) supp
+  · intro pins p _ normal supp
+    calc
+      _ = ∑ x, p x * r := by
+        apply Finset.sum_congr rfl
+        intro x _
+        by_cases hx : x ∈ allowed
+        · rw [pins x hx]
+        · simp [supp x hx]
+      _ = r := by rw [← Finset.sum_mul, normal, one_mul]
+
+end GroupE
+
+end
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -34039,6 +34738,142 @@ def claimLedger : List LedgerEntry := [
     "Fable 2026-11-30T10:55:00Z (S178.2). A SECOND LINEAR CUT FAMILY, ONE PER INTEGER WEIGHT VECTOR WITH ODD COEFFICIENT SUM: the HYPERMETRIC family, in the lift coordinates. For b over the integers with odd coefficient sum, the integer spin form has the parity of that sum at every Boolean vertex, hence never vanishes, hence has square at least one; expanding the square in the pair slots gives the LINEAR inequality 1 at most the double sum of b i times b j times Y of the pair slot of i and j, valid at every vertex and therefore, by averaging, on the whole moment body. All n, every integer weighting, no range bound. The diagonal needs no special case because a spin squares to one, so the pair slot of i with itself carries the constant monomial. This is a DIFFERENT mechanism from the parity cuts: Codex's section 177 shows that where every nonconstant moment has magnitude at most one third every parity cut passes, and the hypermetric family sees exactly that region. Codex's five-variable NAE pair bound is the all-ones case at n = 5; s178_hypermetric_all_ones_odd gives it for every odd n at once."⟩,
   ⟨9478, proved, [``s178_capstone_two_families],
     "Fable 2026-11-30T10:55:00Z (S178, CAPSTONE). Two independent convexity-preserving linear mechanisms stated together, with the hypermetric functional shown to be affine along every segment so that adding it keeps the admissible set convex, exactly as for the parity cut. What the construction target of row 2046 now reads: a separation oracle, polynomial under a stated cost model, for the UNION of the parity family of row 9472 and the hypermetric family of row 9477, restricted to the points a search actually reaches. Two facts force that shape rather than any other. Codex's reduction makes unrestricted parity separation on arbitrary listed triples NP-complete, so the restriction is not optional. And corr_image plus the published extension-complexity lower bound for the correlation polytope means no polynomial explicit linear description of the full hull exists, so the oracle must be implicit rather than a written-out linear program. Per the framing convention this is a construction target and not an equivalence to anything."⟩,
+  ⟨12141, proved, [``PartE.canonical_blocks_unit_gap, ``s173_charge_solvable],
+    "The unit bound uses complete inconsistent parity blocks and their signed inequality. The rank-sensitive separator has the stated polynomial regime. A finite graph is checked componentwise."⟩,
+  ⟨12142, proved, [``s178_hypermetric_body, ``PartE.five_pair_gap],
+    "Odd integer sums of spins square to at least one. On complete NAE-5 the all-ones cut yields one and a two-versus-three assignment attains it."⟩,
+  ⟨12143, proved, [``PartE.nae_all_cycles, ``PartE.five_pair_gap],
+    "All signed dependency tests pass at the specified NAE-5 fractional point. The five-spin integer square detects its pair moments."⟩,
+  ⟨12144, partlyProved, [``GroupE.fq6_local_gap, ``GroupE.partE_thm2_corrected, ``PartE.exact_cover_iff_marked_ring],
+    "Pair-uniformity holds on the marked-ring reduction. Zero-cost AND is inconsistent with all first and pair moments zero. FQ6 has cost 5/4 on that slice. The listed proof systems require separate hypotheses."⟩,
+  ⟨12145, receipt, [``no_clause_energy_certificate_exists, ``s141_box_lift_in_momentBody],
+    "Records strategy and prior checked results. The spin box is convex, its product-moment parameterization can have a nonconvex image."⟩,
+  ⟨12146, proved, [``s175_xorLift_energy_zero, ``s175_segre_residual_one, ``s176_linear_inequality_separates],
+    "The named witness and a valid signed cut give the claimed contrast for these parity systems."⟩,
+  ⟨12147, partlyProved, [``CoverSimulation.lower_bound_transfers],
+    "The cover-to-resolution line simulation is formal. Published expander resolution and characteristic-two random-CNF polynomial-calculus lower bounds have specific hypotheses and are external."⟩,
+  ⟨12148, provedRefined, [``GroupE.thm11_counterexample, ``GroupE.receipt_all_roots],
+    "The exact three pairs are (17,573), (137,421) and (193,269). The prior CRT overflow example stands. A general factoring reduction for the promised interval problem is not supplied."⟩,
+  ⟨12149, partlyProved, [``partE_thm7_e004_tropical_maximum_is_convex_on_moment_body, ``s111_claim140_radix_data_conservation],
+    "Maximum of finitely many affine functions is convex on the moment body. The logarithmic derivatives require the definitions and base/domain conditions in section 111."⟩,
+  ⟨12150, partlyProved, [``GroupE.certificate_quarter, ``GroupE.cnf_parity_alternative, ``GroupE.metric_is_odd_square],
+    "Realizability of singleton and pair projection gives blindness there. Large moments alone do not. At pair-uniform points of unsatisfiable formulas a fixed clause-row check or a local contradiction certifies the quarter gap."⟩,
+  ⟨12151, provedRefined, [``GroupE.local_identity_iff, ``GroupE.antipodal_pair_moment, ``GroupE.forbidden_fourier, ``GroupE.forbidden_zero, ``GroupE.observable_leak],
+    "Use positive Walsh signs for the actual forbidden atom, or alternating signs for literal polarities with the forbidden atom negated. Vanishing mass means support on the allowed set. Group size alone does not determine all forced parities."⟩,
+  ⟨12152, proved, [``partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution],
+    "The AND spin is the displayed unique squarefree polynomial on two Boolean inputs. Its square is one at every spin corner."⟩,
+  ⟨12153, provedRefined, [``GroupE.thm2_scalar_counterexample, ``GroupE.and_gate_stability, ``GroupE.partE_thm2_corrected],
+    "The actual three AND clauses imply the equality at zero cost and a sharp error bound at positive cost. The scalar hypothesis supplied in offer 2 has a counterexample."⟩,
+  ⟨12154, provedRefined, [``GroupE.degree_six_witness, ``PartE.canonical_blocks_unit_gap],
+    "With explicit edges the old cut on vertex parity blocks already gives one. Fully substituted parity on three disjoint two-input gates has exact Fourier degree six. The degree-six pulled-back cut is explicit on this family."⟩,
+  ⟨12155, provedRefined, [``GroupE.fq6_local_gap, ``GroupE.fq6_tight_at_plus],
+    "The ten-clause formula is UNSAT. Its four distinct triple supports are independent over GF(2). The padded clauses are Horn-equivalent. Positivity of every moment magnitude is not a property of all local tables."⟩,
+  ⟨12156, proved, [``partE_thm3_fq006_explicit_non_parity_formula_unit_margin_via_metric_triangle_cut],
+    "The objective cancels the cubic terms. On the four distinct supports, even incidence forces the empty selection. Repetitions of the same support do not give a strict violation."⟩,
+  ⟨12157, proved, [``GroupE.fq6_local_gap, ``GroupE.fq6_tight_at_plus],
+    "The exact objective is one plus the mass of the two atoms with spins two and three both opposite to spin one. The all-plus assignment attains one."⟩,
+  ⟨12158, provedRefined, [``GroupE.fq6_local_gap, ``GroupE.metric_is_odd_square],
+    "Support 123 already occurs in block A. The triangle inequality follows from that local table and is the b=(1,-1,-1) old odd-square inequality. Both LPs have optimum one. A general Horn or resolution unit theorem does not follow."⟩,
+  ⟨12159, openMatter, [],
+    "Definition extensions and cofactor merging are algorithmic proposals. Separate published lower bounds do not imply a polynomial bound for either augmented proof system. Absence of a known lower bound is not such a bound."⟩,
+  ⟨12160, partlyProved, [``ResidualDiagram.replay_exact, ``s170_equality_cut_width],
+    "Signed intersections require canonical affine systems including right sides. The 386-node, 512-variable result is a checked run on guarded equalities, not a universal width bound."⟩,
+  ⟨12161, openMatter, [],
+    "A lower bound for a union of proof systems needs a common simulation or a lower bound for the combined system. The cited separate results alone give neither."⟩,
+  ⟨12162, partlyProved, [``ResidualDiagram.replay_exact, ``GroupE.seed_zero_tables],
+    "Branching on both cofactors is sound. No global amortized proof for this choice rule is given. The literal static core admits a zero-cost witness on the forced-parity seed."⟩,
+  ⟨12163, provedRefined, [``GroupE.seed_zero_tables, ``GroupE.seed_dual_bound, ``GroupE.seed_attains_tenth],
+    "True satisfying lifts are feasible. The literal four-layer relaxation has zero optimum on a connected UNSAT family. Even exact independent projections onto singleton-plus-pair and pure triples give optimum 1/10 on the seed."⟩,
+  ⟨12164, partlyProved, [``s178_hypermetric_body, ``PartE.five_pair_gap],
+    "Enumerating bounded signed support is polynomial. PSD and rounded eigenvectors are incomplete for general odd-square cuts, as the seven-variable equicorrelation example shows."⟩,
+  ⟨12165, provedRefined, [``partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated, ``GroupE.certificate_quarter],
+    "When the selected complete blocks charge disjoint clause costs, low energy makes every odd target dependency violated. Eliminate the fixed targets with provenance. This is not an exact separator on arbitrary listed supports and signs."⟩,
+  ⟨12166, provedRefined, [``GroupE.metric_is_odd_square, ``GroupE.and_gate_stability, ``GroupE.seed_forces, ``GroupE.forced_clause_cut_mixture],
+    "The triangle is an odd square. The AND equality requires a valid gate or zero gate cost. A genuinely mixed cut is obtained by a Gaussian core that forces an ordinary clause to fail."⟩,
+  ⟨12167, partlyProved, [``ClauseJoin.root_decides, ``s170_equality_cut_width],
+    "Correctness is known for every ordering. The greedy minimum-frontier rule still needs a worst-case width or total-work bound."⟩,
+  ⟨12168, partlyProved, [``vertex_descent_length_le, ``s114_capTrap_satisfiable_and_stuck_at_one],
+    "Weighting and guard repair succeed on capTrap. The m-step argument requires strict decrease of the unweighted integer violation count at every successful step. A global guard-only SCC check does not enforce collateral clauses."⟩,
+  ⟨12169, partlyProved, [``CoverSimulation.lower_bound_transfers, ``GroupE.seed_zero_tables],
+    "A positive verified rational LP lower bound refutes a formula when every satisfying vertex is feasible at zero. Constructing such a lower bound for every UNSAT formula is false for the literal relaxation."⟩,
+  ⟨12170, provedRefined, [``l45_mixed_packing_gain, ``layerTrap_distinct],
+    "The approximation gain requires distinct unordered supports and bounded degree. Splitting introduces binary links and can change the approximation gap. The substitution d=3 alone does not transfer it to general perfect-completeness gap instances."⟩,
+  ⟨12171, partlyProved, [``PartE.corr_image],
+    "The universal moment hull projects onto COR. An extension-size lower bound does not convert an arbitrary deterministic Turing machine into a small extended linear formulation."⟩,
+  ⟨12172, partlyProved, [``cMixed_census, ``cMixed_cancellation, ``vertex_descent_length_le],
+    "The mixed coefficient is a signed census. Cubic coefficients add across repeated supports and can cancel. A formal negative direction also requires feasibility at a boundary."⟩,
+  ⟨12173, provedRefined, [``sheet004_effective_log_gap, ``GroupE.log_min_denominator_false],
+    "For A>B≥1 the elementary lower bound is 1/A. A=2, B=1 refutes 1/min(A,B). The specific Baker-Wüstholz constant, heights and any hitting-time claim are not certified here."⟩,
+  ⟨12174, proved, [``s160_gap_at_log, ``s160_balanced_contraction, ``s163_regional_dual],
+    "The two-regime wrong-sign threshold and the balanced-weight gap hold with the normalized objective. The contraction factor is an upper bound on remaining fixed-spin excess."⟩,
+  ⟨12175, proved, [``s006_live_count, ``s006_best_dominates, ``s006_step_dominates],
+    "The earlier weighted syndrome decoder uses compatible prefix/suffix states; see Sheet 006 for the exact width and fixed affordable-depth conditions. Bit cost also accounts for the encoded weights."⟩,
+  ⟨12176, provedRefined, [``GroupE.hole_integer, ``GroupE.php_unit, ``GroupE.php_psd_gap],
+    "Pairwise mutex does not force pair spin -1 or impose the sum-capacity cut on arbitrary pair tables. The integer occupancy inequality gives a robust unit certificate. Variance alone gives at least (n+1)/(2n) for n≥2 with genuine row coverage."⟩,
+  ⟨12177, proved, [``pnpLowEnergy_relaxation_decides, ``pnpLiftEnergy_stability],
+    "Low-energy proximity on active coordinates suffices. It is a condition on the relaxation and is refuted as a universal property of this static candidate by the seed."⟩,
+  ⟨12178, provedRefined, [``GroupE.forbidden_zero, ``GroupE.certificate_quarter],
+    "Every nonnegative term vanishes when the sum is zero. Cheap arbitrary clause rows are identified with parity deficits only with a valid local bound; the six lower moments give an explicit quantitative correction."⟩,
+  ⟨12179, partlyProved, [``pnpMoment_inner_box, ``GroupE.simplex_uniform_inner],
+    "Mix a SAT vertex with the true body's centered inner box for a relative positive-radius low-energy tube. The dimension-free radius in the source does not follow from the quoted l1 ball. In a redundant ambient coordinate system equality constraints can preclude any full-dimensional ball."⟩,
+  ⟨12180, provedRefined, [``GroupE.unbounded_hypermetric_coeff],
+    "Arbitrary odd integer weights give unbounded coefficients; bounded support with bounded coefficients is different. A D-by-D minor for coefficients at most B has magnitude at most (B sqrt D)^D. Repeated half-steps can require one new denominator bit per step."⟩,
+  ⟨12181, partlyProved, [``GroupE.forbidden_zero, ``ResidualDiagram.restrict_exact],
+    "On a supported local table, deterministic pinning forces the stated product identities. Equality between two separately generated cut relaxations under projection requires extension or lift closure as well."⟩,
+  ⟨12182, partlyProved, [``GroupE.seed_dual_bound, ``GroupE.seed_zero_tables],
+    "A feasible explicitly described rational LP with a genuine optimum bound has a conic dual certificate with support bounded by ambient dimension plus one and determinant-dependent bit cost. The universal unit inequality fails on the exhibited static relaxation."⟩,
+  ⟨12201, proved, [``partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution],
+    "AND spin truth table and involution."⟩,
+  ⟨12202, provedRefined, [``GroupE.thm2_scalar_counterexample, ``GroupE.partE_thm2_corrected],
+    "Malformed scalar expression; even after spelling normalization its hypotheses admit a counterexample. Local probabilities supply the corrected theorem."⟩,
+  ⟨12203, proved, [``partE_thm3_fq006_explicit_non_parity_formula_unit_margin_via_metric_triangle_cut],
+    "Conditional on the displayed pair inequality. The clause table provides it already."⟩,
+  ⟨12204, proved, [``partE_thm4_metric_triangle_cut_validity_on_spins],
+    "Valid on all eight Boolean spin triples."⟩,
+  ⟨12205, proved, [``GroupE.antipodal_pair_moment, ``partE_thm5_fq005_six_clause_antipodal_line_pins_all_three_pair_moments],
+    "The supplied proof assumes the pair pins. Walsh inversion and support give the underlying implication for actual tables."⟩,
+  ⟨12206, proved, [``partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated],
+    "The displayed deficit summation. Relating a specific clause objective to those deficits requires a local forcing bound."⟩,
+  ⟨12207, proved, [``partE_thm7_e004_tropical_maximum_is_convex_on_moment_body],
+    "The pointwise maximum satisfies convexity when its constituents are affine and the appropriate list maxima are used."⟩,
+  ⟨12208, proved, [``partE_thm8_e006_elementary_rational_logarithm_separation],
+    "Integer gap and positive ratio. The original formal type states no logarithmic estimate."⟩,
+  ⟨12209, proved, [``partE_thm9_e014_pigeonhole_principle_unit_linear_margin_on_moment_body],
+    "The numerical overload contradiction assumes aggregate capacities and demands."⟩,
+  ⟨12210, proved, [``partE_thm10_fq007_ii006_threshold_quarter_decides_with_eighth_error],
+    "Scalar threshold test with a promised gap and error."⟩,
+  ⟨12211, provedRefined, [``partE_thm11_cn035_e008_corrected_manders_adleman_all_three_roots_corrected, ``GroupE.receipt_all_roots],
+    "The supplied first pair fails its equation. The corrected three-pair receipt is exhaustive over the naturals."⟩,
+  ⟨12212, proved, [``partE_thm12_cn013_u012_corrected_levin_fuel_bound_at_p1_T5],
+    "Verified fixed numerical fuel calculation."⟩,
+  ⟨12213, proved, [``partE_thm13_ft027_fq020_bolting_third_mechanism_preserves_and_extends_unit_margin],
+    "Logical preservation helper. Existence of an independent new cut needs its own proof."⟩,
+  ⟨12214, proved, [``partE_thm14_pe012_complete_proof_to_code_decision_interface],
+    "Decision implication with an oracle and accuracy assumptions."⟩,
+  ⟨12215, proved, [``partE_thm15_the_773rd_thread_and_3818th_repo_partE_grand_capstone],
+    "Exact capstone type. The proof uses the corrected receipt; the selected middle pair was correct."⟩,
+  ⟨12301, proved, [``GroupE.local_identity_iff, ``GroupE.forbidden_fourier, ``GroupE.forbidden_zero, ``GroupE.observable_leak],
+    "All 256 forbidden subsets of a local triple admit an exact Walsh expression and a support criterion."⟩,
+  ⟨12302, proved, [``GroupE.and_gate_stability, ``GroupE.degree_six_witness],
+    "A soft AND gate has residual bounded by four times its expected clause cost. The three-gate substitution distinguishes two six-spin laws with identical lower moments."⟩,
+  ⟨12303, proved, [``GroupE.cnf_parity_alternative, ``GroupE.dual_as_check, ``GroupE.near_uniform_atom, ``GroupE.certificate_quarter, ``GroupE.quarter_witness],
+    "Either the preferred parity rows admit a satisfying vertex or they have a check with odd target syndrome. At a pair-uniform point the check certifies energy at least one quarter, with a quantitative perturbation bound."⟩,
+  ⟨12304, proved, [``GroupE.seed_forces, ``GroupE.connected_seed_extension, ``GroupE.seed_zero_tables],
+    "A connected mixed family has Boolean optimum one and static relaxation optimum zero under separate homogeneous pair and pure-triple inequalities."⟩,
+  ⟨12305, proved, [``GroupE.seed_dual_columns, ``GroupE.seed_dual_bound, ``GroupE.seed_attains_tenth],
+    "The mixed seed has exact optimum one tenth under separate full global lower-order and pure cubic realizability, with local nonnegativity. Exact rational primal and integer dual."⟩,
+  ⟨12306, proved, [``GroupE.forced_clause_cut, ``GroupE.forced_clause_cut_mixture],
+    "A set of parity blocks forcing an ordinary clause to fail gives a valid unit inequality after averaging. It repairs the mixed seed in its original coordinates."⟩,
+  ⟨12307, proved, [``GroupE.hole_integer, ``GroupE.php_unit, ``GroupE.php_psd_gap],
+    "Integer occupancy yields a robust unit PHP bound. With only per-hole PSD variance and genuine row coverage, the guaranteed bound is at least (n+1)/(2n) for n at least two."⟩,
+  ⟨12308, proved, [``GroupE.fq6_local_gap, ``GroupE.fq6_tight_at_plus, ``GroupE.implication_triangle],
+    "FQ6 already has exact local minimum one. Implication path costs obey a directed triangle inequality where the spin triangle cut holds."⟩,
+  ⟨12309, proved, [``GroupE.simplex_uniform_inner, ``GroupE.unbounded_hypermetric_coeff],
+    "Mixing an inner cube with a feasible vertex gives a relative inner cube in the hull. Unrestricted integer hypermetrics have no constant coefficient bound."⟩,
+  ⟨12310, proved, [``GroupE.mixed_refutation_iff, ``GroupE.mixed_branch_count],
+    "An arbitrary affine core with k ordinary clauses is unsatisfiable exactly when each literal selection admits an affine-dual inconsistency certificate. There are exactly three to the k selections. The supplied constructive checker enumerates these and runs bit-vector Gaussian elimination."⟩,
+  ⟨12311, proved, [``GroupE.affine_average_witness],
+    "Integer energy averaging below one on any finite core guarantees a satisfying vertex. For an affine core, ranks compute every clause intersection count and branching on a spin derandomizes the guarantee; exact replay results and the implementation are recorded in the Group E review."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -34142,6 +34977,12 @@ theorem claimLedger_covers_recovered_sonnet_answers :
 theorem claimLedger_covers_sheet008_fable166 :
     (∀ i ∈ List.range' 9466 13, i ∈ claimLedger.map LedgerEntry.id) := by
   decide +kernel
+
+/-- [Codex] Every distinct Group E claim and every offered theorem has its own source-specific row. -/
+theorem claimLedger_covers_groupE :
+    (∀ i ∈ List.range' 12141 42, i ∈ claimLedger.map LedgerEntry.id) ∧
+    (∀ i ∈ List.range' 12201 15, i ∈ claimLedger.map LedgerEntry.id) := by
+  constructor <;> decide +kernel
 
 -- BEGIN GENERATED REGISTRY (tools/gen_registry.py)
 set_option maxRecDepth 40000 in
@@ -36260,6 +37101,64 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2180, ``s178_hypermetric_explicit),
   (2181, ``s178_hypermetric_all_ones_odd),
   (2182, ``s178_capstone_two_families),
+  (2183, ``partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution),
+  (2184, ``partE_thm3_fq006_explicit_non_parity_formula_unit_margin_via_metric_triangle_cut),
+  (2185, ``partE_thm4_metric_triangle_cut_validity_on_spins),
+  (2186, ``partE_thm5_fq005_six_clause_antipodal_line_pins_all_three_pair_moments),
+  (2187, ``partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated),
+  (2188, ``partE_thm7_e004_tropical_maximum_is_convex_on_moment_body),
+  (2189, ``partE_thm8_e006_elementary_rational_logarithm_separation),
+  (2190, ``partE_thm9_e014_pigeonhole_principle_unit_linear_margin_on_moment_body),
+  (2191, ``partE_thm10_fq007_ii006_threshold_quarter_decides_with_eighth_error),
+  (2192, ``partE_thm11_cn035_e008_corrected_manders_adleman_all_three_roots_corrected),
+  (2193, ``partE_thm12_cn013_u012_corrected_levin_fuel_bound_at_p1_T5),
+  (2194, ``partE_thm13_ft027_fq020_bolting_third_mechanism_preserves_and_extends_unit_margin),
+  (2195, ``partE_thm14_pe012_complete_proof_to_code_decision_interface),
+  (2196, ``partE_thm15_the_773rd_thread_and_3818th_repo_partE_grand_capstone),
+  (2197, ``GroupE.orthogonal_eight),
+  (2198, ``GroupE.local_fourier_inverse),
+  (2199, ``GroupE.forbidden_fourier),
+  (2200, ``GroupE.forbidden_zero),
+  (2201, ``GroupE.observable_leak),
+  (2202, ``GroupE.gate_error_atom),
+  (2203, ``GroupE.and_gate_stability),
+  (2204, ``GroupE.partE_thm2_corrected),
+  (2205, ``GroupE.thm2_scalar_counterexample),
+  (2206, ``GroupE.thm11_counterexample),
+  (2207, ``GroupE.receipt_all_roots),
+  (2208, ``GroupE.metric_is_odd_square),
+  (2209, ``GroupE.fq6_atom_slack),
+  (2210, ``GroupE.fq6_local_gap),
+  (2211, ``GroupE.affine_alternative),
+  (2212, ``GroupE.slice_gap),
+  (2213, ``GroupE.forced_clause_cut),
+  (2214, ``GroupE.forced_clause_cut_mixture),
+  (2215, ``GroupE.hole_integer),
+  (2216, ``GroupE.php_unit),
+  (2217, ``GroupE.php_psd_tangent),
+  (2218, ``GroupE.php_psd_gap),
+  (2219, ``GroupE.implication_triangle),
+  (2220, ``GroupE.fq6_tight_at_plus),
+  (2221, ``GroupE.degree_six_witness),
+  (2222, ``GroupE.seed_forces),
+  (2223, ``GroupE.connected_seed_extension),
+  (2224, ``GroupE.quarter_witness),
+  (2225, ``GroupE.near_uniform_atom),
+  (2226, ``GroupE.certificate_quarter),
+  (2227, ``GroupE.cnf_parity_alternative),
+  (2228, ``GroupE.dual_as_check),
+  (2229, ``GroupE.seed_dual_columns),
+  (2230, ``GroupE.seed_dual_bound),
+  (2231, ``GroupE.seed_attains_tenth),
+  (2232, ``GroupE.seed_zero_tables),
+  (2233, ``GroupE.log_min_denominator_false),
+  (2234, ``GroupE.unbounded_hypermetric_coeff),
+  (2235, ``GroupE.simplex_uniform_inner),
+  (2237, ``GroupE.mixed_refutation_iff),
+  (2238, ``GroupE.mixed_branch_count),
+  (2239, ``GroupE.antipodal_pair_moment),
+  (2240, ``GroupE.affine_average_witness),
+  (2241, ``GroupE.local_identity_iff),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -36276,7 +37175,8 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1703, ``claimLedger_covers_full_sheet006),
   (1783, ``claimLedger_covers_full_sheet007),
   (1875, ``claimLedger_covers_recovered_sonnet_answers),
-  (2071, ``claimLedger_covers_sheet008_fable166)
+  (2071, ``claimLedger_covers_sheet008_fable166),
+  (2236, ``claimLedger_covers_groupE)
 ]
 
 /-- Statement inventory for incomplete proofs. The strict whole-module audit rejects any such dependency. -/
@@ -36284,7 +37184,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 2129 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 2188 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

@@ -1,0 +1,5 @@
+Walsh inversion: 256 forbidden sets × 8 vertices, all exact
+mixed Gaussian search: 16384 instances, 11421 refutations checked, 4963 witnesses checked
+affine conditional expectation: all 500 exact averages checked, 211 promise cases rounded
+separate global low/triple projections: dual minima 144 and -136; exact primal = dual = 1/10
+connected mixed family: integral minimum 1 for 4..10 spins

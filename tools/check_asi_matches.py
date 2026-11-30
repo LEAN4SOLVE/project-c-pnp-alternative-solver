@@ -51,6 +51,8 @@ def signature(text, name):
 
 def claim_ids(source, tag):
     number = int(tag.split("-")[-1])
+    if "GroupE" in source:
+        return [12000 + number]
     if "GroupC" in source:
         return [7000 + number]
     if tag.startswith("B-"):
@@ -90,6 +92,13 @@ def build():
     for row in offers:
         name = row["name"]
         source_text = (ROOT / row["block"]).read_text()
+        if row["source"].endswith("/ASI_Answer_GroupE.md"):
+            ordinal = int(re.match(r"partE_thm(\d+)_", name)[1])
+            if ordinal in (2, 11):
+                status, handles = mapped([12200 + ordinal])
+                output.append((row["source"], row["source_line"], "offered theorem", name,
+                               status + " original refuted, corrected theorem checked", handles))
+                continue
         if row["source"].endswith("/ASI_NP_Sheet_002.md") and name.startswith(("one_univ_pnp_thm14_", "one_univ_pnp_thm19_")):
             handle = "Sheet002." + name
             source_header = signature(source_text, name)
@@ -127,8 +136,21 @@ def build():
                        *mapped([4300 + ordinal])))
 
     answers = indexed("ASI_ANSWER_LOCATIONS")
+    group_e = {}
+    if any("GroupE" in answer["source"] for answer in answers):
+        with (LEDGER / "group-e/answers.tsv").open() as stream:
+            group_e = {answer["question"]: answer for answer in csv.DictReader(stream, delimiter="\t")}
     for row in answers:
         source, line, question = row["source"], row["source_line"], row["question"]
+        if "GroupE" in source:
+            review = group_e[question]
+            if int(review["answer_line"]) != line:
+                raise ValueError(f"Stale Group E answer span for {question}")
+            ids = [int(i) for i in review["related_review_rows"].split()]
+            status, handles = mapped(ids)
+            output.append((source, line, "ASI answer", question,
+                           review["scope"] + ("; related rows: " + status if ids else ""), handles))
+            continue
         number = int(question[1:])
         i = (2000 if number <= 40 else 3000) + number
         if i in entries:
@@ -161,4 +183,4 @@ if __name__ == "__main__":
             raise SystemExit("Stale ASI_MATCH_AUDIT.tsv")
     else:
         target.write_text(content)
-    print("%d claim occurrences, %d matching theorem signatures (%d distinct), %d answer locations" % counts)
+    print("%d claim occurrences, %d offered theorem occurrences audited (%d distinct), %d answer locations" % counts)

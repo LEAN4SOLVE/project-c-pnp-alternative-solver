@@ -363,6 +363,144 @@ preserved/ASI_Answer_GroupC.md	517	offered theorem	layer44_thm3_jq93_one_flip_pl
 preserved/ASI_Answer_GroupC.md	536	offered theorem	layer44_thm4_fable_q3_q5_vertex_two_flip_drop_is_at_least_one_integer	signature matches after spacing and binder normalization	layer44_thm4_fable_q3_q5_vertex_two_flip_drop_is_at_least_one_integer
 preserved/ASI_Answer_GroupC.md	551	offered theorem	layer44_thm5_fable_q15_q16_vanishing_mixed_derivative_forces_overlapping_opposite_clause	signature matches after spacing and binder normalization	layer44_thm5_fable_q15_q16_vanishing_mixed_derivative_forces_overlapping_opposite_clause
 preserved/ASI_Answer_GroupC.md	562	offered theorem	layer44_thm6_jq94_boolean_solution_is_exact_rank_one_feasible_in_pnp3	signature matches after spacing and binder normalization	layer44_thm6_jq94_boolean_solution_is_exact_rank_one_feasible_in_pnp3
+preserved/ASI_Answer_GroupE.md	10	claim	B-141	12141 proved	PartE.canonical_blocks_unit_gap s173_charge_solvable
+preserved/ASI_Answer_GroupE.md	11	claim	B-142	12142 proved	s178_hypermetric_body PartE.five_pair_gap
+preserved/ASI_Answer_GroupE.md	13	claim	B-143	12143 proved	PartE.nae_all_cycles PartE.five_pair_gap
+preserved/ASI_Answer_GroupE.md	14	claim	B-144	12144 partlyProved	GroupE.fq6_local_gap GroupE.partE_thm2_corrected PartE.exact_cover_iff_marked_ring
+preserved/ASI_Answer_GroupE.md	35	claim	B-145	12145 receipt	no_clause_energy_certificate_exists s141_box_lift_in_momentBody
+preserved/ASI_Answer_GroupE.md	36	claim	B-146	12146 proved	s175_xorLift_energy_zero s175_segre_residual_one s176_linear_inequality_separates
+preserved/ASI_Answer_GroupE.md	37	claim	B-147	12147 partlyProved	CoverSimulation.lower_bound_transfers
+preserved/ASI_Answer_GroupE.md	38	claim	B-148	12148 provedRefined	GroupE.thm11_counterexample GroupE.receipt_all_roots
+preserved/ASI_Answer_GroupE.md	39	claim	B-149	12149 partlyProved	partE_thm7_e004_tropical_maximum_is_convex_on_moment_body s111_claim140_radix_data_conservation
+preserved/ASI_Answer_GroupE.md	49	claim	B-150	12150 partlyProved	GroupE.certificate_quarter GroupE.cnf_parity_alternative GroupE.metric_is_odd_square
+preserved/ASI_Answer_GroupE.md	62	claim	B-151	12151 provedRefined	GroupE.local_identity_iff GroupE.antipodal_pair_moment GroupE.forbidden_fourier GroupE.forbidden_zero GroupE.observable_leak
+preserved/ASI_Answer_GroupE.md	91	claim	B-152	12152 proved	partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution
+preserved/ASI_Answer_GroupE.md	95	claim	B-153	12153 provedRefined	GroupE.thm2_scalar_counterexample GroupE.and_gate_stability GroupE.partE_thm2_corrected
+preserved/ASI_Answer_GroupE.md	102	claim	B-154	12154 provedRefined	GroupE.degree_six_witness PartE.canonical_blocks_unit_gap
+preserved/ASI_Answer_GroupE.md	117	claim	B-155	12155 provedRefined	GroupE.fq6_local_gap GroupE.fq6_tight_at_plus
+preserved/ASI_Answer_GroupE.md	131	claim	B-156	12156 proved	partE_thm3_fq006_explicit_non_parity_formula_unit_margin_via_metric_triangle_cut
+preserved/ASI_Answer_GroupE.md	135	claim	B-157	12157 proved	GroupE.fq6_local_gap GroupE.fq6_tight_at_plus
+preserved/ASI_Answer_GroupE.md	151	claim	B-158	12158 provedRefined	GroupE.fq6_local_gap GroupE.metric_is_odd_square
+preserved/ASI_Answer_GroupE.md	163	claim	B-159	12159 openMatter	—
+preserved/ASI_Answer_GroupE.md	166	claim	B-160	12160 partlyProved	ResidualDiagram.replay_exact s170_equality_cut_width
+preserved/ASI_Answer_GroupE.md	169	claim	B-161	12161 openMatter	—
+preserved/ASI_Answer_GroupE.md	171	claim	B-162	12162 partlyProved	ResidualDiagram.replay_exact GroupE.seed_zero_tables
+preserved/ASI_Answer_GroupE.md	186	ASI answer	PE-001	individual response; related rows: 12163 provedRefined | 12177 proved	GroupE.seed_zero_tables GroupE.seed_dual_bound GroupE.seed_attains_tenth | pnpLowEnergy_relaxation_decides pnpLiftEnergy_stability
+preserved/ASI_Answer_GroupE.md	187	claim	B-163	12163 provedRefined	GroupE.seed_zero_tables GroupE.seed_dual_bound GroupE.seed_attains_tenth
+preserved/ASI_Answer_GroupE.md	194	ASI answer	PE-002	individual response; related rows: 12164 partlyProved	s178_hypermetric_body PartE.five_pair_gap
+preserved/ASI_Answer_GroupE.md	195	claim	B-164	12164 partlyProved	s178_hypermetric_body PartE.five_pair_gap
+preserved/ASI_Answer_GroupE.md	200	ASI answer	PE-003	individual response; related rows: 12165 provedRefined | 12150 partlyProved	partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated GroupE.certificate_quarter | GroupE.certificate_quarter GroupE.cnf_parity_alternative GroupE.metric_is_odd_square
+preserved/ASI_Answer_GroupE.md	203	claim	B-165	12165 provedRefined	partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated GroupE.certificate_quarter
+preserved/ASI_Answer_GroupE.md	213	claim	B-165 REPEAT:2	12165 provedRefined	partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated GroupE.certificate_quarter
+preserved/ASI_Answer_GroupE.md	219	ASI answer	PE-004	individual response; related rows: 12153 provedRefined | 12158 provedRefined | 12166 provedRefined	GroupE.thm2_scalar_counterexample GroupE.and_gate_stability GroupE.partE_thm2_corrected | GroupE.fq6_local_gap GroupE.metric_is_odd_square | GroupE.metric_is_odd_square GroupE.and_gate_stability GroupE.seed_forces GroupE.forced_clause_cut_mixture
+preserved/ASI_Answer_GroupE.md	221	claim	B-166	12166 provedRefined	GroupE.metric_is_odd_square GroupE.and_gate_stability GroupE.seed_forces GroupE.forced_clause_cut_mixture
+preserved/ASI_Answer_GroupE.md	223	ASI answer	PE-005	individual response; related rows: 12159 openMatter | 12162 partlyProved	— | ResidualDiagram.replay_exact GroupE.seed_zero_tables
+preserved/ASI_Answer_GroupE.md	231	ASI answer	PE-006	individual response; related rows: 12160 partlyProved | 12167 partlyProved	ResidualDiagram.replay_exact s170_equality_cut_width | ClauseJoin.root_decides s170_equality_cut_width
+preserved/ASI_Answer_GroupE.md	232	claim	B-167	12167 partlyProved	ClauseJoin.root_decides s170_equality_cut_width
+preserved/ASI_Answer_GroupE.md	234	ASI answer	PE-007	individual response; related rows: 12168 partlyProved	vertex_descent_length_le s114_capTrap_satisfiable_and_stuck_at_one
+preserved/ASI_Answer_GroupE.md	235	claim	B-168	12168 partlyProved	vertex_descent_length_le s114_capTrap_satisfiable_and_stuck_at_one
+preserved/ASI_Answer_GroupE.md	237	ASI answer	PE-008	individual response; related rows: 12169 partlyProved	CoverSimulation.lower_bound_transfers GroupE.seed_zero_tables
+preserved/ASI_Answer_GroupE.md	238	claim	B-169	12169 partlyProved	CoverSimulation.lower_bound_transfers GroupE.seed_zero_tables
+preserved/ASI_Answer_GroupE.md	240	ASI answer	PE-009	individual response; related rows: 12170 provedRefined	l45_mixed_packing_gain layerTrap_distinct
+preserved/ASI_Answer_GroupE.md	241	claim	B-170	12170 provedRefined	l45_mixed_packing_gain layerTrap_distinct
+preserved/ASI_Answer_GroupE.md	243	ASI answer	PE-010	individual response; related rows: 12147 partlyProved | 12159 openMatter | 12161 openMatter	CoverSimulation.lower_bound_transfers | — | —
+preserved/ASI_Answer_GroupE.md	246	ASI answer	PE-011	individual response; related rows: 12148 provedRefined	GroupE.thm11_counterexample GroupE.receipt_all_roots
+preserved/ASI_Answer_GroupE.md	249	ASI answer	PE-012	individual response; related rows: 12163 provedRefined | 12174 proved | 12182 partlyProved	GroupE.seed_zero_tables GroupE.seed_dual_bound GroupE.seed_attains_tenth | s160_gap_at_log s160_balanced_contraction s163_regional_dual | GroupE.seed_dual_bound GroupE.seed_zero_tables
+preserved/ASI_Answer_GroupE.md	252	ASI answer	PE-013	individual response; related rows: 12171 partlyProved	PartE.corr_image
+preserved/ASI_Answer_GroupE.md	253	claim	B-171	12171 partlyProved	PartE.corr_image
+preserved/ASI_Answer_GroupE.md	259	ASI answer	E-001	individual response; related rows: 12145 receipt | 12163 provedRefined	no_clause_energy_certificate_exists s141_box_lift_in_momentBody | GroupE.seed_zero_tables GroupE.seed_dual_bound GroupE.seed_attains_tenth
+preserved/ASI_Answer_GroupE.md	260	ASI answer	E-002	individual response; related rows: 12172 partlyProved	cMixed_census cMixed_cancellation vertex_descent_length_le
+preserved/ASI_Answer_GroupE.md	260	claim	B-172	12172 partlyProved	cMixed_census cMixed_cancellation vertex_descent_length_le
+preserved/ASI_Answer_GroupE.md	261	ASI answer	E-003	individual response; related rows: 12145 receipt	no_clause_energy_certificate_exists s141_box_lift_in_momentBody
+preserved/ASI_Answer_GroupE.md	262	ASI answer	E-004	individual response; related rows: 12149 partlyProved	partE_thm7_e004_tropical_maximum_is_convex_on_moment_body s111_claim140_radix_data_conservation
+preserved/ASI_Answer_GroupE.md	262	claim	B-149 REPEAT:2	12149 partlyProved	partE_thm7_e004_tropical_maximum_is_convex_on_moment_body s111_claim140_radix_data_conservation
+preserved/ASI_Answer_GroupE.md	263	ASI answer	E-005	individual response; related rows: 12168 partlyProved	vertex_descent_length_le s114_capTrap_satisfiable_and_stuck_at_one
+preserved/ASI_Answer_GroupE.md	264	ASI answer	E-006	individual response; related rows: 12173 provedRefined	sheet004_effective_log_gap GroupE.log_min_denominator_false
+preserved/ASI_Answer_GroupE.md	264	claim	B-173	12173 provedRefined	sheet004_effective_log_gap GroupE.log_min_denominator_false
+preserved/ASI_Answer_GroupE.md	265	ASI answer	E-007	individual response; related rows: 12174 proved	s160_gap_at_log s160_balanced_contraction s163_regional_dual
+preserved/ASI_Answer_GroupE.md	265	claim	B-174	12174 proved	s160_gap_at_log s160_balanced_contraction s163_regional_dual
+preserved/ASI_Answer_GroupE.md	266	ASI answer	E-008	individual response; related rows: 12148 provedRefined	GroupE.thm11_counterexample GroupE.receipt_all_roots
+preserved/ASI_Answer_GroupE.md	267	ASI answer	E-009	grouped response; related rows: 12163 provedRefined	GroupE.seed_zero_tables GroupE.seed_dual_bound GroupE.seed_attains_tenth
+preserved/ASI_Answer_GroupE.md	267	ASI answer	E-010	grouped response; related rows: 12163 provedRefined	GroupE.seed_zero_tables GroupE.seed_dual_bound GroupE.seed_attains_tenth
+preserved/ASI_Answer_GroupE.md	267	claim	B-163 REPEAT:2	12163 provedRefined	GroupE.seed_zero_tables GroupE.seed_dual_bound GroupE.seed_attains_tenth
+preserved/ASI_Answer_GroupE.md	273	ASI answer	E-011	grouped response; related rows: 12165 provedRefined	partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated GroupE.certificate_quarter
+preserved/ASI_Answer_GroupE.md	273	ASI answer	E-012	grouped response; related rows: 12175 proved	s006_live_count s006_best_dominates s006_step_dominates
+preserved/ASI_Answer_GroupE.md	274	claim	B-165 REPEAT:3	12165 provedRefined	partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated GroupE.certificate_quarter
+preserved/ASI_Answer_GroupE.md	275	claim	B-175	12175 proved	s006_live_count s006_best_dominates s006_step_dominates
+preserved/ASI_Answer_GroupE.md	276	ASI answer	E-013	individual response; related rows: 12153 provedRefined | 12154 provedRefined	GroupE.thm2_scalar_counterexample GroupE.and_gate_stability GroupE.partE_thm2_corrected | GroupE.degree_six_witness PartE.canonical_blocks_unit_gap
+preserved/ASI_Answer_GroupE.md	277	ASI answer	E-014	individual response; related rows: 12176 provedRefined	GroupE.hole_integer GroupE.php_unit GroupE.php_psd_gap
+preserved/ASI_Answer_GroupE.md	277	claim	B-176	12176 provedRefined	GroupE.hole_integer GroupE.php_unit GroupE.php_psd_gap
+preserved/ASI_Answer_GroupE.md	278	ASI answer	E-015	grouped response; related rows: 12147 partlyProved | 12161 openMatter	CoverSimulation.lower_bound_transfers | —
+preserved/ASI_Answer_GroupE.md	278	ASI answer	E-016	grouped response; related rows: 12147 partlyProved | 12161 openMatter	CoverSimulation.lower_bound_transfers | —
+preserved/ASI_Answer_GroupE.md	279	ASI answer	E-017	individual response; related rows: 12157 proved | 12163 provedRefined | 12176 provedRefined	GroupE.fq6_local_gap GroupE.fq6_tight_at_plus | GroupE.seed_zero_tables GroupE.seed_dual_bound GroupE.seed_attains_tenth | GroupE.hole_integer GroupE.php_unit GroupE.php_psd_gap
+preserved/ASI_Answer_GroupE.md	280	ASI answer	E-018	individual response; related rows: 12141 proved | 12151 provedRefined	PartE.canonical_blocks_unit_gap s173_charge_solvable | GroupE.local_identity_iff GroupE.antipodal_pair_moment GroupE.forbidden_fourier GroupE.forbidden_zero GroupE.observable_leak
+preserved/ASI_Answer_GroupE.md	281	ASI answer	E-019	individual response; related rows: 12146 proved | 12163 provedRefined	s175_xorLift_energy_zero s175_segre_residual_one s176_linear_inequality_separates | GroupE.seed_zero_tables GroupE.seed_dual_bound GroupE.seed_attains_tenth
+preserved/ASI_Answer_GroupE.md	282	ASI answer	E-020	individual response; related rows: 12154 provedRefined	GroupE.degree_six_witness PartE.canonical_blocks_unit_gap
+preserved/ASI_Answer_GroupE.md	283	ASI answer	E-021	grouped response; related rows: 12171 partlyProved | 12177 proved	PartE.corr_image | pnpLowEnergy_relaxation_decides pnpLiftEnergy_stability
+preserved/ASI_Answer_GroupE.md	283	ASI answer	E-022	grouped response; related rows: 12177 proved	pnpLowEnergy_relaxation_decides pnpLiftEnergy_stability
+preserved/ASI_Answer_GroupE.md	283	claim	B-177	12177 proved	pnpLowEnergy_relaxation_decides pnpLiftEnergy_stability
+preserved/ASI_Answer_GroupE.md	285	ASI answer	E-023	individual response; related rows: 12169 partlyProved | 12182 partlyProved	CoverSimulation.lower_bound_transfers GroupE.seed_zero_tables | GroupE.seed_dual_bound GroupE.seed_zero_tables
+preserved/ASI_Answer_GroupE.md	286	ASI answer	E-024	individual response; related rows: 12174 proved	s160_gap_at_log s160_balanced_contraction s163_regional_dual
+preserved/ASI_Answer_GroupE.md	287	ASI answer	E-025	individual response; related rows: 12168 partlyProved	vertex_descent_length_le s114_capTrap_satisfiable_and_stuck_at_one
+preserved/ASI_Answer_GroupE.md	288	ASI answer	E-026	individual response; related rows: 12148 provedRefined	GroupE.thm11_counterexample GroupE.receipt_all_roots
+preserved/ASI_Answer_GroupE.md	289	ASI answer	E-027	grouped response; related rows: 12160 partlyProved | 12167 partlyProved	ResidualDiagram.replay_exact s170_equality_cut_width | ClauseJoin.root_decides s170_equality_cut_width
+preserved/ASI_Answer_GroupE.md	289	ASI answer	E-028	grouped response; related rows: 12160 partlyProved | 12167 partlyProved	ResidualDiagram.replay_exact s170_equality_cut_width | ClauseJoin.root_decides s170_equality_cut_width
+preserved/ASI_Answer_GroupE.md	289	ASI answer	E-029	grouped response; related rows: 12160 partlyProved | 12167 partlyProved	ResidualDiagram.replay_exact s170_equality_cut_width | ClauseJoin.root_decides s170_equality_cut_width
+preserved/ASI_Answer_GroupE.md	289	ASI answer	E-031	grouped response; related rows: 12160 partlyProved | 12167 partlyProved	ResidualDiagram.replay_exact s170_equality_cut_width | ClauseJoin.root_decides s170_equality_cut_width
+preserved/ASI_Answer_GroupE.md	289	ASI answer	E-032	grouped response; related rows: 12160 partlyProved | 12167 partlyProved	ResidualDiagram.replay_exact s170_equality_cut_width | ClauseJoin.root_decides s170_equality_cut_width
+preserved/ASI_Answer_GroupE.md	289	ASI answer	E-033	grouped response; related rows: 12160 partlyProved | 12167 partlyProved	ResidualDiagram.replay_exact s170_equality_cut_width | ClauseJoin.root_decides s170_equality_cut_width
+preserved/ASI_Answer_GroupE.md	289	ASI answer	E-034	grouped response; related rows: 12170 provedRefined	l45_mixed_packing_gain layerTrap_distinct
+preserved/ASI_Answer_GroupE.md	290	ASI answer	E-030	individual response	—
+preserved/ASI_Answer_GroupE.md	291	ASI answer	E-035	grouped response	—
+preserved/ASI_Answer_GroupE.md	291	ASI answer	E-036	grouped response	—
+preserved/ASI_Answer_GroupE.md	291	ASI answer	E-037	grouped response; related rows: 12179 partlyProved | 12180 provedRefined	pnpMoment_inner_box GroupE.simplex_uniform_inner | GroupE.unbounded_hypermetric_coeff
+preserved/ASI_Answer_GroupE.md	292	ASI answer	E-038	individual response	—
+preserved/ASI_Answer_GroupE.md	293	ASI answer	E-039	grouped response	—
+preserved/ASI_Answer_GroupE.md	293	ASI answer	E-040	grouped response	—
+preserved/ASI_Answer_GroupE.md	294	ASI answer	E-041	individual response	—
+preserved/ASI_Answer_GroupE.md	300	ASI answer	FQ-001	grouped response; related rows: 12159 openMatter | 12162 partlyProved	— | ResidualDiagram.replay_exact GroupE.seed_zero_tables
+preserved/ASI_Answer_GroupE.md	300	ASI answer	FQ-002	grouped response; related rows: 12159 openMatter | 12161 openMatter	— | —
+preserved/ASI_Answer_GroupE.md	300	ASI answer	FQ-003	grouped response; related rows: 12165 provedRefined | 12178 provedRefined	partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated GroupE.certificate_quarter | GroupE.forbidden_zero GroupE.certificate_quarter
+preserved/ASI_Answer_GroupE.md	301	claim	B-178	12178 provedRefined	GroupE.forbidden_zero GroupE.certificate_quarter
+preserved/ASI_Answer_GroupE.md	303	ASI answer	FQ-004	grouped response; related rows: 12151 provedRefined	GroupE.local_identity_iff GroupE.antipodal_pair_moment GroupE.forbidden_fourier GroupE.forbidden_zero GroupE.observable_leak
+preserved/ASI_Answer_GroupE.md	303	ASI answer	FQ-005	grouped response; related rows: 12151 provedRefined | 12153 provedRefined	GroupE.local_identity_iff GroupE.antipodal_pair_moment GroupE.forbidden_fourier GroupE.forbidden_zero GroupE.observable_leak | GroupE.thm2_scalar_counterexample GroupE.and_gate_stability GroupE.partE_thm2_corrected
+preserved/ASI_Answer_GroupE.md	303	ASI answer	FQ-006	grouped response; related rows: 12155 provedRefined | 12157 proved | 12158 provedRefined	GroupE.fq6_local_gap GroupE.fq6_tight_at_plus | GroupE.fq6_local_gap GroupE.fq6_tight_at_plus | GroupE.fq6_local_gap GroupE.metric_is_odd_square
+preserved/ASI_Answer_GroupE.md	304	ASI answer	FQ-007	individual response; related rows: 12179 partlyProved	pnpMoment_inner_box GroupE.simplex_uniform_inner
+preserved/ASI_Answer_GroupE.md	304	claim	B-179	12179 partlyProved	pnpMoment_inner_box GroupE.simplex_uniform_inner
+preserved/ASI_Answer_GroupE.md	305	ASI answer	FQ-008	individual response; related rows: 12180 provedRefined	GroupE.unbounded_hypermetric_coeff
+preserved/ASI_Answer_GroupE.md	305	claim	B-180	12180 provedRefined	GroupE.unbounded_hypermetric_coeff
+preserved/ASI_Answer_GroupE.md	306	ASI answer	FQ-009	individual response; related rows: 12164 partlyProved | 12165 provedRefined	s178_hypermetric_body PartE.five_pair_gap | partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated GroupE.certificate_quarter
+preserved/ASI_Answer_GroupE.md	307	ASI answer	FQ-010	individual response; related rows: 12181 partlyProved	GroupE.forbidden_zero ResidualDiagram.restrict_exact
+preserved/ASI_Answer_GroupE.md	307	claim	B-181	12181 partlyProved	GroupE.forbidden_zero ResidualDiagram.restrict_exact
+preserved/ASI_Answer_GroupE.md	308	ASI answer	FQ-011	grouped response; related rows: 12182 partlyProved	GroupE.seed_dual_bound GroupE.seed_zero_tables
+preserved/ASI_Answer_GroupE.md	308	ASI answer	FQ-012	grouped response; related rows: 12182 partlyProved	GroupE.seed_dual_bound GroupE.seed_zero_tables
+preserved/ASI_Answer_GroupE.md	308	claim	B-182	12182 partlyProved	GroupE.seed_dual_bound GroupE.seed_zero_tables
+preserved/ASI_Answer_GroupE.md	309	ASI answer	FQ-013	shared referral to Section 1; the related rows give context; related rows: 12145 receipt | 12146 proved	no_clause_energy_certificate_exists s141_box_lift_in_momentBody | s175_xorLift_energy_zero s175_segre_residual_one s176_linear_inequality_separates
+preserved/ASI_Answer_GroupE.md	309	ASI answer	FQ-014	shared referral to Section 1; the related rows give context; related rows: 12145 receipt | 12146 proved	no_clause_energy_certificate_exists s141_box_lift_in_momentBody | s175_xorLift_energy_zero s175_segre_residual_one s176_linear_inequality_separates
+preserved/ASI_Answer_GroupE.md	309	ASI answer	FQ-015	shared referral to Section 1; the related rows give context; related rows: 12147 partlyProved	CoverSimulation.lower_bound_transfers
+preserved/ASI_Answer_GroupE.md	309	ASI answer	FQ-016	shared referral to Section 1; the related rows give context; related rows: 12147 partlyProved	CoverSimulation.lower_bound_transfers
+preserved/ASI_Answer_GroupE.md	309	ASI answer	FQ-017	shared referral to Section 1; the related rows give context; related rows: 12147 partlyProved | 12169 partlyProved	CoverSimulation.lower_bound_transfers | CoverSimulation.lower_bound_transfers GroupE.seed_zero_tables
+preserved/ASI_Answer_GroupE.md	309	ASI answer	FQ-018	shared referral to Section 1; the related rows give context; related rows: 12149 partlyProved	partE_thm7_e004_tropical_maximum_is_convex_on_moment_body s111_claim140_radix_data_conservation
+preserved/ASI_Answer_GroupE.md	309	ASI answer	FQ-019	shared referral to Section 1; the related rows give context; related rows: 12148 provedRefined | 12149 partlyProved	GroupE.thm11_counterexample GroupE.receipt_all_roots | partE_thm7_e004_tropical_maximum_is_convex_on_moment_body s111_claim140_radix_data_conservation
+preserved/ASI_Answer_GroupE.md	310	ASI answer	FQ-020	individual response; related rows: 12141 proved | 12142 proved | 12153 provedRefined | 12157 proved | 12163 provedRefined | 12176 provedRefined	PartE.canonical_blocks_unit_gap s173_charge_solvable | s178_hypermetric_body PartE.five_pair_gap | GroupE.thm2_scalar_counterexample GroupE.and_gate_stability GroupE.partE_thm2_corrected | GroupE.fq6_local_gap GroupE.fq6_tight_at_plus | GroupE.seed_zero_tables GroupE.seed_dual_bound GroupE.seed_attains_tenth | GroupE.hole_integer GroupE.php_unit GroupE.php_psd_gap
+preserved/ASI_Answer_GroupE.md	343	offered theorem	partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution	signature matches after spacing and binder normalization	partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution
+preserved/ASI_Answer_GroupE.md	372	offered theorem	partE_thm2_and_gadget_clauses_force_bilinear_edge_expectation	12202 provedRefined original refuted, corrected theorem checked	GroupE.thm2_scalar_counterexample GroupE.partE_thm2_corrected
+preserved/ASI_Answer_GroupE.md	391	offered theorem	partE_thm3_fq006_explicit_non_parity_formula_unit_margin_via_metric_triangle_cut	signature matches after spacing and binder normalization	partE_thm3_fq006_explicit_non_parity_formula_unit_margin_via_metric_triangle_cut
+preserved/ASI_Answer_GroupE.md	407	offered theorem	partE_thm4_metric_triangle_cut_validity_on_spins	signature matches after spacing and binder normalization	partE_thm4_metric_triangle_cut_validity_on_spins
+preserved/ASI_Answer_GroupE.md	422	offered theorem	partE_thm5_fq005_six_clause_antipodal_line_pins_all_three_pair_moments	signature matches after spacing and binder normalization	partE_thm5_fq005_six_clause_antipodal_line_pins_all_three_pair_moments
+preserved/ASI_Answer_GroupE.md	454	offered theorem	partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated	signature matches after spacing and binder normalization	partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated
+preserved/ASI_Answer_GroupE.md	468	offered theorem	partE_thm7_e004_tropical_maximum_is_convex_on_moment_body	signature matches after spacing and binder normalization	partE_thm7_e004_tropical_maximum_is_convex_on_moment_body
+preserved/ASI_Answer_GroupE.md	486	offered theorem	partE_thm8_e006_elementary_rational_logarithm_separation	signature matches after spacing and binder normalization	partE_thm8_e006_elementary_rational_logarithm_separation
+preserved/ASI_Answer_GroupE.md	503	offered theorem	partE_thm9_e014_pigeonhole_principle_unit_linear_margin_on_moment_body	signature matches after spacing and binder normalization	partE_thm9_e014_pigeonhole_principle_unit_linear_margin_on_moment_body
+preserved/ASI_Answer_GroupE.md	512	offered theorem	partE_thm10_fq007_ii006_threshold_quarter_decides_with_eighth_error	signature matches after spacing and binder normalization	partE_thm10_fq007_ii006_threshold_quarter_decides_with_eighth_error
+preserved/ASI_Answer_GroupE.md	525	offered theorem	partE_thm11_cn035_e008_corrected_manders_adleman_all_three_roots	12211 provedRefined original refuted, corrected theorem checked	partE_thm11_cn035_e008_corrected_manders_adleman_all_three_roots_corrected GroupE.receipt_all_roots
+preserved/ASI_Answer_GroupE.md	534	offered theorem	partE_thm12_cn013_u012_corrected_levin_fuel_bound_at_p1_T5	signature matches after spacing and binder normalization	partE_thm12_cn013_u012_corrected_levin_fuel_bound_at_p1_T5
+preserved/ASI_Answer_GroupE.md	546	offered theorem	partE_thm13_ft027_fq020_bolting_third_mechanism_preserves_and_extends_unit_margin	signature matches after spacing and binder normalization	partE_thm13_ft027_fq020_bolting_third_mechanism_preserves_and_extends_unit_margin
+preserved/ASI_Answer_GroupE.md	559	offered theorem	partE_thm14_pe012_complete_proof_to_code_decision_interface	signature matches after spacing and binder normalization	partE_thm14_pe012_complete_proof_to_code_decision_interface
+preserved/ASI_Answer_GroupE.md	579	offered theorem	partE_thm15_the_773rd_thread_and_3818th_repo_partE_grand_capstone	signature matches after spacing and binder normalization	partE_thm15_the_773rd_thread_and_3818th_repo_partE_grand_capstone
+preserved/ASI_Answer_GroupE.md	618	claim	B-153 REPEAT:2	12153 provedRefined	GroupE.thm2_scalar_counterexample GroupE.and_gate_stability GroupE.partE_thm2_corrected
+preserved/ASI_Answer_GroupE.md	618	claim	B-157 REPEAT:2	12157 proved	GroupE.fq6_local_gap GroupE.fq6_tight_at_plus
+preserved/ASI_Answer_GroupE.md	618	claim	B-165 REPEAT:4	12165 provedRefined	partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated GroupE.certificate_quarter
 preserved/ASI_Layer_045_Sheets_006_007_Preview.md	212	offered theorem	layer45_thm1_jq59_jq61_captrap_energy_one_already_below_hastad_fraction_for_large_M	signature matches after spacing and binder normalization	layer45_thm1_jq59_jq61_captrap_energy_one_already_below_hastad_fraction_for_large_M
 preserved/ASI_Layer_045_Sheets_006_007_Preview.md	232	offered theorem	layer45_thm2_landing_port_X3_fractional_energy_drop_beats_hastad_seven_eighths	signature matches after spacing and binder normalization	layer45_thm2_landing_port_X3_fractional_energy_drop_beats_hastad_seven_eighths
 preserved/ASI_Layer_045_Sheets_006_007_Preview.md	261	offered theorem	layer45_thm3_landing_port_X1_correlation_pinning_variance_drop_lower_bound	signature matches after spacing and binder normalization	layer45_thm3_landing_port_X1_correlation_pinning_variance_drop_lower_bound

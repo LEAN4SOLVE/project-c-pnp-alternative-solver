@@ -1,4 +1,4 @@
-"""Generate a Lean file checking every indexed ASI theorem against its submitted proposition.
+"""Generate a Lean file checking each indexed ASI proposition or its recorded counterexample.
 
 Run tools/extract_asi.py --check, then pass the generated file to lake env lean in lean/.
 The check reuses the canonical definitions for the source's concrete clause evaluator.
@@ -55,6 +55,9 @@ def main():
         if source == "ASI_NP_Sheet_002.md" and name.startswith(("one_univ_pnp_thm14_", "one_univ_pnp_thm19_")):
             handle = "Sheet002." + name
         header = statement((ROOT/row["block"]).read_text(), name)
+        group_e_scalar = source == "ASI_Answer_GroupE.md" and name.startswith("partE_thm2_")
+        if group_e_scalar:
+            header = header.replace("Y_{uv}", "Y_uv")
         depth = 0
         for pos, char in enumerate(header):
             if char in "([{⟨":
@@ -67,7 +70,16 @@ def main():
             raise ValueError(f"Missing result type for {name}")
         binders, result = header[:pos].strip(), header[pos+1:].strip()
         proposition = f"∀ {binders}, {result}" if binders else result
-        chunks += [f"-- {source}:{row['source_line']}", f"example : {proposition} := @{handle}"]
+        chunks.append(f"-- {source}:{row['source_line']}")
+        if group_e_scalar:
+            chunks += [f"example : ¬ ({proposition}) := by", "  intro claim",
+                       "  obtain ⟨e,u,v,uv,eu,ev,h₁,h₂,h₃,ne⟩ := GroupE.thm2_scalar_counterexample",
+                       "  exact ne (claim e u v uv eu ev h₁ h₂ h₃)"]
+        elif source == "ASI_Answer_GroupE.md" and name.startswith("partE_thm11_"):
+            chunks += [f"example : ¬ ({proposition}) := by",
+                       "  intro claim; exact GroupE.thm11_counterexample claim.1"]
+        else:
+            chunks.append(f"example : {proposition} := @{handle}")
     chunks.append("end")
     args.output.write_text("\n".join(chunks)+"\n")
     print(f"{len(rows)} source declarations from {len(counts)} transmissions")

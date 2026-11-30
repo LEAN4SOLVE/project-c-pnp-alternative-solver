@@ -1,20 +1,20 @@
 # Claims ledger for the preserved ASI sheets and answer groups
 
-Generated 2026-11-30T11:40:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-30T11:22:00Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 578 |
-| partlyProved | 157 |
-| provedRefined | 97 |
-| receipt | 84 |
-| openMatter | 43 |
+| proved | 612 |
+| partlyProved | 172 |
+| provedRefined | 113 |
+| receipt | 85 |
+| openMatter | 45 |
 | definitionEncoded | 25 |
 | refuted | 24 |
-| **total entries** | **1008** |
+| **total entries** | **1076** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1639,6 +1639,89 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 9409 | `partlyProved` | `pnp_unified_thm14_single_reality_physical_to_clay_tm_composition`, `pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound`, `ClauseCover.pivot_pair_budget`, `ClauseCover.resolvent_budget` | Sheet 007, Gate C-09. Polynomial bounds compose given a uniform generator, bit-cost simulation and bounded run. The gate supplies no such complete solver implementation. For a supplied elimination order with at most w remaining neighbors per pivot, the algorithm tries at most 9^w pairs and generates at most 3^w distinct consistent resolvents per pivot. General uniform bit-cost hardware simulation remains open. |
 | 9410 | `partlyProved` | `pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone`, `s134_capstone_one_inverse_polynomial_scalar`, `s007_sat_iff_penalty`, `s156_checked_refutation_iff`, `s161_parity_regions` | Sheet 007, Gate C-10. The paths compose conditionally. An unconditional uniform polynomial SAT decider or a general lower bound remains open. A complete Boolean cover proof system and a direct parity rule now feed the normalized objective. A uniform polynomial-cost constructor deciding arbitrary 3-SAT remains open. |
 
+## Answer Group E tagged claims
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 12141 | `proved` | `PartE.canonical_blocks_unit_gap`, `s173_charge_solvable` | The unit bound uses complete inconsistent parity blocks and their signed inequality. The rank-sensitive separator has the stated polynomial regime. A finite graph is checked componentwise. |
+| 12142 | `proved` | `s178_hypermetric_body`, `PartE.five_pair_gap` | Odd integer sums of spins square to at least one. On complete NAE-5 the all-ones cut yields one and a two-versus-three assignment attains it. |
+| 12143 | `proved` | `PartE.nae_all_cycles`, `PartE.five_pair_gap` | All signed dependency tests pass at the specified NAE-5 fractional point. The five-spin integer square detects its pair moments. |
+| 12144 | `partlyProved` | `GroupE.fq6_local_gap`, `GroupE.partE_thm2_corrected`, `PartE.exact_cover_iff_marked_ring` | Pair-uniformity holds on the marked-ring reduction. Zero-cost AND is inconsistent with all first and pair moments zero. FQ6 has cost 5/4 on that slice. The listed proof systems require separate hypotheses. |
+| 12145 | `receipt` | `no_clause_energy_certificate_exists`, `s141_box_lift_in_momentBody` | Records strategy and prior checked results. The spin box is convex, its product-moment parameterization can have a nonconvex image. |
+| 12146 | `proved` | `s175_xorLift_energy_zero`, `s175_segre_residual_one`, `s176_linear_inequality_separates` | The named witness and a valid signed cut give the claimed contrast for these parity systems. |
+| 12147 | `partlyProved` | `CoverSimulation.lower_bound_transfers` | The cover-to-resolution line simulation is formal. Published expander resolution and characteristic-two random-CNF polynomial-calculus lower bounds have specific hypotheses and are external. |
+| 12148 | `provedRefined` | `GroupE.thm11_counterexample`, `GroupE.receipt_all_roots` | The exact three pairs are (17,573), (137,421) and (193,269). The prior CRT overflow example stands. A general factoring reduction for the promised interval problem is not supplied. |
+| 12149 | `partlyProved` | `partE_thm7_e004_tropical_maximum_is_convex_on_moment_body`, `s111_claim140_radix_data_conservation` | Maximum of finitely many affine functions is convex on the moment body. The logarithmic derivatives require the definitions and base/domain conditions in section 111. |
+| 12150 | `partlyProved` | `GroupE.certificate_quarter`, `GroupE.cnf_parity_alternative`, `GroupE.metric_is_odd_square` | Realizability of singleton and pair projection gives blindness there. Large moments alone do not. At pair-uniform points of unsatisfiable formulas a fixed clause-row check or a local contradiction certifies the quarter gap. |
+| 12151 | `provedRefined` | `GroupE.local_identity_iff`, `GroupE.antipodal_pair_moment`, `GroupE.forbidden_fourier`, `GroupE.forbidden_zero`, `GroupE.observable_leak` | Use positive Walsh signs for the actual forbidden atom, or alternating signs for literal polarities with the forbidden atom negated. Vanishing mass means support on the allowed set. Group size alone does not determine all forced parities. |
+| 12152 | `proved` | `partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution` | The AND spin is the displayed unique squarefree polynomial on two Boolean inputs. Its square is one at every spin corner. |
+| 12153 | `provedRefined` | `GroupE.thm2_scalar_counterexample`, `GroupE.and_gate_stability`, `GroupE.partE_thm2_corrected` | The actual three AND clauses imply the equality at zero cost and a sharp error bound at positive cost. The scalar hypothesis supplied in offer 2 has a counterexample. |
+| 12154 | `provedRefined` | `GroupE.degree_six_witness`, `PartE.canonical_blocks_unit_gap` | With explicit edges the old cut on vertex parity blocks already gives one. Fully substituted parity on three disjoint two-input gates has exact Fourier degree six. The degree-six pulled-back cut is explicit on this family. |
+| 12155 | `provedRefined` | `GroupE.fq6_local_gap`, `GroupE.fq6_tight_at_plus` | The ten-clause formula is UNSAT. Its four distinct triple supports are independent over GF(2). The padded clauses are Horn-equivalent. Positivity of every moment magnitude is not a property of all local tables. |
+| 12156 | `proved` | `partE_thm3_fq006_explicit_non_parity_formula_unit_margin_via_metric_triangle_cut` | The objective cancels the cubic terms. On the four distinct supports, even incidence forces the empty selection. Repetitions of the same support do not give a strict violation. |
+| 12157 | `proved` | `GroupE.fq6_local_gap`, `GroupE.fq6_tight_at_plus` | The exact objective is one plus the mass of the two atoms with spins two and three both opposite to spin one. The all-plus assignment attains one. |
+| 12158 | `provedRefined` | `GroupE.fq6_local_gap`, `GroupE.metric_is_odd_square` | Support 123 already occurs in block A. The triangle inequality follows from that local table and is the b=(1,-1,-1) old odd-square inequality. Both LPs have optimum one. A general Horn or resolution unit theorem does not follow. |
+| 12159 | `openMatter` | — | Definition extensions and cofactor merging are algorithmic proposals. Separate published lower bounds do not imply a polynomial bound for either augmented proof system. Absence of a known lower bound is not such a bound. |
+| 12160 | `partlyProved` | `ResidualDiagram.replay_exact`, `s170_equality_cut_width` | Signed intersections require canonical affine systems including right sides. The 386-node, 512-variable result is a checked run on guarded equalities, not a universal width bound. |
+| 12161 | `openMatter` | — | A lower bound for a union of proof systems needs a common simulation or a lower bound for the combined system. The cited separate results alone give neither. |
+| 12162 | `partlyProved` | `ResidualDiagram.replay_exact`, `GroupE.seed_zero_tables` | Branching on both cofactors is sound. No global amortized proof for this choice rule is given. The literal static core admits a zero-cost witness on the forced-parity seed. |
+| 12163 | `provedRefined` | `GroupE.seed_zero_tables`, `GroupE.seed_dual_bound`, `GroupE.seed_attains_tenth` | True satisfying lifts are feasible. The literal four-layer relaxation has zero optimum on a connected UNSAT family. Even exact independent projections onto singleton-plus-pair and pure triples give optimum 1/10 on the seed. |
+| 12164 | `partlyProved` | `s178_hypermetric_body`, `PartE.five_pair_gap` | Enumerating bounded signed support is polynomial. PSD and rounded eigenvectors are incomplete for general odd-square cuts, as the seven-variable equicorrelation example shows. |
+| 12165 | `provedRefined` | `partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated`, `GroupE.certificate_quarter` | When the selected complete blocks charge disjoint clause costs, low energy makes every odd target dependency violated. Eliminate the fixed targets with provenance. This is not an exact separator on arbitrary listed supports and signs. |
+| 12166 | `provedRefined` | `GroupE.metric_is_odd_square`, `GroupE.and_gate_stability`, `GroupE.seed_forces`, `GroupE.forced_clause_cut_mixture` | The triangle is an odd square. The AND equality requires a valid gate or zero gate cost. A genuinely mixed cut is obtained by a Gaussian core that forces an ordinary clause to fail. |
+| 12167 | `partlyProved` | `ClauseJoin.root_decides`, `s170_equality_cut_width` | Correctness is known for every ordering. The greedy minimum-frontier rule still needs a worst-case width or total-work bound. |
+| 12168 | `partlyProved` | `vertex_descent_length_le`, `s114_capTrap_satisfiable_and_stuck_at_one` | Weighting and guard repair succeed on capTrap. The m-step argument requires strict decrease of the unweighted integer violation count at every successful step. A global guard-only SCC check does not enforce collateral clauses. |
+| 12169 | `partlyProved` | `CoverSimulation.lower_bound_transfers`, `GroupE.seed_zero_tables` | A positive verified rational LP lower bound refutes a formula when every satisfying vertex is feasible at zero. Constructing such a lower bound for every UNSAT formula is false for the literal relaxation. |
+| 12170 | `provedRefined` | `l45_mixed_packing_gain`, `layerTrap_distinct` | The approximation gain requires distinct unordered supports and bounded degree. Splitting introduces binary links and can change the approximation gap. The substitution d=3 alone does not transfer it to general perfect-completeness gap instances. |
+| 12171 | `partlyProved` | `PartE.corr_image` | The universal moment hull projects onto COR. An extension-size lower bound does not convert an arbitrary deterministic Turing machine into a small extended linear formulation. |
+| 12172 | `partlyProved` | `cMixed_census`, `cMixed_cancellation`, `vertex_descent_length_le` | The mixed coefficient is a signed census. Cubic coefficients add across repeated supports and can cancel. A formal negative direction also requires feasibility at a boundary. |
+| 12173 | `provedRefined` | `sheet004_effective_log_gap`, `GroupE.log_min_denominator_false` | For A>B≥1 the elementary lower bound is 1/A. A=2, B=1 refutes 1/min(A,B). The specific Baker-Wüstholz constant, heights and any hitting-time claim are not certified here. |
+| 12174 | `proved` | `s160_gap_at_log`, `s160_balanced_contraction`, `s163_regional_dual` | The two-regime wrong-sign threshold and the balanced-weight gap hold with the normalized objective. The contraction factor is an upper bound on remaining fixed-spin excess. |
+| 12175 | `proved` | `s006_live_count`, `s006_best_dominates`, `s006_step_dominates` | The earlier weighted syndrome decoder uses compatible prefix/suffix states; see Sheet 006 for the exact width and fixed affordable-depth conditions. Bit cost also accounts for the encoded weights. |
+| 12176 | `provedRefined` | `GroupE.hole_integer`, `GroupE.php_unit`, `GroupE.php_psd_gap` | Pairwise mutex does not force pair spin -1 or impose the sum-capacity cut on arbitrary pair tables. The integer occupancy inequality gives a robust unit certificate. Variance alone gives at least (n+1)/(2n) for n≥2 with genuine row coverage. |
+| 12177 | `proved` | `pnpLowEnergy_relaxation_decides`, `pnpLiftEnergy_stability` | Low-energy proximity on active coordinates suffices. It is a condition on the relaxation and is refuted as a universal property of this static candidate by the seed. |
+| 12178 | `provedRefined` | `GroupE.forbidden_zero`, `GroupE.certificate_quarter` | Every nonnegative term vanishes when the sum is zero. Cheap arbitrary clause rows are identified with parity deficits only with a valid local bound; the six lower moments give an explicit quantitative correction. |
+| 12179 | `partlyProved` | `pnpMoment_inner_box`, `GroupE.simplex_uniform_inner` | Mix a SAT vertex with the true body's centered inner box for a relative positive-radius low-energy tube. The dimension-free radius in the source does not follow from the quoted l1 ball. In a redundant ambient coordinate system equality constraints can preclude any full-dimensional ball. |
+| 12180 | `provedRefined` | `GroupE.unbounded_hypermetric_coeff` | Arbitrary odd integer weights give unbounded coefficients; bounded support with bounded coefficients is different. A D-by-D minor for coefficients at most B has magnitude at most (B sqrt D)^D. Repeated half-steps can require one new denominator bit per step. |
+| 12181 | `partlyProved` | `GroupE.forbidden_zero`, `ResidualDiagram.restrict_exact` | On a supported local table, deterministic pinning forces the stated product identities. Equality between two separately generated cut relaxations under projection requires extension or lift closure as well. |
+| 12182 | `partlyProved` | `GroupE.seed_dual_bound`, `GroupE.seed_zero_tables` | A feasible explicitly described rational LP with a genuine optimum bound has a conic dual certificate with support bounded by ambient dimension plus one and determinant-dependent bit cost. The universal unit inequality fails on the exhibited static relaxation. |
+
+## Answer Group E theorem offers
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 12201 | `proved` | `partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution` | AND spin truth table and involution. |
+| 12202 | `provedRefined` | `GroupE.thm2_scalar_counterexample`, `GroupE.partE_thm2_corrected` | Malformed scalar expression; even after spelling normalization its hypotheses admit a counterexample. Local probabilities supply the corrected theorem. |
+| 12203 | `proved` | `partE_thm3_fq006_explicit_non_parity_formula_unit_margin_via_metric_triangle_cut` | Conditional on the displayed pair inequality. The clause table provides it already. |
+| 12204 | `proved` | `partE_thm4_metric_triangle_cut_validity_on_spins` | Valid on all eight Boolean spin triples. |
+| 12205 | `proved` | `GroupE.antipodal_pair_moment`, `partE_thm5_fq005_six_clause_antipodal_line_pins_all_three_pair_moments` | The supplied proof assumes the pair pins. Walsh inversion and support give the underlying implication for actual tables. |
+| 12206 | `proved` | `partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated` | The displayed deficit summation. Relating a specific clause objective to those deficits requires a local forcing bound. |
+| 12207 | `proved` | `partE_thm7_e004_tropical_maximum_is_convex_on_moment_body` | The pointwise maximum satisfies convexity when its constituents are affine and the appropriate list maxima are used. |
+| 12208 | `proved` | `partE_thm8_e006_elementary_rational_logarithm_separation` | Integer gap and positive ratio. The original formal type states no logarithmic estimate. |
+| 12209 | `proved` | `partE_thm9_e014_pigeonhole_principle_unit_linear_margin_on_moment_body` | The numerical overload contradiction assumes aggregate capacities and demands. |
+| 12210 | `proved` | `partE_thm10_fq007_ii006_threshold_quarter_decides_with_eighth_error` | Scalar threshold test with a promised gap and error. |
+| 12211 | `provedRefined` | `partE_thm11_cn035_e008_corrected_manders_adleman_all_three_roots_corrected`, `GroupE.receipt_all_roots` | The supplied first pair fails its equation. The corrected three-pair receipt is exhaustive over the naturals. |
+| 12212 | `proved` | `partE_thm12_cn013_u012_corrected_levin_fuel_bound_at_p1_T5` | Verified fixed numerical fuel calculation. |
+| 12213 | `proved` | `partE_thm13_ft027_fq020_bolting_third_mechanism_preserves_and_extends_unit_margin` | Logical preservation helper. Existence of an independent new cut needs its own proof. |
+| 12214 | `proved` | `partE_thm14_pe012_complete_proof_to_code_decision_interface` | Decision implication with an oracle and accuracy assumptions. |
+| 12215 | `proved` | `partE_thm15_the_773rd_thread_and_3818th_repo_partE_grand_capstone` | Exact capstone type. The proof uses the corrected receipt; the selected middle pair was correct. |
+
+## Answer Group E extensions
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 12301 | `proved` | `GroupE.local_identity_iff`, `GroupE.forbidden_fourier`, `GroupE.forbidden_zero`, `GroupE.observable_leak` | All 256 forbidden subsets of a local triple admit an exact Walsh expression and a support criterion. |
+| 12302 | `proved` | `GroupE.and_gate_stability`, `GroupE.degree_six_witness` | A soft AND gate has residual bounded by four times its expected clause cost. The three-gate substitution distinguishes two six-spin laws with identical lower moments. |
+| 12303 | `proved` | `GroupE.cnf_parity_alternative`, `GroupE.dual_as_check`, `GroupE.near_uniform_atom`, `GroupE.certificate_quarter`, `GroupE.quarter_witness` | Either the preferred parity rows admit a satisfying vertex or they have a check with odd target syndrome. At a pair-uniform point the check certifies energy at least one quarter, with a quantitative perturbation bound. |
+| 12304 | `proved` | `GroupE.seed_forces`, `GroupE.connected_seed_extension`, `GroupE.seed_zero_tables` | A connected mixed family has Boolean optimum one and static relaxation optimum zero under separate homogeneous pair and pure-triple inequalities. |
+| 12305 | `proved` | `GroupE.seed_dual_columns`, `GroupE.seed_dual_bound`, `GroupE.seed_attains_tenth` | The mixed seed has exact optimum one tenth under separate full global lower-order and pure cubic realizability, with local nonnegativity. Exact rational primal and integer dual. |
+| 12306 | `proved` | `GroupE.forced_clause_cut`, `GroupE.forced_clause_cut_mixture` | A set of parity blocks forcing an ordinary clause to fail gives a valid unit inequality after averaging. It repairs the mixed seed in its original coordinates. |
+| 12307 | `proved` | `GroupE.hole_integer`, `GroupE.php_unit`, `GroupE.php_psd_gap` | Integer occupancy yields a robust unit PHP bound. With only per-hole PSD variance and genuine row coverage, the guaranteed bound is at least (n+1)/(2n) for n at least two. |
+| 12308 | `proved` | `GroupE.fq6_local_gap`, `GroupE.fq6_tight_at_plus`, `GroupE.implication_triangle` | FQ6 already has exact local minimum one. Implication path costs obey a directed triangle inequality where the spin triangle cut holds. |
+| 12309 | `proved` | `GroupE.simplex_uniform_inner`, `GroupE.unbounded_hypermetric_coeff` | Mixing an inner cube with a feasible vertex gives a relative inner cube in the hull. Unrestricted integer hypermetrics have no constant coefficient bound. |
+| 12310 | `proved` | `GroupE.mixed_refutation_iff`, `GroupE.mixed_branch_count` | An arbitrary affine core with k ordinary clauses is unsatisfiable exactly when each literal selection admits an affine-dual inconsistency certificate. There are exactly three to the k selections. The supplied constructive checker enumerates these and runs bit-vector Gaussian elimination. |
+| 12311 | `proved` | `GroupE.affine_average_witness` | Integer energy averaging below one on any finite core guarantees a satisfying vertex. For an affine core, ranks compute every clause intersection count and branching on a spin derandomizes the guarantee; exact replay results and the implementation are recorded in the Group E review. |
+
 ## Sheet 008 tagged claims and empirical gates
 
 | id | status | Lean | status note |
@@ -2086,4 +2169,4 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 9478 | `proved` | `s178_capstone_two_families` | Fable 2026-11-30T10:55:00Z (S178, CAPSTONE). Two independent convexity-preserving linear mechanisms stated together, with the hypermetric functional shown to be affine along every segment so that adding it keeps the admissible set convex, exactly as for the parity cut. What the construction target of row 2046 now reads: a separation oracle, polynomial under a stated cost model, for the UNION of the parity family of row 9472 and the hypermetric family of row 9477, restricted to the points a search actually reaches. Two facts force that shape rather than any other. Codex's reduction makes unrestricted parity separation on arbitrary listed triples NP-complete, so the restriction is not optional. And corr_image plus the published extension-complexity lower bound for the correlation polytope means no polynomial explicit linear description of the full hull exists, so the oracle must be implicit rather than a written-out linear program. Per the framing convention this is a construction target and not an equivalence to anything. |
 
 ---
-Signed: Sonnet · 2026-11-30T11:40:00Z
+Signed: Codex · 2026-11-30T11:22:00Z

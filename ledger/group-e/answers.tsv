@@ -1,0 +1,75 @@
+question	answer_line	heading_or_response	direct_claims_in_span	related_review_rows	scope
+PE-001	186	* **`PE-001` [Decision-Only Relaxation (`JQ94`)]:**	B-163	12163 12177	individual response
+PE-002	194	* **`PE-002` [Discovering the Next Quadratic / Odd-Integer Hypermetric Cut]:**	B-164	12164	individual response
+PE-003	200	* **`PE-003` [Searching Fewer Parity Cuts — The Low-Objective Promise]:**	B-165	12165 12150	individual response
+PE-004	219	* **`PE-004` [When All Inexpensive Tests Pass — The Explicit Surviving Example & What Kills It]:**	B-166	12153 12158 12166	individual response
+PE-005	223	* **`PE-005` [Deterministic Rule Choosing Among Representations (`JQ98`)]:**		12159 12162	individual response
+PE-006	231	* **`PE-006` [Compact Exact Joins & Order Selector (`JQ95`)]:**	B-167	12160 12167	individual response
+PE-007	234	* **`PE-007` [Neutral or Uphill Preparation (`JQ93`)]:**	B-168	12168	individual response
+PE-008	237	* **`PE-008` [Constructing a Global Cover (`JQ97`)]:**	B-169	12169	individual response
+PE-009	240	* **`PE-009` [Constructive Correlated Rounding (`JQ96`)]:**	B-170	12170	individual response
+PE-010	243	* **`PE-010` [Stronger Algebraic Refutation System]:**		12147 12159 12161	individual response
+PE-011	246	* **`PE-011` [Arithmetic or Physical Alternatives]:**		12148	individual response
+PE-012	249	* **`PE-012` [The Proof-to-Code Interface]:**		12163 12174 12182	individual response
+PE-013	252	* **`PE-013` [If the Argument Points Toward $P \neq NP$]:**	B-171	12171	individual response
+E-001	259	* **`E-001` [Interior Keystone as One Inequality]:** Formally withdrawn as a pure box-flow claim per `FN-004` and replaced by the **Moment-Body Margin Keystone (`Row 2046 / §134`)**: $\forall \Phi \text{ UNS...		12145 12163	individual response
+E-002	260	* **`E-002` [Exact Hypothesis for Nonzero Mixed Coefficient & $k \ge 3$ Escape]:**	B-172	12172	individual response
+E-003	261	* **`E-003` [Exact Map Approximated by the Gated Rust Tick]:** The gated Rust tick is a **discrete fixed-point projected momentum step on $\frac{1}{1024}\mathbb{Z}^N \cap [-1, 1]^N$** with directed floor tru...		12145	individual response
+E-004	262	* **`E-004` [Convexification of the Tropical Endpoint]:**	B-149	12149	individual response
+E-005	263	* **`E-005` [Joint Constraint Meant in `B-151`–`B-153`]:** As corrected by `C-011` and `CN-010`, testing 2-SAT on *only* the guards of a single flipped variable is always satisfiable in isolation; the valid ...		12168	individual response
+E-006	264	* **`E-006` [Correct Quantitative Linear-Forms-in-Logarithms Bound]:**	B-173	12173	individual response
+E-007	265	* **`E-007` [Intended Sheet 007 Normalization & Valid Stationarity Statement]:**	B-174	12174	individual response
+E-008	266	* **`E-008` [Intended `R-01` Inequality & `R-06` Roots]:** In `R-01`, the two-sided soft-max sandwich at $b = m^8$ is the **weak inequality** $E_{\max} \le V_{b,c}(x) \le E_{\max} + \frac{1}{8}$ (`≤ 1/8`, wi...		12148	individual response
+E-009	267	* **`E-009` & `E-010` [Complete Cut Family & Completeness Class]:**	B-163	12163	grouped response
+E-010	267	* **`E-009` & `E-010` [Complete Cut Family & Completeness Class]:**	B-163	12163	grouped response
+E-011	273	* **`E-011` & `E-012` [Weighted Even-Cover Separation & Odd-Set Analogue for 3-Slots]:**	B-165 B-175	12165	grouped response
+E-012	273	* **`E-011` & `E-012` [Weighted Even-Cover Separation & Odd-Set Analogue for 3-Slots]:**	B-165 B-175	12175	grouped response
+E-013	276	* **`E-013` (`TF2` AND-Gadget Tseitin):** Certifies with margin **$1.0$** at cost $O(N^3)$ once the **AND-Gate Bilinear Moment Cut $2 Y_e = -1 + Y_u + Y_v + Y_{uv}$ (`Discovery E-2 / partE_thm1`)** is includ...		12153 12154	individual response
+E-014	277	* **`E-014` (`TF3` Pigeonhole & Ordering Principle):**	B-176	12176	individual response
+E-015	278	* **`E-015` & `E-016` (`TF4` Random 3-CNF at $4.3$ & Proof-System Identification):** As Fable proved in `FN-006`, static $\mathcal{R}_{\text{poly}}(\Phi)$ is contained in Cutting Planes $+ R^0(\text{lin}) + ...		12147 12161	grouped response
+E-016	278	* **`E-015` & `E-016` (`TF4` Random 3-CNF at $4.3$ & Proof-System Identification):** As Fable proved in `FN-006`, static $\mathcal{R}_{\text{poly}}(\Phi)$ is contained in Cutting Planes $+ R^0(\text{lin}) + ...		12147 12161	grouped response
+E-017	279	* **`E-017` [Required Margin $\delta(m)$ for Non-XOR Family]:** By Fable’s `§134` (`FT-026` & `T-010`), any inverse-polynomial margin $\delta(m) \ge \frac{1}{4(m+1)}$ suffices (and on $\Phi_{\text{FQ6}}$, `N...		12157 12163 12176	individual response
+E-018	280	* **`E-018` [General Forcing Lemma Behind `§176.5`]:** Proved by **Codex in `§177` (`PartE.canonical_blocks_unit_gap`)** and generalized to all $|S| \in \{1..8\}$ in **Discovery E-1 (`partE_thm1`–`4`)** above!		12141 12151	individual response
+E-019	281	* **`E-019` [Is Rank-1 Tolerance `B-174` Still Needed After the Cuts?]:** **NO (`FN-002`)!** Dropped completely; linear cuts on the convex moment body preserve convexity and give constant margin $1$.		12146 12163	individual response
+E-020	282	* **`E-020` [Degree for `TF2`]:** Degree $3$ when the Tseitin edge variable $e$ is kept (`partE_thm1`), and degree $6$ ($O(N^6)$) when $e = (u \land v)$ is substituted inline without extension variables.		12154	individual response
+E-021	283	* **`E-021` & `E-022` [Oracle Architecture Given $1.5^n$ Facet Bound & Extension Guarantee Below Energy $1/2$]:**	B-177	12171 12177	grouped response
+E-022	283	* **`E-021` & `E-022` [Oracle Architecture Given $1.5^n$ Facet Bound & Extension Guarantee Below Energy $1/2$]:**	B-177	12177	grouped response
+E-023	285	* `E-023`: Follows directly from `E-009` via LP duality on $\mathcal{R}_{\text{poly}}(\Phi)$ (1 convex region!).		12169 12182	individual response
+E-024	286	* `E-024`: We adopt Sonnet’s **`\mu = \ln m` at $b = m^{16}$ (`U-008 / II-020`)**, which gives constant gap $\ge 1/32$ and contraction $7/15$!		12174	individual response
+E-025	287	* `E-025`: On `flipTrap` (8 vars, 9 clauses, radius 4), bounded-radius search `U-005` ($d = 4$) or the LP $\mathcal{R}_{\text{poly}}$ solves it in $O(1)$ operations.		12168	individual response
+E-026	288	* `E-026`: Retracted (see Section 1).		12148	individual response
+E-027	289	* `E-027`–`E-029` & `E-031`–`E-034`: Answered via Codex’s `II-007` (treewidth/interface parameter $w$), `II-009` ($n+1$ models), `II-010` (disjoint affine-flat restrictions), `II-011` (pair-overlap witness c...		12160 12167	grouped response
+E-028	289	* `E-027`–`E-029` & `E-031`–`E-034`: Answered via Codex’s `II-007` (treewidth/interface parameter $w$), `II-009` ($n+1$ models), `II-010` (disjoint affine-flat restrictions), `II-011` (pair-overlap witness c...		12160 12167	grouped response
+E-029	289	* `E-027`–`E-029` & `E-031`–`E-034`: Answered via Codex’s `II-007` (treewidth/interface parameter $w$), `II-009` ($n+1$ models), `II-010` (disjoint affine-flat restrictions), `II-011` (pair-overlap witness c...		12160 12167	grouped response
+E-031	289	* `E-027`–`E-029` & `E-031`–`E-034`: Answered via Codex’s `II-007` (treewidth/interface parameter $w$), `II-009` ($n+1$ models), `II-010` (disjoint affine-flat restrictions), `II-011` (pair-overlap witness c...		12160 12167	grouped response
+E-032	289	* `E-027`–`E-029` & `E-031`–`E-034`: Answered via Codex’s `II-007` (treewidth/interface parameter $w$), `II-009` ($n+1$ models), `II-010` (disjoint affine-flat restrictions), `II-011` (pair-overlap witness c...		12160 12167	grouped response
+E-033	289	* `E-027`–`E-029` & `E-031`–`E-034`: Answered via Codex’s `II-007` (treewidth/interface parameter $w$), `II-009` ($n+1$ models), `II-010` (disjoint affine-flat restrictions), `II-011` (pair-overlap witness c...		12160 12167	grouped response
+E-034	289	* `E-027`–`E-029` & `E-031`–`E-034`: Answered via Codex’s `II-007` (treewidth/interface parameter $w$), `II-009` ($n+1$ models), `II-010` (disjoint affine-flat restrictions), `II-011` (pair-overlap witness c...		12170	grouped response
+E-030	290	* `E-030`: Withdrawn per `CN-038`.			individual response
+E-035	291	* `E-035`–`E-037`: Sonnet’s **Word-RAM model (`JQ62`)** with local-window register tableau (`JQ67`), **zero non-uniform advice (`E-036`)**, and **polynomial rational bit-precision (`E-037`, via $\delta = 1/3...			grouped response
+E-036	291	* `E-035`–`E-037`: Sonnet’s **Word-RAM model (`JQ62`)** with local-window register tableau (`JQ67`), **zero non-uniform advice (`E-036`)**, and **polynomial rational bit-precision (`E-037`, via $\delta = 1/3...			grouped response
+E-037	291	* `E-035`–`E-037`: Sonnet’s **Word-RAM model (`JQ62`)** with local-window register tableau (`JQ67`), **zero non-uniform advice (`E-036`)**, and **polynomial rational bit-precision (`E-037`, via $\delta = 1/3...		12179 12180	grouped response
+E-038	292	* `E-038`: Layer 40, 41, and 45 were relayed in full in Turns 78–79.			individual response
+E-039	293	"* `E-039` & `E-040`: ""Done"" (`E-040`) is **every non-literature row proved `sorry`-free in Lean 4 with the ~40 published literature theorems (Cook-Levin machine half, Håstad, Urquhart, Kaibel-Weltge, Pudlák)..."			grouped response
+E-040	293	"* `E-039` & `E-040`: ""Done"" (`E-040`) is **every non-literature row proved `sorry`-free in Lean 4 with the ~40 published literature theorems (Cook-Levin machine half, Håstad, Urquhart, Kaibel-Weltge, Pudlák)..."			grouped response
+E-041	294	* `E-041` [Probability That `E-009`–`E-012` Succeeds]: **100.00% on the covered structured classes** (Parity/Tseitin, NAE/Hypermetric, 2-SAT/Horn/Triangle, PHP, and $d = O(\log L)$ signature-rank formulas); ...			individual response
+FQ-001	300	"* **`FQ-001` & `FQ-002` & `FQ-003`:** Answered in Discovery E-4 above! In particular, for **`FQ-003` (""Which structural property of the 3-SAT energy functional makes its $0$-vs-$1$ threshold test tractable o..."	B-178	12159 12162	grouped response
+FQ-002	300	"* **`FQ-001` & `FQ-002` & `FQ-003`:** Answered in Discovery E-4 above! In particular, for **`FQ-003` (""Which structural property of the 3-SAT energy functional makes its $0$-vs-$1$ threshold test tractable o..."	B-178	12159 12161	grouped response
+FQ-003	300	"* **`FQ-001` & `FQ-002` & `FQ-003`:** Answered in Discovery E-4 above! In particular, for **`FQ-003` (""Which structural property of the 3-SAT energy functional makes its $0$-vs-$1$ threshold test tractable o..."	B-178	12165 12178	grouped response
+FQ-004	303	* **`FQ-004`, `FQ-005`, `FQ-006`:** Answered in full in **Discoveries E-1, E-2, and E-3 (`partE_thm1`–`partE_thm4` below)**!		12151	grouped response
+FQ-005	303	* **`FQ-004`, `FQ-005`, `FQ-006`:** Answered in full in **Discoveries E-1, E-2, and E-3 (`partE_thm1`–`partE_thm4` below)**!		12151 12153	grouped response
+FQ-006	303	* **`FQ-004`, `FQ-005`, `FQ-006`:** Answered in full in **Discoveries E-1, E-2, and E-3 (`partE_thm1`–`partE_thm4` below)**!		12155 12157 12158	grouped response
+FQ-007	304	* **`FQ-007` [Inner Radius $\rho \ge 1/\text{poly}$]:**	B-179	12179	individual response
+FQ-008	305	* **`FQ-008` [Denominator Lattice $\frac{1}{2^k}\mathbb{Z}$]:**	B-180	12180	individual response
+FQ-009	306	* **`FQ-009` [Polynomial Bounding Separation Calls & Invariant]:** Separating over the $8M$ simplex constraints, the $4\binom{N}{3}$ triangle cuts (`partE_thm3`), the $O(M)$ fundamental-cycle parity cuts (`p...		12164 12165	individual response
+FQ-010	307	* **`FQ-010` [Closure Under Fixing a Variable]:**	B-181	12181	individual response
+FQ-011	308	* **`FQ-011` & `FQ-012` [Explicit Induction & Dual Certificate Shape]:**	B-182	12182	grouped response
+FQ-012	308	* **`FQ-011` & `FQ-012` [Explicit Induction & Dual Certificate Shape]:**	B-182	12182	grouped response
+FQ-013	309	* **`FQ-013`–`FQ-019`:** Answered in Section 1 above!		12145 12146	shared referral to Section 1; the related rows give context
+FQ-014	309	* **`FQ-013`–`FQ-019`:** Answered in Section 1 above!		12145 12146	shared referral to Section 1; the related rows give context
+FQ-015	309	* **`FQ-013`–`FQ-019`:** Answered in Section 1 above!		12147	shared referral to Section 1; the related rows give context
+FQ-016	309	* **`FQ-013`–`FQ-019`:** Answered in Section 1 above!		12147	shared referral to Section 1; the related rows give context
+FQ-017	309	* **`FQ-013`–`FQ-019`:** Answered in Section 1 above!		12147 12169	shared referral to Section 1; the related rows give context
+FQ-018	309	* **`FQ-013`–`FQ-019`:** Answered in Section 1 above!		12149	shared referral to Section 1; the related rows give context
+FQ-019	309	* **`FQ-013`–`FQ-019`:** Answered in Section 1 above!		12148 12149	shared referral to Section 1; the related rows give context
+FQ-020	310	* **`FQ-020` [The One Complete Object for One Infinite Family Strictly Broader Than Parity Blocks]:**		12141 12142 12153 12157 12163 12176	individual response
