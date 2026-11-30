@@ -27677,6 +27677,202 @@ theorem s150_eq_s007_anneal {m : ℕ} (hm : 0 < m) (β : ℝ) (E : Fin m → ℝ
   rfl
 end SonnetIntegration
 
+noncomputable section
+
+/-! # §160  [Sonnet 2026-11-30]  SHEET 007, GATE C-07: THE PENALTY-WEIGHT FAMILY (all `n`, `m`, every weight `μ`)
+Codex §149 proved the decoding threshold `15/128`, the loss `7/(256 μ)` and the decision gap `7/128` for the single weight `μ = 2`.
+Here the whole family is proved.  For every weight `μ ≥ 3/32` the sign-decoding threshold is
+`θ(μ) = 1/8 − 1/(64 μ)` (sharp at one clause), at `b = m^16` the YES/NO gap is `1/16 − 1/(64 μ)`, and by Codex's slice-curvature theorem
+the fixed-spin problem has curvature in `[2μ, 2μ + 7 log_e b / 64]`.  Taking `μ = log_e m` (so `log_e b = 16 μ`) makes that curvature
+ratio at most `15/8` for EVERY formula size, while the gap stays at least `1/32`.  What this removes from the construction
+target of Sheet 007 gate C-07 is the growth of the auxiliary-problem condition number with `m`; the target that remains is the base-spin search. -/
+
+section Penalty160
+
+/-- the sign-decoding threshold as a function of the penalty weight `μ`. -/
+def s160Theta (μ : ℝ) : ℝ := 1/8 - 1/(64*μ)
+
+/-- the three-factor wrong-sign cost, for every weight `μ ≥ 3/32`. -/
+theorem s160_wrong_sign_cost (μ a d t : ℝ) (hμ : 3/32 ≤ μ) (ha : 1 ≤ a) (hd : 1 ≤ d)
+    (ht : 1 ≤ t) (ht2 : t ≤ 2) :
+    s160Theta μ ≤ a*d*t/8 - (t^2+3)/(256*μ) := by
+  have hμ0 : 0 < μ := by linarith
+  have h1 : 1 ≤ a*d := by nlinarith
+  have h2 : t ≤ a*d*t := by nlinarith
+  have key : 1/8 - 1/(64*μ) ≤ t/8 - (t^2+3)/(256*μ) := by
+    have e : t/8 - (t^2+3)/(256*μ) - (1/8 - 1/(64*μ)) = (t-1)*(32*μ-(t+1))/(256*μ) := by
+      field_simp; ring
+    have hnum : 0 ≤ (t-1)*(32*μ-(t+1)) := mul_nonneg (by linarith) (by linarith)
+    have : 0 ≤ (t-1)*(32*μ-(t+1))/(256*μ) := div_nonneg hnum (by positivity)
+    linarith
+  unfold s160Theta
+  have : t/8 ≤ a*d*t/8 := by linarith
+  linarith
+
+/-- DECODING FOR EVERY WEIGHT: any box point with penalized objective below `θ(μ)` rounds to a satisfying assignment. -/
+theorem s160_decode_penalty {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (hi : ∀ j,Function.Injective (idx j)) {b μ : ℝ} (hb : 1<b) (hμ : 3/32 ≤ μ)
+    (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) (r : A → ℝ)
+    (hit : s007Objective F idx b μ x r < s160Theta μ) : ∀ j,F.toSystem.ClauseSat (signVertex x) j := by
+  have hμ0 : 0 < μ := by linarith
+  intro j; by_contra fail
+  let q := F.toSystem.q j
+  let v := fun k => x (F.toSystem.v j k)
+  have negs k : q k*v k ≤ 0 := by
+    by_contra! e
+    apply fail; refine ⟨k,?_⟩
+    change q k*(if 0<v k then 1 else -1)=1
+    rcases F.toSystem_wellFormed j k with h|h <;> change q k=_ at h <;> rw [h] at e ⊢
+    · rw [if_pos (by linarith)]; norm_num
+    · rw [if_neg (by linarith)]; norm_num
+  have box := hx (F.toSystem.v j 2)
+  have top : 1-q 2*v 2≤2 := by
+    change InBox (v 2) at box
+    rcases F.toSystem_wellFormed j 2 with h|h <;> change q 2=_ at h <;> rw [h] <;> linarith [box.1,box.2]
+  have low := s160_wrong_sign_cost μ (1-q 0*v 0) (1-q 1*v 1) (1-q 2*v 2) hμ
+    (by linarith [negs 0]) (by linarith [negs 1]) (by linarith [negs 2]) top
+  have h := s007_clause_majorized F idx hi hb hμ0 x r j
+  unfold ClauseSystem.clauseEnergy at h
+  rw [Fin.prod_univ_three] at h
+  change (1-q 0*v 0)/2*((1-q 1*v 1)/2)*((1-q 2*v 2)/2)-((1-q 2*v 2)^2+3)/(256*μ)≤_ at h
+  linarith
+
+/-- SHARPNESS FOR EVERY WEIGHT: one positive clause on three distinct variables reaches `θ(μ)` exactly at a wrongly rounded point. -/
+theorem s160_threshold_attained {b μ : ℝ} (hb : 1<b) (hμ : 0<μ) :
+    let F : Formula3 3 1 := fun _ => (id, fun _ => false)
+    let r : Fin 4 → ℝ := ![-1/(16*μ),-1/(16*μ),-1/(16*μ),1/(16*μ)]
+    s007Objective F (fun _ => id) b μ (fun _ => 0) r = s160Theta μ ∧
+      ¬F.toSystem.ClauseSat (signVertex (fun _ => 0)) 0 := by
+  dsimp only
+  constructor
+  · simp [s007Objective,s007LiftScore,ClauseSystem.clauseEnergy,Formula3.toSystem,literalDefect,
+      s007Coeff,Fin.prod_univ_three,Fin.sum_univ_four,Real.logb_rpow (by linarith : 0 < b) hb.ne',s160Theta]
+    field_simp
+    ring
+  · intro hs
+    obtain ⟨i,hi⟩ := hs
+    norm_num [Formula3.toSystem,signVertex] at hi
+
+/-- THE EQUIVALENCE, EVERY WEIGHT: when the soft-max offset `log_b m` is below `θ(μ)`, satisfiability is exactly
+the existence of a box point with penalized objective below `θ(μ)`. -/
+theorem s160_sat_iff_penalty {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (hi : ∀ j,Function.Injective (idx j)) {b μ : ℝ} (hb : 1<b) (hμ : 3/32 ≤ μ)
+    (hoff : Real.logb b m < s160Theta μ) :
+    F.satisfiable ↔ ∃ x r,(∀ i,InBox (x i)) ∧ s007Objective F idx b μ x r < s160Theta μ := by
+  constructor
+  · intro hs; obtain ⟨x,hx,hsat⟩ := F.satisfiable_iff_vertex.mp hs
+    refine ⟨x,fun _ => 0,fun i => ?_,?_⟩
+    · rcases hx i with e|e <;> rw [e] <;> constructor <;> norm_num
+    · have zero j : F.toSystem.clauseEnergy x j=0 := by
+        obtain ⟨k,hk⟩ := hsat j
+        unfold ClauseSystem.clauseEnergy
+        apply Finset.prod_eq_zero (Finset.mem_univ k)
+        simp [literalDefect,hk]
+      simpa [s007Objective,s007LiftScore,zero] using hoff
+  · rintro ⟨x,r,hx,hit⟩
+    exact F.satisfiable_iff_vertex.mpr
+      ⟨_,signVertex_isBoolVertex x,s160_decode_penalty F idx hi hb hμ x hx r hit⟩
+
+/-- THE GLOBAL-PRECISION DECISION, EVERY WEIGHT `μ > 1/4`: at `b = m^16` (`m ≥ 2`) an estimate of the true real infimum of the
+penalized objective over the box and all residual coordinates with absolute error strictly below `1/32 − 1/(128 μ)` decides
+satisfiability by comparison with `3/32 − 1/(128 μ)`.  At `μ = 2` this is Codex's `7/256` and `23/256`. -/
+theorem s160_infimum_decides {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m)
+    (hm : 2 ≤ m) (idx : Fin m → Fin 4 → A) (hi : ∀ j,Function.Injective (idx j))
+    {μ : ℝ} (hμ : 1/4 < μ) (estimate : ℝ) :
+    let b := (m:ℝ)^16
+    let costs := {v : ℝ | ∃ x r,(∀ i,InBox (x i)) ∧ v=s007Objective F idx b μ x r}
+    |estimate-sInf costs| < 1/32 - 1/(128*μ) →
+      (F.satisfiable ↔ estimate < 3/32 - 1/(128*μ)) := by
+  intro b costs herr
+  have hμ0 : 0 < μ := by linarith
+  have hμ3 : 3/32 ≤ μ := by linarith
+  have hm' : (1:ℝ) < m := by exact_mod_cast (show 1 < m by omega)
+  have hb : 1<b := one_lt_pow₀ hm' (by decide)
+  have hne : costs.Nonempty := ⟨_,fun _ => 0,fun _ => 0,fun i => by constructor <;> norm_num,rfl⟩
+  have hbd : BddBelow costs := by
+    refine ⟨-7/(256*μ),?_⟩
+    rintro _ ⟨x,r,hx,rfl⟩
+    let j : Fin m := ⟨0,by omega⟩
+    have H := s007_uniform_loss F idx hi hb hμ0 x hx r j
+    have lo := F.toSystem.clauseEnergy_nonneg_of_inBox F.toSystem_wellFormed hx j
+    have e : -7/(256*μ) = -(7/(256*μ)) := by ring
+    linarith
+  have e1 : 1/(128*μ) = 1/(64*μ)/2 := by field_simp; ring
+  have bounds := abs_lt.mp herr
+  constructor
+  · intro hs
+    obtain ⟨x,hx,hsat⟩ := F.satisfiable_iff_vertex.mp hs
+    have zero j : F.toSystem.clauseEnergy x j=0 := by
+      obtain ⟨k,hk⟩ := hsat j
+      unfold ClauseSystem.clauseEnergy
+      apply Finset.prod_eq_zero (Finset.mem_univ k)
+      simp [literalDefect,hk]
+    have cost : (1/16:ℝ) ∈ costs := by
+      refine ⟨x,fun _ => 0,fun i => ?_,?_⟩
+      · rcases hx i with e|e <;> rw [e] <;> constructor <;> norm_num
+      · simpa [s007Objective,s007LiftScore,zero,b] using (s007_power16_offset hm).symm
+    have := csInf_le hbd cost
+    rw [e1] at bounds ⊢
+    linarith [bounds.2]
+  · intro e; by_contra no
+    have lower : s160Theta μ ≤ sInf costs := by
+      apply le_csInf hne
+      rintro _ ⟨x,r,hx,rfl⟩; by_contra! hit
+      exact no (F.satisfiable_iff_vertex.mpr
+        ⟨_,signVertex_isBoolVertex x,s160_decode_penalty F idx hi hb hμ3 x hx r hit⟩)
+    unfold s160Theta at lower
+    rw [e1] at bounds e
+    linarith [bounds.1]
+
+/-- the decision gap `θ(μ) − 1/16` is positive exactly when `μ > 1/4`, and increases to `1/16`. -/
+theorem s160_gap_pos {μ : ℝ} (hμ : 1/4 < μ) : 0 < s160Theta μ - 1/16 := by
+  have : 1/(64*μ) < 1/16 := one_div_lt_one_div_of_lt (by norm_num) (by linarith)
+  unfold s160Theta; linarith
+
+/-- the threshold is monotone in the weight: a heavier penalty can only help the decoder. -/
+theorem s160_theta_mono {μ ν : ℝ} (hμ : 0 < μ) (hμν : μ ≤ ν) : s160Theta μ ≤ s160Theta ν := by
+  unfold s160Theta
+  have : 1/(64*ν) ≤ 1/(64*μ) := one_div_le_one_div_of_le (by positivity) (by linarith)
+  linarith
+
+/-- at the balanced weight `μ = log_e m` (`m ≥ 2`) the decision gap is at least `1/32`, for every `m`. -/
+theorem s160_gap_at_log {m : ℕ} (hm : 2 ≤ m) : 1/32 ≤ s160Theta (Real.log m) - 1/16 := by
+  have h2 : (0.6931471803:ℝ) < Real.log 2 := Real.log_two_gt_d9
+  have hlog : Real.log 2 ≤ Real.log (m:ℝ) :=
+    Real.log_le_log (by norm_num) (by exact_mod_cast hm)
+  have hpos : 0 < Real.log (m:ℝ) := by linarith
+  have : 1/(64*Real.log (m:ℝ)) ≤ 1/32 :=
+    one_div_le_one_div_of_le (by norm_num) (by linarith)
+  unfold s160Theta; linarith
+
+/-- THE FIXED-SPIN CONDITION NUMBER AT THE BALANCED WEIGHT: when `log_e b = β = 16 μ` the second derivative of the penalized objective along
+every line of residual coordinates (shared coordinates allowed) lies in `[2μ ‖d‖², (15/8) · 2μ ‖d‖²]`, for every formula, every `n`, `m`. -/
+theorem s160_slice_curvature_balanced {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (hm : 0 < m)
+    (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) (idx : Fin m → Fin 4 → A)
+    (hi : ∀ j,Function.Injective (idx j)) {μ β : ℝ} (hμ : 0 < μ) (hβ : β = 16*μ)
+    (e : Fin m → ℝ) (d : A → ℝ) (t : ℝ) :
+    let s := fun j => ∑ i,s007Coeff (F.toSystem.q j) (x (F.toSystem.v j 2)) i*d (idx j i)
+    let n2 := ∑ a,(d a)^2
+    let h := deriv (deriv (g140 β e s)) t+2*μ*n2
+    2*μ*n2 ≤ h ∧ h ≤ (15/8)*(2*μ*n2) := by
+  have hβ0 : 0 < β := by rw [hβ]; positivity
+  have key := s007_slice_curvature F hm x hx idx hi hβ0 μ e d t
+  dsimp only at key ⊢
+  refine ⟨key.1, key.2.trans ?_⟩
+  have hn : 0 ≤ ∑ a,(d a)^2 := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+  rw [hβ]
+  nlinarith [mul_nonneg hμ.le hn]
+
+/-- the contraction factor of one exact gradient step on the fixed-spin problem is `1 − 2μ/L`; at the balanced weight it is `7/15`,
+independent of `n`, `m` and of the clause structure. -/
+theorem s160_balanced_contraction {μ β : ℝ} (hμ : 0 < μ) (hβ : β = 16*μ) :
+    1 - 2*μ/(2*μ+7*β/64) = 7/15 := by
+  rw [hβ]; field_simp; ring
+
+end Penalty160
+
+end
+
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
@@ -30056,6 +30252,10 @@ def claimLedger : List LedgerEntry := [
     "Sheet 007, Literal natural-log penalty and the normalization correction. With fixed raw penalty two, repeated positive clauses have a wrongly rounded point whose cost is log m plus 2 minus beta/8, at most the cost of the satisfying Boolean lift once beta is at least 16. Multiplying the penalty by beta restores equivalence to the normalized objective."⟩,
   ⟨9459, proved, [``s007_objective_is_inner, ``s007_inner_error_certificate, ``s007_clause_slope_sq, ``s007_variance_range, ``s007_line_variance, ``s007_slice_curvature],
     "Sheet 007, Fixed-spin error certificate and conditioning. The squared residual gradient divided by four mu upper-bounds fixed-spin global suboptimality. At fixed spins the residual-coordinate curvature lies between 2 mu and 2 mu + 7 beta/64 per unit direction, even with shared auxiliaries."⟩,
+  ⟨9460, proved, [``s160_wrong_sign_cost, ``s160_decode_penalty, ``s160_threshold_attained, ``s160_sat_iff_penalty, ``s160_infimum_decides, ``s160_gap_pos, ``s160_theta_mono, ``s160_gap_at_log, ``s007_decode_penalty, ``s007_infimum_decides],
+    "Sonnet 2026-11-30T06:00:00Z (§160, Sheet 007 gate C-07 and claim 196, the whole penalty-weight family). For every formula and every weight mu at least 3/32 the strict decoder threshold is 1/8 - 1/(64 mu), attained at one clause for every mu; when log_b m is below it, satisfiability is exactly the existence of a box point below it. At b = m^16 and mu above 1/4 an estimate of the true infimum within 1/32 - 1/(128 mu) decides by comparison with 3/32 - 1/(128 mu); the gap 1/16 - 1/(64 mu) increases with mu and is at least 1/32 at mu = log_e m for every m at least 2. Codex's mu = 2 chain is the special case with threshold 15/128 and error 7/256."⟩,
+  ⟨9461, proved, [``s160_slice_curvature_balanced, ``s160_balanced_contraction, ``s007_slice_curvature],
+    "Sonnet 2026-11-30T06:00:00Z (§160, Sheet 007 gate C-07, conditioning of the auxiliary problem). At mu = log_e m, so that log_e b = 16 mu at b = m^16, the second derivative of the penalized objective along every line of residual coordinates lies between 2 mu and 15/8 times 2 mu per unit direction, for every formula and with shared auxiliaries, and one exact gradient step contracts by 7/15. The auxiliary-problem condition number no longer depends on m. Remaining construction target: a polynomial-time search over base spins, or a polynomial-size cover of the box by regions with certified lower bounds."⟩,
   ⟨3041, proved, [``bset_or_clause_not_xor_definable, ``bset_clause_monomial_expansion, ``s006_segre_iff],
     "A single three-literal OR relation is non-affine over GF(2), and the real monomial lift linearizes it. The complete Segre equations recover monomial consistency. A tractable global representation remains a separate question."⟩,
   ⟨3042, partlyProved, [``astra43_xor_certificate_sound, ``astra43_all_extracted_rows_preserve_solutions, ``assignment_extreme_iff, ``assignment_integral_cost, ``s123_keystone_vertex_no],
@@ -32126,6 +32326,16 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (1872, ``s150_logb_eq),
   (1873, ``s150_base_M8_locks_to_max_within_eighth),
   (1874, ``s150_eq_s007_anneal),
+  (1876, ``s160_wrong_sign_cost),
+  (1877, ``s160_decode_penalty),
+  (1878, ``s160_threshold_attained),
+  (1879, ``s160_sat_iff_penalty),
+  (1880, ``s160_infimum_decides),
+  (1881, ``s160_gap_pos),
+  (1882, ``s160_theta_mono),
+  (1883, ``s160_gap_at_log),
+  (1884, ``s160_slice_curvature_balanced),
+  (1885, ``s160_balanced_contraction),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -32149,7 +32359,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 1872 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 1882 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

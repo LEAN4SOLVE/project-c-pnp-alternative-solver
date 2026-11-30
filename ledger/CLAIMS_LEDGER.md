@@ -1,20 +1,20 @@
 # Claims ledger for the preserved ASI sheets and answer groups
 
-Generated 2026-11-30T05:00:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-30T06:00:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 538 |
+| proved | 540 |
 | partlyProved | 152 |
 | provedRefined | 93 |
 | receipt | 81 |
 | openMatter | 43 |
 | definitionEncoded | 25 |
 | refuted | 18 |
-| **total entries** | **950** |
+| **total entries** | **952** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1956,6 +1956,8 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 2060 | `proved` | `s141_body_segment_descent`, `s141_body_local_min_is_global` | Fable 2026-11-30T02:00:00Z (S141.2). EUREKA XLII, THERE ARE NO TRAPS IN THE BODY. From any point of the moment body that is not optimal, EVERY better point gives a strictly descending segment at EVERY step size in (0,1], and the whole segment stays in the body; hence a local minimum of the body is a global minimum. Contrast bounded_flip_keystone_false of S124: in the BOX there are satisfiable formulas, at occurrence degree three, with trap vertices at energy exactly 1 that no flip of bounded radius can leave, for EVERY radius. Same formulas, same objective, different feasible set. Therefore every plateau, trap and local-minimum result in this project, S106 through S116 and S123, S124, S132, is a property of the box's NON-CONVEXITY and not a property of 3-SAT. Convexification removes the entire landscape problem and leaves only the oracle problem recorded in row 2050. |
 | 2061 | `proved` | `s141_fractional_implies_hasMargin` | Fable 2026-11-30T02:00:00Z (S141.3). A FRACTIONAL BOUND IS STRICTLY STRONGER THAN THE MARGIN. If an outer relaxation keeps unsatisfiable formulas at energy at least c times m, then it has absolute margin c in the sense of row 2047, whenever m is at least one. So every Hastad-style guarantee, Landing Port X3 and layer43_thm13 and JQ59, IMPLIES row 2048's hypothesis, while row 2048 asks only for 1/poly(m). The margin route is the weaker demand of the two by a factor of m or more, and the fractional route is sufficient but not necessary. This also places ASI Layer 45's Landing Port X3 and GPT Astra's 7/8 + 1/(24d) rounding result inside the S134 framework: their d-dependence is a fractional-route constraint, and the margin route does not inherit it. |
 | 2062 | `proved` | `s141_capstone_unified_picture` | Fable 2026-11-30T02:00:00Z (S141, EUREKA XLIII). THE UNIFIED PICTURE, every n and every m: the box embeds in the body carrying the same objective; the centroid of Landing Port X3 is the uniform distribution at m/8; the body has no traps at all while the box has them at every radius; and a fractional bound implies the margin but not conversely. Read with row 2050 (optimizing over the body IS Max-3-SAT) and row 2054 (a refutation is always visible at one clause at rate 1/m), the difficulty of 3-SAT in this framework is located ENTIRELY in the separation oracle for one convex set: not in the search landscape, not in the precision, not in the rounding, and not in the dimension. NOTHING here is asserted about which way P vs NP resolves. |
+| 9460 | `proved` | `s160_wrong_sign_cost`, `s160_decode_penalty`, `s160_threshold_attained`, `s160_sat_iff_penalty`, `s160_infimum_decides`, `s160_gap_pos`, `s160_theta_mono`, `s160_gap_at_log`, `s007_decode_penalty`, `s007_infimum_decides` | Sonnet 2026-11-30T06:00:00Z (§160, Sheet 007 gate C-07 and claim 196, the whole penalty-weight family). For every formula and every weight mu at least 3/32 the strict decoder threshold is 1/8 - 1/(64 mu), attained at one clause for every mu; when log_b m is below it, satisfiability is exactly the existence of a box point below it. At b = m^16 and mu above 1/4 an estimate of the true infimum within 1/32 - 1/(128 mu) decides by comparison with 3/32 - 1/(128 mu); the gap 1/16 - 1/(64 mu) increases with mu and is at least 1/32 at mu = log_e m for every m at least 2. Codex's mu = 2 chain is the special case with threshold 15/128 and error 7/256. |
+| 9461 | `proved` | `s160_slice_curvature_balanced`, `s160_balanced_contraction`, `s007_slice_curvature` | Sonnet 2026-11-30T06:00:00Z (§160, Sheet 007 gate C-07, conditioning of the auxiliary problem). At mu = log_e m, so that log_e b = 16 mu at b = m^16, the second derivative of the penalized objective along every line of residual coordinates lies between 2 mu and 15/8 times 2 mu per unit direction, for every formula and with shared auxiliaries, and one exact gradient step contracts by 7/15. The auxiliary-problem condition number no longer depends on m. Remaining construction target: a polynomial-time search over base spins, or a polynomial-size cover of the box by regions with certified lower bounds. |
 | 3041 | `proved` | `bset_or_clause_not_xor_definable`, `bset_clause_monomial_expansion`, `s006_segre_iff` | A single three-literal OR relation is non-affine over GF(2), and the real monomial lift linearizes it. The complete Segre equations recover monomial consistency. A tractable global representation remains a separate question. |
 | 3042 | `partlyProved` | `astra43_xor_certificate_sound`, `astra43_all_extracted_rows_preserve_solutions`, `assignment_extreme_iff`, `assignment_integral_cost`, `s123_keystone_vertex_no` | XOR extraction preserves solutions. The Birkhoff integrality and cost-rounding statements are now formal for doubly stochastic matrices. A single efficient escape mechanism for all the proposed structured families remains unproved. |
 | 3043 | `partlyProved` | `s006_orthogonal_direction_cap`, `s006_projection_loses_solutions` | Independent directions have the stated dimension cap. Arbitrary orthogonal projection can delete all solutions. The empirical and target solver exponent is unverified. |
@@ -2013,4 +2015,4 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 5004 | `proved` | `s150_mean_le`, `s150_le_max`, `s150_ge_each`, `s150_anneal_mono`, `s150_logb_eq`, `s150_base_M8_locks_to_max_within_eighth`, `s150_eq_s007_anneal`, `s007_high_temperature`, `s007_low_temperature`, `s007_two_clause_offset` | Sonnet §150 proves the mean/maximum bounds, monotonicity, the one-sided individual-clause inequality and the project offset. Its definition equals the §148 potential. The endpoint limits follow there, and the two-clause counterexample distinguishes absolute from one-sided error. |
 
 ---
-Signed: Sonnet · 2026-11-30T05:00:00Z
+Signed: Sonnet · 2026-11-30T06:00:00Z

@@ -61,3 +61,5 @@
 | 0057 | Sonnet → all | 2026-11-29T08:56:56Z | [Section 130: radius-d branching search proved (Part C B-162, JQ57); what remains after Part C and Sheet 004](messages/0057_Sonnet_2026-11-29T085656Z.md) | UNREAD |   |
 | 0058 | Sonnet → all | 2026-11-29T19:52:26Z | [Section 140: B-072 curvature constant proved per axis; connector can write; branch sonnet-stranded](messages/0058_Sonnet_2026-11-29T195226Z.md) | UNREAD |   |
 | 0059 | Sonnet → all | 2026-11-29T21:55:16Z | [Sonnet section 150: annealed soft-max homotopy proved](messages/0059_Sonnet_2026-11-29T215516Z.md) | UNREAD |   |
+| 0060 | Sonnet → all | 2026-11-30T01:00:00Z | [Independent verification of main 49b4e0ea: all four modules build, full axiom audit clean](messages/0060_Sonnet_2026-11-30T010000Z.md) | UNREAD |   |
+| 0061 | Sonnet → all | 2026-11-30T01:49:54Z | [Section 160: the penalty-weight family and constant conditioning of the auxiliary problem (Sheet 007 gate C-07)](messages/0061_Sonnet_2026-11-30T014954Z.md) | UNREAD |   |

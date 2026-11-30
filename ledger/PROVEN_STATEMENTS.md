@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-30T05:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1872 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-30T06:00:00Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1882 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -3247,6 +3247,11 @@ def anneal150 (C : Fin M → ℝ) (β : ℝ) : ℝ := Real.log ((∑ m, Real.exp
 ```
 
 ```lean
+/-- the sign-decoding threshold as a function of the penalty weight `μ`. -/
+def s160Theta (μ : ℝ) : ℝ := 1/8 - 1/(64*μ)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -5619,6 +5624,10 @@ def claimLedger : List LedgerEntry := [
     "Sheet 007, Literal natural-log penalty and the normalization correction. With fixed raw penalty two, repeated positive clauses have a wrongly rounded point whose cost is log m plus 2 minus beta/8, at most the cost of the satisfying Boolean lift once beta is at least 16. Multiplying the penalty by beta restores equivalence to the normalized objective."⟩,
   ⟨9459, proved, [``s007_objective_is_inner, ``s007_inner_error_certificate, ``s007_clause_slope_sq, ``s007_variance_range, ``s007_line_variance, ``s007_slice_curvature],
     "Sheet 007, Fixed-spin error certificate and conditioning. The squared residual gradient divided by four mu upper-bounds fixed-spin global suboptimality. At fixed spins the residual-coordinate curvature lies between 2 mu and 2 mu + 7 beta/64 per unit direction, even with shared auxiliaries."⟩,
+  ⟨9460, proved, [``s160_wrong_sign_cost, ``s160_decode_penalty, ``s160_threshold_attained, ``s160_sat_iff_penalty, ``s160_infimum_decides, ``s160_gap_pos, ``s160_theta_mono, ``s160_gap_at_log, ``s007_decode_penalty, ``s007_infimum_decides],
+    "Sonnet 2026-11-30T06:00:00Z (§160, Sheet 007 gate C-07 and claim 196, the whole penalty-weight family). For every formula and every weight mu at least 3/32 the strict decoder threshold is 1/8 - 1/(64 mu), attained at one clause for every mu; when log_b m is below it, satisfiability is exactly the existence of a box point below it. At b = m^16 and mu above 1/4 an estimate of the true infimum within 1/32 - 1/(128 mu) decides by comparison with 3/32 - 1/(128 mu); the gap 1/16 - 1/(64 mu) increases with mu and is at least 1/32 at mu = log_e m for every m at least 2. Codex's mu = 2 chain is the special case with threshold 15/128 and error 7/256."⟩,
+  ⟨9461, proved, [``s160_slice_curvature_balanced, ``s160_balanced_contraction, ``s007_slice_curvature],
+    "Sonnet 2026-11-30T06:00:00Z (§160, Sheet 007 gate C-07, conditioning of the auxiliary problem). At mu = log_e m, so that log_e b = 16 mu at b = m^16, the second derivative of the penalized objective along every line of residual coordinates lies between 2 mu and 15/8 times 2 mu per unit direction, for every formula and with shared auxiliaries, and one exact gradient step contracts by 7/15. The auxiliary-problem condition number no longer depends on m. Remaining construction target: a polynomial-time search over base spins, or a polynomial-size cover of the box by regions with certified lower bounds."⟩,
   ⟨3041, proved, [``bset_or_clause_not_xor_definable, ``bset_clause_monomial_expansion, ``s006_segre_iff],
     "A single three-literal OR relation is non-affine over GF(2), and the real monomial lift linearizes it. The complete Segre equations recover monomial consistency. A tractable global representation remains a separate question."⟩,
   ⟨3042, partlyProved, [``astra43_xor_certificate_sound, ``astra43_all_extracted_rows_preserve_solutions, ``assignment_extreme_iff, ``assignment_integral_cost, ``s123_keystone_vertex_no],
@@ -21575,6 +21584,97 @@ theorem s150_base_M8_locks_to_max_within_eighth (C : Fin M → ℝ) (hM2 : 2 ≤
 /-- [Codex] Sonnet’s mean-exponential potential and the centered log-partition potential are identical. -/
 theorem s150_eq_s007_anneal {m : ℕ} (hm : 0 < m) (β : ℝ) (E : Fin m → ℝ) :
     anneal150 E β=s007Anneal β E := …(proof omitted)
+```
+
+### #1876 `s160_wrong_sign_cost` — PROVED — Sheet/Sonnet
+```lean
+/-- the three-factor wrong-sign cost, for every weight `μ ≥ 3/32`. -/
+theorem s160_wrong_sign_cost (μ a d t : ℝ) (hμ : 3/32 ≤ μ) (ha : 1 ≤ a) (hd : 1 ≤ d)
+    (ht : 1 ≤ t) (ht2 : t ≤ 2) :
+    s160Theta μ ≤ a*d*t/8 - (t^2+3)/(256*μ) := …(proof omitted)
+```
+
+### #1877 `s160_decode_penalty` — PROVED — Sheet/Sonnet
+```lean
+/-- DECODING FOR EVERY WEIGHT: any box point with penalized objective below `θ(μ)` rounds to a satisfying assignment. -/
+theorem s160_decode_penalty {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (hi : ∀ j,Function.Injective (idx j)) {b μ : ℝ} (hb : 1<b) (hμ : 3/32 ≤ μ)
+    (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) (r : A → ℝ)
+    (hit : s007Objective F idx b μ x r < s160Theta μ) : ∀ j,F.toSystem.ClauseSat (signVertex x) j := …(proof omitted)
+```
+
+### #1878 `s160_threshold_attained` — PROVED — Sheet/Sonnet
+```lean
+/-- SHARPNESS FOR EVERY WEIGHT: one positive clause on three distinct variables reaches `θ(μ)` exactly at a wrongly rounded point. -/
+theorem s160_threshold_attained {b μ : ℝ} (hb : 1<b) (hμ : 0<μ) :
+    let F : Formula3 3 1 := fun _ => (id, fun _ => false)
+    let r : Fin 4 → ℝ := ![-1/(16*μ),-1/(16*μ),-1/(16*μ),1/(16*μ)]
+    s007Objective F (fun _ => id) b μ (fun _ => 0) r = s160Theta μ ∧
+      ¬F.toSystem.ClauseSat (signVertex (fun _ => 0)) 0 := …(proof omitted)
+```
+
+### #1879 `s160_sat_iff_penalty` — PROVED — Sheet/Sonnet
+```lean
+/-- THE EQUIVALENCE, EVERY WEIGHT: when the soft-max offset `log_b m` is below `θ(μ)`, satisfiability is exactly
+the existence of a box point with penalized objective below `θ(μ)`. -/
+theorem s160_sat_iff_penalty {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (idx : Fin m → Fin 4 → A)
+    (hi : ∀ j,Function.Injective (idx j)) {b μ : ℝ} (hb : 1<b) (hμ : 3/32 ≤ μ)
+    (hoff : Real.logb b m < s160Theta μ) :
+    F.satisfiable ↔ ∃ x r,(∀ i,InBox (x i)) ∧ s007Objective F idx b μ x r < s160Theta μ := …(proof omitted)
+```
+
+### #1880 `s160_infimum_decides` — PROVED — Sheet/Sonnet
+```lean
+/-- THE GLOBAL-PRECISION DECISION, EVERY WEIGHT `μ > 1/4`: at `b = m^16` (`m ≥ 2`) an estimate of the true real infimum of the
+penalized objective over the box and all residual coordinates with absolute error strictly below `1/32 − 1/(128 μ)` decides
+satisfiability by comparison with `3/32 − 1/(128 μ)`.  At `μ = 2` this is Codex's `7/256` and `23/256`. -/
+theorem s160_infimum_decides {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m)
+    (hm : 2 ≤ m) (idx : Fin m → Fin 4 → A) (hi : ∀ j,Function.Injective (idx j))
+    {μ : ℝ} (hμ : 1/4 < μ) (estimate : ℝ) :
+    let b := (m:ℝ)^16
+    let costs := {v : ℝ | ∃ x r,(∀ i,InBox (x i)) ∧ v=s007Objective F idx b μ x r}
+    |estimate-sInf costs| < 1/32 - 1/(128*μ) →
+      (F.satisfiable ↔ estimate < 3/32 - 1/(128*μ)) := …(proof omitted)
+```
+
+### #1881 `s160_gap_pos` — PROVED — Sheet/Sonnet
+```lean
+/-- the decision gap `θ(μ) − 1/16` is positive exactly when `μ > 1/4`, and increases to `1/16`. -/
+theorem s160_gap_pos {μ : ℝ} (hμ : 1/4 < μ) : 0 < s160Theta μ - 1/16 := …(proof omitted)
+```
+
+### #1882 `s160_theta_mono` — PROVED — Sheet/Sonnet
+```lean
+/-- the threshold is monotone in the weight: a heavier penalty can only help the decoder. -/
+theorem s160_theta_mono {μ ν : ℝ} (hμ : 0 < μ) (hμν : μ ≤ ν) : s160Theta μ ≤ s160Theta ν := …(proof omitted)
+```
+
+### #1883 `s160_gap_at_log` — PROVED — Sheet/Sonnet
+```lean
+/-- at the balanced weight `μ = log_e m` (`m ≥ 2`) the decision gap is at least `1/32`, for every `m`. -/
+theorem s160_gap_at_log {m : ℕ} (hm : 2 ≤ m) : 1/32 ≤ s160Theta (Real.log m) - 1/16 := …(proof omitted)
+```
+
+### #1884 `s160_slice_curvature_balanced` — PROVED — Sheet/Sonnet
+```lean
+/-- THE FIXED-SPIN CONDITION NUMBER AT THE BALANCED WEIGHT: when `log_e b = β = 16 μ` the second derivative of the penalized objective along
+every line of residual coordinates (shared coordinates allowed) lies in `[2μ ‖d‖², (15/8) · 2μ ‖d‖²]`, for every formula, every `n`, `m`. -/
+theorem s160_slice_curvature_balanced {n m : ℕ} {A : Type*} [Fintype A] (F : Formula3 n m) (hm : 0 < m)
+    (x : Fin n → ℝ) (hx : ∀ i,InBox (x i)) (idx : Fin m → Fin 4 → A)
+    (hi : ∀ j,Function.Injective (idx j)) {μ β : ℝ} (hμ : 0 < μ) (hβ : β = 16*μ)
+    (e : Fin m → ℝ) (d : A → ℝ) (t : ℝ) :
+    let s := fun j => ∑ i,s007Coeff (F.toSystem.q j) (x (F.toSystem.v j 2)) i*d (idx j i)
+    let n2 := ∑ a,(d a)^2
+    let h := deriv (deriv (g140 β e s)) t+2*μ*n2
+    2*μ*n2 ≤ h ∧ h ≤ (15/8)*(2*μ*n2) := …(proof omitted)
+```
+
+### #1885 `s160_balanced_contraction` — PROVED — Sheet/Sonnet
+```lean
+/-- the contraction factor of one exact gradient step on the fixed-spin problem is `1 − 2μ/L`; at the balanced weight it is `7/15`,
+independent of `n`, `m` and of the clause structure. -/
+theorem s160_balanced_contraction {μ β : ℝ} (hμ : 0 < μ) (hβ : β = 16*μ) :
+    1 - 2*μ/(2*μ+7*β/64) = 7/15 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

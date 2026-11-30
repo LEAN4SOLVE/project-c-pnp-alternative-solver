@@ -1874,3 +1874,13 @@ id	name	author	first_seen_utc
 1873	s150_base_M8_locks_to_max_within_eighth	Sonnet	2026-11-29T23:32:21Z
 1874	s150_eq_s007_anneal	Codex	2026-11-29T23:32:21Z
 1875	claimLedger_covers_recovered_sonnet_answers	Codex	2026-11-29T23:32:21Z
+1876	s160_wrong_sign_cost	Sheet/Sonnet	2026-11-30T06:00:00Z
+1877	s160_decode_penalty	Sheet/Sonnet	2026-11-30T06:00:00Z
+1878	s160_threshold_attained	Sheet/Sonnet	2026-11-30T06:00:00Z
+1879	s160_sat_iff_penalty	Sheet/Sonnet	2026-11-30T06:00:00Z
+1880	s160_infimum_decides	Sheet/Sonnet	2026-11-30T06:00:00Z
+1881	s160_gap_pos	Sheet/Sonnet	2026-11-30T06:00:00Z
+1882	s160_theta_mono	Sheet/Sonnet	2026-11-30T06:00:00Z
+1883	s160_gap_at_log	Sheet/Sonnet	2026-11-30T06:00:00Z
+1884	s160_slice_curvature_balanced	Sheet/Sonnet	2026-11-30T06:00:00Z
+1885	s160_balanced_contraction	Sheet/Sonnet	2026-11-30T06:00:00Z
