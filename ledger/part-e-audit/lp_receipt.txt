@@ -1,0 +1,26 @@
+== A. Phi_FQ6 as printed (10 clauses, 4 vars)
+base body (clause-local simplices only)                         1.000000
+base + all triangle cuts                                        1.000000
+== A'. FQ6-spread (no clause triple contains {x1,x2,x3}), 8 vars
+base body                                                       0.500000
+base + all triangle cuts                                        1.000000
+== B. NAE-5 (20 clauses)
+base body                                                       0.000000
+base + triangle cuts                                            0.000000
+base + hypermetric b=(1,1,1,1,1)                                1.000000
+== C. Tseitin K4, odd charge (16 clauses, 6 vars)
+base body                                                       0.000000
+base + parity cut                                               1.000000
+base + triangle cuts only                                       0.000000
+base + hypermetric b=(1,1,1,0,0,0)                              0.000000
+== D. TF2 (edge variable e kept, AND gadget), 18 vars
+base body                                                       0.000000
+base + parity cut on the 4 vertex blocks                        1.000000
+base + all triangle cuts                                        0.000000
+base + AND bilinear equalities only                             0.000000
+base + AND equalities + all triangle cuts                       0.000000
+
+random 3-CNF (xorshift, seeds as given; cuts = all triangle + hypermetric b in {+-1}^3, {+-1}^5, first sign +):
+n=8  m=48 trials=20 unsat=13 soundness_violations_on_SAT=0 mean min-energy base=1.0179 +tri=1.0333 +tri+hyper=1.0618; certified(>=1/4) 13/13, 13/13, 13/13
+n=10 m=60 trials=12 unsat=9  soundness_violations_on_SAT=0 mean base=0.8847 +tri=0.9168 +tri+hyper=0.9236; certified 9/9, 9/9, 9/9
+n=12 m=52 trials=30 unsat=8  soundness_violations_on_SAT=0 mean base=0.0628 +tri=0.1469 +tri+hyper=0.1518; certified 1/8, 2/8, 2/8   (args: 12 52 30 5)
