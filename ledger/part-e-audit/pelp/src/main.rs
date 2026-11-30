@@ -152,6 +152,7 @@ fn main() {
             "circ" => partf::circ(),
             "struct" => partf::structured(),
             "structall" => partf::structall(),
+            "tseitin" => partf::tseitin_all(),
             "xor" => partf::xor_exp(args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap(), args[5].parse().unwrap(), args[6].parse().unwrap()),
             "randp" => partf::random_prod(args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap(), args[5].parse().unwrap()),
             "randall" => partf::randall(args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap(), args[5].parse().unwrap()),

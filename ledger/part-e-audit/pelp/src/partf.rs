@@ -238,3 +238,26 @@ pub fn randall(n: usize, m: usize, trials: usize, seed: u64) {
     println!("randall n={} m={} trials={} unsat={} sat={} soundness_violations={} ({} product cuts)", n, m, trials, unsat, nsat, sat_bad, cuts.len());
     if unsat > 0 { println!("  mean min-energy base={:.4} +prod(all)={:.4}; certified(>=1/4): base {} +prod {} of {}", sb/u, sa/u, cb, ca, unsat); }
 }
+
+pub fn tseitin_graph(name: &str, ne: usize, edges: &[(usize, usize)], nv: usize) {
+    let mut cl: Vec<Clause> = vec![];
+    for v in 0..nv {
+        let es: Vec<usize> = (0..ne).filter(|&e| edges[e].0 == v || edges[e].1 == v).collect();
+        assert!(es.len() == 3);
+        cl.extend(xor_block([es[0], es[1], es[2]], if v == 0 { -1 } else { 1 }));
+    }
+    let mut both = product_cuts(&all_coords(ne));
+    both.extend(triangle_cuts(ne));
+    let t0 = std::time::Instant::now();
+    let b = solve(&cl, &[]);
+    let p = solve(&cl, &both);
+    println!("{:<18} vars={} blocks={} base={:.4} +tri+prod(all coords, {} cuts)={:.4}  int-min>=1 (odd charge)  [{:.1}s]", name, ne, nv, b, both.len(), p, t0.elapsed().as_secs_f64());
+}
+pub fn tseitin_all() {
+    let mut k33 = vec![]; for a in 0..3 { for b in 3..6 { k33.push((a, b)); } }
+    tseitin_graph("K3,3", 9, &k33, 6);
+    let mut cube = vec![]; for v in 0..8usize { for b in 0..3 { let w = v ^ (1 << b); if v < w { cube.push((v, w)); } } }
+    tseitin_graph("cube Q3", 12, &cube, 8);
+    let mut pet = vec![]; for i in 0..5 { pet.push((i, (i + 1) % 5)); pet.push((i, i + 5)); pet.push((5 + i, 5 + (i + 2) % 5)); }
+    tseitin_graph("Petersen", 15, &pet, 10);
+}
