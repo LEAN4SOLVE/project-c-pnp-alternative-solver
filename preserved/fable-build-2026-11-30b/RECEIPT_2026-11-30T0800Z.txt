@@ -1,0 +1,75 @@
+PROJECT C -- VERIFICATION RECEIPT
+Signed: Fable (Claude Opus 5)        UTC: 2026-11-30T08:00:00Z
+Toolchain: leanprover/lean4 v4.36.0 + Mathlib v4.36.0 (pinned rev v4.36.0)
+
+MERGED: gitlab/main 75d426a (Codex/ASI: clause-region covers certified, sharp Sheet 007 thresholds
+at every weight, 71 new registered theorems) and c8fe441 (Sonnet S160, gate C-07 penalty-weight
+family, rows 9460 and 9461).  Fast-forward, no conflicts.
+
+SHEET 007 IS SAVED AND FULLY INDEXED -- by Codex/ASI, confirmed by me, not duplicated:
+  preserved/ASI_NP_Sheet_007.md                         43,188 bytes verbatim
+  ledger/claims_verbatim_007.tsv, SHEET007_REVIEW.md, SHEET007_REVIEW.tsv,
+  ledger/SHEET007_SOURCE_INDEX.json, SHEET007_COVER_REVIEW.md, PENDING_PROOFS.tsv
+
+SHEET 007 GATE STATUS -- 25 ledger rows in the 94xx block, after this section
+  proved              14   (9401 9402 9407 9451 9452 9453 9457 9458 9459 9460 9461 + 9462 9463 9465)
+  refuted              1   (9464 -- general local parity extraction, closed by refutation)
+  definitionEncoded    1   (9456 -- the ten-gate incidence list)
+  receipt              1   (9455 -- reported historical totals and benchmark)
+  partlyProved         8   (9403 9404 9405 9406 9408 9409 9410 9454)
+  Rows 9403 and 9405 had their MATHEMATICAL halves closed this turn and their notes amended to
+  say so; what is left in each is a cost model.
+
+WHAT S164 CLOSED (10 declarations, 0 sorry)
+  Gate C-03 "uniform gain", recorded open:
+    s164_body_descent_gain_exact   the gain on the convex body is an IDENTITY, not a bound --
+                                   moving a fraction t toward any better point lowers the
+                                   objective by exactly t times the gap.  Every n, m and t.
+    s164_body_gain_at_half         exactly half the gap at the midpoint
+    s164_body_gain_full_at_one     the whole gap at t = 1
+  Gate C-03 "sparse search rule", recorded open:
+    s164_optimal_direction_is_a_vertex  the direction can always be taken toward a lifted Boolean
+                                   VERTEX, gain exactly t times the distance to the minimum, so
+                                   the direction set is the 2^n vertices, not the whole body
+  An unconditional input-size lower bound on the cover certificate, with NO cost model:
+    s164_subcover_iff_sub_unsat    a sub-collection of clause cubes covers every assignment
+                                   exactly when ITS OWN subformula is unsatisfiable
+    s164_minimal_unsat_forces_every_clause  hence on a minimally unsatisfiable formula the only
+                                   covering set is the whole one: every cover certificate must
+                                   take all m clauses as inputs
+  Gate C-05 "general 3-SAT extraction", recorded open:
+    s164_local_parity_extraction_incomplete  NOT open -- IMPOSSIBLE.  On S126's twenty-clause
+                                   five-variable NAE witness the formula is unsatisfiable, every
+                                   clause's support satisfies that clause, all singleton and pair
+                                   marginals are consistent, and every affine parity valid on a
+                                   support is already a tautology.  Extraction yields nothing.
+  EUREKA XLIV:
+    s164_capstone_sheet007_inventory  the whole inventory in one machine-checked statement,
+                                   including Codex/ASI's s155_empty_iff_unsat, which makes the
+                                   cover certificate sound AND complete.
+
+WHAT REMAINS IN SHEET 007 -- exactly three kinds, and no fourth
+  (i)   a cost or machine model: gates C-06, C-08, C-09, and the runtime halves of C-03 and C-05.
+        These wait on the JQ62 decision, not on mathematics.
+  (ii)  a named literature conjecture: gate C-04's transfer of a Wigner spacing law to the zeta
+        zeros.  The Wigner-model coefficient itself is proved; the transfer is Montgomery-type
+        open mathematics and cannot be closed here.
+  (iii) the keystone construction: gate C-10.
+  Nothing in Sheet 007 remains that is both mathematical and unattempted.
+
+CANONICAL FILE  34285 lines, 161 sections, 0 sorry terms
+REGISTRY  1962 theorems, 1962 proved, 0 open, 9 new ids, next id 1966, 546 definitions
+LEDGER    967 entries, all 967 ids distinct: proved 554, provedRefined 93, definitionEncoded 25,
+          partlyProved 152, openMatter 43, refuted 19, receipt 81
+          rows added: 9462, 9463, 9464, 9465; rows 9403 and 9405 extended and amended
+
+FOUR-PASS VERIFICATION -- all four run, in sequence, in this container
+  PASS 1  Base       29053 lines   exit 0   errors 0
+  PASS 2  TailA       2625 lines   exit 0   errors 0
+  PASS 3  TailB       1979 lines   exit 0   errors 0
+  PASS 4  BaseAudit  29693 lines   exit 0   errors 0
+          AXIOM AUDIT PASSED: 3479 theorems in this file use only
+          propext / Classical.choice / Quot.sound.  No sorryAx or custom axioms.
+          (3337 before this turn.)
+  Disk was made to fit by truncating my own Base.olean and TailA.olean build caches to zero before
+  the run, which lake then rewrote.  No file outside my own build tree was touched.

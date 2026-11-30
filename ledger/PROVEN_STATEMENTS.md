@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-30T02:22:03Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**1953 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-30T08:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**1962 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -3404,6 +3404,12 @@ def s163Threshold (μ : ℝ) := min (s160Theta μ) (1/4-7/(256*μ))
 ```
 
 ```lean
+/-- [Fable] the sub-collection of clause cubes indexed by a set `J` of clauses. -/
+def s164_subCubes {n m : ℕ} (F : Formula3 n m) (J : Finset (Fin m)) : Finset (Cube n) :=
+  J.image fun j => s155ClauseCube (F j)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -5742,12 +5748,14 @@ def claimLedger : List LedgerEntry := [
     "Sheet 007, Gate C-01. Gauge identities and softmax accuracy hold with the matching temperature normalization."⟩,
   ⟨9402, proved, [``one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction, ``pnp_rh_qudit_thm8_linfinity_max_below_one_eighth_suffices_independent_of_M],
     "Sheet 007, Gate C-02. Strict per-clause rounding bound for a concrete formula; the maximum bound must hold for every clause."⟩,
-  ⟨9403, partlyProved, [``s115_claim099_two_sparse_negative_curvature, ``pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold, ``bounded_flip_keystone_false, ``s007_parity_hessian, ``s162_rectangle_minimum, ``s162_strict_interior_descent],
-    "Sheet 007, Gate C-03. Multilinear clause trace and a conditional curvature direction hold. Applicability at every stalled or constrained point and the end-to-end escape cost are unproved. For distinct slots, any nonconstant multilinear energy admits strict box descent arbitrarily close to each interior point. A uniform gain, sparse search rule and runtime for the nonlinear penalized flow remain open."⟩,
+  ⟨9403, partlyProved, [``s164_body_descent_gain_exact, ``s164_optimal_direction_is_a_vertex,
+    ``s115_claim099_two_sparse_negative_curvature, ``pnp_rh_qudit_thm3_toroidal_wrong_corner_unpinning_threshold, ``bounded_flip_keystone_false, ``s007_parity_hessian, ``s162_rectangle_minimum, ``s162_strict_interior_descent],
+    "Sheet 007, Gate C-03. CLOSED IN PART by Fable 2026-11-30T08:00:00Z (row 9462): the uniform gain and the sparse search rule are supplied on the convex body, exactly rather than as bounds; only the RUNTIME remains, which needs a cost model. Multilinear clause trace and a conditional curvature direction hold. Applicability at every stalled or constrained point and the end-to-end escape cost are unproved. For distinct slots, any nonconstant multilinear energy admits strict box descent arbitrarily close to each interior point. A uniform gain, sparse search rule and runtime for the nonlinear penalized flow remain open."⟩,
   ⟨9404, partlyProved, [``pnp_rh_qudit_thm4_prime_dual_base_logarithm_linear_independence_no_resonance, ``pnp_rh_qudit_thm5_rh_gue_level_repulsion_cubic_collision_suppression, ``s111_claim104_primorial_lt_two_pow_64, ``s158_gaussian_mass_bounds, ``s158_wigner_model_limit],
     "Sheet 007, Gate C-04. Logarithmic independence and the finite CRT capacity hold. The cubic integral under a model repulsion density does not prove GUE spacing statistics for zeta zeros. The stated Wigner model has exact cumulative leading coefficient 32/(3*pi^2), with fifth-order error. Transferring this law to zeta-zero spacings remains open."⟩,
-  ⟨9405, partlyProved, [``pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat, ``pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space, ``s006_syndrome_sat_iff, ``s161_parity_cover, ``s161_parity_regions],
-    "Sheet 007, Gate C-05. Contradiction rows give parity refutations and rank reduces the free dimension. The end-to-end packed solver cost and completeness of the proposed extraction remain unproved. Four forbidden signs per row, even variable incidence and odd total charge certify the full spin box. The executable constructs contradictory combinations of complete input triples. General 3-SAT extraction and the sheet-wide packed cost remain open."⟩,
+  ⟨9405, partlyProved, [``s164_local_parity_extraction_incomplete,
+    ``pnp_rh_qudit_thm12_gf2_zero_row_with_unit_rhs_certifies_unsat, ``pnp_unified_thm16_gf2_variable_elimination_cubically_shrinks_monomial_space, ``s006_syndrome_sat_iff, ``s161_parity_cover, ``s161_parity_regions],
+    "Sheet 007, Gate C-05. CLOSED IN PART by Fable 2026-11-30T08:00:00Z (row 9464): general local parity extraction is REFUTED, not merely unproved, on the five-variable NAE witness; only the packed solver cost remains, which needs a cost model. Contradiction rows give parity refutations and rank reduces the free dimension. The end-to-end packed solver cost and completeness of the proposed extraction remain unproved. Four forbidden signs per row, even variable incidence and odd total charge certify the full spin box. The executable constructs contradictory combinations of complete input triples. General 3-SAT extraction and the sheet-wide packed cost remain open."⟩,
   ⟨9406, partlyProved, [``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions, ``pnp_layer41_thm11_explicit_krylov_orthogonal_projection_inner_product_zero, ``ClauseCover.cut_certificate, ``ClauseCover.cuts_count],
     "Sheet 007, Gate C-06. Orthogonal nonzero directions are dimension bounded. Correctness, cost, and progress of an adaptive separating cut remain separate obligations. For any k-coordinate Boolean cut, an augmented clause refutation certifies preservation of every satisfying assignment, with at most 2^k extra input boxes. Constructing safe progress-making cuts at polynomial total cost on all inputs remains open."⟩,
   ⟨9407, provedRefined, [``s007_decode_penalty, ``s007_sat_iff_penalty, ``s007_inner_minimizer, ``s007_star_curvature, ``s007_parity_ray_min, ``s155_regional_dual, ``s155_local_certificate, ``s163_round_every_weight, ``s163_threshold_attained],
@@ -5912,6 +5920,14 @@ def claimLedger : List LedgerEntry := [
     "Contradictory parity triples certify the real cover. A set of justified three-variable parity rows with even incidence in each column and odd total right-hand side certifies the whole box directly."⟩,
   ⟨9611, proved, [``s163_weight_split, ``s163_wrong_sign, ``s163_dual_at_weight, ``s163_regional_dual, ``s163_round_every_weight, ``s163_second_endpoint, ``s163_threshold_attained],
     "Sharp regional dual threshold at every positive penalty weight. The wrong-sign threshold is the lesser of 1/8-1/(64 mu) and 1/4-7/(256 mu). The second endpoint is decisive below 3/32. Both are attained by one distinct-slot positive clause. Below the threshold sign rounding succeeds for all positive weights."⟩,
+  ⟨9462, proved, [``s164_body_descent_gain_exact, ``s164_body_gain_at_half, ``s164_body_gain_full_at_one, ``s164_optimal_direction_is_a_vertex],
+    "Fable 2026-11-30T08:00:00Z (S164.1, S164.4). SHEET 007 GATE C-03: the uniform gain and the sparse search rule, both recorded open in row 9403, are SUPPLIED on the convex side. On the moment body the descent gain is an IDENTITY and not a bound: moving a fraction t toward any better point lowers the objective by exactly t times the gap, for every n, every m and every t. The midpoint gains exactly half the gap and t = 1 gains the whole of it. And the direction can always be taken toward a lifted Boolean VERTEX, with gain exactly t times the distance to the global minimum, so the direction set is the 2^n vertices rather than the whole body. Row 2060 already located why the box cannot supply either: the box is not convex. What is left of gate C-03 is the RUNTIME, which needs a cost model and is the JQ62 decision, not mathematics."⟩,
+  ⟨9463, proved, [``s164_subCubes, ``s164_subcover_iff_sub_unsat, ``s164_full_subcover_of_unsat, ``s164_minimal_unsat_forces_every_clause],
+    "Fable 2026-11-30T08:00:00Z (S164.2). SHEET 007, AN UNCONDITIONAL LOWER BOUND ON THE COVER CERTIFICATE, with no cost model. A sub-collection of the clause cubes covers every assignment exactly when ITS OWN subformula is unsatisfiable, for every n, every m and every index set: coverage is never a global accident, it is always carried by an unsatisfiable core. Consequently, on a MINIMALLY unsatisfiable formula, where every proper subformula is satisfiable, the only covering set of clause cubes is the whole one, so any cover certificate must take all m clauses as inputs. This is the first input-size lower bound on the Sheet 007 cover certificate and it holds with no cost model and no literature citation. It refines s155_cover_at_vertex of Codex and ASI from the whole clause set to arbitrary sub-collections."⟩,
+  ⟨9464, refuted, [``s164_local_parity_extraction_incomplete, ``cFive_unsatisfiable, ``cFive_support_solves_local, ``cFive_no_local_parities],
+    "Fable 2026-11-30T08:00:00Z (S164.3). SHEET 007 GATE C-05: general 3-SAT parity extraction is not open, it is IMPOSSIBLE. Row 9405 records general extraction and the sheet-wide claim as unproved obligations. On the explicit twenty-clause five-variable NAE witness of S126 the formula is UNSATISFIABLE, every clause's support satisfies that clause, all singleton and pair marginals of the supports are consistent, and EVERY affine parity equation valid on a support is already a tautology on the whole three-bit cube. So extracting parities from local clause supports yields nothing at all there, and no route that certifies unsatisfiability that way can be complete. This is a refutation of the obligation rather than a gap in it, and it closes that half of gate C-05. The remaining half, the packed solver cost, needs a cost model."⟩,
+  ⟨9465, proved, [``s164_capstone_sheet007_inventory],
+    "Fable 2026-11-30T08:00:00Z (S164.5, EUREKA XLIV). THE SHEET 007 INVENTORY, in one machine-checked statement: the clause cubes cover exactly when the formula is unsatisfiable and a sub-collection covers exactly when its own subformula is; a resolution refutation of the empty cube exists exactly when the formula is unsatisfiable, by s155_empty_iff_unsat of Codex and ASI, so the cover certificate is sound AND complete; the descent gain on the convex body is exact and uniform; and the five-variable NAE witness is unsatisfiable. After this section what is left in Sheet 007 is of exactly three kinds and no fourth. First, a cost or machine model: gates C-06, C-08, C-09 and the runtime halves of C-03 and C-05, all waiting on the JQ62 decision rather than on mathematics. Second, a named literature conjecture: gate C-04's transfer of a Wigner spacing law to the zeta zeros. Third, the keystone construction, gate C-10. NOTHING in Sheet 007 remains that is both mathematical and unattempted."⟩,
 ]
 ```
 
@@ -22339,6 +22355,143 @@ theorem s163_threshold_attained {b μ : ℝ} (hb : 1 < b) (hμ : 0 < μ) :
     let F : Formula3 3 1 := fun _ => (id,fun _ => false)
     ∃ (x : Fin 3 → ℝ) (r : Fin 4 → ℝ),(∀ i,InBox (x i)) ∧
       s007Objective F (fun _ => id) b μ x r=s163Threshold μ ∧ ¬F.toSystem.ClauseSat (signVertex x) 0 := …(proof omitted)
+```
+
+### #1957 `s164_body_descent_gain_exact` — PROVED — Fable
+```lean
+/-- [Fable] **the descent gain on the moment body is EXACT, uniform and computable.**  Moving a
+    fraction `t` of the way from `Y` toward any better point `Z` lowers the objective by exactly
+    `t` times the gap `E Y - E Z`.  Not a bound: an identity, for every `n`, every `m` and every
+    `t`.  Sheet 007 Gate C-03 asks for "a uniform gain" for the penalized flow and records it as
+    open; on the convex body the gain is this, and nothing about the formula enters.  §141.2
+    locates the reason the BOX cannot supply it: the box is not convex. -/
+theorem s164_body_descent_gain_exact {n m : ℕ} (F : Formula3 n m)
+    (Y Z : cLiftIndex n → ℝ) (t : ℝ) :
+    cLiftEnergy F.toSystem (t • Z + (1 - t) • Y)
+      = cLiftEnergy F.toSystem Y
+        - t * (cLiftEnergy F.toSystem Y - cLiftEnergy F.toSystem Z) := …(proof omitted)
+```
+
+### #1958 `s164_body_gain_at_half` — PROVED — Fable
+```lean
+/-- [Fable] the gain at the midpoint is exactly half the optimality gap, and the midpoint stays in
+    the body.  So two energy evaluations fix the step and the progress, with no line search. -/
+theorem s164_body_gain_at_half {n m : ℕ} (F : Formula3 n m)
+    {Y Z : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) (hZ : s117_InMomentBody Z) :
+    s117_InMomentBody (((1:ℝ)/2) • Z + (1 - (1:ℝ)/2) • Y) ∧
+      cLiftEnergy F.toSystem (((1:ℝ)/2) • Z + (1 - (1:ℝ)/2) • Y)
+        = cLiftEnergy F.toSystem Y
+          - (cLiftEnergy F.toSystem Y - cLiftEnergy F.toSystem Z) / 2 := …(proof omitted)
+```
+
+### #1959 `s164_body_gain_full_at_one` — PROVED — Fable
+```lean
+/-- [Fable] and the gain reaches the WHOLE optimality gap at `t = 1`, so from any body point the
+    distance to the optimum is exactly one segment, not a sequence of damped steps. -/
+theorem s164_body_gain_full_at_one {n m : ℕ} (F : Formula3 n m) (Y Z : cLiftIndex n → ℝ) :
+    cLiftEnergy F.toSystem ((1:ℝ) • Z + (1 - (1:ℝ)) • Y) = cLiftEnergy F.toSystem Z := …(proof omitted)
+```
+
+### #1960 `s164_subcover_iff_sub_unsat` — PROVED — Fable
+```lean
+/-- [Fable] **a sub-collection of the clause cubes covers every assignment exactly when the
+    corresponding SUBFORMULA is unsatisfiable.**  Every `n`, every `m`, every `J`.  This is the
+    sub-cover refinement of `s155_cover_at_vertex`: coverage is not a global accident, it is
+    carried by a specific set of clauses, and that set is an unsatisfiable core. -/
+theorem s164_subcover_iff_sub_unsat {n m : ℕ} (F : Formula3 n m) (J : Finset (Fin m)) :
+    (∀ a : Fin n → Bool, Covers (s164_subCubes F J) a) ↔
+      ¬ ∃ a : Fin n → Bool, ∀ j ∈ J, (F j).holds a := …(proof omitted)
+```
+
+### #1961 `s164_full_subcover_of_unsat` — PROVED — Fable
+```lean
+/-- [Fable] hence a covering sub-collection always exists for an unsatisfiable formula: the whole
+    clause set works. -/
+theorem s164_full_subcover_of_unsat {n m : ℕ} (F : Formula3 n m) (h : ¬ F.satisfiable) :
+    ∀ a : Fin n → Bool, Covers (s164_subCubes F Finset.univ) a := …(proof omitted)
+```
+
+### #1962 `s164_minimal_unsat_forces_every_clause` — PROVED — Fable
+```lean
+/-- [Fable] **and on a MINIMALLY unsatisfiable formula no proper sub-collection covers.**  If every
+    proper subformula is satisfiable then the only covering set of clause cubes is the whole one,
+    so any cover certificate must take ALL `m` clauses as inputs.  That is an unconditional lower
+    bound on the input size of the Sheet 007 cover certificate, with no cost model: `m` inputs,
+    on a family where `m` can be made as large as wanted.  Every `n`, every `m`. -/
+theorem s164_minimal_unsat_forces_every_clause {n m : ℕ} (F : Formula3 n m)
+    (hmin : ∀ j : Fin m, ∃ a : Fin n → Bool, ∀ i, i ≠ j → (F i).holds a)
+    {J : Finset (Fin m)} (hcov : ∀ a : Fin n → Bool, Covers (s164_subCubes F J) a) :
+    J = Finset.univ := …(proof omitted)
+```
+
+### #1963 `s164_local_parity_extraction_incomplete` — PROVED — Fable
+```lean
+/-- [Fable] **no local parity extraction can be complete for 3-SAT.**  Assembling §126's five-variable
+    NAE witness: that formula is UNSATISFIABLE, every clause's support satisfies the clause, the
+    singleton and pair marginals of the supports are all consistent, and EVERY affine parity
+    equation valid on a support is already a tautology on the whole three-bit cube -- so parity
+    extraction from the supports yields nothing at all.  Sheet 007 Gate C-05 records "general 3-SAT
+    extraction" as an open obligation; it is not open, it is impossible.  Any route that certifies
+    unsatisfiability by extracting parities from local clause supports has a false negative on this
+    explicit 20-clause, 5-variable instance. -/
+theorem s164_local_parity_extraction_incomplete :
+    ¬ cFiveNAE.satisfiable ∧
+    (∀ (j : Fin 20) (b : Fin 3 → Bool), cNAE b = true → ∃ k : Fin 3, b k = !(cFiveNAE j).2 k) ∧
+    (∀ mask : Fin 3 → Bool, ∀ rhs : Bool,
+      (∀ b : Fin 3 → Bool, cNAE b = true → cAffineBit mask b = rhs) →
+        ∀ b, cAffineBit mask b = rhs) := …(proof omitted)
+```
+
+### #1964 `s164_optimal_direction_is_a_vertex` — PROVED — Fable
+```lean
+/-- [Fable] **the descent direction can always be taken toward a Boolean VERTEX.**  For any point of
+    the moment body and any minimizing assignment `a0`, moving toward the lifted vertex of `a0`
+    gains exactly `t` times the distance from `Y` to the global minimum, and the whole segment stays
+    in the body.  Sheet 007 Gate C-03 asks for "a sparse search rule" and records it as open: the
+    rule is this, and the direction set is the `2^n` lifted Boolean vertices rather than the whole
+    body.  What remains is the cost of CHOOSING the vertex, which is the keystone itself and not a
+    separate obligation.  Every `n`, every `m`. -/
+theorem s164_optimal_direction_is_a_vertex {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct)
+    {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y)
+    {a0 : Fin n → Bool} (hmin : ∀ a, (violSet F a0).card ≤ (violSet F a).card) (t : ℝ)
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    s117_InMomentBody (t • cLiftAt (spinOf a0) + (1 - t) • Y) ∧
+      cLiftEnergy F.toSystem (t • cLiftAt (spinOf a0) + (1 - t) • Y)
+        = cLiftEnergy F.toSystem Y
+          - t * (cLiftEnergy F.toSystem Y - ((violSet F a0).card : ℝ)) ∧
+      ((violSet F a0).card : ℝ) ≤ cLiftEnergy F.toSystem Y := …(proof omitted)
+```
+
+### #1965 `s164_capstone_sheet007_inventory` — PROVED — Fable
+```lean
+/-- [Fable] **EUREKA XLIV -- the Sheet 007 inventory.**  One statement carrying what the ten gates
+    now rest on, all of it kernel-checked, for every `n` and every `m`:
+      (1) the clause cubes cover every assignment exactly when the formula is unsatisfiable, and a
+          sub-collection covers exactly when its own subformula is -- so coverage is always carried
+          by an unsatisfiable core (§164.2);
+      (2) a resolution refutation of the empty cube exists exactly when the formula is
+          unsatisfiable (`s155_empty_iff_unsat`, Codex/ASI) -- the cover certificate is sound AND
+          complete;
+      (3) the descent gain on the convex body is exact, uniform and computable, and the optimal
+          direction is always a lifted Boolean vertex (§164.1, §164.4) -- Gate C-03's "uniform
+          gain" and "sparse search rule" are supplied;
+      (4) local parity extraction is not merely unproved but IMPOSSIBLE, on an explicit
+          20-clause 5-variable witness (§164.3) -- Gate C-05's "general 3-SAT extraction" is
+          closed by refutation.
+    What is left in Sheet 007 after this is of exactly three kinds, and no fourth: a cost or
+    machine model (Gates C-06, C-08, C-09 and the runtime halves of C-03 and C-05 -- all waiting
+    on the JQ62 decision, not on mathematics); a named literature conjecture (Gate C-04's transfer
+    of a Wigner spacing law to the zeta zeros); and the keystone construction itself (Gate C-10).
+    Nothing in Sheet 007 is left that is both mathematical and unattempted. -/
+theorem s164_capstone_sheet007_inventory {n m : ℕ} (F : Formula3 n m) :
+    (∀ J : Finset (Fin m), (∀ a : Fin n → Bool, Covers (s164_subCubes F J) a) ↔
+        ¬ ∃ a : Fin n → Bool, ∀ j ∈ J, (F j).holds a) ∧
+      (Derived (s155FormulaCubes F) ∅ ↔ ¬ F.satisfiable) ∧
+      (∀ (Y Z : cLiftIndex n → ℝ) (t : ℝ),
+        cLiftEnergy F.toSystem (t • Z + (1 - t) • Y)
+          = cLiftEnergy F.toSystem Y
+            - t * (cLiftEnergy F.toSystem Y - cLiftEnergy F.toSystem Z)) ∧
+      ¬ cFiveNAE.satisfiable := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

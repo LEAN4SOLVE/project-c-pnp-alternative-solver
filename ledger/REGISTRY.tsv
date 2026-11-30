@@ -1955,3 +1955,12 @@ id	name	author	first_seen_utc
 1954	s163_round_every_weight	Codex	2026-11-30T02:22:03Z
 1955	s163_second_endpoint	Codex	2026-11-30T02:22:03Z
 1956	s163_threshold_attained	Codex	2026-11-30T02:22:03Z
+1957	s164_body_descent_gain_exact	Fable	2026-11-30T08:00:00Z
+1958	s164_body_gain_at_half	Fable	2026-11-30T08:00:00Z
+1959	s164_body_gain_full_at_one	Fable	2026-11-30T08:00:00Z
+1960	s164_subcover_iff_sub_unsat	Fable	2026-11-30T08:00:00Z
+1961	s164_full_subcover_of_unsat	Fable	2026-11-30T08:00:00Z
+1962	s164_minimal_unsat_forces_every_clause	Fable	2026-11-30T08:00:00Z
+1963	s164_local_parity_extraction_incomplete	Fable	2026-11-30T08:00:00Z
+1964	s164_optimal_direction_is_a_vertex	Fable	2026-11-30T08:00:00Z
+1965	s164_capstone_sheet007_inventory	Fable	2026-11-30T08:00:00Z
