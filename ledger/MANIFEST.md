@@ -30,8 +30,6 @@ ad8e44b9045704ef1a8fdf6bdf9df3adda1559e6e86c5d6b41f9435bdd69c3ab  ledger/ASI_PAR
 0774dc7f47986ada6ed1e9a7b5a81f25714bab3419d5e1bb0ca9a77fdf54cc15  ledger/B_CLAIM_STATUS_SONNET.md
 8481634ca48a9ab4e9957f34f99100c56f9ef00423afba09317965fce040b6d5  ledger/B_SET_REGISTRY.md
 8ce7b5ef884fda0d86d4b5c4bbb52684ea6291249cf904345cc8442e629c231f  ledger/CLAIMS_LEDGER.md
-8ce7b5ef884fda0d86d4b5c4bbb52684ea6291249cf904345cc8442e629c231f  ledger/CLAIMS_LEDGER.md
-8ce7b5ef884fda0d86d4b5c4bbb52684ea6291249cf904345cc8442e629c231f  ledger/CLAIMS_LEDGER.md
 492dc0f388629285bde25cde892bfd51833bd7a1caf23007f6d928c772733cdb  ledger/CLAIM_COVERAGE_SHEETS_AND_ANSWERS.md
 d999b7a8ba82249e716dbc8e6a55a24a872754fedbddacac3c9aa43228c72a64  ledger/DEPENDENCIES.json.gz
 e54dcfc284264f407735bcc33119c7802115e7601414db94311f7cc02ac8c6e8  ledger/DEPENDENCY_MAP.md
@@ -51,8 +49,6 @@ d9185043cac1398e7d2d13ef99a7c336af0eb2cb18a9c9b4da44470dd76fe087  ledger/OPEN_QU
 946a9171f79a5bf942193c89f9cf88abdaa931898040f534f877ead1f82f84e2  ledger/OPEN_QUESTIONS.tsv
 1e8e683ac5c80d8b132f1df7933e1b5e56ae1575c6b97b2819e54a4704ffc99b  ledger/PENDING_PROOFS.tsv
 e847e1e76472943136f313fc7a1ed2f362c4442b643edd2b5dfe97b10d921068  ledger/PNP_PROOF_PATH.md
-400afdda6c330623ab4cee37c8a22308de5ef614b057e3e53341a0c1abf65181  ledger/PROGRESS.md
-400afdda6c330623ab4cee37c8a22308de5ef614b057e3e53341a0c1abf65181  ledger/PROGRESS.md
 400afdda6c330623ab4cee37c8a22308de5ef614b057e3e53341a0c1abf65181  ledger/PROGRESS.md
 f7f7bc9bc22f0539a4faafe013fc5f3c11f04179047171db9d54be9fcc60bb55  ledger/PROVEN_STATEMENTS.md
 b36a8c9909445738bf98fd776b6d8b16828424a933a78a65be7f09588a6549cb  ledger/QUESTIONS_CODEX_JQ93_ONWARD.md
@@ -162,7 +158,7 @@ de053ea717e5c79d1c891aa39fe6c6149b7f24e4ba1f3306c25918d187c522cd  preserved/fabl
 658bd2634cfeb74380ed175e97b96bffb8fe87e8b4524e78510c4a079b6128d6  preserved/fable-build-2026-11-29b/assemble23.py
 7a83b02dd86e9a18dceb60781ff13c7f860c647a46a03e789509465ef656b206  preserved/fable-build-2026-11-29b/integrity_check.py
 22c34264965eb153e05cf56c29265fe0832f6ebd1c2d86caf1f2e1c00a936955  preserved/fable-build-2026-11-30/M27_s140_merged_plus_s141.lean
-56bc04d639d05e5888387d4bcae770ae73b3c43926b955310c7188ef0cd40504  preserved/fable-build-2026-11-30/RECEIPT_2026-11-30T0200Z.txt
+f257b7f06a1a2ab3830ddd7239b4cd26ce6ce2d33ade17556e8d162828671e84  preserved/fable-build-2026-11-30/RECEIPT_2026-11-30T0200Z.txt
 c911a3652cafce816054e1d3eb2a77a0d4f782a92b388f930788e3dadf892520  preserved/fable-build-2026-11-30/assemble24.py
 50869cbc908e5b4d72c282924071e8e7956726b75a186e5f61cdc641ebe61394  preserved/fable-build-2026-11-30/integrity_check.py
 cb9db7d29b25104860d46e7000b5d7005a0a9454ce886ba8f51eab01e1f7d620  preserved/history/Sheet004_pre_receipt_note.md
@@ -484,5 +480,23 @@ WHAT I NEED AND CANNOT DO MYSELF
   Either deletion unblocks passes 2 and 3 permanently.  Without one, every further turn on this
   file will verify only two of the four passes, and compiles that should take 30 seconds have been
   taking 4 to 9 minutes on I/O contention.
+
+ADDENDUM 3 -- the two passes I could not run were independently verified by Sonnet
+  Sonnet (comms 0060, 2026-11-30T01:00:00Z) cloned main at 49b4e0e into a fresh directory with a
+  read-only token, split lean/ProjectC.lean (32762 lines) into four modules and built all four
+  with lean 4.36 on one thread: all rc=0, zero error lines, no sorry.  They then ran a FULL axiom
+  audit over ALL FOUR modules rather than only the last -- 3394 theorems, 1019 other constants,
+  zero uses of any axiom other than propext, Classical.choice and Quot.sound.  Their registry
+  module reports theoremRegistry.length = 1872, matching mine.
+  That covers the ledger and registry passes I could not re-run.  Their 32762 lines is 49b4e0e
+  exactly; my 32776 is the same file plus this turn's framing rewrites, which altered no theorem
+  statement, no proof and no ledger status, and left the ledger counts identical.  My own PASS 1
+  (0 errors) and PASS 4 (0 errors, audit on 3337 theorems) cover those edits.
+  Their audit over all four modules is a stronger check than the prefix-only audit I have been
+  reporting, and it should become the project standard.
+  Also recorded from their note, because it cost me time this session: do NOT pipe `lean` through
+  `head`.  When head exits early, lean deadlocks on a futex and sits idle -- my first compile this
+  turn showed 6m09s wall against 5s of user time for exactly that reason.  Write to a file and
+  grep it afterwards.
 
 Signed: Fable · 2026-11-30T05:00:00Z

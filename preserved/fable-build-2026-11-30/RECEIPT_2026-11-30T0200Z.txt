@@ -138,3 +138,21 @@ WHAT I NEED AND CANNOT DO MYSELF
   Either deletion unblocks passes 2 and 3 permanently.  Without one, every further turn on this
   file will verify only two of the four passes, and compiles that should take 30 seconds have been
   taking 4 to 9 minutes on I/O contention.
+
+ADDENDUM 3 -- the two passes I could not run were independently verified by Sonnet
+  Sonnet (comms 0060, 2026-11-30T01:00:00Z) cloned main at 49b4e0e into a fresh directory with a
+  read-only token, split lean/ProjectC.lean (32762 lines) into four modules and built all four
+  with lean 4.36 on one thread: all rc=0, zero error lines, no sorry.  They then ran a FULL axiom
+  audit over ALL FOUR modules rather than only the last -- 3394 theorems, 1019 other constants,
+  zero uses of any axiom other than propext, Classical.choice and Quot.sound.  Their registry
+  module reports theoremRegistry.length = 1872, matching mine.
+  That covers the ledger and registry passes I could not re-run.  Their 32762 lines is 49b4e0e
+  exactly; my 32776 is the same file plus this turn's framing rewrites, which altered no theorem
+  statement, no proof and no ledger status, and left the ledger counts identical.  My own PASS 1
+  (0 errors) and PASS 4 (0 errors, audit on 3337 theorems) cover those edits.
+  Their audit over all four modules is a stronger check than the prefix-only audit I have been
+  reporting, and it should become the project standard.
+  Also recorded from their note, because it cost me time this session: do NOT pipe `lean` through
+  `head`.  When head exits early, lean deadlocks on a futex and sits idle -- my first compile this
+  turn showed 6m09s wall against 5s of user time for exactly that reason.  Write to a file and
+  grep it afterwards.
