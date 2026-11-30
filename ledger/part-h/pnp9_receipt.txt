@@ -1,0 +1,11 @@
+pnp9check (exact i128; seeded xorshift; random 3-CNF, distinct variables per clause)
+rule: Psi_0=1; Psi_m = trunc_{deg<=3}(Psi_{m-1} * 8 S_m) mod x_i^2=1; 'SAT' iff constant term > 0
+n=4  m=10 trials=20000: unsat=23   false_positive=10   sat=19977 false_negative=0   exact(no truncation)==#sol identity violations=0
+n=5  m=14 trials=20000: unsat=83   false_positive=50   sat=19917 false_negative=0
+n=6  m=20 trials=20000: unsat=562  false_positive=380  sat=19438 false_negative=8
+n=6  m=30 trials=20000: unsat=7482 false_positive=4939 sat=12518 false_negative=11
+n=8  m=40 trials=5000 : unsat=2256 false_positive=1513 sat=2744  false_negative=26
+n=6  m=20 trials=60000: false_negative=15 ; n=6 m=18 trials=60000: false_negative=3 ; n=7 m=24 trials=30000: false_negative=43
+(n=10 m=60 row discarded: 8^60 overflows i128.)
+smallest cross-checked false negative (sparse and dense implementations agree): n=6, m=18, #sol=1, truncated constant term = -30326082394112 (times 8^-18).
+Lean kernel (decide +kernel): F18 has exactly one solution; constTrunc F18 = -30326082394112. See Sonnet_PartH.lean.
