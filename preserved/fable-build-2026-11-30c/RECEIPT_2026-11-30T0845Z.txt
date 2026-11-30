@@ -14,10 +14,10 @@ Zero `sorry` terms in the code region (6 remaining occurrences are prose in docs
 
 NEW THIS TURN
   §174  Sonnet's GF(2) charge systems on every finite multigraph, MERGED verbatim from
-        ledger/sheet008/sonnet165/S165_TseitinForest.lean (21 declarations, namespace S165).
+        ledger/sheet008/sonnet165/S165_TseitinForest.lean (25 declarations, namespace S165).
         One mechanical change only: the anonymous Fintype instance is now named
         instFintypeComp so tools/gen_registry.py can cite it.  Ledger row 9466.
-  §175  Fable, three closures and a capstone (22 declarations).  Ledger rows 9467-9471.
+  §175  Fable, three closures and a capstone (18 declarations).  Ledger rows 9467-9471.
   §176  Fable, EUREKA XLVI, the linear separating inequality (19 declarations).  Rows 9472-9474.
 
 RENUMBERING DISCLOSED
