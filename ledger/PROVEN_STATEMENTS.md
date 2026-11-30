@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-30T11:22:00Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2188 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-30T17:20:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2217 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -3902,6 +3902,49 @@ def mixedRows {n h k : ℕ} (A : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin h → ZM
 ```
 
 ```lean
+/-- Spread FQ6: B on (x1,x2,x4), C on (x1,x3,x5), D on (x2,x3,x6), A on (x1,x7,x8). Explicit
+pairwise-consistent point of the base body with total energy 1/2 < 1 (concrete witness). -/
+def sg (b : Bool) : ℚ := if b then 1 else -1
+```
+
+```lean
+def pA (_a _b _c : Bool) : ℚ := 1/8
+```
+
+```lean
+def pB (a b _c : Bool) : ℚ := if a = b then 1/4 else 0
+```
+
+```lean
+def pC (a b _c : Bool) : ℚ := if a = b then 1/4 else 0
+```
+
+```lean
+def pD (a b _c : Bool) : ℚ := if a ≠ b then 1/4 else 0
+```
+
+```lean
+def tot (p : Bool → Bool → Bool → ℚ) : ℚ := ∑ a, ∑ b, ∑ c, p a b c
+```
+
+```lean
+def m1 (p : Bool → Bool → Bool → ℚ) (i : Fin 3) : ℚ :=
+  ∑ a, ∑ b, ∑ c, p a b c * sg (match i with | 0 => a | 1 => b | 2 => c)
+```
+
+```lean
+def m2 (p : Bool → Bool → Bool → ℚ) : ℚ := ∑ a, ∑ b, ∑ c, p a b c * sg a * sg b
+```
+
+```lean
+/-- [Fable] The product-triangle functional: linear in the lift coordinates. -/
+def s181_triMap {n : ℕ} (P Q W : cLiftIndex n) (e1 e2 : ℝ) : (cLiftIndex n → ℝ) →ₗ[ℝ] ℝ :=
+  e1 • LinearMap.proj (R := ℝ) (φ := fun _ : cLiftIndex n => ℝ) P
+    + e2 • LinearMap.proj (R := ℝ) (φ := fun _ : cLiftIndex n => ℝ) Q
+    - (e1 * e2) • LinearMap.proj (R := ℝ) (φ := fun _ : cLiftIndex n => ℝ) W
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -6642,6 +6685,18 @@ def claimLedger : List LedgerEntry := [
     "An arbitrary affine core with k ordinary clauses is unsatisfiable exactly when each literal selection admits an affine-dual inconsistency certificate. There are exactly three to the k selections. The supplied constructive checker enumerates these and runs bit-vector Gaussian elimination."⟩,
   ⟨12311, proved, [``GroupE.affine_average_witness],
     "Integer energy averaging below one on any finite core guarantees a satisfying vertex. For an affine core, ranks compute every clause intersection count and branching on a spin derandomizes the guarantee; exact replay results and the implementation are recorded in the Group E review."⟩,
+  ⟨9479, proved, [``SonnetPartE.and_gate_moment, ``SonnetPartE.asi_thm2_false, ``SonnetPartE.triangle_valid, ``SonnetPartE.fq6_energy_identity, ``SonnetPartE.fq6_spread_witness_energy, ``SonnetPartE.ma_roots, ``SonnetPartE.ma_roots_complete, ``SonnetPartE.log_gap, ``SonnetPartE.lowEnergy_any_subset_deficit, ``SonnetPartE.asi_min_inverse_false],
+    "Sonnet (section 180), MERGED INTO THE CANONICAL FILE and re-verified by Fable 2026-11-30T16:20:00Z. The audit of the ASI Part E transmission: the corrected AND-gate moment identity, a counterexample to the transmitted partE_thm2, the complete root list (17,573), (137,421), (193,269) of the Sheet 008 equation with a proof there are no others, the FQ6-spread witness with base energy one half that the triangle cut lifts to one, and the scalar low-energy subset lemma. Verified here by compiling Sonnet's file unchanged against Base."⟩,
+  ⟨9480, proved, [``s181_prod_sdiff_union, ``s181_triMap, ``s181_triMap_apply, ``s181_triMap_vertex_le, ``s181_product_triangle_body, ``s181_hmul_of_sdiff_union, ``s181_symmDiff_triangle_body, ``s181_metric_triangle_body],
+    "Fable 2026-11-30T16:20:00Z (S181.1, EUREKA XLVIII). THE PRODUCT TRIANGLE. For any three lift coordinates P, Q, W with W the symmetric difference of P and Q, and any signs e1, e2: e1 Y(P) + e2 Y(Q) - e1 e2 Y(W) is at most 1 on the whole moment body, every n. One theorem whose instances are the pair-level local simplex (P, Q singletons), the ASI Part E metric triangle in all four sign patterns with no distinctness hypothesis (P, Q pairs sharing a variable), and a FOUR-variable family the ASI did not state: two triples sharing two variables with W a pair, or a triple and a pair sharing one variable with W a triple. Those four-variable inequalities are not implied by local consistency on any single triple, yet they are linear in the degree-three lift coordinates the project already carries, so they cost no new variables. The engine is that for a plus-minus-one point the product over a symmetric difference is the product of the products."⟩,
+  ⟨9481, proved, [``s181_triangle_is_two_atoms, ``s181_triangle_is_hypermetric],
+    "Fable 2026-11-30T16:20:00Z (S181.2). THE ASI PART E THIRD MECHANISM IS NOT A THIRD MECHANISM. The metric triangle slack is exactly four times the sum of two local atoms of the triple it sits on, so it IS clause-local consistency extended to a non-clause triple and nothing more; it is the section 178 hypermetric cut at the weight vector (1,-1,-1); and it is the r = 3 instance of the section 176 parity cut on pair slots. It therefore reads only constant, singleton and pair coordinates and inherits the blindness of row 9477 on the pair-uniform slice. The target of FT-038, a mechanism reading triple coordinates that is not a signed parity dependency, stays open, and the proof-complexity ceiling FN-006 applies to the triangle family unchanged."⟩,
+  ⟨9482, proved, [``s181_atom_pair_merge, ``s181_atom_face_merge, ``s181_seven_forbidden_pins_corner],
+    "Fable 2026-11-30T16:20:00Z (S181.3). ENERGY-EXACT RESOLUTION AND THE SEVEN-PATTERN FORCING LEMMA. Two forbidden patterns on one triple differing in one coordinate have total local probability exactly that of the two-literal pattern, and a full face gives the unit clause exactly, so resolution between clauses on a common triple loses no energy at all. And the ASI's FQ-005 table row for seven forbidden patterns, which it stated without proof, is proved: if the seven patterns other than a corner (a,b,c) have zero local probability and the unit coordinate is one, all seven moments are pinned to that corner, singletons, pairs and the triple together."⟩,
+  ⟨9483, proved, [``s181_sum_le_of_subcut, ``s181_subcycle_cut_gives_unit_gap, ``s181_low_energy_violates_every_subcut, ``s181_hasMargin_one_of_subcycle],
+    "Fable 2026-11-30T16:20:00Z (S181.4). THE SUB-CYCLE THEOREM. Row 9475's unit gap needed the parity cut over ALL r blocks of the formula. With local consistency, each term at most one, the cut on ANY sub-family C of blocks already forces the canonical energy to be at least one, every n, m and r, and gives s134_HasMargin F R 1 from that single cut. So one inconsistent cycle, found by Gaussian elimination, suffices and no minimum-weight search is needed. The contrapositive is the ASI's B-165 low-energy promise proved against the canonical functional rather than on scalars: below energy one every sub-family's cut is strictly violated. Its scope is stated in the theorem's docstring: it says nothing at energy one or above, which is where Codex's NP-complete separation instances live."⟩,
+  ⟨9484, receipt, [],
+    "Receipt, Fable 2026-11-30T16:20:00Z (rs180, rustc 1.100.0 -O, f64 dictionary simplex started from a true vertex with a right-hand-side perturbation of order 1e-6 that only loosens; a measurement, not a bound). Minimum energy over four nested relaxations on random unsatisfiable 3-CNF at n = 6 with m = 34 and m = 44 and at n = 7 with m = 40, 30 instances in all, zero solver failures, and all satisfiable controls at minimum zero at every level. L0 clause-local atoms and L1 atoms on all triples, which is the ASI's metric-triangle level: at least one half on 30 of 30 and equal to the true integer minimum on 26 of 30. L2, adding every product triangle of row 9480: EQUAL TO THE TRUE INTEGER MINIMUM ON 30 OF 30. L3, adding pentagonal hypermetric cuts: no change from L2. DISCLOSED: my first two runs of this harness were wrong. The first used Bland pivoting and did not finish; the second hit its iteration cap on the degenerate start and reported minima that DECREASED as constraints were added, which is impossible, so I discarded it rather than report it. SCOPE: n of 6 and 7 at clause densities above 5.7 is tiny and dense; Sonnet's measurement at n = 12 and m = 52 certifies only 2 of 8 with triangle and hypermetric cuts, so nothing here is evidence of completeness at scale."⟩,
 ]
 ```
 
@@ -25101,6 +25156,283 @@ theorem local_identity_iff {X : Type*} [Fintype X] [DecidableEq X]
     ∀ x ∈ allowed, f x = r := …(proof omitted)
 ```
 
+### #2242 `SonnetPartE.and_gate_moment` — PROVED — Sonnet
+```lean
+/-- Correct form of ASI partE_thm2. A local distribution p on (e,u,v) vanishing on the four invalid
+corners of the AND gate forces Y_e = (-1+Y_u+Y_v+Y_uv)/2. Index p_{abc}: a=e, b=u, c=v, true=+1. -/
+theorem and_gate_moment
+    (p000 p001 p010 p011 p100 p101 p110 p111 : ℝ)
+    (hsum : p000 + p001 + p010 + p011 + p100 + p101 + p110 + p111 = 1)
+    (h1 : p110 = 0) (h2 : p101 = 0) (h3 : p100 = 0) (h4 : p011 = 0) :
+    let Ye := (p100+p101+p110+p111) - (p000+p001+p010+p011)
+    let Yu := (p010+p011+p110+p111) - (p000+p001+p100+p101)
+    let Yv := (p001+p011+p101+p111) - (p000+p010+p100+p110)
+    let Yuv := (p000+p011+p100+p111) - (p001+p010+p101+p110)
+    Ye = (-1 + Yu + Yv + Yuv) / 2 := …(proof omitted)
+```
+
+### #2243 `SonnetPartE.asi_thm2_false` — PROVED — Sonnet
+```lean
+/-- The ASI's hypotheses h1,h2,h3 of partE_thm2 do not imply its conclusion. -/
+theorem asi_thm2_false :
+    ∃ Ye Yu Yv Yuv Yeu Yev : ℝ,
+      1 + Ye - Yu - Yeu = 0 ∧ 1 + Ye - Yv - Yev = 0 ∧ 1 - Ye - Yuv + Yeu + Yev = 0 ∧
+      Ye ≠ (-1 + Yu + Yv + Yuv) / 2 := …(proof omitted)
+```
+
+### #2244 `SonnetPartE.pattern_indicator` — PROVED — Sonnet
+```lean
+/-- Pattern indicator: (1+s1x1)(1+s2x2)(1+s3x3)/8 is the indicator of x = s on spins. -/
+theorem pattern_indicator (s1 s2 s3 x1 x2 x3 : ℤ)
+    (hs1 : s1 = 1 ∨ s1 = -1) (hs2 : s2 = 1 ∨ s2 = -1) (hs3 : s3 = 1 ∨ s3 = -1)
+    (hx1 : x1 = 1 ∨ x1 = -1) (hx2 : x2 = 1 ∨ x2 = -1) (hx3 : x3 = 1 ∨ x3 = -1) :
+    (1 + s1*x1) * (1 + s2*x2) * (1 + s3*x3) = if (s1 = x1 ∧ s2 = x2 ∧ s3 = x3) then 8 else 0 := …(proof omitted)
+```
+
+### #2245 `SonnetPartE.triangle_valid` — PROVED — Sonnet
+```lean
+/-- Metric (triangle) cut valid on every spin triple. -/
+theorem triangle_valid (x1 x2 x3 : ℝ) (h1 : x1 = 1 ∨ x1 = -1) (h2 : x2 = 1 ∨ x2 = -1)
+    (h3 : x3 = 1 ∨ x3 = -1) : x1*x2 + x1*x3 - x2*x3 ≤ 1 := …(proof omitted)
+```
+
+### #2246 `SonnetPartE.fq6_energy_identity` — PROVED — Sonnet
+```lean
+/-- Group-energy identity of Phi_FQ6 (also of the spread variant). -/
+theorem fq6_energy_identity (Y1 Y2 Y3 Y12 Y13 Y23 : ℝ) :
+    (1 - Y1)/2 + (1 + Y1 - Y2 - Y12)/4 + (1 + Y1 - Y3 - Y13)/4 + (1 + Y2 + Y3 + Y23)/4
+      = (5 - (Y12 + Y13 - Y23))/4 := …(proof omitted)
+```
+
+### #2247 `SonnetPartE.fq6_spread_witness_norm` — PROVED — Sonnet
+```lean
+theorem fq6_spread_witness_norm :
+    tot pA = 1 ∧ tot pB = 1 ∧ tot pC = 1 ∧ tot pD = 1 ∧
+    m1 pA 0 = 0 ∧ m1 pB 0 = 0 ∧ m1 pC 0 = 0 ∧ m1 pB 1 = 0 ∧ m1 pD 0 = 0 ∧ m1 pC 1 = 0 ∧ m1 pD 1 = 0 ∧
+    m2 pB = 1 ∧ m2 pC = 1 ∧ m2 pD = -1 := …(proof omitted)
+```
+
+### #2248 `SonnetPartE.fq6_spread_witness_energy` — PROVED — Sonnet
+```lean
+theorem fq6_spread_witness_energy :
+    (∑ b, ∑ c, pA false b c) = 1/2 ∧
+    (∑ c, pB true false c) = 0 ∧ (∑ c, pC true false c) = 0 ∧ (∑ c, pD true true c) = 0 := …(proof omitted)
+```
+
+### #2249 `SonnetPartE.fq6_spread_violates_triangle` — PROVED — Sonnet
+```lean
+/-- That point violates the triangle cut, so the cut is not redundant here. -/
+theorem fq6_spread_violates_triangle : ¬ ((1:ℚ) + 1 - (-1) ≤ 1) := …(proof omitted)
+```
+
+### #2250 `SonnetPartE.ma_roots` — PROVED — Sonnet
+```lean
+/-- Corrected Manders-Adleman receipt (and the ASI's (17,575) is wrong). -/
+theorem ma_roots :
+    19 * 17^2 + 2310 * 573 = 1329121 ∧ 19 * 137^2 + 2310 * 421 = 1329121 ∧
+    19 * 193^2 + 2310 * 269 = 1329121 ∧ 19 * 17^2 + 2310 * 575 ≠ 1329121 := …(proof omitted)
+```
+
+### #2251 `SonnetPartE.ma_roots_complete` — PROVED — Sonnet
+```lean
+theorem ma_roots_complete (x y : ℕ) (h : 19 * x^2 + 2310 * y = 1329121) :
+    (x = 17 ∧ y = 573) ∨ (x = 137 ∧ y = 421) ∨ (x = 193 ∧ y = 269) := …(proof omitted)
+```
+
+### #2252 `SonnetPartE.log_gap` — PROVED — Sonnet
+```lean
+/-- |log A - log B| >= 1/A for 1 <= B < A (what ASI partE_thm8 was meant to say). -/
+theorem log_gap (A B : ℕ) (hB : 1 ≤ B) (h : B < A) :
+    (1 : ℝ) / A ≤ Real.log A - Real.log B := …(proof omitted)
+```
+
+### #2253 `SonnetPartE.lowEnergy_any_subset_deficit` — PROVED — Sonnet
+```lean
+/-- Low-energy promise, general form: disjoint non-negative block energies of total <= E give any
+sub-collection a total deficit 2*(its energy) <= 2E. -/
+theorem lowEnergy_any_subset_deficit {ι : Type*} [DecidableEq ι] (e : ι → ℝ) (S T : Finset ι)
+    (hnn : ∀ j, 0 ≤ e j) (hST : S ⊆ T) (E : ℝ) (hE : ∑ j ∈ T, e j ≤ E) :
+    ∑ j ∈ S, 2 * e j ≤ 2 * E := …(proof omitted)
+```
+
+### #2254 `SonnetPartE.asi_min_inverse_false` — PROVED — Sonnet
+```lean
+/-- The ASI's E-006 claim |ln(A/B)| >= 1/min(A,B) is false: A = 2, B = 1 gives ln 2 < 1. -/
+theorem asi_min_inverse_false : Real.log 2 - Real.log 1 < 1 / ((min 2 1 : ℕ) : ℝ) := …(proof omitted)
+```
+
+### #2255 `s181_prod_sdiff_union` — PROVED — Fable
+```lean
+/-- [Fable] For a `±1` point, the product over a symmetric difference is the product of the
+products.  All `n`. -/
+theorem s181_prod_sdiff_union {n : ℕ} (x : Fin n → ℝ) (hx : ∀ i, x i * x i = 1)
+    (s t : Finset (Fin n)) :
+    (∏ i ∈ (s \ t) ∪ (t \ s), x i) = (∏ i ∈ s, x i) * (∏ i ∈ t, x i) := …(proof omitted)
+```
+
+### #2256 `s181_triMap_apply` — PROVED — Fable
+```lean
+theorem s181_triMap_apply {n : ℕ} (P Q W : cLiftIndex n) (e1 e2 : ℝ) (Y : cLiftIndex n → ℝ) :
+    s181_triMap P Q W e1 e2 Y = e1 * Y P + e2 * Y Q - e1 * e2 * Y W := …(proof omitted)
+```
+
+### #2257 `s181_triMap_vertex_le` — PROVED — Fable
+```lean
+/-- [Fable] At a vertex whose `W`-coordinate is the product of its `P`- and `Q`-coordinates the
+functional is at most one: it is `1 − (1 − e1·p)(1 − e2·q)`. -/
+theorem s181_triMap_vertex_le {n : ℕ} (P Q W : cLiftIndex n) (e1 e2 : ℝ)
+    (h1 : e1 = 1 ∨ e1 = -1) (h2 : e2 = 1 ∨ e2 = -1) (a : Fin n → Bool)
+    (hmul : cLiftAt (spinOf a) P * cLiftAt (spinOf a) Q = cLiftAt (spinOf a) W) :
+    s181_triMap P Q W e1 e2 (cLiftAt (spinOf a)) ≤ 1 := …(proof omitted)
+```
+
+### #2258 `s181_product_triangle_body` — PROVED — Fable
+```lean
+/-- [Fable] **The product triangle on the whole moment body.** -/
+theorem s181_product_triangle_body {n : ℕ} (P Q W : cLiftIndex n) (e1 e2 : ℝ)
+    (h1 : e1 = 1 ∨ e1 = -1) (h2 : e2 = 1 ∨ e2 = -1)
+    (hmul : ∀ a : Fin n → Bool,
+      cLiftAt (spinOf a) P * cLiftAt (spinOf a) Q = cLiftAt (spinOf a) W)
+    {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) :
+    e1 * Y P + e2 * Y Q - e1 * e2 * Y W ≤ 1 := …(proof omitted)
+```
+
+### #2259 `s181_hmul_of_sdiff_union` — PROVED — Fable
+```lean
+/-- [Fable] The multiplicative hypothesis holds whenever `W` is the symmetric difference. -/
+theorem s181_hmul_of_sdiff_union {n : ℕ} (P Q W : cLiftIndex n)
+    (hW : W.val = (P.val \ Q.val) ∪ (Q.val \ P.val)) (a : Fin n → Bool) :
+    cLiftAt (spinOf a) P * cLiftAt (spinOf a) Q = cLiftAt (spinOf a) W := …(proof omitted)
+```
+
+### #2260 `s181_symmDiff_triangle_body` — PROVED — Fable
+```lean
+/-- [Fable] **EUREKA XLVIII, the symmetric-difference triangle.**  Any three lift coordinates with
+`W = P Δ Q`, any signs, every `n`.  When `P` and `Q` are triples sharing two variables this is a
+FOUR-variable inequality available inside the degree-three lift. -/
+theorem s181_symmDiff_triangle_body {n : ℕ} (P Q W : cLiftIndex n)
+    (hW : W.val = (P.val \ Q.val) ∪ (Q.val \ P.val)) (e1 e2 : ℝ)
+    (h1 : e1 = 1 ∨ e1 = -1) (h2 : e2 = 1 ∨ e2 = -1)
+    {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) :
+    e1 * Y P + e2 * Y Q - e1 * e2 * Y W ≤ 1 := …(proof omitted)
+```
+
+### #2261 `s181_metric_triangle_body` — PROVED — Fable
+```lean
+/-- [Fable] The ASI's metric triangle, in the canonical lift, with all four sign patterns, for
+every `i`, `j`, `k` (no distinctness needed) and every `n`. -/
+theorem s181_metric_triangle_body {n : ℕ} (i j k : Fin n) (e1 e2 : ℝ)
+    (h1 : e1 = 1 ∨ e1 = -1) (h2 : e2 = 1 ∨ e2 = -1)
+    {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) :
+    e1 * Y (PartE.pairSlot i j) + e2 * Y (PartE.pairSlot i k)
+      - e1 * e2 * Y (PartE.pairSlot j k) ≤ 1 := …(proof omitted)
+```
+
+### #2262 `s181_triangle_is_two_atoms` — PROVED — Fable
+```lean
+/-- [Fable] The triangle slack is exactly FOUR TIMES TWO LOCAL ATOMS of the triple: it is local
+consistency on that triple, nothing more. -/
+theorem s181_triangle_is_two_atoms (M : PartE.Triple) :
+    PartE.atom M 1 (-1) (-1) + PartE.atom M (-1) 1 1
+      = (M.unit - M.xy - M.xz + M.yz) / 4 := …(proof omitted)
+```
+
+### #2263 `s181_triangle_is_hypermetric` — PROVED — Fable
+```lean
+/-- [Fable] And it is the hypermetric cut of §178 at the weight vector `(1, -1, -1)`. -/
+theorem s181_triangle_is_hypermetric (x y z : ℝ) (hx : x ^ 2 = 1) (hy : y ^ 2 = 1)
+    (hz : z ^ 2 = 1) : (x - y - z) ^ 2 = 3 - 2 * (x * y + x * z - y * z) := …(proof omitted)
+```
+
+### #2264 `s181_atom_pair_merge` — PROVED — Fable
+```lean
+/-- [Fable] **Resolution is energy-exact.**  Two forbidden patterns on one triple differing in the
+third coordinate have total local probability exactly that of the two-literal pattern. -/
+theorem s181_atom_pair_merge (M : PartE.Triple) (a b c : ℝ) :
+    PartE.atom M a b c + PartE.atom M a b (-c)
+      = (M.unit + a * M.x + b * M.y + a * b * M.xy) / 4 := …(proof omitted)
+```
+
+### #2265 `s181_atom_face_merge` — PROVED — Fable
+```lean
+/-- [Fable] A full face gives the unit clause, exactly. -/
+theorem s181_atom_face_merge (M : PartE.Triple) (a b c : ℝ) :
+    PartE.atom M a b c + PartE.atom M a b (-c) + PartE.atom M a (-b) c
+      + PartE.atom M a (-b) (-c) = (M.unit + a * M.x) / 2 := …(proof omitted)
+```
+
+### #2266 `s181_seven_forbidden_pins_corner` — PROVED — Fable
+```lean
+/-- [Fable] **The seven-pattern forcing lemma (the ASI's FQ-005 row `|S| = 7`, proved).**  If the
+seven patterns other than the corner `(a, b, c)` have zero local probability and the unit
+coordinate is one, all seven moments are pinned to that corner. -/
+theorem s181_seven_forbidden_pins_corner (M : PartE.Triple) (a b c : ℝ)
+    (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hc : c ^ 2 = 1) (hn : M.unit = 1)
+    (h1 : PartE.atom M (-a) b c = 0) (h2 : PartE.atom M a (-b) c = 0)
+    (h3 : PartE.atom M a b (-c) = 0) (h4 : PartE.atom M (-a) (-b) c = 0)
+    (h5 : PartE.atom M (-a) b (-c) = 0) (h6 : PartE.atom M a (-b) (-c) = 0)
+    (h7 : PartE.atom M (-a) (-b) (-c) = 0) :
+    M.x = a ∧ M.y = b ∧ M.z = c ∧ M.xy = a * b ∧ M.xz = a * c ∧ M.yz = b * c
+      ∧ M.xyz = a * b * c := …(proof omitted)
+```
+
+### #2267 `s181_sum_le_of_subcut` — PROVED — Fable
+```lean
+/-- [Fable] If every term is at most one, a cut on a sub-family is a cut on the whole family. -/
+theorem s181_sum_le_of_subcut {r : ℕ} (f : Fin r → ℝ) (hloc : ∀ j, f j ≤ 1)
+    (C : Finset (Fin r)) (cut : ∑ j ∈ C, f j ≤ (C.card : ℝ) - 2) :
+    ∑ j, f j ≤ (r : ℝ) - 2 := …(proof omitted)
+```
+
+### #2268 `s181_subcycle_cut_gives_unit_gap` — PROVED — Fable
+```lean
+/-- [Fable] **The sub-cycle theorem.**  On a parity-block formula with local consistency, the cut
+on ANY sub-family `C` of blocks forces energy at least one.  Codex's §177 gap is the case
+`C = univ`.  So one inconsistent cycle, found by Gaussian elimination, suffices; no minimum-weight
+search is needed.  Every `n`, `m`, `r`. -/
+theorem s181_subcycle_cut_gives_unit_gap {n m r : ℕ} (S : ClauseSystem n m)
+    (ix : Fin r × Fin 4 ≃ Fin m) (Y : cLiftIndex n → ℝ) (t : Fin r → ℝ)
+    (same : ∀ j a, S.v (ix (j, a)) = S.v (ix (j, 0)))
+    (signs : ∀ j a k, -S.q (ix (j, a)) k = PartE.badRow (t j) a k)
+    (unit : ∀ j, Y (cSlotIndex S (ix (j, 0)) ∅) = 1)
+    (hloc : ∀ j, t j * Y (cSlotIndex S (ix (j, 0)) Finset.univ) ≤ 1)
+    (C : Finset (Fin r))
+    (cut : ∑ j ∈ C, t j * Y (cSlotIndex S (ix (j, 0)) Finset.univ) ≤ (C.card : ℝ) - 2) :
+    1 ≤ cLiftEnergy S Y := …(proof omitted)
+```
+
+### #2269 `s181_low_energy_violates_every_subcut` — PROVED — Fable
+```lean
+/-- [Fable] **The low-energy promise, against the canonical functional (the ASI's B-165).**  Below
+energy one, with local consistency, EVERY sub-family's cut is strictly violated.  So at a
+low-energy point separation of the parity family is exactly the existence of an inconsistent
+family, which is GF(2) elimination.  Scope, stated honestly: this says nothing at points of energy
+one or more, which is where Codex's NP-complete instances live. -/
+theorem s181_low_energy_violates_every_subcut {n m r : ℕ} (S : ClauseSystem n m)
+    (ix : Fin r × Fin 4 ≃ Fin m) (Y : cLiftIndex n → ℝ) (t : Fin r → ℝ)
+    (same : ∀ j a, S.v (ix (j, a)) = S.v (ix (j, 0)))
+    (signs : ∀ j a k, -S.q (ix (j, a)) k = PartE.badRow (t j) a k)
+    (unit : ∀ j, Y (cSlotIndex S (ix (j, 0)) ∅) = 1)
+    (hloc : ∀ j, t j * Y (cSlotIndex S (ix (j, 0)) Finset.univ) ≤ 1)
+    (hlow : cLiftEnergy S Y < 1) (C : Finset (Fin r)) :
+    (C.card : ℝ) - 2 < ∑ j ∈ C, t j * Y (cSlotIndex S (ix (j, 0)) Finset.univ) := …(proof omitted)
+```
+
+### #2270 `s181_hasMargin_one_of_subcycle` — PROVED — Fable
+```lean
+/-- [Fable] §134's margin at the constant one from a SINGLE sub-family cut. -/
+theorem s181_hasMargin_one_of_subcycle {n m r : ℕ} (F : Formula3 n m)
+    (ix : Fin r × Fin 4 ≃ Fin m) (t : Fin r → ℝ)
+    (same : ∀ j a, F.toSystem.v (ix (j, a)) = F.toSystem.v (ix (j, 0)))
+    (signs : ∀ j a k, -F.toSystem.q (ix (j, a)) k = PartE.badRow (t j) a k)
+    (R : (cLiftIndex n → ℝ) → Prop) (C : Finset (Fin r))
+    (hunit : ∀ Y, R Y → ∀ j, Y (cSlotIndex F.toSystem (ix (j, 0)) ∅) = 1)
+    (hloc : ∀ Y, R Y → ∀ j, t j * Y (cSlotIndex F.toSystem (ix (j, 0)) Finset.univ) ≤ 1)
+    (hcut : ∀ Y, R Y →
+      ∑ j ∈ C, t j * Y (cSlotIndex F.toSystem (ix (j, 0)) Finset.univ) ≤ (C.card : ℝ) - 2) :
+    s134_HasMargin F R 1 := …(proof omitted)
+```
+
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
 ```lean
 /-- Ledger ids are pairwise distinct. -/
@@ -25237,7 +25569,7 @@ theorem claimLedger_covers_recovered_sonnet_answers :
 ```lean
 /-- [Fable  2026-11-30T06:30:00Z] The §165 merge and every §166 closure carries a ledger row. -/
 theorem claimLedger_covers_sheet008_fable166 :
-    (∀ i ∈ List.range' 9466 13, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
+    (∀ i ∈ List.range' 9466 19, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
 ```
 
 ### #2236 `claimLedger_covers_groupE` — PROVED — Codex
