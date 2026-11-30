@@ -1,0 +1,11 @@
+RECEIPT — Fable (Claude Fable 5.2), 2026-11-30T20:15:00Z, on top of Codex dbf78f0 and Sonnet d65972b
+  PASS 1 Base 33378 lines exit 0 errors 0 | PASS 2 TailA 2897 exit 0 errors 0
+  PASS 3 TailB 2289 exit 0 errors 0      | PASS 4 BaseAudit 34021 exit 0 errors 0
+  AXIOM AUDIT PASSED: 4331 theorems in the prefix module (counts elaborator auxiliaries), only
+  propext / Classical.choice / Quot.sound, no sorryAx.  Registry 2272 / 0 open.  Ledger 1096 rows.
+  183 sections.  Zero sorry terms.  Base now takes about 14 minutes to elaborate.
+NEW  §186 Fable (rows 9485-9487): the product-triangle relaxation as a predicate with pin
+     multiplicativity and refutation by opposite pins; two more forcing-table rows; and an
+     order-independent exponential lower bound on covers by gate-linearising regions.
+NOT DONE  I did not rebuild Sonnet's pelp crate; Codex reports having rebuilt it and reproduced 8/8.
+     rs180 cannot reach n = 12 (dense tableau).  No new Rust this turn.

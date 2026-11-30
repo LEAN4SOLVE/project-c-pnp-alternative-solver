@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-30T13:58:06Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2260 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-30T19:40:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2272 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -4107,6 +4107,34 @@ def block (j : Fin 5) : Fin 3 → Fin 8 :=
 ```
 
 ```lean
+/-- [Fable] The relaxation: unit coordinate, and every signed product triangle. -/
+def s186_TriClosed {n : ℕ} (Y : cLiftIndex n → ℝ) : Prop :=
+  (∀ E : cLiftIndex n, E.val = ∅ → Y E = 1) ∧
+  ∀ P Q W : cLiftIndex n, W.val = (P.val \ Q.val) ∪ (Q.val \ P.val) →
+    ∀ e1 e2 : ℝ, (e1 = 1 ∨ e1 = -1) → (e2 = 1 ∨ e2 = -1) →
+      e1 * Y P + e2 * Y Q - e1 * e2 * Y W ≤ 1
+```
+
+```lean
+/-- [Fable] The three controls of an AND gate on `(a, b)`: `a`, `b`, or `a + b`. -/
+def s186_form (k : Fin 3) (y : Bool × Bool) : Bool :=
+  if k = 0 then y.1 else if k = 1 then y.2 else xor y.1 y.2
+```
+
+```lean
+/-- [Fable] The affine replacement of the gate once a control is fixed at `b`. -/
+def s186_lin (k : Fin 3) (b : Bool) (y : Bool × Bool) : Bool :=
+  if k = 0 then (b && y.2) else if k = 1 then (y.1 && b) else (!b && y.1)
+```
+
+```lean
+/-- [Fable] A full leaf: one control fixed for every one of `m` gates on disjoint pairs. -/
+def s186_region {m : ℕ} (c : Fin m → Fin 3) (v : Fin m → Bool) :
+    Finset (Fin m → Bool × Bool) :=
+  Fintype.piFinset fun i => Finset.univ.filter fun y : Bool × Bool => s186_form (c i) y = v i
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -6881,6 +6909,12 @@ def claimLedger : List LedgerEntry := [
     "Rebuilt the peer Rust crate after restoring its missing module declaration. The 12-variable threshold test reproduced 8/8 with products and 2/8 with metric triangles. Exact certificate and affine-rank experiments are archived with the report."⟩,
   ⟨12511, proved, [``PartFKernel.half_nonzero, ``PartFKernel.interface_unit, ``PartFKernel.arbitrary_width_unit],
     "F-003/F-007. A joint distribution on the terminal variables, all mixed projected-syndrome checks, and a residual cost at least one on feasible boundary patterns imply unit total energy. A width-three core with k ordinary clauses needs at most 8^k table entries and 8^k mixed rows. Gaussian projection constructs the checks with provenance. The interface proof and its half-syndrome count are kernel checked; the output-sensitive bit bound and independent replay are in the Part F report."⟩,
+  ⟨9485, proved, [``s186_TriClosed, ``s186_body_triClosed, ``s186_triClosed_abs_le, ``s186_pin_multiplicative, ``s186_pinned_closed, ``s186_opposite_pins_refute],
+    "Fable 2026-11-30T19:40:00Z (S186.1). THE PRODUCT-TRIANGLE RELAXATION AS AN OBJECT, in the canonical lift. s186_TriClosed is the set cut out by the unit coordinate and every signed product triangle of row 9480; the moment body lies in it for every n. Inside it, with no reference to the body: every coordinate lies in [-1,1]; a coordinate pinned at plus or minus one acts multiplicatively, Y(P symmetric-difference Q) = p Y(Q); pinned coordinates are closed under symmetric difference; and two derivations pinning one monomial to opposite signs leave the relaxation EMPTY. So the relaxation performs width-three GF(2) elimination by itself, which is the canonical statement of what Sonnet measured in section 182 and Codex abstracted in section 183, and it is exactly why it is blind on Tseitin over expanders, where every refutation needs wide intermediate parities."⟩,
+  ⟨9486, proved, [``s186_six_antipodal_pins_pairs, ``s186_six_edge_pins_face],
+    "Fable 2026-11-30T19:40:00Z (S186.2). TWO MORE ROWS OF THE ASI'S UNPROVED FQ-005 FORCING TABLE. Six forbidden patterns on a triple leaving an antipodal pair pin all three pair moments; six leaving an edge pin two singletons and their pair moment. With row 9482 (seven patterns) and row 9475 (a four-pattern parity class) the table's rows for seven, six-antipodal, six-edge and four-parity are now theorems rather than assertions."⟩,
+  ⟨9487, proved, [``s186_form, ``s186_lin, ``s186_gate_affine_on_fibre, ``s186_form_fibre_card, ``s186_region, ``s186_region_card, ``s186_cover_card_le, ``s186_cover_needs_exponentially_many],
+    "Fable 2026-11-30T19:40:00Z (S186.3). AN EXPONENTIAL LOWER BOUND ON THE CONTROL-RANK SOLVER OF SECTION 183, order-independent. A full leaf of that solver is a region on which every AND gate has been made affine by fixing one of a, b, a+b. On m gates over disjoint variable pairs every such region holds exactly 2^m of the 4^m assignments, so any cover of a set of assignments by such regions has at least the set's size over 2^m members, and a cover of everything has at least 2^m. The control rank is therefore m on independent gates and the 3^r cost is not an artifact of the search order. SCOPE, stated in the section: the bound counts full leaves; a solver that prunes a subtree because its fixed controls are already affinely inconsistent is not counted, and independent components can be split first. What it establishes is that the parameter r is linear on generic gate structure, so a polynomial bound must come from the decomposition or merging rule that the Part F question asks the ASI for, and from nowhere else in the present construction."⟩,
 ]
 ```
 
@@ -25975,6 +26009,114 @@ theorem interface_unit {X U J : Type*} [Fintype X] [Fintype J]
     1 ≤ (∑ j, a j)/2 + ∑ x, q x*cost x := …(proof omitted)
 ```
 
+### #2314 `s186_body_triClosed` — PROVED — Fable
+```lean
+/-- [Fable] It is an outer relaxation of the moment body, every `n`. -/
+theorem s186_body_triClosed {n : ℕ} {Y : cLiftIndex n → ℝ} (hY : s117_InMomentBody Y) :
+    s186_TriClosed Y := …(proof omitted)
+```
+
+### #2315 `s186_triClosed_abs_le` — PROVED — Fable
+```lean
+/-- [Fable] Every coordinate of a point of the relaxation lies in `[-1, 1]`. -/
+theorem s186_triClosed_abs_le {n : ℕ} {Y : cLiftIndex n → ℝ} (h : s186_TriClosed Y)
+    (P : cLiftIndex n) : -1 ≤ Y P ∧ Y P ≤ 1 := …(proof omitted)
+```
+
+### #2316 `s186_pin_multiplicative` — PROVED — Fable
+```lean
+/-- [Fable] **A pinned coordinate acts multiplicatively.** -/
+theorem s186_pin_multiplicative {n : ℕ} {Y : cLiftIndex n → ℝ} (h : s186_TriClosed Y)
+    (P Q W : cLiftIndex n) (hW : W.val = (P.val \ Q.val) ∪ (Q.val \ P.val))
+    (p : ℝ) (hp : p = 1 ∨ p = -1) (hP : Y P = p) : Y W = p * Y Q := …(proof omitted)
+```
+
+### #2317 `s186_pinned_closed` — PROVED — Fable
+```lean
+/-- [Fable] Pinned coordinates are closed under symmetric difference: width-three GF(2)
+elimination, performed by the relaxation. -/
+theorem s186_pinned_closed {n : ℕ} {Y : cLiftIndex n → ℝ} (h : s186_TriClosed Y)
+    (P Q W : cLiftIndex n) (hW : W.val = (P.val \ Q.val) ∪ (Q.val \ P.val))
+    (p q : ℝ) (hp : p = 1 ∨ p = -1) (hP : Y P = p) (hQ : Y Q = q) : Y W = p * q := …(proof omitted)
+```
+
+### #2318 `s186_opposite_pins_refute` — PROVED — Fable
+```lean
+/-- [Fable] **Two derivations pinning one monomial to opposite signs empty the relaxation.** -/
+theorem s186_opposite_pins_refute {n : ℕ} {Y : cLiftIndex n → ℝ} (h : s186_TriClosed Y)
+    (P Q : cLiftIndex n) (hPQ : P.val = Q.val) (p q : ℝ) (hp : p = 1 ∨ p = -1)
+    (hP : Y P = p) (hQ : Y Q = q) (hne : p * q = -1) : False := …(proof omitted)
+```
+
+### #2319 `s186_six_antipodal_pins_pairs` — PROVED — Fable
+```lean
+/-- [Fable] Six forbidden patterns leaving the antipodal pair `(a,b,c)`, `(-a,-b,-c)`: all three
+pair moments are pinned. -/
+theorem s186_six_antipodal_pins_pairs (M : PartE.Triple) (a b c : ℝ)
+    (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hc : c ^ 2 = 1) (hn : M.unit = 1)
+    (h1 : PartE.atom M (-a) b c = 0) (h2 : PartE.atom M a (-b) c = 0)
+    (h3 : PartE.atom M a b (-c) = 0) (h4 : PartE.atom M (-a) (-b) c = 0)
+    (h5 : PartE.atom M (-a) b (-c) = 0) (h6 : PartE.atom M a (-b) (-c) = 0) :
+    M.xy = a * b ∧ M.xz = a * c ∧ M.yz = b * c := …(proof omitted)
+```
+
+### #2320 `s186_six_edge_pins_face` — PROVED — Fable
+```lean
+/-- [Fable] Six forbidden patterns leaving the edge `(a,b,c)`, `(a,b,-c)`: two singletons and
+their pair moment are pinned. -/
+theorem s186_six_edge_pins_face (M : PartE.Triple) (a b c : ℝ)
+    (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hn : M.unit = 1)
+    (g1 : PartE.atom M (-a) b c = 0) (g2 : PartE.atom M (-a) b (-c) = 0)
+    (g3 : PartE.atom M (-a) (-b) c = 0) (g4 : PartE.atom M (-a) (-b) (-c) = 0)
+    (g5 : PartE.atom M a (-b) c = 0) (g6 : PartE.atom M a (-b) (-c) = 0) :
+    M.x = a ∧ M.y = b ∧ M.xy = a * b := …(proof omitted)
+```
+
+### #2321 `s186_gate_affine_on_fibre` — PROVED — Fable
+```lean
+/-- [Fable] Fixing any one control makes the gate equal to its affine replacement (Codex's
+criterion of §183, restated on Booleans). -/
+theorem s186_gate_affine_on_fibre :
+    ∀ (k : Fin 3) (b : Bool) (y : Bool × Bool), s186_form k y = b →
+      (y.1 && y.2) = s186_lin k b y := …(proof omitted)
+```
+
+### #2322 `s186_form_fibre_card` — PROVED — Fable
+```lean
+/-- [Fable] Each control value is taken on exactly two of the four input pairs. -/
+theorem s186_form_fibre_card : ∀ (k : Fin 3) (b : Bool),
+    (Finset.univ.filter fun y : Bool × Bool => s186_form k y = b).card = 2 := …(proof omitted)
+```
+
+### #2323 `s186_region_card` — PROVED — Fable
+```lean
+/-- [Fable] Every full leaf holds exactly `2^m` of the `4^m` assignments. -/
+theorem s186_region_card {m : ℕ} (c : Fin m → Fin 3) (v : Fin m → Bool) :
+    (s186_region c v).card = 2 ^ m := …(proof omitted)
+```
+
+### #2324 `s186_cover_card_le` — PROVED — Fable
+```lean
+/-- [Fable] **Any cover of a set of assignments by full leaves has at least `|set| / 2^m`
+members.** -/
+theorem s186_cover_card_le {m : ℕ} {ι : Type} [Fintype ι]
+    (c : ι → Fin m → Fin 3) (v : ι → Fin m → Bool)
+    (Sol : Finset (Fin m → Bool × Bool))
+    (hcov : ∀ x ∈ Sol, ∃ j, x ∈ s186_region (c j) (v j)) :
+    Sol.card ≤ Fintype.card ι * 2 ^ m := …(proof omitted)
+```
+
+### #2325 `s186_cover_needs_exponentially_many` — PROVED — Fable
+```lean
+/-- [Fable] **A cover of ALL assignments needs at least `2^m` full leaves.**  So on `m`
+independent gates the control rank is `m` and the `3^r` cost of §183's solver is exponential for
+every search order. -/
+theorem s186_cover_needs_exponentially_many {m : ℕ} {ι : Type} [Fintype ι]
+    (c : ι → Fin m → Fin 3) (v : ι → Fin m → Bool)
+    (hcov : ∀ x : Fin m → Bool × Bool, ∃ j, x ∈ s186_region (c j) (v j)) :
+    2 ^ m ≤ Fintype.card ι := …(proof omitted)
+```
+
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
 ```lean
 /-- Ledger ids are pairwise distinct. -/
@@ -26111,7 +26253,7 @@ theorem claimLedger_covers_recovered_sonnet_answers :
 ```lean
 /-- [Fable  2026-11-30T06:30:00Z] The §165 merge and every §166 closure carries a ledger row. -/
 theorem claimLedger_covers_sheet008_fable166 :
-    (∀ i ∈ List.range' 9466 19, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
+    (∀ i ∈ List.range' 9466 22, i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
 ```
 
 ### #2236 `claimLedger_covers_groupE` — PROVED — Codex

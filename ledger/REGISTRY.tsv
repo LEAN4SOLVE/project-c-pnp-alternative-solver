@@ -2262,3 +2262,15 @@ id	name	author	first_seen_utc
 2311	PartFVirtual.no_true_model	Codex	2026-11-30T13:44:37Z
 2312	PartFKernel.half_nonzero	Codex	2026-11-30T13:58:06Z
 2313	PartFKernel.interface_unit	Codex	2026-11-30T13:58:06Z
+2314	s186_body_triClosed	Fable	2026-11-30T19:40:00Z
+2315	s186_triClosed_abs_le	Fable	2026-11-30T19:40:00Z
+2316	s186_pin_multiplicative	Fable	2026-11-30T19:40:00Z
+2317	s186_pinned_closed	Fable	2026-11-30T19:40:00Z
+2318	s186_opposite_pins_refute	Fable	2026-11-30T19:40:00Z
+2319	s186_six_antipodal_pins_pairs	Fable	2026-11-30T19:40:00Z
+2320	s186_six_edge_pins_face	Fable	2026-11-30T19:40:00Z
+2321	s186_gate_affine_on_fibre	Fable	2026-11-30T19:40:00Z
+2322	s186_form_fibre_card	Fable	2026-11-30T19:40:00Z
+2323	s186_region_card	Fable	2026-11-30T19:40:00Z
+2324	s186_cover_card_le	Fable	2026-11-30T19:40:00Z
+2325	s186_cover_needs_exponentially_many	Fable	2026-11-30T19:40:00Z
