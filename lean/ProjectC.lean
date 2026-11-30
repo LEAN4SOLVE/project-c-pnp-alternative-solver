@@ -32511,6 +32511,677 @@ theorem s181_hasMargin_one_of_subcycle {n m r : ℕ} (F : Formula3 n m)
   exact s181_subcycle_cut_gives_unit_gap F.toSystem ix Y t same signs (hunit Y hR)
     (hloc Y hR) C (hcut Y hR)
 
+/-! # §182 [Sonnet] Defect calculus from the Part F packet. -/
+section
+open Finset
+namespace SonnetPartF
+
+/-- Product-triangle cut in defect form: defects are subadditive under symmetric difference.
+(cut: a + b - c <= 1 with a = e1*Y(P), b = e2*Y(Q), c = e1*e2*Y(PΔQ)). -/
+theorem defect_subadditive (a b c : ℝ) (h : a + b - c ≤ 1) : 1 - c ≤ (1 - a) + (1 - b) := by
+  linarith
+
+/-- Elimination certificate. T = the XOR blocks, a B = the defect of block B (energy of block B is
+a B / 2).  For each nonempty sub-monomial u of the clause triple (7 of them, any index type U) the
+pinned moment's defect d u is bounded by the defects of the blocks S u used to derive it.  If no
+block is used by more than 4 of the u's, then clause energy E_c = 1 - (1/8) * sum_u d u plus the block
+energies is at least 1. -/
+theorem elimination_certificate {ι U : Type*} [DecidableEq ι] [Fintype U]
+    (T : Finset ι) (a : ι → ℝ) (ha : ∀ B, 0 ≤ a B)
+    (S : U → Finset ι) (hS : ∀ u, S u ⊆ T) (d : U → ℝ)
+    (hd : ∀ u, d u ≤ ∑ B ∈ S u, a B)
+    (hcount : ∀ B ∈ T, (Finset.univ.filter (fun u => B ∈ S u)).card ≤ 4)
+    (Ec : ℝ) (hEc : Ec = 1 - (1/8) * ∑ u, d u) :
+    1 ≤ (∑ B ∈ T, a B) / 2 + Ec := by
+  have h1 : ∑ u, d u ≤ ∑ u, ∑ B ∈ S u, a B := Finset.sum_le_sum (fun u _ => hd u)
+  have h2 : ∑ u, ∑ B ∈ S u, a B = ∑ B ∈ T, a B * ((Finset.univ.filter (fun u => B ∈ S u)).card : ℝ) := by
+    have : ∀ u, ∑ B ∈ S u, a B = ∑ B ∈ T, if B ∈ S u then a B else 0 := by
+      intro u
+      rw [← Finset.sum_filter]
+      congr 1
+      ext B; simp only [Finset.mem_filter]
+      exact ⟨fun h => ⟨hS u h, h⟩, fun h => h.2⟩
+    simp_rw [this]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl (fun B _ => ?_)
+    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]; ring
+  have h3 : ∑ B ∈ T, a B * ((Finset.univ.filter (fun u => B ∈ S u)).card : ℝ) ≤ ∑ B ∈ T, 4 * a B := by
+    refine Finset.sum_le_sum (fun B hB => ?_)
+    have : ((Finset.univ.filter (fun u => B ∈ S u)).card : ℝ) ≤ 4 := by exact_mod_cast hcount B hB
+    nlinarith [ha B]
+  rw [← Finset.mul_sum] at h3
+  rw [hEc]
+  linarith
+
+/-- Concrete instance (4 variables, 4 parity blocks forcing all spins positive, one clause forbidding
+the first three all positive): linarith derives total energy >= 1 from seven product-triangle cuts. -/
+theorem gpt4_certificate
+    (Y1 Y2 Y3 Y12 Y13 Y23 Y34 Y123 Y124 Y134 Y234 : ℝ)
+    (c1 : Y123 + Y124 - Y34 ≤ 1) (c2 : Y134 + Y234 - Y12 ≤ 1) (c3 : Y124 + Y234 - Y13 ≤ 1)
+    (c4 : Y124 + Y134 - Y23 ≤ 1) (c5 : Y123 + Y23 - Y1 ≤ 1) (c6 : Y123 + Y13 - Y2 ≤ 1)
+    (c7 : Y123 + Y12 - Y3 ≤ 1)
+    (b1 : 0 ≤ 1 - Y123) (b2 : 0 ≤ 1 - Y124) (b3 : 0 ≤ 1 - Y134) (b4 : 0 ≤ 1 - Y234) :
+    1 ≤ (1 - Y123)/2 + (1 - Y124)/2 + (1 - Y134)/2 + (1 - Y234)/2
+          + (1 + Y1 + Y2 + Y3 + Y12 + Y13 + Y23 + Y123)/8 := by
+  linarith
+
+/-- Pin propagation, exact form: two pinned monomials pin their symmetric difference. -/
+theorem pin_propagation (e1 e2 yP yQ yW : ℝ) (he1 : e1 = 1 ∨ e1 = -1) (he2 : e2 = 1 ∨ e2 = -1)
+    (hP : e1 * yP = 1) (hQ : e2 * yQ = 1) (hW : |yW| ≤ 1)
+    (cut : e1 * yP + e2 * yQ - e1 * e2 * yW ≤ 1) : e1 * e2 * yW = 1 := by
+  have h1 : 1 ≤ e1 * e2 * yW := by linarith
+  have h2 : e1 * e2 * yW ≤ 1 := by
+    have : |e1 * e2 * yW| ≤ 1 := by
+      rcases he1 with rfl | rfl <;> rcases he2 with rfl | rfl <;> simpa [abs_mul] using hW
+    exact (abs_le.mp this).2
+  linarith
+
+/-- Validity of the product-triangle cut on spins (all four sign patterns). -/
+theorem product_triangle_valid (e1 e2 p q : ℝ) (he1 : e1 = 1 ∨ e1 = -1) (he2 : e2 = 1 ∨ e2 = -1)
+    (hp : p = 1 ∨ p = -1) (hq : q = 1 ∨ q = -1) :
+    e1 * p + e2 * q - e1 * e2 * (p * q) ≤ 1 := by
+  rcases he1 with rfl | rfl <;> rcases he2 with rfl | rfl <;> rcases hp with rfl | rfl <;>
+  rcases hq with rfl | rfl <;> norm_num
+
+end SonnetPartF
+
+end
+/-! # §183 [Codex] Width-three certificates, product cuts on the marked ring, and verifier reductions. -/
+namespace PartFKernel
+open scoped BigOperators
+/-- Monomial labels of degree at most three, including collisions and the constant. -/
+inductive Short {G I : Type*} [Add G] [Zero G] (v : I → G) : G → Prop
+  | empty : Short v 0
+  | one (i : I) : Short v (v i)
+  | two (i j : I) : Short v (v i + v j)
+  | three (i j k : I) : Short v (v i + v j + v k)
+
+/-- Only three local consequences of product triangles are used by the ring proof. -/
+structure MomentGeometry (I : Type*) where
+  single : I → ℝ
+  pair : I → I → ℝ
+  triple : I → I → I → ℝ
+  pair_symm : ∀ a b, pair a b = pair b a
+  swap : ∀ a b c, triple a b c = triple b a c
+  rotate : ∀ a b c, triple a b c = triple b c a
+  diag : ∀ a, pair a a = 0
+  path : ∀ a b c, pair a c ≤ pair a b + pair b c
+  cancelTwo : ∀ a b c d, pair a d ≤ triple a b c + triple b c d
+  cancelPair : ∀ a b c, single a ≤ triple a b c + pair b c
+  replaceOne : ∀ a b c d, triple a b d ≤ triple a b c + pair c d
+
+/-- These laws follow just from signed monomial multiplication and the all-positive
+product inequalities in defect coordinates. Addition of labels is symmetric difference. -/
+def geometryOfCuts {I G : Type*} [AddCommGroup G] (v : I → G)
+    (self : ∀ z : G, z + z = 0) (D : G → ℝ) (unit : D 0 = 0)
+    (cut : ∀ a b c, Short v a → Short v b → Short v c → a+b=c → D c ≤ D a+D b) :
+    MomentGeometry I where
+  single i := D (v i)
+  pair i j := D (v i + v j)
+  triple i j k := D (v i + v j + v k)
+  pair_symm _ _ := congrArg D (add_comm ..)
+  swap _ _ _ := by rw [add_comm (v _) (v _)]
+  rotate _ _ _ := congrArg D (by abel)
+  diag i := by rw [self, unit]
+  path a b c := cut _ _ _ (.two a b) (.two b c) (.two a c) (by
+    calc _ = v a + v c + (v b + v b) := by abel
+         _ = _ := by rw [self,add_zero])
+  cancelTwo a b c d := cut _ _ _ (.three a b c) (.three b c d) (.two a d) (by
+    calc _ = v a + v d + (v b + v b) + (v c + v c) := by abel
+         _ = _ := by simp [self])
+  cancelPair a b c := cut _ _ _ (.three a b c) (.two b c) (.one a) (by
+    calc _ = v a + (v b + v b) + (v c + v c) := by abel
+         _ = _ := by simp [self])
+  replaceOne a b c d := cut _ _ _ (.three a b c) (.two c d) (.three a b d) (by
+    calc _ = v a + v b + v d + (v c + v c) := by abel
+         _ = _ := by simp [self])
+
+/-- Sum the row defects at indices s, s+3, ..., s+3(k-1). -/
+def stride (a : ℕ → ℝ) (s k : ℕ) : ℝ := ∑ j ∈ Finset.range k, a (s+3*j)
+
+theorem stride_end (a : ℕ → ℝ) (s k : ℕ) :
+    stride a s (k+1) = stride a s k + a (s+3*k) := Finset.sum_range_succ ..
+
+theorem stride_start (a : ℕ → ℝ) (s k : ℕ) :
+    stride a s (k+1) = a s + stride a (s+3) k := by
+  unfold stride
+  rw [Finset.sum_range_succ']
+  simp only [Nat.mul_zero,Nat.add_zero]
+  rw [add_comm]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  congr 1
+  omega
+
+theorem stride_partition (a : ℕ → ℝ) (s k : ℕ) :
+    ∑ j ∈ Finset.range (3*k), a (s+j) =
+    stride a s k + stride a (s+1) k + stride a (s+2) k := by
+  induction k with
+  | zero => simp [stride]
+  | succ k ih =>
+    rw [show 3*(k+1)=3*k+1+1+1 by omega]
+    simp only [Finset.sum_range_succ,stride_end]
+    rw [ih]
+    simp only [show s+(3*k+1)=s+1+3*k by omega, show s+(3*k+1+1)=s+2+3*k by omega]
+    ring
+
+def row {I : Type*} (g : MomentGeometry I) (v : ℕ → I) (i : ℕ) : ℝ :=
+  g.triple (v i) (v (i+1)) (v (i+2))
+
+theorem hop {I : Type*} (g : MomentGeometry I) (v : ℕ → I) (s k : ℕ) :
+    g.pair (v s) (v (s+3*k)) ≤ stride (row g v) s k + stride (row g v) (s+1) k := by
+  induction k with
+  | zero => simp [stride,g.diag]
+  | succ k ih =>
+    have ends := g.cancelTwo (v (s+3*k)) (v (s+3*k+1)) (v (s+3*k+2)) (v (s+3*k+3))
+    have path := g.path (v s) (v (s+3*k)) (v (s+3*k+3))
+    rw [stride_end,stride_end]
+    simp only [row] at *
+    rw [show s+1+3*k=s+3*k+1 by omega, show s+3*(k+1)=s+3*k+3 by omega]
+    linarith
+
+/-- Walsh expansion of the mass of the all-positive forbidden corner. -/
+def cornerDefects {I : Type*} (g : MomentGeometry I) (a b c : I) : ℝ :=
+  g.single a+g.single b+g.single c+g.pair a b+g.pair a c+g.pair b c+g.triple a b c
+
+theorem circ_one {I : Type*} (g : MomentGeometry I) (v : ℕ → I) (k : ℕ)
+    (wrap : ∀ i, v (3*k+4+i)=v i) :
+    cornerDefects g (v 0) (v 1) (v 2) ≤ 4 * ∑ j ∈ Finset.range (3*k+4), row g v j := by
+  let a := row g v
+  have h01 := hop g v 1 (k+1)
+  have h12 := hop g v 2 (k+1)
+  have mid := hop g v 3 k
+  change _ ≤ stride a _ _ + stride a _ _ at h01 h12 mid
+  rw [show 1+3*(k+1)=3*k+4+0 by omega,wrap] at h01
+  rw [show 2+3*(k+1)=3*k+4+1 by omega,wrap] at h12
+  have last : a (3+3*k)=g.triple (v 0) (v 1) (v (3+3*k)) := by
+    dsimp [a,row]; rw [show 3+3*k+1=3*k+4+0 by omega,show 3+3*k+2=3*k+4+1 by omega,wrap,wrap,g.rotate]
+  have move := g.replaceOne (v 0) (v 1) (v (3+3*k)) (v 3)
+  rw [g.pair_symm (v (3+3*k)) (v 3),←last] at move
+  have outer := g.cancelTwo (v 0) (v 1) (v 3) (v 2)
+  have r1 : g.triple (v 1) (v 3) (v 2) = a 1 := by
+    change _ = g.triple (v 1) (v 2) (v 3)
+    rw [g.swap (v 1) (v 3),g.rotate (v 3) (v 1) (v 2)]
+  rw [r1] at outer
+  have p02 : g.pair (v 0) (v 2) ≤ stride a 1 (k+1) + stride a 3 (k+1) := by
+    rw [stride_start a 1 k, stride_end a 3 k]; linarith
+  rw [g.pair_symm (v 1) (v 0)] at h01
+  rw [g.pair_symm (v 2) (v 1)] at h12
+  have cs := g.cancelPair (v 0) (v 1) (v 2)
+  have ct := g.cancelPair (v 1) (v 2) (v 0)
+  have cu := g.cancelPair (v 2) (v 0) (v 1)
+  rw [←g.rotate (v 0) (v 1) (v 2),g.pair_symm (v 2) (v 0)] at ct
+  rw [g.rotate (v 2) (v 0) (v 1)] at cu
+  have total : (∑ j ∈ Finset.range (3*k+4), a j) =
+      a 0+stride a 1 (k+1)+stride a 2 (k+1)+stride a 3 (k+1) := by
+    rw [show 3*k+4=3*(k+1)+1 by omega, Finset.sum_range_succ']
+    have h := stride_partition a 1 (k+1)
+    simp only [Nat.add_comm 1] at h
+    linarith
+  change _ ≤ 4 * ∑ j ∈ Finset.range _, a j
+  rw [total]; unfold cornerDefects
+  have z : g.triple (v 0) (v 1) (v 2) = a 0 := rfl
+  linarith
+
+theorem circ_two {I : Type*} (g : MomentGeometry I) (v : ℕ → I) (k : ℕ)
+    (wrap : ∀ i, v (3*k+2+i)=v i) :
+    cornerDefects g (v 0) (v 1) (v 2) ≤ 4 * ∑ j ∈ Finset.range (3*k+2), row g v j := by
+  let a := row g v
+  have h01 := hop g v 0 (k+1)
+  have h12 := hop g v 1 (k+1)
+  have h02 := hop g v 2 k
+  have tail0 := hop g v 1 k
+  have tail2 := hop g v 3 k
+  change _ ≤ stride a _ _ + stride a _ _ at h01 h12 h02 tail0 tail2
+  rw [show 0+3*(k+1)=3*k+2+1 by omega,wrap,stride_start a 0 k,stride_end a 1 k] at h01
+  rw [show 1+3*(k+1)=3*k+2+2 by omega,wrap,stride_end a 1 k,stride_end a 2 k] at h12
+  rw [show 2+3*k=3*k+2+0 by omega,wrap,g.pair_symm (v 2) (v 0)] at h02
+  rw [show 3+3*k=3*k+2+1 by omega,wrap,g.pair_symm (v 3) (v 1)] at tail2
+  have last : a (1+3*k)=g.triple (v 0) (v 1) (v (1+3*k)) := by
+    dsimp [a,row]; rw [show 1+3*k+1=3*k+2+0 by omega, show 1+3*k+2=3*k+2+1 by omega,wrap,wrap,g.rotate]
+  have zero := g.cancelPair (v 0) (v 1) (v (1+3*k))
+  rw [←last] at zero
+  have two := g.cancelPair (v 2) (v 3) (v 1)
+  rw [g.rotate (v 2) (v 3) (v 1),g.rotate (v 3) (v 1) (v 2),g.pair_symm (v 3) (v 1)] at two
+  have one := g.cancelPair (v 1) (v 2) (v 0)
+  rw [←g.rotate (v 0) (v 1) (v 2),g.pair_symm (v 2) (v 0)] at one
+  have z : g.triple (v 0) (v 1) (v 2) = a 0 := rfl
+  have r : g.triple (v 1) (v 2) (v 3) = a 1 := rfl
+  have endRow : a (2+3*k)=a 0 := by
+    dsimp [a,row]
+    rw [show 2+3*k=3*k+2+0 by omega]
+    simp only [Nat.add_zero,show v (3*k+2)=v 0 from wrap 0,wrap]
+  have align : a 1 + stride a 4 k = stride a 1 k + a (1+3*k) := by
+    rw [←stride_start a 1 k,stride_end]
+  have total : (∑ j ∈ Finset.range (3*k+2), a j) =
+      a 0+stride a 1 k+stride a 2 k+stride a 3 k+a (1+3*k) := by
+    rw [show 3*k+2=(3*k+1)+1 by omega,Finset.sum_range_succ,Finset.sum_range_succ']
+    have h := stride_partition a 1 k
+    simp only [Nat.add_comm 1] at h ⊢
+    linarith
+  change _ ≤ 4 * ∑ j ∈ Finset.range _, a j
+  rw [total]; unfold cornerDefects
+  linarith
+
+/-- With full width-three product cuts the analytic lower bound is exactly the
+integer optimum (attained by all plus) throughout both nonzero residue classes. -/
+theorem circulant_unit {I : Type*} (g : MomentGeometry I) (v : ℕ → I) (n : ℕ)
+    (size : 3 ≤ n) (aperiodic : n%3 ≠ 0) (wrap : ∀ i, v (n+i)=v i) :
+    1 ≤ (∑ j ∈ Finset.range n, row g v j)/2 + 1 - cornerDefects g (v 0) (v 1) (v 2)/8 := by
+  rcases (show (∃ k, n=3*k+4) ∨ (∃ k, n=3*k+2) by
+    by_cases h : n%3=1
+    · exact Or.inl ⟨(n-4)/3,by omega⟩
+    · exact Or.inr ⟨n/3,by omega⟩) with ⟨k,rfl⟩|⟨k,rfl⟩
+  · linarith [circ_one g v k wrap]
+  · linarith [circ_two g v k wrap]
+
+def periodSpin (i : ℕ) : ℤ := if i%3=2 then 1 else -1
+
+theorem periodSpin_model (n : ℕ) (multiple : n%3=0) :
+    (∀ i, periodSpin (n+i)=periodSpin i) ∧
+    (∀ i, periodSpin i * periodSpin (i+1) * periodSpin (i+2)=1) ∧ periodSpin 0 = -1 := by
+  refine ⟨fun i => ?_,fun i => ?_,by decide⟩
+  · simp [periodSpin,Nat.add_mod,multiple]
+  · unfold periodSpin; split_ifs <;> norm_num <;> omega
+
+/-- A product triangle with a zero pair entry reduces to an exact l1 test. -/
+theorem two_triple_test (a b : ℝ) :
+    (a+b≤1 ∧ a-b≤1 ∧ b-a≤1 ∧ -a-b≤1) ↔ |a|+|b|≤1 := by
+  constructor
+  · rintro ⟨h1,h2,h3,h4⟩
+    rcases le_total 0 a with ha|ha <;> rcases le_total 0 b with hb|hb <;>
+      simp only [abs_of_nonneg,abs_of_nonpos,ha,hb] <;> linarith
+  · intro h
+    have p := le_abs_self a
+    have q := le_abs_self b
+    have r := neg_le_abs a
+    have s := neg_le_abs b
+    exact ⟨by linarith,by linarith,by linarith,by linarith⟩
+
+theorem ring_overlap_violation (k : ℕ) (hk : 1 ≤ k) :
+    1 < 2*(1-2/(4*(k:ℝ)+1)) := by
+  have h : 1 ≤ (k:ℝ) := by exact_mod_cast hk
+  field_simp; linarith
+
+/-- A private 3 by 2 incidence grid used to linearize a set-cover triple.
+A port row is used exactly when both private columns are omitted. -/
+theorem grid_cover_modes (port : Fin 3 → Bool) (column : Fin 2 → Bool) :
+    (∀ i j, xor (port i) (column j) = true) ↔
+    ((∀ i, port i=true) ∧ (∀ j, column j=false)) ∨
+    ((∀ i, port i=false) ∧ (∀ j, column j=true)) := by
+  revert port column; decide +kernel
+
+theorem overlap_size {α : Type*} [DecidableEq α] (P Q : Finset α)
+    (p3 : P.card=3) (q3 : Q.card=3) (diff : P ≠ Q) :
+    ((P \ Q) ∪ (Q \ P)).card ≤ 3 ↔ (P ∩ Q).card=2 := by
+  have sep : Disjoint (P \ Q) (Q \ P) := by
+    rw [Finset.disjoint_left]; intro a h h'; exact (Finset.mem_sdiff.mp h).2 (Finset.mem_sdiff.mp h').1
+  rw [Finset.card_union_of_disjoint sep]
+  have l := Finset.card_sdiff_add_card_inter P Q
+  have r := Finset.card_sdiff_add_card_inter Q P
+  rw [Finset.inter_comm Q P] at r
+  have lt : (P ∩ Q).card < 3 := by
+    by_contra! ge
+    exact diff ((Finset.eq_of_subset_of_card_le Finset.inter_subset_left (by omega)).symm.trans
+      (Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by omega)))
+  omega
+
+/-- Eliminating each original column gadget preserves exact cover of the original universe. -/
+theorem linearize_x3c {U J : Type*} [Fintype J] [DecidableEq U]
+    (port : J → Fin 3 → U) :
+    (∃ pick : J → Bool, ∀ u, (∑ j, ∑ i, if port j i=u ∧ pick j=true then 1 else 0 : ℕ)=1) ↔
+    ∃ (p : J → Fin 3 → Bool) (col : J → Fin 2 → Bool),
+      (∀ j i h, xor (p j i) (col j h)=true) ∧
+      ∀ u, (∑ j, ∑ i, if port j i=u ∧ p j i=true then 1 else 0 : ℕ)=1 := by
+  constructor
+  · rintro ⟨pick,cover⟩
+    exact ⟨fun j _ => pick j,fun j _ => !(pick j),fun j _ _ => by change xor (pick j) (!(pick j))=true; cases pick j <;> rfl,cover⟩
+  · rintro ⟨p,col,cells,cover⟩
+    have same (j : J) (i : Fin 3) : p j 0=p j i := by
+      rcases (grid_cover_modes _ _).mp (cells j) with h|h <;> rw [h.1 0,h.1 i]
+    exact ⟨fun j => p j 0,fun u => by simpa only [←same] using cover u⟩
+
+/-- An affine backbone together with multiplication (AND) gates. Select one
+input wire per gate from the k distinguished wires; an assignment to them
+makes every gate equation affine in all remaining wires. -/
+def fibreMap {n h k m : ℕ} (A : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin h → ZMod 2))
+    (pin : Fin k → Fin n) (key : Fin m → Fin k) (other out : Fin m → Fin n)
+    (σ : Fin k → ZMod 2) :
+    (Fin n → ZMod 2) →ₗ[ZMod 2] (((Fin h → ZMod 2) × (Fin k → ZMod 2)) × (Fin m → ZMod 2)) where
+  toFun x := ((A x,fun i => x (pin i)),fun j => x (out j) - σ (key j)*x (other j))
+  map_add' x y := by
+    apply Prod.ext
+    · exact Prod.ext (A.map_add x y) rfl
+    · funext j
+      change (x (out j)+y (out j))-σ (key j)*(x (other j)+y (other j)) = _
+      simp only [Prod.snd_add,Pi.add_apply]; ring
+  map_smul' a x := by
+    apply Prod.ext
+    · exact Prod.ext (A.map_smul a x) rfl
+    · funext j
+      change a*x (out j)-σ (key j)*(a*x (other j)) = a*(x (out j)-σ (key j)*x (other j))
+      ring
+
+theorem nonlinear_gate_fibres {n h k m : ℕ} (A : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin h → ZMod 2))
+    (q : Fin h → ZMod 2) (pin : Fin k → Fin n) (key : Fin m → Fin k) (other out : Fin m → Fin n) :
+    (∃ x, A x=q ∧ ∀ j, x (out j)=x (pin (key j))*x (other j)) ↔
+    ∃ σ x, fibreMap A pin key other out σ x=((q,σ),0) := by
+  constructor
+  · rintro ⟨x,hq,gates⟩
+    exact ⟨fun i => x (pin i),x,Prod.ext (Prod.ext hq rfl) (funext fun j => sub_eq_zero.mpr (gates j))⟩
+  · rintro ⟨σ,x,eqn⟩
+    have pins : (fun i => x (pin i)) = σ := congrArg (fun z => z.1.2) eqn
+    refine ⟨x,congrArg (fun z => z.1.1) eqn,fun j => ?_⟩
+    have hj := congrFun (congrArg Prod.snd eqn) j
+    change x (out j)-σ (key j)*x (other j)=0 at hj
+    rw [←pins] at hj
+    exact sub_eq_zero.mp hj
+
+theorem fibre_count (k : ℕ) : Fintype.card (Fin k → ZMod 2)=2^k := by simp
+
+/-- The intrinsic version: on a fibre of a quadratic map, additivity about its
+origin is equivalent to vanishing of its polar form on the direction space. -/
+theorem polar_fibre_iff {V W : Type*} [AddCommGroup V] [AddCommGroup W]
+    (Q : V → W) (B : V → V → W) (H : AddSubgroup V) (s : V)
+    (polar : ∀ a b, Q (s+a+b) - Q (s+a) - Q (s+b) + Q s = B a b) :
+    (∀ a ∈ H, ∀ b ∈ H, Q (s+(a+b))-Q s = (Q (s+a)-Q s)+(Q (s+b)-Q s)) ↔
+    ∀ a ∈ H, ∀ b ∈ H, B a b=0 := by
+  constructor <;> intro h a ha b hb
+  · rw [←polar]; have hh := h a ha b hb; rw [←add_assoc] at hh; abel_nf at hh ⊢; grind
+  · have hh := h a ha b hb; rw [←polar] at hh; rw [←add_assoc]; abel_nf at hh ⊢; grind
+
+/-- A witness or a certificate in the target decides the original language
+under any uniform decision reduction. The second conjunct composes its actual
+input-length and work bounds, retaining the encoding cost. -/
+theorem reduction_transport {X Y : Type*} (source : X → Prop) (target : Y → Prop)
+    (f : X → Y) (decideY : Y → Bool) (lengthX : X → ℕ) (lengthY : Y → ℕ) (mapCost : X → ℕ)
+    (timeY : Y → ℕ) (A B C a b c : ℕ) (correct : ∀ x, source x ↔ target (f x))
+    (decision : ∀ y, decideY y=true ↔ target y)
+    (size : ∀ x, lengthY (f x)+1 ≤ A*(lengthX x+1)^a)
+    (mapping : ∀ x, mapCost x ≤ C*(lengthX x+1)^c)
+    (solve : ∀ x, timeY (f x) ≤ B*(lengthY (f x)+1)^b) (x : X) :
+    (decideY (f x)=true ↔ source x) ∧
+    mapCost x+timeY (f x) ≤ C*(lengthX x+1)^c+B*A^b*(lengthX x+1)^(a*b) := by
+  refine ⟨(decision _).trans (correct x).symm,add_le_add (mapping x) ?_⟩
+  calc
+    _ ≤ B*(lengthY (f x)+1)^b := solve x
+    _ ≤ B*(A*(lengthX x+1)^a)^b := Nat.mul_le_mul_left B (Nat.pow_le_pow_left (size x) b)
+    _ = _ := by rw [mul_pow,←pow_mul]; ring
+
+/-- A zero extension suffices for product inequalities on a signed partial multiplication
+table whenever multiplying any two pinned labels forces the third (in all orientations). -/
+theorem zero_extension_atom (p q r : ℤ)
+    (hp : p=0 ∨ p=1 ∨ p= -1) (hq : q=0 ∨ q=1 ∨ q= -1)
+    (hr : r=0 ∨ r=1 ∨ r= -1)
+    (pq : p≠0 → q≠0 → r=p*q) (pr : p≠0 → r≠0 → q=p*r)
+    (qr : q≠0 → r≠0 → p=q*r) :
+    ∀ e f : Bool, (if e then -1 else 1)*p+(if f then -1 else 1)*q-
+      (if e then -1 else 1)*(if f then -1 else 1)*r ≤ 1 := by
+  rcases hp with rfl|rfl|rfl <;> rcases hq with rfl|rfl|rfl <;> rcases hr with rfl|rfl|rfl <;>
+    norm_num at *
+
+/-- Half-use is independent of clause width. Translating by any input with
+odd image injects the odd fibre into its complement. -/
+theorem half_odd {U : Type*} [Fintype U] [AddCommGroup U] (f : U →+ ZMod 2) :
+    2*(Finset.univ.filter (fun u => f u=1)).card ≤ Fintype.card U := by
+  classical
+  by_cases exist : ∃ v, f v=1
+  · obtain ⟨v,hv⟩ := exist
+    let S := Finset.univ.filter (fun u => f u=1)
+    let T := Finset.univ.filter (fun u => ¬ f u=1)
+    have le : S.card ≤ T.card := by
+      apply Finset.card_le_card_of_injOn (fun u => u+v)
+      · intro u hu
+        have h := (Finset.mem_filter.mp hu).2
+        apply Finset.mem_filter.mpr; refine ⟨Finset.mem_univ _,?_⟩
+        rw [map_add,h,hv]; decide
+      · intro a _ b _ eqn; exact add_right_cancel eqn
+    have total := Finset.card_filter_add_card_filter_not (s:=Finset.univ) (fun u => f u=1)
+    change S.card + T.card=_ at total
+    change 2*S.card ≤ _
+    simp only [Finset.card_univ] at total; omega
+  · push Not at exist; simp [exist]
+
+theorem arbitrary_width_unit {U J : Type*} [Fintype U] [Nonempty U] [AddCommGroup U]
+    [Fintype J] (useRow : J → U →+ ZMod 2) (a : J → ℝ) (d : U → ℝ)
+    (pos : ∀ j, 0 ≤ a j)
+    (derived : ∀ u, d u ≤ ∑ j, if useRow j u=1 then a j else 0) :
+    1 ≤ (∑ j, a j)/2 + 1-(∑ u, d u)/(Fintype.card U:ℝ) := by
+  classical
+  have bound (j : J) :
+      ∑ u, (if useRow j u=1 then a j else 0) ≤ (Fintype.card U:ℝ)/2*a j := by
+    rw [←Finset.sum_filter,Finset.sum_const,nsmul_eq_mul]
+    apply mul_le_mul_of_nonneg_right _ (pos j)
+    have hh : (2:ℝ)*((Finset.univ.filter (fun u => useRow j u=1)).card:ℝ) ≤ (Fintype.card U:ℝ) := by
+      exact_mod_cast half_odd (useRow j)
+    linarith
+  have h := Finset.sum_le_sum (s:=Finset.univ) (fun u _ => derived u)
+  rw [Finset.sum_comm] at h
+  have hh := h.trans (Finset.sum_le_sum (fun j _ => bound j))
+  rw [←Finset.mul_sum] at hh
+  have cardPos : 0 < (Fintype.card U:ℝ) := by exact_mod_cast Fintype.card_pos
+  have div := (div_le_iff₀ cardPos).mpr (show (∑ u, d u) ≤ (∑ j, a j)/2*(Fintype.card U:ℝ) by linarith)
+  linarith
+
+/-- On a fibre, a rank-one quadratic gate has zero polar form exactly when
+one input is constant there or the two inputs have the same linear part. -/
+theorem gate_polar_iff {X : Type*} (L R : X → ZMod 2) :
+    (∀ u v, L u*R v + R u*L v=0) ↔
+    (∀ u, L u=0) ∨ (∀ u, R u=0) ∨ (∀ u, L u=R u) := by
+  have bits : ∀ u : ZMod 2, u=0 ∨ u=1 := by decide
+  have vanish : ∀ a b : ZMod 2, a+b=0 ↔ b=a := by decide
+  constructor
+  · intro h
+    by_cases z : ∀ u, L u=0
+    · exact Or.inl z
+    · push Not at z
+      obtain ⟨u,hu⟩ := z
+      have Lu := (bits _).resolve_left hu
+      rcases bits (R u) with ru|ru
+      · exact Or.inr (Or.inl (fun v => by simpa [Lu,ru] using h u v))
+      · right; right; intro v
+        exact (vanish _ _).mp (by simpa [Lu,ru] using h u v)
+  · rintro (hl|hr|he) u v
+    · simp [hl]
+    · simp [hr]
+    · rw [he u,he v]; exact (vanish _ _).mpr rfl
+
+theorem gate_polar_expansion (a b c d e f : ZMod 2) :
+    (a+c+e)*(b+d+f) - (a+c)*(b+d) - (a+e)*(b+f) + a*b = c*f+d*e := by ring
+
+theorem xor_control (a b : ZMod 2) : a*b=(1+(a+b))*a := by
+  revert a b; decide
+
+theorem shared_xor_control {J : Type*} (a b : J → ZMod 2) (t : ZMod 2)
+    (bus : ∀ j, a j+b j=t) : ∀ j, a j*b j=(1+t)*a j := by
+  intro j; rw [xor_control, bus]
+
+/-- Only the affine image of the controls needs to be enumerated. -/
+def patterns {V H W : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+    [AddCommGroup H] [Module (ZMod 2) H] [AddCommGroup W] [Module (ZMod 2) W]
+    (A : V →ₗ[ZMod 2] H) (P : V →ₗ[ZMod 2] W) (q : H) :=
+  {y : W // ∃ x, A x=q ∧ P x=y}
+
+def patternEquiv {V H W : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+    [AddCommGroup H] [Module (ZMod 2) H] [AddCommGroup W] [Module (ZMod 2) W]
+    (A : V →ₗ[ZMod 2] H) (P : V →ₗ[ZMod 2] W) (x0 : V) :
+    patterns A P (A x0) ≃ ↥((LinearMap.ker A).map P) where
+  toFun y := ⟨y.val-P x0,by
+    obtain ⟨x,hx,px⟩ := y.property
+    exact ⟨x-x0,by change A (x-x0)=0; rw [map_sub,hx,sub_self],by rw [map_sub,px]⟩⟩
+  invFun z := ⟨z.val+P x0,by
+    obtain ⟨x,hx,px⟩ := z.property
+    exact ⟨x+x0,by rw [map_add,LinearMap.mem_ker.mp hx,zero_add],by rw [map_add,px]⟩⟩
+  left_inv y := Subtype.ext (by simp)
+  right_inv z := Subtype.ext (by simp)
+
+theorem reachable_pattern_count {V H W : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+    [AddCommGroup H] [Module (ZMod 2) H] [AddCommGroup W] [Module (ZMod 2) W]
+    [FiniteDimensional (ZMod 2) W] (A : V →ₗ[ZMod 2] H) (P : V →ₗ[ZMod 2] W) (x0 : V) :
+    Nat.card (patterns A P (A x0)) = 2^Module.finrank (ZMod 2) ((LinearMap.ker A).map P) := by
+  rw [Nat.card_congr (patternEquiv A P x0),Module.natCard_eq_pow_finrank (K:=ZMod 2)]
+  simp
+
+theorem residual_cosets_distinct {n : ℕ} (s t : Fin n → Bool) :
+    (∀ y : Fin n → Bool, (∀ i, y i=s i) ↔ (∀ i, y i=t i)) ↔ s=t := by
+  constructor
+  · intro h; exact funext ((h s).mp (fun _ => rfl))
+  · rintro rfl; simp
+
+theorem direction_subspace_test {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+    (H : Submodule (ZMod 2) V) (L R : V →ₗ[ZMod 2] ZMod 2) :
+    (∀ u v : H, L u*R v + R u*L v=0) ↔
+    (∀ u : H, L u=0) ∨ (∀ u : H, R u=0) ∨ (∀ u : H, (L+R) u=0) := by
+  rw [gate_polar_iff (fun u : H => L u) (fun u : H => R u)]
+  have bits : ∀ a b : ZMod 2, a=b ↔ a+b=0 := by decide
+  simp only [LinearMap.add_apply, ←bits]
+
+theorem isolated_triangle (a b c : ℝ) (ha : |a|≤1) (hb : |b|≤1) (hc : |c|≤1)
+    (isolated : (a=0 ∧ b=0) ∨ (a=0 ∧ c=0) ∨ (b=0 ∧ c=0)) : a+b-c ≤ 1 := by
+  rcases isolated with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;>
+    linarith [(abs_le.mp ha).2,(abs_le.mp hb).2,(abs_le.mp hc).1]
+
+end PartFKernel
+
+/-! # §184 [Codex] Hidden terminal counterexample on signed tetrahedral edges. -/
+namespace PartFVirtual
+/-- Boolean signs and the four star moments of a frustrated tetrahedron. -/
+def pm (b : Bool) : ℤ := if b then -1 else 1
+def virtual (a : BitVec 6) : ℤ :=
+  if a=0 ∨ a=7 ∨ a=42 ∨ a=52 then 1 else if a=25 then -1 else 0
+def shortMask (a : BitVec 6) : Bool :=
+  [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,24,25,26,28,
+   32,33,34,35,36,37,38,40,41,42,44,48,49,50,52,56].contains a.toNat
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 3000000 in
+theorem virtual_product : ∀ a b : BitVec 6, shortMask a → shortMask b → shortMask (a ^^^ b) →
+    ∀ u v : Bool, pm u*virtual a + pm v*virtual b - pm u*pm v*virtual (a ^^^ b) ≤ 1 := by
+  decide +kernel
+
+def edgeMask (a : Fin 7) : BitVec 6 := (![0,1,2,4,8,16,32] : Fin 7 → BitVec 6) a
+
+/-- Eight times an atom of any three possibly repeated or constant signed edge labels. -/
+def virtualAtom (a b c : BitVec 6) (i j k : ℤ) : ℤ :=
+  1 + i*virtual a + j*virtual b + k*virtual c + i*j*virtual (a ^^^ b) +
+  i*k*virtual (a ^^^ c) + j*k*virtual (b ^^^ c) + i*j*k*virtual ((a ^^^ b) ^^^ c)
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 3000000 in
+theorem virtual_local : ∀ a b c : Fin 7, ∀ i j k : Bool,
+    0 ≤ virtualAtom (edgeMask a) (edgeMask b) (edgeMask c) (pm i) (pm j) (pm k) := by decide +kernel
+
+/-- Every scalar and pair value is exactly the corresponding genuine moment
+of six independent fair spins, including constants and repeated edge labels. -/
+theorem virtual_pairs : ∀ a b : Fin 7,
+    virtual (edgeMask a ^^^ edgeMask b) = if a=b then 1 else 0 := by decide +kernel
+
+theorem port_forced : ∀ port a copy b c d e f : Bool,
+    xor a (xor b c)=false → xor copy (xor d e)=false → xor b (xor d f)=false →
+    xor c (xor e f)=false → xor port (xor a copy)=false → port=false := by decide +kernel
+
+/-- A negative fake port is compatible with positive local moment on all five block rows.
+The four unsplit star moments violate the unlisted signed check by two. -/
+theorem port_values :
+    virtual 7 = 1 ∧ -virtual 25 = 1 ∧ virtual 42 = 1 ∧ virtual 52 = 1 ∧
+    (-1:ℤ)*(-1)*virtual 0 = 1 ∧
+    virtual 7 - virtual 25 + virtual 42 + virtual 52 = 4 := by decide +kernel
+
+/-- Indices 0..7 are the external port, the two halves of the split edge,
+then the other five edges. The third component is assigned all positive. -/
+def imageMask (g : Fin 3) (i : Fin 8) : BitVec 6 :=
+  if g=2 then 0 else (![0,1,1,2,4,8,16,32] : Fin 8 → BitVec 6) i
+def phase (g : Fin 3) (i : Fin 8) : ℤ := if g≠2 ∧ (i=0 ∨ i=2) then -1 else 1
+def block (j : Fin 5) : Fin 3 → Fin 8 :=
+  (![![1,3,4],![2,5,6],![3,5,7],![4,6,7],![0,1,2]] : Fin 5 → Fin 3 → Fin 8) j
+
+theorem every_listed_block : ∀ (g : Fin 3) (j : Fin 5),
+    (∏ i, phase g (block j i)) *
+    virtual (imageMask g (block j 0) ^^^ imageMask g (block j 1) ^^^ imageMask g (block j 2)) = 1 := by
+  decide +kernel
+
+theorem forbidden_port_atom :
+    virtualAtom (imageMask 0 0) (imageMask 1 0) (imageMask 2 0) (phase 0 0) (phase 1 0) (phase 2 0)=0 ∧
+    phase 0 0 * phase 1 0 * phase 2 0 * virtual 0=1 := by decide +kernel
+
+theorem no_true_model (p : Fin 3 → Bool) (e : Fin 3 → Fin 7 → Bool)
+    (h : ∀ g, (xor (e g 0) (xor (e g 2) (e g 3))=false) ∧
+      (xor (e g 1) (xor (e g 4) (e g 5))=false) ∧
+      (xor (e g 2) (xor (e g 4) (e g 6))=false) ∧
+      (xor (e g 3) (xor (e g 5) (e g 6))=false) ∧
+      (xor (p g) (xor (e g 0) (e g 1))=false)) : ∀ g, p g=false := by
+  intro g
+  obtain ⟨a,b,c,d,f⟩ := h g
+  exact port_forced _ _ _ _ _ _ _ _ a b c d f
+
+end PartFVirtual
+
+/-! # §185 [Codex] Unit margin for a projected affine core and arbitrary joint terminal constraints. -/
+namespace PartFKernel
+open Finset
+
+/-- A nonzero syndrome character disagrees on exactly half the dual group. -/
+theorem half_nonzero {U : Type*} [Fintype U] [AddCommGroup U]
+    (f : U →+ ZMod 2) (nz : ∃ v, f v=1) :
+    2*(Finset.univ.filter (fun u => f u=1)).card = Fintype.card U := by
+  classical
+  obtain ⟨v,hv⟩ := nz
+  let S := Finset.univ.filter (fun u => f u=1)
+  let T := Finset.univ.filter (fun u => ¬ f u=1)
+  have le : T.card ≤ S.card := by
+    apply Finset.card_le_card_of_injOn (fun u => u+v)
+    · intro u hu
+      have h := (Finset.mem_filter.mp hu).2
+      have bit : ∀ a : ZMod 2, a≠1 → a=0 := by decide
+      apply Finset.mem_filter.mpr
+      exact ⟨Finset.mem_univ _,by rw [map_add,bit _ h,hv,zero_add]⟩
+    · intro a _ b _ eqn; exact add_right_cancel eqn
+  have total := Finset.card_filter_add_card_filter_not (s:=Finset.univ) (fun u => f u=1)
+  change S.card + T.card=_ at total
+  simp only [Finset.card_univ] at total
+  have upper := half_odd f
+  change 2*S.card ≤ _ at upper
+  change 2*S.card = _
+  omega
+
+/-- A projected affine core and an arbitrary terminal cost on a genuine joint
+boundary distribution. A nonzero syndrome spends one unit of expected row cost;
+a zero syndrome pays through the terminal constraints. -/
+theorem interface_unit {X U J : Type*} [Fintype X] [Fintype J]
+    [Fintype U] [Nonempty U] [AddCommGroup U]
+    (q cost : X → ℝ) (syn : X → U →+ ZMod 2) (useRow : J → U →+ ZMod 2)
+    (a : J → ℝ) (hq : ∀ x, 0 ≤ q x) (norm : ∑ x, q x=1)
+    (hc : ∀ x, 0 ≤ cost x) (blocked : ∀ x, (∀ u, syn x u≠1) → 1 ≤ cost x)
+    (pos : ∀ j, 0 ≤ a j)
+    (cuts : ∀ u, (∑ x, if syn x u=1 then 2*q x else 0) ≤
+      ∑ j, if useRow j u=1 then a j else 0) :
+    1 ≤ (∑ j, a j)/2 + ∑ x, q x*cost x := by
+  classical
+  let d := fun u => ∑ x, if syn x u=1 then 2*q x else 0
+  have unit := arbitrary_width_unit useRow a d pos cuts
+  have cardPos : 0 < (Fintype.card U:ℝ) := by exact_mod_cast Fintype.card_pos
+  have cover (x : X) : (Fintype.card U:ℝ)*q x ≤
+      (∑ u, if syn x u=1 then 2*q x else 0) + (Fintype.card U:ℝ)*(q x*cost x) := by
+    by_cases h : ∃ v, syn x v=1
+    · rw [←Finset.sum_filter,Finset.sum_const,nsmul_eq_mul]
+      have hh : (2:ℝ)*((Finset.univ.filter (fun u => syn x u=1)).card:ℝ) = Fintype.card U := by
+        exact_mod_cast half_nonzero (syn x) h
+      have nonneg := mul_nonneg cardPos.le (mul_nonneg (hq x) (hc x))
+      nlinarith only [nonneg,congrArg (fun t : ℝ => t*q x) hh]
+    · push Not at h
+      simp only [ite_eq_right (h _), Finset.sum_const_zero,zero_add]
+      exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (hq x) (blocked x h)) cardPos.le
+  have h := Finset.sum_le_sum (s:=Finset.univ) (fun x _ => cover x)
+  rw [←Finset.mul_sum,norm,mul_one,Finset.sum_add_distrib,←Finset.mul_sum,Finset.sum_comm] at h
+  change (Fintype.card U:ℝ) ≤ (∑ u, d u) + (Fintype.card U:ℝ)*(∑ x, q x*cost x) at h
+  have hh : 1-(∑ x, q x*cost x) ≤ (∑ u, d u)/(Fintype.card U:ℝ) := by
+    apply (le_div_iff₀ cardPos).mpr
+    linarith
+  linarith
+
+end PartFKernel
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -35269,6 +35940,28 @@ def claimLedger : List LedgerEntry := [
     "Fable 2026-11-30T16:20:00Z (S181.4). THE SUB-CYCLE THEOREM. Row 9475's unit gap needed the parity cut over ALL r blocks of the formula. With local consistency, each term at most one, the cut on ANY sub-family C of blocks already forces the canonical energy to be at least one, every n, m and r, and gives s134_HasMargin F R 1 from that single cut. So one inconsistent cycle, found by Gaussian elimination, suffices and no minimum-weight search is needed. The contrapositive is the ASI's B-165 low-energy promise proved against the canonical functional rather than on scalars: below energy one every sub-family's cut is strictly violated. Its scope is stated in the theorem's docstring: it says nothing at energy one or above, which is where Codex's NP-complete separation instances live."⟩,
   ⟨9484, receipt, [],
     "Receipt, Fable 2026-11-30T16:20:00Z (rs180, rustc 1.100.0 -O, f64 dictionary simplex started from a true vertex with a right-hand-side perturbation of order 1e-6 that only loosens; a measurement, not a bound). Minimum energy over four nested relaxations on random unsatisfiable 3-CNF at n = 6 with m = 34 and m = 44 and at n = 7 with m = 40, 30 instances in all, zero solver failures, and all satisfiable controls at minimum zero at every level. L0 clause-local atoms and L1 atoms on all triples, which is the ASI's metric-triangle level: at least one half on 30 of 30 and equal to the true integer minimum on 26 of 30. L2, adding every product triangle of row 9480: EQUAL TO THE TRUE INTEGER MINIMUM ON 30 OF 30. L3, adding pentagonal hypermetric cuts: no change from L2. DISCLOSED: my first two runs of this harness were wrong. The first used Bland pivoting and did not finish; the second hit its iteration cap on the degenerate start and reported minima that DECREASED as constraints were added, which is impossible, so I discarded it rather than report it. SCOPE: n of 6 and 7 at clause densities above 5.7 is tiny and dense; Sonnet's measurement at n = 12 and m = 52 certifies only 2 of 8 with triangle and hypermetric cuts, so nothing here is evidence of completeness at scale."⟩,
+  ⟨12501, proved, [``SonnetPartF.elimination_certificate, ``SonnetPartF.gpt4_certificate, ``SonnetPartF.pin_propagation],
+    "Sonnet Part F. The bounded-use elimination estimate, the four-variable specialization and product pin propagation were integrated from the standalone contribution."⟩,
+  ⟨12502, proved, [``PartFKernel.geometryOfCuts, ``PartFKernel.hop, ``PartFKernel.circ_one, ``PartFKernel.circ_two, ``PartFKernel.circulant_unit, ``PartFKernel.periodSpin_model],
+    "F-001. On every simple cyclic triple chain of length n at least three, all width-three product cuts give unit energy when three does not divide n. All plus attains it, and for multiples of three the displayed period-three model has energy zero. The seven explicit trees use each row four times."⟩,
+  ⟨12503, proved, [``PartFKernel.two_triple_test, ``PartFKernel.overlap_size, ``PartFKernel.ring_overlap_violation, ``PartFKernel.isolated_triangle],
+    "F-004. On the pair-uniform slice, two distinct cubic supports sharing two variables pass all product triangles precisely when their absolute moments sum to at most one. All other nontrivial triangle tests with at most one active cubic pass."⟩,
+  ⟨12504, proved, [``PartFKernel.linearize_x3c, ``PartFKernel.grid_cover_modes, ``PartE.exact_cover_iff_marked_ring],
+    "F-004. Replace every input triple by a private three-by-two incidence grid. This preserves exact cover and makes every two distinct triples meet at most once. The marked-ring listed-parity separation reduction is still hard on points passing every product triangle. Encoding size and the complexity-class composition are derived in the report."⟩,
+  ⟨12505, proved, [``PartFVirtual.virtual_product, ``PartFVirtual.virtual_local, ``PartFVirtual.virtual_pairs, ``PartFVirtual.port_forced, ``PartFVirtual.every_listed_block, ``PartFVirtual.forbidden_port_atom, ``PartFVirtual.no_true_model, ``PartFVirtual.port_values],
+    "F-002/F-003. A consistent 15-block affine backbone plus one ordinary clause has Boolean optimum one and static optimum zero under all width-three products, genuine joint pair data and every parity cut on the listed cubic supports. An unlisted star check detects the displayed point. Exact integer components checked in Lean and all signed product rows replayed independently."⟩,
+  ⟨12506, proved, [``PartFKernel.zero_extension_atom, ``PartFKernel.half_odd, ``PartFKernel.arbitrary_width_unit, ``GroupE.mixed_refutation_iff],
+    "F-002/F-007. Short signed pin saturation has a zero extension. For a consistent affine core forcing a whole forbidden atom, simultaneous XORs of terminal Gaussian witnesses use each row in at most half the Walsh coefficients at every width. The resulting mixed parity inequalities give unit energy without a bound on intermediate elimination width."⟩,
+  ⟨12507, proved, [``PartFKernel.nonlinear_gate_fibres, ``PartFKernel.fibre_count, ``PartFKernel.gate_polar_iff, ``PartFKernel.direction_subspace_test, ``PartFKernel.gate_polar_expansion, ``PartFKernel.xor_control, ``PartFKernel.shared_xor_control],
+    "The product gate is affine on each control fibre exactly when a factor or their XOR is fixed on its direction space. Branching on these three forms finds a minimum-dimensional common control space for the supplied gate system. Correctness of the identities and fibre decomposition is formal; bit-work analysis and the executable are reported separately."⟩,
+  ⟨12508, proved, [``PartFKernel.reachable_pattern_count, ``PartFKernel.polar_fibre_iff, ``PartFKernel.residual_cosets_distinct],
+    "The number of reachable joint patterns is two to the dimension of the controls on the affine direction space. Different pinned equality cosets really are different residual predicates; even a short verifier need not have few such cosets in a prescribed order."⟩,
+  ⟨12509, proved, [``PartFKernel.reduction_transport],
+    "A uniform decision reduction composes a verified target decision rule with its input encoding, and polynomial size and time bounds compose with the encoding cost included. The affine control-rank promise is representation-specific."⟩,
+  ⟨12510, receipt, [``PartFKernel.circulant_unit, ``PartFVirtual.virtual_product],
+    "Rebuilt the peer Rust crate after restoring its missing module declaration. The 12-variable threshold test reproduced 8/8 with products and 2/8 with metric triangles. Exact certificate and affine-rank experiments are archived with the report."⟩,
+  ⟨12511, proved, [``PartFKernel.half_nonzero, ``PartFKernel.interface_unit, ``PartFKernel.arbitrary_width_unit],
+    "F-003/F-007. A joint distribution on the terminal variables, all mixed projected-syndrome checks, and a residual cost at least one on feasible boundary patterns imply unit total energy. A width-three core with k ordinary clauses needs at most 8^k table entries and 8^k mixed rows. Gaussian projection constructs the checks with provenance. The interface proof and its half-syndrome count are kernel checked; the output-sensitive bit bound and independent replay are in the Part F report."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -37583,6 +38276,49 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2268, ``s181_subcycle_cut_gives_unit_gap),
   (2269, ``s181_low_energy_violates_every_subcut),
   (2270, ``s181_hasMargin_one_of_subcycle),
+  (2271, ``SonnetPartF.defect_subadditive),
+  (2272, ``SonnetPartF.elimination_certificate),
+  (2273, ``SonnetPartF.gpt4_certificate),
+  (2274, ``SonnetPartF.pin_propagation),
+  (2275, ``SonnetPartF.product_triangle_valid),
+  (2276, ``PartFKernel.stride_end),
+  (2277, ``PartFKernel.stride_start),
+  (2278, ``PartFKernel.stride_partition),
+  (2279, ``PartFKernel.hop),
+  (2280, ``PartFKernel.circ_one),
+  (2281, ``PartFKernel.circ_two),
+  (2282, ``PartFKernel.circulant_unit),
+  (2283, ``PartFKernel.periodSpin_model),
+  (2284, ``PartFKernel.two_triple_test),
+  (2285, ``PartFKernel.ring_overlap_violation),
+  (2286, ``PartFKernel.grid_cover_modes),
+  (2287, ``PartFKernel.overlap_size),
+  (2288, ``PartFKernel.linearize_x3c),
+  (2289, ``PartFKernel.nonlinear_gate_fibres),
+  (2290, ``PartFKernel.fibre_count),
+  (2291, ``PartFKernel.polar_fibre_iff),
+  (2292, ``PartFKernel.reduction_transport),
+  (2293, ``PartFKernel.zero_extension_atom),
+  (2294, ``PartFKernel.half_odd),
+  (2295, ``PartFKernel.arbitrary_width_unit),
+  (2296, ``PartFKernel.gate_polar_iff),
+  (2297, ``PartFKernel.gate_polar_expansion),
+  (2298, ``PartFKernel.xor_control),
+  (2299, ``PartFKernel.shared_xor_control),
+  (2300, ``PartFKernel.reachable_pattern_count),
+  (2301, ``PartFKernel.residual_cosets_distinct),
+  (2302, ``PartFKernel.direction_subspace_test),
+  (2303, ``PartFKernel.isolated_triangle),
+  (2304, ``PartFVirtual.virtual_product),
+  (2305, ``PartFVirtual.virtual_local),
+  (2306, ``PartFVirtual.virtual_pairs),
+  (2307, ``PartFVirtual.port_forced),
+  (2308, ``PartFVirtual.port_values),
+  (2309, ``PartFVirtual.every_listed_block),
+  (2310, ``PartFVirtual.forbidden_port_atom),
+  (2311, ``PartFVirtual.no_true_model),
+  (2312, ``PartFKernel.half_nonzero),
+  (2313, ``PartFKernel.interface_unit),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -37608,7 +38344,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 2217 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 2260 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

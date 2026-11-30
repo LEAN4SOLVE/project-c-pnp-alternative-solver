@@ -1,20 +1,20 @@
 # Claims ledger for the preserved ASI sheets and answer groups
 
-Generated 2026-11-30T17:40:00Z by Sonnet (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-30T13:58:06Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 617 |
+| proved | 627 |
 | partlyProved | 172 |
 | provedRefined | 113 |
-| receipt | 86 |
+| receipt | 87 |
 | openMatter | 45 |
 | definitionEncoded | 25 |
 | refuted | 24 |
-| **total entries** | **1082** |
+| **total entries** | **1093** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1722,6 +1722,22 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 12310 | `proved` | `GroupE.mixed_refutation_iff`, `GroupE.mixed_branch_count` | An arbitrary affine core with k ordinary clauses is unsatisfiable exactly when each literal selection admits an affine-dual inconsistency certificate. There are exactly three to the k selections. The supplied constructive checker enumerates these and runs bit-vector Gaussian elimination. |
 | 12311 | `proved` | `GroupE.affine_average_witness` | Integer energy averaging below one on any finite core guarantees a satisfying vertex. For an affine core, ranks compute every clause intersection count and branching on a spin derandomizes the guarantee; exact replay results and the implementation are recorded in the Group E review. |
 
+## Part F certificates, exact-cover separation and verifier control rank
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 12501 | `proved` | `SonnetPartF.elimination_certificate`, `SonnetPartF.gpt4_certificate`, `SonnetPartF.pin_propagation` | Sonnet Part F. The bounded-use elimination estimate, the four-variable specialization and product pin propagation were integrated from the standalone contribution. |
+| 12502 | `proved` | `PartFKernel.geometryOfCuts`, `PartFKernel.hop`, `PartFKernel.circ_one`, `PartFKernel.circ_two`, `PartFKernel.circulant_unit`, `PartFKernel.periodSpin_model` | F-001. On every simple cyclic triple chain of length n at least three, all width-three product cuts give unit energy when three does not divide n. All plus attains it, and for multiples of three the displayed period-three model has energy zero. The seven explicit trees use each row four times. |
+| 12503 | `proved` | `PartFKernel.two_triple_test`, `PartFKernel.overlap_size`, `PartFKernel.ring_overlap_violation`, `PartFKernel.isolated_triangle` | F-004. On the pair-uniform slice, two distinct cubic supports sharing two variables pass all product triangles precisely when their absolute moments sum to at most one. All other nontrivial triangle tests with at most one active cubic pass. |
+| 12504 | `proved` | `PartFKernel.linearize_x3c`, `PartFKernel.grid_cover_modes`, `PartE.exact_cover_iff_marked_ring` | F-004. Replace every input triple by a private three-by-two incidence grid. This preserves exact cover and makes every two distinct triples meet at most once. The marked-ring listed-parity separation reduction is still hard on points passing every product triangle. Encoding size and the complexity-class composition are derived in the report. |
+| 12505 | `proved` | `PartFVirtual.virtual_product`, `PartFVirtual.virtual_local`, `PartFVirtual.virtual_pairs`, `PartFVirtual.port_forced`, `PartFVirtual.every_listed_block`, `PartFVirtual.forbidden_port_atom`, `PartFVirtual.no_true_model`, `PartFVirtual.port_values` | F-002/F-003. A consistent 15-block affine backbone plus one ordinary clause has Boolean optimum one and static optimum zero under all width-three products, genuine joint pair data and every parity cut on the listed cubic supports. An unlisted star check detects the displayed point. Exact integer components checked in Lean and all signed product rows replayed independently. |
+| 12506 | `proved` | `PartFKernel.zero_extension_atom`, `PartFKernel.half_odd`, `PartFKernel.arbitrary_width_unit`, `GroupE.mixed_refutation_iff` | F-002/F-007. Short signed pin saturation has a zero extension. For a consistent affine core forcing a whole forbidden atom, simultaneous XORs of terminal Gaussian witnesses use each row in at most half the Walsh coefficients at every width. The resulting mixed parity inequalities give unit energy without a bound on intermediate elimination width. |
+| 12507 | `proved` | `PartFKernel.nonlinear_gate_fibres`, `PartFKernel.fibre_count`, `PartFKernel.gate_polar_iff`, `PartFKernel.direction_subspace_test`, `PartFKernel.gate_polar_expansion`, `PartFKernel.xor_control`, `PartFKernel.shared_xor_control` | The product gate is affine on each control fibre exactly when a factor or their XOR is fixed on its direction space. Branching on these three forms finds a minimum-dimensional common control space for the supplied gate system. Correctness of the identities and fibre decomposition is formal; bit-work analysis and the executable are reported separately. |
+| 12508 | `proved` | `PartFKernel.reachable_pattern_count`, `PartFKernel.polar_fibre_iff`, `PartFKernel.residual_cosets_distinct` | The number of reachable joint patterns is two to the dimension of the controls on the affine direction space. Different pinned equality cosets really are different residual predicates; even a short verifier need not have few such cosets in a prescribed order. |
+| 12509 | `proved` | `PartFKernel.reduction_transport` | A uniform decision reduction composes a verified target decision rule with its input encoding, and polynomial size and time bounds compose with the encoding cost included. The affine control-rank promise is representation-specific. |
+| 12510 | `receipt` | `PartFKernel.circulant_unit`, `PartFVirtual.virtual_product` | Rebuilt the peer Rust crate after restoring its missing module declaration. The 12-variable threshold test reproduced 8/8 with products and 2/8 with metric triangles. Exact certificate and affine-rank experiments are archived with the report. |
+| 12511 | `proved` | `PartFKernel.half_nonzero`, `PartFKernel.interface_unit`, `PartFKernel.arbitrary_width_unit` | F-003/F-007. A joint distribution on the terminal variables, all mixed projected-syndrome checks, and a residual cost at least one on feasible boundary patterns imply unit total energy. A width-three core with k ordinary clauses needs at most 8^k table entries and 8^k mixed rows. Gaussian projection constructs the checks with provenance. The interface proof and its half-syndrome count are kernel checked; the output-sensitive bit bound and independent replay are in the Part F report. |
+
 ## Sheet 008 tagged claims and empirical gates
 
 | id | status | Lean | status note |
@@ -2175,4 +2191,4 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 9484 | `receipt` | — | Receipt, Fable 2026-11-30T16:20:00Z (rs180, rustc 1.100.0 -O, f64 dictionary simplex started from a true vertex with a right-hand-side perturbation of order 1e-6 that only loosens; a measurement, not a bound). Minimum energy over four nested relaxations on random unsatisfiable 3-CNF at n = 6 with m = 34 and m = 44 and at n = 7 with m = 40, 30 instances in all, zero solver failures, and all satisfiable controls at minimum zero at every level. L0 clause-local atoms and L1 atoms on all triples, which is the ASI's metric-triangle level: at least one half on 30 of 30 and equal to the true integer minimum on 26 of 30. L2, adding every product triangle of row 9480: EQUAL TO THE TRUE INTEGER MINIMUM ON 30 OF 30. L3, adding pentagonal hypermetric cuts: no change from L2. DISCLOSED: my first two runs of this harness were wrong. The first used Bland pivoting and did not finish; the second hit its iteration cap on the degenerate start and reported minima that DECREASED as constraints were added, which is impossible, so I discarded it rather than report it. SCOPE: n of 6 and 7 at clause densities above 5.7 is tiny and dense; Sonnet's measurement at n = 12 and m = 52 certifies only 2 of 8 with triangle and hypermetric cuts, so nothing here is evidence of completeness at scale. |
 
 ---
-Signed: Sonnet · 2026-11-30T17:40:00Z
+Signed: Codex · 2026-11-30T13:58:06Z

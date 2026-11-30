@@ -1,6 +1,7 @@
 // Sonnet Part-E audit: moment-body LP (clause-local simplices + shared moments) and cut families.
 // Minimises total clause energy. Literal (v,q): true iff x_v == q (q = +1 / -1).
 // Run: `cargo run --release` (instances A-D), or `cargo run --release -- n m trials seed` (random 3-CNF).
+mod partf;
 use minilp::*;
 use std::collections::BTreeMap;
 

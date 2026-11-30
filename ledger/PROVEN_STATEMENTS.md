@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-30T17:20:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2217 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-30T13:58:06Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2260 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -3945,6 +3945,168 @@ def s181_triMap {n : ℕ} (P Q W : cLiftIndex n) (e1 e2 : ℝ) : (cLiftIndex n �
 ```
 
 ```lean
+/-- Monomial labels of degree at most three, including collisions and the constant. -/
+inductive Short {G I : Type*} [Add G] [Zero G] (v : I → G) : G → Prop
+  | empty : Short v 0
+  | one (i : I) : Short v (v i)
+  | two (i j : I) : Short v (v i + v j)
+  | three (i j k : I) : Short v (v i + v j + v k)
+```
+
+```lean
+/-- Only three local consequences of product triangles are used by the ring proof. -/
+structure MomentGeometry (I : Type*) where
+  single : I → ℝ
+  pair : I → I → ℝ
+  triple : I → I → I → ℝ
+  pair_symm : ∀ a b, pair a b = pair b a
+  swap : ∀ a b c, triple a b c = triple b a c
+  rotate : ∀ a b c, triple a b c = triple b c a
+  diag : ∀ a, pair a a = 0
+  path : ∀ a b c, pair a c ≤ pair a b + pair b c
+  cancelTwo : ∀ a b c d, pair a d ≤ triple a b c + triple b c d
+  cancelPair : ∀ a b c, single a ≤ triple a b c + pair b c
+  replaceOne : ∀ a b c d, triple a b d ≤ triple a b c + pair c d
+```
+
+```lean
+/-- These laws follow just from signed monomial multiplication and the all-positive
+product inequalities in defect coordinates. Addition of labels is symmetric difference. -/
+def geometryOfCuts {I G : Type*} [AddCommGroup G] (v : I → G)
+    (self : ∀ z : G, z + z = 0) (D : G → ℝ) (unit : D 0 = 0)
+    (cut : ∀ a b c, Short v a → Short v b → Short v c → a+b=c → D c ≤ D a+D b) :
+    MomentGeometry I where
+  single i := D (v i)
+  pair i j := D (v i + v j)
+  triple i j k := D (v i + v j + v k)
+  pair_symm _ _ := congrArg D (add_comm ..)
+  swap _ _ _ := by rw [add_comm (v _) (v _)]
+  rotate _ _ _ := congrArg D (by abel)
+  diag i := by rw [self, unit]
+  path a b c := cut _ _ _ (.two a b) (.two b c) (.two a c) (by
+    calc _ = v a + v c + (v b + v b) := by abel
+         _ = _ := by rw [self,add_zero])
+  cancelTwo a b c d := cut _ _ _ (.three a b c) (.three b c d) (.two a d) (by
+    calc _ = v a + v d + (v b + v b) + (v c + v c) := by abel
+         _ = _ := by simp [self])
+  cancelPair a b c := cut _ _ _ (.three a b c) (.two b c) (.one a) (by
+    calc _ = v a + (v b + v b) + (v c + v c) := by abel
+         _ = _ := by simp [self])
+  replaceOne a b c d := cut _ _ _ (.three a b c) (.two c d) (.three a b d) (by
+    calc _ = v a + v b + v d + (v c + v c) := by abel
+         _ = _ := by simp [self])
+```
+
+```lean
+/-- Sum the row defects at indices s, s+3, ..., s+3(k-1). -/
+def stride (a : ℕ → ℝ) (s k : ℕ) : ℝ := ∑ j ∈ Finset.range k, a (s+3*j)
+```
+
+```lean
+def row {I : Type*} (g : MomentGeometry I) (v : ℕ → I) (i : ℕ) : ℝ :=
+  g.triple (v i) (v (i+1)) (v (i+2))
+```
+
+```lean
+/-- Walsh expansion of the mass of the all-positive forbidden corner. -/
+def cornerDefects {I : Type*} (g : MomentGeometry I) (a b c : I) : ℝ :=
+  g.single a+g.single b+g.single c+g.pair a b+g.pair a c+g.pair b c+g.triple a b c
+```
+
+```lean
+def periodSpin (i : ℕ) : ℤ := if i%3=2 then 1 else -1
+```
+
+```lean
+/-- An affine backbone together with multiplication (AND) gates. Select one
+input wire per gate from the k distinguished wires; an assignment to them
+makes every gate equation affine in all remaining wires. -/
+def fibreMap {n h k m : ℕ} (A : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin h → ZMod 2))
+    (pin : Fin k → Fin n) (key : Fin m → Fin k) (other out : Fin m → Fin n)
+    (σ : Fin k → ZMod 2) :
+    (Fin n → ZMod 2) →ₗ[ZMod 2] (((Fin h → ZMod 2) × (Fin k → ZMod 2)) × (Fin m → ZMod 2)) where
+  toFun x := ((A x,fun i => x (pin i)),fun j => x (out j) - σ (key j)*x (other j))
+  map_add' x y := by
+    apply Prod.ext
+    · exact Prod.ext (A.map_add x y) rfl
+    · funext j
+      change (x (out j)+y (out j))-σ (key j)*(x (other j)+y (other j)) = _
+      simp only [Prod.snd_add,Pi.add_apply]; ring
+  map_smul' a x := by
+    apply Prod.ext
+    · exact Prod.ext (A.map_smul a x) rfl
+    · funext j
+      change a*x (out j)-σ (key j)*(a*x (other j)) = a*(x (out j)-σ (key j)*x (other j))
+      ring
+```
+
+```lean
+/-- Only the affine image of the controls needs to be enumerated. -/
+def patterns {V H W : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+    [AddCommGroup H] [Module (ZMod 2) H] [AddCommGroup W] [Module (ZMod 2) W]
+    (A : V →ₗ[ZMod 2] H) (P : V →ₗ[ZMod 2] W) (q : H) :=
+  {y : W // ∃ x, A x=q ∧ P x=y}
+```
+
+```lean
+def patternEquiv {V H W : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+    [AddCommGroup H] [Module (ZMod 2) H] [AddCommGroup W] [Module (ZMod 2) W]
+    (A : V →ₗ[ZMod 2] H) (P : V →ₗ[ZMod 2] W) (x0 : V) :
+    patterns A P (A x0) ≃ ↥((LinearMap.ker A).map P) where
+  toFun y := ⟨y.val-P x0,by
+    obtain ⟨x,hx,px⟩ := y.property
+    exact ⟨x-x0,by change A (x-x0)=0; rw [map_sub,hx,sub_self],by rw [map_sub,px]⟩⟩
+  invFun z := ⟨z.val+P x0,by
+    obtain ⟨x,hx,px⟩ := z.property
+    exact ⟨x+x0,by rw [map_add,LinearMap.mem_ker.mp hx,zero_add],by rw [map_add,px]⟩⟩
+  left_inv y := Subtype.ext (by simp)
+  right_inv z := Subtype.ext (by simp)
+```
+
+```lean
+/-- Boolean signs and the four star moments of a frustrated tetrahedron. -/
+def pm (b : Bool) : ℤ := if b then -1 else 1
+```
+
+```lean
+def virtual (a : BitVec 6) : ℤ :=
+  if a=0 ∨ a=7 ∨ a=42 ∨ a=52 then 1 else if a=25 then -1 else 0
+```
+
+```lean
+def shortMask (a : BitVec 6) : Bool :=
+  [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22,24,25,26,28,
+   32,33,34,35,36,37,38,40,41,42,44,48,49,50,52,56].contains a.toNat
+```
+
+```lean
+def edgeMask (a : Fin 7) : BitVec 6 := (![0,1,2,4,8,16,32] : Fin 7 → BitVec 6) a
+```
+
+```lean
+/-- Eight times an atom of any three possibly repeated or constant signed edge labels. -/
+def virtualAtom (a b c : BitVec 6) (i j k : ℤ) : ℤ :=
+  1 + i*virtual a + j*virtual b + k*virtual c + i*j*virtual (a ^^^ b) +
+  i*k*virtual (a ^^^ c) + j*k*virtual (b ^^^ c) + i*j*k*virtual ((a ^^^ b) ^^^ c)
+```
+
+```lean
+/-- Indices 0..7 are the external port, the two halves of the split edge,
+then the other five edges. The third component is assigned all positive. -/
+def imageMask (g : Fin 3) (i : Fin 8) : BitVec 6 :=
+  if g=2 then 0 else (![0,1,1,2,4,8,16,32] : Fin 8 → BitVec 6) i
+```
+
+```lean
+def phase (g : Fin 3) (i : Fin 8) : ℤ := if g≠2 ∧ (i=0 ∨ i=2) then -1 else 1
+```
+
+```lean
+def block (j : Fin 5) : Fin 3 → Fin 8 :=
+  (![![1,3,4],![2,5,6],![3,5,7],![4,6,7],![0,1,2]] : Fin 5 → Fin 3 → Fin 8) j
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -6697,6 +6859,28 @@ def claimLedger : List LedgerEntry := [
     "Fable 2026-11-30T16:20:00Z (S181.4). THE SUB-CYCLE THEOREM. Row 9475's unit gap needed the parity cut over ALL r blocks of the formula. With local consistency, each term at most one, the cut on ANY sub-family C of blocks already forces the canonical energy to be at least one, every n, m and r, and gives s134_HasMargin F R 1 from that single cut. So one inconsistent cycle, found by Gaussian elimination, suffices and no minimum-weight search is needed. The contrapositive is the ASI's B-165 low-energy promise proved against the canonical functional rather than on scalars: below energy one every sub-family's cut is strictly violated. Its scope is stated in the theorem's docstring: it says nothing at energy one or above, which is where Codex's NP-complete separation instances live."⟩,
   ⟨9484, receipt, [],
     "Receipt, Fable 2026-11-30T16:20:00Z (rs180, rustc 1.100.0 -O, f64 dictionary simplex started from a true vertex with a right-hand-side perturbation of order 1e-6 that only loosens; a measurement, not a bound). Minimum energy over four nested relaxations on random unsatisfiable 3-CNF at n = 6 with m = 34 and m = 44 and at n = 7 with m = 40, 30 instances in all, zero solver failures, and all satisfiable controls at minimum zero at every level. L0 clause-local atoms and L1 atoms on all triples, which is the ASI's metric-triangle level: at least one half on 30 of 30 and equal to the true integer minimum on 26 of 30. L2, adding every product triangle of row 9480: EQUAL TO THE TRUE INTEGER MINIMUM ON 30 OF 30. L3, adding pentagonal hypermetric cuts: no change from L2. DISCLOSED: my first two runs of this harness were wrong. The first used Bland pivoting and did not finish; the second hit its iteration cap on the degenerate start and reported minima that DECREASED as constraints were added, which is impossible, so I discarded it rather than report it. SCOPE: n of 6 and 7 at clause densities above 5.7 is tiny and dense; Sonnet's measurement at n = 12 and m = 52 certifies only 2 of 8 with triangle and hypermetric cuts, so nothing here is evidence of completeness at scale."⟩,
+  ⟨12501, proved, [``SonnetPartF.elimination_certificate, ``SonnetPartF.gpt4_certificate, ``SonnetPartF.pin_propagation],
+    "Sonnet Part F. The bounded-use elimination estimate, the four-variable specialization and product pin propagation were integrated from the standalone contribution."⟩,
+  ⟨12502, proved, [``PartFKernel.geometryOfCuts, ``PartFKernel.hop, ``PartFKernel.circ_one, ``PartFKernel.circ_two, ``PartFKernel.circulant_unit, ``PartFKernel.periodSpin_model],
+    "F-001. On every simple cyclic triple chain of length n at least three, all width-three product cuts give unit energy when three does not divide n. All plus attains it, and for multiples of three the displayed period-three model has energy zero. The seven explicit trees use each row four times."⟩,
+  ⟨12503, proved, [``PartFKernel.two_triple_test, ``PartFKernel.overlap_size, ``PartFKernel.ring_overlap_violation, ``PartFKernel.isolated_triangle],
+    "F-004. On the pair-uniform slice, two distinct cubic supports sharing two variables pass all product triangles precisely when their absolute moments sum to at most one. All other nontrivial triangle tests with at most one active cubic pass."⟩,
+  ⟨12504, proved, [``PartFKernel.linearize_x3c, ``PartFKernel.grid_cover_modes, ``PartE.exact_cover_iff_marked_ring],
+    "F-004. Replace every input triple by a private three-by-two incidence grid. This preserves exact cover and makes every two distinct triples meet at most once. The marked-ring listed-parity separation reduction is still hard on points passing every product triangle. Encoding size and the complexity-class composition are derived in the report."⟩,
+  ⟨12505, proved, [``PartFVirtual.virtual_product, ``PartFVirtual.virtual_local, ``PartFVirtual.virtual_pairs, ``PartFVirtual.port_forced, ``PartFVirtual.every_listed_block, ``PartFVirtual.forbidden_port_atom, ``PartFVirtual.no_true_model, ``PartFVirtual.port_values],
+    "F-002/F-003. A consistent 15-block affine backbone plus one ordinary clause has Boolean optimum one and static optimum zero under all width-three products, genuine joint pair data and every parity cut on the listed cubic supports. An unlisted star check detects the displayed point. Exact integer components checked in Lean and all signed product rows replayed independently."⟩,
+  ⟨12506, proved, [``PartFKernel.zero_extension_atom, ``PartFKernel.half_odd, ``PartFKernel.arbitrary_width_unit, ``GroupE.mixed_refutation_iff],
+    "F-002/F-007. Short signed pin saturation has a zero extension. For a consistent affine core forcing a whole forbidden atom, simultaneous XORs of terminal Gaussian witnesses use each row in at most half the Walsh coefficients at every width. The resulting mixed parity inequalities give unit energy without a bound on intermediate elimination width."⟩,
+  ⟨12507, proved, [``PartFKernel.nonlinear_gate_fibres, ``PartFKernel.fibre_count, ``PartFKernel.gate_polar_iff, ``PartFKernel.direction_subspace_test, ``PartFKernel.gate_polar_expansion, ``PartFKernel.xor_control, ``PartFKernel.shared_xor_control],
+    "The product gate is affine on each control fibre exactly when a factor or their XOR is fixed on its direction space. Branching on these three forms finds a minimum-dimensional common control space for the supplied gate system. Correctness of the identities and fibre decomposition is formal; bit-work analysis and the executable are reported separately."⟩,
+  ⟨12508, proved, [``PartFKernel.reachable_pattern_count, ``PartFKernel.polar_fibre_iff, ``PartFKernel.residual_cosets_distinct],
+    "The number of reachable joint patterns is two to the dimension of the controls on the affine direction space. Different pinned equality cosets really are different residual predicates; even a short verifier need not have few such cosets in a prescribed order."⟩,
+  ⟨12509, proved, [``PartFKernel.reduction_transport],
+    "A uniform decision reduction composes a verified target decision rule with its input encoding, and polynomial size and time bounds compose with the encoding cost included. The affine control-rank promise is representation-specific."⟩,
+  ⟨12510, receipt, [``PartFKernel.circulant_unit, ``PartFVirtual.virtual_product],
+    "Rebuilt the peer Rust crate after restoring its missing module declaration. The 12-variable threshold test reproduced 8/8 with products and 2/8 with metric triangles. Exact certificate and affine-rank experiments are archived with the report."⟩,
+  ⟨12511, proved, [``PartFKernel.half_nonzero, ``PartFKernel.interface_unit, ``PartFKernel.arbitrary_width_unit],
+    "F-003/F-007. A joint distribution on the terminal variables, all mixed projected-syndrome checks, and a residual cost at least one on feasible boundary patterns imply unit total energy. A width-three core with k ordinary clauses needs at most 8^k table entries and 8^k mixed rows. Gaussian projection constructs the checks with provenance. The interface proof and its half-syndrome count are kernel checked; the output-sensitive bit bound and independent replay are in the Part F report."⟩,
 ]
 ```
 
@@ -25431,6 +25615,364 @@ theorem s181_hasMargin_one_of_subcycle {n m r : ℕ} (F : Formula3 n m)
     (hcut : ∀ Y, R Y →
       ∑ j ∈ C, t j * Y (cSlotIndex F.toSystem (ix (j, 0)) Finset.univ) ≤ (C.card : ℝ) - 2) :
     s134_HasMargin F R 1 := …(proof omitted)
+```
+
+### #2271 `SonnetPartF.defect_subadditive` — PROVED — Sonnet
+```lean
+/-- Product-triangle cut in defect form: defects are subadditive under symmetric difference.
+(cut: a + b - c <= 1 with a = e1*Y(P), b = e2*Y(Q), c = e1*e2*Y(PΔQ)). -/
+theorem defect_subadditive (a b c : ℝ) (h : a + b - c ≤ 1) : 1 - c ≤ (1 - a) + (1 - b) := …(proof omitted)
+```
+
+### #2272 `SonnetPartF.elimination_certificate` — PROVED — Sonnet
+```lean
+/-- Elimination certificate. T = the XOR blocks, a B = the defect of block B (energy of block B is
+a B / 2).  For each nonempty sub-monomial u of the clause triple (7 of them, any index type U) the
+pinned moment's defect d u is bounded by the defects of the blocks S u used to derive it.  If no
+block is used by more than 4 of the u's, then clause energy E_c = 1 - (1/8) * sum_u d u plus the block
+energies is at least 1. -/
+theorem elimination_certificate {ι U : Type*} [DecidableEq ι] [Fintype U]
+    (T : Finset ι) (a : ι → ℝ) (ha : ∀ B, 0 ≤ a B)
+    (S : U → Finset ι) (hS : ∀ u, S u ⊆ T) (d : U → ℝ)
+    (hd : ∀ u, d u ≤ ∑ B ∈ S u, a B)
+    (hcount : ∀ B ∈ T, (Finset.univ.filter (fun u => B ∈ S u)).card ≤ 4)
+    (Ec : ℝ) (hEc : Ec = 1 - (1/8) * ∑ u, d u) :
+    1 ≤ (∑ B ∈ T, a B) / 2 + Ec := …(proof omitted)
+```
+
+### #2273 `SonnetPartF.gpt4_certificate` — PROVED — Sonnet
+```lean
+/-- Concrete instance (4 variables, 4 parity blocks forcing all spins positive, one clause forbidding
+the first three all positive): linarith derives total energy >= 1 from seven product-triangle cuts. -/
+theorem gpt4_certificate
+    (Y1 Y2 Y3 Y12 Y13 Y23 Y34 Y123 Y124 Y134 Y234 : ℝ)
+    (c1 : Y123 + Y124 - Y34 ≤ 1) (c2 : Y134 + Y234 - Y12 ≤ 1) (c3 : Y124 + Y234 - Y13 ≤ 1)
+    (c4 : Y124 + Y134 - Y23 ≤ 1) (c5 : Y123 + Y23 - Y1 ≤ 1) (c6 : Y123 + Y13 - Y2 ≤ 1)
+    (c7 : Y123 + Y12 - Y3 ≤ 1)
+    (b1 : 0 ≤ 1 - Y123) (b2 : 0 ≤ 1 - Y124) (b3 : 0 ≤ 1 - Y134) (b4 : 0 ≤ 1 - Y234) :
+    1 ≤ (1 - Y123)/2 + (1 - Y124)/2 + (1 - Y134)/2 + (1 - Y234)/2
+          + (1 + Y1 + Y2 + Y3 + Y12 + Y13 + Y23 + Y123)/8 := …(proof omitted)
+```
+
+### #2274 `SonnetPartF.pin_propagation` — PROVED — Sonnet
+```lean
+/-- Pin propagation, exact form: two pinned monomials pin their symmetric difference. -/
+theorem pin_propagation (e1 e2 yP yQ yW : ℝ) (he1 : e1 = 1 ∨ e1 = -1) (he2 : e2 = 1 ∨ e2 = -1)
+    (hP : e1 * yP = 1) (hQ : e2 * yQ = 1) (hW : |yW| ≤ 1)
+    (cut : e1 * yP + e2 * yQ - e1 * e2 * yW ≤ 1) : e1 * e2 * yW = 1 := …(proof omitted)
+```
+
+### #2275 `SonnetPartF.product_triangle_valid` — PROVED — Sonnet
+```lean
+/-- Validity of the product-triangle cut on spins (all four sign patterns). -/
+theorem product_triangle_valid (e1 e2 p q : ℝ) (he1 : e1 = 1 ∨ e1 = -1) (he2 : e2 = 1 ∨ e2 = -1)
+    (hp : p = 1 ∨ p = -1) (hq : q = 1 ∨ q = -1) :
+    e1 * p + e2 * q - e1 * e2 * (p * q) ≤ 1 := …(proof omitted)
+```
+
+### #2276 `PartFKernel.stride_end` — PROVED — Codex
+```lean
+theorem stride_end (a : ℕ → ℝ) (s k : ℕ) :
+    stride a s (k+1) = stride a s k + a (s+3*k) := …(proof omitted)
+```
+
+### #2277 `PartFKernel.stride_start` — PROVED — Codex
+```lean
+theorem stride_start (a : ℕ → ℝ) (s k : ℕ) :
+    stride a s (k+1) = a s + stride a (s+3) k := …(proof omitted)
+```
+
+### #2278 `PartFKernel.stride_partition` — PROVED — Codex
+```lean
+theorem stride_partition (a : ℕ → ℝ) (s k : ℕ) :
+    ∑ j ∈ Finset.range (3*k), a (s+j) =
+    stride a s k + stride a (s+1) k + stride a (s+2) k := …(proof omitted)
+```
+
+### #2279 `PartFKernel.hop` — PROVED — Codex
+```lean
+theorem hop {I : Type*} (g : MomentGeometry I) (v : ℕ → I) (s k : ℕ) :
+    g.pair (v s) (v (s+3*k)) ≤ stride (row g v) s k + stride (row g v) (s+1) k := …(proof omitted)
+```
+
+### #2280 `PartFKernel.circ_one` — PROVED — Codex
+```lean
+theorem circ_one {I : Type*} (g : MomentGeometry I) (v : ℕ → I) (k : ℕ)
+    (wrap : ∀ i, v (3*k+4+i)=v i) :
+    cornerDefects g (v 0) (v 1) (v 2) ≤ 4 * ∑ j ∈ Finset.range (3*k+4), row g v j := …(proof omitted)
+```
+
+### #2281 `PartFKernel.circ_two` — PROVED — Codex
+```lean
+theorem circ_two {I : Type*} (g : MomentGeometry I) (v : ℕ → I) (k : ℕ)
+    (wrap : ∀ i, v (3*k+2+i)=v i) :
+    cornerDefects g (v 0) (v 1) (v 2) ≤ 4 * ∑ j ∈ Finset.range (3*k+2), row g v j := …(proof omitted)
+```
+
+### #2282 `PartFKernel.circulant_unit` — PROVED — Codex
+```lean
+/-- With full width-three product cuts the analytic lower bound is exactly the
+integer optimum (attained by all plus) throughout both nonzero residue classes. -/
+theorem circulant_unit {I : Type*} (g : MomentGeometry I) (v : ℕ → I) (n : ℕ)
+    (size : 3 ≤ n) (aperiodic : n%3 ≠ 0) (wrap : ∀ i, v (n+i)=v i) :
+    1 ≤ (∑ j ∈ Finset.range n, row g v j)/2 + 1 - cornerDefects g (v 0) (v 1) (v 2)/8 := …(proof omitted)
+```
+
+### #2283 `PartFKernel.periodSpin_model` — PROVED — Codex
+```lean
+theorem periodSpin_model (n : ℕ) (multiple : n%3=0) :
+    (∀ i, periodSpin (n+i)=periodSpin i) ∧
+    (∀ i, periodSpin i * periodSpin (i+1) * periodSpin (i+2)=1) ∧ periodSpin 0 = -1 := …(proof omitted)
+```
+
+### #2284 `PartFKernel.two_triple_test` — PROVED — Codex
+```lean
+/-- A product triangle with a zero pair entry reduces to an exact l1 test. -/
+theorem two_triple_test (a b : ℝ) :
+    (a+b≤1 ∧ a-b≤1 ∧ b-a≤1 ∧ -a-b≤1) ↔ |a|+|b|≤1 := …(proof omitted)
+```
+
+### #2285 `PartFKernel.ring_overlap_violation` — PROVED — Codex
+```lean
+theorem ring_overlap_violation (k : ℕ) (hk : 1 ≤ k) :
+    1 < 2*(1-2/(4*(k:ℝ)+1)) := …(proof omitted)
+```
+
+### #2286 `PartFKernel.grid_cover_modes` — PROVED — Codex
+```lean
+/-- A private 3 by 2 incidence grid used to linearize a set-cover triple.
+A port row is used exactly when both private columns are omitted. -/
+theorem grid_cover_modes (port : Fin 3 → Bool) (column : Fin 2 → Bool) :
+    (∀ i j, xor (port i) (column j) = true) ↔
+    ((∀ i, port i=true) ∧ (∀ j, column j=false)) ∨
+    ((∀ i, port i=false) ∧ (∀ j, column j=true)) := …(proof omitted)
+```
+
+### #2287 `PartFKernel.overlap_size` — PROVED — Codex
+```lean
+theorem overlap_size {α : Type*} [DecidableEq α] (P Q : Finset α)
+    (p3 : P.card=3) (q3 : Q.card=3) (diff : P ≠ Q) :
+    ((P \ Q) ∪ (Q \ P)).card ≤ 3 ↔ (P ∩ Q).card=2 := …(proof omitted)
+```
+
+### #2288 `PartFKernel.linearize_x3c` — PROVED — Codex
+```lean
+/-- Eliminating each original column gadget preserves exact cover of the original universe. -/
+theorem linearize_x3c {U J : Type*} [Fintype J] [DecidableEq U]
+    (port : J → Fin 3 → U) :
+    (∃ pick : J → Bool, ∀ u, (∑ j, ∑ i, if port j i=u ∧ pick j=true then 1 else 0 : ℕ)=1) ↔
+    ∃ (p : J → Fin 3 → Bool) (col : J → Fin 2 → Bool),
+      (∀ j i h, xor (p j i) (col j h)=true) ∧
+      ∀ u, (∑ j, ∑ i, if port j i=u ∧ p j i=true then 1 else 0 : ℕ)=1 := …(proof omitted)
+```
+
+### #2289 `PartFKernel.nonlinear_gate_fibres` — PROVED — Codex
+```lean
+theorem nonlinear_gate_fibres {n h k m : ℕ} (A : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin h → ZMod 2))
+    (q : Fin h → ZMod 2) (pin : Fin k → Fin n) (key : Fin m → Fin k) (other out : Fin m → Fin n) :
+    (∃ x, A x=q ∧ ∀ j, x (out j)=x (pin (key j))*x (other j)) ↔
+    ∃ σ x, fibreMap A pin key other out σ x=((q,σ),0) := …(proof omitted)
+```
+
+### #2290 `PartFKernel.fibre_count` — PROVED — Codex
+```lean
+theorem fibre_count (k : ℕ) : Fintype.card (Fin k → ZMod 2)=2^k := …(proof omitted)
+```
+
+### #2291 `PartFKernel.polar_fibre_iff` — PROVED — Codex
+```lean
+/-- The intrinsic version: on a fibre of a quadratic map, additivity about its
+origin is equivalent to vanishing of its polar form on the direction space. -/
+theorem polar_fibre_iff {V W : Type*} [AddCommGroup V] [AddCommGroup W]
+    (Q : V → W) (B : V → V → W) (H : AddSubgroup V) (s : V)
+    (polar : ∀ a b, Q (s+a+b) - Q (s+a) - Q (s+b) + Q s = B a b) :
+    (∀ a ∈ H, ∀ b ∈ H, Q (s+(a+b))-Q s = (Q (s+a)-Q s)+(Q (s+b)-Q s)) ↔
+    ∀ a ∈ H, ∀ b ∈ H, B a b=0 := …(proof omitted)
+```
+
+### #2292 `PartFKernel.reduction_transport` — PROVED — Codex
+```lean
+/-- A witness or a certificate in the target decides the original language
+under any uniform decision reduction. The second conjunct composes its actual
+input-length and work bounds, retaining the encoding cost. -/
+theorem reduction_transport {X Y : Type*} (source : X → Prop) (target : Y → Prop)
+    (f : X → Y) (decideY : Y → Bool) (lengthX : X → ℕ) (lengthY : Y → ℕ) (mapCost : X → ℕ)
+    (timeY : Y → ℕ) (A B C a b c : ℕ) (correct : ∀ x, source x ↔ target (f x))
+    (decision : ∀ y, decideY y=true ↔ target y)
+    (size : ∀ x, lengthY (f x)+1 ≤ A*(lengthX x+1)^a)
+    (mapping : ∀ x, mapCost x ≤ C*(lengthX x+1)^c)
+    (solve : ∀ x, timeY (f x) ≤ B*(lengthY (f x)+1)^b) (x : X) :
+    (decideY (f x)=true ↔ source x) ∧
+    mapCost x+timeY (f x) ≤ C*(lengthX x+1)^c+B*A^b*(lengthX x+1)^(a*b) := …(proof omitted)
+```
+
+### #2293 `PartFKernel.zero_extension_atom` — PROVED — Codex
+```lean
+/-- A zero extension suffices for product inequalities on a signed partial multiplication
+table whenever multiplying any two pinned labels forces the third (in all orientations). -/
+theorem zero_extension_atom (p q r : ℤ)
+    (hp : p=0 ∨ p=1 ∨ p= -1) (hq : q=0 ∨ q=1 ∨ q= -1)
+    (hr : r=0 ∨ r=1 ∨ r= -1)
+    (pq : p≠0 → q≠0 → r=p*q) (pr : p≠0 → r≠0 → q=p*r)
+    (qr : q≠0 → r≠0 → p=q*r) :
+    ∀ e f : Bool, (if e then -1 else 1)*p+(if f then -1 else 1)*q-
+      (if e then -1 else 1)*(if f then -1 else 1)*r ≤ 1 := …(proof omitted)
+```
+
+### #2294 `PartFKernel.half_odd` — PROVED — Codex
+```lean
+/-- Half-use is independent of clause width. Translating by any input with
+odd image injects the odd fibre into its complement. -/
+theorem half_odd {U : Type*} [Fintype U] [AddCommGroup U] (f : U →+ ZMod 2) :
+    2*(Finset.univ.filter (fun u => f u=1)).card ≤ Fintype.card U := …(proof omitted)
+```
+
+### #2295 `PartFKernel.arbitrary_width_unit` — PROVED — Codex
+```lean
+theorem arbitrary_width_unit {U J : Type*} [Fintype U] [Nonempty U] [AddCommGroup U]
+    [Fintype J] (useRow : J → U →+ ZMod 2) (a : J → ℝ) (d : U → ℝ)
+    (pos : ∀ j, 0 ≤ a j)
+    (derived : ∀ u, d u ≤ ∑ j, if useRow j u=1 then a j else 0) :
+    1 ≤ (∑ j, a j)/2 + 1-(∑ u, d u)/(Fintype.card U:ℝ) := …(proof omitted)
+```
+
+### #2296 `PartFKernel.gate_polar_iff` — PROVED — Codex
+```lean
+/-- On a fibre, a rank-one quadratic gate has zero polar form exactly when
+one input is constant there or the two inputs have the same linear part. -/
+theorem gate_polar_iff {X : Type*} (L R : X → ZMod 2) :
+    (∀ u v, L u*R v + R u*L v=0) ↔
+    (∀ u, L u=0) ∨ (∀ u, R u=0) ∨ (∀ u, L u=R u) := …(proof omitted)
+```
+
+### #2297 `PartFKernel.gate_polar_expansion` — PROVED — Codex
+```lean
+theorem gate_polar_expansion (a b c d e f : ZMod 2) :
+    (a+c+e)*(b+d+f) - (a+c)*(b+d) - (a+e)*(b+f) + a*b = c*f+d*e := …(proof omitted)
+```
+
+### #2298 `PartFKernel.xor_control` — PROVED — Codex
+```lean
+theorem xor_control (a b : ZMod 2) : a*b=(1+(a+b))*a := …(proof omitted)
+```
+
+### #2299 `PartFKernel.shared_xor_control` — PROVED — Codex
+```lean
+theorem shared_xor_control {J : Type*} (a b : J → ZMod 2) (t : ZMod 2)
+    (bus : ∀ j, a j+b j=t) : ∀ j, a j*b j=(1+t)*a j := …(proof omitted)
+```
+
+### #2300 `PartFKernel.reachable_pattern_count` — PROVED — Codex
+```lean
+theorem reachable_pattern_count {V H W : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+    [AddCommGroup H] [Module (ZMod 2) H] [AddCommGroup W] [Module (ZMod 2) W]
+    [FiniteDimensional (ZMod 2) W] (A : V →ₗ[ZMod 2] H) (P : V →ₗ[ZMod 2] W) (x0 : V) :
+    Nat.card (patterns A P (A x0)) = 2^Module.finrank (ZMod 2) ((LinearMap.ker A).map P) := …(proof omitted)
+```
+
+### #2301 `PartFKernel.residual_cosets_distinct` — PROVED — Codex
+```lean
+theorem residual_cosets_distinct {n : ℕ} (s t : Fin n → Bool) :
+    (∀ y : Fin n → Bool, (∀ i, y i=s i) ↔ (∀ i, y i=t i)) ↔ s=t := …(proof omitted)
+```
+
+### #2302 `PartFKernel.direction_subspace_test` — PROVED — Codex
+```lean
+theorem direction_subspace_test {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+    (H : Submodule (ZMod 2) V) (L R : V →ₗ[ZMod 2] ZMod 2) :
+    (∀ u v : H, L u*R v + R u*L v=0) ↔
+    (∀ u : H, L u=0) ∨ (∀ u : H, R u=0) ∨ (∀ u : H, (L+R) u=0) := …(proof omitted)
+```
+
+### #2303 `PartFKernel.isolated_triangle` — PROVED — Codex
+```lean
+theorem isolated_triangle (a b c : ℝ) (ha : |a|≤1) (hb : |b|≤1) (hc : |c|≤1)
+    (isolated : (a=0 ∧ b=0) ∨ (a=0 ∧ c=0) ∨ (b=0 ∧ c=0)) : a+b-c ≤ 1 := …(proof omitted)
+```
+
+### #2304 `PartFVirtual.virtual_product` — PROVED — Codex
+```lean
+theorem virtual_product : ∀ a b : BitVec 6, shortMask a → shortMask b → shortMask (a ^^^ b) →
+    ∀ u v : Bool, pm u*virtual a + pm v*virtual b - pm u*pm v*virtual (a ^^^ b) ≤ 1 := …(proof omitted)
+```
+
+### #2305 `PartFVirtual.virtual_local` — PROVED — Codex
+```lean
+theorem virtual_local : ∀ a b c : Fin 7, ∀ i j k : Bool,
+    0 ≤ virtualAtom (edgeMask a) (edgeMask b) (edgeMask c) (pm i) (pm j) (pm k) := …(proof omitted)
+```
+
+### #2306 `PartFVirtual.virtual_pairs` — PROVED — Codex
+```lean
+/-- Every scalar and pair value is exactly the corresponding genuine moment
+of six independent fair spins, including constants and repeated edge labels. -/
+theorem virtual_pairs : ∀ a b : Fin 7,
+    virtual (edgeMask a ^^^ edgeMask b) = if a=b then 1 else 0 := …(proof omitted)
+```
+
+### #2307 `PartFVirtual.port_forced` — PROVED — Codex
+```lean
+theorem port_forced : ∀ port a copy b c d e f : Bool,
+    xor a (xor b c)=false → xor copy (xor d e)=false → xor b (xor d f)=false →
+    xor c (xor e f)=false → xor port (xor a copy)=false → port=false := …(proof omitted)
+```
+
+### #2308 `PartFVirtual.port_values` — PROVED — Codex
+```lean
+/-- A negative fake port is compatible with positive local moment on all five block rows.
+The four unsplit star moments violate the unlisted signed check by two. -/
+theorem port_values :
+    virtual 7 = 1 ∧ -virtual 25 = 1 ∧ virtual 42 = 1 ∧ virtual 52 = 1 ∧
+    (-1:ℤ)*(-1)*virtual 0 = 1 ∧
+    virtual 7 - virtual 25 + virtual 42 + virtual 52 = 4 := …(proof omitted)
+```
+
+### #2309 `PartFVirtual.every_listed_block` — PROVED — Codex
+```lean
+theorem every_listed_block : ∀ (g : Fin 3) (j : Fin 5),
+    (∏ i, phase g (block j i)) *
+    virtual (imageMask g (block j 0) ^^^ imageMask g (block j 1) ^^^ imageMask g (block j 2)) = 1 := …(proof omitted)
+```
+
+### #2310 `PartFVirtual.forbidden_port_atom` — PROVED — Codex
+```lean
+theorem forbidden_port_atom :
+    virtualAtom (imageMask 0 0) (imageMask 1 0) (imageMask 2 0) (phase 0 0) (phase 1 0) (phase 2 0)=0 ∧
+    phase 0 0 * phase 1 0 * phase 2 0 * virtual 0=1 := …(proof omitted)
+```
+
+### #2311 `PartFVirtual.no_true_model` — PROVED — Codex
+```lean
+theorem no_true_model (p : Fin 3 → Bool) (e : Fin 3 → Fin 7 → Bool)
+    (h : ∀ g, (xor (e g 0) (xor (e g 2) (e g 3))=false) ∧
+      (xor (e g 1) (xor (e g 4) (e g 5))=false) ∧
+      (xor (e g 2) (xor (e g 4) (e g 6))=false) ∧
+      (xor (e g 3) (xor (e g 5) (e g 6))=false) ∧
+      (xor (p g) (xor (e g 0) (e g 1))=false)) : ∀ g, p g=false := …(proof omitted)
+```
+
+### #2312 `PartFKernel.half_nonzero` — PROVED — Codex
+```lean
+/-- A nonzero syndrome character disagrees on exactly half the dual group. -/
+theorem half_nonzero {U : Type*} [Fintype U] [AddCommGroup U]
+    (f : U →+ ZMod 2) (nz : ∃ v, f v=1) :
+    2*(Finset.univ.filter (fun u => f u=1)).card = Fintype.card U := …(proof omitted)
+```
+
+### #2313 `PartFKernel.interface_unit` — PROVED — Codex
+```lean
+/-- A projected affine core and an arbitrary terminal cost on a genuine joint
+boundary distribution. A nonzero syndrome spends one unit of expected row cost;
+a zero syndrome pays through the terminal constraints. -/
+theorem interface_unit {X U J : Type*} [Fintype X] [Fintype J]
+    [Fintype U] [Nonempty U] [AddCommGroup U]
+    (q cost : X → ℝ) (syn : X → U →+ ZMod 2) (useRow : J → U →+ ZMod 2)
+    (a : J → ℝ) (hq : ∀ x, 0 ≤ q x) (norm : ∑ x, q x=1)
+    (hc : ∀ x, 0 ≤ cost x) (blocked : ∀ x, (∀ u, syn x u≠1) → 1 ≤ cost x)
+    (pos : ∀ j, 0 ≤ a j)
+    (cuts : ∀ u, (∑ x, if syn x u=1 then 2*q x else 0) ≤
+      ∑ j, if useRow j u=1 then a j else 0) :
+    1 ≤ (∑ j, a j)/2 + ∑ x, q x*cost x := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

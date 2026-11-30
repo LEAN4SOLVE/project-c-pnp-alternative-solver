@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Part F and the projected affine interface, §§182–185
+
+Canonical SHA-256 `7c463176c389d4175e7e53a183db351bf8eef57a02baca7e9799f44084f2b7ea`. The kernel graph covers 71,592 declarations, 2,628,271 typed edges and all 1,093 ledger entries. The whole-file axiom audit counts 4,380 theorems. Rows 12501–12511 cover the circulant dual, exact-cover overlap reduction, hidden-port witness, optimal control-rank criterion and unit-gap construction for multiple clauses. [Proofs, methods and remaining construction](part-f/codex/ADVANCES.md) · [Reproduction data](part-f/codex/results.txt)
+
 ## Answer Group E, §§179–180
 
 Canonical SHA-256 `c7bac7cdc2d48befe12eb871c067563b2b3e262cc11994bf9e22102b704f0f67`. The kernel dependency graph contains 71,096 declarations, 2,590,163 typed edges and all 1,076 canonical ledger entries. The whole-file audit checks 3,958 locally declared theorems. Group E claim rows 12141–12182, source theorem rows 12201–12215 and extension rows 12301–12311 lead directly to the [proofs and exact certificates](group-e/REVIEW.md).

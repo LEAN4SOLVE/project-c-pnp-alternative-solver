@@ -1,0 +1,81 @@
+Exact certificates (integer arithmetic)
+compact hidden port: 10 distinct spins, seven three-spin parity blocks plus one ordinary clause (29 clauses), 1024 assignments, 120 local tables, 7140 signed product rows; fractional minimum 0, Boolean minimum 1
+fresh XOR seed 5, trial 20: exact live-product minimum 0, integer minimum 1; 48 signed integer coordinates and all 412 local/product rows checked
+X3C: 1351 inputs, 190 exact covers exist, 1110 original lists trigger product cuts; all linearized lists pass
+circulant duals: all nonmultiples of three from 4 through 160, maximum intermediate width 3, exactly four uses of each row
+hidden port: 24 spins, 61 clauses, 2024 normalized local tables, 288512 signed product inequalities; fractional energy 0, Boolean optimum 1
+
+Affine verifier solver and reductions
+incidence factorization: 128 independent forced-product gates solved in 128 rank-one components; all 700 random decisions cross-checked
+affine control search: 700 systems checked exhaustively, 392 SAT; 277 minimum ranks rechecked by all-subspace enumeration
+shared XOR control: 2, 8, 32 and 128 disjoint AND input pairs, optimum rank one; pinning the control gives an affine contradiction on the negative control case
+standard decision reductions: 128 CLIQUE instances and 66 binary SUBSET SUM targets checked against direct enumeration
+
+Projected-syndrome construction
+mixed five-spin core: each of two clauses compatible; together UNSAT; projected rank 2, three nontrivial mixed cuts, unit certificate
+500 mixed systems: 327 SAT, 47 separated UNSAT with consistent core, 126 inconsistent cores detected; every emitted dual checked against row provenance and all boundary patterns
+
+Rust pelp randp 12 52 30 5 (floating-point simplex)
+randp n=12 m=52 trials=30 unsat=8 soundness_violations_on_SAT=0
+  mean min-energy base=0.0628 +tri=0.1469 +prod=0.7385 +tri+prod=0.7385
+  certified(>=1/4): base 1 +tri 2 +prod 8 +tri+prod 8 of 8
+
+Independent SciPy/HiGHS sparse model, same seed and unsatisfiable trials
+trial integer local triangle triangle+pentagonal product joint
+1 1 0.20000000 0.46666667 0.46666667 0.87936681 0.92444822
+2 1 0.00000000 0.00000000 -0.00000000 0.96429581 0.99736398
+7 1 0.25000000 0.41666667 0.41666667 0.91549296 0.93859649
+10 1 0.00000000 0.12500000 0.12500000 0.62087227 0.66916437
+16 1 0.05263158 0.16666667 0.17391304 0.79179401 0.86755518
+17 1 -0.00000000 0.00000000 0.00000000 0.35784030 0.43027264
+19 1 0.00000000 0.00000000 -0.00000000 0.65420907 0.70538644
+21 1 -0.00000000 0.00000000 0.03177258 0.72417726 0.78209901
+certified 1 2 2 8 8
+mean 0.062829 0.146875 0.151752 0.738506 0.789361
+
+Rust pelp xor 8 9 4 40 5 (fresh seed)
+xor n=8 r=9 k=4 trials=40 unsat=10
+  mean int-min=1.000 base=0.075 +tri=0.075 +prod=0.850 +tri+prod=0.908
+  certified(>=1/4): base 2  +tri 2  +prod 9  +tri+prod 10  of 10
+
+Rust pelp gpt4
+GPT 4-var (4 XOR3 + 1 clause)      int=1 base=0.0000 +tri=0.0000 +prod=1.0000 +tri+prod=1.0000  (product cuts: 112)
+
+Rust pelp chain
+chain n=5                          int=1 base=0.0000 +tri=0.0000 +prod=1.0000 +tri+prod=1.0000  (product cuts: 164)
+chain n=6                          int=1 base=0.0000 +tri=0.0000 +prod=1.0000 +tri+prod=1.0000  (product cuts: 188)
+chain n=7                          int=1 base=0.0000 +tri=0.0000 +prod=1.0000 +tri+prod=1.0000  (product cuts: 212)
+chain n=8                          int=1 base=0.0000 +tri=0.0000 +prod=1.0000 +tri+prod=1.0000  (product cuts: 236)
+chain n=9                          int=1 base=0.0000 +tri=0.0000 +prod=1.0000 +tri+prod=1.0000  (product cuts: 260)
+
+Rust pelp circ
+circulant n=4  int=1 base=0.0000 +prod(live)=1.0000 +prod(all coords, 112 cuts)=1.0000
+circulant n=5  int=1 base=0.0000 +prod(live)=1.0000 +prod(all coords, 320 cuts)=1.0000
+circulant n=7  int=1 base=0.0000 +prod(live)=0.0000 +prod(all coords, 1484 cuts)=1.0000
+circulant n=8  int=1 base=0.0000 +prod(live)=0.0000 +prod(all coords, 2688 cuts)=1.0000
+circulant n=10 int=1 base=0.0000 +prod(live)=0.0000 +prod(all coords, 7140 cuts)=1.0000
+circulant n=11 int=1 base=0.0000 +prod(live)=0.0000 +prod(all coords, 10780 cuts)=1.0000
+
+Rust pelp struct
+NAE-5                              int=1 base=0.0000 +tri=0.0000 +prod=0.0000 +tri+prod=0.0000  (product cuts: 320)
+Tseitin K4 odd                     int=1 base=0.0000 +tri=0.0000 +prod=0.0000 +tri+prod=0.0000  (product cuts: 128)
+Tseitin prism odd                  int=1 base=0.0000 +tri=0.0000 +prod=0.0000 +tri+prod=0.0000  (product cuts: 176)
+FQ6 printed                        int=1 base=1.0000 +tri=1.0000 +prod=1.0000 +tri+prod=1.0000  (product cuts: 112)
+FQ6 spread                         int=1 base=0.5000 +tri=1.0000 +prod=1.0000 +tri+prod=1.0000  (product cuts: 116)
+
+Rust pelp structall
+NAE-5                          int=1 base=0.0000 +prod(all coords)=0.0000 (320 cuts)
+Tseitin K4 odd                 int=1 base=0.0000 +prod(all coords)=0.0000 (740 cuts)
+Tseitin prism odd              int=1 base=0.0000 +prod(all coords)=0.0000 (4512 cuts)
+
+Verification
+Whole canonical Lean module rebuilt with Lean 4.36.0. The axiom audit checked 4,380 theorems, permitting propext, Classical.choice and Quot.sound. The audit found zero sorryAx or custom axioms. The live theorem registry has 2,260 entries, up by 43 since d65972b. The canonical ledger has 1,093 distinct rows, including Part F rows 12501–12511. The source matching replay covered 563 claim occurrences and 226 theorem occurrences. A separate Lean invocation checked all 226 generated source types or their recorded counterexamples. The dependency graph was regenerated from source SHA-256 7c463176c389d4175e7e53a183db351bf8eef57a02baca7e9799f44084f2b7ea, with 71,592 declarations and 2,628,271 typed edges.
+
+Ten-spin Lean replay, checked separately against the built canonical module
+'CompactPortReceipt.every_assignment_costs_one_or_more' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactPortReceipt.all_plus_attains_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactPortReceipt.true_ports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactPortReceipt.all_seven_positive' depends on axioms: [propext, Quot.sound]
+'CompactPortReceipt.missing_atom' depends on axioms: [propext, Quot.sound]
+'CompactPortReceipt.every_local_table' depends on axioms: [propext, Quot.sound]
+'CompactPortReceipt.product_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]

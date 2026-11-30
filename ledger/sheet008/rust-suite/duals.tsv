@@ -22,3 +22,6 @@ rust/weight_trap_check.rs	003–005	weightTrap_flip_cost_general weightTrap_trap
 preserved/extracted/ASI_NP_Sheet_008.block1.original.rs	008 R06	s008_submitted_receipt2_false s008_sieve_natural_roots	Original assertion reproduced. The last root in its enumeration is 193; all three natural roots are classified.
 preserved/extracted/beyond_tm_bitwave_sat.original.rs	001	eureka_gap_one naive_flow_step_descent	Historical timeouts and bounded trajectories. The proof decodes when the threshold is met.
 preserved/extracted/one_universe_poly_bitwave_engine.original.rs	002; A B-067–069	fixed_shift_remainder xor3Cnf_iff_parity	Original mixed benchmark; printed successes measure this executable on its own inputs.
+rust/part_e_cuts.rs	Part E; Sheet 008 parity	PartE.five_pair_gap PartE.canonical_blocks_unit_gap	Exact integer tests of block, short-product and odd-pair inequalities.
+rust/part_e_triples.rs	Part E; F-004	PartE.exact_cover_iff_marked_ring PartFKernel.two_triple_test	Exact-cover and listed-parity separation on finite rings; Part F classifies the additional product tests.
+rust/group_e.rs	Group E FQ-006 and TF2	GroupE.local_fourier_inverse PartE.canonical_blocks_unit_gap	Numerical local, triangle, gate and parity cut comparisons. The analytic unit proof requires its stated parity-block hypotheses.
