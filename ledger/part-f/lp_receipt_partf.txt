@@ -1,0 +1,23 @@
+== product-triangle levels (f64 simplex; certified = min energy >= 1/4). 'live' = coordinates inside clause triples; 'all' = every monomial of size <= 3.
+GPT 4-var (4 XOR3 + 1 clause)      int=1 base=0.0000 +tri=0.0000 +prod=1.0000 +tri+prod=1.0000  (product cuts: 112)
+chain n=5..9 (XOR3 chain + clause) int=1 base=0.0000 +tri=0.0000 +prod=1.0000 (every n in 5..9)
+FQ6 printed: int=1 base=1.0 all levels 1.0 ; FQ6 spread: int=1 base=0.5 +tri=1.0 +prod=1.0
+NAE-5 / Tseitin K4 odd / Tseitin prism odd: int=1, base=0, +tri=0, +prod(live)=0, +prod(all coords)=0   (blind)
+circulant 3-XOR n=4,5: +prod(live)=1.0000; n=7,8,10,11: +prod(live)=0.0000 but +prod(all coords)=1.0000 (cuts: 1484, 2688, 7140, 10780)
+
+random XOR + clauses (planted XOR system, r blocks, k clauses; unsat only):
+ n=8  r=9  k=4  unsat=130: mean base 0.036 +tri 0.042 +prod 0.935 ; certified base 16 +tri 17 +prod 130 of 130
+ n=8  r=9  k=8  unsat=195: base 0.140 +tri 0.153 +prod 1.035 ; certified 72 / 77 / 195
+ n=10 r=12 k=6  unsat=144: base 0.038 +tri 0.043 +prod 0.989 ; certified 10 / 11 / 144
+ n=10 r=12 k=12 unsat=150: base 0.146 +tri 0.150 +prod 1.217 ; certified 58 / 59 / 150
+ n=14 r=18 k=10 unsat=78 : base 0.020 +tri 0.030 +prod 1.110 ; certified 1 / 1 / 78
+ n=16 r=22 k=12 unsat=48 : base 0.040 +tri 0.052 +prod 1.263 ; certified 3 / 4 / 48
+ (earlier runs with fewer clauses produced no unsat instances)
+
+random 3-CNF, soundness checked on satisfiable instances (0 violations in all runs):
+ n=12 m=52 (live products): unsat 8 : mean base 0.063 +tri 0.147 +prod 0.7385; certified base 1, +tri 2, +prod 8
+ n=12 m=54 (all-coordinate products, 15664 cuts): unsat 12 (sat 28): mean base 0.134 -> 0.787; certified base 3 -> 12 of 12
+ n=14 m=60 (live): unsat 2: base 0 -> 0.59
+ n=14 m=66 (all-coordinate products, 30212 cuts): unsat 10 (sat 14): mean base 0.071 -> 0.670; certified 1 -> 10 of 10
+ n=10 m=50 (all): unsat 20: base 0.506 -> 1.022, certified 16 -> 20
+Caveat: n <= 16, tiny; constant-degree lifting hierarchies are known to fail on random 3-CNF as n grows (Grigoriev, Schoenebeck), so this is not evidence of completeness.

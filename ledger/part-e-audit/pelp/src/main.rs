@@ -144,7 +144,20 @@ fn show(name: &str, v: f64) {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    if args.len() > 1 { random_experiment(args[1].parse().unwrap(), args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap()); return; }
+    if args.len() > 1 {
+        match args[1].as_str() {
+            "gpt4" => partf::gpt4(),
+            "chain" => partf::chain(),
+            "circ" => partf::circ(),
+            "struct" => partf::structured(),
+            "structall" => partf::structall(),
+            "xor" => partf::xor_exp(args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap(), args[5].parse().unwrap(), args[6].parse().unwrap()),
+            "randp" => partf::random_prod(args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap(), args[5].parse().unwrap()),
+            "randall" => partf::randall(args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap(), args[5].parse().unwrap()),
+            _ => random_experiment(args[1].parse().unwrap(), args[2].parse().unwrap(), args[3].parse().unwrap(), args[4].parse().unwrap()),
+        }
+        return;
+    }
     // A. Phi_FQ6 exactly as printed (x1..x4 -> 0..3)
     let mut fq6: Vec<Clause> = vec![];
     fq6.extend(pat_clauses([0, 1, 2], &[[-1, 1, 1], [-1, 1, -1], [-1, -1, 1], [-1, -1, -1]]));
