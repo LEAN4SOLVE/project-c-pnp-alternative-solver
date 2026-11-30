@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-30T03:39:11Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2000 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-30T04:08:03Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2035 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -3466,6 +3466,148 @@ def rust_witness_n16 (i : Fin 16) : Bool := (26475 : Nat).testBit i.val
 ```
 
 ```lean
+structure ResidualDiagram.Formula where
+  clauses : Finset (Finset (ℕ × Bool))
+  parity : Finset (Finset ℕ × ZMod 2)
+```
+
+```lean
+instance : DecidableEq Formula := fun f g =>
+  decidable_of_iff (f.clauses=g.clauses ∧ f.parity=g.parity) (by cases f; cases g; simp)
+```
+
+```lean
+def ResidualDiagram.bit (b : Bool) : ZMod 2 := if b then 1 else 0
+```
+
+```lean
+def ResidualDiagram.Holds (f : Formula) (a : ℕ → Bool) : Prop :=
+  (∀ c ∈ f.clauses, ∃ l ∈ c,a l.1=l.2) ∧
+  (∀ r ∈ f.parity, ∑ i ∈ r.1, bit (a i) = r.2)
+```
+
+```lean
+def ResidualDiagram.restrict (f : Formula) (i : ℕ) (v : Bool) : Formula where
+  clauses := (f.clauses.filter (fun c => (i,v)∉c)).image (fun c => c.filter fun l => l.1≠i)
+  parity := f.parity.image fun r => (r.1.erase i,r.2 - if i∈r.1 then bit v else 0)
+```
+
+```lean
+def ResidualDiagram.dead (f : Formula) : Bool := decide (∅ ∈ f.clauses ∨ (∅,1) ∈ f.parity)
+```
+
+```lean
+def ResidualDiagram.doneF (f : Formula) : Bool := decide (f.clauses=∅ ∧ ∀ r ∈ f.parity,r.1=∅ ∧ r.2=0)
+```
+
+```lean
+inductive ResidualDiagram.Node where
+  | leaf (value : Bool)
+  | test (var low high : ℕ)
+deriving DecidableEq
+```
+
+```lean
+/-- Malformed forward pointers have a defined interpretation. Accepted decision edges point backwards. -/
+def ResidualDiagram.value (g : ℕ → Node) (a : ℕ → Bool) (id : ℕ) : Bool :=
+  match g id with
+  | .leaf b => b
+  | .test i l h =>
+    let child := if a i then h else l
+    if _ : child < id then value g a child else false
+termination_by id
+```
+
+```lean
+def ResidualDiagram.joins (g : ℕ → Node) (i l h id : ℕ) : Bool :=
+  decide ((l=h ∧ id=l) ∨ (g id = .test i l h ∧ l < id ∧ h < id))
+```
+
+```lean
+structure ResidualDiagram.Row where
+  f : Formula
+  id : ℕ
+  low : ℕ
+  high : ℕ
+```
+
+```lean
+def ResidualDiagram.terminal (g : ℕ → Node) (r : Row) : Bool :=
+  (dead r.f && decide (g r.id = .leaf false)) || (doneF r.f && decide (g r.id = .leaf true))
+```
+
+```lean
+def ResidualDiagram.edge (g : ℕ → Node) (i : ℕ) (next : List Row) (r : Row) : Bool :=
+  match next[r.low]?,next[r.high]? with
+  | some lo,some hi => decide (lo.f=restrict r.f i false ∧ hi.f=restrict r.f i true) &&
+                        joins g i lo.id hi.id r.id
+  | _,_ => false
+```
+
+```lean
+def ResidualDiagram.check (g : ℕ → Node) (rows : List Row) : List (ℕ × List Row) → Bool
+  | [] => rows.all (terminal g)
+  | (i,next)::rest => rows.all (fun r => terminal g r || edge g i next r) && check g next rest
+```
+
+```lean
+def s170ParityRow {k : ℕ} (w : Fin k → ZMod 2) : (Fin k → ZMod 2) →ₗ[ZMod 2] ZMod 2 :=
+  ∑ i,w i • LinearMap.proj i
+```
+
+```lean
+/-- Literals are represented by the variable and the bit that falsifies them. -/
+inductive CoverSimulation.Strict {n : ℕ} (src : List (Cube n)) : ℕ → List (Cube n) → Prop
+  | start : Strict src 0 src
+  | resolve {k db} (prior : Strict src k db) (p : Fin n) {u v : Cube n}
+      (hu : u∈db) (hv : v∈db) (left : (p,false)∈u) (right : (p,true)∈v) :
+      Strict src (k+1) (db++[ClauseCover.resolve p u v])
+```
+
+```lean
+def CoverSimulation.Shadows {n : ℕ} (strict raw : List (Cube n)) : Prop :=
+  ∀ r ∈ raw,∃ c ∈ strict,c⊆r
+```
+
+```lean
+/-- Each input block has two data bits and two arbitrary guards. The full family is in
+    bijection with three freely chosen bit strings. -/
+def s172GuardModels (k : ℕ) := {a : (Fin k → Bool) × (Fin k → Bool) × (Fin k → Bool) × (Fin k → Bool) //
+    ∀ i, ((!a.1 i || a.2.1 i || a.2.2.1 i) && (!a.1 i || a.2.1 i || !a.2.2.1 i) &&
+    (a.1 i || !a.2.1 i || a.2.2.2 i) && (a.1 i || !a.2.1 i || !a.2.2.2 i))=true}
+```
+
+```lean
+def s172GuardEquiv (k : ℕ) : s172GuardModels k ≃ ((Fin k → Bool) × (Fin k → Bool) × (Fin k → Bool)) where
+  toFun a := (a.val.1,a.val.2.2)
+  invFun z := ⟨(z.1,z.1,z.2),fun i => (s170_hidden_equality ..).mpr rfl⟩
+  left_inv a := by
+    rcases a with ⟨⟨x,y,u,v⟩,h⟩
+    have eq : x=y := funext (fun i => (s170_hidden_equality ..).mp (h i))
+    subst y; rfl
+  right_inv _ := rfl
+```
+
+```lean
+def s173Unit (u : V) : V → ZMod 2 := Pi.single u 1
+```
+
+```lean
+def s173Inc (s t : E → V) : (E → ZMod 2) →ₗ[ZMod 2] (V → ZMod 2) where
+  toFun x := ∑ e, x e • (s173Unit (s e) - s173Unit (t e))
+  map_add' x y := by simp [add_smul,Finset.sum_add_distrib]
+  map_smul' a x := by simp [Finset.smul_sum,smul_smul]
+```
+
+```lean
+def s173Touch (s t : E → V) (a b : V) := ∃ e,(s e=a ∧ t e=b) ∨ (s e=b ∧ t e=a)
+```
+
+```lean
+def s173Total (V : Type*) [Fintype V] : (V → ZMod 2) →ₗ[ZMod 2] ZMod 2 := ∑ v, LinearMap.proj v
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -6026,6 +6168,20 @@ def claimLedger : List LedgerEntry := [
     "R-06 uniform pruning assertion. For any fixed filter modulus p at least three, coprime coefficients p+1 and p squared and target 2p+1 give two feasible candidates, both nonroots. Candidate one passes every divisor test, so at least half of all nonroots survive."⟩,
   ⟨10508, proved, [``s008_zero_subcount_iff_cover, ``s008_minimal_core_count, ``s008_local_parity_counter_count],
     "Counting clause subfamilies and the five-variable parity obstruction. Zero signed count of a clause subfamily is equivalent to Fable’s covering condition for that subfamily. Clause-deletion minimality forces any such zero-count core to contain every clause. The five-variable NAE local-parity counterexample has signed count zero."⟩,
+  ⟨10601, proved, [``ResidualDiagram.erase_sum, ``ResidualDiagram.restrict_exact, ``ResidualDiagram.dead_sound, ``ResidualDiagram.done_sound, ``ResidualDiagram.join_value, ``ResidualDiagram.terminal_exact, ``ResidualDiagram.replay_exact],
+    "Rust residual certificate. Checking literal restrictions and child links implies exact truth on every assignment for arbitrary mixed CNF and parity rows."⟩,
+  ⟨10602, proved, [``s170_small_linear_sample, ``s170_homogeneous_row, ``s170_affine_sample, ``s170_span_grows, ``s170_complete_parity_queries, ``s170_walsh_extreme],
+    "Affine consequences of the whole model set. At most n+1 genuine augmented models determine every valid affine equation. A violated candidate grows the span. Checking every normal in a generating basis is sufficient."⟩,
+  ⟨10603, proved, [``s170_fiber_sum, ``s170_cut_separation, ``s170_equality_cut_width, ``s172_transition_budget],
+    "Width across a Boolean cut. Assignment weights can be summed by fibers. Distinguishable prefixes require different live states. The blocked equality order needs at least two to the k states at the cut. Bounded live width gives an explicit edge budget."⟩,
+  ⟨10604, proved, [``s170_hidden_equality, ``s172_guard_count, ``s172_consensus, ``s172_binary_to_parity, ``s008_consistent_flat_count],
+    "Exact hidden-equality preprocessing. Opposite guards can be removed without changing any model. The two binary clauses become one affine row. For k disjoint four-clause blocks the exact count is two to the power 3k."⟩,
+  ⟨10605, proved, [``CoverSimulation.shadow_step, ``CoverSimulation.shadow_replay, ``CoverSimulation.strict_refutation_of_accepts, ``CoverSimulation.lower_bound_transfers],
+    "Ordinary resolution shadows for accepted Sheet 007 covers. Each accepted trace produces a strict ordinary resolution refutation on the same input with no greater number of derived lines. Any corresponding strict lower bound transfers, including when the raw checker accepted missing pivots."⟩,
+  ⟨10606, proved, [``s172_union_models, ``s172_path_iff_all_invariants, ``s172_wellFounded_closure],
+    "Proof dependency closure and branch composition. A property common to both branches holds on their union. Finite paths characterize the least edge-closed set over the seeds. Well-founded generation from elementary edges stays in it."⟩,
+  ⟨10607, proved, [``s173_edge, ``s173_path_charge, ``s173_total_unit, ``s173_range_eq, ``s173_charge_solvable, ``s173_cycle_rank, ``s173_charge_count],
+    "Connected graph parity charges. Summing vertex equations cancels every edge. A path moves a unit charge between its endpoints. These generate every zero-total charge, and every consistent fiber has exactly two to the power |E|+1-|V| models. Combined with recognition of cubic parity blocks this decides the graph family directly from CNF."⟩,
 ]
 ```
 
@@ -22920,6 +23076,253 @@ theorem rust_receipt4_n16_supplied_xors_verified :
     (rust_witness_n16 6 ^^ rust_witness_n16 7 == true) &&
     (rust_witness_n16 9 ^^ rust_witness_n16 10 == false) &&
     (rust_witness_n16 12 ^^ rust_witness_n16 13 == true)) = true := …(proof omitted)
+```
+
+### #2004 `ResidualDiagram.erase_sum` — PROVED — Codex
+```lean
+theorem ResidualDiagram.erase_sum (s : Finset ℕ) (i : ℕ) (a : ℕ → Bool) :
+    (∑ j ∈ s.erase i,bit (a j)) + (if i∈s then bit (a i) else 0) = ∑ j ∈ s,bit (a j) := …(proof omitted)
+```
+
+### #2005 `ResidualDiagram.restrict_exact` — PROVED — Codex
+```lean
+theorem ResidualDiagram.restrict_exact (f : Formula) (i : ℕ) (a : ℕ → Bool) :
+    Holds (restrict f i (a i)) a ↔ Holds f a := …(proof omitted)
+```
+
+### #2006 `ResidualDiagram.dead_sound` — PROVED — Codex
+```lean
+theorem ResidualDiagram.dead_sound {f : Formula} (h : dead f=true) (a : ℕ → Bool) : ¬Holds f a := …(proof omitted)
+```
+
+### #2007 `ResidualDiagram.done_sound` — PROVED — Codex
+```lean
+theorem ResidualDiagram.done_sound {f : Formula} (h : doneF f=true) (a : ℕ → Bool) : Holds f a := …(proof omitted)
+```
+
+### #2008 `ResidualDiagram.join_value` — PROVED — Codex
+```lean
+theorem ResidualDiagram.join_value (g : ℕ → Node) (a : ℕ → Bool) (i l h id : ℕ)
+    (ok : joins g i l h id=true) : value g a id = value g a (if a i then h else l) := …(proof omitted)
+```
+
+### #2009 `ResidualDiagram.terminal_exact` — PROVED — Codex
+```lean
+theorem ResidualDiagram.terminal_exact (g : ℕ → Node) (r : Row) (a : ℕ → Bool)
+    (ok : terminal g r=true) : Holds r.f a ↔ value g a r.id=true := …(proof omitted)
+```
+
+### #2010 `ResidualDiagram.replay_exact` — PROVED — Codex
+```lean
+theorem ResidualDiagram.replay_exact (g : ℕ → Node) (rows : List Row) (steps : List (ℕ × List Row))
+    (ok : check g rows steps=true) (r : Row) (hr : r∈rows) (a : ℕ → Bool) :
+    Holds r.f a ↔ value g a r.id=true := …(proof omitted)
+```
+
+### #2011 `s170_fiber_sum` — PROVED — Codex
+```lean
+/-- Compute an observable after grouping assignments by any finite state. -/
+theorem s170_fiber_sum {A K R : Type*} [Fintype A] [Fintype K] [DecidableEq K] [AddCommMonoid R]
+    (key : A → K) (mass : A → R) (test : K → Bool) :
+    (∑ k,if test k then ∑ x,if key x=k then mass x else 0 else 0) =
+      ∑ x,if test (key x) then mass x else 0 := …(proof omitted)
+```
+
+### #2012 `s170_cut_separation` — PROVED — Codex
+```lean
+theorem s170_cut_separation {A B K : Type*} (accept : A → B → Prop) (key : A → K)
+    (decode : K → B → Prop) (exactness : ∀ a b,accept a b ↔ decode (key a) b)
+    (dist : ∀ a a',a≠a' → ∃ b,¬ (accept a b ↔ accept a' b)) : Function.Injective key := …(proof omitted)
+```
+
+### #2013 `s170_equality_cut_width` — PROVED — Codex
+```lean
+theorem s170_equality_cut_width {K : Type*} [Fintype K] (k : ℕ) (key : (Fin k → Bool) → K)
+    (dec : K → (Fin k → Bool) → Prop) (exactness : ∀ a b,a=b ↔ dec (key a) b) :
+    2^k ≤ Fintype.card K := …(proof omitted)
+```
+
+### #2014 `s170_hidden_equality` — PROVED — Codex
+```lean
+theorem s170_hidden_equality (x y u v : Bool) :
+    ((!x || y || u) && (!x || y || !u) && (x || !y || v) && (x || !y || !v)) = true ↔ x=y := …(proof omitted)
+```
+
+### #2015 `s170_walsh_extreme` — PROVED — Codex
+```lean
+theorem s170_walsh_extreme {A : Type*} (s : Finset A) (p : A → Bool) :
+    ((s.filter (fun x => p x=false)).card - ((s.filter (fun x => p x=true)).card : ℤ)
+      = (s.card:ℤ)) ↔ ∀ x ∈ s,p x=false := …(proof omitted)
+```
+
+### #2016 `s170_small_linear_sample` — PROVED — Codex
+```lean
+/-- At most n+1 actual augmented models determine all universally valid affine parity equations. -/
+theorem s170_small_linear_sample (k : ℕ) (S : Set (Fin k → ZMod 2)) :
+    ∃ T : Finset (Fin k → ZMod 2), (↑T : Set _) ⊆ S ∧ T.card ≤ k ∧
+      ∀ L : (Fin k → ZMod 2) →ₗ[ZMod 2] ZMod 2,
+        (∀ x∈T,L x=0) ↔ ∀ x∈S,L x=0 := …(proof omitted)
+```
+
+### #2017 `s170_homogeneous_row` — PROVED — Codex
+```lean
+theorem s170_homogeneous_row {k : ℕ} (b : ZMod 2) (w x : Fin k → ZMod 2) :
+    s170ParityRow (Fin.cons b w) (Fin.cons 1 x) = b + ∑ i,w i * x i := …(proof omitted)
+```
+
+### #2018 `s170_affine_sample` — PROVED — Codex
+```lean
+theorem s170_affine_sample {n : ℕ} (S : Set (Fin n → ZMod 2)) :
+    ∃ T : Finset (Fin (n+1) → ZMod 2), (↑T : Set _) ⊆ (fun x : Fin n → ZMod 2 => (Fin.cons (1:ZMod 2) x : Fin (n+1) → ZMod 2)) '' S ∧ T.card ≤ n+1 ∧
+      ∀ b w, (∀ y∈T,s170ParityRow (Fin.cons b w) y=0) ↔ ∀ x∈S,b+∑ i,w i*x i=0 := …(proof omitted)
+```
+
+### #2019 `s170_span_grows` — PROVED — Codex
+```lean
+theorem s170_span_grows {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+    (old : Set V) (x : V) (L : V →ₗ[ZMod 2] ZMod 2) (vanish : ∀ y∈old,L y=0) (diff : L x≠0) :
+    Submodule.span (ZMod 2) old < Submodule.span (ZMod 2) (insert x old) := …(proof omitted)
+```
+
+### #2020 `s170_complete_parity_queries` — PROVED — Codex
+```lean
+/-- Testing a generating set of candidate equations suffices to recover *every* true parity. -/
+theorem s170_complete_parity_queries {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+    (T S : Set V) (tested : Set (V →ₗ[ZMod 2] ZMod 2)) (sub : T ⊆ S)
+    (basis : ∀ L : V →ₗ[ZMod 2] ZMod 2,(∀ t∈T,L t=0) → L∈Submodule.span (ZMod 2) tested)
+    (noCounter : ∀ L∈tested,∀ x∈S,L x=0) (L : V →ₗ[ZMod 2] ZMod 2) :
+    (∀ t∈T,L t=0) ↔ ∀ x∈S,L x=0 := …(proof omitted)
+```
+
+### #2021 `CoverSimulation.shadow_step` — PROVED — Codex
+```lean
+theorem CoverSimulation.shadow_step {n k : ℕ} {src db : List (Cube n)} (h : Strict src k db)
+    (p : Fin n) {u v c d : Cube n} (hc : c∈db) (hd : d∈db) (cu : c⊆u) (dv : d⊆v) :
+    ∃ k' db', k'≤k+1 ∧ Strict src k' db' ∧ (∀ t∈db,t∈db') ∧
+      ∃ t∈db',t⊆ClauseCover.resolve p u v := …(proof omitted)
+```
+
+### #2022 `CoverSimulation.shadow_replay` — PROVED — Codex
+```lean
+theorem CoverSimulation.shadow_replay {n k : ℕ} {src db raw out : List (Cube n)} (h : Strict src k db)
+    (cover : Shadows db raw) (steps : List (Step n)) (run : replay raw steps=some out) :
+    ∃ k' db', k'≤k+steps.length ∧ Strict src k' db' ∧ Shadows db' out := …(proof omitted)
+```
+
+### #2023 `CoverSimulation.strict_refutation_of_accepts` — PROVED — Codex
+```lean
+theorem CoverSimulation.strict_refutation_of_accepts {n : ℕ} (src : List (Cube n)) (steps : List (Step n)) (root : ℕ)
+    (ok : accepts src steps root=true) :
+    ∃ k db, k≤ steps.length ∧ Strict src k db ∧ (∅ : Cube n)∈db := …(proof omitted)
+```
+
+### #2024 `CoverSimulation.lower_bound_transfers` — PROVED — Codex
+```lean
+theorem CoverSimulation.lower_bound_transfers {n : ℕ} (src : List (Cube n)) (L : ℕ)
+    (bound : ∀ k db,Strict src k db → (∅ : Cube n)∈db → L≤k)
+    (steps : List (Step n)) (root : ℕ) (ok : accepts src steps root=true) : L≤ steps.length := …(proof omitted)
+```
+
+### #2025 `s172_union_models` — PROVED — Codex
+```lean
+/-- A global parity attains a specified value on a union exactly when both branch summaries
+    attest to that value. This also applies to a disjoint decision on a literal. -/
+theorem s172_union_models {V : Type*} (left right A B : Set V) (test : V → Prop)
+    (l : (∀ x∈left,test x) ↔ ∀ x∈A,test x) (r : (∀ x∈right,test x) ↔ ∀ x∈B,test x) :
+    (∀ x∈left∪right,test x) ↔ ∀ x∈A∪B,test x := …(proof omitted)
+```
+
+### #2026 `s172_guard_count` — PROVED — Codex
+```lean
+theorem s172_guard_count (k : ℕ) : Nat.card (s172GuardModels k) = 2^(3*k) := …(proof omitted)
+```
+
+### #2027 `s172_transition_budget` — PROVED — Codex
+```lean
+/-- Syntactic restriction creates two successors per expanded row. This bounds branch work
+    once the undiscarded width has a bound in the chosen variable order. -/
+theorem s172_transition_budget (widths : List ℕ) (w : ℕ) (bound : ∀ x∈widths,x ≤ w) :
+    (widths.map (fun x => 2*x)).sum ≤ 2*widths.length*w := …(proof omitted)
+```
+
+### #2028 `s172_path_iff_all_invariants` — PROVED — Codex
+```lean
+/-- The least closed set containing an initial collection consists of exactly the endpoints of
+    finite dependency paths. A global invariant may be checked one edge at a time. -/
+theorem s172_path_iff_all_invariants {A : Type*} (next : A → A → Prop) (seed : Set A) (x : A) :
+    (∃ a∈seed,Relation.ReflTransGen next a x) ↔
+      ∀ U : Set A, seed ⊆ U → (∀ a∈U,∀ b,next a b → b∈U) → x∈U := …(proof omitted)
+```
+
+### #2029 `s172_wellFounded_closure` — PROVED — Codex
+```lean
+/-- A well-founded schedule of any ordinal depth adds no new consequences once a set is
+    closed under edges, provided each item comes from a seed or a prior item's edge. -/
+theorem s172_wellFounded_closure {I A : Type*} {r : I → I → Prop} (wf : WellFounded r)
+    (stages : I → Set A) (next : A → A → Prop) (seed : Set A)
+    (generated : ∀ i x,x∈stages i → x∈seed ∨ ∃ j,r j i ∧ ∃ y∈stages j,next y x)
+    (i : I) (x : A) (hx : x∈stages i) : ∃ a∈seed,Relation.ReflTransGen next a x := …(proof omitted)
+```
+
+### #2030 `s172_consensus` — PROVED — Codex
+```lean
+/-- Two clauses that differ only in the polarity of one guard can be replaced by their
+    common residual in any Boolean context, preserving every model. -/
+theorem s172_consensus (other shared guard : Bool) :
+    (other && (shared || guard) && (shared || !guard)) = (other && shared) := …(proof omitted)
+```
+
+### #2031 `s172_binary_to_parity` — PROVED — Codex
+```lean
+/-- Two binary clauses with opposite signs in both slots enforce a single parity. The
+    encoded right hand side is true exactly when the polarities of the first clause agree. -/
+theorem s172_binary_to_parity (x y s t : Bool) :
+    (((x == s) || (y == t)) && ((x != s) || (y != t))) = ((x ^^ y) == (s == t)) := …(proof omitted)
+```
+
+### #2032 `s173_edge` — PROVED — Codex
+```lean
+theorem s173_edge (s t : E → V) (e : E) :
+    s173Inc s t (s173Unit e) = s173Unit (s e) - s173Unit (t e) := …(proof omitted)
+```
+
+### #2033 `s173_path_charge` — PROVED — Codex
+```lean
+theorem s173_path_charge (s t : E → V) {a b : V} (path : Relation.ReflTransGen (s173Touch s t) a b) :
+    s173Unit a - s173Unit b ∈ LinearMap.range (s173Inc s t) := …(proof omitted)
+```
+
+### #2034 `s173_total_unit` — PROVED — Codex
+```lean
+theorem s173_total_unit (r : V) : s173Total V (s173Unit r)=1 := …(proof omitted)
+```
+
+### #2035 `s173_range_eq` — PROVED — Codex
+```lean
+theorem s173_range_eq {s t : E → V} (r : V) (connected : ∀ v,Relation.ReflTransGen (s173Touch s t) v r) :
+    LinearMap.range (s173Inc s t) = LinearMap.ker (s173Total V) := …(proof omitted)
+```
+
+### #2036 `s173_charge_solvable` — PROVED — Codex
+```lean
+theorem s173_charge_solvable {s t : E → V} (r : V) (connected : ∀ v,Relation.ReflTransGen (s173Touch s t) v r)
+    (charge : V → ZMod 2) : (∃ x,s173Inc s t x=charge) ↔ ∑ v,charge v=0 := …(proof omitted)
+```
+
+### #2037 `s173_cycle_rank` — PROVED — Codex
+```lean
+theorem s173_cycle_rank {s t : E → V} (r : V) (connected : ∀ v,Relation.ReflTransGen (s173Touch s t) v r) :
+    Module.finrank (ZMod 2) (LinearMap.ker (s173Inc s t)) + Fintype.card V =
+      Fintype.card E + 1 := …(proof omitted)
+```
+
+### #2038 `s173_charge_count` — PROVED — Codex
+```lean
+/-- All charge assignments on a finite connected graph have a common fiber size at
+    even total charge and an empty fiber at odd total charge. -/
+theorem s173_charge_count {s t : E → V} (r : V) (connected : ∀ v,Relation.ReflTransGen (s173Touch s t) v r)
+    (q : V → ZMod 2) : Nat.card {x : E → ZMod 2 // s173Inc s t x=q} =
+    if ∑ v,q v=0 then 2^(Fintype.card E+1-Fintype.card V) else 0 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

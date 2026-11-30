@@ -1,0 +1,24 @@
+rust_source	source_links	lean_handles	scope
+rust/beyond_tm_bitwave_sat.rs	001	energy_is_expected_violations eureka_gap_one	Tracked working copy of the original. A step budget can expire.
+rust/cap_trap_check.rs	003–005; C B-169	capTrap_weighted_vertex_trap capPrepared_solution_radius_iff	Finite enumeration of repair costs; all-parameter radius is separately proved.
+rust/crt15.rs	003–004; 008 R04	np003_crt_decode sheet004_crt_isomorphism	All 32,768 lane patterns round-trip. The exact CRT statement explains independent residues.
+rust/experiment_multiseed.rs	001 claim 040	eureka_gap_one	Counts of verified successes by seed and size. The threshold theorem is conditional on reaching it.
+rust/harmonic_hessian_escape_test.rs	003; B B-129–130	clauseMixed_at_centroid s115_claim100_harmonic_on_every_pinned_face	Stores observed stalls, directional measurements, fixed-face rank and capped outcomes in CSV.
+rust/project_c_empirical_monolith.rs	008 R01–R07	s008_pair_kick_fixture s008_sieve_natural_roots s008_count_exact	Corrected gates; concrete output also has independent 30-case Lean benchmark receipts.
+rust/residual_diagram.rs	C B-172/173; D; 006–008	ResidualDiagram.restrict_exact ResidualDiagram.replay_exact s170_affine_sample s172_consensus	Shared implementation used by the new suite. The replay checks the actual serialized diagram for every assignment on each receipt.
+rust/residual_suite.rs	C B-172/173; D 8401/8402; 007 JQ97; 008 JQ98	s170_equality_cut_width s172_guard_count s170_complete_parity_queries CoverSimulation.lower_bound_transfers	Exhaustive truth, counts, global hulls, width comparisons, invalid child indices and resolution shadows.
+rust/sandbox_astra.rs	A B-067–069; 002	fixed_shift_remainder q10_pair_shift_not_nearest	Masked parity and fixed-point finite test; integer remainders have exact proofs.
+rust/sandbox_eureka.rs	001; A; B-126	energy_is_expected_violations eureka_gap_one	Planted vote frequencies and warm-start performance are sample observations.
+rust/sandbox_fable.rs	001; B-126	energy_is_expected_violations s141_productWeight_moment	Numerical expectation and flip statistics; exact product-law moments explain the expectation.
+rust/sandbox_fable2.rs	A; 003; C B-168	rounding_to_vertex layer43_thm13_karloff_zwick_seven_eighths_deterministic_achievability_from_centroid	Finite greedy and dynamical runs; per-formula conditional rounding has a proof.
+rust/sandbox_fable3.rs	A; B B-139; 001	eureka_gap_one s116_claim080_energy_constant_on_centroid_lines	Main and embedded test both run. Stall and warm-start frequencies are empirical.
+rust/sandbox_fable4.rs	B B-139; 003	bset_softmax_coordinate_descent s116_claim080_energy_constant_on_centroid_lines	Ordered sweep and checkerboard experiment; both binary modes run.
+rust/sandbox_fable5.rs	B B-139; 003	sparse_descent_exists bounded_flip_keystone_false	Greedy sparse moves at finite step sizes; applicable domain and vertex obstructions matter.
+rust/search_flip_minima.rs	003; C B-169	bounded_flip_keystone_false vertex_drop_at_least_one	Searches small witnesses. Family theorem supplies the general obstruction.
+rust/sheet008_affine.rs	004; 008 R07	s008_matrix_spec s008_consistent_flat_count s008_count_exact s008_pair_witness	RREF, exact model counting and branch selection; exercised through two executables.
+rust/sheet_cross_checks.rs	B B-126; C B-173; D 8402; 006; 007	s006_table_correct s159_interval_residue_decision s170_walsh_extreme l45_pair_independence_triple_failure s161_parity_regions s173_charge_count	Exact syndrome costs and ties, period-restricted root search, all four-bit supports and odd/even graph charges.
+rust/shield_certificate.rs	B; 003	shield_corner_margin shield_positive_wrong_basin	All 1,224 first-step checks are exact integer tests on the finite witness.
+rust/weight_trap_check.rs	003–005	weightTrap_flip_cost_general weightTrap_trap_general	Tests every permitted short repair of the displayed weighted trap.
+preserved/extracted/ASI_NP_Sheet_008.block1.original.rs	008 R06	s008_submitted_receipt2_false s008_sieve_natural_roots	Original assertion reproduced. The last root in its enumeration is 193; all three natural roots are classified.
+preserved/extracted/beyond_tm_bitwave_sat.original.rs	001	eureka_gap_one naive_flow_step_descent	Historical timeouts and bounded trajectories. The proof decodes when the threshold is met.
+preserved/extracted/one_universe_poly_bitwave_engine.original.rs	002; A B-067–069	fixed_shift_remainder xor3Cnf_iff_parity	Original mixed benchmark; printed successes measure this executable on its own inputs.

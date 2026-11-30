@@ -96,10 +96,10 @@ impl Flat {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Word(pub Vec<u64>);
 impl Word {
-    fn zero(n: usize) -> Self {
+    pub(crate) fn zero(n: usize) -> Self {
         Self(vec![0; (n + 1).div_ceil(64)])
     }
-    fn one(n: usize) -> Self {
+    pub(crate) fn one(n: usize) -> Self {
         let mut a = Self::zero(n);
         a.0[0] = 1;
         a
@@ -107,7 +107,7 @@ impl Word {
     pub fn nonzero(&self) -> bool {
         self.0.iter().any(|x| *x != 0)
     }
-    fn accum(&mut self, b: &Self, sub: bool, n: usize) {
+    pub(crate) fn accum(&mut self, b: &Self, sub: bool, n: usize) {
         let mut carry = sub as u128;
         for (x, y) in self.0.iter_mut().zip(&b.0) {
             let z = *x as u128 + (if sub { !*y } else { *y }) as u128 + carry;
@@ -119,7 +119,7 @@ impl Word {
             *self.0.last_mut().unwrap() &= (1 << tail) - 1;
         }
     }
-    fn shifted(&self, k: usize) -> Self {
+    pub(crate) fn shifted(&self, k: usize) -> Self {
         let mut out = Self(vec![0; self.0.len()]);
         for (i, &w) in self.0.iter().enumerate() {
             let at = i + k / 64;

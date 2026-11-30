@@ -2,6 +2,10 @@
 
 The submitted Rust program compiles on Rust 1.96.0. Its original run prints a PASS message and then aborts at R-06. The corrected program produced 24 satisfying assignments and six affine contradictions. Independent reconstruction of the inputs and Lean replay cover every recorded size from 16 through 512. The attachment and its Rust block are preserved byte for byte. [Sheet](../preserved/ASI_NP_Sheet_008.md) · [Original Rust](../preserved/extracted/ASI_NP_Sheet_008.block1.original.rs) · [Corrected Rust](../rust/project_c_empirical_monolith.rs)
 
+## Rust suite and later proofs
+
+The follow-up rebuilds every saved Rust entry point, exercises three new sources, and relates the measurements to their Lean hypotheses. It also answers the Sheet 007 resolution-simulation question and gives exact counts for every finite connected graph charge system. [Rust results, proofs and raw evidence](SHEET008_RUST_RESULTS.md)
+
 ## What the seven gates establish
 
 | Gate | Result and remaining scope |

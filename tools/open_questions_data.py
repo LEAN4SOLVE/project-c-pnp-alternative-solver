@@ -278,21 +278,21 @@ FOLLOW_UPS = [
     (
         'JQ97',
         (
-            '9452,9453,9457,9601,9603,9604,9606,9610', 'Sheet 007', 'Q',
+            '9452,9453,9457,9601,9603,9604,9606,9610,10605,10607', 'Sheet 007', 'Q',
             'With b=m^16 and mu=2, can a uniform polynomial-bit-time algorithm construct and verify a polynomial-size cover of the base-spin box on every unsatisfiable instance, with rational lower bounds above 23/256 throughout each region using the fixed-spin Gibbs dual?',
             None, None,
-            's007_sat_iff_penalty; s155_local_certificate; s156_checked_refutation_iff; ClauseCover.pivot_pair_budget; s161_parity_regions',
-            'The clauses give at most m closed regions with explicit rational fixed multipliers. Sound and complete resolution traces and direct parity certificates prove coverage. A uniform polynomial-time global decision for arbitrary inputs remains open.',
+            's007_sat_iff_penalty; s155_local_certificate; s156_checked_refutation_iff; ClauseCover.pivot_pair_budget; s161_parity_regions; CoverSimulation.lower_bound_transfers; s173_charge_solvable',
+            'The clauses give at most m closed regions with explicit rational fixed multipliers. Sound and complete resolution traces and direct parity certificates prove coverage. Loose joins simulate in ordinary resolution with no extra derived lines. An odd graph charge has a separate parity certificate. Selecting and constructing sufficiently short certificates on arbitrary inputs is the remaining target.',
         ),
     ),
     (
         'JQ98',
         (
-            '10501,10502,10503,10504,10505', 'Sheet 008', 'Q',
+            '10501,10502,10503,10504,10505,10601,10602,10603,10604,10607', 'Sheet 008', 'Q',
             'Can a uniform deterministic algorithm choose parity reductions and branching variables in polynomial total bit time so that every 3-CNF yields either a checked satisfying assignment or an exhaustive set of restrictions whose zero affine-intersection counts it verifies within that same budget?',
             None, None,
-            's008_zero_iff_box_cover; s008_pair_witness; s008_independent_count; s008_partition_count',
-            'The restricted counters and positive pair certificate have exact semantics. Selecting and verifying the restrictions within a uniform worst-case budget is open.',
+            's008_zero_iff_box_cover; s008_pair_witness; s008_independent_count; s008_partition_count; ResidualDiagram.replay_exact; s170_equality_cut_width; s172_guard_count; s173_charge_count',
+            'The restricted counters and positive pair certificate have exact semantics. Guard cancellation and cubic parity extraction yield polynomial algorithms on specific families. Every accepted residual trace has exact semantics. A uniform polynomial total bit budget for selecting a representation and split order is still needed.',
         ),
     ),
 ]

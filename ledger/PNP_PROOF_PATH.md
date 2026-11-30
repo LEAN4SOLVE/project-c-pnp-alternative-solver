@@ -4,6 +4,12 @@ The most economical target we found is an efficiently optimizable outer relaxati
 
 A second route now has a constructive guarantee for restricted inputs. Joint parity rounding earns a precisely counted gain, and logarithmic covers allow exact branching. Extending the gain to a fixed fraction on every satisfiable output of the PCP reduction would suffice to decide SAT. [Layer 45 proof and limitations](LAYER45_REVIEW.md)
 
+## Constructive branch through certified residual formulas
+
+A checked residual diagram represents the truth value of every assignment to a mixed CNF and parity formula. With at most $W$ live residuals at each of $n$ levels, at most $2nW$ outgoing transitions require construction. On the explicit list and bit-set representations each restriction, comparison and lookup has a polynomial bit cost in the input size and index length. Guarded equality pairs have a bad order requiring $2^k$ states even though exact clause preprocessing recovers all $k$ equations in polynomial work. On cubic graph parity CNFs, read the four local forbidden patterns and use the incidence system. The charge sum decides consistency on connected graphs; every even-charge solution set has dimension $|E|-|V|+1$.
+
+This supplies multiple exact choices to JQ98. Its constructive target is a deterministic polynomial budget for choosing and composing such representations on **every** 3-CNF. Decision needs one satisfying witness or a checked exhaustive negative result. Counting every solution is a stronger optional output available on the structured families. [Rust and Lean results](SHEET008_RUST_RESULTS.md)
+
 ## 1. The decision gap
 
 Let a clause have three distinct variables and let the Boolean variables take spin values in `{-1,+1}`. Take the convex hull of the degree-at-most-three spin monomials evaluated at every Boolean assignment. For a formula with $m$ clauses, project this hull to the monomials appearing in the objective. Fix the constant monomial at one and deduplicate the other coordinates. Call the resulting polytope $K$, its dimension $d$, and the affine clause objective $E$.

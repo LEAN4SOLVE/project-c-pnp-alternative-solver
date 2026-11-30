@@ -1,0 +1,27 @@
+check_group_b 0 Layered CNF: degree at most three and exact escape radius N/3 checked through 15 variables.
+Guard escape radius n-1 checked against every assignment for n=4 through n=10.
+p=1/8, E=1813/512, best three-coordinate drop=701/512
+p=1/128, E=2532253/2097152, best three-coordinate drop=271901/2097152
+p=1/4096, E=69172228125/68719476736, best three-coordinate drop=284999709/68719476736
+p=1/1048576, E=1152951191361028125/1152921504606846976, best three-coordinate drop=18691643146269/1152921504606846976
+Degree-two fixture: eight distinct supports, twelve balanced variables, satisfying corner and axis energy verified.
+Pure-cover schedule: exact gains and two-pin completion checked at all 81 grid starts.
+check_layer45 0 Layer 45: 45359 bytes, 166 reference occurrences, 67 canonical ledger rows, 40 preview slots, 15 offered proofs.
+check_layer45_round 0 Exact pin thresholds checked through 64 blocks
+35873 packing comparisons passed
+9724 binary and 768 ternary decision comparisons plus a budget check passed
+1024 affine truth-table comparisons and the repeated-variable and empty-clause check passed
+check_sheet003 0 20 submitted signatures match, 31 distinct claims have ledger rows.
+check_sheet004 0 Sheet 004 verified: 49,313 bytes, 43 tagged occurrences, 32 claim IDs, 10 BA answers, 20 exact statements, two proof-line repairs.
+check_sheet006 0 Sheet 006 verified: 46,301 bytes, 41 occurrences, 36 distinct tags, 20 source propositions, 62 ledger rows.
+check_sheet006_solver 0 1953 exhaustive/random optimum comparisons; 5 connected cycle families through 256 cycles; 9 dense width checks; 776 rank-duality order checks; bounded-error decisions, dense parity and budget refusal passed.
+check_sheet007 0 Sheet 007 verified: 43,188 bytes, 22 occurrences, 13 distinct tags, 20 offers, 10 gates citing 89 distinct handles, 52 ledger rows.
+check_sheet007_cover 0 256 exact-three formulas checked on the complete {-1,0,1} grid.
+Parity replay: odd and even charges at four graph sizes; largest 192 variables, 512 clauses, 128 blocks.
+Closed-interval Diophantine solver: 15120 exhaustive comparisons and two boundary cases.
+2048 exhaustive formulas; 400 seeded formulas; 256-link family: 518 exact-3 clauses, 1027 proof steps, {'max_width': 3, 'pairs': 2061, 'pivots': 258}
+check_sheet007_solver 0 352 exponential enclosures; five analytic minima; exact parity stationary witness; budget exhaustion; four shared-coordinate instances through 40 clauses (22 updates maximum); 905 independent gradient enclosures.
+check_sheet008 0 120 named project theorems, 42 distinct direct gate citations, 7 gate rows, 3 receipt templates and 3 assigned tasks checked
+check_sonnet_recovery 0 Sonnet recovery verified: nine source files, 116 declarations, all 116 received ledger IDs and their original handles.
+check_asi_matches 0 514 claim occurrences, 211 matching theorem signatures (183 distinct), 100 answer locations
+replay_sheet008 0 30 independent input reconstructions, 14598 concrete clause checks, 351 parity rows

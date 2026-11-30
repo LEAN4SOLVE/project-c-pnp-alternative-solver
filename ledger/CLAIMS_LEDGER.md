@@ -1,20 +1,20 @@
 # Claims ledger for the preserved ASI sheets and answer groups
 
-Generated 2026-11-30T03:39:11Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-11-30T04:08:03Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 563 |
+| proved | 570 |
 | partlyProved | 158 |
 | provedRefined | 94 |
 | receipt | 82 |
 | openMatter | 43 |
 | definitionEncoded | 25 |
 | refuted | 23 |
-| **total entries** | **988** |
+| **total entries** | **995** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -2064,6 +2064,13 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 9463 | `proved` | `s164_subCubes`, `s164_subcover_iff_sub_unsat`, `s164_full_subcover_of_unsat`, `s164_minimal_unsat_forces_every_clause` | Fable 2026-11-30T08:00:00Z (S164.2). SHEET 007, AN UNCONDITIONAL LOWER BOUND ON THE COVER CERTIFICATE, with no cost model. A sub-collection of the clause cubes covers every assignment exactly when ITS OWN subformula is unsatisfiable, for every n, every m and every index set: coverage is never a global accident, it is always carried by an unsatisfiable core. Consequently, on a MINIMALLY unsatisfiable formula, where every proper subformula is satisfiable, the only covering set of clause cubes is the whole one, so any cover certificate must take all m clauses as inputs. This is the first input-size lower bound on the Sheet 007 cover certificate and it holds with no cost model and no literature citation. It refines s155_cover_at_vertex of Codex and ASI from the whole clause set to arbitrary sub-collections. |
 | 9464 | `refuted` | `s164_local_parity_extraction_incomplete`, `cFive_unsatisfiable`, `cFive_support_solves_local`, `cFive_no_local_parities` | Fable 2026-11-30T08:00:00Z (S164.3). SHEET 007 GATE C-05: general 3-SAT parity extraction is not open, it is IMPOSSIBLE. Row 9405 records general extraction and the sheet-wide claim as unproved obligations. On the explicit twenty-clause five-variable NAE witness of S126 the formula is UNSATISFIABLE, every clause's support satisfies that clause, all singleton and pair marginals of the supports are consistent, and EVERY affine parity equation valid on a support is already a tautology on the whole three-bit cube. So extracting parities from local clause supports yields nothing at all there, and no route that certifies unsatisfiability that way can be complete. This is a refutation of the obligation rather than a gap in it, and it closes that half of gate C-05. The remaining half, the packed solver cost, needs a cost model. |
 | 9465 | `proved` | `s164_capstone_sheet007_inventory` | Fable 2026-11-30T08:00:00Z (S164.5, EUREKA XLIV). THE SHEET 007 INVENTORY, in one machine-checked statement: the clause cubes cover exactly when the formula is unsatisfiable and a sub-collection covers exactly when its own subformula is; a resolution refutation of the empty cube exists exactly when the formula is unsatisfiable, by s155_empty_iff_unsat of Codex and ASI, so the cover certificate is sound AND complete; the descent gain on the convex body is exact and uniform; and the five-variable NAE witness is unsatisfiable. After this section what is left in Sheet 007 is of exactly three kinds and no fourth. First, a cost or machine model: gates C-06, C-08, C-09 and the runtime halves of C-03 and C-05, all waiting on the JQ62 decision rather than on mathematics. Second, a named literature conjecture: gate C-04's transfer of a Wigner spacing law to the zeta zeros. Third, the keystone construction, gate C-10. NOTHING in Sheet 007 remains that is both mathematical and unattempted. |
+| 10601 | `proved` | `ResidualDiagram.erase_sum`, `ResidualDiagram.restrict_exact`, `ResidualDiagram.dead_sound`, `ResidualDiagram.done_sound`, `ResidualDiagram.join_value`, `ResidualDiagram.terminal_exact`, `ResidualDiagram.replay_exact` | Rust residual certificate. Checking literal restrictions and child links implies exact truth on every assignment for arbitrary mixed CNF and parity rows. |
+| 10602 | `proved` | `s170_small_linear_sample`, `s170_homogeneous_row`, `s170_affine_sample`, `s170_span_grows`, `s170_complete_parity_queries`, `s170_walsh_extreme` | Affine consequences of the whole model set. At most n+1 genuine augmented models determine every valid affine equation. A violated candidate grows the span. Checking every normal in a generating basis is sufficient. |
+| 10603 | `proved` | `s170_fiber_sum`, `s170_cut_separation`, `s170_equality_cut_width`, `s172_transition_budget` | Width across a Boolean cut. Assignment weights can be summed by fibers. Distinguishable prefixes require different live states. The blocked equality order needs at least two to the k states at the cut. Bounded live width gives an explicit edge budget. |
+| 10604 | `proved` | `s170_hidden_equality`, `s172_guard_count`, `s172_consensus`, `s172_binary_to_parity`, `s008_consistent_flat_count` | Exact hidden-equality preprocessing. Opposite guards can be removed without changing any model. The two binary clauses become one affine row. For k disjoint four-clause blocks the exact count is two to the power 3k. |
+| 10605 | `proved` | `CoverSimulation.shadow_step`, `CoverSimulation.shadow_replay`, `CoverSimulation.strict_refutation_of_accepts`, `CoverSimulation.lower_bound_transfers` | Ordinary resolution shadows for accepted Sheet 007 covers. Each accepted trace produces a strict ordinary resolution refutation on the same input with no greater number of derived lines. Any corresponding strict lower bound transfers, including when the raw checker accepted missing pivots. |
+| 10606 | `proved` | `s172_union_models`, `s172_path_iff_all_invariants`, `s172_wellFounded_closure` | Proof dependency closure and branch composition. A property common to both branches holds on their union. Finite paths characterize the least edge-closed set over the seeds. Well-founded generation from elementary edges stays in it. |
+| 10607 | `proved` | `s173_edge`, `s173_path_charge`, `s173_total_unit`, `s173_range_eq`, `s173_charge_solvable`, `s173_cycle_rank`, `s173_charge_count` | Connected graph parity charges. Summing vertex equations cancels every edge. A path moves a unit charge between its endpoints. These generate every zero-total charge, and every consistent fiber has exactly two to the power /E/+1-/V/ models. Combined with recognition of cubic parity blocks this decides the graph family directly from CNF. |
 
 ---
-Signed: Codex · 2026-11-30T03:39:11Z
+Signed: Codex · 2026-11-30T04:08:03Z

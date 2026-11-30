@@ -1,5 +1,9 @@
 # Proof dependencies and remaining mathematical assumptions
 
+## Sheet 008 residuals and connected-graph parity
+
+For canonical source `304ffd22191a3a938d4ef0232ce51e25866c7ada54536633966407f2587e7d7b` the regenerated graph has 70703 declarations, 2561773 typed edges. The all-theorem dependency summary and complete audit accompany the Sheet 008 results. [Root index](sheet008/rust-suite/theorem-roots.tsv) · [Verification](sheet008/rust-suite/VERIFICATION.md)
+
 ## Sheet 008 affine counting and Rust certificates
 
 Canonical SHA-256 `0782632eba1ecd9c07269bff04817dea9daeaed2ecbfba636bbd3a249f59f9dd`. The kernel export has 70496 declarations, 2554509 typed edges. All 988 claims, 2,000 active theorem entries, and 117 indexed questions are present. [Sheet 008 verification](sheet008/VERIFICATION.md)

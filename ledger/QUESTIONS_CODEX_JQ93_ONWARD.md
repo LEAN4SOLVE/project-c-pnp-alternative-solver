@@ -35,3 +35,5 @@ A valid cover would separate every unsatisfiable instance from the satisfying li
 **JQ98.** Can a uniform deterministic algorithm choose parity reductions and branching variables in polynomial total bit time so that every 3-CNF yields either a checked satisfying assignment or an exhaustive set of restrictions whose zero affine-intersection counts it verifies within that same budget?
 
 A positive answer supplies a decision algorithm. A lower bound for this proof system would locate a limit of the proposed method. Exact counts on arbitrary satisfiable formulas are unnecessary for this decision target. [Proofs and experiments](SHEET008_REVIEW.md)
+
+**JQ97/JQ98 update.** A subclause simulation now transfers ordinary resolution line lower bounds to every accepted raw cover trace. Complete cubic parity blocks instead admit direct algebraic decisions. Guard cancellation, global parity witnesses, and checked residual diagrams supply additional routes. A procedure must still choose its route and control total construction cost on arbitrary formulas. [Proofs, results and scope](SHEET008_RUST_RESULTS.md)
