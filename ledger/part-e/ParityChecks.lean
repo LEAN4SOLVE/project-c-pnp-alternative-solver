@@ -241,6 +241,109 @@ theorem corr_image {n : ℕ} (Q : Fin n → Fin n → ℝ) :
     refine ⟨_,⟨w,hw,rfl⟩,?_⟩
     intro i j; rw [he,map_sum]; simp [map_smul,corr_vertex,smul_eq_mul]
 
+section TripleCover
+variable {E : Type*}
+
+/-- Number of selected triples that contain a given ground element. -/
+def coverDegree {n : ℕ} (edge : E → Finset (Fin n)) (selected : Finset E) (v : Fin n) : ℕ :=
+  ∑ e ∈ selected, if v ∈ edge e then 1 else 0
+
+theorem cover_degree_sum {n : ℕ} (edge : E → Finset (Fin n)) (selected : Finset E)
+    (width : ∀ e ∈ selected,(edge e).card=3) :
+    ∑ v, coverDegree edge selected v = 3*selected.card := by
+  classical
+  unfold coverDegree
+  rw [Finset.sum_comm]
+  simp [Nat.mul_comm]
+  calc
+    _ = ∑ _e ∈ selected, (3:ℕ) := Finset.sum_congr rfl width
+    _ = selected.card*3 := by simp
+
+/-- With all 3k ring rows selected, parity requires odd cover degree on
+    every original vertex. The weight threshold allows at most k old triples. -/
+theorem exact_cover_iff_odd_budget {k n : ℕ} (size : n=3*k) (edge : E → Finset (Fin n))
+    (selected : Finset E) (width : ∀ e ∈ selected,(edge e).card=3) :
+    (∀ v,coverDegree edge selected v=1) ↔
+      (∀ v,Odd (coverDegree edge selected v)) ∧ selected.card≤k := by
+  subst n
+  have mass := cover_degree_sum edge selected width
+  constructor
+  · intro exactCover
+    simp [exactCover] at mass
+    exact ⟨fun v => by rw [exactCover]; decide,by omega⟩
+  · rintro ⟨odd,budget⟩ v
+    have lower (i : Fin (3*k)) : 1 ≤ coverDegree edge selected i := by
+      obtain ⟨u,hu⟩ := odd i; omega
+    by_contra h
+    have bad : 1 < coverDegree edge selected v := by have := lower v; omega
+    have lt := Finset.sum_lt_sum (s := (Finset.univ : Finset (Fin (3*k))))
+      (f := fun _ => (1:ℕ)) (g := coverDegree edge selected)
+      (fun i _ => lower i) ⟨v,Finset.mem_univ _,bad⟩
+    simp at lt; omega
+
+/-- At a private ring vertex the two incident selected bits must agree.
+    Propagation from the marked first row forces the whole ring. -/
+theorem marker_propagates {n : ℕ} (selected : Fin (n+1) → Bool)
+    (first : selected 0=true) (link : ∀ i : Fin n,selected i.castSucc=selected i.succ) :
+    ∀ i,selected i=true :=
+  Fin.induction first (fun i ih => (link i).symm.trans ih)
+
+/-- Costs in units of 1/(4k+1). A wrong sign already costs 8k. Every
+    nonempty inconsistent dependency on listed triples contains at least two terms. -/
+theorem cheap_cycle_iff {k cheap wrong : ℕ} (hk : 1≤k) (two : 2≤cheap+wrong) :
+    2*cheap+(8*k)*wrong < 2*(4*k+1) ↔ wrong=0 ∧ cheap≤4*k := by
+  constructor
+  · intro h
+    have noWrong : wrong=0 := by
+      by_contra nonzero
+      by_cases one : wrong=1
+      · subst wrong; simp at h; omega
+      have big := Nat.mul_le_mul_left (8*k) (show 2≤wrong by omega)
+      omega
+    subst wrong; simp at h; exact ⟨rfl, by omega⟩
+  · rintro ⟨rfl, lengthBound⟩; simp; omega
+
+theorem even_next_iff (d : ℕ) : Even (d+1) ↔ Odd d := by
+  constructor
+  · rintro ⟨i,hi⟩; exact ⟨i-1,by omega⟩
+  · rintro ⟨i,hi⟩; exact ⟨i+1,by omega⟩
+
+/-- Preferred-sign separation on the actual marked ring. Its private vertices
+    have consecutive ring incidences (including the closing incidence). Each
+    primary vertex reads its old triple degree plus its unique feeder bit. -/
+theorem exact_cover_iff_marked_ring {k n : ℕ} (size : n+1=3*k)
+    (edge : E → Finset (Fin (n+1))) (width : ∀ e,(edge e).card=3) :
+    (∃ s : Finset E, ∀ v,coverDegree edge s v=1) ↔
+    ∃ (s : Finset E) (f : Fin (n+1) → Bool),
+      f 0=true ∧ (∀ i : Fin n, Even ((f i.castSucc).toNat+(f i.succ).toNat)) ∧
+      Even ((f (Fin.last n)).toNat+(f 0).toNat) ∧
+      (∀ v,Even (coverDegree edge s v+(f v).toNat)) ∧
+      2*((Finset.univ.filter (fun v => f v=true)).card+s.card)<2*(4*k+1) := by
+  have rule (s : Finset E) := exact_cover_iff_odd_budget size edge s (fun e _ => width e)
+  constructor
+  · rintro ⟨s,hs⟩
+    have budget := ((rule s).1 hs).2
+    refine ⟨s,fun _ => true,rfl,fun _ => ⟨1,rfl⟩,⟨1,rfl⟩,?_,?_⟩
+    · intro v; rw [hs]; exact ⟨1,rfl⟩
+    · simp; omega
+  · rintro ⟨s,f,marked,adjacent,_,ground,cost⟩
+    have same (a b : Bool) (even : Even (a.toNat+b.toNat)) : a=b := by
+      cases a <;> cases b <;> simp_all
+    have forced := marker_propagates f marked (fun i => same _ _ (adjacent i))
+    refine ⟨s,(rule s).2 ⟨?_,?_⟩⟩
+    · intro v; apply (even_next_iff _).1; simpa [forced] using ground v
+    · simp [forced] at cost; omega
+
+/-- Coefficient of a point failing h+1 clauses in the order-three
+    inclusion-exclusion lower bound. The zero-failure coefficient is one. -/
+theorem triple_bonferroni_atom (h : ℕ) :
+    1-((h:ℤ)+1)+((h+1).choose 2:ℤ)-((h+1).choose 3:ℤ) = -(h.choose 3:ℤ) := by
+  rw [Nat.choose_succ_succ, Nat.choose_succ_succ, Nat.choose_one_right]
+  push_cast
+  ring
+
+end TripleCover
+
 end PartE
 
 #print axioms PartE.block_identity
@@ -265,3 +368,10 @@ end PartE
 #print axioms PartE.canonical_blocks_unit_gap
 #print axioms PartE.corr_vertex
 #print axioms PartE.corr_image
+#print axioms PartE.cover_degree_sum
+#print axioms PartE.exact_cover_iff_odd_budget
+#print axioms PartE.marker_propagates
+#print axioms PartE.cheap_cycle_iff
+#print axioms PartE.exact_cover_iff_marked_ring
+#print axioms PartE.even_next_iff
+#print axioms PartE.triple_bonferroni_atom

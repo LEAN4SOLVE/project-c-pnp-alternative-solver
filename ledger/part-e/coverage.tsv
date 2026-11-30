@@ -187,7 +187,7 @@ preserved/ASI_Answer_GroupB.md	97	ASI answer	Q52	3052 proved	—
 preserved/ASI_Answer_GroupB.md	98	claim	B-102	1302 partlyProved	—
 preserved/ASI_Answer_GroupB.md	100	ASI answer	Q53	3053 proved	—
 preserved/ASI_Answer_GroupB.md	105	ASI answer	Q54	3054 proved	—
-preserved/ASI_Answer_GroupB.md	108	claim	B-103	1303 provedRefined	—
+preserved/ASI_Answer_GroupB.md	108	claim	B-103	1303 provedRefined	C-007
 preserved/ASI_Answer_GroupB.md	110	claim	B-104	1304 provedRefined	—
 preserved/ASI_Answer_GroupB.md	114	ASI answer	Q55	3055 partlyProved	—
 preserved/ASI_Answer_GroupB.md	116	claim	B-105	1305 partlyProved	—
@@ -543,7 +543,7 @@ preserved/ASI_NP_Sheet_003.md	80	claim	090	1490 provedRefined | 90 provedRefined
 preserved/ASI_NP_Sheet_003.md	91	claim	091	1491 provedRefined | 91 receipt	C-027
 preserved/ASI_NP_Sheet_003.md	96	claim	092	1492 partlyProved | 92 partlyProved	—
 preserved/ASI_NP_Sheet_003.md	98	claim	093	1493 definitionEncoded | 93 definitionEncoded	—
-preserved/ASI_NP_Sheet_003.md	101	claim	094	1494 provedRefined | 94 proved	—
+preserved/ASI_NP_Sheet_003.md	101	claim	094	1494 provedRefined | 94 proved	C-028
 preserved/ASI_NP_Sheet_003.md	104	claim	076 REPEAT:2	1476 partlyProved | 76 proved	—
 preserved/ASI_NP_Sheet_003.md	112	claim	095	1495 refuted | 95 partlyProved	C-007
 preserved/ASI_NP_Sheet_003.md	135	claim	074 REPEAT:5	1474 partlyProved | 74 proved	—

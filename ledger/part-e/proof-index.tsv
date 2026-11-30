@@ -21,3 +21,10 @@ PartE.canonical_blocks_identity	ParityChecks.lean	182	9473,9474	four canonical s
 PartE.canonical_blocks_unit_gap	ParityChecks.lean	204	9473,9474	four canonical slot columns, coefficient cancellation and the canonical formula identity
 PartE.corr_vertex	ParityChecks.lean	223	2046,2050	exact projection of the full moment body onto the correlation polytope
 PartE.corr_image	ParityChecks.lean	232	2046,2050	exact projection of the full moment body onto the correlation polytope
+PartE.cover_degree_sum	ParityChecks.lean	251	9472,9473	listed-triple separation and marked exact-cover reduction
+PartE.exact_cover_iff_odd_budget	ParityChecks.lean	264	9472,9473	listed-triple separation and marked exact-cover reduction
+PartE.marker_propagates	ParityChecks.lean	286	9472,9473	listed-triple separation and marked exact-cover reduction
+PartE.cheap_cycle_iff	ParityChecks.lean	293	9472,9473	listed-triple separation and marked exact-cover reduction
+PartE.even_next_iff	ParityChecks.lean	306	9472,9473	listed-triple separation and marked exact-cover reduction
+PartE.exact_cover_iff_marked_ring	ParityChecks.lean	314	9472,9473	listed-triple separation and marked exact-cover reduction
+PartE.triple_bonferroni_atom	ParityChecks.lean	339	10501	order-three affine intersection counting

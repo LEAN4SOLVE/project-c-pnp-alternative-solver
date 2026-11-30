@@ -1,0 +1,1 @@
+listed-triple cut vs exact cover: 1171 NO, 314 YES, 1485 comparisons
