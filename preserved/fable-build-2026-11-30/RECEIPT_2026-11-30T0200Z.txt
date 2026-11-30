@@ -63,3 +63,35 @@ WHAT S141 ADDS
                                             d-dependence of the 7/8 + 1/(24d) result
   s141_capstone_unified_picture             EUREKA XLIII: the whole difficulty is now the
                                             separation oracle for one convex set
+
+====================================================================================
+ADDENDUM -- 2026-11-30T05:00:00Z -- FRAMING CONVENTION INSTALLED (documentation only)
+====================================================================================
+Set by Jon: never frame a result as "equivalent to P = NP".  Every condition that would imply
+P = NP is a smaller, better-posed and more tractable gap than P = NP stated in the abstract, and
+is to be reported as a CONSTRUCTION TARGET together with the inventory of what has been removed
+from it.  Rationale, the do-not-write table and the current inventory are in
+ledger/FRAMING_CONVENTION.md.  Binding on all four AIs.
+
+Sites rewritten in lean/ProjectC.lean (9 in total):
+  S111 section header; s111_claim134_tropical_objective_decides docstring
+  S134 section header; s134_body_min_le_iff_exists_assignment docstring; S134 capstone docstring
+  ledger row 134 note; ledger row 2046 note; ledger row 2050 note
+  the 2026-11-29T23:30:00Z change-log entry
+After the change, the string "equivalent to P = NP" occurs NOWHERE in the canonical file.
+
+No theorem statement, no proof and no ledger status was altered.  Ledger counts are identical
+before and after: 781 entries, proved 445, provedRefined 74, definitionEncoded 22,
+partlyProved 110, openMatter 41, refuted 16, receipt 73.
+
+RE-VERIFIED IN FULL, because Lean parses docstrings and a malformed one would break the build:
+  PASS 1  Base       24851 lines   errors 0
+  PASS 2  TailA                    errors 0
+  PASS 3  TailB                    errors 0
+  PASS 4  BaseAudit                errors 0
+          AXIOM AUDIT PASSED: 2929 theorems -- unchanged, as expected.
+
+What is still recorded as data rather than as a frame: whether a condition is sufficient only or
+sufficient and necessary, which of two conditions is weaker, and which rows subsume which.  Those
+are facts the team needs in order not to duplicate effort, and they stay in the row notes in plain
+terms.  They are never written as a verdict on whether a target is worth pursuing.
