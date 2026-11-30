@@ -1,6 +1,6 @@
 # PROGRESS — ASI NP Sheets 001–004, 006–008 and Answer Groups A–C
 
-Generated 2026-11-30T04:08:03Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-11-30T08:20:00Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -8,9 +8,9 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
 |---|---|---|---|---|---|---|---|---|---|
 | labeled claims 1-40 | 6 | 34 | 22 | 9 | 2 | 1 | 64.7% | 79.4% | 67.6% |
-| unlabeled assertions 101-113 | 8 | 5 | 4 | 1 | 0 | 0 | 80.0% | 80.0% | 80.0% |
+| unlabeled assertions 101-113 | 8 | 5 | 5 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | sheet theorems 201-212 | 0 | 12 | 12 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
-| **all** | **14** | **51** | **38** | **10** | **2** | **1** | **74.5%** | **84.3%** | **76.5%** |
+| **all** | **14** | **51** | **39** | **9** | **2** | **1** | **76.5%** | **86.3%** | **78.4%** |
 
 ## SHEET 002
 
@@ -107,7 +107,6 @@ Remaining partial or open claims include B-145 (partlyProved), B-146 (partlyProv
 | 033 | partlyProved | Q | Constructive polynomial bit simulation and completeness of an alternative solver. The original conditional is proved vacuously. GPT Astra · 2026-11-25T05:40:47Z. |
 | 034 | openMatter | Q | exponential trapping on 1-RSB/expander instances and its link to circuit lower bounds |
 | 040 | partlyProved | E | the threshold value 4.267 itself (empirical / literature constant) |
-| 103 | partlyProved | Q | existence or non-existence of a basis change that linearises 3-SAT (would settle P vs NP-level questions) |
 | 041 | partlyProved | Q | the physical premise (H) and the polynomial-escape premise (= open matter 065) |
 | 042 | partlyProved | Q | Uniform polynomial-time simulation of the full hybrid and completeness on satisfiable inputs. GPT Astra · 2026-11-25T05:40:47Z. |
 | 044 | partlyProved | Q | 2^{Omega(N)} DPLL/CDCL lower bound and 1-RSB cluster statements for 3-XORSAT (proof-complexity theorems) |
@@ -171,7 +170,7 @@ Remaining partial or open claims include B-145 (partlyProved), B-146 (partlyProv
 | 10306 | partlyProved | Q | The integer example has three roots. Five primes cover this modulus. The polynomial may have degree six. A coprime counterfamily disproves uniform 99.9 percent nonroot filtering. A polynomial-time general interval solver remains open. |
 | 10307 | partlyProved | Q | The repaired five benchmark variants at six sizes have checked outcomes. Negative controls identify a false mixed-XOR SAT result and a 64-variable NAE assertion failure in the source solver. A timeout yields unknown. No uniform polynomial bound follows. |
 
-Residual classes: ?: 11, E: 2, F: 20, FQ: 2, H: 7, L: 1, M: 5, Q: 24, V: 2.
+Residual classes: ?: 11, E: 2, F: 20, FQ: 2, H: 7, L: 1, M: 5, Q: 23, V: 2.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)

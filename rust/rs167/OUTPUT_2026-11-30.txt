@@ -1,0 +1,18 @@
+rs167 -- Fable 2026-11-30T07:25Z. Margin of (clause-local + parity cut) on Tseitin.
+
+family      V  vars  claus   cutlen  cut valid   min energy  with cut
+K4          4     6     16        4    yes/odd     0.000000  1.000000
+prism       6     9     24        6    yes/odd     0.000000  1.000000
+circ4       4     6     16        4    yes/odd     0.000000  1.000000
+circ6       6     9     24        6    yes/odd     0.000000  1.000000
+circ8       8    12     32        8    yes/odd     0.000000  1.000000
+circ10     10    15     40       10    yes/odd     0.000000  1.000000
+circ12     12    18     48       12    yes/odd     0.000000  1.000000
+circ16     16    24     64       16    yes/odd     0.000000  1.000000
+circ20     20    30     80       20    yes/odd     0.000000  1.000000
+
+control, even total charge (satisfiable):
+  K4       r=4 validAsCut=false targetsOdd=false min=Some(0.0) minWithCut=Some(1.0)
+  prism    r=6 validAsCut=false targetsOdd=false min=Some(0.0) minWithCut=Some(1.0)
+  circ4    r=4 validAsCut=false targetsOdd=false min=Some(0.0) minWithCut=Some(1.0)
+  circ6    r=6 validAsCut=false targetsOdd=false min=Some(0.0) minWithCut=Some(1.0)

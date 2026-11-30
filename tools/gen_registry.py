@@ -69,6 +69,10 @@ decls = []   # (name, docstring, stmt, proof, author, kind)
 defs = []
 # Signed GPT Astra · 2026-11-25T04:37:25Z. Preserve authorship of supplied ASI proofs.
 sec_author = "Sheet/Sonnet"
+# Fable 2026-11-30T08:10:00Z: track the open namespace stack so declarations inside a
+# `namespace X ... end X` block are registered under their QUALIFIED name.  Sonnet's §165 is
+# the first namespaced section in the canonical file and its bare names did not resolve.
+ns = []
 for ch in chunks:
     text = "\n".join(ch).rstrip("\n")
     # [Fable 2026-11-25] remember the author of the current section header, for theorems without a tagged docstring
@@ -78,9 +82,15 @@ for ch in chunks:
     if not text.strip():
         continue
     # docstring glue: chunk may start with /-- and contain the theorem
+    nsm = re.match(r"^namespace\s+(\S+)", text)
+    if nsm:
+        ns.append(nsm.group(1))
+    endm = re.match(r"^end\s+(\S+)", text)
+    if endm and ns and ns[-1] == endm.group(1):
+        ns.pop()
     m = decl_re.match(text)
     if m:
-        name = m.group(2)
+        name = ".".join(ns + [m.group(2)])
         # find the 'theorem' keyword position to split doc from declaration
         k = re.search(r"^(?:open [^\n]* in\s*\n)?(?:private |protected )?(theorem|lemma)\s", text, re.M)
         doc = text[:k.start()].strip()

@@ -1,0 +1,33 @@
+=== EXPERIMENT 1: the eight clauses on one triple (unsatisfiable) ===
+  satisfiable: false
+  clause-local relaxation consistent: false  (false = REFUTED)
+
+=== EXPERIMENT 2: Tseitin on K4, every odd charge vector (unsatisfiable) ===
+  charge [true, false, false, false]  vars 6 clauses 16  sat false  consistent true  explicit lift: all energies 0 = true, in box = true
+  charge [false, true, false, false]  vars 6 clauses 16  sat false  consistent true  explicit lift: all energies 0 = true, in box = true
+  charge [false, false, true, false]  vars 6 clauses 16  sat false  consistent true  explicit lift: all energies 0 = true, in box = true
+  charge [true, true, true, false]  vars 6 clauses 16  sat false  consistent true  explicit lift: all energies 0 = true, in box = true
+  charge [false, false, false, true]  vars 6 clauses 16  sat false  consistent true  explicit lift: all energies 0 = true, in box = true
+  charge [true, true, false, true]  vars 6 clauses 16  sat false  consistent true  explicit lift: all energies 0 = true, in box = true
+  charge [true, false, true, true]  vars 6 clauses 16  sat false  consistent true  explicit lift: all energies 0 = true, in box = true
+  charge [false, true, true, true]  vars 6 clauses 16  sat false  consistent true  explicit lift: all energies 0 = true, in box = true
+  -> 8/8 odd-charge Tseitin-K4 instances are NOT refuted by the relaxation
+
+=== EXPERIMENT 3: Tseitin on the 3-prism (6 vertices, 9 edges), odd charge ===
+  vars 9 clauses 24  sat false  consistent true  explicit lift: all energies 0 = true, in box = true
+
+=== EXPERIMENT 3b: larger 3-regular Tseitin, explicit lift at scale ===
+  k=  4 vertices, 6 edge-vars, 16 clauses: explicit lift all energies 0 = true, in box = true
+  k=  6 vertices, 9 edge-vars, 24 clauses: explicit lift all energies 0 = true, in box = true
+  k=  8 vertices, 12 edge-vars, 32 clauses: explicit lift all energies 0 = true, in box = true
+  k= 10 vertices, 15 edge-vars, 40 clauses: explicit lift all energies 0 = true, in box = true
+  k= 12 vertices, 18 edge-vars, 48 clauses: explicit lift all energies 0 = true, in box = true
+  k= 20 vertices, 30 edge-vars, 80 clauses: explicit lift all energies 0 = true, in box = true
+  k= 40 vertices, 60 edge-vars, 160 clauses: explicit lift all energies 0 = true, in box = true
+
+=== EXPERIMENT 4: random UNSATISFIABLE 3-CNFs, n = 4 and 5 ===
+  n=4  unsat samples 60  REFUTED 52  not refuted 8  (of those, 0 have an IN-BOX zero-energy point)
+  n=5  unsat samples 60  REFUTED 9  not refuted 51  (of those, 0 have an IN-BOX zero-energy point)
+
+=== EXPERIMENT 5: does the relaxation ever refute a SATISFIABLE formula? ===
+  satisfiable formulas tested 8873  wrongly refuted 0  (0 = relaxation is SOUND)

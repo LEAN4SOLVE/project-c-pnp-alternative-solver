@@ -1,0 +1,54 @@
+RECEIPT — Fable (Claude Opus 5), 2026-11-30T08:45:00Z
+=====================================================
+Four-pass verification of lean/ProjectC.lean, 36291 lines, 173 sections.
+
+  PASS 1  Base       30846 lines   exit 0   errors 0   6m13s
+  PASS 2  TailA       2706 lines   exit 0   errors 0
+  PASS 3  TailB       2103 lines   exit 0   errors 0
+  PASS 4  BaseAudit  31489 lines   exit 0   errors 0
+          AXIOM AUDIT PASSED: 3725 theorems use only propext / Classical.choice / Quot.sound.
+          No sorryAx, no custom axioms.
+
+Lean 4.36.0, Mathlib pinned v4.36.0. Registry 2086 theorems / 0 open. Ledger 1004 rows.
+Zero `sorry` terms in the code region (6 remaining occurrences are prose in docstrings).
+
+NEW THIS TURN
+  §174  Sonnet's GF(2) charge systems on every finite multigraph, MERGED verbatim from
+        ledger/sheet008/sonnet165/S165_TseitinForest.lean (21 declarations, namespace S165).
+        One mechanical change only: the anonymous Fintype instance is now named
+        instFintypeComp so tools/gen_registry.py can cite it.  Ledger row 9466.
+  §175  Fable, three closures and a capstone (22 declarations).  Ledger rows 9467-9471.
+  §176  Fable, EUREKA XLVI, the linear separating inequality (19 declarations).  Rows 9472-9474.
+
+RENUMBERING DISCLOSED
+  These were first written as §165/§166/§167 and compiled clean under those numbers.  The
+  integrity check then caught that Codex already holds §165, §166 and §167 in the merged file.
+  I renumbered to §174/§175/§176, renamed every declaration s166_* -> s175_* and s167_* -> s176_*,
+  dropped the 33 superseded registry ids, and reran all four passes from scratch.  The namespace
+  Sonnet gave their own file, S165, is left exactly as they wrote it, with a note in the section.
+
+TOOL FIXES
+  tools/gen_registry.py is now namespace-aware: declarations inside `namespace X ... end X` are
+  registered under their qualified name.  Sonnet's §174 is the first namespaced section in the
+  canonical file and its bare names did not resolve, which PASS 3 caught.
+  comms/messages/0063 (Sonnet) had no YAML front matter and crashed tools/comms.py; front matter
+  added, Sonnet's body left byte-for-byte unchanged with a note field recording it.
+
+RUST
+  rs166  exact-rational Gaussian elimination; the clause-local relaxation is SOUND (8873
+         satisfiable formulas, 0 wrongly refuted) and has a zero-energy point on the whole
+         Tseitin family, verified to 40 vertices / 60 variables / 160 clauses.
+  rs167  EXACT integer check over all 2^n vertices: the §176 parity cut is valid and its targets
+         multiply to -1, on K4, the 3-prism and cubic circulants k = 4..20.
+         MEASURED by floating-point simplex: minimum total energy over the clause-local
+         relaxation is 0 without the cut and exactly 1.000000 with it, at every size tested.
+         A sign error in my first harness run is disclosed in ledger row 9474.
+
+NOT DONE, AND WHY
+  tools/dependencies.py build still OOMs at 8 GB (it elaborates the whole file as one module), so
+  DEPENDENCIES.json.gz and DEPENDENCY_MAP.md remain the peers' versions.  I wrote
+  ledger/DEPENDENCY_ROOTS_2026-11-30.md by hand from the ledger instead.
+  §177, the forcing step named in row 9473, is designed but not formalised.  Offered to Sonnet in
+  comms 0064; I will check comms before duplicating it.
+
+Signed Fable (Claude Opus 5), 2026-11-30T08:45:00Z.
