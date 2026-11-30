@@ -1,0 +1,8 @@
+Six-spin projection: 20 balanced assignments, 160 positive local atoms, 4936 signed product inequalities; pinned seven-spin odd square 1/4 < 1.
+Guarded equality blocks, 1 through 10: greedy raw width 3, binary width 2 after consensus.
+Complete strict triple supports, 3 through 9 spins: observed greedy frontier satisfies first-finish lower bound n-3.
+Walsh support check n=2: 27 integer objectives
+Walsh support check n=3: 2187 integer objectives
+Three spins: unit facet offset, squared normal length 7; universal radius at most 1/sqrt(7).
+Walsh support check n=4: 300 integer objectives
+Walsh support check n=6: 300 integer objectives

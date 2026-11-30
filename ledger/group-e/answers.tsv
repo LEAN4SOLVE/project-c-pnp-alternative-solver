@@ -57,7 +57,7 @@ FQ-001	300	"* **`FQ-001` & `FQ-002` & `FQ-003`:** Answered in Discovery E-4 abov
 FQ-002	300	"* **`FQ-001` & `FQ-002` & `FQ-003`:** Answered in Discovery E-4 above! In particular, for **`FQ-003` (""Which structural property of the 3-SAT energy functional makes its $0$-vs-$1$ threshold test tractable o..."	B-178	12159 12161	grouped response
 FQ-003	300	"* **`FQ-001` & `FQ-002` & `FQ-003`:** Answered in Discovery E-4 above! In particular, for **`FQ-003` (""Which structural property of the 3-SAT energy functional makes its $0$-vs-$1$ threshold test tractable o..."	B-178	12165 12178	grouped response
 FQ-004	303	* **`FQ-004`, `FQ-005`, `FQ-006`:** Answered in full in **Discoveries E-1, E-2, and E-3 (`partE_thm1`–`partE_thm4` below)**!		12151	grouped response
-FQ-005	303	* **`FQ-004`, `FQ-005`, `FQ-006`:** Answered in full in **Discoveries E-1, E-2, and E-3 (`partE_thm1`–`partE_thm4` below)**!		12151 12153	grouped response
+FQ-005	303	* **`FQ-004`, `FQ-005`, `FQ-006`:** Answered in full in **Discoveries E-1, E-2, and E-3 (`partE_thm1`–`partE_thm4` below)**!		12151 12153 12602	grouped response
 FQ-006	303	* **`FQ-004`, `FQ-005`, `FQ-006`:** Answered in full in **Discoveries E-1, E-2, and E-3 (`partE_thm1`–`partE_thm4` below)**!		12155 12157 12158	grouped response
 FQ-007	304	* **`FQ-007` [Inner Radius $\rho \ge 1/\text{poly}$]:**	B-179	12179	individual response
 FQ-008	305	* **`FQ-008` [Denominator Lattice $\frac{1}{2^k}\mathbb{Z}$]:**	B-180	12180	individual response

@@ -1,5 +1,5 @@
 {
-  "compiler": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.96.0\nLLVM version: 22.1.2\n",
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
   "programs": [
     {
       "source": "preserved/extracted/ASI_NP_Sheet_008.block1.original.rs",
@@ -134,7 +134,7 @@
       },
       "status": "passed",
       "generated": {
-        "output/runs.csv": "d9005b677eae252d2e61b1c91d56b2fff0c1ee2097afd4d67e59292b363adb3b",
+        "output/runs.csv": "22840d97440939e477200c012bc4206a254cd57ca21474059eab403b8ab00789",
         "output/stalls.csv": "87bb9c2d0acf7d1da5188adf9e5ff511140b6224de2237da3265c102a1665046"
       },
       "log": "rust_harmonic_hessian_escape_test.txt.gz"
@@ -168,6 +168,21 @@
       "status": "passed",
       "generated": {},
       "log": "rust_part_e_triples.txt.gz"
+    },
+    {
+      "source": "rust/part_g_projection.rs",
+      "source_sha256": "00ef327974f8e4713ef3f930605b928f6930ef8042aaabc6bc8c208759c0f089",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      },
+      "status": "passed",
+      "generated": {},
+      "log": "rust_part_g_projection.txt.gz"
     },
     {
       "source": "rust/project_c_empirical_monolith.rs",

@@ -15,7 +15,7 @@ The verbatim attachment has 81,123 bytes and SHA-256 `e8aeb03bdc56e9ac12b82eb6cf
 | Primary texts | [Original message](../../preserved/ASI_Answer_GroupE.md) · [Original Lean](../../preserved/extracted/ASI_Answer_GroupE.block1.original.lean) |
 | Reproduction | [Rust simplex](../../rust/group_e.rs) · [Exact arithmetic and constructive solver](exact_replay.py) · [Rust output](rust-results.txt) · [Exact output](exact-results.txt) |
 
-The ledger records 10 proved as stated, 14 proved in a corrected or qualified form, 15 partly proved, two open and one project-history receipt. An entry marked proved for a submitted Lean type can still be conditional on the algorithmic guarantee in its prose. The two open claims, B-159 and B-161, concern the strength or size of augmented proof systems. The source's predicted probabilities and ratios of historical theorem counts have no role in a proof.
+The original review recorded 10 proved, 14 proved with corrections, 15 partly proved, two open and one receipt. The November 30 Part G review raises those counts to 12 proved, 19 proved with corrections, eight partly proved, two open and one receipt. Its new proofs include the proposed Euclidean radius, all 256 local forcing masks and a pinned-reference counterexample. [Part G proofs and experiments](../part-g/codex/ADVANCES.md). An entry marked proved for a submitted Lean type can still be conditional on the algorithmic guarantee in its prose. The two open claims, B-159 and B-161, concern the strength or size of augmented proof systems. The source's predicted probabilities and ratios of historical theorem counts have no role in a proof.
 
 ## A constructive test for the missing joint information
 

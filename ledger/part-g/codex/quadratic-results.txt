@@ -1,0 +1,13 @@
+640 quadratic systems: exact counts and returned witnesses checked against enumeration
+200 signed 3-CNFs, including repeated slots and empty formulas: counts and witnesses agree with direct SAT enumeration
+hidden AND ring: 2 gates, both charges, exact count and t=1 after invertible wire and equation mixing
+hidden AND ring: 3 gates, both charges, exact count and t=1 after invertible wire and equation mixing
+hidden AND ring: 5 gates, both charges, exact count and t=1 after invertible wire and equation mixing
+hidden AND ring: 8 gates, both charges, exact count and t=1 after invertible wire and equation mixing
+independent product-zero controls: residual dimension 12 for 12 equations
+connected AND ring: 2 disjoint input pairs, 6 wires, residual equations 1; both exact counts and witnesses agree
+connected AND ring: 4 disjoint input pairs, 12 wires, residual equations 1; both exact counts and witnesses agree
+connected AND ring: 8 disjoint input pairs, 24 wires, residual equations 1; both exact counts and witnesses agree
+connected AND ring: 16 disjoint input pairs, 48 wires, residual equations 1; both exact counts and witnesses agree
+connected AND ring: 32 disjoint input pairs, 96 wires, residual equations 1; both exact counts and witnesses agree
+connected AND ring: 64 disjoint input pairs, 192 wires, residual equations 1; both exact counts and witnesses agree

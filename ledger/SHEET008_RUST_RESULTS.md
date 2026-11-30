@@ -1,5 +1,10 @@
 # Sheet 008 · Rust results and their Lean proofs
 
+## Part G follow-up
+
+The 27-source suite has been rerun, including the archived Sheet 008 counterexample and the new graph projection program. Across 1,200 multigraphs, all 764,156 charge/boundary counts agreed with assignment enumeration. A second Rust recurrence reproduced both charges of the cyclic AND count through 60 gates. Lean proves the hidden-component projection and common fibre formula, and the new shared-input graph theorem gives an input-weight bound without bounding the length of the edge repair. [Proofs and results](part-g/codex/ADVANCES.md) · [Rust output](part-g/codex/rust-results.txt).
+
+
 The largest exact run started with 4,096 ordinary clauses on 1,536 variables. It recovered 1,024 parity equations. Changing one vertex charge switched the answer from exactly $2^{513}$ satisfying assignments to zero. Both inputs took the same algebraic route. The theorem behind the experiment applies to every finite nonempty connected graph, including graphs with no prescribed variable order. [Graph results](sheet008/rust-suite/tseitin-results.tsv) · [Lean ledger rows 10601–10607](sheet008/rust-suite/claims.tsv)
 
 ## What makes the graph result true

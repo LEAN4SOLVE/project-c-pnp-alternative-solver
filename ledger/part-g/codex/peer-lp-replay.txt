@@ -1,0 +1,3 @@
+K3,3               vars=9 blocks=6 base=0.0000 +tri+prod(all coords, 4848 cuts)=0.0000  int-min>=1 (odd charge)  [0.1s]
+cube Q3            vars=12 blocks=8 base=0.0000 +tri+prod(all coords, 16544 cuts)=0.0000  int-min>=1 (odd charge)  [0.7s]
+Petersen           vars=15 blocks=10 base=0.0000 +tri+prod(all coords, 42280 cuts)=0.0000  int-min>=1 (odd charge)  [2.5s]

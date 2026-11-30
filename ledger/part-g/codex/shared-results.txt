@@ -1,0 +1,4 @@
+Shared-input connected ANF networks, exhaustive assignments and edge repairs: {1: 120, 2: 120, 3: 120, 5: 120}; all decisions and applicable counts agree.
+n=64, vertices=128, edges=256: constant-odd obstruction and one degree-64 aggregate term distinguished; full model verified.
+n=512, vertices=1024, edges=2048: constant-odd obstruction and one degree-512 aggregate term distinguished; full model verified.
+n=2048, vertices=4096, edges=8192: constant-odd obstruction and one degree-2048 aggregate term distinguished; full model verified.

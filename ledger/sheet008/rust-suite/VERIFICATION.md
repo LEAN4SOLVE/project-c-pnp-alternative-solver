@@ -1,5 +1,7 @@
 # Whole-project verification · Sheet 008 Rust and Lean follow-up
 
+The current 27-source Rust run and its theorem crosswalk were regenerated in the [Part G verification](../../part-g/codex/VERIFICATION.md). The original Sheet 008 build and audit below record their historical revision.
+
 The checkout was synchronized with GitLab before editing. The local parent was `1caee6f637550f56b3d7270b22fa534cf486aff1`. Source, executable output, theorem statements and dependency edges were verified before publication. Canonical Lean source SHA-256 `304ffd22191a3a938d4ef0232ce51e25866c7ada54536633966407f2587e7d7b`.
 
 | Check | Observed result |

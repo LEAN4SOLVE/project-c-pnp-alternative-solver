@@ -1,0 +1,4 @@
+Selected result: 13/217 (5.99%). IDs: 92, 122, 159, 1077, 1326, 3079, 12149, 12160, 12164, 12167, 12172, 12179, 12181
+Earlier largest proportion: 10/71 (14.08%) at 3308b7d0
+Earlier largest raw count: 10/71 at 3308b7d0
+Unweighted old-row transitions from partial/open to proved/provedRefined, first parents only. New rows, refutations and repeated prose occurrences are excluded; distinct ledger IDs for the same claim remain distinct.

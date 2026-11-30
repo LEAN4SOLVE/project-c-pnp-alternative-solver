@@ -1,0 +1,2 @@
+1200 multigraph interfaces, 764156 charge/boundary cells; all counts and ordinary-clause restrictions agree with enumeration
+60 cyclic AND systems × two charges: independent two-state dynamic program agrees with the Walsh count

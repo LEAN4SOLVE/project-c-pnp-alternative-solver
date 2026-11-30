@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-11-30T19:40:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2272 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-11-30T22:22:09Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2361 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -4135,6 +4135,153 @@ def s186_region {m : ℕ} (c : Fin m → Fin 3) (v : Fin m → Bool) :
 ```
 
 ```lean
+/-- Pinned moments: `s A` on the blocks in `F`, zero elsewhere. -/
+noncomputable def Y (F : Finset (Finset α)) (s : Finset α → ℝ) (S : Finset α) : ℝ :=
+  if S ∈ F then s S else 0
+```
+
+```lean
+/-- A probability table is supported on the permitted assignments. -/
+def On {X : Type*} [Fintype X] (A : Set X) (p : X → ℝ) :=
+  (∀ x, 0 ≤ p x) ∧ (∑ x, p x) = 1 ∧ ∀ x, x ∉ A → p x = 0
+```
+
+```lean
+def sign (x : Bool) : ℤ := if x then -1 else 1
+```
+
+```lean
+def unit {n : ℕ} (i : Fin n) (b : Bool) : ConcreteClause3 n := ⟨i,b,i,b,i,b⟩
+```
+
+```lean
+def recover {n : ℕ} (oracle : List (ConcreteClause3 n) → Bool)
+    (F : List (ConcreteClause3 n)) : List (Fin n) → Fin n → Bool
+  | [] => fun _ => false
+  | i :: tail =>
+    let b := oracle (unit i true :: F)
+    Function.update (recover oracle (unit i b :: F) tail) i b
+```
+
+```lean
+/-- Eager straight-line indexed verifier. Each slot reads one witness bit and tests
+its polarity. Two ORs combine a clause, one AND combines it with the suffix. -/
+def verifyCosted {n : ℕ} (x : Fin n → Bool) : List (ConcreteClause3 n) → Bool × ℕ
+  | [] => (true,0)
+  | c :: F =>
+    let r := verifyCosted x F
+    (evalConcreteClause3 c x && r.1, r.2 + 9)
+```
+
+```lean
+def modulus : Nat := 614889782588491410
+```
+
+```lean
+def wordTest (w : BitVec 64) : Bool := (w % BitVec.ofNat 64 modulus) == 0
+```
+
+```lean
+def guardScope (j : Fin 4) : Finset (Fin 4) := {0,1,if j.val<2 then 2 else 3}
+```
+
+```lean
+def guardFront (seen : Finset (Fin 4)) :=
+  (seen.biUnion guardScope) ∩ (((Finset.univ : Finset (Fin 4)) \ seen).biUnion guardScope)
+```
+
+```lean
+def sixBit (a : Fin 64) (i : Fin 6) : ℤ := if a.val.testBit i.val then -1 else 1
+```
+
+```lean
+def balancedMasks : List (Fin 64) := [7,11,13,14,19,21,22,25,26,28,35,37,38,41,42,44,49,50,52,56]
+```
+
+```lean
+def survivors (m : Fin 256) := (List.finRange 8).filter fun x => m.val.testBit x.val
+```
+
+```lean
+def pins (m : Fin 256) := ((List.finRange 8).drop 1).filter fun k =>
+  (survivors m).all (fun x => GroupE.chi x k=1) || (survivors m).all (fun x => GroupE.chi x k = -1)
+```
+
+```lean
+def extractPin (mask : Fin 256) (character : Fin 8) (target : ℤ) :=
+  (survivors mask).all fun x => GroupE.chi x character == target
+```
+
+```lean
+def Cube : ℕ → Type
+  | 0 => Unit
+  | n+1 => Bool × Cube n
+```
+
+```lean
+instance cubeFinite (n : ℕ) : Fintype (Cube n) := by
+  induction n with
+  | zero => exact inferInstanceAs (Fintype Unit)
+  | succ n ih => exact inferInstanceAs (Fintype (Bool × Cube n))
+```
+
+```lean
+instance cubeNonempty (n : ℕ) : Nonempty (Cube n) := by
+  induction n with
+  | zero => exact ⟨()⟩
+  | succ n ih => exact ⟨false, Classical.choice ih⟩
+
+noncomputable def mean {X : Type*} [Fintype X] (f : X → ℝ) : ℝ := (∑ x, f x) / Fintype.card X
+```
+
+```lean
+def branch {n : ℕ} (a b : Cube n → ℝ) (x : Cube (n+1)) : ℝ :=
+  if x.1 then a x.2 - b x.2 else a x.2 + b x.2
+```
+
+```lean
+inductive Low : (n d : ℕ) → (Cube n → ℝ) → Prop
+  | const (n d : ℕ) (a : ℝ) : Low n d (fun _ => a)
+  | step {n d : ℕ} {a b : Cube n → ℝ} : Low n (d+1) a → Low n d b →
+      Low (n+1) (d+1) (branch a b)
+```
+
+```lean
+def wt : (n : ℕ) → Cube n → ℕ
+  | 0, _ => 0
+  | n+1, (b,s) => wt n s + (if b then 1 else 0)
+```
+
+```lean
+def coef0 : (n : ℕ) → Cube n
+  | 0 => ()
+  | n+1 => (false,coef0 n)
+```
+
+```lean
+def evalW : (n : ℕ) → (Cube n → ℝ) → Cube n → ℝ
+  | 0, a => fun _ => a ()
+  | n+1, a => branch (evalW n (fun s => a (false,s))) (evalW n (fun s => a (true,s)))
+```
+
+```lean
+def negX : (n : ℕ) → Cube n → Cube n
+  | 0, _ => ()
+  | n+1, (b,x) => (!b,negX n x)
+```
+
+```lean
+def wChar : (n : ℕ) → Cube n → Cube n → ℝ
+  | 0, _, _ => 1
+  | n+1, (b,s), (j,x) => (if b && j then -1 else 1) * wChar n s x
+```
+
+```lean
+/-- The squarefree GF(2) polynomial evaluated at the support of the input bits. -/
+def anfValue {I : Type*} (f : Finset I → ZMod 2) (x : Finset I) := ∑ s ∈ x.powerset, f s
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -4595,8 +4742,8 @@ def claimLedger : List LedgerEntry := [
     ``astra43_guard_three_flip_barrier, ``doubleXor, ``doubleXor_satisfiable, ``doubleXor_energy,
     ``doubleXor_interior_trap],
     "ASI B-006. The deterministic conditional-expectation decoder is proved. The first-order flow from x(0)=0 is stuck on balanced systems (proved). That the pair-flip escape from the centroid reaches energy < 1 in polynomially many steps is NOT proved; it is the open keystone (not judged). Fable 2026-11-25: the two-coordinate escape from a FIRST-ORDER-STUCK balanced centroid is proved on a witness (energy 1/4 -> (1-eta^2)/4 for every eta != 0); the keystone is reduced to a per-epoch drop, and then to the strictly weaker AMORTIZED drop - an AVERAGE drop of d>0 suffices, and an average drop of 1/8 puts the energy below 1 within exactly M epochs (keystone_epochs_le_M_at_drop_one_eighth). That average drop is still open (not judged); the Rust census rust/sandbox_fable3.rs measures it flat in N at density 3.0. Fable 2026-11-25 (§80): the epoch drop now has a closed lower bound - one Gauss-Seidel sweep of the soft-max potential decreases it by at least the sum of the squares of the slopes met, over 2 log_e b (softSweep_full_epoch_drop) - so what is left of this row is a lower bound on those slopes (Sonnet's Q-PL). Fable 2026-11-25 (§81): and a warning for this row - the soft-max potential CANNOT certify this threshold. At the centroid, for every system with at least 8 clauses, Phi <= 1/4 < 1 while the total energy is M/8 >= 1 (softmax_sublevel_does_not_bound_energy), so {Phi < 1} is not inside {E < 1}. Group B review: An explicit satisfiable formula has a nonsolution corner where no change of three bits lowers energy. This does not decide which states a particular centroid-start algorithm reaches. Fable 2026-11-26T01:10:00Z (§95): the pair-flip escape is REFUTED as a universal step. `doubleXor` is satisfiable, its centroid has energy exactly one (the decodability threshold) and its energy is CONSTANT one on every one- and two-coordinate subcube of the box, so every first and second difference vanishes there and the direction e_i - sign(H_ij) e_j does not exist. Only a genuine three-coordinate move escapes: the diagonal gives 1 - t^3/2. The decoder half of the row stands; the pair-flip half is false as displayed."⟩,
-  ⟨1007, partlyProved, [``astra_softmax_gap_eighth, ``astra_softmax_weights_sum_one, ``bset_softmax_hasDerivAt, ``softmax_bounds_max_not_sum, ``softmax_origin_sandwich, ``clauseEnergy_origin_eq_eighth, ``s007_anneal_mono, ``s007_high_temperature, ``s007_low_temperature, ``s007_two_clause_offset],
-    "ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 1/8 gap at b = M^8 are proved. The claim that it solves Q34/Q35/Q37/Q56 rests on the Lipschitz constant, which is open. Fable 2026-11-25 (§79/§80): the Lipschitz dependency this row rested on is now CLOSED - the per-axis constant is log_e b (Sonnet's §78) and the sup-norm force bound is 3/2 (§75) - so only the claim's assertion about resolving Q35 and Q56 remains, and that is tracked by those questions' A/P scores, not by a Lean statement. Fable 2026-11-25 (§81): REFINEMENT - Phi is a smoothed MAXIMUM, not the sum. A bound on Phi bounds only the worst clause (softmax_bounds_max_not_sum), and at the centroid Phi <= 1/4 while E = M/8, so descending Phi cannot certify the decoder's threshold, however fast the descent is. Sheet 007 independently proves both endpoint limits and shows that closeness to every component in absolute error would fail."⟩,
+  ⟨1007, partlyProved, [``astra_softmax_gap_eighth, ``astra_softmax_weights_sum_one, ``bset_softmax_hasDerivAt, ``softmax_bounds_max_not_sum, ``softmax_origin_sandwich, ``clauseEnergy_origin_eq_eighth, ``s007_anneal_mono, ``s007_high_temperature, ``s007_low_temperature, ``s007_two_clause_offset, ``FrontierProject.log_cost_curvature],
+    "ASI B-007. The potential V_{b,c}, its weights summing to 1 and its 1/8 gap at b = M^8 are proved. The claim that it solves Q34/Q35/Q37/Q56 rests on the Lipschitz constant, which is open. Fable 2026-11-25 (§79/§80): the Lipschitz dependency this row rested on is now CLOSED - the per-axis constant is log_e b (Sonnet's §78) and the sup-norm force bound is 3/2 (§75) - so only the claim's assertion about resolving Q35 and Q56 remains, and that is tracked by those questions' A/P scores, not by a Lean statement. Fable 2026-11-25 (§81): REFINEMENT - Phi is a smoothed MAXIMUM, not the sum. A bound on Phi bounds only the worst clause (softmax_bounds_max_not_sum), and at the centroid Phi <= 1/4 while E = M/8, so descending Phi cannot certify the decoder's threshold, however fast the descent is. Sheet 007 independently proves both endpoint limits and shows that closeness to every component in absolute error would fail. The strict three-slot directional Hessian now has a dimension-free logarithmic upper bound. This does not supply a trajectory hitting time."⟩,
   ⟨1008, partlyProved, [``bset_D3_closed_form, ``astra43_clause_taylor, ``astra43_weighted_taylor, ``s006_orthogonal_direction_cap, ``s006_projection_loses_solutions],
     "ASI B-008. The degree-three dimension and finite expansion hold. Nonzero orthogonal directions number at most the dimension. An arbitrary orthogonal projection can discard every satisfying witness. An efficient trajectory that supplies valid cuts and reaches the target remains open."⟩,
   ⟨1009, receipt, [],
@@ -4688,8 +4835,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-046. Exponential growth a0 e^{rt} exceeds any A after time log_e(A/a0)/r (proved). The specific neighbour-weight bounds and ODE of the clause are not formalised. Fable 2026-11-25: both missing pieces are proved. The competing weight at a trapped vertex is at most 3*M*A (so 3*M*N^2 under the sheet's clamp, trap_competing_weight_bound), and the release time is explicit and LOGARITHMIC in that ceiling: B < a0*exp(kappa*T) at T = (L_{b,c}(B/a0) + 1)/kappa, with both the variable base b and the constant base c named."⟩,
   ⟨1047, proved, [``bset_weight_complement_lt, ``layer43_thm5_closed_form_softmax_instantaneous_dominant_weight_at_t_zero, ``astra_weight_above_half_pow8, ``softMax_dominant_weight_quantitative, ``astra_softmax_weights_sum_one],
     "ASI B-047. The weight M^8/(M^8+M-1) is > 1/2 and its complement is < M^-7 for every real M >= 1. Fable 2026-11-25: the sheet's quantitative form is proved too - a* = b/(b + M - 1) >= 1 - M^(-7) at b = M^8, for every real M >= 2."⟩,
-  ⟨1048, partlyProved, [``soft_twin_gradient_bound_fails, ``soft_no_uniform_curvature_bound, ``softMax_potential_lipschitz_on_box, ``softMax_lipschitz, ``softMax_shift_mono, ``claim031_clause_energy_lipschitz, ``claim031_force_lipschitz_three_M_N_sq, ``s007_star_curvature, ``s007_slice_curvature],
-    "The stated Euclidean soft curvature bound has a two-clause counterexample and curvature can grow with clause count. The degree-reduced full memory Jacobian assertion is separate. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: a force bound for the soft-max potential is now proved - it is 1-Lipschitz in the clause energies (softMax_lipschitz; every base b > 1, no calculus and no Hessian), hence 3/2-Lipschitz in the sup norm on the box. The sheet's constants are NOT what the proof gives: the proved sup-norm constant is 3/2, three times the claimed B_F <= 1/2, and the Hessian bounds (kappa <= 3N^2, and 3/4 + 2 log_e M) remain open. Sheet 007 distinguishes raw shared-pair stiffness from the fixed-spin residual coordinates, whose unit-direction curvature is at most 2 mu plus 7 beta/64."⟩,
+  ⟨1048, partlyProved, [``soft_twin_gradient_bound_fails, ``soft_no_uniform_curvature_bound, ``softMax_potential_lipschitz_on_box, ``softMax_lipschitz, ``softMax_shift_mono, ``claim031_clause_energy_lipschitz, ``claim031_force_lipschitz_three_M_N_sq, ``s007_star_curvature, ``s007_slice_curvature, ``FrontierProject.slot_direction, ``FrontierProject.slot_second, ``FrontierProject.log_cost_curvature],
+    "The stated Euclidean soft curvature bound has a two-clause counterexample and curvature can grow with clause count. The degree-reduced full memory Jacobian assertion is separate. GPT Astra · 2026-11-25T05:40:47Z. Fable 2026-11-25: a force bound for the soft-max potential is now proved - it is 1-Lipschitz in the clause energies (softMax_lipschitz; every base b > 1, no calculus and no Hessian), hence 3/2-Lipschitz in the sup norm on the box. The sheet's constants are NOT what the proof gives: the proved sup-norm constant is 3/2, three times the claimed B_F <= 1/2, and the Hessian bounds (kappa <= 3N^2, and 3/4 + 2 log_e M) remain open. Sheet 007 distinguishes raw shared-pair stiffness from the fixed-spin residual coordinates, whose unit-direction curvature is at most 2 mu plus 7 beta/64. The raw strict-clause soft potential has a corrected global-in-space directional bound (1/2+3 log(b)/4) on unit directions. The full adaptive memory Jacobian is a different operator."⟩,
   ⟨1049, partlyProved, [``astraB_precision_over_word, ``astraB_threshold_requires_margin, ``s007_decoding_threshold_attained, ``s007_power16_offset],
     "The advertised word-size extrapolation has an arithmetic counterexample. Solver-wide precision needs a certified positive force and decoding margin. GPT Astra · 2026-11-25T05:40:47Z. The normalized penalized lift has a constant decision gap for a certified global estimate. This does not supply precision or time bounds for every tick."⟩,
   ⟨1050, partlyProved, [``PolynomiallyBoundedPhysicalSystem, ``PolynomiallyBoundedPhysicalSystem.simulation_bound],
@@ -4747,8 +4894,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-075. Substituting a pivot variable by a variable not already in the clause keeps its variables distinct."⟩,
   ⟨1076, proved, [``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``bset_tautology_energy],
     "ASI B-076. Opposite signs: energy (1-x^2)/4 >= 0 (tautology); same sign: the two-clause energy is at least 1/4 > 1/8 when both literals are wrong."⟩,
-  ⟨1077, openMatter, [],
-    "ASI B-077. OPEN: the scanning algorithm and its O(M log M) cost are not formalised."⟩,
+  ⟨1077, provedRefined, [``FrontierProject.extract_pin_iff, ``FrontierProject.complementary_pair_and_quartets, ``xor3Cnf_iff_parity, ``sheet004_gauss_correct],
+    "Part A B-077. Bucket strict clauses by their three sorted variables. Testing all surviving patterns certifies a parity exactly when their character is constant; two complementary forbidden atoms allow both signs, whereas the two full parity masks pin opposite signs. Sorting M keys uses O(M log(M+1)) fixed-key comparisons. Elimination cost must account for the number of recovered rows and the word model."⟩,
   ⟨1078, proved, [``bset_xor_mixed_difference],
     "ASI B-078. The mixed second difference of (1 + e x1 x2 x3)/2 in (x1,x2) is e x3/2, nonzero when x3 is."⟩,
   ⟨1079, receipt, [],
@@ -4835,8 +4982,8 @@ def claimLedger : List LedgerEntry := [
     "ASI B-115. A single algorithm and exponent must work uniformly in input length. Bounds expressed in the variable count require control of input representation and clause count."⟩,
   ⟨1316, provedRefined, [``bset_unit_clause_force, ``bset_unit_step_spin, ``bset_unit_iter_spin, ``bset_unit_propagation_arrives, ``layer43_thm19_q67_continuous_unit_propagation_constant_force_boundary_arrival, ``astra43_unit_force_cancellation, ``astra43_dominant_unit_force],
     "ASI B-116. The isolated unit contributes a constant force, but competing clauses can cancel it at the same assignment. Even strict net dominance supplies no fixed fraction of the isolated speed. The asserted tick bound needs a quantitative margin throughout the motion."⟩,
-  ⟨1317, partlyProved, [``soft_twin_gradient_bound_fails, ``bset_softmax_axis_lipschitz],
-    "ASI B-117. The all-direction coefficient and claimed step for the split system require its actual global norm, incidence and update hypotheses. The axis result alone is insufficient."⟩,
+  ⟨1317, partlyProved, [``soft_twin_gradient_bound_fails, ``bset_softmax_axis_lipschitz, ``FrontierProject.log_cost_curvature],
+    "ASI B-117. The all-direction coefficient and claimed step for the split system require its actual global norm, incidence and update hypotheses. The axis result alone is insufficient. This establishes a dimension-free all-direction bound for the strict-clause soft potential. Time stepping the split dynamic system involves additional terms."⟩,
   ⟨1318, partlyProved, [``totalEnergy_origin, ``bset_decode_correct, ``astraB_doubleParity_flow_never_hits],
     "ASI B-118. The specified margin suffices for decoding. A single prescribed centroid is not by itself a hitting-set certificate."⟩,
   ⟨1319, partlyProved, [``shield_dimension_schedule_obstruction],
@@ -4857,8 +5004,8 @@ def claimLedger : List LedgerEntry := [
     ``bset_active_variables_card_le, ``layer43_thm23_q78_active_variable_compaction_linear_in_clauses,
     ``tick_budget_linear_in_clauses, ``usedVars, ``usedVars_card_le],
     "ASI B-125. Three literal slots per clause give at most 3M used variables. Index sorting and relabeling must account for input label bit lengths. Fable 2026-11-27T01:10:00Z (§107): the first half is now a theorem for all N and M: three literal slots per clause read at most 3M distinct variables (usedVars_card_le). The index-sorting and label-bit-length half is still an engineering statement with no Lean content."⟩,
-  ⟨1326, partlyProved, [``clauseEnergy_is_expectation, ``energy_is_expected_violations, ``clauseEnergy_update_affine, ``bset_decode_list, ``countedEnergy_spec, ``countedEnergy_formula],
-    "ASI B-126. Independent rounding factorizes clause expectations for three distinct variables. One pass evaluates M products. Exact operation counts depend on how defects, signs and sums are represented. The explicit product accumulator returns the exact score using 3M counted factor multiplications including multiplication by the initial unit. Forming literal factors, performing sums, and bit costs are outside that count."⟩,
+  ⟨1326, proved, [``clauseEnergy_is_expectation, ``energy_is_expected_violations, ``clauseEnergy_update_affine, ``bset_decode_list, ``countedEnergy_spec, ``countedEnergy_formula, ``FrontierProject.pin_pass_exact, ``FrontierProject.pin_pass_guarantee],
+    "Part B B-126. With distinct slots and supplied literal factors one score is the independent expectation and takes exactly 3M counted product operations. Explicit two-sided conditional expectation pinning returns a Boolean vertex of no greater score using 6NM such operations. Separate sign handling, additions, comparisons and encoded number costs are outside this multiplication count."⟩,
   ⟨1327, proved, [``bset_decode_correct, ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``astra43_decode_arbitrary_counter, ``astra43_decode_below_one, ``astra43_binary_padding, ``astra43_unary_padding, ``bset_pin_step],
     "ASI B-127. The smaller conditional expectation pins each coordinate without raising an arbitrary nonnegative integer-valued violation counter. Energy below one yields a zero-violation assignment. Width-one and width-two padding identities and the factorization in the review specialize the result to mixed-width clauses on distinct variables."⟩,
   ⟨1328, provedRefined, [``clauseEnergy_update_affine, ``astra_energy_laplacian_zero, ``astraB_soft_doubleParity_no_pair_descent, ``wMixed_eq_sum_over_occ],
@@ -5008,8 +5155,8 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 090. Exact, not merely Taylor: along any axis one sign lowers W by at least (lam/2) eta^2 whatever the gradient. It descends the radially shifted W. | Scope on merged evidence: NP-003 090. Curvature for the shifted objective and the quadratic model differs from descent of the unshifted energy. A fixed signed step additionally needs feasibility and remainder control. Fable 2026-11-26T01:10:00Z (§95): the shifted statement is exact. For the UNSHIFTED energy the second-order escape is refuted: at the `doubleXor` centroid the most negative eigenvector gives no descent because the Hessian is zero while the energy is one. The escape is conditional on the radial shift, not universal. Fable 2026-11-26T02:05:00Z (§99): same boundary limit. The eigenvector escape of the shifted energy cannot fire at a vertex trap, because the radial term is maximal there."⟩,
   ⟨1491, provedRefined, [``bset_nonconstructive_needs_correctness, ``np003_quantifier_negation, ``np003_no_constant_decider],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 091. As displayed the implication omits that A* SOLVES the instances: ¬∀A c ∃Φ(slow) is witnessed by a program that halts at once. In an abstract model the hypothesis holds and no correct polynomial program exists (Lean). With the correctness clause it is a classical-logic restatement. Nothing here is a flag of the larger project; this is the quantifier shape only. | Scope on merged evidence: NP-003 091. Negate failure of the joint correctness-and-clock predicate. A running-time condition by itself is satisfied by constant wrong programs."⟩,
-  ⟨1492, partlyProved, [``thm11_self_reduction_constructs_witness, ``evalConcreteFormula3, ``evalConcreteFormula3_iff_satBy, ``projectC_thm11_self_reducibility_decision_to_witness_construction, ``levinSearch_complete],
-    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 092. Self-reduction is proved (all n). The linear-time verifier is the definition `evalConcreteFormula3`; its cost is not formalised as a Turing-machine time. | Scope on merged evidence: NP-003 092. Three literal inspections per clause with indexed access. The Boolean correctness bridge is proved; cost depends on the input machine model. | Sonnet 2026-11-26T05:40:00Z: §102: the verifier enters `levinSearch_complete` as an arbitrary Boolean function; its cost multiplies the number of calls K(K+1)/2. A bound on the cost of `evalConcreteFormula3` as machine steps is the remaining half."⟩,
+  ⟨1492, partlyProved, [``thm11_self_reduction_constructs_witness, ``evalConcreteFormula3, ``evalConcreteFormula3_iff_satBy, ``projectC_thm11_self_reducibility_decision_to_witness_construction, ``levinSearch_complete, ``FrontierProject.recover_witness, ``FrontierProject.indexed_verifier_exact],
+    "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 092. Self-reduction is proved (all n). The linear-time verifier is the definition `evalConcreteFormula3`; its cost is not formalised as a Turing-machine time. | Scope on merged evidence: NP-003 092. Three literal inspections per clause with indexed access. The Boolean correctness bridge is proved; cost depends on the input machine model. | Sonnet 2026-11-26T05:40:00Z: §102: the verifier enters `levinSearch_complete` as an arbitrary Boolean function; its cost multiplies the number of calls K(K+1)/2. A bound on the cost of `evalConcreteFormula3` as machine steps is the remaining half. The same-width decision oracle and exact indexed verifier cost are now explicit. A tape-machine implementation and its access costs remain separate."⟩,
   ⟨1493, definitionEncoded, [``bset_levin_total_le, ``np003_no_witness_stop, ``levinSearch, ``levinSearch_sound, ``levinSearch_complete, ``levinFuel_closed],
     "Sonnet 2026-11-25T23:55:00Z, ASI Sheet 003 claim 093. Algorithm description; the schedule's total work is bounded in claim 094. | Scope on merged evidence: NP-003 093. A dovetail with witness verification accepts verified models. It has no UNSAT halting branch. | Sonnet 2026-11-26T05:40:00Z: §102 implements the schedule (`levinPairs`, `levinSearch`) and bounds its fuel exactly: levinFuel K + K + 2 = 2^(K+1). Sound, complete under an existence hypothesis, and with no NO branch."⟩,
   ⟨1494, provedRefined, [``bset_levin_total_le, ``bset_levin_total_le_const_mul, ``bset_levin_displayed_equality_refuted, ``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
@@ -5157,12 +5304,8 @@ def claimLedger : List LedgerEntry := [
     ``binaryEnergy_partition, ``binaryEnergy_softmax_lt_iff, ``formula_softmax_vertex_lt_iff],
     "Sheet 005 reconstruction: exact natural-base partition sum at Boolean vertices, decoding, ordering, and equivalence of improving moves in any fixed-size neighborhood."⟩,
 
-  ⟨122, partlyProved, [
-    ``s111_claim122_crt_primorial_lift, ``s111_claim104_primorial_lt_two_pow_64],
-    "Fable 2026-11-27T08:30:00Z (§111, Sheet 004 CLAIM 122). PROVED: the CRT lift is complete for the primorial
-    modulus - if the quartic Diophantine residue vanishes at all 15 small primes then it vanishes modulo their
-    product, and that product fits one u64. The O(1) bitwise cost of the single-word test is an engineering
-    statement, not formalised here."⟩,
+  ⟨122, provedRefined, [``s111_claim122_crt_primorial_lift, ``s111_claim104_primorial_lt_two_pow_64, ``FrontierProject.word_filter, ``FrontierProject.word_collision, ``s008_fixed_filter_counterfamily],
+    "Sheets 004 and 005 use the same tag. A u64 remainder and zero comparison exactly test the 15-prime divisibility condition on an already available word. A nonzero multiple passes. A collision probability requires a distribution; arbitrary integer root existence does not follow from one residue."⟩,
   ⟨131, proved, [
     ``dbScale, ``dbKappa, ``dbLam, ``s111_claim131_relative_gauge, ``s111_dbScale_eq, ``s111_dbKappa_eq,
     ``s111_dbLam_eq],
@@ -5311,14 +5454,8 @@ def claimLedger : List LedgerEntry := [
     "Fable 2026-11-27T08:30:00Z (§111, Sheet 004 CLAIM 158). The O(1) gradient bound: a Gibbs-weighted average of
     per-clause gradients of size at most 1/2 is itself of size at most 1/2, independently of M, N and the probe
     base."⟩,
-  ⟨159, partlyProved, [
-    ``wVar, ``wCov, ``s111_claim159_cov_abs_le, ``s111_claim159_cov_le_quarter,
-    ``s111_claim159_entrywise_hessian_bound, ``s111_claim159_entrywise_bound_does_not_bound_operator_norm],
-    "Fable 2026-11-27T08:30:00Z (§111, Sheet 004 CLAIM 159). The ENTRYWISE bound is PROVED from a weighted-covariance
-    inequality: |Cov_a(u,v)| is at most (Var_a u + Var_a v)/2, hence at most 1/4 when the clause gradients are
-    bounded by 1/2, giving 3/4 + kappa(c) S(b,c)/4 and so O(log_c M) stiffness in the entries. The OPERATOR-NORM
-    reading does NOT follow, and the gap is proved rather than asserted: the all-1/4 matrix has Rayleigh quotient
-    exactly N/4 at the all-ones vector for every N, so that reading costs an extra factor N."⟩,
+  ⟨159, provedRefined, [``wVar, ``wCov, ``s111_claim159_cov_abs_le, ``s111_claim159_cov_le_quarter, ``s111_claim159_entrywise_hessian_bound, ``s111_claim159_entrywise_bound_does_not_bound_operator_norm, ``FrontierProject.slot_direction, ``FrontierProject.slot_second, ``FrontierProject.soft_second_formula, ``FrontierProject.log_cost_curvature, ``soft_twin_exceeds_claimed_curvature, ``soft_twin_inside],
+    "Sheet 005 claim 159. For three distinct signed slots on the spin box, the Euclidean directional Hessian bound is (1/2+3 log(b)/4) times squared direction length. The dimension-free logarithmic order holds at b=M^8; logarithmic dependence on N additionally needs polynomial M(N). The literal constant fails on an interior two-clause instance."⟩,
   ⟨160, proved, [
     ``s111_claim160_xor3_cnf_equiv],
     "Fable 2026-11-27T08:30:00Z (§111, Sheet 004 CLAIM 160). The collapse of 4 nonlinear 3-CNF clauses to 1 linear
@@ -5619,13 +5756,12 @@ def claimLedger : List LedgerEntry := [
     to the gap-eighth basin. Shell PROVED in §111: the sandwich, the Gibbs normalisation, the chain-rule gradient law
     and the entrywise Hessian bound. KEYSTONE OPEN: polynomial-time convergence of the projected descent - and §111's
     capstone shows the soft-max is blind at the capTrap vertex for every probe base."⟩,
-  ⟨2053, openMatter, [``cAllFlip_linear, ``cLocal_joint_witness, ``cFive_unsatisfiable, ``cFive_no_local_parities, ``cChained_formula_decodes, ``cSegre_midpoint],
-    "Part C supplies the Layer 40/41 core. Exact lifted flip linearity, Boolean completeness and conditional rounding are proved. Local tables with all sound local affine parities can pass on an unsatisfiable formula. A uniform polynomial-bit method that reaches the rounding conditions remains open."⟩,
-  ⟨2054, openMatter, [
-    ``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap],
+  ⟨2053, openMatter, [``cAllFlip_linear, ``cLocal_joint_witness, ``cFive_unsatisfiable, ``cFive_no_local_parities, ``cChained_formula_decodes, ``cSegre_midpoint, ``FrontierBall.satisfiable_tube, ``FrontierProject.no_reference_extension],
+    "Part C supplies the Layer 40/41 core. Exact lifted flip linearity, Boolean completeness and conditional rounding are proved. Local tables with all sound local affine parities can pass on an unsatisfiable formula. A uniform polynomial-bit method that reaches the rounding conditions remains open. Part E relative Euclidean feasibility radius is now proved. Variable-only hypermetrics can lose constraints when a fixed spin is projected away."⟩,
+  ⟨2054, openMatter, [``layer43_thm9_repeated_variable_clause_reduction_preserves_harmonicity_and_eighth_gap, ``FrontierG.pruned_spectrum, ``FrontierG.sum_gate_pair, ``FrontierProject.mixed_tseitin_extensions],
     "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-4). Affine GF(2) substitution with mixed (2,3)-CNF
     degree-3 splitting and a 2-SAT implication cascade. PROVED on XORSAT, 2-SAT and the repeated-variable reduction
-    (layer43_thm9, and the 2-SAT criterion compiled upstream); KEYSTONE OPEN on general 3-SAT."⟩,
+    (layer43_thm9, and the 2-SAT criterion compiled upstream); KEYSTONE OPEN on general 3-SAT. Exact mixed quadratic counting admits a residual equation parameter from polar radicals. There is no general logarithmic bound on this parameter."⟩,
   ⟨2055, openMatter, [
     ``s111_claim137_manders_adleman_iff, ``s111_claim122_crt_primorial_lift],
     "Fable 2026-11-29T00:40:00Z (§114, ASI Part A Path PNP-5). Manders-Adleman two-variable quadratic Diophantine
@@ -5741,10 +5877,8 @@ def claimLedger : List LedgerEntry := [
   ⟨91, receipt, [],
     "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 091). The non-constructive implication from a duality or
     cohomological contradiction to the existence of a polynomial-time solver. Cited methodology, not formalised."⟩,
-  ⟨92, partlyProved, [
-    ``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
-    "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 092). 3-SAT has an explicit linear-time witness verifier,
-    which this file has and uses; its self-reducibility is cited rather than formalised."⟩,
+  ⟨92, proved, [``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm, ``FrontierProject.recover_witness, ``FrontierProject.indexed_verifier_exact],
+    "Sheet 003 claim 092. Ordinary width-three SAT queries with repeated-slot unit clauses recover a witness by one query per index. Eager indexed verification inspects three literals and charges nine read/Boolean operations per clause. The model assumes indexed witness access."⟩,
   ⟨93, definitionEncoded, [
     ``pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm],
     "Fable 2026-11-29T05:10:00Z (§115, Sheet 003 CLAIM 093). The dovetailing schedule - run program p for 2^(k-p)
@@ -5916,8 +6050,8 @@ def claimLedger : List LedgerEntry := [
     "The clause distributions of a satisfying assignment are normalized point masses with zero forbidden mass and all moments consistent. There are 8M local coordinates in addition to the degree-three lift. Input encoding and LP solver bit complexity are separate."⟩,
   ⟨7173, refuted, [``cFive_distinct, ``cFive_unsatisfiable, ``cFive_local_marginals, ``cFive_support_solves_local, ``cFive_no_local_parities, ``cNAE_pair_moment_from_counts],
     "The complete system of NAE triples on five variables is unsatisfiable. Every triple has the same six allowed atoms, consistent pair and singleton marginals and full affine span over GF(2). Extracting all support parities cannot eliminate this LP false positive."⟩,
-  ⟨7174, partlyProved, [``cChained_round, ``cChained_formula_decodes, ``cTubeFeasible_iff_sat, ``cSegre_midpoint, ``pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance, ``s007_sat_iff_penalty, ``s007_inner_error_certificate, ``s007_raw_wrong_as_cheap],
-    "Chained pair and triple residual bounds plus each lifted clause bound imply ordinary clause energy at most 13/256, hence satisfiability by sign rounding. Feasibility of the displayed constant-tolerance quadratic system is equivalent to satisfiability in both directions. A uniform polynomial-bit method to find such points remains open. Sections 149 and 152–154 give a sharp normalized decoding threshold, a fixed-spin error certificate and the exact penalty correction for the natural-log version. Global polynomial bit-time feasibility remains open."⟩,
+  ⟨7174, partlyProved, [``cChained_round, ``cChained_formula_decodes, ``cTubeFeasible_iff_sat, ``cSegre_midpoint, ``pnp_layer41_thm4_constant_penalty_mu_eq_two_locks_three_bit_segre_tolerance, ``s007_sat_iff_penalty, ``s007_inner_error_certificate, ``s007_raw_wrong_as_cheap, ``FrontierBall.satisfiable_tube],
+    "Chained pair and triple residual bounds plus each lifted clause bound imply ordinary clause energy at most 13/256, hence satisfiability by sign rounding. Feasibility of the displayed constant-tolerance quadratic system is equivalent to satisfiability in both directions. A uniform polynomial-bit method to find such points remains open. Sections 149 and 152–154 give a sharp normalized decoding threshold, a fixed-spin error certificate and the exact penalty correction for the natural-log version. Global polynomial bit-time feasibility remains open. True-body Euclidean feasibility has a dimension-free inverse-clause radius. The Segre tube and its global solver have different hypotheses."⟩,
   ⟨7201, proved, [``pnp_unified_thm1_coercive_quartic_diophantine_compact_box_confinement],
     "Part C source offer 1. Compiled statement and proof as supplied. See the source inventory for its assumptions."⟩,
   ⟨7202, proved, [``pnp_unified_thm2_gf2_elimination_annihilates_grigoriev_parity_obstruction],
@@ -6327,8 +6461,8 @@ def claimLedger : List LedgerEntry := [
     "Sheet 006, CLAIM 179. Hamming separation and straight-line distance measure different paths. Distance alone does not bound an energy barrier between satisfying endpoints."⟩,
   ⟨8780, provedRefined, [``pnp_unified_thm3_interior_chord_strictly_shorter_than_boundary_hamming_walk, ``s006_chord_barrier, ``s141_box_energy_is_body_energy],
     "Sheet 006, CLAIM 180. The squared chord length is at most 4n. Coordinatewise multilinearity gives zero Laplacian in the box; a line restriction can have positive midpoint energy between two zero-energy solutions."⟩,
-  ⟨8781, partlyProved, [``pnp_unified_thm10_variable_base_annealing_homotopy_endpoint_interpolation, ``soft_twin_second, ``s140_claimed_curvature_holds, ``s150_anneal_mono, ``s150_eq_s007_anneal, ``s007_high_temperature, ``s007_low_temperature, ``s007_parity_hessian],
-    "Sheet 006, CLAIM 181. The actual normalized log partition function is monotone in inverse temperature and converges to the mean and maximum at its two endpoints. This scalar homotopy gives no global spin trajectory; the penalized parity formula has a suboptimal stationary point."⟩,
+  ⟨8781, partlyProved, [``pnp_unified_thm10_variable_base_annealing_homotopy_endpoint_interpolation, ``soft_twin_second, ``s140_claimed_curvature_holds, ``s150_anneal_mono, ``s150_eq_s007_anneal, ``s007_high_temperature, ``s007_low_temperature, ``s007_parity_hessian, ``FrontierProject.log_cost_curvature],
+    "Sheet 006, CLAIM 181. The actual normalized log partition function is monotone in inverse temperature and converges to the mean and maximum at its two endpoints. This scalar homotopy gives no global spin trajectory; the penalized parity formula has a suboptimal stationary point. For distinct strict clauses the raw all-direction soft Hessian has Euclidean norm <=1/2+3 log(b)/4; this controls stiffness, not runtime to a hit."⟩,
   ⟨8782, provedRefined, [``bset_xor_block_hessian_zero_positive_energy],
     "Sheet 006, CLAIM 182. A nonconstant harmonic polynomial may have a degenerate critical point with zero Hessian. The existence, number and reachability of saddles require dynamical hypotheses."⟩,
   ⟨8783, partlyProved, [``s006_projection_loses_solutions, ``ClauseCover.eliminate_spec, ``ClauseCover.pivot_pair_budget],
@@ -6591,8 +6725,8 @@ def claimLedger : List LedgerEntry := [
     "Sonnet 2026-11-29T00:30:00Z (§121, ASI Part B / Layer 43 Part 2, question Q77). The pivot is determined uniquely by the pinned free coordinates with quadratic cost and no clause touched; the Tseitin chain alternative is not modelled."⟩,
   ⟨3078, proved, [``layer43_thm23_q78_active_variable_compaction_linear_in_clauses, ``bset_active_variables_card_le],
     "Sonnet 2026-11-29T00:30:00Z (§121, ASI Part B / Layer 43 Part 2, question Q78). Active variables number at most 3M."⟩,
-  ⟨3079, partlyProved, [``rounding_to_vertex],
-    "Sonnet 2026-11-29T00:30:00Z (§121, ASI Part B / Layer 43 Part 2, question Q79). Evaluating the multilinear energy at a point equals the expectation under independent rounding; the cost statement is not modelled."⟩,
+  ⟨3079, proved, [``rounding_to_vertex, ``FrontierProject.pin_pass_exact, ``FrontierProject.pin_pass_guarantee, ``countedEnergy_formula, ``energy_is_expected_violations],
+    "Part B Q79. Two full endpoint scores per variable give 6NM product-accumulator multiplications, and the returned Boolean witness has energy at most the independent expectation. One score takes 3M. Costs are arithmetic in the stated indexed factor model."⟩,
   ⟨3080, proved, [``astra43_decode_below_one],
     "Sonnet 2026-11-29T00:30:00Z (§121, ASI Part B / Layer 43 Part 2, question Q80). Decoding below 1 holds for mixed clause widths."⟩,
   ⟨3081, partlyProved, [``pnp_theory_thm5_harmonic_3sat_radial_hessian_strictly_negative_trace, ``pnp_theory_thm7_second_order_hessian_eigenvector_saddle_escape_decrease, ``s007_line_variance, ``s007_parity_hessian],
@@ -6755,8 +6889,8 @@ def claimLedger : List LedgerEntry := [
     "The cover-to-resolution line simulation is formal. Published expander resolution and characteristic-two random-CNF polynomial-calculus lower bounds have specific hypotheses and are external."⟩,
   ⟨12148, provedRefined, [``GroupE.thm11_counterexample, ``GroupE.receipt_all_roots],
     "The exact three pairs are (17,573), (137,421) and (193,269). The prior CRT overflow example stands. A general factoring reduction for the promised interval problem is not supplied."⟩,
-  ⟨12149, partlyProved, [``partE_thm7_e004_tropical_maximum_is_convex_on_moment_body, ``s111_claim140_radix_data_conservation],
-    "Maximum of finitely many affine functions is convex on the moment body. The logarithmic derivatives require the definitions and base/domain conditions in section 111."⟩,
+  ⟨12149, proved, [``partE_thm7_e004_tropical_maximum_is_convex_on_moment_body, ``s111_claim140_radix_data_conservation, ``FrontierProject.finite_max_epigraph, ``s111_claim132_radix_flow, ``s111_claim141_data_flow, ``s111_claim140_displayed_false, ``s111_claim134_tropical_objective_not_convex, ``s141_box_lift_in_momentBody],
+    "For every nonempty finite clause list, the epigraph of its largest lifted linear cost is the intersection of the individual epigraphs and is convex. The named radix and data derivative theorems supply their domain conditions and the earlier display counterexample."⟩,
   ⟨12150, partlyProved, [``GroupE.certificate_quarter, ``GroupE.cnf_parity_alternative, ``GroupE.metric_is_odd_square],
     "Realizability of singleton and pair projection gives blindness there. Large moments alone do not. At pair-uniform points of unsatisfiable formulas a fixed clause-row check or a local contradiction certifies the quarter gap."⟩,
   ⟨12151, provedRefined, [``GroupE.local_identity_iff, ``GroupE.antipodal_pair_moment, ``GroupE.forbidden_fourier, ``GroupE.forbidden_zero, ``GroupE.observable_leak],
@@ -6777,22 +6911,22 @@ def claimLedger : List LedgerEntry := [
     "Support 123 already occurs in block A. The triangle inequality follows from that local table and is the b=(1,-1,-1) old odd-square inequality. Both LPs have optimum one. A general Horn or resolution unit theorem does not follow."⟩,
   ⟨12159, openMatter, [],
     "Definition extensions and cofactor merging are algorithmic proposals. Separate published lower bounds do not imply a polynomial bound for either augmented proof system. Absence of a known lower bound is not such a bound."⟩,
-  ⟨12160, partlyProved, [``ResidualDiagram.replay_exact, ``s170_equality_cut_width],
-    "Signed intersections require canonical affine systems including right sides. The 386-node, 512-variable result is a checked run on guarded equalities, not a universal width bound."⟩,
+  ⟨12160, provedRefined, [``ResidualDiagram.replay_exact, ``s170_equality_cut_width, ``FrontierG.different_rhs, ``FrontierG.residual_glue, ``s008_consistent_flat_count, ``s008_count_exact],
+    "Matching coefficient row spaces alone incorrectly merges x=0 with x=1. Matching the affine solution cosets is sound. A consistent flat has 2^(N-rank) points and overlapping residual observations glue exactly modulo the sum of their kernels. The 386-node number is the existing guarded-equality run."⟩,
   ⟨12161, openMatter, [],
     "A lower bound for a union of proof systems needs a common simulation or a lower bound for the combined system. The cited separate results alone give neither."⟩,
   ⟨12162, partlyProved, [``ResidualDiagram.replay_exact, ``GroupE.seed_zero_tables],
     "Branching on both cofactors is sound. No global amortized proof for this choice rule is given. The literal static core admits a zero-cost witness on the forced-parity seed."⟩,
   ⟨12163, provedRefined, [``GroupE.seed_zero_tables, ``GroupE.seed_dual_bound, ``GroupE.seed_attains_tenth],
     "True satisfying lifts are feasible. The literal four-layer relaxation has zero optimum on a connected UNSAT family. Even exact independent projections onto singleton-plus-pair and pure triples give optimum 1/10 on the seed."⟩,
-  ⟨12164, partlyProved, [``s178_hypermetric_body, ``PartE.five_pair_gap],
-    "Enumerating bounded signed support is polynomial. PSD and rounded eigenvectors are incomplete for general odd-square cuts, as the seven-variable equicorrelation example shows."⟩,
+  ⟨12164, provedRefined, [``s178_hypermetric_body, ``PartE.five_pair_gap, ``FrontierG.proper_hypermetric, ``FrontierG.full_hypermetric, ``FrontierProject.rounded_unit_odd_distance],
+    "For odd n >= 7 the Gram matrix (nI-J)/(n-1) passes every integer weight of proper support. All ones violate the full odd square. Rounding the unit null eigenvector to its nearest odd signed vector yields a singleton, which passes. The proposed bounded-support scan and literal rounding rule are sound candidate tests and incomplete separators."⟩,
   ⟨12165, provedRefined, [``partE_thm6_pe003_low_energy_promise_makes_every_inconsistent_cycle_violated, ``GroupE.certificate_quarter],
     "When the selected complete blocks charge disjoint clause costs, low energy makes every odd target dependency violated. Eliminate the fixed targets with provenance. This is not an exact separator on arbitrary listed supports and signs."⟩,
   ⟨12166, provedRefined, [``GroupE.metric_is_odd_square, ``GroupE.and_gate_stability, ``GroupE.seed_forces, ``GroupE.forced_clause_cut_mixture],
     "The triangle is an odd square. The AND equality requires a valid gate or zero gate cost. A genuinely mixed cut is obtained by a Gaussian core that forces an ordinary clause to fail."⟩,
-  ⟨12167, partlyProved, [``ClauseJoin.root_decides, ``s170_equality_cut_width],
-    "Correctness is known for every ordering. The greedy minimum-frontier rule still needs a worst-case width or total-work bound."⟩,
+  ⟨12167, provedRefined, [``ClauseJoin.root_decides, ``s170_equality_cut_width, ``FrontierProject.guarded_first_width, ``FrontierProject.guarded_natural_width, ``FrontierG.mate_priority, ``FrontierG.frontier_lower, ``FrontierG.first_finish_sees_all],
+    "On the archived guarded equality input every first clause leaves width three. After eliminating its guards, an opened binary equality pair is closed before a disjoint pair by the minimum-frontier rule, giving width at most two there. Complete pair coverage forces some width at least n-3 for every strict 3-clause ordering; this is a width bound, independent of residual compression."⟩,
   ⟨12168, partlyProved, [``vertex_descent_length_le, ``s114_capTrap_satisfiable_and_stuck_at_one],
     "Weighting and guard repair succeed on capTrap. The m-step argument requires strict decrease of the unweighted integer violation count at every successful step. A global guard-only SCC check does not enforce collateral clauses."⟩,
   ⟨12169, partlyProved, [``CoverSimulation.lower_bound_transfers, ``GroupE.seed_zero_tables],
@@ -6801,8 +6935,8 @@ def claimLedger : List LedgerEntry := [
     "The approximation gain requires distinct unordered supports and bounded degree. Splitting introduces binary links and can change the approximation gap. The substitution d=3 alone does not transfer it to general perfect-completeness gap instances."⟩,
   ⟨12171, partlyProved, [``PartE.corr_image],
     "The universal moment hull projects onto COR. An extension-size lower bound does not convert an arbitrary deterministic Turing machine into a small extended linear formulation."⟩,
-  ⟨12172, partlyProved, [``cMixed_census, ``cMixed_cancellation, ``vertex_descent_length_le],
-    "The mixed coefficient is a signed census. Cubic coefficients add across repeated supports and can cancel. A formal negative direction also requires feasibility at a boundary."⟩,
+  ⟨12172, provedRefined, [``cMixed_census, ``cMixed_cancellation, ``vertex_descent_length_le, ``FrontierG.face_cancellation],
+    "Four clauses sharing one triple forbid one whole face. Their exact energy is (1-x)/2. At x=-1 one clause is violated, yet every mixed quadratic and cubic coefficient vanishes. The signed census remains valid. A nonzero coefficient from one occurrence need not survive summation."⟩,
   ⟨12173, provedRefined, [``sheet004_effective_log_gap, ``GroupE.log_min_denominator_false],
     "For A>B≥1 the elementary lower bound is 1/A. A=2, B=1 refutes 1/min(A,B). The specific Baker-Wüstholz constant, heights and any hitting-time claim are not certified here."⟩,
   ⟨12174, proved, [``s160_gap_at_log, ``s160_balanced_contraction, ``s163_regional_dual],
@@ -6815,12 +6949,12 @@ def claimLedger : List LedgerEntry := [
     "Low-energy proximity on active coordinates suffices. It is a condition on the relaxation and is refuted as a universal property of this static candidate by the seed."⟩,
   ⟨12178, provedRefined, [``GroupE.forbidden_zero, ``GroupE.certificate_quarter],
     "Every nonnegative term vanishes when the sum is zero. Cheap arbitrary clause rows are identified with parity deficits only with a valid local bound; the six lower moments give an explicit quantitative correction."⟩,
-  ⟨12179, partlyProved, [``pnpMoment_inner_box, ``GroupE.simplex_uniform_inner],
-    "Mix a SAT vertex with the true body's centered inner box for a relative positive-radius low-energy tube. The dimension-free radius in the source does not follow from the quoted l1 ball. In a redundant ambient coordinate system equality constraints can preclude any full-dimensional ball."⟩,
+  ⟨12179, proved, [``pnpMoment_inner_box, ``GroupE.simplex_uniform_inner, ``FrontierBall.cubic_nonnegative_second, ``FrontierBall.cubic_support, ``FrontierBall.cubic_moment_inball, ``FrontierBall.row_budget, ``FrontierBall.satisfiable_tube],
+    "Independent nonconstant squarefree Walsh coordinates of degree at most three have a Euclidean ball of radius 1/13 in the true hull. With a zero-energy vertex and strict three-variable clauses, the specified radius 1/(16(M+1)) fits the energy <=1/8 tube. Any outer relaxation containing the hull inherits the ball in these coordinates. Duplicated coordinates and normalization equalities require the relative coordinate system."⟩,
   ⟨12180, provedRefined, [``GroupE.unbounded_hypermetric_coeff],
     "Arbitrary odd integer weights give unbounded coefficients; bounded support with bounded coefficients is different. A D-by-D minor for coefficients at most B has magnitude at most (B sqrt D)^D. Repeated half-steps can require one new denominator bit per step."⟩,
-  ⟨12181, partlyProved, [``GroupE.forbidden_zero, ``ResidualDiagram.restrict_exact],
-    "On a supported local table, deterministic pinning forces the stated product identities. Equality between two separately generated cut relaxations under projection requires extension or lift closure as well."⟩,
+  ⟨12181, provedRefined, [``GroupE.forbidden_zero, ``ResidualDiagram.restrict_exact, ``FrontierProject.pin_support, ``FrontierProject.balanced_six_gram, ``FrontierProject.six_local_atoms, ``FrontierProject.small_product_rows, ``FrontierProject.no_reference_extension],
+    "Pinning the true body restricts the representing distribution to that Boolean face. In the literal variable-only odd-square relaxation the converse extension fails. Six balanced pair moments -1/5, singles 1/16 and triples zero pass all local tables and unanchored pair cuts. They cannot extend across a pinned spin with all six cross-pairs tied: the seven-spin odd square scores 1/4 below its required one. The distinction matters whenever a fixed reference is absent before pinning."⟩,
   ⟨12182, partlyProved, [``GroupE.seed_dual_bound, ``GroupE.seed_zero_tables],
     "A feasible explicitly described rational LP with a genuine optimum bound has a conic dual certificate with support bounded by ambient dimension plus one and determinant-dependent bit cost. The universal unit inequality fails on the exhibited static relaxation."⟩,
   ⟨12201, proved, [``partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution],
@@ -6915,6 +7049,20 @@ def claimLedger : List LedgerEntry := [
     "Fable 2026-11-30T19:40:00Z (S186.2). TWO MORE ROWS OF THE ASI'S UNPROVED FQ-005 FORCING TABLE. Six forbidden patterns on a triple leaving an antipodal pair pin all three pair moments; six leaving an edge pin two singletons and their pair moment. With row 9482 (seven patterns) and row 9475 (a four-pattern parity class) the table's rows for seven, six-antipodal, six-edge and four-parity are now theorems rather than assertions."⟩,
   ⟨9487, proved, [``s186_form, ``s186_lin, ``s186_gate_affine_on_fibre, ``s186_form_fibre_card, ``s186_region, ``s186_region_card, ``s186_cover_card_le, ``s186_cover_needs_exponentially_many],
     "Fable 2026-11-30T19:40:00Z (S186.3). AN EXPONENTIAL LOWER BOUND ON THE CONTROL-RANK SOLVER OF SECTION 183, order-independent. A full leaf of that solver is a region on which every AND gate has been made affine by fixing one of a, b, a+b. On m gates over disjoint variable pairs every such region holds exactly 2^m of the 4^m assignments, so any cover of a set of assignments by such regions has at least the set's size over 2^m members, and a cover of everything has at least 2^m. The control rank is therefore m on independent gates and the 3^r cost is not an artifact of the search order. SCOPE, stated in the section: the bound counts full leaves; a solver that prunes a subtree because its fixed controls are already affinely inconsistent is not counted, and independent components can be split first. What it establishes is that the parameter r is linear on generic gate structure, so a polynomial bound must come from the decomposition or merging rule that the Part F question asks the ASI for, and from nowhere else in the present construction."⟩,
+  ⟨12601, proved, [``SonnetPartG.product_closure_blind, ``SonnetPartG.parity_cut_valid, ``SonnetPartG.pinned_violates_cut, ``FrontierG.signed_triad_iff],
+    "Sonnet Part G integrated. For a zero-extended ternary table the three-product rule is exactly closure of each observable pinned pair under its signed product. Shared pairs of distinct triples force their difference pin."⟩,
+  ⟨12602, proved, [``FrontierG.local_linear_iff, ``FrontierG.local_equality_iff, ``FrontierProject.moment_linear, ``FrontierProject.forcing_census, ``FrontierProject.four_survivor_split, ``GroupE.local_fourier_inverse],
+    "Every affine constraint on a face of a normalized three-spin table is determined by its allowed corners. All 256 masks classified; three survivors always fix one parity and the 70 four-survivor masks split 14 with one pin versus 56 with none."⟩,
+  ⟨12603, proved, [``FrontierG.character_projector, ``FrontierG.quadratic_system_count, ``FrontierG.cancel_by_translation, ``FrontierG.pruned_spectrum, ``FrontierG.sum_gate_pair, ``FrontierG.radical_reduction, ``FrontierG.unique_quadratic_clause],
+    "Walsh projection counts arbitrary Boolean systems. Translations that reverse a character delete its entire sum. One quadratic pair can be eliminated exactly and a ternary clause has a unique auxiliary product. Applied to common polar radicals in the accompanying exact count and witness algorithm."⟩,
+  ⟨12604, proved, [``FrontierProject.mixed_tseitin_extensions, ``FrontierProject.mixed_tseitin_fibre],
+    "After fixing interface edge values, odd residual charge on a hidden component is exactly the obstruction. Every legal boundary has the same extension count. The result also covers loops, parallel edges and disconnected hidden graphs."⟩,
+  ⟨12605, proved, [``FrontierBall.bonami, ``FrontierBall.evalW_low, ``FrontierBall.evalW_mean, ``FrontierBall.evalW_parseval, ``FrontierBall.cubic_nonnegative_second, ``FrontierBall.cubic_support, ``FrontierBall.cubic_moment_inball, ``FrontierBall.satisfiable_tube],
+    "All-n squarefree Walsh inradius and Part E feasibility tube with explicit constants, proved by a recursive fourth moment bound, antipodal symmetrization, Parseval and convex separation."⟩,
+  ⟨12606, receipt, [``FrontierG.pruned_spectrum, ``FrontierProject.mixed_tseitin_fibre, ``FrontierProject.forcing_census],
+    "Exact executable replays and unweighted provenance are in ledger/part-g/codex. Counts, constructions and polynomial-time conditions are reported separately from the kernel-certified identities."⟩,
+  ⟨12607, proved, [``FrontierProject.anf_interpolation, ``FrontierProject.low_weight_target, ``FrontierProject.minimal_term_changes, ``FrontierProject.connected_polynomial_charge, ``s173_charge_count],
+    "For every connected multigraph with shared squarefree polynomial vertex charges, an attainable parity has a solution of input weight at most the degree, plus an edge repair. Lower cube layers determine every coefficient. A minimum nonempty active monomial flips the aggregate constant, giving a direct witness even at high degree on explicit sparse input. The common edge fibre count upgrades one quadratic signed sum to an exact network count."⟩,
 ]
 ```
 
@@ -26115,6 +26263,664 @@ theorem s186_cover_needs_exponentially_many {m : ℕ} {ι : Type} [Fintype ι]
     (c : ι → Fin m → Fin 3) (v : ι → Fin m → Bool)
     (hcov : ∀ x : Fin m → Bool × Bool, ∃ j, x ∈ s186_region (c j) (v j)) :
     2 ^ m ≤ Fintype.card ι := …(proof omitted)
+```
+
+### #2326 `SonnetPartG.at_most_one` — PROVED — Sonnet
+```lean
+theorem at_most_one (F : Finset (Finset α))
+    (hsep : ∀ A ∈ F, ∀ B ∈ F, A ≠ B → 4 ≤ (symmDiff A B).card)
+    (P Q : Finset α) (hP : P ≠ ∅) (hQ : Q ≠ ∅) (hW : symmDiff P Q ≠ ∅)
+    (cP : P.card ≤ 3) (cQ : Q.card ≤ 3) (cW : (symmDiff P Q).card ≤ 3) :
+    ¬ (P ∈ F ∧ Q ∈ F) ∧ ¬ (P ∈ F ∧ symmDiff P Q ∈ F) ∧ ¬ (Q ∈ F ∧ symmDiff P Q ∈ F) := …(proof omitted)
+```
+
+### #2327 `SonnetPartG.product_closure_blind` — PROVED — Sonnet
+```lean
+/-- Blindness for every n: the pinned point satisfies every product-triangle cut on coordinates of
+size <= 3, whenever the pinned blocks are pairwise at symmetric distance >= 4. -/
+theorem product_closure_blind (F : Finset (Finset α)) (s : Finset α → ℝ)
+    (hs : ∀ A ∈ F, s A = 1 ∨ s A = -1)
+    (hsep : ∀ A ∈ F, ∀ B ∈ F, A ≠ B → 4 ≤ (symmDiff A B).card)
+    (P Q : Finset α) (hP : P ≠ ∅) (hQ : Q ≠ ∅) (hW : symmDiff P Q ≠ ∅)
+    (cP : P.card ≤ 3) (cQ : Q.card ≤ 3) (cW : (symmDiff P Q).card ≤ 3)
+    (e1 e2 : ℝ) (he1 : e1 = 1 ∨ e1 = -1) (he2 : e2 = 1 ∨ e2 = -1) :
+    e1 * Y F s P + e2 * Y F s Q - e1 * e2 * Y F s (symmDiff P Q) ≤ 1 := …(proof omitted)
+```
+
+### #2328 `SonnetPartG.local_table` — PROVED — Sonnet
+```lean
+/-- The local table: uniform on the four spin triples of parity `s`.  Every moment of size 1 or 2
+is 0, the triple moment is `s`, and the pattern of the wrong parity has probability 0. -/
+theorem local_table (s : ℝ) (hs : s = 1 ∨ s = -1) :
+    let p : ℝ → ℝ → ℝ → ℝ := fun x y z => (1 + s * x * y * z) / 8
+    (∀ x y z : ℝ, (x = 1 ∨ x = -1) → (y = 1 ∨ y = -1) → (z = 1 ∨ z = -1) → 0 ≤ p x y z) ∧
+    (∀ x y z : ℝ, (x = 1 ∨ x = -1) → (y = 1 ∨ y = -1) → (z = 1 ∨ z = -1) → x * y * z = -s → p x y z = 0) ∧
+    p 1 1 1 + p 1 1 (-1) + p 1 (-1) 1 + p 1 (-1) (-1) + p (-1) 1 1 + p (-1) 1 (-1) + p (-1) (-1) 1 + p (-1) (-1) (-1) = 1 ∧
+    (p 1 1 1 + p 1 1 (-1) + p 1 (-1) 1 + p 1 (-1) (-1) - p (-1) 1 1 - p (-1) 1 (-1) - p (-1) (-1) 1 - p (-1) (-1) (-1) = 0) ∧
+    (p 1 1 1 - p 1 1 (-1) + p 1 (-1) 1 - p 1 (-1) (-1) + p (-1) 1 1 - p (-1) 1 (-1) + p (-1) (-1) 1 - p (-1) (-1) (-1) = 0) ∧
+    (p 1 1 1 - p 1 1 (-1) - p 1 (-1) 1 + p 1 (-1) (-1) - p (-1) 1 1 + p (-1) 1 (-1) + p (-1) (-1) 1 - p (-1) (-1) (-1) = s) := …(proof omitted)
+```
+
+### #2329 `SonnetPartG.parity_cut_valid` — PROVED — Sonnet
+```lean
+/-- Parity cut validity for every r: if the sign vector w has product -1 then sum w <= r - 2. -/
+theorem parity_cut_valid {ι : Type*} [DecidableEq ι] (T : Finset ι) (w : ι → ℝ)
+    (hw : ∀ i ∈ T, w i = 1 ∨ w i = -1) (hprod : ∏ i ∈ T, w i = -1) :
+    ∑ i ∈ T, w i ≤ (T.card : ℝ) - 2 := …(proof omitted)
+```
+
+### #2330 `SonnetPartG.pinned_violates_cut` — PROVED — Sonnet
+```lean
+/-- The pinned point z_v = s_v with prod s_v = -1 violates the parity cut with t = s by exactly 2. -/
+theorem pinned_violates_cut {ι : Type*} [DecidableEq ι] (T : Finset ι) (s : ι → ℝ)
+    (hs : ∀ i ∈ T, s i = 1 ∨ s i = -1) (hprod : ∏ i ∈ T, s i = -1) (hT : T.Nonempty) :
+    (T.card : ℝ) - 2 < ∑ i ∈ T, s i * s i := …(proof omitted)
+```
+
+### #2331 `FrontierG.local_linear_iff` — PROVED — Codex
+```lean
+theorem local_linear_iff {X : Type*} [Fintype X] (A : Set X) (f : X → ℝ) (c : ℝ) :
+    (∀ p, On A p → (∑ x, p x * f x) ≤ c) ↔ ∀ x ∈ A, f x ≤ c := …(proof omitted)
+```
+
+### #2332 `FrontierG.local_equality_iff` — PROVED — Codex
+```lean
+theorem local_equality_iff {X : Type*} [Fintype X] (A : Set X) (f : X → ℝ) (c : ℝ) :
+    (∀ p, On A p → (∑ x, p x * f x) = c) ↔ ∀ x ∈ A, f x = c := …(proof omitted)
+```
+
+### #2333 `FrontierG.signed_triad_iff` — PROVED — Codex
+```lean
+/-- At any width, the signed character test below is necessary and sufficient
+for a zero-extended ternary pin table (including non-separated supports). -/
+theorem signed_triad_iff : ∀ a b c : Fin 3,
+    let v := fun i : Fin 3 => (i.val : ℤ) - 1
+    (∀ i j : Bool, (if i then -1 else 1) * v a + (if j then -1 else 1) * v b -
+      (if i then -1 else 1) * (if j then -1 else 1) * v c ≤ 1) ↔
+    ((v a ≠ 0 ∧ v b ≠ 0 → v c = v a * v b) ∧
+     (v a ≠ 0 ∧ v c ≠ 0 → v b = v a * v c) ∧
+     (v b ≠ 0 ∧ v c ≠ 0 → v a = v b * v c)) := …(proof omitted)
+```
+
+### #2334 `FrontierG.sum_gate_pair` — PROVED — Codex
+```lean
+theorem sum_gate_pair : ∀ l r c : Bool,
+    (∑ x : Bool, ∑ y : Bool, sign (xor (x && y) (xor (x && l) (xor (y && r) c)))) =
+      2 * sign (xor c (l && r)) := …(proof omitted)
+```
+
+### #2335 `FrontierG.character_projector` — PROVED — Codex
+```lean
+theorem character_projector {J : Type*} [DecidableEq J] (s : Finset J) (v : J → Bool) :
+    (∑ t ∈ s.powerset, ∏ i ∈ t, sign (v i)) =
+      if ∀ i ∈ s, v i = false then (2:ℤ)^s.card else 0 := …(proof omitted)
+```
+
+### #2336 `FrontierG.quadratic_system_count` — PROVED — Codex
+```lean
+theorem quadratic_system_count {X J : Type*} [Fintype X] [DecidableEq J]
+    (s : Finset J) (q : J → X → Bool) :
+    (∑ t ∈ s.powerset, ∑ x : X, ∏ i ∈ t, sign (q i x)) =
+      (2:ℤ)^s.card * (Finset.univ.filter fun x => ∀ i ∈ s, q i x=false).card := …(proof omitted)
+```
+
+### #2337 `FrontierG.radical_reduction` — PROVED — Codex
+```lean
+/-- Elimination of affine-only directions gives exactly the reachable target coset. -/
+theorem radical_reduction {U K W : Type*} [AddCommGroup K] [AddCommGroup W]
+    (d : K →+ W) (q : U → W) (target : W) :
+    (∃ u k, q u + d k = target) ↔ ∃ u, target - q u ∈ d.range := …(proof omitted)
+```
+
+### #2338 `FrontierG.residual_glue` — PROVED — Codex
+```lean
+theorem residual_glue {V L R : Type*} [AddCommGroup V] [AddCommGroup L] [AddCommGroup R]
+    (l : V →+ L) (r : V →+ R) (x y : V) :
+    (∃ z, l z = l x ∧ r z = r y) ↔ ∃ u ∈ l.ker, ∃ v ∈ r.ker, x-y=u+v := …(proof omitted)
+```
+
+### #2339 `FrontierG.proper_hypermetric` — PROVED — Codex
+```lean
+theorem proper_hypermetric {I : Type*} (s : Finset I) (b : I → ℤ) (n : ℤ)
+    (hk : 1 ≤ (s.card : ℤ)) (hs : (s.card : ℤ) < n) (nz : ∀ i ∈ s, b i ≠ 0) :
+    n-1 ≤ n*(∑ i ∈ s, b i ^ 2) - (∑ i ∈ s, b i)^2 := …(proof omitted)
+```
+
+### #2340 `FrontierG.full_hypermetric` — PROVED — Codex
+```lean
+theorem full_hypermetric (n : ℤ) : n*n - n^2 = 0 := …(proof omitted)
+```
+
+### #2341 `FrontierG.frontier_lower` — PROVED — Codex
+```lean
+/-- A complete interaction graph forces a frontier of size at least n-w just
+after the first variable finishes, irrespective of the choice rule. -/
+theorem frontier_lower {V : Type*} [Fintype V] [DecidableEq V]
+    (past future last : Finset V) (covered : (Finset.univ : Finset V) ⊆ past)
+    (finished : past \ future ⊆ last) :
+    Fintype.card V ≤ (past ∩ future).card + last.card := …(proof omitted)
+```
+
+### #2342 `FrontierG.first_finish_sees_all` — PROVED — Codex
+```lean
+theorem first_finish_sees_all {V : Type*} [Fintype V] [DecidableEq V]
+    (past future : Finset V) (p : V) (ended : p ∉ future)
+    (pairs : ∀ v, (p ∈ past ∧ v ∈ past) ∨ (p ∈ future ∧ v ∈ future)) :
+    (Finset.univ : Finset V) ⊆ past := …(proof omitted)
+```
+
+### #2343 `FrontierG.face_cancellation` — PROVED — Codex
+```lean
+/-- Four forbidden corners on a face form a satisfiable formula having no cubic term. -/
+theorem face_cancellation (x y z : ℝ) :
+    (1-x)*(1-y)*(1-z)/8 + (1-x)*(1+y)*(1-z)/8 +
+    (1-x)*(1-y)*(1+z)/8 + (1-x)*(1+y)*(1+z)/8 = (1-x)/2 := …(proof omitted)
+```
+
+### #2344 `FrontierG.cancel_by_translation` — PROVED — Codex
+```lean
+theorem cancel_by_translation {X : Type*} [Fintype X] (e : X ≃ X) (f : X → ℤ)
+    (flip : ∀ x, f (e x) = -f x) : ∑ x, f x = 0 := …(proof omitted)
+```
+
+### #2345 `FrontierG.pruned_spectrum` — PROVED — Codex
+```lean
+/-- Exact Walsh projector after dropping all characters balanced by a translation. -/
+theorem pruned_spectrum {X J : Type*} [Fintype X] [DecidableEq J]
+    (s : Finset J) (q : J → X → Bool) (keep : Finset (Finset J)) (sub : keep ⊆ s.powerset)
+    (flip : ∀ t ∈ s.powerset, t ∉ keep → ∃ e : X ≃ X, ∀ x,
+      (∏ i ∈ t, sign (q i (e x))) = -(∏ i ∈ t, sign (q i x))) :
+    (∑ t ∈ keep, ∑ x : X, ∏ i ∈ t, sign (q i x)) =
+      (2:ℤ)^s.card * (Finset.univ.filter fun x => ∀ i ∈ s, q i x=false).card := …(proof omitted)
+```
+
+### #2346 `FrontierG.unique_quadratic_clause` — PROVED — Codex
+```lean
+theorem unique_quadratic_clause : ∀ a b c : Bool,
+    (!(a && b && c)) = true ↔ ∃! t : Bool, t = (a && b) ∧ (t && c)=false := …(proof omitted)
+```
+
+### #2347 `FrontierG.mate_priority` — PROVED — Codex
+```lean
+/-- A complete duplicate-scope pair closes its entire active interface. Opening
+a disjoint nonempty pair leaves both pairs on the interface. -/
+theorem mate_priority {V : Type*} [DecidableEq V] (openPair nextPair : Finset V)
+    (hp : openPair.card=2) (hq : nextPair.card=2) (apart : Disjoint openPair nextPair) :
+    ((∅ : Finset V).card < (openPair ∪ nextPair).card) ∧ (openPair ∪ nextPair).card=4 := …(proof omitted)
+```
+
+### #2348 `FrontierG.different_rhs` — PROVED — Codex
+```lean
+/-- A fresh right-hand side is semantically necessary even for one pivot row. -/
+theorem different_rhs {U W : Type*} (a : U → W) (x : U) (q : W) (ne : a x ≠ q) :
+    {u | a u = a x} ≠ {u | a u = q} := …(proof omitted)
+```
+
+### #2349 `FrontierProject.pass_unit` — PROVED — Codex
+```lean
+theorem pass_unit {n : ℕ} (i : Fin n) (b : Bool) (x : Fin n → Bool) :
+    evalConcreteClause3 (unit i b) x = true ↔ x i = b := …(proof omitted)
+```
+
+### #2350 `FrontierProject.sat_pin` — PROVED — Codex
+```lean
+theorem sat_pin {n : ℕ} (F : List (ConcreteClause3 n)) (i : Fin n) (b : Bool) :
+    IsSatisfiable3 (unit i b :: F) ↔ ∃ x, x i = b ∧ evalConcreteFormula3 F x = true := …(proof omitted)
+```
+
+### #2351 `FrontierProject.recover_agrees` — PROVED — Codex
+```lean
+theorem recover_agrees {n : ℕ} (oracle : List (ConcreteClause3 n) → Bool)
+    (valid : ∀ F, oracle F=true ↔ IsSatisfiable3 F) (xs : List (Fin n)) :
+    ∀ F, IsSatisfiable3 F → ∃ w, evalConcreteFormula3 F w = true ∧
+      ∀ j ∈ xs, recover oracle F xs j = w j := …(proof omitted)
+```
+
+### #2352 `FrontierProject.recover_witness` — PROVED — Codex
+```lean
+theorem recover_witness {n : ℕ} (oracle : List (ConcreteClause3 n) → Bool)
+    (valid : ∀ F, oracle F=true ↔ IsSatisfiable3 F) (F) (h : IsSatisfiable3 F) :
+    evalConcreteFormula3 F (recover oracle F (List.finRange n)) = true := …(proof omitted)
+```
+
+### #2353 `FrontierProject.indexed_verifier_exact` — PROVED — Codex
+```lean
+theorem indexed_verifier_exact {n : ℕ} (F : List (ConcreteClause3 n)) (x) :
+    verifyCosted x F = (evalConcreteFormula3 F x, 9 * F.length) := …(proof omitted)
+```
+
+### #2354 `FrontierProject.word_filter` — PROVED — Codex
+```lean
+theorem word_filter (w : BitVec 64) : wordTest w = true ↔ modulus ∣ w.toNat := …(proof omitted)
+```
+
+### #2355 `FrontierProject.moment_linear` — PROVED — Codex
+```lean
+/-- Walsh inversion supplies each individual facet; this tests any proposed linear
+inequality by evaluating it on the surviving Boolean corners. -/
+theorem moment_linear (p c : Fin 8 → ℝ) : (∑ k, c k * GroupE.moment p k) =
+    ∑ x, p x * (∑ k, c k * (GroupE.chi x k : ℝ)) := …(proof omitted)
+```
+
+### #2356 `FrontierProject.fixed_character` — PROVED — Codex
+```lean
+theorem fixed_character (p : Fin 8 → ℝ) (t : Fin 8) (c : ℝ)
+    (hp : ∑ x, p x=1) (pin : ∀ x, p x≠0 → (GroupE.chi x t:ℝ)=c) : GroupE.moment p t=c := …(proof omitted)
+```
+
+### #2357 `FrontierProject.mixed_tseitin_extensions` — PROVED — Codex
+```lean
+theorem mixed_tseitin_extensions {V E : Type} [Fintype V] [Fintype E] [DecidableEq V]
+    (a b : E → V) (q boundary : V → ZMod 2) :
+    (∃ hidden, S165.incF a b hidden + boundary = q) ↔
+      ∀ c, S165.compSum a b (q-boundary) c = 0 := …(proof omitted)
+```
+
+### #2358 `FrontierProject.mixed_tseitin_fibre` — PROVED — Codex
+```lean
+theorem mixed_tseitin_fibre {V E : Type} [Fintype V] [Fintype E] [DecidableEq V]
+    (a b : E → V) (q boundary : V → ZMod 2) (ok : ∀ c, S165.compSum a b (q-boundary) c=0) :
+    Nat.card {x : E → ZMod 2 // S165.incF a b x = q-boundary} * 2^Fintype.card V =
+      2^(Fintype.card E + Fintype.card (S165.Comp a b)) := …(proof omitted)
+```
+
+### #2359 `FrontierProject.finite_max_epigraph` — PROVED — Codex
+```lean
+theorem finite_max_epigraph {I : Type*} (a b : I → ℝ) (A B t : ℝ)
+    (ha : ∀ i, a i ≤ A) (hb : ∀ i, b i ≤ B) (ht : 0≤t) (ht' : t≤1) :
+    ∀ i, (1-t)*a i+t*b i ≤ (1-t)*A+t*B := …(proof omitted)
+```
+
+### #2360 `FrontierProject.distinct_affine_cosets` — PROVED — Codex
+```lean
+theorem distinct_affine_cosets : ¬ (∀ x : ZMod 2, (x=0 ↔ x=1)) := …(proof omitted)
+```
+
+### #2361 `FrontierProject.slot_direction` — PROVED — Codex
+```lean
+/-- Sharp sparse directional bounds by the three distinct clause slots. -/
+theorem slot_direction (a b c u v w : ℝ) (ha : |a|≤1/2) (hb : |b|≤1/2) (hc : |c|≤1/2) :
+    (a*u+b*v+c*w)^2 ≤ (3/4)*(u^2+v^2+w^2) := …(proof omitted)
+```
+
+### #2362 `FrontierProject.slot_second` — PROVED — Codex
+```lean
+theorem slot_second (a b c u v w : ℝ) (ha : |a|≤1/4) (hb : |b|≤1/4) (hc : |c|≤1/4) :
+    |2*(a*u*v+b*u*w+c*v*w)| ≤ (u^2+v^2+w^2)/2 := …(proof omitted)
+```
+
+### #2363 `FrontierProject.soft_hessian_direction` — PROVED — Codex
+```lean
+theorem soft_hessian_direction {m : ℕ} (p g h : Fin m → ℝ) (s β : ℝ)
+    (p0 : ∀ i, 0≤p i) (p1 : ∑ i, p i = 1) (b0 : 0≤β)
+    (grad : ∀ i, g i^2 ≤ 3/4*s) (curv : ∀ i, |h i| ≤ s/2) :
+    |(∑ i, p i*h i) + β*wVar p g| ≤ (1/2+3*β/4)*s := …(proof omitted)
+```
+
+### #2364 `FrontierProject.disjoint_two_curvature` — PROVED — Codex
+```lean
+/-- At two disjoint violated clauses, the signed difference of their two
+all-ones directions has squared norm six, directional scores ±3/2, curvature 3/2. -/
+theorem disjoint_two_curvature (β : ℝ) (large : 4 < β) :
+    (3/4 + β/4)*6 < 3/2 + β*wVar (![1/2,1/2] : Fin 2 → ℝ) ![3/2,-3/2] := …(proof omitted)
+```
+
+### #2365 `FrontierProject.rounded_unit_odd_distance` — PROVED — Codex
+```lean
+theorem rounded_unit_odd_distance (n k : ℕ) (x : ℝ) (positive : 0 < x) (small : x < 1/2)
+    (hk : 1 < k) : (n:ℝ)*x^2+1-2*x < (n:ℝ)*x^2+k*(1-2*x) := …(proof omitted)
+```
+
+### #2366 `FrontierProject.soft_second_formula` — PROVED — Codex
+```lean
+theorem soft_second_formula {m : ℕ} (hm : 0 < m) {b c t : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (f v : Fin m → ℝ → ℝ) (a : Fin m → ℝ) (hf : ∀ i u, HasDerivAt (f i) (v i u) u)
+    (hv : ∀ i, HasDerivAt (v i) (a i) t) :
+    let p := astraB_weight b (fun i => f i t)
+    HasDerivAt (deriv (fun u => astraB_soft b c (fun i => f i u)))
+      ((∑ i,p i*a i)+Real.log b*wVar p (fun i => v i t)) t := …(proof omitted)
+```
+
+### #2367 `FrontierProject.log_cost_curvature` — PROVED — Codex
+```lean
+theorem log_cost_curvature {m : ℕ} (hm : 0 < m) {b c t : ℝ} (hb : 1 < b) (hc : 1 < c)
+    (f v : Fin m → ℝ → ℝ) (a : Fin m → ℝ) (hf : ∀ i u, HasDerivAt (f i) (v i u) u)
+    (hv : ∀ i, HasDerivAt (v i) (a i) t) (s : ℝ)
+    (g : ∀ i, (v i t)^2 ≤ 3/4*s) (h : ∀ i, |a i| ≤ s/2) :
+    |deriv (deriv (fun u => astraB_soft b c (fun i => f i u))) t| ≤ (1/2+3*Real.log b/4)*s := …(proof omitted)
+```
+
+### #2368 `FrontierProject.guarded_first_width` — PROVED — Codex
+```lean
+theorem guarded_first_width : ∀ j, (guardFront {j}).card=3 := …(proof omitted)
+```
+
+### #2369 `FrontierProject.guarded_natural_width` — PROVED — Codex
+```lean
+theorem guarded_natural_width :
+    (guardFront {0,1}).card=2 ∧ (guardFront {0,1,2}).card=3 ∧ (guardFront Finset.univ).card=0 := …(proof omitted)
+```
+
+### #2370 `FrontierProject.balanced_six_gram` — PROVED — Codex
+```lean
+theorem balanced_six_gram : ∀ i j : Fin 6,
+    (balancedMasks.map fun a => sixBit a i * sixBit a j).sum =
+    if i=j then 20 else -4 := …(proof omitted)
+```
+
+### #2371 `FrontierProject.balanced_six_size` — PROVED — Codex
+```lean
+theorem balanced_six_size : balancedMasks.length=20 := …(proof omitted)
+```
+
+### #2372 `FrontierProject.six_local_atoms` — PROVED — Codex
+```lean
+/-- Local atom numerators with singles 1/16, all distinct pairs -1/5 and triples zero.
+The common positive denominator is 8*80. -/
+theorem six_local_atoms : ∀ s : Fin 8, 0 < (80:ℤ) +
+    5*(GroupE.chi s 1+GroupE.chi s 2+GroupE.chi s 4) -
+    16*(GroupE.chi s 3+GroupE.chi s 5+GroupE.chi s 6) := …(proof omitted)
+```
+
+### #2373 `FrontierProject.small_product_rows` — PROVED — Codex
+```lean
+theorem small_product_rows (a b c : ℝ) (p : |a|≤1/5) (q : |b|≤1/5) (r : |c|≤1/5) :
+    a+b-c ≤ 1 := …(proof omitted)
+```
+
+### #2374 `FrontierProject.pinned_odd_square_violation` — PROVED — Codex
+```lean
+/-- Append one pinned reference spin and use integer weights (-1,1,1,1,1,1,1),
+whose sum is odd. Its odd-square score is 1/4. -/
+theorem pinned_odd_square_violation :
+    (1:ℝ)+6+30*(-1/5)-2*6*(1/16)=1/4 ∧ (1:ℝ)/4<1 := …(proof omitted)
+```
+
+### #2375 `FrontierProject.pin_support` — PROVED — Codex
+```lean
+/-- A normalized nonnegative distribution with a coordinate at its extremum is
+supported entirely on that face. This supplies the precise positive projection rule. -/
+theorem pin_support {X : Type*} [Fintype X] (p f : X → ℝ) (pos : ∀ x,0≤p x)
+    (one : ∑ x,p x=1) (bounded : ∀ x,f x≤1) :
+    (∑ x,p x*f x)=1 ↔ ∀ x, 0<p x → f x=1 := …(proof omitted)
+```
+
+### #2376 `FrontierProject.word_collision` — PROVED — Codex
+```lean
+theorem word_collision : wordTest (BitVec.ofNat 64 modulus)=true ∧ modulus≠0 := …(proof omitted)
+```
+
+### #2377 `FrontierProject.no_reference_extension` — PROVED — Codex
+```lean
+/-- Any pair array extending the six unanchored pair moments and respecting the
+six pinned cross-pairs fails the seven-spin odd square with one negative weight. -/
+theorem no_reference_extension (K : Fin 7 → Fin 7 → ℝ)
+    (diag : ∀ i, K i i=1)
+    (left : ∀ i : Fin 6, K 0 i.succ=1/16) (right : ∀ i : Fin 6,K i.succ 0=1/16)
+    (pairs : ∀ i j : Fin 6, i≠j → K i.succ j.succ = -1/5)
+    (cut : 1 ≤ ∑ i : Fin 7, ∑ j : Fin 7,
+      (if i=0 then (-1:ℝ) else 1)*(if j=0 then -1 else 1)*K i j) : False := …(proof omitted)
+```
+
+### #2378 `FrontierProject.forcing_census` — PROVED — Codex
+```lean
+theorem forcing_census : ∀ m : Fin 256,
+    let k := (survivors m).length
+    let p := (pins m).length
+    (k=1 → p=7) ∧ (k=2 → p=3) ∧ (k=3 → p=1) ∧
+    (k=4 → p=0 ∨ p=1) ∧ (5≤k → p=0) := …(proof omitted)
+```
+
+### #2379 `FrontierProject.four_survivor_split` — PROVED — Codex
+```lean
+theorem four_survivor_split :
+    ((List.finRange 256).filter fun m => (survivors m).length=4 ∧ (pins m).length=1).length=14 ∧
+    ((List.finRange 256).filter fun m => (survivors m).length=4 ∧ (pins m).length=0).length=56 := …(proof omitted)
+```
+
+### #2380 `FrontierProject.extract_pin_iff` — PROVED — Codex
+```lean
+theorem extract_pin_iff (mask : Fin 256) (character : Fin 8) (target : ℤ) :
+    extractPin mask character target=true ↔ ∀ x ∈ survivors mask, GroupE.chi x character=target := …(proof omitted)
+```
+
+### #2381 `FrontierProject.complementary_pair_and_quartets` — PROVED — Codex
+```lean
+/-- 000 and 111 forbidden (NAE) allow both ternary parities. The four wrong
+atoms of a complete parity block leave just one sign. -/
+theorem complementary_pair_and_quartets :
+    extractPin 126 7 1=false ∧ extractPin 126 7 (-1)=false ∧
+    extractPin 105 7 1=true ∧ extractPin 150 7 (-1)=true := …(proof omitted)
+```
+
+### #2382 `FrontierProject.pin_pass_exact` — PROVED — Codex
+```lean
+theorem pin_pass_exact {n m : ℕ} (S : ClauseSystem n m) (l : List (Fin n)) :
+    ∀ x, pinPass S l x = (l.foldl (bsetPin S) x,6*m*l.length) := …(proof omitted)
+```
+
+### #2383 `FrontierProject.pin_pass_guarantee` — PROVED — Codex
+```lean
+theorem pin_pass_guarantee {n m : ℕ} (S : ClauseSystem n m) (dist : S.Distinct)
+    (x : Fin n → ℝ) (box : ∀ i,InBox (x i)) :
+    let r := pinPass S (List.finRange n) x
+    r.2=6*m*n ∧ IsBoolVertex r.1 ∧ S.totalEnergy r.1 ≤
+      ∑ t : Fin n → Bool, roundProb x t * S.totalEnergy (spinOf t) := …(proof omitted)
+```
+
+### #2384 `FrontierBall.mean_const` — PROVED — Codex
+```lean
+theorem mean_const {X : Type*} [Fintype X] [Nonempty X] (a : ℝ) :
+    mean (fun _ : X => a) = a := …(proof omitted)
+```
+
+### #2385 `FrontierBall.mean_nonneg` — PROVED — Codex
+```lean
+theorem mean_nonneg {X : Type*} [Fintype X] (f : X → ℝ) (h : ∀ x, 0 ≤ f x) :
+    0 ≤ mean f := …(proof omitted)
+```
+
+### #2386 `FrontierBall.mean_add` — PROVED — Codex
+```lean
+theorem mean_add {X : Type*} [Fintype X] (f g : X → ℝ) :
+    mean (fun x => f x+g x) = mean f + mean g := …(proof omitted)
+```
+
+### #2387 `FrontierBall.mean_scale` — PROVED — Codex
+```lean
+theorem mean_scale {X : Type*} [Fintype X] (c : ℝ) (f : X → ℝ) :
+    mean (fun x => c*f x) = c * mean f := …(proof omitted)
+```
+
+### #2388 `FrontierBall.mean_cs` — PROVED — Codex
+```lean
+theorem mean_cs {X : Type*} [Fintype X] (f g : X → ℝ) :
+    (mean fun x => f x*g x)^2 ≤ (mean fun x => f x^2)*(mean fun x => g x^2) := …(proof omitted)
+```
+
+### #2389 `FrontierBall.mean_step` — PROVED — Codex
+```lean
+theorem mean_step {n : ℕ} (f : Cube (n+1) → ℝ) :
+    mean f = mean (fun x : Cube n => (f (false,x) + f (true,x))/2) := …(proof omitted)
+```
+
+### #2390 `FrontierBall.second` — PROVED — Codex
+```lean
+theorem second {n : ℕ} (a b : Cube n → ℝ) :
+    (mean fun x => branch a b x ^ 2) = (mean fun x => a x^2) + mean (fun x => b x^2) := …(proof omitted)
+```
+
+### #2391 `FrontierBall.fourth` — PROVED — Codex
+```lean
+theorem fourth {n : ℕ} (a b : Cube n → ℝ) :
+    (mean fun x => branch a b x ^ 4) =
+      (mean fun x => a x^4) + 6*(mean fun x => a x^2*b x^2) + mean (fun x => b x^4) := …(proof omitted)
+```
+
+### #2392 `FrontierBall.bonami` — PROVED — Codex
+```lean
+theorem bonami {n d : ℕ} {f : Cube n → ℝ} (h : Low n d f) :
+    (mean fun x => f x^4) ≤ ((3:ℝ)^d * mean (fun x => f x^2))^2 := …(proof omitted)
+```
+
+### #2393 `FrontierBall.nonnegative_second` — PROVED — Codex
+```lean
+theorem nonnegative_second {n : ℕ} {f : Cube n → ℝ} (hd : Low n 2 f) (hn : ∀ x, 0 ≤ f x) :
+    (mean fun x => f x^2) ≤ 81 * (mean f)^2 := …(proof omitted)
+```
+
+### #2394 `FrontierBall.cubic_support_bound` — PROVED — Codex
+```lean
+/-- The even part of h-f is a nonnegative quadratic on the cube; the odd
+part is bounded pointwise by the even part. Parseval converts this budget to a radius. -/
+theorem cubic_support_bound {n : ℕ} {e o : Cube n → ℝ} (hd : Low n 2 e)
+    (dom : ∀ x, |o x| ≤ e x) (v h : ℝ) (center : mean e=h)
+    (parseval : v + h^2 = (mean fun x => e x^2) + (mean fun x => o x^2)) : v ≤ 161*h^2 := …(proof omitted)
+```
+
+### #2395 `FrontierBall.euclidean_tube_budget` — PROVED — Codex
+```lean
+theorem euclidean_tube_budget (m r : ℝ) (hm : 0 ≤ m) (hr : 0 ≤ r)
+    (radius : 16*(m+1)*r ≤ 1) : 13*r*(m/8) + 3*r*(m/8) ≤ 1/8 := …(proof omitted)
+```
+
+### #2396 `FrontierBall.eval_zero` — PROVED — Codex
+```lean
+theorem eval_zero : ∀ n, evalW n (fun _ => 0) = fun _ => 0 := …(proof omitted)
+```
+
+### #2397 `FrontierBall.evalW_low` — PROVED — Codex
+```lean
+theorem evalW_low : ∀ n d (a : Cube n → ℝ), (∀ s, d < wt n s → a s=0) → Low n d (evalW n a) := …(proof omitted)
+```
+
+### #2398 `FrontierBall.evalW_mean` — PROVED — Codex
+```lean
+theorem evalW_mean : ∀ n a, mean (evalW n a) = a (coef0 n) := …(proof omitted)
+```
+
+### #2399 `FrontierBall.evalW_parseval` — PROVED — Codex
+```lean
+theorem evalW_parseval : ∀ n a, (mean fun x => evalW n a x ^ 2) = ∑ s, a s^2 := …(proof omitted)
+```
+
+### #2400 `FrontierBall.evalW_neg` — PROVED — Codex
+```lean
+theorem evalW_neg : ∀ n (a : Cube n → ℝ) (x : Cube n),
+    evalW n (fun s => (-1:ℝ)^(wt n s)*a s) x = evalW n a (negX n x) := …(proof omitted)
+```
+
+### #2401 `FrontierBall.evalW_linear` — PROVED — Codex
+```lean
+theorem evalW_linear : ∀ n (a b : Cube n → ℝ) (u v : ℝ) (x : Cube n),
+    evalW n (fun s => u*a s+v*b s) x = u*evalW n a x+v*evalW n b x := …(proof omitted)
+```
+
+### #2402 `FrontierBall.cubic_nonnegative_second` — PROVED — Codex
+```lean
+theorem cubic_nonnegative_second (n : ℕ) (a : Cube n → ℝ)
+    (degree : ∀ s, 3 < wt n s → a s=0) (pos : ∀ x, 0 ≤ evalW n a x) :
+    (∑ s, a s^2) ≤ 162*(a (coef0 n))^2 := …(proof omitted)
+```
+
+### #2403 `FrontierBall.in_hull_of_support` — PROVED — Codex
+```lean
+/-- A support-function lower bound certifies every point of the closed ball. -/
+theorem in_hull_of_support {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [Finite X] (v : X → E) (r : ℝ)
+    (support : ∀ l : E →L[ℝ] ℝ, ∃ x, r*‖l‖ ≤ l (v x)) {z : E} (hz : ‖z‖ ≤ r) :
+    z ∈ convexHull ℝ (Set.range v) := …(proof omitted)
+```
+
+### #2404 `FrontierBall.evalW_sum` — PROVED — Codex
+```lean
+theorem evalW_sum : ∀ n (a : Cube n → ℝ) x, evalW n a x = ∑ s, a s*wChar n s x := …(proof omitted)
+```
+
+### #2405 `FrontierBall.char_zero` — PROVED — Codex
+```lean
+theorem char_zero : ∀ n x, wChar n (coef0 n) x=1 := …(proof omitted)
+```
+
+### #2406 `FrontierBall.cubic_support` — PROVED — Codex
+```lean
+theorem cubic_support (n : ℕ) (a : Cube n → ℝ) (deg : ∀ s, 3 < wt n s → a s=0)
+    (a0 : a (coef0 n)=0) (h : ℝ) (major : ∀ x, evalW n a x ≤ h) :
+    0 ≤ h ∧ (∑ s, a s^2) ≤ 161*h^2 := …(proof omitted)
+```
+
+### #2407 `FrontierBall.linear_pi` — PROVED — Codex
+```lean
+theorem linear_pi {I : Type*} [Fintype I] [DecidableEq I] (l : (I → ℝ) →L[ℝ] ℝ) (z : I → ℝ) :
+    l z = ∑ i, l (Pi.single i 1)*z i := …(proof omitted)
+```
+
+### #2408 `FrontierBall.cubic_moment_inball` — PROVED — Codex
+```lean
+/-- Every subset of independent, nonconstant Walsh coordinates of degree at most three.
+The Euclidean ball is specified by its squared norm, independently of the product-space norm. -/
+theorem cubic_moment_inball {n : ℕ} (D : Finset (Cube n)) (zero : coef0 n ∉ D)
+    (deg : ∀ s ∈ D, wt n s ≤ 3) (z : D → ℝ) (small : (∑ i, z i^2) ≤ 1/169) :
+    z ∈ convexHull ℝ (Set.range fun x : Cube n => fun i : D => wChar n i x) := …(proof omitted)
+```
+
+### #2409 `FrontierBall.row_budget` — PROVED — Codex
+```lean
+/-- A strict 3-clause has at most seven nonconstant Walsh coefficients, each of magnitude 1/8. -/
+theorem row_budget {I : Type*} [Fintype I] [DecidableEq I] (support : Finset I)
+    (h : support.card ≤ 7) (a : I → ℝ) (zero : ∀ i ∉ support, a i=0)
+    (bound : ∀ i ∈ support, |a i|≤1/8) : ∑ i, a i^2 ≤ 7/64 := …(proof omitted)
+```
+
+### #2410 `FrontierBall.satisfiable_tube` — PROVED — Codex
+```lean
+/-- A complete Euclidean ball in the low-energy tube, with the exact Part E radius.
+Rows are the nonconstant coefficient vectors of the clause atoms. -/
+theorem satisfiable_tube {n m : ℕ} (D : Finset (Cube n)) (zero : coef0 n ∉ D)
+    (deg : ∀ s ∈ D, wt n s ≤ 3) (a : Fin m → D → ℝ)
+    (rows : ∀ j, ∑ i, a j i^2 ≤ 7/64) (x : Cube n)
+    (sat : energy a (fun i : D => wChar n i x) = 0) :
+    let r := 1/(16*((m:ℝ)+1))
+    ∀ w : D → ℝ, (∑ i, w i^2) ≤ r^2 →
+      (fun i : D => (1-13*r)*wChar n i x+w i) ∈
+        convexHull ℝ (Set.range fun y : Cube n => fun i : D => wChar n i y) ∧
+      energy a (fun i : D => (1-13*r)*wChar n i x+w i) ≤ 1/8 := …(proof omitted)
+```
+
+### #2411 `FrontierProject.anf_interpolation` — PROVED — Codex
+```lean
+/-- Interpolation on the lower layers of the cube. These sites determine all
+coefficients of a degree-bounded multilinear polynomial. -/
+theorem anf_interpolation {I : Type*} (d : ℕ) (f g : Finset I → ZMod 2)
+    (high : ∀ s, d < s.card → f s=g s) (small : ∀ s, s.card≤d → anfValue f s=anfValue g s) :
+    f=g := …(proof omitted)
+```
+
+### #2412 `FrontierProject.low_weight_target` — PROVED — Codex
+```lean
+theorem low_weight_target {I : Type*} (d : ℕ) (f : Finset I → ZMod 2) (wanted : ZMod 2)
+    (degree : ∀ s, d < s.card → f s=0) :
+    (∃ x, anfValue f x=wanted) ↔ ∃ x, x.card≤d ∧ anfValue f x=wanted := …(proof omitted)
+```
+
+### #2413 `FrontierProject.minimal_term_changes` — PROVED — Codex
+```lean
+/-- A smallest nonconstant surviving monomial flips the value at zero.
+This gives a direct witness for a sparse explicit polynomial of arbitrary degree. -/
+theorem minimal_term_changes {I : Type*} (f : Finset I → ZMod 2) (s : Finset I)
+    (nonempty : s≠∅) (active : f s=1)
+    (least : ∀ t, t ⊂ s → t≠∅ → f t=0) : anfValue f s = f ∅ + 1 := …(proof omitted)
+```
+
+### #2414 `FrontierProject.connected_polynomial_charge` — PROVED — Codex
+```lean
+/-- Arbitrarily overlapping gates may feed the same connected graph. A reachable
+zero total charge has a witness using at most d input bits, plus an edge repair. -/
+theorem connected_polynomial_charge {I V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {a b : E → V} (r : V) (conn : ∀ v,Relation.ReflTransGen (s173Touch a b) v r)
+    (q : V → Finset I → ZMod 2) (d : ℕ) (deg : ∀ v s,d < s.card → q v s=0) :
+    (∃ x z,s173Inc a b z=(fun v => anfValue (q v) x)) ↔
+    ∃ x z,x.card≤d ∧ s173Inc a b z=(fun v => anfValue (q v) x) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
