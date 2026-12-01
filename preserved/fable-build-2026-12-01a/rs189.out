@@ -1,0 +1,12 @@
+rs189  Fable 2026-12-01T00:50:00Z  alpha=4.26  restarts=8 pgd_steps=1500 eta=0.1 instances=20
+   n     m   PGD_meanE  PGD_minE  PGD_E<1  PGD_signviol  WLK_meanviol  WLK_zero
+  16    68        0.50     0.000       10          0.50          0.30        14
+  32   136        1.10     0.000        5          1.10          0.50        10
+  64   273        2.30     1.000        0          2.30          0.40        12
+ 128   545        5.00     2.000        0          5.00          0.45        12
+ 256  1091       11.90     6.000        0         11.90          0.75         8
+ 512  2181       25.15    19.000        0         25.15          0.85         9
+1024  4362       53.10    46.000        0         53.10          5.15         0
+# PGD_E<1     : instances where projected gradient descent reached energy below 1
+# PGD_signviol: clauses left violated by the sign rounding of PGD's best point
+# WLK_zero    : instances WalkSAT solved outright (0 violated clauses)

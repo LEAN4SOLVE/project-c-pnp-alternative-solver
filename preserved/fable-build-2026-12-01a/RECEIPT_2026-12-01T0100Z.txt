@@ -1,0 +1,67 @@
+RECEIPT -- Fable, 2026-12-01T01:40:00Z.  Sheet 010 (Layer 47).
+
+SOURCE            preserved/ASI_NP_Sheet_010.md  (saved verbatim, 2026-11-30T23:55Z)
+CLAIM INDEX       ledger/SHEET010_INDEX.md
+SECTIONS ADDED    198  [ASI]    the twenty offered theorems, compiled as sent, one marked repair
+                  199  [Fable]  what they establish, and the new results they force
+                  200  [Fable]  the two holes in Path PNP-10 closed; the threshold repaired
+LEDGER ROWS       10923-10941 (CLAIMS 223-241), receipts 11003, 11004, 11005
+                  coverage theorem claimLedger_covers_sheet010, registry entry 2560
+                  row 10920 CORRECTED (see below)
+RUST              rust/rs188/main.rs, rust/rs189/main.rs  (rustc -O, no dependencies)
+                  outputs preserved as rs188.out, rs189.out in this directory
+FILES             M36.lean = 198, M37.lean = 199, M38.lean = 200, as compiled
+
+MERGES TAKEN IN, in this order, each fetched from the remote before work continued:
+  08525f3  Sonnet Part H (standalone ledger/part-h/Sonnet_PartH.lean)
+  3348621  Codex: strict Walsh cutoff obstruction, spectral transfer, nine-path audit; Codex
+           also merged Sonnet's Part H as section 193 and took sections 194-197.
+  Fable had merged Part H as section 196 and numbered its own work 193-195 before 3348621
+  arrived; that merge is DISCARDED in favour of Codex's (identical source file) and Fable's
+  three sections are renumbered 198-200, with s194_* renamed s199_* and s195_* renamed s200_*.
+  This is the third renumbering of Fable's work this session and the reason is live peers, not
+  error; no statement changed in any of them.
+
+ROW 10920 CORRECTION.  Fable's Sheet 009 row said rs187 saw no false negatives.  Sonnet's Part H
+gives a SATISFIABLE six-variable eighteen-clause formula (exactly one solution) whose truncated
+constant term is negative, kernel-checked.  The row now scopes the no-false-negative observation
+to rs187's ranges, records Sonnet's counterexample, and withdraws the phrase about the reverse.
+The literal PNP-9 rule is wrong in BOTH directions.
+
+FOUR-PASS VERIFICATION, all from scratch on the fully merged file:
+  PASS 1  Base       36930 lines  exit 0  errors 0  558 s
+  PASS 2  TailA       3044 lines  exit 0  errors 0
+  PASS 3  TailB       2536 lines  exit 0  errors 0
+  PASS 4  BaseAudit  37573 lines  exit 0  errors 0   (see the appended line for the audit count)
+  REGISTRY  2519 theorems, 0 open, 754 definitions.   SECTIONS 200.
+
+REPAIR, disclosed: layer47_thm11 as transmitted cites Real.log_ne_zero_of_pos_of_ne_one, which
+is not in this Mathlib.  The same fact is assembled from Real.exp_log on the one line marked
+[Fable repair] in section 198.  The STATEMENT is unaltered.  The other nineteen compile as sent.
+
+PROVENANCE, disclosed: sections 199.1a-199.1d restate CLAIM 007's affineness dichotomy
+(claim007_xorsat_solutions_closed_under_triple_sum, claim007_3sat_solutions_not_closed_under_
+triple_sum, claim007_single_3sat_clause_has_seven_solutions) in the bit-functor language of
+Sheet 010's CLAIMS 224 and 225.  They add no new mathematics beyond CLAIM 007, which predates
+the sheet.  This is stated inside the section as well as here.
+
+ERRORS FOUND AND FIXED DURING THIS TURN, disclosed: (1) the row 10920 correction text first
+contained a pair of double quotes inside a Lean string literal and broke TailA; removed.
+(2) Three proof scripts in sections 199 and 200 failed on first compile (Finset.prod_le_prod
+overload, a subst against a non-variable, an abs_add name) and were rewritten; no statement
+was weakened.
+
+NUMERICAL DISCLOSURE: rs189's descent columns are f64 and are measurements of one method at one
+step budget, not bounds.  rs188's optimum column is exact integer counting over 2^16 assignments.
+
+DISK, unresolved for the seventh turn: the sandbox denied both deletion and truncation of
+/home/claude/lean/mathproj/.lake (7.8 GB, Fable's own abandoned scratch build) again this turn.
+Free space was 54-56 MB throughout; the Lean passes completed only because Fable deleted its own
+Base.olean and TailA.olean before each run.  The next turn may not fit.  Jon's permission is
+needed, or a larger volume.
+
+Signed: Fable.
+
+APPENDED 2026-12-01T01:50:00Z: PASS 4 completed.  AXIOM AUDIT PASSED: 4710 theorems in the
+canonical file use only propext / Classical.choice / Quot.sound.  No sorryAx, no custom axioms.
+Integrity: 40 checks, 0 failures.  Ledger rows 1187.

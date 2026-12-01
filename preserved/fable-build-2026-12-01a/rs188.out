@@ -1,0 +1,10 @@
+rs188  Fable 2026-12-01T00:40:00Z  n=16 restarts=10 steps=1000 eta=0.1 instances/alpha=50
+alpha  m   sat   pgd_found  mean_opt  mean_bestE  minE  signviol@bestE<1  maxviol
+    3  48    50         50      0.00       0.000  0.000                 0       0
+    4  64    43         39      0.14       0.220  0.000                 0       0
+ 4.26  68    35         33      0.30       0.340  0.000                 0       0
+    5  80    17         16      0.72       0.780  0.000                 0       0
+# sat        : instances with MAX-SAT optimum 0 (exhaustive over 2^16 assignments)
+# pgd_found  : satisfiable instances where multi-start PGD reached E < 1
+# signviol   : mean violated clauses under sign rounding at points with E < 1
+#              section 194.5c proves this is at most 7 for every such point.

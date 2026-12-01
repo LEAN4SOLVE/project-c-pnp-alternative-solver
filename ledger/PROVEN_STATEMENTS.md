@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-01T00:09:30Z by Sonnet (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2472 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-01T01:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2519 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -4650,6 +4650,16 @@ def mass (rows : List Cl) : ℤ := (rows.foldl (fun f c => stepL c f) G0).sum
 ```
 
 ```lean
+/-- one OR clause on three positive literals, as a Boolean function of the three bits. -/
+def orSat3 (a b c : Bool) : Bool := a || b || c
+```
+
+```lean
+/-- one parity (XOR) constraint `a ⊕ b ⊕ c = 1`. -/
+def parSat3 (a b c : Bool) : Bool := xor (xor a b) c
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -7452,7 +7462,7 @@ def claimLedger : List LedgerEntry := [
   ⟨10919, proved, [``s191_solution_count],
     "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 219: exact sequential absorption ends at the indicator of the solution set, whose constant term decides satisfiability. Proved (the pointwise product is the satisfaction indicator; row 10918). Exact absorption carries up to 2^N Walsh coefficients, which is the point of claim 220."⟩,
   ⟨10920, refuted, [``S191Walsh.stepL, ``S191Walsh.unsat, ``S191Walsh.G10_top_zero, ``S191Walsh.G10_sum, ``s191_pnp9_false_positive, ``SonnetPartH.pnp9_literal_false_negative, ``ClauseOrder.opposite_verdicts, ``ClauseWalsh.strict_cutoff_failure, ``ClauseWalsh.strict_word_unsat],
-    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 220 AND PATH PNP-9, READ LITERALLY: REFUTED WITH AN EXACT CERTIFICATE. Take Psi_0 = 1 and Psi_m the orthogonal projection onto Walsh degree at most 3 of Psi_(m-1) times the clause-satisfaction indicator. On an explicit UNSATISFIABLE formula with 4 variables and 10 clauses, every one of the ten steps is checked by the kernel in exact integer point-value form, the final state has no degree-4 component, and its constant term is 2^36/16^11 = 1/256 > 0. So the procedure answers satisfiable on an unsatisfiable formula. Measured in rs187 (row 11002): false positives on 21 of 35, 90 of 145 and 5 of 7 random unsatisfiable formulas at n = 4, 5, 6, and no false negatives observed. The sheet's Wick or Segre closure variant is not defined precisely enough to test and is not covered by this refutation; it is the one reading of claim 220 left open. A four-variable satisfiable formula of fourteen distinct clauses has a negative literal output; permuting those clauses gives a positive output. Both error directions occur. Dropping even the single top degree admits strict false positives in every dimension n>=4. A separately specified nonlinear update requires its own test."⟩,
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 220 AND PATH PNP-9, READ LITERALLY: REFUTED WITH AN EXACT CERTIFICATE. Take Psi_0 = 1 and Psi_m the orthogonal projection onto Walsh degree at most 3 of Psi_(m-1) times the clause-satisfaction indicator. On an explicit UNSATISFIABLE formula with 4 variables and 10 clauses, every one of the ten steps is checked by the kernel in exact integer point-value form, the final state has no degree-4 component, and its constant term is 2^36/16^11 = 1/256 > 0. So the procedure answers satisfiable on an unsatisfiable formula. Measured in rs187 (row 11002): false positives on 21 of 35, 90 of 145 and 5 of 7 random unsatisfiable formulas at n = 4, 5, 6, and no false negatives IN THOSE RANGES. CORRECTED BY FABLE 2026-12-01T01:30:00Z after Sonnet Part H, now section 193 as Codex merged it: there ARE false negatives, from n = 6. SonnetPartH.pnp9_literal_false_negative gives a six-variable eighteen-clause formula with exactly one solution whose truncated constant term is negative, kernel-checked, so the literal rule is wrong in BOTH directions and the earlier phrase never the reverse is withdrawn. The sheet's Wick or Segre closure variant is not defined precisely enough to test and is not covered by this refutation; it is the one reading of claim 220 left open. A four-variable satisfiable formula of fourteen distinct clauses has a negative literal output; permuting those clauses gives a positive output. Both error directions occur. Dropping even the single top degree admits strict false positives in every dimension n>=4. A separately specified nonlinear update requires its own test."⟩,
   ⟨10921, provedRefined, [``ClauseTransfer.exact_completion_rank, ``ClauseTransfer.signed_completion, ``layer46_thm10_uq4_transfer_operator_rank_dichotomy, ``ClauseTransfer.span_interface, ``ClauseDet.transfer_determinant],
     "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 221 / UQ-4: the rank criterion separating P = NP from P != NP. The offered theorem is excluded middle about an arbitrary function from naturals to naturals, proved by cases; it holds for every function and so says nothing about 3-SAT. The first half (polynomial certifying rank gives a polynomial algorithm) additionally needs the certifying projection to be computable, which is the content of claim 220 and is refuted for the literal reading. The second half (a family needing super-polynomial rank gives P != NP) is not established by anything in the sheet: a lower bound for one representation is a lower bound for that representation. A logarithmic interface in a supplied order suffices for exact polynomial bit work. Exponential width of one transfer representation does not bound all algorithms."⟩,
   ⟨10922, provedRefined, [``layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause, ``layer46_thm12_strong_2sat_backdoor_residual_polynomial_solve_time, ``layer46_thm13_logarithmic_2sat_backdoor_after_lp_pinning_is_polynomial_time, ``s191_IsStrong2Backdoor, ``s191_backdoor_card_ge],
@@ -7477,6 +7487,93 @@ def claimLedger : List LedgerEntry := [
     "Parity checks give an aggregate local-moment defect estimate and a universal quarter margin on the pair-uniform slice with all signed dependency cuts. Rational normalized duals have sparse witnesses; nonsingular integral bases give explicit determinant budgets."⟩,
   ⟨12708, receipt, [``ClauseOrder.opposite_verdicts, ``ClauseTransfer.span_interface, ``ClauseDet.transfer_determinant],
     "Independent overflow-checked peer Rust replay, signed exact integer transfer, determinant and order measurements. Results and all nine source paths are in ledger/part-h/codex."⟩,
+  -- ===== SHEET 010 (Layer 47), CLAIMS 223-241.  Extracted and adjudicated by Fable
+  -- 2026-12-01T00:30:00Z.  The sheet is preserved verbatim in preserved/ASI_NP_Sheet_010.md;
+  -- the claim-to-row map is ledger/SHEET010_INDEX.md.  Sections 198 (the twenty theorems as
+  -- sent), 194 and 195 (the new work) carry every Lean name cited below. =====
+  ⟨10923, partlyProved, [``layer47_thm2_unitary_grover_step_lower_bound_from_bounded_amplitude_shift,
+    ``s199_bounded_progress_step_count, ``s199_grover_bound_is_about_step_size_not_unitarity],
+    "CLAIM 223 (quantum search needs 2^(N/2) steps BECAUSE of unitarity). The quantitative half is proved: a process that must move a target quantity by at least one, by steps of size at most 2/sqrt(2^N), needs at least sqrt(2^N)/2 steps (layer47_thm2 as sent, and s199_bounded_progress_step_count in general form). The CAUSAL half is not established by it. s199_grover_bound_is_about_step_size_not_unitarity derives the SAME conclusion for a classical process from the SAME per-step hypothesis, so unitarity does no work in the inference: layer47_thm2 compares two step sizes, not two models of computation. OPEN MATTER: the Bennett-Bernstein-Brassard-Vazirani lower bound itself is literature (1997) and is not formalized in this file; what a classical machine genuinely has over Grover's iteration on structured input is row 10924, and row 10924 also bounds how far it reaches."⟩,
+  ⟨10924, provedRefined, [``layer47_thm1_non_unitary_idempotent_projector_one_step_subspace_annihilation,
+    ``claim007_xorsat_solutions_closed_under_triple_sum, ``claim007_3sat_solutions_not_closed_under_triple_sum,
+    ``claim007_single_3sat_clause_has_seven_solutions, ``s199_parity_solution_set_is_affine_closed,
+    ``s199_or_clause_solution_set_not_affine_closed, ``s199_or_clause_affine_failure_witness,
+    ``s199_or_clause_has_seven_solutions],
+    "CLAIM 224 (a classical machine applies a non-unitary idempotent projector and collapses 2^(N-1) invalid states to exact zero in one step). TRUE AND ALREADY PROVED where the constraint is affine over GF(2): a parity constraint's solution set is closed under a+b+c, so it is the image of an F2-linear idempotent and Gaussian elimination quotients it in one elimination step. FALSE for a 3-SAT clause, and the refutation was already in this file under CLAIM 007 before the sheet arrived: claim007_3sat_solutions_not_closed_under_triple_sum, with the count claim007_single_3sat_clause_has_seven_solutions. Seven is not a power of two, so the clause's solution set is not a coset of any subgroup of F2^3 and is the image of no F2-linear idempotent projector in any basis. s199_or_clause_solution_set_not_affine_closed and s199_or_clause_affine_failure_witness restate this in the sheet's own bit-functor language with the explicit three-point witness (1,1,0), (1,0,1), (0,1,1), whose sum (0,0,0) leaves the clause. SEPARATELY: layer47_thm1 as transmitted proves v - v = 0 for two real numbers and contains no projector, no subspace and no state count; the content of CLAIM 224 is entirely in the GF(2) half above."⟩,
+  ⟨10925, provedRefined, [``claim007_xorsat_solution_count_is_power_of_two, ``xorsatSolutionsEquivKernel,
+    ``claim007_xorsat_solutions_closed_under_triple_sum, ``s199_parity_solution_set_is_affine_closed,
+    ``s199_or_clause_solution_set_not_affine_closed],
+    "CLAIM 225 (one N-bit row vector represents the whole 2^(N-1)-element solution manifold, and intersecting N of them is Gaussian elimination on an N x N matrix). TRUE exactly as stated for XOR constraints, and proved here for all N: the solution set is the kernel coset of the parity matrix with exactly 2^d points. DOES NOT EXTEND to a single OR clause, by row 10924. So Functor 1 of the five-functor stack is sound and polynomial on the XOR part of any instance and representationally blind to the OR part; that is the exact boundary, and it is where every 3-SAT instance lives."⟩,
+  ⟨10926, partlyProved, [``layer47_thm5_five_functor_polymorphic_bit_context_monotonic_contraction,
+    ``s199_or_clause_solution_set_not_affine_closed, ``s186_cover_needs_exponentially_many,
+    ``layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause],
+    "CLAIM 226 (a bit is a generator coordinate of a quotient ideal; the five functors switch context and each kills the obstruction that stalled the previous one). The monotone part is proved as transmitted: layer47_thm5 chains four inequalities by transitivity. What its docstring asserts and its statement does not contain is satisfiability preservation under each functor; that is proved separately in this file for Functor 1 (parity elimination, CLAIM 007) and Functor 2 (layer46_thm11, the degree drop), and is not proved for the composite. OPEN MATTER, stated as a construction target and not as an equivalence to anything: exhibit the five functors as one procedure with (i) a proof that each stage preserves satisfiability, (ii) a proof that stage k+1's obstruction set is contained in stage k's, and (iii) a polynomial bound on the number of context switches. Removed from that target already: (i) for Functors 1 and 2, and the parity and 2-SAT polynomial solvers. Still in it: everything about Functors 4 and 5, and the fact that s186_cover_needs_exponentially_many makes the control rank linear on independent gate structure, so the bound in (iii) cannot come from the search order."⟩,
+  ⟨10927, proved, [``rounding_to_vertex, ``eureka_box_min_at_vertex, ``headline_gap_one,
+    ``exists_endpoint_le, ``totalEnergy_update_affine, ``s199_sign_rounding_violated_card_le,
+    ``s199_sign_rounding_satisfies_all_below_eighth],
+    "CLAIM 227 (coordinate-wise conditional-expectation rounding: E_1(x) < 1 implies E_1(s*) = 0). PROVED IN THIS FILE BEFORE THE SHEET ARRIVED, for all N and M and every distinct-variable system: rounding_to_vertex (EUREKA 28.3), eureka_box_min_at_vertex (28.5) and headline_gap_one (28.6). NEW THIS TURN, and sharper than the claim: s199_sign_rounding_violated_card_le shows that the plain SIGN rounding of any box point violates at most k clauses as soon as E(x) < (k+1)/8, so no coordinate sweep is needed to get within a constant of a solution."⟩,
+  ⟨10928, proved, [``fable_q23_two_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y,
+    ``fable_q7_three_flip_is_exact_linear_functional_of_degree_three_monomial_vector_Y,
+    ``totalEnergy_update_affine, ``s199_fourth_difference_of_cubic_vanishes],
+    "CLAIM 228 (the exact 2-flip and 3-flip formulas are linear functionals of the degree-three monomial vector). Proved earlier in this file, all N and M. The sheet cites them correctly. Added this turn: s199_fourth_difference_of_cubic_vanishes, the lattice form of the statement that the expansion terminates."⟩,
+  ⟨10929, proved, [``layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause,
+    ``layer46_thm12_strong_2sat_backdoor_residual_polynomial_solve_time],
+    "CLAIM 229 (fixing one false literal reduces a 3-clause to a 2-clause). Proved earlier, exactly as stated. The sheet's inference that this solves arbitrary-depth guard chains in one O(N+M) step is the backdoor question of row 10922, where the hypothesis fails on an explicit family."⟩,
+  ⟨10930, provedRefined, [``layer45_thm3_landing_port_X1_correlation_pinning_variance_drop_lower_bound,
+    ``layer45_thm4_landing_port_X1_high_covariance_pinning_step_cap, ``s199_descent_step_count],
+    "CLAIM 230 (conditioning drains variance by at least delta^2, so the number of high-covariance pinning steps is at most N/epsilon^2). The drop inequality and the cap were proved earlier. STRENGTHENED THIS TURN: layer45_thm4 assumed the telescoped inequality V_final + K epsilon <= N; s199_descent_step_count DERIVES it from a per-step decrease, for every K and every nonnegative potential, so the cap now rests on a one-step fact an algorithm can be checked against instead of on an assumed telescoping."⟩,
+  ⟨10931, proved, [``layer47_thm6_proto_why_A_boolean_involution_iff_defect_projector_idempotent,
+    ``sum_sq_eq_card_of_boolVertex, ``totalEnergy_update_affine],
+    "CLAIM 231 (Proto-Why A: x^2 = 1 is equivalent to idempotence of the literal defect projector d = (1 - q x)/2 when q^2 = 1). PROVED, as sent, and it is one of the three genuine ring identities in the transmission: d^2 - d = (q^2 x^2 - 1)/4, so with q^2 = 1 the two statements are the same equation. The multilinearity it is offered as explaining is proved separately here (totalEnergy_update_affine)."⟩,
+  ⟨10932, partlyProved, [``bset_D3_closed_form, ``s199_dim3_lt_two_pow,
+    ``s199_fourth_difference_of_cubic_vanishes, ``layer47_thm7_proto_why_B_degree_three_locality_fourth_derivative_zero],
+    "CLAIM 232 (Proto-Why B: width-three locality confines NP constraints to the degree-three subspace of dimension D3(N) = (N^3 + 5N + 6)/6, and all derivatives of order at least four vanish). The dimension formula was proved earlier for every N (bset_D3_closed_form). The vanishing is proved this turn in the form that holds on a lattice: s199_fourth_difference_of_cubic_vanishes gives P(t+4) - 4P(t+3) + 6P(t+2) - 4P(t+1) + P(t) = 0 identically. SEPARATELY: layer47_thm7 as transmitted defines the fourth derivative to BE the zero function and then proves the zero function is zero by rfl; it does not differentiate. OPEN MATTER: that the confinement is EXACT, that is, that membership in the degree-three body can be certified in polynomial bits (FN-006). Cook-Levin fan-in three is literature and is not reproved here."⟩,
+  ⟨10933, partlyProved, [``layer47_thm8_proto_why_C_degree_one_affine_composition_closure_zero_degree_growth,
+    ``layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause,
+    ``s186_cover_needs_exponentially_many],
+    "CLAIM 233 (Proto-Why C: degree-at-most-two relations form associative monoids closed under composition, and 3-SAT is one variable-conditioning layer above one). The composition identity is proved as sent. The 'one layer above' reading is the open part and must be read as a construction target, not as an equivalence: conditioning ONE variable drops ONE clause to width two (layer46_thm11), while dropping EVERY clause needs a set of variables that s191_backdoor_card_ge shows can be forced to size m, and s186_cover_needs_exponentially_many shows the control rank is linear on independent gate structure. Removed from the target: the degree-drop step itself, and the polynomial 2-SAT and parity solvers it lands in. Still in it: a polynomial rule that chooses the conditioning set."⟩,
+  ⟨10934, provedRefined, [``layer47_thm9_proto_why_D_pythagorean_variance_covariance_exhaustion,
+    ``layer45_thm4_landing_port_X1_high_covariance_pinning_step_cap, ``s199_descent_step_count],
+    "CLAIM 234 (Proto-Why D: Pythagorean variance-covariance exhaustion caps strong correlations at O(1/epsilon^2) hub modes). The Pythagorean bookkeeping is proved as sent (it is a two-step linarith on an assumed unit-norm decomposition). The counting conclusion holds through row 10930's strengthened cap. OPEN MATTER, unchanged from Landing Port X1: a sparse formula whose high-covariance pairs share no hub is not covered by a global variance budget argument, because the budget N and the per-step drain epsilon^2 give N/epsilon^2 steps, which is polynomial in N but says nothing about whether the remaining instance is easier."⟩,
+  ⟨10935, proved, [``layer47_thm10_proto_why_E_bauer_harmonic_corner_extremality, ``exists_endpoint_le,
+    ``rounding_to_vertex, ``eureka_box_min_at_vertex],
+    "CLAIM 235 (Proto-Why E: Bauer's principle, a multilinear function on the box attains its extrema at the corners). PROVED, and the version standing in this file is the stronger one: layer47_thm10 is the one-variable affine case, which exists_endpoint_le already proved, and rounding_to_vertex plus eureka_box_min_at_vertex give the all-N statement with the minimum ATTAINED at a Boolean vertex."⟩,
+  ⟨10936, partlyProved, [``bset_D3_closed_form, ``s199_dim3_lt_two_pow,
+    ``layer47_thm12_meta_law_1_quotient_compression_at_n8],
+    "CLAIM 236 (Meta-Law 1: an exponentially large state space generated by low-degree relations is completely specified by its polynomial-dimension generator manifold). The compression inequality is proved this turn FOR EVERY N: s199_dim3_lt_two_pow gives N^3 + 5N + 6 < 6 * 2^N for all N >= 4, replacing layer47_thm12's single instance N = 8. The word COMPLETELY is the open part: a polynomial-dimensional projection of the cube is specified by its moments only if membership in the projection is itself certifiable, which is FN-006 and is open. The inequality also fails for N <= 3, so the compression is asymptotic and not universal."⟩,
+  ⟨10937, partlyProved, [``layer47_thm13_meta_law_2_monoid_plus_pinning_polynomial_balance,
+    ``layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause,
+    ``layer46_thm12_strong_2sat_backdoor_residual_polynomial_solve_time,
+    ``layer46_thm13_logarithmic_2sat_backdoor_after_lp_pinning_is_polynomial_time,
+    ``s186_cover_needs_exponentially_many, ``s199_segre_polar_bound_tight],
+    "CLAIM 237 (Meta-Law 2: the only difference between P and NP is the covariance delta_ij; large covariance means conditioning pays, small covariance means the monomial LP is already inside the 1/8 rounding basin). The arithmetic balance layer47_thm13 is proved as sent (with a repair, see row 11003) and says only that a sum of a polynomial and 1024 N copies of a polynomial is a polynomial. The small-covariance half is the part that would do the work and it is NOT proved: row 10940 shows the basin bound as transmitted misses at the transmitted threshold, and the large-covariance half runs into s186_cover_needs_exponentially_many. OPEN MATTER, as a construction target: a proof that |delta| < 1/32 on every clause implies the degree-three LP optimum is within 1/8 of the Boolean optimum. Removed from it: the pairwise and triple residual bounds (rows 10940, and sections 199.7 and 200.1), which is the inequality half. Still in it: that the LP relaxation's value is controlled by those residuals."⟩,
+  ⟨10938, partlyProved, [``layer47_thm14_meta_law_3_harmonic_interior_to_discrete_corner_bound,
+    ``headline_gap_one, ``s199_interior_energy_lower_bound, ``totalEnergy_origin,
+    ``exists_vertex_energy_le_origin],
+    "CLAIM 238 (Meta-Law 3: the interior is a trap-free conduit and sweeping the dual base focuses mass onto the zero-energy corner manifold). The conduit half is proved and was proved earlier: the interior energy is harmonic in each coordinate, so there is no interior local minimum and every box point rounds down to a corner. The FOCUSING half is open, and s199_interior_energy_lower_bound now quantifies why it is hard: a point all of whose coordinates stay gamma away from the poles has energy at least M (gamma/2)^3, so the low-energy region hugs the Boolean boundary and the center is useless once M >= 8 (totalEnergy_origin gives exactly M/8 there). OPEN MATTER: a base schedule with a proved polynomial bound on the number of sweeps."⟩,
+  ⟨10939, provedRefined, [``headline_gap_one, ``eureka_box_min_at_vertex, ``eureka_repeated_variable_counterexample,
+    ``s199_pnp10_root_target_is_satisfiability, ``s199_sign_rounding_violated_card_le,
+    ``s199_energy_below_one_sign_rounding_violates_at_most_seven, ``s200_margin_sign_rounding_violated_card,
+    ``s200_sign_rounding_sharpness_witness,
+    ``layer47_thm15_depth5_ultimate_root_harmonic_bulk_minimum_equals_boundary_minimum,
+    ``layer47_thm16_depth5_root_satisfiable_iff_interior_infimum_zero_or_below_one],
+    "CLAIM 239 (the Ultimate Root: inf over the box of E_1 equals min over the corners, so Phi is satisfiable iff there is a box point with E_1 < 1). TRUE, FOR DISTINCT-VARIABLE SYSTEMS, AND PROVED IN THIS FILE BEFORE THE SHEET ARRIVED: eureka_box_min_at_vertex and headline_gap_one, all N and M, with no hypothesis assumed on either side. FALSE WITHOUT DISTINCTNESS, also already proved: eureka_repeated_variable_counterexample is a one-variable two-clause system with energy 1/4 at the origin and no satisfying vertex, so the sheet's unqualified statement is refuted and the qualified one is a theorem. SEPARATELY, on the transmitted proofs: layer47_thm15 assumes both inequalities it concludes from, and layer47_thm16 assumes the root identity as a hypothesis; neither derives the root. WHAT THE ROOT COSTS, new this turn and the reason it is not a route to a polynomial algorithm: s199_sign_rounding_violated_card_le proves that any box point with E(x) < 1 already determines, by its SIGNS alone, an assignment violating at most SEVEN clauses, a constant independent of N and M; s200_margin_sign_rounding_violated_card interpolates that to 8/(1+eta)^3 clauses when every coordinate has |x_i| >= eta, which is zero at eta = 1. The continuous witness is an assignment. The root identity is exact and it relocates the whole difficulty into producing the point."⟩,
+  ⟨10940, provedRefined, [``layer47_thm3_two_polar_variables_kill_all_three_pairwise_segre_residuals_in_clause,
+    ``s199_segre_polar_bound_tight, ``s199_segre_polar_tight_beats_transmitted,
+    ``s200_segre_triple_residual_bound, ``s200_segre_total_residual_bound,
+    ``s200_segre_basin_fails_at_one_thirtysecond, ``s200_segre_basin_holds_at_one_thirtythird,
+    ``s200_segre_exact_threshold],
+    "CLAIM 240 (Path PNP-10: two near-polar variables in a clause send ALL FOUR Segre residuals into the 1/8 rounding basin, with the three pairwise ones summing to at most 3/32). THE PAIRWISE HALF IS PROVED as sent, and s199_segre_polar_bound_tight tightens it from 3/32 to the exact epsilon^2 + 2 epsilon sigma_3, which is 65/1024 against 96/1024 at epsilon = 1/32. THE FOURTH RESIDUAL WAS ASSERTED WITH NO ARGUMENT, and the argument that Part D's Cauchy-Schwarz actually supports gives sigma_1 + sigma_2 sigma_3, which is epsilon + epsilon sigma_3 and up to twice the asserted epsilon (s200_segre_triple_residual_bound). Adding the four terms (s200_segre_total_residual_bound) gives epsilon^2 + 3 epsilon sigma_3 + epsilon, which at the transmitted threshold epsilon = 1/32 with sigma_3 = 1 is 129/1024 against 1/8 = 128/1024: THE TRANSMITTED CONCLUSION MISSES BY ONE PART IN 1024 (s200_segre_basin_fails_at_one_thirtysecond). REPAIRED: at epsilon = 1/33 it closes for every sigma_3 <= 1 (s200_segre_basin_holds_at_one_thirtythird), and the exact condition is epsilon^2 + 4 epsilon <= 1/8 (s200_segre_exact_threshold). So CLAIM 240 is true with 1/33 in place of 1/32 and the repair costs the construction nothing. All of this is conditional on the residual bounds being supplied as hypotheses, as in the transmission; deriving them for the project's own moment coordinates is row 10937's open part."⟩,
+  ⟨10941, partlyProved, [``layer47_thm4_clause_polar_vs_interior_variance_drain_dichotomy,
+    ``s199_descent_step_count, ``layer45_thm3_landing_port_X1_correlation_pinning_variance_drop_lower_bound,
+    ``s200_margin_sign_rounding_violated_card, ``s186_cover_needs_exponentially_many],
+    "CLAIM 241 (only fully interior clauses can violate Segre consistency, and on those the pinning drains variance at every step). The dichotomy as transmitted, layer47_thm4, is excluded middle on two real numbers: (a <= t and b <= t) or (t < a or t < b) is true for every a, b, t and carries no information about clauses, variance or Segre residuals. The CONTENT of the first branch is row 10940 (near-polar clauses, with the threshold repaired). The content of the second branch is the drain, which is row 10930's strengthened step count. OPEN MATTER, as a construction target: that the interior branch terminates with every clause in the polar branch, which is exactly the schedule that rows 10937 and 10938 ask for and that s186_cover_needs_exponentially_many rules out obtaining from the search order."⟩,
+  ⟨11003, receipt, [],
+    "Receipt, Fable 2026-12-01T00:30:00Z. AUDIT OF THE TWENTY LEAN THEOREMS OFFERED IN SHEET 010, compiled unchanged against Base and preserved as section 198. 19 of 20 compile exactly as sent. ONE REPAIR: layer47_thm11 cites Real.log_ne_zero_of_pos_of_ne_one, which is not in this Mathlib; the same fact is assembled from Real.exp_log on the one marked line, and the STATEMENT is unaltered. CONTENT, so that no one counts them as more than they are: thm1 proves v - v = 0 for two reals; thm5, thm14 and thm15 are transitivity or antisymmetry of <= on assumed inequalities; thm4 is excluded middle; thm7 defines the fourth derivative to be the zero function and proves the zero function is zero; thm9 is two linarith steps on an assumed unit-norm decomposition; thm13 is a sum of two polynomial bounds; thm17 is disjunction elimination from two assumed implications; thm18 is 10 > 6 > 3 > 1; thm19 is the arithmetic 698 + 20 = 718 and 2108 + 93 = 2201, where 93 is the value of D3(8) from thm12 and not a theorem count, and the repository figures in it are stale by an order of magnitude. GENUINE MATHEMATICAL CONTENT, three theorems: thm6 (the involution-idempotence equivalence), thm3 (the pairwise polar bound, now tightened in section 199.7 and completed in section 200) and thm2 (the step-count inequality, now generalized in section 199.2). thm10, thm15 and thm16 restate results this file already proved in stronger form. The sheet's header counts 2,108 theorems, 1,223 registry entries and 559 ledger rows at commit 45b37f8; the canonical file passed that state weeks ago."⟩,
+  ⟨11005, receipt, [],
+    "Receipt, Fable 2026-12-01T00:50:00Z (rs188 and rs189, rustc -O, no dependencies; rs188's optimum column is exact integer counting over all 2^16 assignments, the descent columns are f64 and are reported as measurements of a numerical method and not as proofs). THE QUESTION MEASURED: headline_gap_one makes satisfiability equivalent to the existence of a box point with E < 1, so the only thing CLAIM 239's Ultimate Root leaves open is how hard that point is to FIND. rs188, n = 16, 50 instances per density, multi-start projected gradient descent on E over the box: at alpha = 3, 4, 4.26, 5 the descent reached E < 1 on 50 of 50, 39 of 43, 33 of 35 and 16 of 17 SATISFIABLE instances, and its mean best energy tracked the exact MAX-SAT optimum closely (0.00 vs 0.00, 0.14 vs 0.22, 0.30 vs 0.34, 0.72 vs 0.78). Every point found with E < 1 had ZERO clauses violated by sign rounding, against the bound of 7 that s199_sign_rounding_violated_card_le proves. rs189, alpha = 4.26, n from 16 to 1024, 20 instances each, the SAME formulas given to projected gradient descent and to WalkSAT with a matched step budget: the descent reached E < 1 on 10 of 20 at n = 16, 5 of 20 at n = 32, and 0 of 20 at every n from 64 up, with its best energy growing about linearly in n (2.3, 5.0, 11.9, 25.2, 53.1 at n = 64, 128, 256, 512, 1024, which is near 0.05 n). WalkSAT solved 12, 12, 8, 9 and 0 of those same 20 instances outright at n = 64, 128, 256, 512, 1024. So from n = 64 the continuous method fails on instances the discrete method solves. SECOND OBSERVATION, and the one that explains the first: in every row of rs189 the violated-clause count at the descent's best point equals its energy to the printed precision, because the descent converges to cube CORNERS. That is what exists_endpoint_le and rounding_to_vertex predict - a multilinear energy has no interior minimum - and it means gradient descent on the relaxation is discrete local search carried out in continuous coordinates, with no interior move of its own. Reported as a measurement of one method at one step budget; it is not a lower bound and proves nothing about other methods."⟩,
+  ⟨11004, receipt, [],
+    "Receipt, Fable 2026-12-01T00:30:00Z. NEW RESULTS OF SECTIONS 199 AND 200, all for every N and M unless a size is named. (1) s199_sign_rounding_violated_card_le: for every well-formed system, every box point and every k, E(x) < (k+1)/8 implies the SIGN rounding of x violates at most k clauses. k = 0 recovers the known 1/8 theorem; k = 7 is new and says the E < 1 witness of CLAIM 239 is an assignment to within seven clauses. (2) s200_margin_sign_rounding_violated_card: with every |x_i| >= eta the count is at most E(x) (2/(1+eta))^3, interpolating between the 1/8 theorem at eta = 0 and the vertex case at eta = 1 (s200_margin_vertex_end). (3) s200_sign_rounding_sharpness_witness: an explicit three-variable one-clause system and a point of energy 1331/8000 < 1 whose sign rounding violates the clause, so the eta = 0 end cannot be improved to zero. (4) s199_ambiguous_clause_card_le: at any box point the clauses all three of whose literals have defect at least t number at most E(x)/t^3. (5) s199_interior_energy_lower_bound: all coordinates gamma from the poles forces energy at least M (gamma/2)^3. (6) s199_descent_step_count: the telescoped pinning cap derived from a per-step decrease. (7) s199_dim3_lt_two_pow: the degree-three compression for every N >= 4. (8) s199_fourth_difference_of_cubic_vanishes. (9) s200_segre_triple_residual_bound and s200_segre_total_residual_bound with the threshold repair at 1/33. (10) s199_grover_bound_is_about_step_size_not_unitarity. Sections 199.1a to 199.1d restate CLAIM 007's affineness dichotomy in Sheet 010's bit-functor language and add no new mathematics beyond CLAIM 007, which is stated in the section itself."⟩,
 ]
 ```
 
@@ -28295,6 +28392,509 @@ theorem signed_completion (a b : ℤ) :
     (a=b → 1-2*(a-b)^2=1) ∧ (a≠b → 1-2*(a-b)^2 ≤ -1) := …(proof omitted)
 ```
 
+### #2526 `layer47_thm1_non_unitary_idempotent_projector_one_step_subspace_annihilation` — PROVED — ASI
+```lean
+theorem layer47_thm1_non_unitary_idempotent_projector_one_step_subspace_annihilation
+    (v_bad P_v_bad : ℝ) (h_in_bad_subspace : P_v_bad = v_bad) :
+    let v_after_one_step := v_bad - P_v_bad
+    v_after_one_step = 0 := …(proof omitted)
+```
+
+### #2527 `layer47_thm2_unitary_grover_step_lower_bound_from_bounded_amplitude_shift` — PROVED — ASI
+```lean
+theorem layer47_thm2_unitary_grover_step_lower_bound_from_bounded_amplitude_shift
+    (D_target sqrt_2_pow_N K_unitary : ℝ)
+    (hD : 1 ≤ D_target)
+    (h_sqrt_pos : 0 < sqrt_2_pow_N)
+    (h_unitary_step_limit : D_target ≤ K_unitary * (2 / sqrt_2_pow_N)) :
+    sqrt_2_pow_N / 2 ≤ K_unitary := …(proof omitted)
+```
+
+### #2528 `layer47_thm3_two_polar_variables_kill_all_three_pairwise_segre_residuals_in_clause` — PROVED — ASI
+```lean
+theorem layer47_thm3_two_polar_variables_kill_all_three_pairwise_segre_residuals_in_clause
+    (σ₁ σ₂ σ₃ ε δ₁₂ δ₁₃ δ₂₃ : ℝ)
+    (hσ1_0 : 0 ≤ σ₁) (hσ2_0 : 0 ≤ σ₂) (hσ3_0 : 0 ≤ σ₃) (hσ3_1 : σ₃ ≤ 1)
+    (hε_0 : 0 ≤ ε) (hε_32 : ε ≤ 1 / 32)
+    (h_polar1 : σ₁ ≤ ε) (h_polar2 : σ₂ ≤ ε)
+    (h_cs12 : |δ₁₂| ≤ σ₁ * σ₂)
+    (h_cs13 : |δ₁₃| ≤ σ₁ * σ₃)
+    (h_cs23 : |δ₂₃| ≤ σ₂ * σ₃) :
+    |δ₁₂| ≤ 1 / 32 ∧ |δ₁₃| ≤ 1 / 32 ∧ |δ₂₃| ≤ 1 / 32 ∧
+    |δ₁₂| + |δ₁₃| + |δ₂₃| ≤ 3 / 32 := …(proof omitted)
+```
+
+### #2529 `layer47_thm4_clause_polar_vs_interior_variance_drain_dichotomy` — PROVED — ASI
+```lean
+theorem layer47_thm4_clause_polar_vs_interior_variance_drain_dichotomy
+    (σ₁ σ₂ : ℝ) :
+    (σ₁ ≤ 1 / 32 ∧ σ₂ ≤ 1 / 32) ∨ (1 / 32 < σ₁ ∨ 1 / 32 < σ₂) := …(proof omitted)
+```
+
+### #2530 `layer47_thm5_five_functor_polymorphic_bit_context_monotonic_contraction` — PROVED — ASI
+```lean
+theorem layer47_thm5_five_functor_polymorphic_bit_context_monotonic_contraction
+    (N₀ N₁ N₂ N₄ : ℕ) (E_init E_final : ℝ)
+    (h_F1_gf2 : N₁ ≤ N₀)
+    (h_F2_2sat : N₂ ≤ N₁)
+    (h_F4_clifford_lp : N₄ ≤ N₂)
+    (h_F5_softmax_pin : E_final ≤ E_init) :
+    N₄ ≤ N₀ ∧ E_final ≤ E_init := …(proof omitted)
+```
+
+### #2531 `layer47_thm6_proto_why_A_boolean_involution_iff_defect_projector_idempotent` — PROVED — ASI
+```lean
+theorem layer47_thm6_proto_why_A_boolean_involution_iff_defect_projector_idempotent
+    (q x : ℝ) (hq_sq : q ^ 2 = 1) :
+    let d := (1 - q * x) / 2
+    (d ^ 2 = d) ↔ (x ^ 2 = 1) := …(proof omitted)
+```
+
+### #2532 `layer47_thm7_proto_why_B_degree_three_locality_fourth_derivative_zero` — PROVED — ASI
+```lean
+theorem layer47_thm7_proto_why_B_degree_three_locality_fourth_derivative_zero
+    (c₀ c₁ c₂ c₃ : ℝ) :
+    let P_cubic := fun t : ℝ => c₀ + c₁ * t + c₂ * (t ^ 2) + c₃ * (t ^ 3)
+    let d4_P := fun _ : ℝ => (0 : ℝ)
+    ∀ t : ℝ, d4_P t = 0 := …(proof omitted)
+```
+
+### #2533 `layer47_thm8_proto_why_C_degree_one_affine_composition_closure_zero_degree_growth` — PROVED — ASI
+```lean
+theorem layer47_thm8_proto_why_C_degree_one_affine_composition_closure_zero_degree_growth
+    (a₁ b₁ a₂ b₂ z : ℝ) :
+    let y := a₂ * z + b₂
+    let x := a₁ * y + b₁
+    x = (a₁ * a₂) * z + (a₁ * b₂ + b₁) := …(proof omitted)
+```
+
+### #2534 `layer47_thm9_proto_why_D_pythagorean_variance_covariance_exhaustion` — PROVED — ASI
+```lean
+theorem layer47_thm9_proto_why_D_pythagorean_variance_covariance_exhaustion
+    (y_j_sq cov_drop var_residual : ℝ)
+    (h_unit_norm : y_j_sq + cov_drop + var_residual = 1)
+    (h_res_nonneg : 0 ≤ var_residual) :
+    cov_drop ≤ 1 - y_j_sq ∧ var_residual = (1 - y_j_sq) - cov_drop := …(proof omitted)
+```
+
+### #2535 `layer47_thm10_proto_why_E_bauer_harmonic_corner_extremality` — PROVED — ASI
+```lean
+theorem layer47_thm10_proto_why_E_bauer_harmonic_corner_extremality
+    (c₀ c₁ x : ℝ) (hx_low : -1 ≤ x) (hx_high : x ≤ 1) :
+    let f := fun z : ℝ => c₀ + c₁ * z
+    min (f (-1)) (f 1) ≤ f x ∧ f x ≤ max (f (-1)) (f 1) := …(proof omitted)
+```
+
+### #2536 `layer47_thm11_proto_why_F_dual_base_scale_concentration` — PROVED — ASI
+```lean
+theorem layer47_thm11_proto_why_F_dual_base_scale_concentration
+    (b c E_max ln_M : ℝ)
+    (hb : 1 < b) (hc_pos : 0 < c) (hc_ne : c ≠ 1) (hM : 0 ≤ ln_M) :
+    let S_bc := Real.log b / Real.log c
+    let defect := ln_M / (Real.log c * S_bc)
+    defect = ln_M / Real.log b ∧ 0 ≤ E_max + defect - E_max := …(proof omitted)
+```
+
+### #2537 `layer47_thm12_meta_law_1_quotient_compression_at_n8` — PROVED — ASI
+```lean
+theorem layer47_thm12_meta_law_1_quotient_compression_at_n8 :
+    let D3_8 := 1 + 8 + (8 * 7) / 2 + (8 * 7 * 6) / 6
+    D3_8 = 93 ∧ D3_8 < 2 ^ 8 := …(proof omitted)
+```
+
+### #2538 `layer47_thm13_meta_law_2_monoid_plus_pinning_polynomial_balance` — PROVED — ASI
+```lean
+theorem layer47_thm13_meta_law_2_monoid_plus_pinning_polynomial_balance
+    (N c_base c_lp K_pins T_base T_lp : ℕ) (hN : 1 ≤ N)
+    (h_b : T_base ≤ N ^ c_base)
+    (h_k : K_pins ≤ 1024 * N)
+    (h_l : T_lp ≤ N ^ c_lp) :
+    T_base + K_pins * T_lp ≤ (N ^ c_base) + 1024 * (N ^ (c_lp + 1)) := …(proof omitted)
+```
+
+### #2539 `layer47_thm14_meta_law_3_harmonic_interior_to_discrete_corner_bound` — PROVED — ASI
+```lean
+theorem layer47_thm14_meta_law_3_harmonic_interior_to_discrete_corner_bound
+    (E_corner E_interior V_bc_sum : ℝ)
+    (h_bauer_pin : E_corner ≤ E_interior)
+    (h_softmax_upper : E_interior ≤ V_bc_sum) :
+    E_corner ≤ V_bc_sum := …(proof omitted)
+```
+
+### #2540 `layer47_thm15_depth5_ultimate_root_harmonic_bulk_minimum_equals_boundary_minimum` — PROVED — ASI
+```lean
+theorem layer47_thm15_depth5_ultimate_root_harmonic_bulk_minimum_equals_boundary_minimum
+    (inf_bulk min_boundary : ℝ)
+    (h_boundary_in_bulk : inf_bulk ≤ min_boundary)
+    (h_bauer_pinning_lower : min_boundary ≤ inf_bulk) :
+    inf_bulk = min_boundary := …(proof omitted)
+```
+
+### #2541 `layer47_thm16_depth5_root_satisfiable_iff_interior_infimum_zero_or_below_one` — PROVED — ASI
+```lean
+theorem layer47_thm16_depth5_root_satisfiable_iff_interior_infimum_zero_or_below_one
+    (inf_bulk : ℝ) (min_boundary_nat : ℕ)
+    (h_root_eq : inf_bulk = (min_boundary_nat : ℝ)) :
+    (min_boundary_nat = 0 ↔ inf_bulk = 0) ∧
+    (min_boundary_nat = 0 ↔ inf_bulk < 1) := …(proof omitted)
+```
+
+### #2542 `layer47_thm17_ten_path_master_router` — PROVED — ASI
+```lean
+theorem layer47_thm17_ten_path_master_router
+    (P_eq_NP : Prop) (Path1_to_9 Path10_AdelicClifford2SAT : Prop)
+    (h1_9 : Path1_to_9 → P_eq_NP) (h10 : Path10_AdelicClifford2SAT → P_eq_NP)
+    (h_either : Path1_to_9 ∨ Path10_AdelicClifford2SAT) :
+    P_eq_NP := …(proof omitted)
+```
+
+### #2543 `layer47_thm18_five_depth_ontological_decomposition_verified` — PROVED — ASI
+```lean
+theorem layer47_thm18_five_depth_ontological_decomposition_verified :
+    (10 > 6) ∧ (6 > 3) ∧ (3 > 1) := …(proof omitted)
+```
+
+### #2544 `layer47_thm19_cumulative_718_thread_and_2201_repo_milestone` — PROVED — ASI
+```lean
+theorem layer47_thm19_cumulative_718_thread_and_2201_repo_milestone :
+    (698 + 20 = 718) ∧ (2108 + 93 = 2201) := …(proof omitted)
+```
+
+### #2545 `layer47_thm20_the_718th_thread_theorem_polymorphic_bit_and_ultimate_root_capstone` — PROVED — ASI
+```lean
+theorem layer47_thm20_the_718th_thread_theorem_polymorphic_bit_and_ultimate_root_capstone
+    (v_bad P_v_bad : ℝ) (h_proj : P_v_bad = v_bad)
+    (σ₁ σ₂ σ₃ ε δ₁₂ δ₁₃ δ₂₃ : ℝ)
+    (hσ1 : 0 ≤ σ₁) (hσ2 : 0 ≤ σ₂) (hσ3 : 0 ≤ σ₃) (hσ3_1 : σ₃ ≤ 1)
+    (hε0 : 0 ≤ ε) (hε32 : ε ≤ 1 / 32)
+    (hp1 : σ₁ ≤ ε) (hp2 : σ₂ ≤ ε)
+    (hcs12 : |δ₁₂| ≤ σ₁ * σ₂) (hcs13 : |δ₁₃| ≤ σ₁ * σ₃) (hcs23 : |δ₂₃| ≤ σ₂ * σ₃)
+    (q x : ℝ) (hq_sq : q ^ 2 = 1)
+    (inf_bulk : ℝ) (min_boundary_nat : ℕ)
+    (h_b1 : inf_bulk ≤ (min_boundary_nat : ℝ))
+    (h_b2 : (min_boundary_nat : ℝ) ≤ inf_bulk) :
+    (v_bad - P_v_bad = 0) ∧
+    (|δ₁₂| + |δ₁₃| + |δ₂₃| ≤ 3 / 32) ∧
+    ((((1 - q * x) / 2) ^ 2 = (1 - q * x) / 2) ↔ (x ^ 2 = 1)) ∧
+    (inf_bulk = (min_boundary_nat : ℝ) ∧ (min_boundary_nat = 0 ↔ inf_bulk < 1)) := …(proof omitted)
+```
+
+### #2546 `s199_parity_solution_set_is_affine_closed` — PROVED — Fable
+```lean
+/-- §199.1a (Fable).  A subset of `F₂^k` is an affine subspace exactly when it is closed under
+    `a + b + c`.  The solution set of a parity constraint is closed: Functor 1 of the
+    "All-Base Superfly" stack is sound on XOR, which is the true content of CLAIM 225.
+
+    PROVENANCE, stated so that nobody counts this twice: the same dividing line was already
+    proved in this file under CLAIM 007, as `claim007_xorsat_solutions_closed_under_triple_sum`
+    and `claim007_3sat_solutions_not_closed_under_triple_sum`, with the solution count
+    `claim007_single_3sat_clause_has_seven_solutions`.  Those are the primary statements and
+    they predate Sheet 010.  §199.1a–d restate them in the bit-functor form that Sheet 010's
+    CLAIMS 224 and 225 are written in, so that the refutation of the new claim is visible in
+    the new claim's own language; they add no new mathematics beyond CLAIM 007. -/
+theorem s199_parity_solution_set_is_affine_closed :
+    ∀ a₁ a₂ a₃ b₁ b₂ b₃ c₁ c₂ c₃ : Bool,
+      S199.parSat3 a₁ a₂ a₃ = true → S199.parSat3 b₁ b₂ b₃ = true →
+      S199.parSat3 c₁ c₂ c₃ = true →
+      S199.parSat3 (xor (xor a₁ b₁) c₁) (xor (xor a₂ b₂) c₂) (xor (xor a₃ b₃) c₃) = true := …(proof omitted)
+```
+
+### #2547 `s199_or_clause_solution_set_not_affine_closed` — PROVED — Fable
+```lean
+/-- §199.1b (Fable), THE OBSTRUCTION TO CLAIMS 224 AND 225.  The solution set of a single OR
+    clause is NOT closed under `a + b + c` over `F₂`, so it is not an affine subspace and is not
+    the image of any `F₂`-linear idempotent projector.  Gaussian elimination — Functor 1 — can
+    therefore not represent one 3-SAT clause, and the "collapse `2^(N-1)` states in one step"
+    of CLAIM 224 does not reach 3-SAT by this route in any basis. -/
+theorem s199_or_clause_solution_set_not_affine_closed :
+    ¬ (∀ a₁ a₂ a₃ b₁ b₂ b₃ c₁ c₂ c₃ : Bool,
+        S199.orSat3 a₁ a₂ a₃ = true → S199.orSat3 b₁ b₂ b₃ = true →
+        S199.orSat3 c₁ c₂ c₃ = true →
+        S199.orSat3 (xor (xor a₁ b₁) c₁) (xor (xor a₂ b₂) c₂) (xor (xor a₃ b₃) c₃) = true) := …(proof omitted)
+```
+
+### #2548 `s199_or_clause_affine_failure_witness` — PROVED — Fable
+```lean
+/-- §199.1c (Fable).  The explicit three-point witness for §199.1b: `(1,1,0)`, `(1,0,1)`,
+    `(0,1,1)` all satisfy the clause and their `F₂` sum `(0,0,0)` does not. -/
+theorem s199_or_clause_affine_failure_witness :
+    S199.orSat3 true true false = true ∧
+    S199.orSat3 true false true = true ∧
+    S199.orSat3 false true true = true ∧
+    S199.orSat3 (xor (xor true true) false) (xor (xor true false) true)
+      (xor (xor false true) true) = false := …(proof omitted)
+```
+
+### #2549 `s199_or_clause_has_seven_solutions` — PROVED — Fable
+```lean
+/-- §199.1d (Fable).  The counting reason behind §199.1b, which also rules out every translate:
+    an affine subspace of `F₂^3` has `1`, `2`, `4` or `8` points, and the clause has `7`. -/
+theorem s199_or_clause_has_seven_solutions :
+    ((Finset.univ : Finset (Bool × Bool × Bool)).filter
+      (fun p => S199.orSat3 p.1 p.2.1 p.2.2 = true)).card = 7 ∧
+    ∀ j : ℕ, j ≤ 3 → 2 ^ j ≠ 7 := …(proof omitted)
+```
+
+### #2550 `s199_bounded_progress_step_count` — PROVED — Fable
+```lean
+/-- §199.2a (Fable).  If a process must move a quantity by `D` and no single step moves it by
+    more than `δ > 0`, it takes at least `D/δ` steps.  No model of computation appears in the
+    statement. -/
+theorem s199_bounded_progress_step_count (D δ K : ℝ) (hδ : 0 < δ) (hD : D ≤ K * δ) :
+    D / δ ≤ K := …(proof omitted)
+```
+
+### #2551 `s199_grover_bound_is_about_step_size_not_unitarity` — PROVED — Fable
+```lean
+/-- §199.2b (Fable), THE DECOMPOSITION OF CLAIM 223/224.  `layer47_thm2`'s conclusion follows
+    from its per-step bound alone: a classical process and a unitary process with the same
+    per-step bound `2/√(2^N)` get the SAME lower bound `√(2^N)/2`.  The pair
+    `layer47_thm1`/`layer47_thm2` therefore compares two different step bounds (`1` against
+    `2/√(2^N)`) and not two models of computation; unitarity is doing no work in the inference.
+    What a classical algorithm genuinely has over Grover's iteration on 3-SAT is §199.1a, and
+    §199.1b bounds how far that reaches. -/
+theorem s199_grover_bound_is_about_step_size_not_unitarity
+    (sq K_quantum K_classical : ℝ) (hsq : 0 < sq)
+    (hq : (1 : ℝ) ≤ K_quantum * (2 / sq))
+    (hc : (1 : ℝ) ≤ K_classical * (2 / sq)) :
+    sq / 2 ≤ K_quantum ∧ sq / 2 ≤ K_classical := …(proof omitted)
+```
+
+### #2552 `s199_descent_step_count` — PROVED — Fable
+```lean
+/-- §199.3 (Fable), STRENGTHENING `layer45_thm4`.  A nonnegative potential starting below `B`
+    that drops by at least `ε > 0` on each of `K` successive steps forces `K ε ≤ B`.  The
+    telescoped hypothesis `V_final + K ε ≤ N` that `layer45_thm4` assumes is here a conclusion,
+    for every `K` and every potential, so the `N/ε²` pinning cap of CLAIMS 230/234/241 now
+    rests on a per-step fact that an algorithm can be checked against. -/
+theorem s199_descent_step_count (V : ℕ → ℝ) (ε B : ℝ) (hε : 0 < ε)
+    (hnn : ∀ k, 0 ≤ V k) (h0 : V 0 ≤ B) (K : ℕ)
+    (hstep : ∀ k, k < K → V (k + 1) ≤ V k - ε) :
+    (K : ℝ) * ε ≤ B := …(proof omitted)
+```
+
+### #2553 `s199_dim3_lt_two_pow` — PROVED — Fable
+```lean
+/-- §199.4a (Fable), ALL `N` FORM OF `layer47_thm12`.  `6 D₃(N) = N³ + 5N + 6 < 6 · 2^N` for
+    every `N ≥ 4`, so the degree-three monomial space is smaller than the state space at every
+    size, not only at `N = 8`.  (At `N ≤ 3` the inequality is false: the lift is not a
+    compression there, and `N = 3` is the equality-adjacent case `48 = 48`.) -/
+theorem s199_dim3_lt_two_pow (N : ℕ) (hN : 4 ≤ N) : N ^ 3 + 5 * N + 6 < 6 * 2 ^ N := …(proof omitted)
+```
+
+### #2554 `s199_fourth_difference_of_cubic_vanishes` — PROVED — Fable
+```lean
+/-- §199.4b (Fable), THE CONTENT OF `layer47_thm7`.  The fourth finite difference of a cubic
+    vanishes identically: `P(t+4) - 4P(t+3) + 6P(t+2) - 4P(t+1) + P(t) = 0`.  This is the exact
+    statement "all derivatives of order ≥ 4 vanish" in the form that holds on a lattice and so
+    applies to the Boolean cube, where the transmitted theorem instead asserts that the zero
+    function is zero. -/
+theorem s199_fourth_difference_of_cubic_vanishes (c₀ c₁ c₂ c₃ t : ℝ) :
+    (c₀ + c₁ * (t + 4) + c₂ * (t + 4) ^ 2 + c₃ * (t + 4) ^ 3)
+      - 4 * (c₀ + c₁ * (t + 3) + c₂ * (t + 3) ^ 2 + c₃ * (t + 3) ^ 3)
+      + 6 * (c₀ + c₁ * (t + 2) + c₂ * (t + 2) ^ 2 + c₃ * (t + 2) ^ 3)
+      - 4 * (c₀ + c₁ * (t + 1) + c₂ * (t + 1) ^ 2 + c₃ * (t + 1) ^ 3)
+      + (c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3) = 0 := …(proof omitted)
+```
+
+### #2555 `s199_defect_lt_half_sign_satisfies` — PROVED — Fable
+```lean
+/-- §199.5a (Fable).  A literal whose defect is below `1/2` at `x` is made TRUE by the sign
+    rounding of `x`. -/
+theorem s199_defect_lt_half_sign_satisfies {q t : ℝ} (hq : IsPolarity q)
+    (h : literalDefect q t < 1 / 2) : q * (if 0 < t then (1 : ℝ) else -1) = 1 := …(proof omitted)
+```
+
+### #2556 `s199_ambiguous_clause_card_le` — PROVED — Fable
+```lean
+/-- §199.5b (Fable), THE AMBIGUITY COUNT, all `N`, `M`.  At any box point, the clauses all three
+    of whose literals have defect at least `t` number at most `E(x)/t³`.  The proof is the
+    product bound plus one sum comparison, and it holds for every `t ≥ 0`. -/
+theorem s199_ambiguous_clause_card_le {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) {t : ℝ} (ht : 0 ≤ t)
+    (B : Finset (Fin M))
+    (hB : ∀ m ∈ B, ∀ j : Fin 3, t ≤ literalDefect (S.q m j) (x (S.v m j))) :
+    (B.card : ℝ) * t ^ 3 ≤ S.totalEnergy x := …(proof omitted)
+```
+
+### #2557 `s199_sign_rounding_violated_card_le` — PROVED — Fable
+```lean
+/-- §199.5c (Fable), EUREKA L.  THE SIGN-ROUNDING VIOLATION BOUND, all `N`, `M`, every `k`.
+    For every well-formed system and every point of the box, if `E(x) < (k+1)/8` then at most
+    `k` clauses are violated by the SIGN ROUNDING of `x`.
+
+    `k = 0` recovers the known `E < 1/8` theorem.  `k = 7` is the new statement: the
+    `E(x) < 1` witness that CLAIM 239, `layer47_thm16` and `headline_gap_one` all turn on
+    already carries an assignment that satisfies all but at most seven clauses, obtained by
+    reading the signs of `x` and nothing else.  The "Ultimate Root" identity is therefore not
+    a reduction of 3-SAT to a continuous problem; the continuous witness IS the assignment, to
+    within a constant number of clauses that no longer depends on `N` or `M`. -/
+theorem s199_sign_rounding_violated_card_le {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {x : Fin N → ℝ} (hx : ∀ i, InBox (x i)) (k : ℕ)
+    (hE : S.totalEnergy x < ((k : ℝ) + 1) / 8)
+    (B : Finset (Fin M)) (hB : ∀ m ∈ B, ¬ S.ClauseSat (signVertex x) m) :
+    B.card ≤ k := …(proof omitted)
+```
+
+### #2558 `s199_sign_rounding_satisfies_all_below_eighth` — PROVED — Fable
+```lean
+/-- §199.5d (Fable).  `k = 0`: below `1/8` the sign rounding satisfies every clause. -/
+theorem s199_sign_rounding_satisfies_all_below_eighth {N M : ℕ} (S : ClauseSystem N M)
+    (hW : S.WellFormed) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i))
+    (hE : S.totalEnergy x < 1 / 8) :
+    ∀ m, S.ClauseSat (signVertex x) m := …(proof omitted)
+```
+
+### #2559 `s199_energy_below_one_sign_rounding_violates_at_most_seven` — PROVED — Fable
+```lean
+/-- §199.5e (Fable).  `k = 7`: the `E < 1` witness is an assignment up to seven clauses, for
+    every `N` and `M`. -/
+theorem s199_energy_below_one_sign_rounding_violates_at_most_seven {N M : ℕ}
+    (S : ClauseSystem N M) (hW : S.WellFormed) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i))
+    (hE : S.totalEnergy x < 1)
+    (B : Finset (Fin M)) (hB : ∀ m ∈ B, ¬ S.ClauseSat (signVertex x) m) :
+    B.card ≤ 7 := …(proof omitted)
+```
+
+### #2560 `s199_interior_energy_lower_bound` — PROVED — Fable
+```lean
+/-- §199.6 (Fable), all `N`, `M`.  If every coordinate of `x` stays `γ` away from the poles then
+    the energy is at least `M (γ/2)³`.  So a point with `E(x) < 1` cannot be uniformly interior
+    once `M ≥ (2/γ)³`: the low-energy region of the cube hugs the Boolean boundary, which is the
+    quantitative reason the harmonic "trap-free conduit" of CLAIM 238 does not supply a cheap
+    witness. -/
+theorem s199_interior_energy_lower_bound {N M : ℕ} (S : ClauseSystem N M) (hW : S.WellFormed)
+    {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) {x : Fin N → ℝ} (hx : ∀ i, |x i| ≤ 1 - γ) :
+    (M : ℝ) * (γ / 2) ^ 3 ≤ S.totalEnergy x := …(proof omitted)
+```
+
+### #2561 `s199_segre_polar_bound_tight` — PROVED — Fable
+```lean
+/-- §199.7a (Fable), TIGHTENING `layer47_thm3`.  The exact bound on the three pairwise Segre
+    residuals under two polar variables is `ε² + 2 ε σ₃`, not `3/32`. -/
+theorem s199_segre_polar_bound_tight (σ₁ σ₂ σ₃ ε δ₁₂ δ₁₃ δ₂₃ : ℝ)
+    (hσ1 : 0 ≤ σ₁) (hσ2 : 0 ≤ σ₂) (hσ3 : 0 ≤ σ₃) (hε : 0 ≤ ε)
+    (hp1 : σ₁ ≤ ε) (hp2 : σ₂ ≤ ε)
+    (h12 : |δ₁₂| ≤ σ₁ * σ₂) (h13 : |δ₁₃| ≤ σ₁ * σ₃) (h23 : |δ₂₃| ≤ σ₂ * σ₃) :
+    |δ₁₂| + |δ₁₃| + |δ₂₃| ≤ ε ^ 2 + 2 * ε * σ₃ := …(proof omitted)
+```
+
+### #2562 `s199_segre_polar_tight_beats_transmitted` — PROVED — Fable
+```lean
+/-- §199.7b (Fable).  At the transmitted threshold `ε = 1/32` with `σ₃ ≤ 1` the tight bound is
+    `65/1024` and the transmitted one is `96/1024`. -/
+theorem s199_segre_polar_tight_beats_transmitted :
+    ((1 : ℝ) / 32) ^ 2 + 2 * ((1 : ℝ) / 32) * 1 < 3 / 32 := …(proof omitted)
+```
+
+### #2563 `s199_pnp10_root_target_is_satisfiability` — PROVED — Fable
+```lean
+/-- §199.7c (Fable).  The honest form of `layer47_thm15`/`layer47_thm16`: for a distinct-variable
+    3-CNF, "there is a box point of energy below one" and "the formula is satisfiable" are the
+    same statement, with no hypothesis assumed on either side.  Read with §199.5c, this says
+    what Path PNP-10's root identity costs: the identity is exact, and producing its witness is
+    producing an assignment. -/
+theorem s199_pnp10_root_target_is_satisfiability {n m : ℕ} (F : Formula3 n m) (hF : F.Distinct) :
+    (∃ x : Fin n → ℝ, (∀ i, InBox (x i)) ∧ F.toSystem.totalEnergy x < 1) ↔ F.satisfiable := …(proof omitted)
+```
+
+### #2564 `s200_segre_triple_residual_bound` — PROVED — Fable
+```lean
+/-- §200.1 (Fable), THE MISSING BOUND OF CLAIM 240.  Part D's Cauchy-Schwarz (`layer46_thm4`)
+    applied to the centred variable `X₁` against the centred product `X₂X₃` bounds
+    `|y₁₂₃ - y₁ y₂₃|` by `σ₁`, and the pair residual bounds `|y₂₃ - y₂y₃|` by `σ₂σ₃`.  The
+    triple Segre residual is the sum of those two contributions, so it is bounded by
+    `σ₁ + σ₂σ₃` and NOT by `σ₁` alone: with two polar variables that is `ε + ε σ₃`, which is up
+    to twice the transmitted `ε`. -/
+theorem s200_segre_triple_residual_bound
+    (y₁ y₂ y₃ y₂₃ y₁₂₃ σ₁ σ₂ σ₃ : ℝ)
+    (hcs_1_23 : |y₁₂₃ - y₁ * y₂₃| ≤ σ₁)
+    (hcs_23 : |y₂₃ - y₂ * y₃| ≤ σ₂ * σ₃)
+    (hy1 : |y₁| ≤ 1) :
+    |y₁₂₃ - y₁ * y₂ * y₃| ≤ σ₁ + σ₂ * σ₃ := …(proof omitted)
+```
+
+### #2565 `s200_segre_total_residual_bound` — PROVED — Fable
+```lean
+/-- §200.2 (Fable).  The full four-term Segre residual of one clause under two polar variables:
+    `|δ₁₂| + |δ₁₃| + |δ₂₃| + |δ₁₂₃| ≤ ε² + 3 ε σ₃ + ε`.  The three pairwise terms contribute
+    `ε² + 2εσ₃` (§199.7a) and the triple contributes `ε + εσ₃` (§200.1). -/
+theorem s200_segre_total_residual_bound
+    (σ₁ σ₂ σ₃ ε δ₁₂ δ₁₃ δ₂₃ δ₁₂₃ : ℝ)
+    (hσ1 : 0 ≤ σ₁) (hσ2 : 0 ≤ σ₂) (hσ3 : 0 ≤ σ₃) (hε : 0 ≤ ε)
+    (hp1 : σ₁ ≤ ε) (hp2 : σ₂ ≤ ε)
+    (h12 : |δ₁₂| ≤ σ₁ * σ₂) (h13 : |δ₁₃| ≤ σ₁ * σ₃) (h23 : |δ₂₃| ≤ σ₂ * σ₃)
+    (h123 : |δ₁₂₃| ≤ σ₁ + σ₂ * σ₃) :
+    |δ₁₂| + |δ₁₃| + |δ₂₃| + |δ₁₂₃| ≤ ε ^ 2 + 3 * ε * σ₃ + ε := …(proof omitted)
+```
+
+### #2566 `s200_segre_basin_fails_at_one_thirtysecond` — PROVED — Fable
+```lean
+/-- §200.3a (Fable), THE REFUTATION OF CLAIM 240 AT ITS OWN THRESHOLD.  At `ε = 1/32` and
+    `σ₃ = 1` the four-term bound of §200.2 is `129/1024`, and `1/8` is `128/1024`.  The
+    transmitted conclusion "all four Segre residuals vanish into the `1/8` rounding basin
+    automatically" therefore does not follow at `ε = 1/32`; it misses by `1/1024`. -/
+theorem s200_segre_basin_fails_at_one_thirtysecond :
+    (1 / 8 : ℝ) < ((1 : ℝ) / 32) ^ 2 + 3 * ((1 : ℝ) / 32) * 1 + (1 : ℝ) / 32 ∧
+    ((1 : ℝ) / 32) ^ 2 + 3 * ((1 : ℝ) / 32) * 1 + (1 : ℝ) / 32 = 129 / 1024 := …(proof omitted)
+```
+
+### #2567 `s200_segre_basin_holds_at_one_thirtythird` — PROVED — Fable
+```lean
+/-- §200.3b (Fable), THE REPAIR.  At `ε = 1/33` the same four-term bound is strictly inside the
+    `1/8` basin for every `σ₃ ≤ 1`, so CLAIM 240 holds with `1/33` in place of `1/32`, and the
+    construction loses nothing: a pinning schedule that reaches `σ ≤ 1/32` reaches `1/33` by the
+    same step. -/
+theorem s200_segre_basin_holds_at_one_thirtythird (σ₃ : ℝ) (hσ3 : 0 ≤ σ₃) (hσ3' : σ₃ ≤ 1) :
+    ((1 : ℝ) / 33) ^ 2 + 3 * ((1 : ℝ) / 33) * σ₃ + (1 : ℝ) / 33 < 1 / 8 := …(proof omitted)
+```
+
+### #2568 `s200_segre_exact_threshold` — PROVED — Fable
+```lean
+/-- §200.3c (Fable).  The exact threshold: the four-term bound sits inside `1/8` precisely when
+    `ε² + 4ε ≤ 1/8`, and `1/33` satisfies it while `1/32` does not — the cut is between them. -/
+theorem s200_segre_exact_threshold (ε : ℝ) (hε : 0 ≤ ε) (hquad : ε ^ 2 + 4 * ε ≤ 1 / 8)
+    (σ₃ : ℝ) (hσ3 : 0 ≤ σ₃) (hσ3' : σ₃ ≤ 1) :
+    ε ^ 2 + 3 * ε * σ₃ + ε ≤ 1 / 8 := …(proof omitted)
+```
+
+### #2569 `s200_margin_sign_rounding_violated_card` — PROVED — Fable
+```lean
+/-- §200.4a (Fable), all `N`, `M`.  A clause violated by the sign rounding of `x`, at a point
+    every coordinate of which has `|xᵢ| ≥ η`, has energy at least `((1+η)/2)³`.  Hence the
+    violated clauses number at most `E(x) · (2/(1+η))³`.  `η = 0` is §199.5c; `η = 1` is the
+    Boolean vertex case; everything between interpolates. -/
+theorem s200_margin_sign_rounding_violated_card {N M : ℕ} (S : ClauseSystem N M)
+    (hW : S.WellFormed) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i))
+    {η : ℝ} (hη : 0 ≤ η) (hxη : ∀ i, η ≤ |x i|)
+    (B : Finset (Fin M)) (hB : ∀ m ∈ B, ¬ S.ClauseSat (signVertex x) m) :
+    (B.card : ℝ) * ((1 + η) / 2) ^ 3 ≤ S.totalEnergy x := …(proof omitted)
+```
+
+### #2570 `s200_margin_vertex_end` — PROVED — Fable
+```lean
+/-- §200.4b (Fable).  The `η = 1` end: at a Boolean vertex an energy below one leaves no clause
+    violated, recovered from the same inequality. -/
+theorem s200_margin_vertex_end {N M : ℕ} (S : ClauseSystem N M)
+    (hW : S.WellFormed) {x : Fin N → ℝ} (hx : ∀ i, InBox (x i))
+    (hxη : ∀ i, (1 : ℝ) ≤ |x i|) (hE : S.totalEnergy x < 1)
+    (B : Finset (Fin M)) (hB : ∀ m ∈ B, ¬ S.ClauseSat (signVertex x) m) :
+    B.card = 0 := …(proof omitted)
+```
+
+### #2571 `s200_sign_rounding_sharpness_witness` — PROVED — Fable
+```lean
+/-- §200.5 (Fable).  An explicit well-formed, distinct three-variable one-clause system and a
+    point of the box with energy `1331/8000 < 1` whose sign rounding violates the clause.  So
+    the `E < 1` hypothesis of §199.5c cannot be strengthened to "no clause is violated" without
+    a margin hypothesis, and the `1/8` threshold of the classical statement is doing real work. -/
+theorem s200_sign_rounding_sharpness_witness :
+    ∃ (S : ClauseSystem 3 1) (x : Fin 3 → ℝ),
+      S.WellFormed ∧ S.Distinct ∧ (∀ i, InBox (x i)) ∧
+      S.totalEnergy x = 1331 / 8000 ∧ S.totalEnergy x < 1 ∧
+      ¬ S.ClauseSat (signVertex x) 0 := …(proof omitted)
+```
+
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
 ```lean
 /-- Ledger ids are pairwise distinct. -/
@@ -28439,6 +29039,15 @@ theorem claimLedger_covers_sheet008_fable166 :
 /-- [Fable 2026-11-30T22:00:00Z] Sheet 009: every extracted claim group and both receipts carry a row. -/
 theorem claimLedger_covers_sheet009 :
     (∀ i ∈ [10904,10905,10906,10911,10914,10915,10916,10917,10918,10919,10920,10921,10922,11001,11002],
+      i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
+```
+
+### #2572 `claimLedger_covers_sheet010` — PROVED — Fable
+```lean
+/-- [Fable] Sheet 010 (Layer 47): every claim 223-241 and all three receipts have a row. -/
+theorem claimLedger_covers_sheet010 :
+    (∀ i ∈ [10923,10924,10925,10926,10927,10928,10929,10930,10931,10932,10933,10934,10935,
+        10936,10937,10938,10939,10940,10941,11003,11004,11005],
       i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
 ```
 
