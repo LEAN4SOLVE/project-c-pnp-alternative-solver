@@ -1,0 +1,1 @@
+GPT 4-var (4 XOR3 + 1 clause)      int=1 base=0.0000 +tri=0.0000 +prod=1.0000 +tri+prod=1.0000  (product cuts: 112)

@@ -1,0 +1,19 @@
+AXIOM AUDIT PASSED: 5017 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms.
+
+Companion audit Offers: 19 theorems, standard axioms only
+Companion audit Geometry: 10 theorems, standard axioms only
+Companion audit Inference: 24 theorems, standard axioms only
+Companion audit Rows: 11 theorems, standard axioms only
+Companion audit Switch: 33 theorems, standard axioms only
+Companion audit SwitchReplay: 17 theorems, standard axioms only
+Companion audit SwitchCost: 21 theorems, standard axioms only
+Companion audit Discovery: 10 theorems, standard axioms only
+Companion audit Exchange: 3 theorems, standard axioms only
+Companion audit OptimalFace: 1 theorems, standard axioms only
+Companion audit SparseCost: 9 theorems, standard axioms only
+Companion audit SparseSigns: 3 theorems, standard axioms only
+Companion audit Separator: 57 theorems, standard axioms only
+Companion audit SeparatorGap: 8 theorems, standard axioms only
+Companion audit ActualHall: 31 theorems, standard axioms only
+
+Companion total across 15 modules: 257 theorem constants.

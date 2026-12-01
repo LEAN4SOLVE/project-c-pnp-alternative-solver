@@ -1,0 +1,38 @@
+warning: variable does not need to be mutable
+  --> /workspace/scratch/7cff3b5487ca/repo/ledger/part-l/switchcheck/src/main.rs:14:9
+   |
+14 |     let mut block = |vs: [usize; 3], p: u8, skip_000: bool, cl: &mut Vec<Clause>| {
+   |         ----^^^^^
+   |         |
+   |         help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` on by default
+
+warning: 1 warning emitted
+
+
+Arguments []
+== K4 switch gadget, independent check ==
+t= 0 n= 8 clauses= 17 models=    2 nearest-model-weight= 1 (t+1=1) violated@allfalse=1 8*sumE=0 triangles=16496 pairlaw=true productE=2.2500 witnessCost=3.500
+t= 1 n= 9 clauses= 19 models=    2 nearest-model-weight= 2 (t+1=2) violated@allfalse=1 8*sumE=0 triangles=27588 pairlaw=true productE=2.2500 witnessCost=3.500
+t= 2 n=10 clauses= 21 models=    2 nearest-model-weight= 3 (t+1=3) violated@allfalse=1 8*sumE=0 triangles=43540 pairlaw=true productE=2.2500 witnessCost=3.500
+t= 3 n=11 clauses= 23 models=    2 nearest-model-weight= 4 (t+1=4) violated@allfalse=1 8*sumE=0 triangles=65604 pairlaw=true productE=2.2500 witnessCost=3.500
+t= 4 n=12 clauses= 25 models=    2 nearest-model-weight= 5 (t+1=5) violated@allfalse=1 8*sumE=0 triangles=95176 pairlaw=true productE=2.2500 witnessCost=3.500
+t= 5 n=13 clauses= 27 models=    2 nearest-model-weight= 6 (t+1=6) violated@allfalse=1 8*sumE=0 triangles=133796 pairlaw=true productE=2.2500 witnessCost=3.500
+t= 6 n=14 clauses= 29 models=    2 nearest-model-weight= 7 (t+1=7) violated@allfalse=1 8*sumE=0 triangles=183148 pairlaw=true productE=2.2500 witnessCost=3.500
+t= 7 n=15 clauses= 31 models=    2 nearest-model-weight= 8 (t+1=8) violated@allfalse=1 8*sumE=0 triangles=245060 pairlaw=true productE=2.2500 witnessCost=3.500
+t= 8 n=16 clauses= 33 models=    2 nearest-model-weight= 9 (t+1=9) violated@allfalse=1 8*sumE=0 triangles=321504 pairlaw=true productE=2.2500 witnessCost=3.500
+== radius-R ball search tree (independent implementation) ==
+450000 (formula,centre,R,b) comparisons: tree decision == brute-force distance; max leaves/3^(R+1) = 1.000
+== tree size on the gadget at centre all-false, R=t+1 ==
+t= 0 R=t+1 leaves=     5 found=true   R=t leaves=     0 found=false
+t= 1 R=t+1 leaves=    11 found=true   R=t leaves=     6 found=false
+t= 2 R=t+1 leaves=    17 found=true   R=t leaves=    12 found=false
+t= 3 R=t+1 leaves=    18 found=true   R=t leaves=    18 found=false
+t= 4 R=t+1 leaves=    14 found=true   R=t leaves=    19 found=false
+t= 5 R=t+1 leaves=    14 found=true   R=t leaves=    15 found=false
+t= 6 R=t+1 leaves=    14 found=true   R=t leaves=    15 found=false
+t= 7 R=t+1 leaves=    14 found=true   R=t leaves=    15 found=false
+t= 8 R=t+1 leaves=    14 found=true   R=t leaves=    15 found=false
+t= 9 R=t+1 leaves=    14 found=true   R=t leaves=    15 found=false
+t=10 R=t+1 leaves=    14 found=true   R=t leaves=    15 found=false

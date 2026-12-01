@@ -1,0 +1,478 @@
+{
+  "compiler": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.90.0\nLLVM version: 20.1.8\n",
+  "source_results": {
+    "preserved/extracted/ASI_NP_Sheet_008.block1.original.rs": {
+      "sha256": "3d0390b2f53f54973d68fd22e2a79fc0d7d19e307e216b6f74a86a972ad7b943",
+      "status": "expected_source_counterexample",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 6,
+          "exit": 101,
+          "status": "expected_source_counterexample"
+        }
+      }
+    },
+    "preserved/extracted/beyond_tm_bitwave_sat.original.rs": {
+      "sha256": "7284f0f5a1f2d512b564031161cb331da6988d29968b519b53e7b8c438bb1102",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "preserved/extracted/one_universe_poly_bitwave_engine.original.rs": {
+      "sha256": "d23c41c5f9ea3f28af72e31cd979c8914e26c42b817525ccba7777ab9cad7601",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/beyond_tm_bitwave_sat.rs": {
+      "sha256": "7284f0f5a1f2d512b564031161cb331da6988d29968b519b53e7b8c438bb1102",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/cap_trap_check.rs": {
+      "sha256": "ea783575bb087181a54336601846c8e8b73ee280b07454183291d8d56bca7063",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/crt15.rs": {
+      "sha256": "dd7682d50322a4b413de0e0bd4eb6bc524da3a5c7878f16d5de94941ed30f529",
+      "status": "passed",
+      "modes": {
+        "test": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/experiment_multiseed.rs": {
+      "sha256": "f0a3d1ea90a0baac4a6096b8546f3f5b3151742329dd13ca959cdaae79026da6",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/group_e.rs": {
+      "sha256": "163415fe86de6c9d2a077d2dc35f797fc71e9b015c58784319d3f845bfc749a6",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/group_f.rs": {
+      "sha256": "31e838eb97a3a91694de7f7c3cae646bcd99ba1c7bb8373830dded8b277b66a5",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/harmonic_hessian_escape_test.rs": {
+      "sha256": "757b1e933f7471877b33a591c1ffc67fc0b7ea14084a733d8716cf39d2fcff68",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/part_e_cuts.rs": {
+      "sha256": "1b73ae3af9c3a828d4595fa987dfa290735e199b6f6bb71ad6d30d58c52021fe",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/part_e_triples.rs": {
+      "sha256": "1c1d062c89c60899934de97670c0c3f5b5e10a79f78a69cc4e424391db236ae6",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/part_g_projection.rs": {
+      "sha256": "00ef327974f8e4713ef3f930605b928f6930ef8042aaabc6bc8c208759c0f089",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/part_h_clause_order.rs": {
+      "sha256": "25cf5b5e362bfedcf6bab1184051b06ec0f9d72f58b51fac22b14eb5af298d26",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/part_i_modal.rs": {
+      "sha256": "39edce4e06243e8c88f539ff111e5caa3e39e988000b765a0221408c8cf67e16",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/project_c_empirical_monolith.rs": {
+      "sha256": "8ad0148332a78a6aaec9934a999ddaaae973a348bda75133e3146b1e0f1b36bb",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/residual_diagram.rs": {
+      "sha256": "3d118971bf91f1263e66f89bbc6285c6058d1461a6f4e9e81bfc5498223d974c",
+      "status": "library_compiled",
+      "modes": {
+        "lib": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "status": "library_compiled"
+        }
+      }
+    },
+    "rust/residual_suite.rs": {
+      "sha256": "e353931db920a95a08ef2e7c90289e17b2eba3571616a037720f7fa2d1cc3869",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/sandbox_astra.rs": {
+      "sha256": "c07eff8b2fe2886b0008fd8416ce231c0177305e98431066db08166e6c76bfcf",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/sandbox_eureka.rs": {
+      "sha256": "2013e962248b70a1c003284b1a5806b3ed8396e614988d581f1c2940da9bd624",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/sandbox_fable.rs": {
+      "sha256": "95195ede4d582e684fcb72562d6dc76ce75e7b54dd41c8a8d5fbc3dbe5f99129",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/sandbox_fable2.rs": {
+      "sha256": "cb693a19ee3238e8735b423b54f05b6be6d7035a53fc8d673fb0ba2f1bae6198",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/sandbox_fable3.rs": {
+      "sha256": "fda905a028cb9cd8eac01b6dd218ec75868bb330cd854615bcd086fb394b8e8a",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        },
+        "test": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/sandbox_fable4.rs": {
+      "sha256": "16cf970dcd7f7c6101c9f75d0583ad25c6efa3f5f7c343598608c343f45b908d",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        },
+        "test": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/sandbox_fable5.rs": {
+      "sha256": "5020bc7bd3635d9bc936d321a5b5a4b416dd608d6f587d743037d8371d07474f",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/search_flip_minima.rs": {
+      "sha256": "831c704b2894652ad88c9b3c5f8efa37af4339c130f1524386a2df58e4b4cfae",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/sheet008_affine.rs": {
+      "sha256": "e2e7aa68f0ef1345d303d1450412365a04d173ae320caf4fcc32c526dba9734f",
+      "status": "library_compiled",
+      "modes": {
+        "lib": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "status": "library_compiled"
+        }
+      }
+    },
+    "rust/sheet_cross_checks.rs": {
+      "sha256": "2382d216a153396d3ca63ff422b080c7a48ecbb79c55385f0f269ee6d56e9bf0",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/shield_certificate.rs": {
+      "sha256": "9ebbf3f6020fb60afcc487885cd03cd234b13a3b0125c3926817ba3a35122b50",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "rust/weight_trap_check.rs": {
+      "sha256": "35d9b660c418b712f9d6a286a54b8e15417b8db55aad6148102cc0c5347fbd37",
+      "status": "passed",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      }
+    },
+    "ledger/part-e-audit/pelp/src/main.rs": {
+      "sha256": "7f2e59e38e8652751120dbe1603cbd974c192c9fe34695d49ce4e558bbdabedd",
+      "result": "Cargo release build, default run, gpt4 run, cargo test passed; run with minilp dependency"
+    },
+    "ledger/part-e-audit/pelp/src/partf.rs": {
+      "sha256": "162f1e9a306141b40d86a95770538c1ba7f47ea92cfc173ffd7c7487f2677cb0",
+      "result": "Cargo release build, default run, gpt4 run, cargo test passed; run with minilp dependency"
+    },
+    "ledger/part-h/pnp9check/src/main.rs": {
+      "sha256": "b4b2fea63167cd6742961b6ea8eb942aac8eed1f64f117053cf345aef01d7c35",
+      "result": [
+        0
+      ]
+    },
+    "ledger/part-j/partf_J_additions.rs": {
+      "sha256": "044482f98555dd0774a07ea2e03b1f09ad6e39fd4bbf4e1f9935dbcb049ac222",
+      "result": "compiled and ran in documented pelp host, xoriff(8,12,30,2026,true)"
+    },
+    "ledger/part-j/xorclosure/src/main.rs": {
+      "sha256": "c70ccacd312afb85c94b64078b87ebd6c2bac2dc8ff64fcd28498e0df338a671",
+      "result": [
+        0
+      ]
+    },
+    "ledger/part-l/probecheck/src/main.rs": {
+      "sha256": "15c8f9a9a9e682a1217e1eae9b314e4db61b8ef577e2eefcd528d71ffceff8fe",
+      "result": [
+        0
+      ]
+    },
+    "ledger/part-l/switchcheck/src/main.rs": {
+      "sha256": "27534df6b31e3fb7c0a41510199420d269894c7a8807249a44f2fe27fe4bd3e8",
+      "result": [
+        0
+      ]
+    },
+    "ledger/part-m/capacity.rs": {
+      "sha256": "440fa589ae1bee8ba66a08be71b29d9854a82406e26bf96a8e01c61371441576",
+      "result": [
+        0,
+        0
+      ]
+    },
+    "ledger/part-m/experiment.rs": {
+      "sha256": "3580a6d81d74c6f45ef2a99f4e9f4957ddb59d599e89dc3698e94d8284819817",
+      "result": [
+        0,
+        0,
+        0
+      ]
+    },
+    "ledger/sheet008/sonnet165/tseitin_forest.rs": {
+      "sha256": "4ce13f219d9e07b4be1a82c42b10da683a8b21580bfd0c2af3aaadf3a206009e",
+      "result": [
+        0
+      ]
+    },
+    "rust/rs166/main.rs": {
+      "sha256": "fd09b1e449242ee9e559388ba9c4db50487169d7228fa4a3a073fe9a519a4ffd",
+      "result": [
+        0
+      ]
+    },
+    "rust/rs167/main.rs": {
+      "sha256": "8f57ec6926c4ab0e67d542f272606a7aeb5bf66db569919749331f54bdfed64f",
+      "result": [
+        0
+      ]
+    },
+    "rust/rs180/main.rs": {
+      "sha256": "03b91927d6c8af8d080afb37fb83385c95615f3f2d21d393c186cb9ea11fa636",
+      "result": [
+        0
+      ]
+    },
+    "rust/rs187/cert.rs": {
+      "sha256": "3b8507306f37fa2db2b38fcc79fc4b0db72a005a4945c54f6f0a38d5a5f6e6f8",
+      "result": [
+        0
+      ]
+    },
+    "rust/rs187/main.rs": {
+      "sha256": "745a815fcda8159540e0670524a30a2f1721271344cd088180e59c98dbb8ff8a",
+      "result": [
+        0
+      ]
+    },
+    "rust/rs188/main.rs": {
+      "sha256": "00722876e09a1ba1c4ee0d095823fdb4965327916982401bf3a4affd1e97a9c4",
+      "result": [
+        0
+      ]
+    },
+    "rust/rs189/main.rs": {
+      "sha256": "7f929f0b61f5f8c087503b64744dbb4f872c746dee7e9ed5543c03b477aa3ee5",
+      "result": [
+        0
+      ]
+    },
+    "ledger/group-g/replay.rs": {
+      "sha256": "a951bbaa9fbd672dbcd40d6d78177a477150be6b2b118fe3f464265cf045bbb6",
+      "status": "8 tests passed"
+    }
+  }
+}

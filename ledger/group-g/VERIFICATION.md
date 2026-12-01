@@ -1,0 +1,21 @@
+# Group G verification
+
+The baseline is GitLab main at `8dea0a85`. The repository pins Lean and Mathlib 4.36.0. The Group G source names 4.34.1. This verification uses the repository pin. The transmission is 46,072 bytes with SHA-256 `1f7d54f834818389c371d48f70b332675e4216944a30c7888f0823eeb614fc35`. The original Lean block is preserved byte for byte. There is no Rust block in the transmission.
+
+The untouched block was elaborated first. Its sole compiler error was at line 98 in the switch arithmetic proof. The default `decide` rejected a goal containing the free natural `t_guards`. Replacing that one tactic with `simp` preserves the entire theorem statement. The 13 other offered proof scripts compiled unchanged. The source verifier checks these byte relations and compares the encoded clauses, sparse Walsh coefficients, deletion masks and certified deletion rows with their corresponding input files.
+
+The canonical file uses its existing registry. The Group G modules and their audit form a companion at this revision. The canonical file SHA-256 is `8bdad5daaf0cae3ae788d22c47c122cd9d840cd4070dcb2ed1968cc784e800fb`. The audit in this directory enumerates theorem constants in its listed modules and checks their transitive axioms. Source declaration counts and Lean-generated theorem-constant counts refer to different things.
+
+This run rebuilt the complete canonical source successfully. Its embedded audit passed on **5,017** theorem constants. The separate **15-module** Group G audit passed on **257** theorem constants, including elaborator-generated declarations. The companion sources contain **93 explicitly named public theorems** (79 in addition to the fourteen offers) and 39 named private proof helpers. Every audited theorem used only axioms from the whitelist of propext, Classical.choice and Quot.sound. [Audit transcript](results/axiom-audit.txt)
+
+## Rust
+
+Rust 1.90.0 compiled and ran the eight new tests, including exact Walsh and marginal checks, all 52 forbidden atoms, private-variable recovery, the direct literal search for 129 guard lengths at both radii, exhaustive three-variable symmetry controls, budget division, the 64 overlapping-clause sign cases, the sparse isolation experiment and exact marked-model/signing counts. [New suite output](results/group-g-rust.txt)
+
+All 48 tracked Rust sources, counted by path, are listed with SHA-256 and status. The repository's 30-file runner produced 27 successful program records, two library compilations and one expected preserved-source failure. Its failure is the original Sheet 008 R-06 assertion, 193 observed versus 137 asserted. The corrected arithmetic is already recorded in the Sheet 008 review. The remaining sources include the new suite, nested Rust drivers, crate modules and a source fragment. The `pelp` crate used its declared `minilp` dependency. The Part J additions were compiled and exercised in their documented host, including 30 LP/closure comparisons. The switch reference re-ran its 450,000 comparisons. The 96-formula Part M panel was re-totaled from its per-instance records; the Part M driver replayed selected controls. The inventory records the exercised program entry points; parameterized experiments admit additional settings. These are executable runs and finite measurements. The accompanying Lean proofs concern mathematical models of those computations. [Full inventory](results/rust-corpus.json) · [Reference switch replay](results/switch-reference.txt) · [Part J replay](results/pelp-part-j.txt)
+
+## Reproduction
+
+With the pinned Lean project and Mathlib caches installed, run `python3 ledger/group-g/verify.py` from the repository. Supply `--rust-only` to check the source hashes, certificate bindings and eight Rust tests independently. The script puts intermediate files in a temporary directory. The canonical source can be replayed separately with `lake env lean ProjectC.lean` from `lean/`.
+
+The asymptotic sparse-input proof in the report includes a probability-space argument on paper. The Lean modules cover the finite derivation closure and the scalar union-bound calculation. The historical training assertions, predictor accuracy, calibration, alleged LP runtime exponent and polynomial universal allocation rule have no supplied evidence sufficient to certify them.

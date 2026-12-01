@@ -1,0 +1,2 @@
+xoriff n=8 m=12 trials=30: GF2-inconsistent=27 closure3-conflict=27 closure4-conflict=27 closure5-conflict=27
+   LP(prod+tri,all coords)>0: 27  agree(LP>0 <=> closure3 conflict): 30/30  closure-conflict&&LP>=1/4: 27  LP>0 but no closure conflict: 0

@@ -1,0 +1,4 @@
+Offers.lean:98:2: error: Expected type must not contain free variables
+  6 + (13 + 0 * t_guards) = 19 ∧ 19 < 27
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
