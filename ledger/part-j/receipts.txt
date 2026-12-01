@@ -1,0 +1,24 @@
+=== Lean: ledger/part-j/Sonnet_PartJ.lean  rc=0, 0 errors, no sorry; axioms of closure_blind_of_closed, defect_chain, conflict_energy_bound = [propext, Classical.choice, Quot.sound]
+
+=== LP (minilp, product cuts on all coords <=3 + metric triangles) vs cap-3 closure conflict, random pure 3-XOR (seed 12345)
+n=6 m=8  trials=40: GF2-inconsistent=35 closure3=35  LP>0=35  agree 40/40  LP>=1/4 on all 35
+n=6 m=11 trials=40: GF2-inconsistent=39 closure3=39  LP>0=39  agree 40/40
+n=7 m=10 trials=30: GF2-inconsistent=26 closure3=26  LP>0=26  agree 30/30
+n=7 m=14 trials=30: GF2-inconsistent=30 closure3=30  LP>0=30  agree 30/30
+n=8 m=12 trials=15: GF2-inconsistent=15 closure3=15  LP>0=15  agree 15/15
+TOTAL agree 155/155; LP>0 without closure conflict: 0.  (small n: closure = GF(2) completeness here, so this tests the iff only where closure is complete)
+
+=== closure scaling, pelp xoriff (no LP), n<=24: closure3 = GF2-inconsistent in every trial (n=12,16,20,24; m from n+2 to 3n)
+=== xorclosure (u128), cap 3, ratio m/n, detection among GF2-inconsistent (seed 31337 unless noted; 4242 for first block)
+n=56  m=67  (1.2) 20/20   [seed 4242]
+n=80  m=96  (1.2) 18/20   [seed 4242]
+n=100 m=120 (1.2) 15/20   [seed 4242]
+n=100 m=200 (2.0) 20/20   [seed 4242]
+n=120 m=144 (1.2) 15/20   [seed 4242]
+n=120 m=240 (2.0) 20/20   [seed 4242]
+n=60  m=72  (1.2) 100/100
+n=90  m=108 (1.2) 90/100
+n=120 m=144 (1.2) 75/100  mean|F|=10969
+n=120 m=132 (1.1) 39/100  mean|F|=6452
+cap 4: n=60 m=72 100/100 ; n=90 m=108 40/40 (mean|F|=46299)
+soundness assertion (closure conflict => GF2 inconsistent) never fired.
