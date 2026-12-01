@@ -1,0 +1,15 @@
+Sonnet Part L receipts (2026-12-01)
+
+[switchcheck t=0..8, independent of GPT's code]
+t=0..8: n=8+t, clauses=17+2t, models=2, nearest-model-weight=t+1, violated@allfalse=1, 8*sumE=0,
+        pair law true, product energy 2.2500, witness cost 3.500;
+        signed product triangles checked: 16496 27588 43540 65604 95176 133796 183148 245060 321504 (all hold)
+radius tree: 450000 (formula,centre,R,b) comparisons, tree decision == brute-force distance, max leaves/3^(R+1)=1.000
+gadget tree sizes at centre all-false (leaves): R=t+1 -> 5 11 17 18 14 14 14 14 14 14 14 (t=0..10), found=true;
+                                               R=t   -> 0 6 12 18 19 15 15 15 15 15 15, found=false
+
+[probecheck t=0..6]
+probe z=false -> conflict (width-3 resolution + XOR extraction + GF(2)); probe z=true -> no conflict.
+
+[Lean] Sonnet_PartL.lean: rc=0; axioms of one_violated and star_eq: propext, Classical.choice, Quot.sound only.
+(The switchcheck main.rs is the file /opt/lean/rs/switchcheck/src/main.rs; it is re-listed in part-l/switchcheck/src/main.rs.)
