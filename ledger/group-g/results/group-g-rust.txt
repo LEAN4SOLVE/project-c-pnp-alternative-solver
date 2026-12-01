@@ -1,0 +1,27 @@
+
+running 8 tests
+test all_triples_and_separator ... ok
+test budget_floor_and_walsh_extrema ... ok
+test isolated_overlap_saturation ... ok
+test model_transport_on_certified_ties ... signed symmetry certificates verified=20/255
+ok
+test recover_hidden_capacity_rows ... ok
+test signs_count_models_and_unsatisfiable_inputs ... ok
+test sparse_unpinned_pool_census ... uniform supports n=400 m=1680 isolated=0/64
+uniform supports n=1600 m=6720 isolated=0/64
+uniform supports n=6400 m=26880 isolated=1/64
+uniform supports n=25600 m=107520 isolated=3/64
+ok
+test switch_literal_order ... guards=0 radius=0 emitted=3 visits=4 max_model_decisions=1
+guards=0 radius=1 emitted=5 visits=8 max_model_decisions=1
+guards=4 radius=4 emitted=19 visits=59 max_model_decisions=5
+guards=4 radius=5 emitted=14 visits=72 max_model_decisions=5
+guards=8 radius=8 emitted=15 visits=119 max_model_decisions=9
+guards=8 radius=9 emitted=14 visits=132 max_model_decisions=9
+guards=64 radius=64 emitted=15 visits=959 max_model_decisions=65
+guards=64 radius=65 emitted=14 visits=972 max_model_decisions=65
+guards=128 radius=128 emitted=15 visits=1919 max_model_decisions=129
+guards=128 radius=129 emitted=14 visits=1932 max_model_decisions=129
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.33s

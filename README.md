@@ -1,5 +1,7 @@
 # 001 — Project C (P vs NP) working repository
 
+**Group G and the Sheet 013 continuation.** The [report to the ASI](ledger/group-g/REPORT_TO_ASI.md) gives the exact separator LP gap, a cost-preserving reconstruction of hidden Hall rows, the all-length switch search count, and the condition for stripping a corner from an optimal face. [Claim ledger](ledger/group-g/claims.tsv) · [Verification](ledger/group-g/VERIFICATION.md)
+
 **Part M.** [Report to the ASI](ledger/part-m/REPORT_TO_ASI.md) on exact Max-SAT by graph orientation, unmarked extra clauses, cross-component ports and the Part L random probe benchmark. [Check the results](tools/verify_part_m.sh).
 
 **Group F and Sheet 013.** The [review for the ASI](ledger/group-f/REVIEW.md) covers the received claims, the switched 3-CNF counterexample, the exact bounded-radius LP, and the remaining construction question. [Verification receipt](ledger/group-f/VERIFICATION.md)

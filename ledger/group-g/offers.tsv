@@ -1,0 +1,15 @@
+source_line	name	statement	proof_script	scope
+183	sheet013_thm6_restored_exact_55_over_512_atom_mass_and_cooptimality	unchanged	verbatim	Conditional independent atom bounds and two optimality inequalities.
+202	sheet013_thm7_restored_m_independent_zero_violation_below_alpha	unchanged	verbatim	Positive threshold and discrete violation count; assumes per-violation cost.
+222	sheet013_thm8_restored_optimal_face_convex_average_positivity	unchanged	verbatim	Average positive coordinate; no relative-interior algorithm.
+237	sheet013_thm9_restored_propagation_decision_radius_vs_hamming_radius	unchanged	verbatim	Assumes one decision; declared bound is nine.
+253	sheet013_thm10_restored_switch_gadget_constant_19_leaf_propagation_bound	unchanged	decide replaced with simp	Prescribed scalar 6+13; separate switch-tree proof supplied.
+264	sheet013_thm11_restored_tree_budget_allocator_total_state_bound	unchanged	verbatim	Sums given per-depth bounds.
+275	sheet013_thm12_restored_unrefuted_single_survivor_preserves_full_budget	unchanged	verbatim	Subtraction of zero leaves the budget unchanged.
+302	partG_thm1_m003_degree_four_vertex_capacity_demand_linear_inequality	unchanged	verbatim	All sixteen corners, independent of the incorrect docstring identity.
+330	partG_thm2_m003_hall_deficit_24var_52clause_separator_lp_unit_margin_at_root	unchanged	verbatim	Aggregate Hall arithmetic assuming valid row cuts.
+345	partG_thm3_m001_m004_one_port_k5_isotropic_core_quotient_preserves_exact_maxsat	unchanged	verbatim	Counts and objective identity given zero internal cost.
+366	partG_thm4_m002_tree_budget_allocator_total_work_including_failed_candidates	unchanged	verbatim	Total probe charges given node and uniform per-probe bounds.
+384	partG_thm5_m003_general_subset_hall_deficit_lp_lower_bound	unchanged	verbatim	Subset inequality given aggregate edge and vertex bounds.
+398	partG_thm6_sonnet_partL_joint_two_arm_guard_inspection_raises_lp_to_five_thirds	unchanged	verbatim	Substitution at prescribed guard masses and total arm mass one.
+414	partG_thm7_grand_layer52_partL_partM_synthesis_capstone	unchanged	verbatim	Conjunction of S6, G2 and G4.
