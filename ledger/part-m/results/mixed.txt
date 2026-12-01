@@ -1,0 +1,4 @@
+K4 with 0..6 unmarked extra clauses: 180 comparisons, 0 SAT, max residual bits 6
+K5 with 0..6 unmarked extra clauses: 180 comparisons, 180 SAT, max residual bits 10
+300 arbitrary strict 3-CNF controls agree with exhaustive truth tables
+256/256 cross-core formulas on three designated ports preserve SAT

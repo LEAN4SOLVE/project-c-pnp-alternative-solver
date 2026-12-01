@@ -1,0 +1,7 @@
+n,m,N,SAT,root_res,root_fully_clear,mean_splits,max_splits,sum_splits,max_depth,plain_sums,solver_checks,xor,aux_nodes
+16,67,24,21,3,1,0.67,2,16,2,107,1080,0,0
+24,101,24,17,7,0,0.5,4,12,4,201,1091,0,0
+32,134,24,18,6,0,1.17,4,28,4,345,2356,0,0
+48,202,12,8,4,0,1.42,5,17,5,389,2730,0,52078
+60,252,12,8,2,0,2.92,10,35,10,869,4863,0,153377
+resolution, xor, solver checks, plain splits, actual splits, shortcut nodes 593 0 12120 1911 108 205455

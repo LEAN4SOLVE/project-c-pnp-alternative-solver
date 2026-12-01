@@ -1,0 +1,4 @@
+n=3: graphs=1, positive_optima=1, maximum=3
+n=4: graphs=10, positive_optima=10, maximum=4
+n=5: graphs=253, positive_optima=252, maximum=5
+n=6: graphs=8285, positive_optima=8270, maximum=6

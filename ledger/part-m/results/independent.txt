@@ -1,0 +1,11 @@
+strict CNF: 24 variables, 52 clauses; witnessed integral energy 1
+sha256(signed clauses without terminal newline): 84827180eeefb8e85dd8447151128c4efba03742a3f8153081f91f5d84e892b2
+49/49 saturations clear including the unpinned root
+closure size range: 96 257
+decoded equation count range: 0 3
+100/100 signed renamings recovered without a graph or padding annotation
+27 graph-free recognition/optimization checks, including 1 SAT
+arity 1: 1 signed-OR preserving operations
+arity 2: 2 signed-OR preserving operations
+arity 3: 3 signed-OR preserving operations
+arity 4: 4 signed-OR preserving operations

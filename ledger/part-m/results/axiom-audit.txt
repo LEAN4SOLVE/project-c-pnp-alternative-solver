@@ -1,0 +1,9 @@
+AXIOM AUDIT PASSED: 5017 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms.
+Companion audit PartM: 57 theorems, standard axioms only
+Companion audit CapacityOpt: 15 theorems, standard axioms only
+Companion audit Recognize: 6 theorems, standard axioms only
+Companion audit Port: 8 theorems, standard axioms only
+Companion audit RareRows: 3 theorems, standard axioms only
+Companion audit SwitchCount: 6 theorems, standard axioms only
+Companion audit ProjectJoin: 4 theorems, standard axioms only
+Companion audit Sonnet_PartL: 23 theorems, standard axioms only

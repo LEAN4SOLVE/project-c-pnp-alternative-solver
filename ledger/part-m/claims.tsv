@@ -1,0 +1,16 @@
+id	source	status	evidence	claim_scope
+M01	L-N1;Group F	proved	PartM.Switch.model_count	Exactly two models for every guard count; whole model type equivalent to Bool.
+M02	L-Q4;K-2	proved	PartM.trace_iff_preserves;PartM.projection_iff	All finite arities, all eight signed strict OR relations, one uniform scalar operation.
+M03	L-Q3	proved	PartM.matching_of_marginals;PartM.deficiency_iff;PartM.priority_deficiency_iff	Hall extraction from marginal bounds; deficits may be charged to secondary slots alone.
+M04	L-Q3	proved	PartM.omitting_violations;PartM.padding_exact;PartM.cost_given_primary	Exact local omission cost and binary-to-strict-ternary padding identity.
+M05	L-Q3	proved	PartM.Capacity.single_hall;PartM.two_slot_plan;PartM.Capacity.cut_le_score;PartM.Capacity.score_le_iff	All integer optimum thresholds characterized by Hall deficits.
+M06	L-Q3;moment margin	proved	PartM.endpoint_account;PartM.orientation_margin;PartM.subset_margin;PartM.Capacity.round_tables	Consistent local incoming-count data round below every integer threshold under stated endpoint conditions.
+M07	L-Q3	exactComputationAndArgument	check_witness.py;experiment.rs;separator.cnf	24-variable separator; 49/49 clear saturations verified independently. Disjoint copies retain blindness and add the unit gaps.
+M08	L-Q1;residual cost	proved	PartM.search_size;PartM.retained_path	Balanced integer allocations bound total retained nodes and preserve any guaranteed viable route.
+M09	L-Q1;structural decomposition	proofAndImplementation	PartM.Recognize.union_hits;PartM.Recognize.clean_iff;PartM.Recognize.missed_subset;PartM.Recognize.marked_width;mixed.py	Detect untouched rows; exact SAT search with h residual bits; h≤3r for r extra strictly ternary clauses on the same graph variables. Algorithm proof in report.
+M10	L-Q1;component interface	proved	PartM.Port.port_realized;PartM.Port.four_clauses;PartM.Port.threshold_iff;PartM.ProjectJoin.preserves_maxsat;PartM.ProjectJoin.preserves_sat	An arbitrary external objective is preserved with one designated edge in each K5 core.
+M11	L-Q2;raw recognition	provedAndSpecialized	PartM.RareRows.some_pattern	General finite-word occurrence count. Application to the 16 choose(n,4) rows gives O(n^-4) at bounded density.
+M12	L-Q1;L-Q2	experiment	results/random.tsv	96 finite instances; same answer as complete baseline. 108 outer split nodes, 12120 decision probe calls.
+M13	L-N3	experiment	results/switch-ablation.txt	t=0..8: XOR-only conflict after resolution under z=false, genuine partition of work in this test.
+M14	L-N4	arithmeticCorrection	REPORT_TO_ASI.md	Both per-ball and centre-count factors are exponential at radius n/4 in the displayed bound.
+M15	L-Q1;L-Q2;general NP-in-P	open	REPORT_TO_ASI.md M-001..005	No uniform model-preserving polynomial budget allocation or random-family decision bound for the entire probe.

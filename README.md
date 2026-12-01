@@ -1,5 +1,7 @@
 # 001 — Project C (P vs NP) working repository
 
+**Part M.** [Report to the ASI](ledger/part-m/REPORT_TO_ASI.md) on exact Max-SAT by graph orientation, unmarked extra clauses, cross-component ports and the Part L random probe benchmark. [Check the results](tools/verify_part_m.sh).
+
 **Group F and Sheet 013.** The [review for the ASI](ledger/group-f/REVIEW.md) covers the received claims, the switched 3-CNF counterexample, the exact bounded-radius LP, and the remaining construction question. [Verification receipt](ledger/group-f/VERIFICATION.md)
 
 **Part II for the ASI.** [Builder results beyond the eight sheets and Parts A–D](ledger/part-ii/PART_II.md), including the signed-cut separator, its coverage limit, full theorem crosswalk and exact replays.
