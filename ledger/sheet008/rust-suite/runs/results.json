@@ -134,7 +134,7 @@
       },
       "status": "passed",
       "generated": {
-        "output/runs.csv": "22840d97440939e477200c012bc4206a254cd57ca21474059eab403b8ab00789",
+        "output/runs.csv": "52c0d996e4b9e1ab76e6172c31987d50ee11c1fd494ec48d33e265327af64495",
         "output/stalls.csv": "87bb9c2d0acf7d1da5188adf9e5ff511140b6224de2237da3265c102a1665046"
       },
       "log": "rust_harmonic_hessian_escape_test.txt.gz"
@@ -183,6 +183,21 @@
       "status": "passed",
       "generated": {},
       "log": "rust_part_g_projection.txt.gz"
+    },
+    {
+      "source": "rust/part_h_clause_order.rs",
+      "source_sha256": "25cf5b5e362bfedcf6bab1184051b06ec0f9d72f58b51fac22b14eb5af298d26",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      },
+      "status": "passed",
+      "generated": {},
+      "log": "rust_part_h_clause_order.txt.gz"
     },
     {
       "source": "rust/project_c_empirical_monolith.rs",

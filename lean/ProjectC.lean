@@ -35213,6 +35213,944 @@ theorem layer46_thm20_the_698th_thread_theorem_clifford_walsh_transfer_grand_cap
 
 end Sheet009ASI
 
+/-! # §193 [Sonnet] Negative degree-three absorption and product-law rounding. Integrated from Part H. -/
+section
+set_option maxRecDepth 100000
+namespace SonnetPartH
+
+/-! ## H-1 : exact integer model of the literal PNP-9 -/
+
+abbrev Clause := (Nat × Int) × (Nat × Int) × (Nat × Int)
+
+def pc (m : Nat) : Nat := (List.range 6).countP (fun i => m.testBit i)
+
+def terms (c : Clause) : List (Nat × Int) :=
+  let ((a, p), (b, q), (d, r)) := c
+  [(0, 7), (2 ^ a, p), (2 ^ b, q), (2 ^ d, r),
+   (2 ^ a ||| 2 ^ b, -(p * q)), (2 ^ a ||| 2 ^ d, -(p * r)), (2 ^ b ||| 2 ^ d, -(q * r)),
+   (2 ^ a ||| 2 ^ b ||| 2 ^ d, p * q * r)]
+
+/-- one absorption step: multiply by 8*S_c (mod x_i^2 = 1) and truncate to degree <= 3 -/
+def step (c : Clause) (P : List Int) : List Int :=
+  (List.range 64).map fun nm =>
+    if pc nm > 3 then 0 else
+    (terms c).foldl (fun acc t =>
+      let m := nm ^^^ t.1
+      acc + (P.getD m 0) * t.2) 0
+
+def start : List Int := (List.range 64).map fun m => if m = 0 then 1 else 0
+
+def constTrunc (cl : List Clause) : Int := ((cl.foldl (fun P c => step c P) start).getD 0 0)
+
+def sat (cl : List Clause) (a : Nat) : Bool :=
+  cl.all fun ((v1, q1), (v2, q2), (v3, q3)) =>
+    (decide ((if a.testBit v1 then (1 : Int) else -1) * q1 = 1)) ||
+    (decide ((if a.testBit v2 then (1 : Int) else -1) * q2 = 1)) ||
+    (decide ((if a.testBit v3 then (1 : Int) else -1) * q3 = 1))
+
+def countSol (cl : List Clause) : Nat := ((List.range 64).filter (sat cl)).length
+
+/-- the 18-clause, 6-variable formula found by the independent Rust search (pnp9check) -/
+def F18 : List Clause :=
+  [((0,-1),(1,1),(5,1)), ((0,-1),(1,-1),(4,-1)), ((0,-1),(2,-1),(3,1)), ((1,1),(2,1),(3,-1)),
+   ((0,1),(1,1),(5,1)), ((0,1),(3,1),(4,1)), ((0,1),(2,-1),(3,-1)), ((0,1),(1,1),(3,1)),
+   ((0,-1),(1,-1),(4,1)), ((0,-1),(1,-1),(3,1)), ((0,1),(4,1),(5,1)), ((0,1),(1,-1),(4,-1)),
+   ((0,-1),(2,1),(5,-1)), ((0,-1),(2,-1),(3,-1)), ((0,-1),(2,1),(3,1)), ((0,1),(3,1),(4,-1)),
+   ((1,-1),(3,1),(4,1)), ((0,1),(3,1),(4,1))]
+
+theorem F18_has_exactly_one_solution : countSol F18 = 1 := by decide +kernel
+
+/-- Intermediate coefficient vectors make the kernel check each transfer once. -/
+private def hVectors : List (List Int) := [
+  [7, -1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [48, -16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -8, -8, -8, -8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 8, -8, -8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [352, -160, 0, 0, -32, -32, 0, 0, 32, 32, 0, 0, 32, 32, 0, 0, -48, -48, -48, -48, 16, 16, 16, 0, -16, -16, -16, 0, -16, 0, 0, 0, 48, 48, -48, -48, -16, -16, 16, 0, 16, 16, -16, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [2432, -1152, 384, -128, 128, -384, -384, 128, -128, 384, 384, -128, 640, 128, -384, 0, -400, -352, -368, -416, 144, 96, 112, 0, -144, -96, -112, 0, -112, 0, 0, 0, 240, 256, -240, -256, 16, 0, -16, 0, -16, 0, 16, 0, 272, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [16352, -6112, 6176, -4128, 32, -2080, -2080, 32, -32, 2080, 2080, -32, 4496, 1648, -2448, 0, -3104, -2912, -3040, -3232, 1216, 704, 832, 0, -1216, -704, -832, 0, -784, 0, 0, 0, 5024, -1056, -5024, 1056, 1120, -992, -1120, 0, -1120, 992, 1120, 0, 2800, 0, 0, 0, -96, 96, 96, 0, -64, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0],
+  [106560, -24640, 42240, -25856, 2288, -18672, -16144, -240, 24000, -7616, 23808, -7424, 33936, 15216, -20080, 0, -576, -47552, -17152, -33024, 7696, 7664, 6160, 0, -33984, 18624, -13824, 0, -4240, 0, 0, 0, 31744, 0, -32896, 1152, 9584, -8560, -7840, 0, -512, -512, 1664, 0, 21776, 0, 0, 0, 7680, -7680, -6528, 0, -1136, 0, 0, 0, -7936, 0, 0, 0, 0, 0, 0, 0],
+  [649984, 5376, 274576, -143504, -184192, 53120, -192496, 61424, -10496, 141568, 127120, 3952, 68992, 324224, -223984, 0, 5232, -390256, -145424, -255984, 71408, 51472, 41072, 0, -262032, 139152, -118800, 0, -24080, 0, 0, 0, 182288, 71664, -222944, -31008, 5008, 3184, -22496, 0, -75760, 67568, 53536, 0, 102544, 0, 0, 0, 55152, -55152, -45696, 0, -15376, 0, 0, 0, -69776, 0, 0, 0, 0, 0, 0, 0],
+  [4698112, 544768, 2698368, -1649792, -1521392, 472816, -1492112, 443536, 417792, 630784, 515200, 533376, 599792, 2545936, -1839728, 0, -525456, -2554736, -596080, -2615184, 568320, 414720, 331520, 0, -1528944, 545904, -1517712, 0, -189696, 0, 0, 0, 958880, 1072736, -1284128, -747488, 118288, -52752, -258192, 0, -106656, 41120, -71136, 0, 742128, 0, 0, 0, 215440, -215440, -139792, 0, -107632, 0, 0, 0, -332432, 0, 0, 0, 0, 0, 0, 0],
+  [25001984, -8224768, 9004032, -25781248, -8759424, 7194240, -8525184, 6960000, -1255568, 448368, -476304, -330896, 3302640, 18871792, -16213520, 0, 8379264, -7854976, 7814272, -8338560, 1134848, -93952, -759552, 0, -7633648, 8965136, -7543792, 0, -21872, 0, 0, 0, 7531248, 8442096, -10412816, -6119696, 1031328, -336992, -1980512, 0, -1049008, 133200, -764848, 0, 5194896, 0, 0, 0, 1863312, -1583728, -978544, 0, -946080, 0, 0, 0, -2463696, 0, 0, 0, 0, 0, 0, 0],
+  [198401472, -67412544, 70417856, -207864384, -60984112, 66645200, -59110192, 64771280, -8430144, 5201344, -2196032, -1032768, 17329840, 141883056, -138799440, 0, 60821808, -69052112, 56301872, -72920784, 8775568, -1054832, -6379632, 0, -54856880, 77933392, -54138032, 0, 128240, 0, 0, 0, 59128496, 66415280, -84424016, -50079056, 14731696, 3785136, -9363024, 0, -7270576, 2187088, -4997296, 0, 35078096, 0, 0, 0, 13141760, -14434560, -9593088, 0, -6622560, 0, 0, 0, -17944832, 0, 0, 0, 0, 0, 0, 0],
+  [1416408576, -368497152, 389531392, -1489103616, -332844064, 378132768, -364742720, 410031424, -178112768, 152282368, -75540320, 49709920, 298398272, 975304896, -971596080, 0, 657377664, -723220096, 624226432, -757177728, -84824288, 146590176, -159175872, 0, -328183424, 512795520, -375132192, 0, -158733632, 0, 0, 0, 643831168, 360519040, -501580672, -574443904, -37175264, 185309920, -183043008, 0, 52507008, -93174912, 17993696, 0, 120865216, 0, 0, 0, -65669120, 55326720, -250556160, 0, 102048352, 0, 0, 0, -254230272, 0, 0, 0, 0, 0, 0, 0],
+  [4905725952, 3477565440, -3309291520, -5487286272, -786411200, 1148720832, -1041600448, 1403910080, 246854368, -453497568, 1067433952, -1274077152, 4194422512, 5995202832, -5965532304, 0, -1166521344, 639781888, -1431731200, 368120832, 1197747008, -703619904, 602934336, 0, -953710880, 2430607648, -1329301024, 0, 537367280, 0, 0, 0, 5166025984, 2868775680, -3997268736, -4610927872, 6077728, 1178999520, -1160864224, 0, 510610720, -835953952, 234504224, 0, 846056512, 0, 0, 0, -509976320, 427237120, -1989072640, 0, 1119866656, 0, 0, 0, -1943287520, 0, 0, 0, 0, 0, 0, 0],
+  [24375101440, 12949817344, -9868112352, -27292070368, 8579416576, 24060472832, -24939023392, -5374939168, 13542503232, 7939687744, 2546078288, -16186010544, 21987711808, 36393954368, -41730865104, 0, -7108698336, 7341727520, -7798232256, 6600584000, 7358503648, -7852431648, 1167857344, 0, -6625929008, 20448619216, -9305107168, 0, 3295180208, 0, 0, 0, 26457501696, 8079499264, -15371930080, -20281203168, 14919328000, 24302702336, -25893133600, 0, 15652554048, 4880036672, -4117359536, 0, -4799216192, 0, 0, 0, -1856338144, 5641369376, -12256963776, 0, 6735460832, 0, 0, 0, -14542542128, 0, 0, 0, 0, 0, 0, 0],
+  [45172146176, -46230126592, 43900043824, -95491620304, -81193332736, 42655117312, -76667244496, 79845429296, -41488639488, -86311163392, 143213568944, -6643141712, 26073029120, 141322969600, -211001978192, 0, -73726558288, 41876848560, -53050959968, 62139570080, 42011057584, -79676424784, 18677756832, 0, -69864403664, 146731982128, -65105959264, 0, 9504470064, 0, 0, 0, 122167607744, -24856411712, -57311814256, -96585998960, 29862218176, 104929212864, -141481442416, 0, 35728026560, -50452112448, 32724750096, 0, -127886135360, 0, 0, 0, -10828655088, 49153005072, -85798746432, 0, 57905736720, 0, 0, 0, -112318286960, 0, 0, 0, 0, 0, 0, 0],
+  [28701132800, -702517049344, 753542517296, -361590795728, -316870625280, 673916975104, -1015680122672, 236421267664, 766920704, -357813270528, 743366384848, -455487300400, -124091803648, 797907720192, -1285673658832, 0, -528265015376, 396562239408, -479924492288, 441599748096, 274541009744, -698958849200, 204938867200, 0, -620462680240, 1112308406096, -465330861568, 0, 137583211440, 0, 0, 0, 1127983146432, -48209009216, -413353393152, -727546870784, 88255460928, 688791418432, -1176992660224, 0, 135181928000, -554259184064, 216656879872, 0, -872446798400, 0, 0, 0, -179366140928, 300487140352, -600591225024, 0, 555982793984, 0, 0, 0, -805809395456, 0, 0, 0, 0, 0, 0, 0],
+  [-950972760064, -4439554572288, 6568253889408, -3432640116864, -3302093573200, 6158464371792, -8363952117072, 2129881277008, 1186717188096, -4043087986688, 5407017327744, -3103984652160, -225605858224, 5616133190576, -10046878134960, 0, -5406701945472, 4353079737728, -3299482187264, 2992884233728, 1429199506992, -4824542222640, 1400999801904, 0, -3783119619456, 7717885426304, -4262560643584, 0, 1867794262480, 0, 0, 0, 8211158013696, 427035084032, -2803772517952, -6323429593536, -121849947456, 6338224982336, -8238948621568, 0, 1894162581760, -5246780630272, 1230200411712, 0, -6151680752320, 0, 0, 0, -2247636285184, 3216604280576, -4301675172928, 0, 3619968716992, 0, 0, 0, -5633768005888, 0, 0, 0, 0, 0, 0, 0],
+  [-7291832563712, -35163235982848, 52861980632064, -27107920339456, -24060781842096, 41770960293472, -64555650193072, 9542295535200, 9177787987968, -32697904488960, 42940189105152, -25185077812736, -4160813609296, 52425820205472, -82730991823184, 0, -43569565080576, 34471437306368, -26711807014912, 23589873274368, 9077629312432, -31099583100256, 8852031671728, 0, -29949007438848, 62096284005888, -33784535631872, 0, 17298320843344, 0, 0, 0, 62490698155072, 7282498832064, -25628746098112, -46721218588480, 4854286954048, 44367574876352, -60082502438848, 0, 18351866608576, -45840463201984, 13040169248192, 0, -55042532552256, 0, 0, 0, -14782524326976, 21866616084800, -31214835428928, 0, 23130663202240, 0, 0, 0, -48268710001600, 0, 0, 0, 0, 0, 0, 0],
+  [-30326082394112, -309314465978368, 394534066345472, -188501584004608, -160362254846624, 302043682457632, -516226215967760, 76119378704784, 45413725788160, -233574657796096, 371883291552256, -229842401212928, -65410508764512, 451530561533920, -662066920162288, 0, -376565098760192, 303780076566528, -185332677408256, 160357207483904, 40497034609312, -216672664911904, 70597267797008, 0, -211583481395200, 468761693931520, -298638063766016, 0, 170510566636896, 0, 0, 0, 520529285317952, 37656290579136, -244297107456000, -334502610036736, 46435714204672, 347339180438528, -420577517071936, 0, 126211232791232, -346120005538496, 143588492656640, 0, -447941678990336, 0, 0, 0, -138863894693184, 195536628755776, -210451544760320, 0, 177443887045632, 0, 0, 0, -365545979935424, 0, 0, 0, 0, 0, 0, 0]]
+
+def links : List (Clause × List Int) → List Int → Bool
+  | [], _ => true
+  | (c,q)::tail,p => decide (step c p = q) && links tail q
+
+theorem replay_links (rs : List (Clause × List Int)) (p : List Int) (ok : links rs p = true) :
+    (rs.map Prod.fst).foldl (fun u c => step c u) p = rs.foldl (fun _ r => r.2) p := by
+  induction rs generalizing p with
+  | nil => rfl
+  | cons r rs ih =>
+    obtain ⟨c,q⟩ := r
+    simp only [links,Bool.and_eq_true,decide_eq_true_eq] at ok
+    simp only [List.map_cons,List.foldl_cons,ok.1]
+    exact ih q ok.2
+
+theorem F18_truncated_constant_negative : constTrunc F18 = -30326082394112 := by
+  let rs := F18.zip hVectors
+  have checked : links rs start = true := by decide +kernel
+  have h := replay_links rs start checked
+  have idc : rs.map Prod.fst = F18 := by decide +kernel
+  rw [idc] at h
+  unfold constTrunc
+  rw [h]
+  decide +kernel
+
+
+/-- Consequently the literal PNP-9 decision rule (SAT iff constant term > 0) answers "unsatisfiable"
+on a formula that has a solution. -/
+theorem pnp9_literal_false_negative : countSol F18 = 1 ∧ constTrunc F18 < 0 := by
+  refine ⟨F18_has_exactly_one_solution, ?_⟩
+  rw [F18_truncated_constant_negative]; norm_num
+
+/-! ## H-2 : multilinear functions on the cube are minimised at vertices -/
+
+section Multilinear
+variable {ι : Type*} [DecidableEq ι]
+
+/-- If f is affine in each coordinate separately, then every point of the cube [-1,1]^ι is dominated by
+a vertex: some x with all coordinates +-1 and f x <= f y. -/
+theorem vertex_dominates (S : Finset ι) (f : (ι → ℝ) → ℝ)
+    (haff : ∀ (y : ι → ℝ) (i : ι) (a b t : ℝ), 0 ≤ t → t ≤ 1 →
+      f (Function.update y i ((1 - t) * a + t * b)) =
+        (1 - t) * f (Function.update y i a) + t * f (Function.update y i b)) :
+    ∀ (k : ℕ) (y : ι → ℝ), (∀ i, -1 ≤ y i ∧ y i ≤ 1) →
+      (S.filter (fun i => y i ≠ 1 ∧ y i ≠ -1)).card ≤ k →
+      ∃ x : ι → ℝ, (∀ i, i ∈ S → x i = 1 ∨ x i = -1) ∧ (∀ i, i ∉ S → x i = y i) ∧ f x ≤ f y := by
+  intro k
+  induction k with
+  | zero =>
+    intro y hy hk
+    refine ⟨y, ?_, fun _ _ => rfl, le_refl _⟩
+    intro i hi
+    by_contra h
+    push_neg at h
+    have : i ∈ S.filter (fun i => y i ≠ 1 ∧ y i ≠ -1) := Finset.mem_filter.mpr ⟨hi, h⟩
+    have := Finset.card_pos.mpr ⟨i, this⟩
+    omega
+  | succ k ih =>
+    intro y hy hk
+    by_cases hall : ∀ i ∈ S, y i = 1 ∨ y i = -1
+    · exact ⟨y, hall, fun _ _ => rfl, le_refl _⟩
+    · push_neg at hall
+      obtain ⟨i, hiS, hi1, hi2⟩ := hall
+      have hlo := (hy i).1
+      have hhi := (hy i).2
+      -- write y i = (1-t)*(-1) + t*1 with t = (y i + 1)/2
+      set t : ℝ := (y i + 1) / 2 with ht
+      have ht0 : 0 ≤ t := by rw [ht]; linarith
+      have ht1 : t ≤ 1 := by rw [ht]; linarith
+      have hyi : y i = (1 - t) * (-1) + t * 1 := by rw [ht]; ring
+      have key := haff y i (-1) 1 t ht0 ht1
+      rw [← hyi, Function.update_eq_self] at key
+      -- f y is a convex combination of f(update y i (-1)) and f(update y i 1)
+      have hmin : min (f (Function.update y i (-1))) (f (Function.update y i 1)) ≤ f y := by
+        rw [key]
+        have h1 : min (f (Function.update y i (-1))) (f (Function.update y i 1)) ≤ f (Function.update y i (-1)) := min_le_left _ _
+        have h2 : min (f (Function.update y i (-1))) (f (Function.update y i 1)) ≤ f (Function.update y i 1) := min_le_right _ _
+        nlinarith
+      -- choose the better endpoint e and recurse
+      have hcard : ∀ e : ℝ, (e = 1 ∨ e = -1) →
+          (S.filter (fun j => Function.update y i e j ≠ 1 ∧ Function.update y i e j ≠ -1)).card ≤ k := by
+        intro e he
+        have hsub : S.filter (fun j => Function.update y i e j ≠ 1 ∧ Function.update y i e j ≠ -1) ⊆
+            (S.filter (fun j => y j ≠ 1 ∧ y j ≠ -1)).erase i := by
+          intro j hj
+          rw [Finset.mem_filter] at hj
+          rw [Finset.mem_erase, Finset.mem_filter]
+          by_cases hji : j = i
+          · exfalso
+            rw [hji, Function.update_self] at hj
+            rcases he with rfl | rfl
+            · exact hj.2.1 rfl
+            · exact hj.2.2 rfl
+          · rw [Function.update_of_ne hji] at hj
+            exact ⟨hji, hj.1, hj.2.1, hj.2.2⟩
+        have := Finset.card_le_card hsub
+        rw [Finset.card_erase_of_mem (Finset.mem_filter.mpr ⟨hiS, hi1, hi2⟩)] at this
+        omega
+      have hcube : ∀ e : ℝ, (e = 1 ∨ e = -1) → ∀ j, -1 ≤ Function.update y i e j ∧ Function.update y i e j ≤ 1 := by
+        intro e he j
+        by_cases hji : j = i
+        · subst hji; simp only [Function.update_self]; rcases he with rfl | rfl <;> norm_num
+        · simp [Function.update_of_ne hji]; exact hy j
+      rcases le_total (f (Function.update y i (-1))) (f (Function.update y i 1)) with hle | hle
+      · rw [min_eq_left hle] at hmin
+        obtain ⟨x, hx1, hx2, hx3⟩ := ih (Function.update y i (-1)) (hcube (-1) (Or.inr rfl)) (hcard (-1) (Or.inr rfl))
+        exact ⟨x, hx1, fun j hj => by rw [hx2 j hj]; exact Function.update_of_ne (fun h => hj (by rw [h]; exact hiS)) _ _, le_trans hx3 hmin⟩
+      · rw [min_eq_right hle] at hmin
+        obtain ⟨x, hx1, hx2, hx3⟩ := ih (Function.update y i 1) (hcube 1 (Or.inl rfl)) (hcard 1 (Or.inl rfl))
+        exact ⟨x, hx1, fun j hj => by rw [hx2 j hj]; exact Function.update_of_ne (fun h => hj (by rw [h]; exact hiS)) _ _, le_trans hx3 hmin⟩
+
+end Multilinear
+
+
+/-! ## H-2b : clause energy of a strict 3-CNF is affine in each coordinate, hence Regime A = the box -/
+section ClauseEnergy
+variable {ι κ : Type*} [DecidableEq ι]
+
+/-- violation probability of the clause `c` under the product measure with means `y`:
+the clause is violated iff every literal is false; literal j (variable `v c j`, sign `q c j`) is false with
+probability `(1 - q c j * y (v c j))/2`. -/
+noncomputable def Eprod (C : Finset κ) (v : κ → Fin 3 → ι) (q : κ → Fin 3 → ℝ) (y : ι → ℝ) : ℝ :=
+  ∑ c ∈ C, ∏ j : Fin 3, (1 - q c j * y (v c j)) / 2
+
+theorem term_affine (v : Fin 3 → ι) (hinj : Function.Injective v) (q : Fin 3 → ℝ)
+    (y : ι → ℝ) (i : ι) (a b t : ℝ) :
+    ∏ j : Fin 3, (1 - q j * Function.update y i ((1 - t) * a + t * b) (v j)) / 2 =
+      (1 - t) * ∏ j : Fin 3, (1 - q j * Function.update y i a (v j)) / 2 +
+      t * ∏ j : Fin 3, (1 - q j * Function.update y i b (v j)) / 2 := by
+  simp only [Fin.prod_univ_three, Function.update_apply]
+  have h01 : v 0 ≠ v 1 := fun h => by have := hinj h; exact absurd this (by decide)
+  have h02 : v 0 ≠ v 2 := fun h => by have := hinj h; exact absurd this (by decide)
+  have h12 : v 1 ≠ v 2 := fun h => by have := hinj h; exact absurd this (by decide)
+  by_cases e0 : v 0 = i
+  · have n1 : v 1 ≠ i := fun h => h01 (e0.trans h.symm)
+    have n2 : v 2 ≠ i := fun h => h02 (e0.trans h.symm)
+    simp [e0, n1, n2]; ring
+  · by_cases e1 : v 1 = i
+    · have n2 : v 2 ≠ i := fun h => h12 (e1.trans h.symm)
+      simp [e0, e1, n2]; ring
+    · by_cases e2 : v 2 = i
+      · simp [e0, e1, e2]; ring
+      · simp [e0, e1, e2]; ring
+
+theorem Eprod_affine (C : Finset κ) (v : κ → Fin 3 → ι) (hinj : ∀ c, Function.Injective (v c))
+    (q : κ → Fin 3 → ℝ) :
+    ∀ (y : ι → ℝ) (i : ι) (a b t : ℝ), 0 ≤ t → t ≤ 1 →
+      Eprod C v q (Function.update y i ((1 - t) * a + t * b)) =
+        (1 - t) * Eprod C v q (Function.update y i a) + t * Eprod C v q (Function.update y i b) := by
+  intro y i a b t _ _
+  unfold Eprod
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl (fun c _ => ?_)
+  exact term_affine (v c) (hinj c) (q c) y i a b t
+
+/-- Regime A (every pair/triple moment is the product of singleton moments, i.e. a product measure) gains
+nothing over vertices: for every interior point there is a Boolean vertex of no larger total violation
+probability.  Minimising the Regime-A energy to 0 is therefore exactly deciding satisfiability. -/
+theorem regimeA_is_the_box (S : Finset ι) (C : Finset κ) (v : κ → Fin 3 → ι)
+    (hinj : ∀ c, Function.Injective (v c)) (q : κ → Fin 3 → ℝ) (y : ι → ℝ)
+    (hy : ∀ i, -1 ≤ y i ∧ y i ≤ 1) :
+    ∃ x : ι → ℝ, (∀ i, i ∈ S → x i = 1 ∨ x i = -1) ∧ (∀ i, i ∉ S → x i = y i) ∧
+      Eprod C v q x ≤ Eprod C v q y :=
+  vertex_dominates S (Eprod C v q) (Eprod_affine C v hinj q) _ y hy le_rfl
+
+end ClauseEnergy
+
+end SonnetPartH
+
+end
+
+/-! # §194 [Codex] Exact spectral interfaces, local support reconstruction and viable-prefix decoding. -/
+section
+open scoped BigOperators
+namespace ClauseTransfer
+open Finset
+
+/-- Local pattern counts, with no division and no empty-instance convention. -/
+def occurrences {X A : Type*} [DecidableEq A] (s : Finset X) (obs : X → A) (a : A) : ℕ :=
+  (s.filter fun x => obs x = a).card
+
+theorem positive_pattern {X A : Type*} [DecidableEq A] (s : Finset X) (obs : X → A) (a : A) :
+    0 < occurrences s obs a ↔ ∃ x ∈ s, obs x = a := by simp [occurrences, Finset.card_pos, Finset.Nonempty]
+
+/-- A constraint-defined relation is recovered from the projections of its own support. -/
+theorem recover_relation {X J A : Type*} [DecidableEq A] (s : Finset X)
+    (obs : J → X → A) (allow : J → A → Prop)
+    (hs : ∀ x, x ∈ s ↔ ∀ j, allow j (obs j x)) (x : X) :
+    x ∈ s ↔ ∀ j, 0 < occurrences s (obs j) (obs j x) := by
+  constructor
+  · intro h j
+    exact (positive_pattern ..).2 ⟨x,h,rfl⟩
+  · intro h
+    apply (hs x).2
+    intro j
+    obtain ⟨y,hy,he⟩ := (positive_pattern ..).1 (h j)
+    rw [←he]
+    exact (hs y).1 hy j
+
+/-- Full local pattern supports identify any two relations presented over the same observation vocabulary. -/
+theorem support_identifies {X J A : Type*} [DecidableEq A] (s t : Finset X)
+    (obs : J → X → A) (a b : J → A → Prop)
+    (hs : ∀ x, x ∈ s ↔ ∀ j, a j (obs j x))
+    (ht : ∀ x, x ∈ t ↔ ∀ j, b j (obs j x))
+    (h : ∀ j v, (0 < occurrences s (obs j) v) ↔ (0 < occurrences t (obs j) v)) : s = t := by
+  ext x
+  rw [recover_relation s obs a hs, recover_relation t obs b ht]
+  exact forall_congr' fun j => h j (obs j x)
+
+def viable (check : List Bool → Bool) : ℕ → List Bool → Prop
+  | 0, p => check p = true
+  | k+1, p => ∃ b : Bool, viable check k (b::p)
+
+def completeWord (choose : ℕ → List Bool → Bool) : ℕ → List Bool → List Bool
+  | 0, p => p
+  | k+1, p => completeWord choose k (choose k p :: p)
+
+theorem completion_length (choose : ℕ → List Bool → Bool) (k : ℕ) (p : List Bool) :
+    (completeWord choose k p).length = p.length + k := by
+  induction k generalizing p with
+  | zero => simp [completeWord]
+  | succ k ih => rw [completeWord, ih]; simp; omega
+
+/-- A guarantee only on extendible prefixes suffices. Each step queries just one bit. -/
+theorem one_sided_witness (check : List Bool → Bool) (choose : ℕ → List Bool → Bool)
+    (safe : ∀ k p, viable check (k+1) p → viable check k (choose k p :: p)) (k : ℕ)
+    (p : List Bool) : check (completeWord choose k p) = true ↔ viable check k p := by
+  induction k generalizing p with
+  | zero => rfl
+  | succ k ih =>
+    rw [completeWord, ih]
+    exact ⟨fun h => ⟨_,h⟩,safe k p⟩
+
+/-- A strict half-unit error for one binary marginal always selects a branch of positive mass. -/
+theorem half_error_safe (p q : ℝ) (h : |q-p| < 1/2) :
+    if 1/2 ≤ q then 0 < p else 0 < 1-p := by
+  rcases abs_lt.mp h with ⟨h1,h2⟩
+  split <;> rename_i hq <;> linarith
+
+theorem half_error_sharp : |(1/2:ℝ)-0| = 1/2 ∧ |(1/2:ℝ)-1| = 1/2 := by norm_num
+
+/-- Adding one exceptional model to a distribution on k ordinary models changes any
+[-1,1]-valued moment by at most 2/(k+1). -/
+theorem rare_model (k : ℕ) (u a : ℝ) (hu : |u| ≤ 1) (ha : |a| ≤ 1) :
+    |((k:ℝ)*u+a)/(k+1)-u| ≤ 2/(k+1) := by
+  have hk : 0 < (k:ℝ)+1 := by positivity
+  have he : ((k:ℝ)*u+a)/(k+1)-u = (a-u)/(k+1) := by field_simp; ring
+  rw [he, abs_div, abs_of_pos hk]
+  exact div_le_div_of_nonneg_right ((abs_sub a u).trans (by linarith)) hk.le
+
+section Transfer
+variable {G : Type*} [AddCommGroup G] [Fintype G]
+def advance (f p : G → ℤ) (z : G) : ℤ := ∑ g, f g * p (z-g)
+def full (f : ℕ → G → ℤ) (p : G → ℤ) : ℕ → G → ℤ
+  | 0 => p
+  | i+1 => advance (f i) (full f p i)
+def compressed (keep : ℕ → G → Bool) (f : ℕ → G → ℤ) (p : G → ℤ) : ℕ → G → ℤ
+  | 0 => fun z => if keep 0 z then p z else 0
+  | i+1 => fun z => if keep (i+1) z then advance (f i) (compressed keep f p i) z else 0
+
+/-- Exact recovery on all frequencies needed by the suffix. The keep mask can omit
+every frequency outside the intersection of past and future support bounds. -/
+theorem future_exact (f : ℕ → G → ℤ) (p : G → ℤ) (keep : ℕ → G → Bool)
+    (future : ℕ → Set G)
+    (hback : ∀ i z g, z ∈ future (i+1) → f i g ≠ 0 → z-g ∈ future i)
+    (hkeep : ∀ i z, z ∈ future i → full f p i z ≠ 0 → keep i z = true) :
+    ∀ i z, z ∈ future i → compressed keep f p i z = full f p i z := by
+  intro i
+  induction i with
+  | zero =>
+    intro z hz
+    by_cases h : p z = 0
+    · simp [compressed, full, h]
+    · simp [compressed, full, hkeep 0 z hz h]
+  | succ i ih =>
+    intro z hz
+    have he : advance (f i) (compressed keep f p i) z = full f p (i+1) z := by
+      unfold full advance
+      apply Finset.sum_congr rfl
+      intro g _
+      by_cases hg : f i g = 0
+      · simp [hg]
+      · rw [ih (z-g) (hback i z g hz hg)]
+    by_cases h : full f p (i+1) z = 0
+    · simp [compressed, he, h]
+    · simp [compressed, he, hkeep (i+1) z hz h]
+
+theorem prefix_support (f : ℕ → G → ℤ) (p : G → ℤ) (past : ℕ → Set G)
+    (h0 : ∀ z, p z ≠ 0 → z ∈ past 0)
+    (h : ∀ i z g, f i g ≠ 0 → z-g ∈ past i → z ∈ past (i+1)) :
+    ∀ i z, full f p i z ≠ 0 → z ∈ past i := by
+  intro i
+  induction i with
+  | zero => exact h0
+  | succ i ih =>
+    intro z hz
+    by_contra hno
+    apply hz
+    apply Finset.sum_eq_zero
+    intro g _
+    by_cases hg : f i g = 0
+    · simp [hg]
+    · have ha : full f p i (z-g) = 0 := by
+        by_contra hne
+        exact hno (h i z g hg (ih _ hne))
+      simp [ha]
+
+theorem span_interface (f : ℕ → G → ℤ) (p : G → ℤ)
+    (U V : ℕ → AddSubgroup G) (hu : ∀ i, U i ≤ U (i+1)) (hv : ∀ i, V (i+1) ≤ V i)
+    (hu0 : ∀ z, p z ≠ 0 → z ∈ U 0)
+    (hfactor : ∀ i g, f i g ≠ 0 → g ∈ U (i+1) ∧ g ∈ V i)
+    (keep : ℕ → G → Bool) (hk : ∀ i z, z ∈ U i → z ∈ V i → keep i z = true)
+    (m : ℕ) : compressed keep f p m 0 = full f p m 0 := by
+  apply future_exact f p keep (fun i => V i) _ _ m 0 ((V m).zero_mem)
+  · intro i z g hz hg
+    exact (V i).sub_mem (hv i hz) (hfactor i g hg).2
+  · intro i z hz hn
+    apply hk i z _ hz
+    apply prefix_support f p (fun i => U i) hu0 _ i z hn
+    intro j w g hg hw
+    have hsum := (U (j+1)).add_mem (hu j hw) (hfactor j g hg).1
+    simpa using hsum
+end Transfer
+end ClauseTransfer
+namespace ClauseTransfer
+theorem canonical_model_recovery {n m : ℕ} (F : Formula3 n m) (x : Fin n → Bool) :
+    F.satBy x ↔ ∀ j, 0 < occurrences (Finset.univ.filter (fun a => F.satBy a))
+      (fun a (k : Fin 3) => a ((F j).1 k)) (fun k => x ((F j).1 k)) := by
+  classical
+  let s := Finset.univ.filter (fun a => F.satBy a)
+  let obs := fun j (a : Fin n → Bool) (k : Fin 3) => a ((F j).1 k)
+  let ok := fun j (v : Fin 3 → Bool) => ∃ k, v k = !((F j).2 k)
+  have hs : ∀ a, a ∈ s ↔ ∀ j, ok j (obs j a) := by
+    intro a; change (a ∈ Finset.univ.filter (fun u => F.satBy u)) ↔ F.satBy a
+    exact Finset.mem_filter.trans (and_iff_right (Finset.mem_univ _))
+  simpa [s,obs] using recover_relation s obs ok hs x
+end ClauseTransfer
+namespace ClauseTransfer
+open Finset
+abbrev Scope (n k : ℕ) := ↥((Finset.univ : Finset (Fin n)).powersetCard k)
+
+/-- Positive clauses selected from one uniform layer. Setting exactly the variables of
+a missing scope false isolates the bit for that scope. -/
+def acceptsLayer {n k : ℕ} (family : Finset (Scope n k)) (zeros : Finset (Fin n)) :
+    Prop := ∀ c ∈ family, ¬ (c.val ⊆ zeros)
+
+theorem isolate_clause {n k : ℕ} (family : Finset (Scope n k)) (c : Scope n k) :
+    acceptsLayer family c.val ↔ c ∉ family := by
+  constructor
+  · intro h hc; exact h c hc (Finset.Subset.rfl)
+  · intro hn d hd hs
+    have eqc : d.val.card = c.val.card :=
+      (Finset.mem_powersetCard.mp d.property).2.trans (Finset.mem_powersetCard.mp c.property).2.symm
+    have eqv := Finset.eq_of_subset_of_card_le hs eqc.ge
+    exact hn ((Subtype.ext eqv : d = c) ▸ hd)
+
+theorem distinguishable_states {n k : ℕ} {State : Type*} [Fintype State]
+    (encode : Finset (Scope n k) → State) (read : State → Scope n k → Prop)
+    (hr : ∀ s c, read (encode s) c ↔ acceptsLayer s c.val) :
+    2^(n.choose k) ≤ Fintype.card State := by
+  classical
+  have hinj : Function.Injective encode := by
+    intro s t h; ext c
+    have he : c ∉ s ↔ c ∉ t := by
+      rw [←isolate_clause,←isolate_clause,←hr,←hr,h]
+    tauto
+  have hc := Fintype.card_le_of_injective encode hinj
+  simpa [Scope,Finset.card_powersetCard] using hc
+
+/-- A truth bit for each possible scope attains the lower bound for this subfamily. -/
+theorem layer_state_upper (n k : ℕ) : Fintype.card (Finset (Scope n k)) = 2^(n.choose k) := by
+  simp [Scope,Finset.card_powersetCard]
+
+theorem cramer_budget (d : ℕ) (A : Matrix (Fin d) (Fin d) ℤ) (b : Fin d → ℤ) (B : ℤ)
+    (ha : ∀ i j, |A i j| ≤ B) (hb : ∀ i, |b i| ≤ B) :
+    |A.det| ≤ d.factorial * B^d ∧
+    (∀ i, |Matrix.cramer A b i| ≤ d.factorial * B^d) ∧
+    A.mulVec (Matrix.cramer A b) = A.det • b := by
+  have bound (C : Matrix (Fin d) (Fin d) ℤ) (hc : ∀ i j, |C i j| ≤ B) :
+      |C.det| ≤ d.factorial * B^d := by
+    simpa [nsmul_eq_mul] using (Matrix.det_le (abv := AbsoluteValue.abs) hc)
+  refine ⟨bound A ha, ?_,Matrix.mulVec_cramer _ _⟩
+  intro i
+  rw [Matrix.cramer_apply]
+  apply bound
+  intro x y
+  by_cases he : y=i <;> simp [Matrix.updateCol_apply,he,ha,hb]
+
+/-- A checker for a semantic cover only needs nonnegative multipliers, row validity
+at vertices, and an objective decomposed into those rows plus a positive constant. -/
+theorem checked_semantic_cover {X I J : Type*} [Fintype I] [Fintype J]
+    (clauseCost : X → J → ℚ) (slack : X → I → ℚ) (w : I → ℚ) (c : ℚ)
+    (hw : ∀ i, 0 ≤ w i) (hv : ∀ x i, 0 ≤ slack x i) (hc : 0 < c)
+    (he : ∀ x, ∑ j, clauseCost x j = c + ∑ i, w i * slack x i) :
+    ∀ x, ∃ j, 0 < clauseCost x j := by
+  intro x
+  by_contra! h
+  have hle : ∑ j, clauseCost x j ≤ 0 := Finset.sum_nonpos fun j _ => h j
+  have hge : 0 ≤ ∑ i, w i*slack x i := Finset.sum_nonneg fun i _ => mul_nonneg (hw i) (hv x i)
+  rw [he] at hle
+  linarith
+end ClauseTransfer
+namespace ClauseCertificate
+open Finset GroupE
+def forbiddenBit (a : Fin 8) (k : Fin 3) : ZMod 2 := if a.val.testBit k.val then 1 else 0
+def oddCheck {n m : ℕ} (v : Fin m → Fin 3 → Fin n) (b : Fin m → Fin 8)
+    (C : Finset (Fin m)) : Prop :=
+  (∑ i ∈ C, (1 + ∑ k, forbiddenBit (b i) k)) ≠ 0 ∧
+    ∀ x : Fin n → ZMod 2, (∑ i ∈ C, incidence v x i) = 0
+
+theorem unsat_check {n m : ℕ} (v : Fin m → Fin 3 → Fin n) (b : Fin m → Fin 8)
+    (hu : ¬ ∃ x : Fin n → ZMod 2, ∀ j, ∃ k, x (v j k) ≠ forbiddenBit (b j) k) :
+    ∃ C, oddCheck v b C := by
+  obtain ⟨f,hbad,hzero⟩ := (cnf_parity_alternative v (fun j => forbiddenBit (b j))).resolve_left hu
+  obtain ⟨C,hC⟩ := dual_as_check f
+  refine ⟨C,?_,?_⟩
+  · simpa only [hC] using hbad
+  · intro x; simpa only [hC] using hzero x
+
+/-- With valid local tables, each signed XOR certificate measures precisely the price of
+the six lower moments. They may have different sizes and only rows in this check enter. -/
+theorem local_defect {m : ℕ} (p : Fin m → Fin 8 → ℝ) (b : Fin m → Fin 8) (C : Finset (Fin m))
+    (hn : ∀ j, ∑ a, p j a = 1) (hpos : ∀ j a, 0 ≤ p j a)
+    (cut : 2 ≤ ∑ j ∈ C, (1 + (chi (b j) 7 : ℝ) * moment (p j) 7)) :
+    2 ≤ 8*(∑ j, p j (b j)) +
+      ∑ j ∈ C, ∑ k ∈ (Finset.univ.erase (0:Fin 8)).erase 7, |moment (p j) k| := by
+  let K := (Finset.univ.erase (0:Fin 8)).erase 7
+  have hc : ∀ a k : Fin 8, chi a k = 1 ∨ chi a k = -1 := by decide +kernel
+  have hz : ∀ a : Fin 8, chi a 0 = 1 := by decide +kernel
+  have hx (j : Fin m) : 1 + (chi (b j) 7 : ℝ) * moment (p j) 7 ≤ 8 * p j (b j) +
+      ∑ k ∈ K, |moment (p j) k| := by
+    let f := fun k => moment (p j) k * (chi (b j) k : ℝ)
+    have h0 : f 0 = 1 := by simp [f,moment,hz,hn]
+    have h7 : (7:Fin 8) ∈ Finset.univ.erase (0:Fin 8) := by decide
+    have hs : ∑ k ∈ K, f k + f 7 + f 0 = 8 * p j (b j) := by
+      rw [show (∑ k ∈ K, f k) + f 7 = ∑ k ∈ Finset.univ.erase (0:Fin 8), f k from
+        Finset.sum_erase_add _ _ h7, Finset.sum_erase_add _ _ (Finset.mem_univ _)]
+      exact local_fourier_inverse _ _
+    have hle : ∑ k ∈ K, -|moment (p j) k| ≤ ∑ k ∈ K, f k := by
+      apply Finset.sum_le_sum
+      intro k _
+      rcases hc (b j) k with h|h
+      · simpa [f,h] using neg_abs_le (moment (p j) k)
+      · simpa [f,h] using neg_le_neg (le_abs_self (moment (p j) k))
+    rw [Finset.sum_neg_distrib] at hle
+    rw [h0] at hs
+    dsimp [f] at hs
+    linarith [mul_comm (moment (p j) 7) (chi (b j) 7 : ℝ)]
+  have hsum := cut.trans (Finset.sum_le_sum (fun j (_ : j ∈ C) => hx j))
+  rw [Finset.sum_add_distrib,←Finset.mul_sum] at hsum
+  have hsub : ∑ j ∈ C, p j (b j) ≤ ∑ j, p j (b j) :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun j _ _ => hpos j _)
+  dsimp [K] at hsum
+  linarith
+
+theorem global_quarter {n m : ℕ} (v : Fin m → Fin 3 → Fin n) (b : Fin m → Fin 8)
+    (p : Fin m → Fin 8 → ℝ) (hn : ∀ j, ∑ a, p j a=1) (hpos : ∀ j a, 0≤p j a)
+    (hu : ¬ ∃ x : Fin n → ZMod 2, ∀ j, ∃ k, x (v j k) ≠ forbiddenBit (b j) k)
+    (cuts : ∀ C, oddCheck v b C → 2 ≤ ∑ j ∈ C, (1+(chi (b j) 7:ℝ)*moment (p j) 7))
+    (hlo : ∀ j k, k ≠ 0 → k ≠ 7 → moment (p j) k = 0) :
+    1/4 ≤ ∑ j, p j (b j) := by
+  obtain ⟨C,hc⟩ := unsat_check v b hu
+  have h := certificate_quarter p b C 0 hpos hn
+    (fun j _ k h0 h7 => by simp [hlo j k h0 h7]) (cuts C hc)
+  simpa using h
+end ClauseCertificate
+end
+
+/-! # §195 [Codex] A strict counterexample at every proper top-mode cutoff and a four-bit order witness. -/
+section
+open scoped BigOperators
+namespace ClauseWalsh
+variable {X : Type*} [Fintype X] [DecidableEq X]
+
+def dot (f g : X → ℚ) : ℚ := ∑ x, f x*g x
+def spike (a : X) (x : X) : ℚ := if x=a then 1 else 0
+def removeMode (p f : X → ℚ) : X → ℚ := fun x => f x - dot p f / dot p p * p x
+
+theorem dot_comm (f g : X → ℚ) : dot f g = dot g f := by
+  unfold dot; apply Finset.sum_congr rfl; intro i _; ring
+
+theorem spike_dot (a : X) (f : X → ℚ) : dot (spike a) f = f a := by
+  classical
+  simp [dot,spike,ite_mul]
+
+theorem dot_subscale (a b c : X → ℚ) (r : ℚ) :
+    dot (fun x => a x-r*b x) c = dot a c-r*dot b c := by
+  simp only [dot, sub_mul, Finset.sum_sub_distrib, Finset.mul_sum, mul_assoc]
+
+theorem remove_adjoint (p f g : X → ℚ) : dot (removeMode p f) g = dot f (removeMode p g) := by
+  calc
+    _ = dot f g - (dot p f / dot p p)*dot p g := dot_subscale _ _ _ _
+    _ = dot g f - (dot p g / dot p p)*dot p f := by rw [dot_comm f g]; ring
+    _ = dot (removeMode p g) f := (dot_subscale _ _ _ _).symm
+    _ = _ := dot_comm _ _
+
+theorem remove_orthogonal (p f : X → ℚ) (hn : dot p p ≠ 0) :
+    dot p (removeMode p f) = 0 := by
+  unfold removeMode
+  rw [dot_comm,dot_subscale,dot_comm f p]
+  field_simp <;> ring
+
+theorem remove_fixed (p f : X → ℚ) (h : dot p f = 0) : removeMode p f = f := by
+  funext x; simp [removeMode,h]
+
+theorem projected_spikes (p : X → ℚ) (a b : X) (hn : dot p p ≠ 0) :
+    dot (removeMode p (spike a)) (removeMode p (spike b)) =
+      (if a=b then 1 else 0) - p a * p b / dot p p := by
+  rw [remove_adjoint,remove_fixed _ _ (remove_orthogonal _ _ hn),spike_dot]
+  change (if a=b then (1:ℚ) else 0) - dot p (spike b) / dot p p * p a = _
+  rw [dot_comm p (spike b),spike_dot]; ring
+
+def transfer (p u f : X → ℚ) : X → ℚ :=
+  removeMode p (fun x => u x * removeMode p f x)
+
+theorem transfer_adjoint (p u f g : X → ℚ) : dot (transfer p u f) g = dot f (transfer p u g) := by
+  unfold transfer
+  rw [remove_adjoint, ←remove_adjoint p f]
+  unfold dot; apply Finset.sum_congr rfl; intro x _; ring
+
+def run (p : X → ℚ) (rows : List (X → ℚ)) (f : X → ℚ) := rows.foldl (fun acc u => transfer p u acc) f
+
+theorem run_adjoint (p f g : X → ℚ) (rows : List (X → ℚ)) :
+    dot (run p rows f) g = dot f (run p rows.reverse g) := by
+  induction rows generalizing f g with
+  | nil => rfl
+  | cons u rows ih =>
+    change dot (run p rows (transfer p u f)) g = _
+    rw [ih,transfer_adjoint]
+    simp [run,List.foldl_append]
+
+theorem split_reverse (p start : X → ℚ) (left right : List (X → ℚ)) :
+    dot (run p (left ++ right.reverse) start) start =
+      dot (run p left start) (run p right start) := by
+  change dot ((left ++ right.reverse).foldl _ start) start = _
+  rw [List.foldl_append]
+  exact (run_adjoint p _ _ right.reverse).trans (by simp [run])
+
+theorem opposite_spike_error (p : X → ℚ) (a b : X) (hab : a ≠ b)
+    (hs : p a * p b = -1) (hn : 0 < dot p p) :
+    dot (removeMode p (spike a)) (removeMode p (spike b)) = 1 / dot p p := by
+  rw [projected_spikes _ _ _ hn.ne', if_neg hab, hs]; ring
+
+theorem ordered_false_positive (p start : X → ℚ) (l r : List (X → ℚ)) (a b : X) (hab : a ≠ b)
+    (hl : run p l start = removeMode p (spike a)) (hr : run p r start = removeMode p (spike b))
+    (hs : p a * p b = -1) (hn : 0 < dot p p) :
+    dot (run p (l ++ r.reverse) start) start = 1 / dot p p ∧ dot (spike a) (spike b) = 0 := by
+  rw [split_reverse,hl,hr,opposite_spike_error _ _ _ hab hs hn,spike_dot]
+  simp [spike, hab]
+
+/-- A uniform distribution on either three-spin parity class has identical singleton and
+pair moments; their third moments are opposite. All entries are genuine assignment masses. -/
+def chi3 (a k : Fin 8) : ℤ :=
+  if ((List.range 3).countP (fun i => a.val.testBit i && k.val.testBit i)) % 2 = 0 then 1 else -1
+
+theorem pairwise_product_counterexample :
+    (∀ k : Fin 8, k ≠ 0 → k ≠ 7 →
+      (∑ a : Fin 8, (if chi3 a 7 = 1 then chi3 a k else 0)) = 0 ∧
+      (∑ a : Fin 8, (if chi3 a 7 = -1 then chi3 a k else 0)) = 0) ∧
+    (∑ a : Fin 8, (if chi3 a 7 = 1 then chi3 a 7 else 0)) = 4 ∧
+    (∑ a : Fin 8, (if chi3 a 7 = -1 then chi3 a 7 else 0)) = -4 := by decide +kernel
+
+/-- A normalized nonnegative rational dual combination can always be compressed to at most
+d+1 generators in d-coordinate space, with rational positive weights. -/
+theorem rational_dual_support {d : ℕ} (s : Set (Fin d → ℚ)) (v : Fin d → ℚ)
+    (h : v ∈ convexHull ℚ s) :
+    ∃ (ι : Type) (_ : Fintype ι) (z : ι → Fin d → ℚ) (w : ι → ℚ),
+      Fintype.card ι ≤ d+1 ∧ Set.range z ⊆ s ∧ (∀ i, 0 < w i) ∧
+      ∑ i, w i = 1 ∧ ∑ i, w i • z i = v := by
+  obtain ⟨ι,inst,z,w,hs,hi,hw,hu,hv⟩ := eq_pos_convex_span_of_mem_convexHull h
+  letI := inst
+  refine ⟨ι,inst,z,w,?_,hs,hw,hu,hv⟩
+  have hb := hi.card_le_finrank_succ
+  have hc := (vectorSpan ℚ (Set.range z)).finrank_le
+  simpa using hb.trans (Nat.add_le_add_right hc 1)
+
+end ClauseWalsh
+namespace ClauseWalsh
+variable {A : Type*} [Fintype A] [DecidableEq A]
+
+def liftBase (f : A → ℚ) : A × Bool → ℚ := fun z => f z.1
+def lastSign (p : A → ℚ) : A × Bool → ℚ := fun z => if z.2 then -(p z.1) else p z.1
+
+theorem base_orthogonal (p f : A → ℚ) : dot (lastSign p) (liftBase f) = 0 := by
+  simp [dot,Fintype.sum_prod_type,Fintype.sum_bool,lastSign,liftBase]
+
+theorem base_transfer (p u f : A → ℚ) :
+    transfer (lastSign p) (liftBase u) (liftBase f) = liftBase (fun x => u x*f x) := by
+  unfold transfer
+  rw [remove_fixed _ _ (base_orthogonal p f)]
+  exact remove_fixed _ _ (base_orthogonal p (fun x => u x*f x))
+
+theorem base_prefix (p f : A → ℚ) (rows : List (A → ℚ)) :
+    run (lastSign p) (rows.map liftBase) (liftBase f) = liftBase (rows.foldl (· * ·) f) := by
+  induction rows generalizing f with
+  | nil => rfl
+  | cons u rs ih =>
+    simp only [List.map_cons,run,List.foldl_cons]
+    rw [base_transfer]
+    calc
+      _ = liftBase (rs.foldl (· * ·) (u*f)) := ih (u*f)
+      _ = _ := by rw [mul_comm u f]
+
+theorem last_gate (p : A → ℚ) (a : A) (b : Bool) (g : A × Bool → ℚ)
+    (h : ∀ v, g (a,v) = if v=b then 1 else 0) :
+    transfer (lastSign p) g (liftBase (spike a)) = removeMode (lastSign p) (spike (a,b)) := by
+  unfold transfer
+  rw [remove_fixed _ _ (base_orthogonal p _)]
+  congr 1
+  funext ⟨x,v⟩
+  by_cases hx : x=a
+  · subst x; simp [spike,liftBase,h]
+  · simp [spike,liftBase,hx]
+
+theorem prefix_spike (p : A → ℚ) (rows : List (A → ℚ)) (a : A)
+    (h : rows.foldl (· * ·) 1 = spike a) (b : Bool) (g : A × Bool → ℚ)
+    (hg : ∀ v, g (a,v) = if v=b then 1 else 0) :
+    run (lastSign p) (rows.map liftBase ++ [g]) (liftBase 1) =
+      removeMode (lastSign p) (spike (a,b)) := by
+  unfold run
+  rw [List.foldl_append]
+  change transfer _ g (run _ (rows.map liftBase) (liftBase 1)) = _
+  rw [base_prefix, h, last_gate _ _ _ _ hg]
+
+/-- Strict clause compilation uses three distinct base positions to pin the base before the
+last coordinate appears. Only the value of the last gate above that pinned point matters. -/
+theorem last_bit_obstruction (p : A → ℚ) (rows : List (A → ℚ)) (a : A)
+    (h : rows.foldl (· * ·) 1 = spike a) (hpa : p a = 1)
+    (gate : Bool → A × Bool → ℚ)
+    (hg : ∀ b v, gate b (a,v) = if v=b then 1 else 0)
+    (hn : 0 < dot (lastSign p) (lastSign p)) :
+    let left := rows.map liftBase ++ [gate false]
+    let right := rows.map liftBase ++ [gate true]
+    dot (run (lastSign p) (left ++ right.reverse) (liftBase 1)) (liftBase 1) =
+        1 / dot (lastSign p) (lastSign p) ∧
+      dot (spike (a,false)) (spike (a,true)) = 0 := by
+  apply ordered_false_positive _ _ _ _ (a,false) (a,true) (by simp)
+    (prefix_spike p rows a h false _ (hg false)) (prefix_spike p rows a h true _ (hg true))
+    _ hn
+  simp [lastSign,hpa]
+
+end ClauseWalsh
+namespace ClauseWalsh
+
+abbrev BaseCube (k : ℕ) := (Bool × Bool) × (Fin (k+1) → Bool)
+abbrev Triple := (Bool × Bool) × Bool
+def zeroTriple : Triple := ((false,false),false)
+def zeroBase (k : ℕ) : BaseCube k := ((false,false),fun _ => false)
+def observe {k : ℕ} (x : BaseCube k) (j : Fin (k+1)) : Triple := (x.1,x.2 j)
+abbrev Forbid (k : ℕ) := Fin (k+1) × {v : Triple // v ≠ zeroTriple}
+def localRow {k : ℕ} (u : Forbid k) (x : BaseCube k) : ℚ := if observe x u.1 = u.2.1 then 0 else 1
+noncomputable def baseRows (k : ℕ) : List (BaseCube k → ℚ) := (Finset.univ : Finset (Forbid k)).toList.map localRow
+def strictGate {k : ℕ} (b : Bool) (x : BaseCube k × Bool) : ℚ :=
+  if x.1.1 = (false,false) ∧ x.2 ≠ b then 0 else 1
+
+theorem all_zero_obs {k : ℕ} {x : BaseCube k} (h : ∀ j, observe x j = zeroTriple) : x = zeroBase k := by
+  apply Prod.ext
+  · exact congrArg (fun v : Triple => v.1) (h 0)
+  · funext j; exact congrArg (fun v : Triple => v.2) (h j)
+
+theorem row_fold {A : Type*} (rs : List (A → ℚ)) (f : A → ℚ) (x : A) :
+    rs.foldl (· * ·) f x = f x * (rs.map (fun g => g x)).prod := by
+  induction rs generalizing f with
+  | nil => simp
+  | cons r rs ih =>
+    simp only [List.foldl_cons,List.map_cons,List.prod_cons,ih,Pi.mul_apply,mul_assoc]
+
+theorem base_rows_pin (k : ℕ) : (baseRows k).foldl (· * ·) 1 = spike (zeroBase k) := by
+  classical
+  funext x
+  rw [row_fold]
+  simp only [Pi.one_apply,one_mul,baseRows,List.map_map]
+  by_cases h : x = zeroBase k
+  · subst x
+    rw [show spike (zeroBase k) (zeroBase k) = 1 by simp [spike]]
+    apply List.prod_eq_one
+    intro val hv
+    obtain ⟨u,_,rfl⟩ := List.mem_map.mp hv
+    have hn : observe (zeroBase k) u.1 ≠ u.2.1 := Ne.symm u.2.2
+    simp [Function.comp_def,localRow,hn]
+  · have hex : ∃ j, observe x j ≠ zeroTriple := by
+      by_contra! hn
+      exact h (all_zero_obs hn)
+    obtain ⟨j,hj⟩ := hex
+    rw [show spike (zeroBase k) x = 0 by simp [spike,h],List.prod_eq_zero_iff]
+    apply List.mem_map.mpr
+    refine ⟨(j,⟨observe x j,hj⟩),by simp,?_⟩
+    simp [Function.comp_def,localRow]
+
+def baseParity {k : ℕ} (x : BaseCube k) : ℚ :=
+  if ((if x.1.1 then 1 else 0) + (if x.1.2 then 1 else 0) +
+    (Finset.univ.filter fun j => x.2 j = true).card) % 2 = 0 then 1 else -1
+
+theorem top_norm (k : ℕ) :
+    dot (lastSign (@baseParity k)) (lastSign (@baseParity k)) = 2^(k+4) := by
+  unfold dot
+  have he : ∀ x : BaseCube k × Bool, lastSign baseParity x * lastSign baseParity x = 1 := by
+    intro x
+    have h : baseParity x.1 = 1 ∨ baseParity x.1 = -1 := by
+      have both (P : Prop) [Decidable P] : (if P then (1:ℚ) else -1) = 1 ∨ (if P then (1:ℚ) else -1) = -1 := by
+        by_cases hp : P <;> simp [hp]
+      exact both _
+    rcases h with h|h <;> cases hb : x.2 <;> simp [lastSign,h,hb]
+  simp only [he,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,mul_one]
+  simp [BaseCube,Fintype.card_prod,Fintype.card_fun,pow_succ]
+  <;> ring
+
+theorem strict_cutoff_failure (k : ℕ) :
+    let rows := (baseRows k).map liftBase
+    let left := rows ++ [strictGate false]
+    let right := rows ++ [strictGate true]
+    dot (run (lastSign (@baseParity k)) (left ++ right.reverse) (liftBase 1)) (liftBase 1) /
+      2^(k+4) = 1/(4:ℚ)^(k+4) ∧
+    dot (spike (zeroBase k,false)) (spike (zeroBase k,true)) = 0 := by
+  have he := last_bit_obstruction (@baseParity k) (baseRows k) (zeroBase k) (base_rows_pin k)
+    (by simp [baseParity,zeroBase]) (@strictGate k)
+    (by intro b v; cases b <;> cases v <;> rfl)
+    (by rw [top_norm]; positivity)
+  dsimp only at he ⊢
+  rw [he.1,top_norm]
+  refine ⟨?_,he.2⟩
+  rw [div_div,←mul_pow]; norm_num
+end ClauseWalsh
+namespace ClauseWalsh
+theorem unprojected_half (k : ℕ) (b : Bool) (x : BaseCube k × Bool) :
+    (((baseRows k).map liftBase ++ [strictGate b]).map fun (f : BaseCube k × Bool → ℚ) => f x).prod = spike (zeroBase k,b) x := by
+  have h := congrFun (base_rows_pin k) x.1
+  rw [row_fold] at h
+  simp only [Pi.one_apply,one_mul] at h
+  simp only [List.map_append,List.prod_append,List.map_cons,List.map_nil,List.prod_cons,
+    List.prod_nil,mul_one,List.map_map]
+  change ((baseRows k).map (fun f => f x.1)).prod * strictGate b x = _
+  rw [h]
+  rcases x with ⟨z,v⟩
+  by_cases hz : z = zeroBase k
+  · subst z; cases b <;> cases v <;> simp [spike,strictGate,zeroBase]
+  · simp [spike,hz]
+
+theorem strict_word_unsat (k : ℕ) (x : BaseCube k × Bool) :
+    let rows := (baseRows k).map liftBase
+    let left := rows ++ [strictGate false]
+    let right := rows ++ [strictGate true]
+    (((left ++ right.reverse).map fun (f : BaseCube k × Bool → ℚ) => f x).prod) = 0 := by
+  dsimp only
+  rw [List.map_append,List.prod_append,List.map_reverse,List.prod_reverse,
+    unprojected_half,unprojected_half]
+  simp [spike]; rintro rfl; simp
+end ClauseWalsh
+namespace ClauseOrder
+open S191Walsh
+def witness : List Cl := [
+  ((1, 2, 3), (false, true, true)),
+  ((1, 2, 3), (true, false, false)),
+  ((0, 1, 3), (false, false, true)),
+  ((0, 2, 3), (true, true, false)),
+  ((1, 2, 3), (false, true, false)),
+  ((0, 1, 3), (true, false, false)),
+  ((0, 1, 3), (false, true, true)),
+  ((1, 2, 3), (true, false, true)),
+  ((0, 1, 2), (false, true, false)),
+  ((0, 2, 3), (false, false, true)),
+  ((0, 2, 3), (false, true, false)),
+  ((0, 1, 3), (true, false, true)),
+  ((1, 2, 3), (true, true, false)),
+  ((1, 2, 3), (false, false, false))]
+def permutation : List Cl := [
+  ((0, 1, 3), (false, true, true)),
+  ((1, 2, 3), (false, true, true)),
+  ((0, 1, 3), (true, false, true)),
+  ((0, 1, 3), (false, false, true)),
+  ((1, 2, 3), (true, false, true)),
+  ((0, 2, 3), (false, false, true)),
+  ((0, 1, 2), (false, true, false)),
+  ((1, 2, 3), (true, true, false)),
+  ((0, 2, 3), (true, true, false)),
+  ((0, 2, 3), (false, true, false)),
+  ((1, 2, 3), (false, true, false)),
+  ((0, 1, 3), (true, false, false)),
+  ((1, 2, 3), (true, false, false)),
+  ((1, 2, 3), (false, false, false))]
+def mass (rows : List Cl) : ℤ := (rows.foldl (fun f c => stepL c f) G0).sum
+theorem distinct_clauses : witness.Nodup := by decide +kernel
+theorem one_model : (List.range 16).filter (fun x => witness.all (fun c => satC c x)) = [0] := by decide +kernel
+theorem negative_mass : mass witness = -30350386397184 := by decide +kernel
+theorem positive_mass_reordered : mass permutation = 65519369349758976 := by decide +kernel
+theorem same_clauses : witness.toFinset = permutation.toFinset ∧ permutation.Nodup := by decide +kernel
+theorem opposite_verdicts : mass witness < 0 ∧ 0 < mass permutation := by
+  rw [negative_mass,positive_mass_reordered]; norm_num
+end ClauseOrder
+end
+
+/-! # §196 [Codex] Integer determinant of a signed acyclic transfer graph. -/
+section
+namespace ClauseDet
+open Finset Matrix
+
+theorem forward_power {d : ℕ} (N : Matrix (Fin d) (Fin d) ℤ)
+    (forward : ∀ i j : Fin d, j ≤ i → N i j = 0) :
+    ∀ k (i j : Fin d), j.val < i.val+k → (N^k) i j = 0 := by
+  intro k
+  induction k with
+  | zero =>
+    intro i j h
+    have hn : i ≠ j := by intro e; subst j; omega
+    simp [Matrix.one_apply,hn]
+  | succ k ih =>
+    intro i j h
+    rw [pow_succ,Matrix.mul_apply]
+    apply Finset.sum_eq_zero
+    intro a _
+    by_cases ha : a.val < i.val+k
+    · simp [ih i a ha]
+    · have hj : j ≤ a := by change j.val ≤ a.val; omega
+      simp [forward a j hj]
+
+theorem transfer_determinant {d : ℕ} (N : Matrix (Fin d) (Fin d) ℤ)
+    (forward : ∀ i j : Fin d, j ≤ i → N i j = 0) (s t : Fin d) :
+    let e : Matrix (Fin d) (Fin 1) ℤ := fun i _ => if i=t then 1 else 0
+    let v : Matrix (Fin 1) (Fin d) ℤ := fun _ j => if j=s then 1 else 0
+    (Matrix.fromBlocks (1-N) e (-v) 0).det = ∑ k ∈ Finset.range d, (N^k) s t := by
+  intro e v
+  let T := ∑ k ∈ Finset.range d, N^k
+  have hn : N^d = 0 := by
+    ext i j; exact forward_power N forward d i j (by omega)
+  have right : (1-N)*T = 1 := by dsimp [T]; rw [mul_neg_geom_sum,hn,sub_zero]
+  have left : T*(1-N) = 1 := by dsimp [T]; rw [geom_sum_mul_neg,hn,sub_zero]
+  letI : Invertible (1-N) := ⟨T,left,right⟩
+  have inv : ⅟(1-N) = T := invOf_eq_right_inv right
+  have hup : (1-N).IsUpperTriangular := by
+    intro i j hij
+    have hji : j < i := hij
+    simp [Matrix.one_apply, hji.ne', forward i j hji.le]
+  have hd : (1-N).det=1 := by rw [Matrix.det_of_isUpperTriangular hup]; simp [forward]
+  rw [Matrix.det_fromBlocks₁₁,hd,inv]
+  simp only [one_mul,Matrix.neg_mul,zero_sub,neg_neg,Matrix.det_fin_one]
+  change (∑ j : Fin d, (∑ i : Fin d, (if i=s then (1:ℤ) else 0)*T i j)*(if j=t then 1 else 0)) = _
+  simp [ite_mul,mul_ite,T,Matrix.sum_apply]
+end ClauseDet
+end
+
+/-! # §197 [Codex] Exact completion rank versus signed decision rank. -/
+namespace ClauseTransfer
+/-- If one prefix for each a must pair to zero on all other completions, the prefixes
+are linearly independent. Positive diagonal suffices for this lower bound. -/
+theorem exact_completion_rank {A : Type*} [Fintype A] (d : ℕ)
+    (state : A → Fin d → ℚ) (reply : A → (Fin d → ℚ) →ₗ[ℚ] ℚ)
+    (yes : ∀ a, reply a (state a) ≠ 0) (no : ∀ a b, a ≠ b → reply a (state b) = 0) :
+    Fintype.card A ≤ d := by
+  classical
+  have hi : LinearIndependent ℚ state := by
+    apply Fintype.linearIndependent_iff.mpr
+    intro f h a
+    have eval := congrArg (reply a) h
+    simp only [map_sum,map_smul,map_zero,smul_eq_mul] at eval
+    rw [Finset.sum_eq_single a] at eval
+    · exact (mul_eq_zero.mp eval).resolve_right (yes a)
+    · intro b _ hb; simp [no a b hb.symm]
+    · simp
+  simpa using hi.fintype_card_le_finrank
+
+/-- With signed output the same equality completion matrix has a three-coordinate
+decision factorization. On integer labels the decision margin is at least one. -/
+theorem signed_completion (a b : ℤ) :
+    (1-2*a^2) + (4*a)*b - 2*b^2 = 1-2*(a-b)^2 ∧
+    (a=b → 1-2*(a-b)^2=1) ∧ (a≠b → 1-2*(a-b)^2 ≤ -1) := by
+  refine ⟨by ring,fun h => by simp [h],?_⟩
+  intro h
+  have hn : 0 < (a-b)^2 := sq_pos_of_ne_zero (sub_ne_zero.mpr h)
+  omega
+end ClauseTransfer
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -37828,8 +38766,8 @@ def claimLedger : List LedgerEntry := [
     "The exact three pairs are (17,573), (137,421) and (193,269). The prior CRT overflow example stands. A general factoring reduction for the promised interval problem is not supplied."⟩,
   ⟨12149, proved, [``partE_thm7_e004_tropical_maximum_is_convex_on_moment_body, ``s111_claim140_radix_data_conservation, ``FrontierProject.finite_max_epigraph, ``s111_claim132_radix_flow, ``s111_claim141_data_flow, ``s111_claim140_displayed_false, ``s111_claim134_tropical_objective_not_convex, ``s141_box_lift_in_momentBody],
     "For every nonempty finite clause list, the epigraph of its largest lifted linear cost is the intersection of the individual epigraphs and is convex. The named radix and data derivative theorems supply their domain conditions and the earlier display counterexample."⟩,
-  ⟨12150, partlyProved, [``GroupE.certificate_quarter, ``GroupE.cnf_parity_alternative, ``GroupE.metric_is_odd_square],
-    "Realizability of singleton and pair projection gives blindness there. Large moments alone do not. At pair-uniform points of unsatisfiable formulas a fixed clause-row check or a local contradiction certifies the quarter gap."⟩,
+  ⟨12150, provedRefined, [``GroupE.certificate_quarter, ``GroupE.cnf_parity_alternative, ``GroupE.metric_is_odd_square, ``ClauseCertificate.unsat_check, ``ClauseCertificate.local_defect, ``ClauseCertificate.global_quarter],
+    "On every UNSAT strict ternary instance an inconsistent parity dependency exists. Valid local tables satisfying those signed cuts have energy at least 1/4 when lower moments vanish. For nonuniform data the sum of absolute lower moments on the specific dependency gives the defect bound. Pair-only tests accept pair-uniform data; absence of a detecting parity dependency on that slice is incompatible with UNSAT. A large coordinate alone provides no blindness guarantee."⟩,
   ⟨12151, provedRefined, [``GroupE.local_identity_iff, ``GroupE.antipodal_pair_moment, ``GroupE.forbidden_fourier, ``GroupE.forbidden_zero, ``GroupE.observable_leak],
     "Use positive Walsh signs for the actual forbidden atom, or alternating signs for literal polarities with the forbidden atom negated. Vanishing mass means support on the allowed set. Group size alone does not determine all forced parities."⟩,
   ⟨12152, proved, [``partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution],
@@ -37852,8 +38790,8 @@ def claimLedger : List LedgerEntry := [
     "Matching coefficient row spaces alone incorrectly merges x=0 with x=1. Matching the affine solution cosets is sound. A consistent flat has 2^(N-rank) points and overlapping residual observations glue exactly modulo the sum of their kernels. The 386-node number is the existing guarded-equality run."⟩,
   ⟨12161, openMatter, [],
     "A lower bound for a union of proof systems needs a common simulation or a lower bound for the combined system. The cited separate results alone give neither."⟩,
-  ⟨12162, partlyProved, [``ResidualDiagram.replay_exact, ``GroupE.seed_zero_tables],
-    "Branching on both cofactors is sound. No global amortized proof for this choice rule is given. The literal static core admits a zero-cost witness on the forced-parity seed."⟩,
+  ⟨12162, partlyProved, [``ResidualDiagram.replay_exact, ``GroupE.seed_zero_tables, ``ClauseTransfer.one_sided_witness, ``ClauseTransfer.half_error_safe],
+    "Branching on both cofactors is sound. No global amortized proof for this choice rule is given. The literal static core admits a zero-cost witness on the forced-parity seed. One computable safe branch suffices on extendible prefixes, with no guarantee required on empty prefixes. There is no uniform polynomial construction for this oracle here."⟩,
   ⟨12163, provedRefined, [``GroupE.seed_zero_tables, ``GroupE.seed_dual_bound, ``GroupE.seed_attains_tenth],
     "True satisfying lifts are feasible. The literal four-layer relaxation has zero optimum on a connected UNSAT family. Even exact independent projections onto singleton-plus-pair and pure triples give optimum 1/10 on the seed."⟩,
   ⟨12164, provedRefined, [``s178_hypermetric_body, ``PartE.five_pair_gap, ``FrontierG.proper_hypermetric, ``FrontierG.full_hypermetric, ``FrontierProject.rounded_unit_odd_distance],
@@ -37866,8 +38804,8 @@ def claimLedger : List LedgerEntry := [
     "On the archived guarded equality input every first clause leaves width three. After eliminating its guards, an opened binary equality pair is closed before a disjoint pair by the minimum-frontier rule, giving width at most two there. Complete pair coverage forces some width at least n-3 for every strict 3-clause ordering; this is a width bound, independent of residual compression."⟩,
   ⟨12168, partlyProved, [``vertex_descent_length_le, ``s114_capTrap_satisfiable_and_stuck_at_one],
     "Weighting and guard repair succeed on capTrap. The m-step argument requires strict decrease of the unweighted integer violation count at every successful step. A global guard-only SCC check does not enforce collateral clauses."⟩,
-  ⟨12169, partlyProved, [``CoverSimulation.lower_bound_transfers, ``GroupE.seed_zero_tables],
-    "A positive verified rational LP lower bound refutes a formula when every satisfying vertex is feasible at zero. Constructing such a lower bound for every UNSAT formula is false for the literal relaxation."⟩,
+  ⟨12169, partlyProved, [``CoverSimulation.lower_bound_transfers, ``GroupE.seed_zero_tables, ``ClauseTransfer.checked_semantic_cover, ``ClauseWalsh.rational_dual_support],
+    "A positive verified rational LP lower bound refutes a formula when every satisfying vertex is feasible at zero. Constructing such a lower bound for every UNSAT formula is false for the literal relaxation. A rational decomposed slack identity gives semantic coverage directly. Support compresses after normalizing. Producing a positive lower bound on arbitrary instances, or a short resolution proof, has separate hypotheses."⟩,
   ⟨12170, provedRefined, [``l45_mixed_packing_gain, ``layerTrap_distinct],
     "The approximation gain requires distinct unordered supports and bounded degree. Splitting introduces binary links and can change the approximation gap. The substitution d=3 alone does not transfer it to general perfect-completeness gap instances."⟩,
   ⟨12171, partlyProved, [``PartE.corr_image],
@@ -37892,8 +38830,8 @@ def claimLedger : List LedgerEntry := [
     "Arbitrary odd integer weights give unbounded coefficients; bounded support with bounded coefficients is different. A D-by-D minor for coefficients at most B has magnitude at most (B sqrt D)^D. Repeated half-steps can require one new denominator bit per step."⟩,
   ⟨12181, provedRefined, [``GroupE.forbidden_zero, ``ResidualDiagram.restrict_exact, ``FrontierProject.pin_support, ``FrontierProject.balanced_six_gram, ``FrontierProject.six_local_atoms, ``FrontierProject.small_product_rows, ``FrontierProject.no_reference_extension],
     "Pinning the true body restricts the representing distribution to that Boolean face. In the literal variable-only odd-square relaxation the converse extension fails. Six balanced pair moments -1/5, singles 1/16 and triples zero pass all local tables and unanchored pair cuts. They cannot extend across a pinned spin with all six cross-pairs tied: the seven-spin odd square scores 1/4 below its required one. The distinction matters whenever a fixed reference is absent before pinning."⟩,
-  ⟨12182, partlyProved, [``GroupE.seed_dual_bound, ``GroupE.seed_zero_tables],
-    "A feasible explicitly described rational LP with a genuine optimum bound has a conic dual certificate with support bounded by ambient dimension plus one and determinant-dependent bit cost. The universal unit inequality fails on the exhibited static relaxation."⟩,
+  ⟨12182, provedRefined, [``GroupE.seed_dual_bound, ``GroupE.seed_zero_tables, ``ClauseWalsh.rational_dual_support, ``ClauseTransfer.cramer_budget],
+    "An existing normalized rational dual representation in d coordinates compresses to at most d+1 positive rational generators. A chosen nonsingular k by k integral basis with coefficient and RHS magnitude B has denominator and all Cramer numerators bounded by k! B^k. This gives O(k(log(k+1)+log(B+1))) bits per multiplier. Universal energy >=1 on the static relaxation is false. Unconditional bit length independent of coefficient sizes is unsupported."⟩,
   ⟨12201, proved, [``partE_thm1_tf2_and_gadget_exact_bilinear_moment_and_involution],
     "AND spin truth table and involution."⟩,
   ⟨12202, provedRefined, [``GroupE.thm2_scalar_counterexample, ``GroupE.partE_thm2_corrected],
@@ -38002,14 +38940,14 @@ def claimLedger : List LedgerEntry := [
     "For every connected multigraph with shared squarefree polynomial vertex charges, an attainable parity has a solution of input weight at most the degree, plus an edge repair. Lower cube layers determine every coefficient. A minimum nonempty active monomial flips the aggregate constant, giving a direct witness even at high degree on explicit sparse input. The common edge fibre count upgrades one quadratic signed sum to an exact network count."⟩,
   ⟨10904, provedRefined, [``s191_clifford_square, ``layer46_thm1_clifford_reflection_operator_continuous_sphere_involution_one, ``layer46_thm17_clifford_rotor_geodesic_rotation_preserves_unit_norm],
     "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIMS 204, 207, 208, 209, 210: the Clifford reflection operator. TRUE, and now proved as stated rather than as the scalar identity the sheet supplied: s191_clifford_square shows that in ANY real algebra, if generators square to one and pairwise anticommute, the square of any real combination is the sum of squares of the coefficients times one, every finite index set. So X_i squared is one on the whole unit sphere. REFINEMENT: this is a fact about how a bit is represented, not a new constraint on the moments the energy reads. The interior defect 1 - x_i squared the sheet wants to eliminate reappears as the transverse norm, and row 10914 shows the representation adds no valid inequality at all on the parity witness."⟩,
-  ⟨10905, openMatter, [],
-    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 205: that determinantal, Pfaffian or exterior-algebra cancellation makes the non-solutions of a general 3-SAT instance annihilate in O(N^3). OPEN, and recorded as a matter without proof either way: the sheet gives no embedding of 3-SAT into such an algebra. What is proved here is the identity such an embedding would have to evaluate (row 10918), and that identity is the number of solutions, so an embedding computing it in polynomial time would count solutions, which is #P-hard. Determinants are computable in polynomial time; permanents and general signed solution sums are not known to be, and the sheet supplies no reduction from one to the other."⟩,
-  ⟨10906, partlyProved, [``s191_pnp9_false_positive],
-    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 206: carry the solution set as a compressed object of polynomial size through clause absorption. REFUTED FOR THE COMPRESSION THE SHEET PROPOSES (degree-at-most-3 orthogonal Walsh truncation, row 10920). Open for compressions the sheet does not specify. Exact compressed representations with polynomial size on structured inputs already exist in the project (Codex's join trees and affine-flat counters, rows 8001-8011 and II-007 to II-012); their size is exponential on prescribed orders and on independent gate structure (row 9487)."⟩,
+  ⟨10905, openMatter, [``ClauseTransfer.span_interface, ``ClauseDet.transfer_determinant],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 205: that determinantal, Pfaffian or exterior-algebra cancellation makes the non-solutions of a general 3-SAT instance annihilate in O(N^3). OPEN, and recorded as a matter without proof either way: the sheet gives no embedding of 3-SAT into such an algebra. What is proved here is the identity such an embedding would have to evaluate (row 10918), and that identity is the number of solutions, so an embedding computing it in polynomial time would count solutions, which is #P-hard. Determinants are computable in polynomial time; permanents and general signed solution sums are not known to be, and the sheet supplies no reduction from one to the other. A constructive determinant embedding now exists for specified spectral-interface width, including scrambled examples. Its order is at most 1+(M+1)2^w. A general polynomial-size construction is not established."⟩,
+  ⟨10906, partlyProved, [``s191_pnp9_false_positive, ``ClauseTransfer.canonical_model_recovery, ``ClauseTransfer.distinguishable_states],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 206: carry the solution set as a compressed object of polynomial size through clause absorption. REFUTED FOR THE COMPRESSION THE SHEET PROPOSES (degree-at-most-3 orthogonal Walsh truncation, row 10920). Open for compressions the sheet does not specify. Exact compressed representations with polynomial size on structured inputs already exist in the project (Codex's join trees and affine-flat counters, rows 8001-8011 and II-007 to II-012); their size is exponential on prescribed orders and on independent gate structure (row 9487). True uniform local pattern supports already identify the model set in polynomial space. Computing updated supports has no general polynomial bound. The zero-fill projection refutation is specific."⟩,
   ⟨10911, provedRefined, [``s191_regimeA_realization, ``layer46_thm2_clifford_transverse_equator_inner_product_equals_segre_residual, ``layer46_thm3_orthogonal_transverse_equator_eliminates_segre_defect_everywhere, ``layer46_thm4_polar_convergence_automatically_kills_all_incident_segre_residuals],
     "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIMS 211, 212, 213: marginal and pair moments as inner products, and the Segre residual as the inner product of transverse components, with the Cauchy-Schwarz bound. TRUE as linear algebra. The sheet's own Lean versions are identities about free real variables (y_ij is defined as y_i y_j + p and then shown to differ from y_i y_j by p); s191_regimeA_realization gives an explicit vector realization in the canonical lift. REFINEMENT: a Gram representation is exactly a positive-semidefinite pair matrix, which is the degree-two sum-of-squares level, whose known blind spots are recorded in FN-006 and rows 9477, 9481."⟩,
-  ⟨10914, refuted, [``s191_xorLift_pair, ``s191_xorLift_single, ``s191_xorLift_psd, ``s191_dot, ``s191_dot_single, ``s191_regimeA_realization, ``s191_pnp7_regimeA_blind],
-    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 214 AND PATH PNP-7: REGIME A IS BLIND. The statement that orthogonal transverse directions make every Segre residual zero while keeping X_i squared equal to one is TRUE. The path built on it is refuted on the parity witness. The margin-zero witness of row 9468 has every singleton moment 0 and every off-diagonal pair moment 0, so it IS a Regime-A configuration exactly: explicit orthonormal unit vectors realize it, every residual vanishes, the Gram matrix is positive semidefinite, and its degree-three completion has energy exactly 0 on every XOR-structured unsatisfiable clause system. So Path PNP-7 does not refute a single XOR-structured unsatisfiable formula; setting all residuals to zero is choosing a product distribution, which is the box of row 2059 again."⟩,
+  ⟨10914, refuted, [``s191_xorLift_pair, ``s191_xorLift_single, ``s191_xorLift_psd, ``s191_dot, ``s191_dot_single, ``s191_regimeA_realization, ``s191_pnp7_regimeA_blind, ``SonnetPartH.regimeA_is_the_box, ``ClauseWalsh.pairwise_product_counterexample],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 214 AND PATH PNP-7: REGIME A IS BLIND. The statement that orthogonal transverse directions make every Segre residual zero while keeping X_i squared equal to one is TRUE. The path built on it is refuted on the parity witness. The margin-zero witness of row 9468 has every singleton moment 0 and every off-diagonal pair moment 0, so it IS a Regime-A configuration exactly: explicit orthonormal unit vectors realize it, every residual vanishes, the Gram matrix is positive semidefinite, and its degree-three completion has energy exactly 0 on every XOR-structured unsatisfiable clause system. So Path PNP-7 does not refute a single XOR-structured unsatisfiable formula; setting all residuals to zero is choosing a product distribution, which is the box of row 2059 again. Full product substitution yields exactly the scalar box. Pair factorization alone leaves third moments free, even for genuine Boolean measures."⟩,
   ⟨10915, openMatter, [],
     "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 215: Goemans-Williamson hyperplane rounding with correlation 1 - (2/pi) arccos of the inner product, and an O(N^3) deterministic sweep. The correlation formula is the classical Goemans-Williamson identity (literature, not formalized here). It is an APPROXIMATION statement: it controls expected agreement, not exact satisfaction, and it gives no decision procedure for 3-SAT. Derandomizations of hyperplane rounding are approximation results of the same kind."⟩,
   ⟨10916, proved, [``layer46_thm15_grassmann_nilpotent_binomial_linearization, ``layer46_thm16_grassmann_nilpotent_exact_inverse],
@@ -38020,16 +38958,32 @@ def claimLedger : List LedgerEntry := [
     "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 218: the sum over the cube of the product of clause-satisfaction indicators is the number of solutions, so satisfiability is its positivity. PROVED against the canonical energy for every n and m (s191_solution_count), where the sheet's layer46_thm8 takes the identity itself as a hypothesis. It is the #SAT count; evaluating it has no known polynomial algorithm and the sheet supplies none."⟩,
   ⟨10919, proved, [``s191_solution_count],
     "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 219: exact sequential absorption ends at the indicator of the solution set, whose constant term decides satisfiability. Proved (the pointwise product is the satisfaction indicator; row 10918). Exact absorption carries up to 2^N Walsh coefficients, which is the point of claim 220."⟩,
-  ⟨10920, refuted, [``S191Walsh.stepL, ``S191Walsh.unsat, ``S191Walsh.G10_top_zero, ``S191Walsh.G10_sum, ``s191_pnp9_false_positive],
-    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 220 AND PATH PNP-9, READ LITERALLY: REFUTED WITH AN EXACT CERTIFICATE. Take Psi_0 = 1 and Psi_m the orthogonal projection onto Walsh degree at most 3 of Psi_(m-1) times the clause-satisfaction indicator. On an explicit UNSATISFIABLE formula with 4 variables and 10 clauses, every one of the ten steps is checked by the kernel in exact integer point-value form, the final state has no degree-4 component, and its constant term is 2^36/16^11 = 1/256 > 0. So the procedure answers satisfiable on an unsatisfiable formula. Measured in rs187 (row 11002): false positives on 21 of 35, 90 of 145 and 5 of 7 random unsatisfiable formulas at n = 4, 5, 6, and no false negatives observed. The sheet's Wick or Segre closure variant is not defined precisely enough to test and is not covered by this refutation; it is the one reading of claim 220 left open."⟩,
-  ⟨10921, provedRefined, [``layer46_thm10_uq4_transfer_operator_rank_dichotomy],
-    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 221 / UQ-4: the rank criterion separating P = NP from P != NP. The offered theorem is excluded middle about an arbitrary function from naturals to naturals, proved by cases; it holds for every function and so says nothing about 3-SAT. The first half (polynomial certifying rank gives a polynomial algorithm) additionally needs the certifying projection to be computable, which is the content of claim 220 and is refuted for the literal reading. The second half (a family needing super-polynomial rank gives P != NP) is not established by anything in the sheet: a lower bound for one representation is a lower bound for that representation."⟩,
+  ⟨10920, refuted, [``S191Walsh.stepL, ``S191Walsh.unsat, ``S191Walsh.G10_top_zero, ``S191Walsh.G10_sum, ``s191_pnp9_false_positive, ``SonnetPartH.pnp9_literal_false_negative, ``ClauseOrder.opposite_verdicts, ``ClauseWalsh.strict_cutoff_failure, ``ClauseWalsh.strict_word_unsat],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 220 AND PATH PNP-9, READ LITERALLY: REFUTED WITH AN EXACT CERTIFICATE. Take Psi_0 = 1 and Psi_m the orthogonal projection onto Walsh degree at most 3 of Psi_(m-1) times the clause-satisfaction indicator. On an explicit UNSATISFIABLE formula with 4 variables and 10 clauses, every one of the ten steps is checked by the kernel in exact integer point-value form, the final state has no degree-4 component, and its constant term is 2^36/16^11 = 1/256 > 0. So the procedure answers satisfiable on an unsatisfiable formula. Measured in rs187 (row 11002): false positives on 21 of 35, 90 of 145 and 5 of 7 random unsatisfiable formulas at n = 4, 5, 6, and no false negatives observed. The sheet's Wick or Segre closure variant is not defined precisely enough to test and is not covered by this refutation; it is the one reading of claim 220 left open. A four-variable satisfiable formula of fourteen distinct clauses has a negative literal output; permuting those clauses gives a positive output. Both error directions occur. Dropping even the single top degree admits strict false positives in every dimension n>=4. A separately specified nonlinear update requires its own test."⟩,
+  ⟨10921, provedRefined, [``ClauseTransfer.exact_completion_rank, ``ClauseTransfer.signed_completion, ``layer46_thm10_uq4_transfer_operator_rank_dichotomy, ``ClauseTransfer.span_interface, ``ClauseDet.transfer_determinant],
+    "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 221 / UQ-4: the rank criterion separating P = NP from P != NP. The offered theorem is excluded middle about an arbitrary function from naturals to naturals, proved by cases; it holds for every function and so says nothing about 3-SAT. The first half (polynomial certifying rank gives a polynomial algorithm) additionally needs the certifying projection to be computable, which is the content of claim 220 and is refuted for the literal reading. The second half (a family needing super-polynomial rank gives P != NP) is not established by anything in the sheet: a lower bound for one representation is a lower bound for that representation. A logarithmic interface in a supplied order suffices for exact polynomial bit work. Exponential width of one transfer representation does not bound all algorithms."⟩,
   ⟨10922, provedRefined, [``layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause, ``layer46_thm12_strong_2sat_backdoor_residual_polynomial_solve_time, ``layer46_thm13_logarithmic_2sat_backdoor_after_lp_pinning_is_polynomial_time, ``s191_IsStrong2Backdoor, ``s191_backdoor_card_ge],
     "Fable 2026-11-30T22:00:00Z (S191, Sheet 009). CLAIM 222: a strong 2-SAT backdoor of size O(log N) gives polynomial time. The conditional is TRUE (the sheet's theorems 11 to 13). Its hypothesis FAILS on an explicit family: s191_backdoor_card_ge proves that if distinct clauses share no variable, every strong 2-SAT backdoor has at least m variables, so at m = n/3 the backdoor is linear and the 2^k factor is exponential. Strong backdoors to 2-SAT are also known to be linear on random 3-CNF (literature, not formalized here)."⟩,
   ⟨11001, receipt, [],
     "Receipt, Fable 2026-11-30T22:00:00Z. AUDIT OF THE TWENTY LEAN THEOREMS OFFERED IN SHEET 009, compiled unchanged against Base: 19 of 20 compile; layer46_thm5 is TRUE but its one-line nlinarith proof fails and was repaired with two marked hint facts (s191_layer46_thm5_repaired, and in section 192). All twenty are preserved as section 192. CONTENT, so that no one counts them as more than they are: theorems 1 to 4, 7 to 9, 11 to 14 and 17 are identities or inequalities about free real variables with the relevant structure supplied as hypotheses (for instance thm9 assumes the truncation error is below the exact value, which is exactly what claim 220 needed to prove); thm10 is excluded middle; thm18 is a propositional router from nine assumed implications; thm19 is the arithmetic 678 + 20 = 698 and 2108 + 73 = 2181, and the repository figures in it are stale (the canonical file had about 4,300 audited theorems when the sheet arrived); thm6, 15 and 16 are genuine ring identities. The sheet's header counts 2,108 theorems and 559 ledger rows at commit 45b37f8, a state the repository passed weeks earlier."⟩,
   ⟨11002, receipt, [],
     "Receipt, Fable 2026-11-30T22:00:00Z (rs187, rustc -O, exact integer arithmetic in point-value form scaled by 2^n per step, no floating point). Path PNP-9 read literally, degree-at-most-d orthogonal Walsh truncation after each clause. n = 4, d = 3: 6000 random formulas, 35 unsatisfiable, 21 false positives, 0 false negatives. n = 4, d = 2: 27 unsatisfiable, 27 false positives. n = 5, d = 3: 145 unsatisfiable, 90 false positives. n = 6, d = 3: 7 unsatisfiable, 5 false positives. n = 6, d = 2: 4 of 4. No satisfiable formula was ever reported unsatisfiable. The 10-clause n = 4 certificate of row 10920 is the third false positive found at n = 4, d = 3."⟩,
+  ⟨12701, proved, [``SonnetPartH.pnp9_literal_false_negative, ``SonnetPartH.regimeA_is_the_box, ``ClauseWalsh.pairwise_product_counterexample],
+    "Sonnet Part H integration. Full product substitution reduces to coordinate-affine minimization. Even genuine pairwise-independent marginals on three spins can have opposite third moments."⟩,
+  ⟨12702, proved, [``ClauseOrder.one_model, ``ClauseOrder.distinct_clauses, ``ClauseOrder.negative_mass, ``ClauseOrder.positive_mass_reordered, ``ClauseOrder.same_clauses, ``ClauseOrder.opposite_verdicts],
+    "Four variables and fourteen distinct strict clauses. Reordering the same unique-model input reverses the literal transfer verdict. Exact kernel integer computations."⟩,
+  ⟨12703, proved, [``ClauseWalsh.projected_spikes, ``ClauseWalsh.split_reverse, ``ClauseWalsh.last_bit_obstruction, ``ClauseWalsh.base_rows_pin, ``ClauseWalsh.strict_cutoff_failure, ``ClauseWalsh.strict_word_unsat],
+    "For every n=k+4 a list of strictly ternary clauses is unsatisfiable while dropping just the top Walsh mode at every absorption gives positive density 1/4^n. The all-n statement uses top parity projection and exact pointwise semantics of the constructed clauses."⟩,
+  ⟨12704, proved, [``ClauseTransfer.future_exact, ``ClauseTransfer.prefix_support, ``ClauseTransfer.span_interface, ``ClauseDet.forward_power, ``ClauseDet.transfer_determinant],
+    "Exact signed transfer retains the intersection of past and future mask spans. On a strictly forward integer graph one bordered determinant is the sum of path weights. The implementation builds this graph directly from the factor supports."⟩,
+  ⟨12705, proved, [``ClauseTransfer.exact_completion_rank, ``ClauseTransfer.signed_completion, ``ClauseTransfer.recover_relation, ``ClauseTransfer.support_identifies, ``ClauseTransfer.canonical_model_recovery, ``ClauseTransfer.isolate_clause, ``ClauseTransfer.distinguishable_states, ``ClauseTransfer.layer_state_upper],
+    "True local supports recover a clause-defined model relation. Even the monotone uniform clause layer requires 2^choose(n,k) distinguishable unrestricted suffix-query states. A bit for each scope attains the information bound on that family. Pinned equality completions require one independent dimension per assignment in every linear zero/nonzero encoding, yet three signed integer coordinates give unit decision margin."⟩,
+  ⟨12706, proved, [``ClauseTransfer.half_error_safe, ``ClauseTransfer.half_error_sharp, ``ClauseTransfer.one_sided_witness, ``ClauseTransfer.completion_length, ``ClauseTransfer.rare_model],
+    "A verifier can recover a witness from a branch choice guaranteed safe only at extendible prefixes. Strict half-unit additive error on a genuine branch probability suffices. A rare model changes bounded moments by at most 2/(k+1) upon adding it to k models."⟩,
+  ⟨12707, proved, [``ClauseCertificate.unsat_check, ``ClauseCertificate.local_defect, ``ClauseCertificate.global_quarter, ``ClauseTransfer.checked_semantic_cover, ``ClauseWalsh.rational_dual_support, ``ClauseTransfer.cramer_budget],
+    "Parity checks give an aggregate local-moment defect estimate and a universal quarter margin on the pair-uniform slice with all signed dependency cuts. Rational normalized duals have sparse witnesses; nonsingular integral bases give explicit determinant budgets."⟩,
+  ⟨12708, receipt, [``ClauseOrder.opposite_verdicts, ``ClauseTransfer.span_interface, ``ClauseDet.transfer_determinant],
+    "Independent overflow-checked peer Rust replay, signed exact integer transfer, determinant and order measurements. Results and all nine source paths are in ledger/part-h/codex."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -40539,6 +41493,71 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2457, ``layer46_thm18_nine_path_constructive_p_eq_np_router),
   (2458, ``layer46_thm19_cumulative_698_thread_theorem_milestone),
   (2459, ``layer46_thm20_the_698th_thread_theorem_clifford_walsh_transfer_grand_capstone),
+  (2461, ``SonnetPartH.F18_has_exactly_one_solution),
+  (2523, ``SonnetPartH.replay_links),
+  (2462, ``SonnetPartH.F18_truncated_constant_negative),
+  (2463, ``SonnetPartH.pnp9_literal_false_negative),
+  (2464, ``SonnetPartH.vertex_dominates),
+  (2465, ``SonnetPartH.term_affine),
+  (2466, ``SonnetPartH.Eprod_affine),
+  (2467, ``SonnetPartH.regimeA_is_the_box),
+  (2468, ``ClauseTransfer.positive_pattern),
+  (2469, ``ClauseTransfer.recover_relation),
+  (2470, ``ClauseTransfer.support_identifies),
+  (2471, ``ClauseTransfer.completion_length),
+  (2472, ``ClauseTransfer.one_sided_witness),
+  (2473, ``ClauseTransfer.half_error_safe),
+  (2474, ``ClauseTransfer.half_error_sharp),
+  (2475, ``ClauseTransfer.rare_model),
+  (2476, ``ClauseTransfer.future_exact),
+  (2477, ``ClauseTransfer.prefix_support),
+  (2478, ``ClauseTransfer.span_interface),
+  (2479, ``ClauseTransfer.canonical_model_recovery),
+  (2480, ``ClauseTransfer.isolate_clause),
+  (2481, ``ClauseTransfer.distinguishable_states),
+  (2482, ``ClauseTransfer.layer_state_upper),
+  (2483, ``ClauseTransfer.cramer_budget),
+  (2484, ``ClauseTransfer.checked_semantic_cover),
+  (2485, ``ClauseCertificate.unsat_check),
+  (2486, ``ClauseCertificate.local_defect),
+  (2487, ``ClauseCertificate.global_quarter),
+  (2488, ``ClauseWalsh.dot_comm),
+  (2489, ``ClauseWalsh.spike_dot),
+  (2490, ``ClauseWalsh.dot_subscale),
+  (2491, ``ClauseWalsh.remove_adjoint),
+  (2492, ``ClauseWalsh.remove_orthogonal),
+  (2493, ``ClauseWalsh.remove_fixed),
+  (2494, ``ClauseWalsh.projected_spikes),
+  (2495, ``ClauseWalsh.transfer_adjoint),
+  (2496, ``ClauseWalsh.run_adjoint),
+  (2497, ``ClauseWalsh.split_reverse),
+  (2498, ``ClauseWalsh.opposite_spike_error),
+  (2499, ``ClauseWalsh.ordered_false_positive),
+  (2500, ``ClauseWalsh.pairwise_product_counterexample),
+  (2501, ``ClauseWalsh.rational_dual_support),
+  (2502, ``ClauseWalsh.base_orthogonal),
+  (2503, ``ClauseWalsh.base_transfer),
+  (2504, ``ClauseWalsh.base_prefix),
+  (2505, ``ClauseWalsh.last_gate),
+  (2506, ``ClauseWalsh.prefix_spike),
+  (2507, ``ClauseWalsh.last_bit_obstruction),
+  (2508, ``ClauseWalsh.all_zero_obs),
+  (2509, ``ClauseWalsh.row_fold),
+  (2510, ``ClauseWalsh.base_rows_pin),
+  (2511, ``ClauseWalsh.top_norm),
+  (2512, ``ClauseWalsh.strict_cutoff_failure),
+  (2513, ``ClauseWalsh.unprojected_half),
+  (2514, ``ClauseWalsh.strict_word_unsat),
+  (2515, ``ClauseOrder.distinct_clauses),
+  (2516, ``ClauseOrder.one_model),
+  (2517, ``ClauseOrder.negative_mass),
+  (2518, ``ClauseOrder.positive_mass_reordered),
+  (2519, ``ClauseOrder.same_clauses),
+  (2520, ``ClauseOrder.opposite_verdicts),
+  (2521, ``ClauseDet.forward_power),
+  (2522, ``ClauseDet.transfer_determinant),
+  (2524, ``ClauseTransfer.exact_completion_rank),
+  (2525, ``ClauseTransfer.signed_completion),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -40565,7 +41584,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 2407 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 2472 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

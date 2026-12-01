@@ -8,7 +8,7 @@ ledger/RESIDUALS.tsv classifies what is still open inside each partly-proved / o
   F formalisation gap (a known theorem not yet in Lean), M open mathematics, Q entails/equals a P-vs-NP-level question
 Signed: Sonnet.
 """
-import collections, os, re, sys
+import collections, json, os, re, sys
 root, stamp = sys.argv[1], sys.argv[2]
 signer = sys.argv[3] if len(sys.argv) > 3 else "Sonnet"
 lean = open(os.path.join(root, "lean", "ProjectC.lean"), encoding="utf-8").read()
@@ -25,6 +25,10 @@ SHEETS = [("SHEET 001", [("labeled claims 1-40", range(1, 41)), ("unlabeled asse
           ("SHEET 004", [("32 distinct tagged claims", [4066, 4085, 4099, *range(4102, 4131)]),
                          ("submitted Lean propositions", range(4201, 4221)),
                          ("BA-Q1 through BA-Q9", range(4301, 4310))])]
+# Shared source identifiers are counted once within each transmission.
+SHEET005_IDS = sorted({int(row["claim"]) for line in open(os.path.join(root, "ledger", "ASI_CLAIM_OCCURRENCES.jsonl"), encoding="utf-8")
+                       if (row := json.loads(line))["source"].endswith("/ASI_NP_Sheet_005.md")})
+SHEETS.append(("SHEET 005", [("distinct tagged claim IDs, including repeats from earlier sheets", SHEET005_IDS)]))
 SHEETS.append(("SHEET 006", [("36 distinct tagged claims", range(8641,8794)),
                             ("20 offered propositions", range(8901,8921))]))
 SHEETS.append(("SHEET 007", [("13 distinct tagged claims", [9002,9099,9151,9186,*range(9193,9202)]),
@@ -35,8 +39,10 @@ SHEETS.append(("SHEET 008", [("2 distinct tagged claims", [10202, 10203]),
                             ("3 submitted receipt templates", range(10401, 10404))]))
 groups = [g for _, gs in SHEETS for g in gs]
 NOT_LEAN = set("HEV")
+SHEETS.append(("SHEET 009", [("13 grouped claim rows for new claims 204–222", [10904,10905,10906,10911,10914,10915,10916,10917,10918,10919,10920,10921,10922])]))
+SHEETS.append(("ANSWER GROUP D — Layer 45 preview", [("review rows", range(8401,8416))]))
 out = []; w = out.append
-w("# PROGRESS — ASI NP Sheets 001–004, 006–008 and Answer Groups A–C"); w("")
+w("# PROGRESS — ASI NP Sheets 001–009 and Answer Groups A–E"); w("")
 w(f"Generated {stamp} by {signer} (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.")
 w("Every number below is recomputed from the ledger; nothing here is typed by hand."); w("")
 # Signed GPT Astra · 2026-11-25T05:40:47Z. Report proved negations separately.

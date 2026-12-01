@@ -1,0 +1,2 @@
+fourteen distinct clauses on four bits; model(s) [0]
+input order and sorted order (-30350386397184, Fraction(-14133, 536870912)) (65519369349758976, Fraction(244078671, 4294967296))

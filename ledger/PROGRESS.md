@@ -1,6 +1,6 @@
-# PROGRESS — ASI NP Sheets 001–004, 006–008 and Answer Groups A–C
+# PROGRESS — ASI NP Sheets 001–009 and Answer Groups A–E
 
-Generated 2026-11-30T23:40:00Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-12-01T00:00:28Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -37,6 +37,13 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | BA-Q1 through BA-Q9 | 0 | 9 | 7 | 2 | 0 | 0 | 77.8% | 77.8% | 77.8% |
 | **all** | **0** | **61** | **50** | **9** | **2** | **0** | **82.0%** | **82.0%** | **82.0%** |
 
+## SHEET 005
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| distinct tagged claim IDs, including repeats from earlier sheets | 0 | 40 | 32 | 5 | 1 | 2 | 80.0% | 80.0% | 85.0% |
+| **all** | **0** | **40** | **32** | **5** | **1** | **2** | **80.0%** | **80.0%** | **85.0%** |
+
 ## SHEET 006
 
 | group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
@@ -62,6 +69,20 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 | 7 empirical gate descriptions | 0 | 7 | 1 | 6 | 0 | 0 | 14.3% | 28.6% | 14.3% |
 | 3 submitted receipt templates | 0 | 3 | 2 | 0 | 0 | 1 | 66.7% | 66.7% | 100.0% |
 | **all** | **0** | **12** | **3** | **6** | **0** | **3** | **25.0%** | **33.3%** | **50.0%** |
+
+## SHEET 009
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| 13 grouped claim rows for new claims 204–222 | 0 | 13 | 8 | 1 | 2 | 2 | 61.5% | 61.5% | 76.9% |
+| **all** | **0** | **13** | **8** | **1** | **2** | **2** | **61.5%** | **61.5%** | **76.9%** |
+
+## ANSWER GROUP D — Layer 45 preview
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| review rows | 0 | 15 | 9 | 3 | 1 | 2 | 60.0% | 60.0% | 73.3% |
+| **all** | **0** | **15** | **9** | **3** | **1** | **2** | **60.0%** | **60.0%** | **73.3%** |
 
 ## ANSWER GROUP A (B-001…B-087, ledger rows 1001…1087)
 
@@ -91,9 +112,9 @@ Remaining partial or open claims include B-145 (partlyProved), B-146 (partlyProv
 
 | group | excluded | scored | proved, refined or refuted | partly proved | open | strict % |
 |---|---|---|---|---|---|---|
-| B-141…B-182 | 1 | 41 | 31 | 8 | 2 | 75.6% |
+| B-141…B-182 | 1 | 41 | 33 | 6 | 2 | 80.5% |
 
-Remaining partial or open claims include B-144 (partlyProved), B-147 (partlyProved), B-150 (partlyProved), B-159 (openMatter), B-161 (openMatter), B-162 (partlyProved), B-168 (partlyProved), B-169 (partlyProved), B-171 (partlyProved), B-182 (partlyProved).
+Remaining partial or open claims include B-144 (partlyProved), B-147 (partlyProved), B-159 (openMatter), B-161 (openMatter), B-162 (partlyProved), B-168 (partlyProved), B-169 (partlyProved), B-171 (partlyProved).
 
 
 *Settled* counts strictly proved rows plus rows with a proved negation, divided by scored rows. It measures resolution of the encoded statements.
@@ -147,6 +168,12 @@ Remaining partial or open claims include B-144 (partlyProved), B-147 (partlyProv
 | 4130 | openMatter | ? | UNCLASSIFIED |
 | 4305 | partlyProved | ? | UNCLASSIFIED |
 | 4306 | partlyProved | ? | UNCLASSIFIED |
+| 046 | openMatter | F | Kasteleyn / Valiant Pfaffian collapse (literature, not modelled) |
+| 136 | partlyProved | ? | UNCLASSIFIED |
+| 137 | partlyProved | ? | UNCLASSIFIED |
+| 139 | partlyProved | ? | UNCLASSIFIED |
+| 155 | partlyProved | ? | UNCLASSIFIED |
+| 162 | partlyProved | ? | UNCLASSIFIED |
 | 8641 | partlyProved | H | Polynomial simulation composes with polynomial physical resources when the transition simulation and encoding have polynomial bit cost. The efficient simulation of every physical device is an extra premise. |
 | 8730 | openMatter | Q | A uniform successful simulated flow would suffice. P = NP would not establish that this particular flow succeeds. Worst-case selection and bit-time bounds remain open. |
 | 8736 | partlyProved | F | The classical undecidability statements concern general families and require their own theorems. The SAT polynomial in this sheet is a specific finite-encoding problem. |
@@ -178,7 +205,7 @@ Remaining partial or open claims include B-144 (partlyProved), B-147 (partlyProv
 | 10306 | partlyProved | Q | The integer example has three roots. Five primes cover this modulus. The polynomial may have degree six. A coprime counterfamily disproves uniform 99.9 percent nonroot filtering. A polynomial-time general interval solver remains open. |
 | 10307 | partlyProved | Q | The repaired five benchmark variants at six sizes have checked outcomes. Negative controls identify a false mixed-XOR SAT result and a 64-variable NAE assertion failure in the source solver. A timeout yields unknown. No uniform polynomial bound follows. |
 
-Residual classes: ?: 11, E: 2, F: 20, FQ: 2, H: 7, L: 1, M: 5, Q: 23, V: 2.
+Residual classes: ?: 16, E: 2, F: 21, FQ: 2, H: 7, L: 1, M: 5, Q: 23, V: 2.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)

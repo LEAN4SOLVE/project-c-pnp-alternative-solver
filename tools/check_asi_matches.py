@@ -57,6 +57,11 @@ def claim_ids(source, tag):
         return [7000 + number]
     if tag.startswith("B-"):
         return [(1000 if number <= 87 else 1200) + number]
+    if "Sheet_009" in source:
+        if number == 2:
+            return [2]
+        group = {207: 204, 208: 204, 209: 204, 210: 204, 212: 211, 213: 211}
+        return [10700 + group.get(number, number)]
     if "Sheet_008" in source:
         return [10000 + number]
     if "Sheet_007" in source:

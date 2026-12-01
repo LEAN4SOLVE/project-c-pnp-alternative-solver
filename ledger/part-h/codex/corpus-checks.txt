@@ -1,0 +1,104 @@
+$ python3 -I tools/extract_asi.py --check
+590 claim occurrences, 17 Lean blocks, 246 offered theorem declarations
+exit 0
+
+$ python3 -I tools/check_asi_matches.py --check
+590 claim occurrences, 246 offered theorem occurrences audited (218 distinct), 174 answer locations
+exit 0
+
+$ python3 -I tools/check_group_b.py
+Layered CNF: degree at most three and exact escape radius N/3 checked through 15 variables.
+Guard escape radius n-1 checked against every assignment for n=4 through n=10.
+p=1/8, E=1813/512, best three-coordinate drop=701/512
+p=1/128, E=2532253/2097152, best three-coordinate drop=271901/2097152
+p=1/4096, E=69172228125/68719476736, best three-coordinate drop=284999709/68719476736
+p=1/1048576, E=1152951191361028125/1152921504606846976, best three-coordinate drop=18691643146269/1152921504606846976
+Degree-two fixture: eight distinct supports, twelve balanced variables, satisfying corner and axis energy verified.
+Pure-cover schedule: exact gains and two-pin completion checked at all 81 grid starts.
+exit 0
+
+$ python3 -I tools/check_group_e.py
+Group E verified: 49 occurrences, 42 claims, 15 offers, 74 answers, lossless text and code, exact replay.
+exit 0
+
+$ python3 -I tools/check_layer45.py
+Layer 45: 45359 bytes, 166 reference occurrences, 67 canonical ledger rows, 40 preview slots, 15 offered proofs.
+exit 0
+
+$ python3 -I tools/check_layer45_round.py
+Exact pin thresholds checked through 64 blocks
+35873 packing comparisons passed
+9724 binary and 768 ternary decision comparisons plus a budget check passed
+1024 affine truth-table comparisons and the repeated-variable and empty-clause check passed
+exit 0
+
+$ python3 -I tools/check_sheet003.py
+20 submitted signatures match, 31 distinct claims have ledger rows.
+exit 0
+
+$ python3 -I tools/check_sheet004.py
+Sheet 004 verified: 49,313 bytes, 43 tagged occurrences, 32 claim IDs, 10 BA answers, 20 exact statements, two proof-line repairs.
+exit 0
+
+$ python3 -I tools/check_sheet006.py
+Sheet 006 verified: 46,301 bytes, 41 occurrences, 36 distinct tags, 20 source propositions, 62 ledger rows.
+exit 0
+
+$ python3 -I tools/check_sheet006_solver.py
+1953 exhaustive/random optimum comparisons; 5 connected cycle families through 256 cycles; 9 dense width checks; 776 rank-duality order checks; bounded-error decisions, dense parity and budget refusal passed.
+exit 0
+
+$ python3 -I tools/check_sheet007.py
+Sheet 007 verified: 43,188 bytes, 22 occurrences, 13 distinct tags, 20 offers, 10 gates citing 89 distinct handles, 52 ledger rows.
+exit 0
+
+$ python3 -I tools/check_sheet007_cover.py
+256 exact-three formulas checked on the complete {-1,0,1} grid.
+Parity replay: odd and even charges at four graph sizes; largest 192 variables, 512 clauses, 128 blocks.
+Closed-interval Diophantine solver: 15120 exhaustive comparisons and two boundary cases.
+2048 exhaustive formulas; 400 seeded formulas; 256-link family: 518 exact-3 clauses, 1027 proof steps, {'max_width': 3, 'pairs': 2061, 'pivots': 258}
+exit 0
+
+$ python3 -I tools/check_sheet007_solver.py
+352 exponential enclosures; five analytic minima; exact parity stationary witness; budget exhaustion; four shared-coordinate instances through 40 clauses (22 updates maximum); 905 independent gradient enclosures.
+exit 0
+
+$ python3 -I tools/check_sheet008.py
+120 named project theorems, 42 distinct direct gate citations, 7 gate rows, 3 receipt templates and 3 assigned tasks checked
+exit 0
+
+$ python3 -I tools/check_sheet008_rust.py
+28 Rust sources, archived outputs and Lean crosswalk verified
+exit 0
+
+$ python3 -I tools/check_sonnet_recovery.py
+Sonnet recovery verified: nine source files, 116 declarations, all 116 received ledger IDs and their original handles.
+exit 0
+
+$ python3 -I tools/part_g_forcing.py
+256 masks, 22 signed-permutation orbits, 255 nonempty simplex faces
+survivor count / exact number of nonconstant pins / masks: [((0, 0), 1), ((1, 7), 8), ((2, 3), 28), ((3, 1), 56), ((4, 0), 56), ((4, 1), 14), ((5, 0), 56), ((6, 0), 28), ((7, 0), 8), ((8, 0), 1)]
+exit 0
+
+$ python3 -I tools/check_sheet009.py
+Sheet 009 checked: 27 exact occurrences, 20 registered offers, two exact orders and five independent Rust replay rows.
+exit 0
+
+$ python3 -I tools/part_h_transfer.py
+120 signed transfer determinants checked independently by fraction-free elimination.
+420 arbitrary signed systems: independent point evaluation, full Walsh and interface transfer agree.
+Strict 3-CNF n=4, m=16, cutoff=3: literal density 1/256; exact 0; interface rank 4.
+Strict 3-CNF n=5, m=30, cutoff=4: literal density 1/1024; exact 0; interface rank 5.
+Strict 3-CNF n=6, m=44, cutoff=5: literal density 1/4096; exact 0; interface rank 6.
+Strict 3-CNF n=7, m=58, cutoff=6: literal density 1/16384; exact 0; interface rank 7.
+Strict 3-CNF n=8, m=72, cutoff=7: literal density 1/65536; exact 0; interface rank 8.
+Strict 3-CNF n=9, m=86, cutoff=8: literal density 1/262144; exact 0; interface rank 9.
+Scrambled 16-bit chain: peak 2 signed coefficients, rank 1, agreeing endpoints 2, conflicting 0.
+Scrambled 64-bit chain: peak 2 signed coefficients, rank 1, agreeing endpoints 2, conflicting 0.
+Scrambled 256-bit chain: peak 2 signed coefficients, rank 1, agreeing endpoints 2, conflicting 0.
+Dimension-8 scrambled input compiled to an integer matrix of order 19 with determinant 2.
+Dimension-16 scrambled input compiled to an integer matrix of order 35 with determinant 2.
+Dimension-32 scrambled input compiled to an integer matrix of order 67 with determinant 2.
+65,536 equality completions: the signed three-coordinate factorization has unit decision margin.
+160 strict 3-CNFs: complete model set recovered from zero/nonzero triple-pattern counts.
+exit 0

@@ -1,0 +1,2 @@
+4 variables, 14 distinct strict clauses, unique model 0; input and sorted masses -30350386397184/1152921504606846976 and 65519369349758976/1152921504606846976.
+65,536 seeded permutations: 0 negative, 0 zero, 65536 positive.

@@ -1,5 +1,10 @@
 # Sheet 008 · Rust results and their Lean proofs
 
+## Part H follow-up
+
+The order experiment is linked to two kernel-checked integer masses and a proof that both inputs contain the same clauses. The 28-source suite includes this executable. The seeded shuffle sample missed the negative order found by targeted search. [Rust output](part-h/codex/rust-order.txt) · [Independent peer replay](part-h/codex/pnp9check-replay.txt)
+
+
 ## Part G follow-up
 
 The 27-source suite has been rerun, including the archived Sheet 008 counterexample and the new graph projection program. Across 1,200 multigraphs, all 764,156 charge/boundary counts agreed with assignment enumeration. A second Rust recurrence reproduced both charges of the cyclic AND count through 60 gates. Lean proves the hidden-component projection and common fibre formula, and the new shared-input graph theorem gives an input-weight bound without bounding the length of the edge repair. [Proofs and results](part-g/codex/ADVANCES.md) · [Rust output](part-g/codex/rust-results.txt).

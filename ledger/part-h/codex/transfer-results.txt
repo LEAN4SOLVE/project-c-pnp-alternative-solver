@@ -1,0 +1,16 @@
+120 signed transfer determinants checked independently by fraction-free elimination.
+420 arbitrary signed systems: independent point evaluation, full Walsh and interface transfer agree.
+Strict 3-CNF n=4, m=16, cutoff=3: literal density 1/256; exact 0; interface rank 4.
+Strict 3-CNF n=5, m=30, cutoff=4: literal density 1/1024; exact 0; interface rank 5.
+Strict 3-CNF n=6, m=44, cutoff=5: literal density 1/4096; exact 0; interface rank 6.
+Strict 3-CNF n=7, m=58, cutoff=6: literal density 1/16384; exact 0; interface rank 7.
+Strict 3-CNF n=8, m=72, cutoff=7: literal density 1/65536; exact 0; interface rank 8.
+Strict 3-CNF n=9, m=86, cutoff=8: literal density 1/262144; exact 0; interface rank 9.
+Scrambled 16-bit chain: peak 2 signed coefficients, rank 1, agreeing endpoints 2, conflicting 0.
+Scrambled 64-bit chain: peak 2 signed coefficients, rank 1, agreeing endpoints 2, conflicting 0.
+Scrambled 256-bit chain: peak 2 signed coefficients, rank 1, agreeing endpoints 2, conflicting 0.
+Dimension-8 scrambled input compiled to an integer matrix of order 19 with determinant 2.
+Dimension-16 scrambled input compiled to an integer matrix of order 35 with determinant 2.
+Dimension-32 scrambled input compiled to an integer matrix of order 67 with determinant 2.
+65,536 equality completions: the signed three-coordinate factorization has unit decision margin.
+160 strict 3-CNFs: complete model set recovered from zero/nonzero triple-pattern counts.
