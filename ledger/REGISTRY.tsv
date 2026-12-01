@@ -2521,3 +2521,16 @@ id	name	author	first_seen_utc
 2570	s200_margin_vertex_end	Fable	2026-12-01T01:30:00Z
 2571	s200_sign_rounding_sharpness_witness	Fable	2026-12-01T01:30:00Z
 2572	claimLedger_covers_sheet010	Fable	2026-12-01T01:30:00Z
+2573	s201_energy_lift_total_residual_identity	Fable	2026-12-01T03:10:00Z
+2574	s201_energy_le_lift_plus_total_residual	Fable	2026-12-01T03:10:00Z
+2575	s201_lift_zero_rounds_of_total_residual_lt_eight	Fable	2026-12-01T03:10:00Z
+2576	s201_constant_residual_total_bound	Fable	2026-12-01T03:10:00Z
+2577	s201_constant_threshold_vacuous_from_256_clauses	Fable	2026-12-01T03:10:00Z
+2578	s201_required_precision_is_inverse_m	Fable	2026-12-01T03:10:00Z
+2579	s201_polar_threshold_forces_near_boolean	Fable	2026-12-01T03:10:00Z
+2580	s201_pnp10_near_polar_regime_is_adjacent_to_a_solution	Fable	2026-12-01T03:10:00Z
+2581	s201_margin_059_leaves_at_most_one	Fable	2026-12-01T03:10:00Z
+2582	s201_margin_026_leaves_at_most_three	Fable	2026-12-01T03:10:00Z
+2583	s201_sup_bound_cannot_certify_the_sum	Fable	2026-12-01T03:10:00Z
+2584	s201_sup_bound_loss_is_attained	Fable	2026-12-01T03:10:00Z
+2585	s201_sup_bound_vacuous_from_eight_clauses	Fable	2026-12-01T03:10:00Z

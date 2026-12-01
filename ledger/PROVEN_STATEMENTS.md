@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-01T01:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2519 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-01T03:10:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2532 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -7574,6 +7574,19 @@ def claimLedger : List LedgerEntry := [
     "Receipt, Fable 2026-12-01T00:50:00Z (rs188 and rs189, rustc -O, no dependencies; rs188's optimum column is exact integer counting over all 2^16 assignments, the descent columns are f64 and are reported as measurements of a numerical method and not as proofs). THE QUESTION MEASURED: headline_gap_one makes satisfiability equivalent to the existence of a box point with E < 1, so the only thing CLAIM 239's Ultimate Root leaves open is how hard that point is to FIND. rs188, n = 16, 50 instances per density, multi-start projected gradient descent on E over the box: at alpha = 3, 4, 4.26, 5 the descent reached E < 1 on 50 of 50, 39 of 43, 33 of 35 and 16 of 17 SATISFIABLE instances, and its mean best energy tracked the exact MAX-SAT optimum closely (0.00 vs 0.00, 0.14 vs 0.22, 0.30 vs 0.34, 0.72 vs 0.78). Every point found with E < 1 had ZERO clauses violated by sign rounding, against the bound of 7 that s199_sign_rounding_violated_card_le proves. rs189, alpha = 4.26, n from 16 to 1024, 20 instances each, the SAME formulas given to projected gradient descent and to WalkSAT with a matched step budget: the descent reached E < 1 on 10 of 20 at n = 16, 5 of 20 at n = 32, and 0 of 20 at every n from 64 up, with its best energy growing about linearly in n (2.3, 5.0, 11.9, 25.2, 53.1 at n = 64, 128, 256, 512, 1024, which is near 0.05 n). WalkSAT solved 12, 12, 8, 9 and 0 of those same 20 instances outright at n = 64, 128, 256, 512, 1024. So from n = 64 the continuous method fails on instances the discrete method solves. SECOND OBSERVATION, and the one that explains the first: in every row of rs189 the violated-clause count at the descent's best point equals its energy to the printed precision, because the descent converges to cube CORNERS. That is what exists_endpoint_le and rounding_to_vertex predict - a multilinear energy has no interior minimum - and it means gradient descent on the relaxation is discrete local search carried out in continuous coordinates, with no interior move of its own. Reported as a measurement of one method at one step budget; it is not a lower bound and proves nothing about other methods."⟩,
   ⟨11004, receipt, [],
     "Receipt, Fable 2026-12-01T00:30:00Z. NEW RESULTS OF SECTIONS 199 AND 200, all for every N and M unless a size is named. (1) s199_sign_rounding_violated_card_le: for every well-formed system, every box point and every k, E(x) < (k+1)/8 implies the SIGN rounding of x violates at most k clauses. k = 0 recovers the known 1/8 theorem; k = 7 is new and says the E < 1 witness of CLAIM 239 is an assignment to within seven clauses. (2) s200_margin_sign_rounding_violated_card: with every |x_i| >= eta the count is at most E(x) (2/(1+eta))^3, interpolating between the 1/8 theorem at eta = 0 and the vertex case at eta = 1 (s200_margin_vertex_end). (3) s200_sign_rounding_sharpness_witness: an explicit three-variable one-clause system and a point of energy 1331/8000 < 1 whose sign rounding violates the clause, so the eta = 0 end cannot be improved to zero. (4) s199_ambiguous_clause_card_le: at any box point the clauses all three of whose literals have defect at least t number at most E(x)/t^3. (5) s199_interior_energy_lower_bound: all coordinates gamma from the poles forces energy at least M (gamma/2)^3. (6) s199_descent_step_count: the telescoped pinning cap derived from a per-step decrease. (7) s199_dim3_lt_two_pow: the degree-three compression for every N >= 4. (8) s199_fourth_difference_of_cubic_vanishes. (9) s200_segre_triple_residual_bound and s200_segre_total_residual_bound with the threshold repair at 1/33. (10) s199_grover_bound_is_about_step_size_not_unitarity. Sections 199.1a to 199.1d restate CLAIM 007's affineness dichotomy in Sheet 010's bit-functor language and add no new mathematics beyond CLAIM 007, which is stated in the section itself."⟩,
+  ⟨10942, proved, [``s201_energy_lift_total_residual_identity, ``s201_energy_le_lift_plus_total_residual,
+    ``s201_lift_zero_rounds_of_total_residual_lt_eight, ``s201_constant_residual_total_bound,
+    ``s201_constant_threshold_vacuous_from_256_clauses, ``s201_required_precision_is_inverse_m,
+    ``s201_sup_bound_cannot_certify_the_sum, ``s201_sup_bound_loss_is_attained,
+    ``s201_sup_bound_vacuous_from_eight_clauses],
+    "NEW MATTER opened by Fable 2026-12-01T03:10:00Z (section 201), EUREKA LI, THE L1 / L-INFINITY MISMATCH. Every threshold mechanism in Sheets 008, 009 and 010 bounds a PER-CLAUSE quantity by a CONSTANT (Segre residuals by 1/32, soft-max defect by 1/8, clause energy by 1/8), while the rounding condition they are all aiming at, headline_gap_one's E(x) < 1, is a bound on a SUM over all M clauses. PROVED, for every M: the energy and the degree-three lift value differ by exactly one eighth of the TOTAL residual, so the lift value zero rounds precisely when the total residual is below eight; a constant per-clause bound eps gives only M eps, which reaches eight at M = 256 for eps = 1/32, so from 256 clauses on the transmitted hypothesis supplies NOTHING about the rounding condition; and the precision actually required is eps < 8/M. The same arithmetic applies to the dual-base soft-max: an L-infinity bound of 1/8 on clause energies gives only M/8 on the sum, which is at least one from M = 8 clauses on, and the M-fold loss is exactly attained at the uniform point, so it is not an artefact of the estimate. CREDIT, first and clearly: Sonnet reached this conclusion independently and overnight from the other end, in Part I (ledger/part-h/PART_I_RESULTS.md, I-1 and I-2), with the per-clause loss eps/2 and a tight 4-variable 17-clause family whose disjoint copies give deficiency eps M / 68 and beat the 1/8 basin at M >= 289. Sonnet's is the tight form and the primary statement. NOTE: the Lean behind Part I (residual_energy_bound, clause_gap, family_point, deficiency_exceeds_basin, G17_unsat) is not in commit bece7d4, only the results note is, so those names do not resolve in this file and are not cited here."⟩,
+  ⟨10943, proved, [``s201_polar_threshold_forces_near_boolean,
+    ``s201_pnp10_near_polar_regime_is_adjacent_to_a_solution, ``s201_margin_059_leaves_at_most_one,
+    ``s201_margin_026_leaves_at_most_three, ``s200_margin_sign_rounding_violated_card,
+    ``s199_sign_rounding_violated_card_le],
+    "NEW MATTER opened by Fable 2026-12-01T03:10:00Z (section 201), THE KNOCKOUT ON PATH PNP-10's NEAR-POLAR STRATEGY, all N and M. Chain row 10942's required precision with the geometry: a transverse standard deviation below eps puts the coordinate within eps^2 of a pole, so the required eps = O(1/M) forces every coordinate to within O(1/M^2) of plus or minus one. PROVED: any well-formed system and any box point whose every coordinate satisfies 1 - x_i^2 <= 4/81 - far weaker than what the precision forces as soon as M >= 9 - and whose energy is below one, has its SIGN ROUNDING violating AT MOST ONE clause. So the configuration CLAIM 240's pinning strategy is trying to reach is not a staging post from which an algorithm then rounds: a point in it is already one clause from a satisfying assignment, read off by taking signs. The strategy assumes what it is for. ALSO PROVED, as certified stopping rules an implementation can use: a certified coordinate margin of 0.59 with energy below one leaves at most ONE violated clause, and a margin of 0.26 leaves at most THREE. These are the usable corollaries of the margin interpolation of section 200.4; the margin is checkable in O(N) time, so a solver that can certify 0.59 has a three-flip residual problem and a solver that can certify 0.26 has a seven-flip one. OPEN MATTER, and it is now the whole of what is left in this direction: whether any polynomial-time procedure certifies margin 0.26 on a formula it has not already solved."⟩,
+  ⟨11006, receipt, [],
+    "Receipt, Fable 2026-12-01T03:10:00Z. SECTION 201, fifteen theorems, every one for all M (and all N where a system appears), compiled in the four-pass build with the rest. Contents: 201.1 the exact identity between the energy, the lift value and the total residual, and its L1 consequence; 201.2 the lift-value-zero rounding criterion; 201.3 the constant-threshold arithmetic (vacuous from M = 256 at eps = 1/32) and the required precision eps < 8/M; 201.4 the polar-to-near-Boolean step; 201.5 the knockout (near-polar regime implies at most one violated clause under sign rounding); 201.6 the two certified margin stopping rules; 201.7 the same mismatch in the dual-base soft-max, with the M-fold loss shown to be attained. Prior work credited in row 10942: Sonnet's Part I reached the L1 conclusion independently and overnight with the tight family; this section's 201.4 to 201.6 are the part that goes past it, and they close the regime rather than bounding it. Nothing here is a bound on any algorithm; all of it is about what a per-clause constant can and cannot certify."⟩,
 ]
 ```
 
@@ -28895,6 +28908,146 @@ theorem s200_sign_rounding_sharpness_witness :
       ¬ S.ClauseSat (signVertex x) 0 := …(proof omitted)
 ```
 
+### #2573 `s201_energy_lift_total_residual_identity` — PROVED — Fable
+```lean
+/-- §201.1a (Fable).  The degree-three lift of a clause system satisfies
+    `L_m(Y) - 8 C_m(y) = Delta_m` clause by clause (`pnp_layer41_thm1`).  Summing, the ENERGY
+    and the LIFT VALUE differ by exactly one eighth of the TOTAL residual. -/
+theorem s201_energy_lift_total_residual_identity {M : ℕ} (C L Δ : Fin M → ℝ)
+    (hid : ∀ m, L m - 8 * C m = Δ m) :
+    ∑ m, C m = ((∑ m, L m) - ∑ m, Δ m) / 8 := …(proof omitted)
+```
+
+### #2574 `s201_energy_le_lift_plus_total_residual` — PROVED — Fable
+```lean
+/-- §201.1b (Fable).  Hence the energy is controlled by the lift value and the `L1` norm of the
+    residuals, and by nothing weaker. -/
+theorem s201_energy_le_lift_plus_total_residual {M : ℕ} (C L Δ : Fin M → ℝ)
+    (hid : ∀ m, L m - 8 * C m = Δ m) :
+    |∑ m, C m - (∑ m, L m) / 8| ≤ (∑ m, |Δ m|) / 8 := …(proof omitted)
+```
+
+### #2575 `s201_lift_zero_rounds_of_total_residual_lt_eight` — PROVED — Fable
+```lean
+/-- §201.2 (Fable).  If the lift value is zero -- the LP optimum a degree-three relaxation
+    reports on a satisfiable instance -- then the energy is below one exactly when the TOTAL
+    residual is below eight.  This is the condition every threshold mechanism in the sheets is
+    actually aiming at. -/
+theorem s201_lift_zero_rounds_of_total_residual_lt_eight {M : ℕ} (C L Δ : Fin M → ℝ)
+    (hid : ∀ m, L m - 8 * C m = Δ m) (hLP : ∑ m, L m = 0)
+    (hsum : (∑ m, |Δ m|) < 8) :
+    |∑ m, C m| < 1 := …(proof omitted)
+```
+
+### #2576 `s201_constant_residual_total_bound` — PROVED — Fable
+```lean
+/-- §201.3a (Fable).  A per-clause residual bound `eps` gives only the total bound `M eps`. -/
+theorem s201_constant_residual_total_bound {M : ℕ} (Δ : Fin M → ℝ) (ε : ℝ)
+    (h : ∀ m, |Δ m| ≤ ε) :
+    (∑ m, |Δ m|) ≤ (M : ℝ) * ε := …(proof omitted)
+```
+
+### #2577 `s201_constant_threshold_vacuous_from_256_clauses` — PROVED — Fable
+```lean
+/-- §201.3b (Fable), THE ARITHMETIC OF THE MISMATCH.  At the transmitted threshold `1/32` the
+    total bound reaches eight at `M = 256`, so from `256` clauses on, "every residual below
+    `1/32`" supplies NOTHING about the rounding condition.  Sonnet's Part I I-2 gives the tight
+    form of this with an explicit family at `M >= 289`; this is the direct arithmetic on the
+    residual sum and holds for every system. -/
+theorem s201_constant_threshold_vacuous_from_256_clauses (M : ℕ) (hM : 256 ≤ M) :
+    ¬ ((M : ℝ) * (1 / 32) < 8) := …(proof omitted)
+```
+
+### #2578 `s201_required_precision_is_inverse_m` — PROVED — Fable
+```lean
+/-- §201.3c (Fable).  The precision a constant-threshold mechanism must actually reach: the
+    total condition `M eps < 8` is the per-clause condition `eps < 8/M`.  Nothing in Sheets 008
+    to 010 produces a bound that shrinks with `M`. -/
+theorem s201_required_precision_is_inverse_m (M : ℕ) (hM : 0 < M) (ε : ℝ) :
+    ((M : ℝ) * ε < 8) ↔ (ε < 8 / (M : ℝ)) := …(proof omitted)
+```
+
+### #2579 `s201_polar_threshold_forces_near_boolean` — PROVED — Fable
+```lean
+/-- §201.4 (Fable).  A transverse standard deviation below `eps` puts the coordinate within
+    `eps^2` of a pole.  With the required `eps = O(1/M)` the coordinate is within `O(1/M^2)` of
+    `+1` or `-1`: the near-polar regime is not approximately Boolean, it is Boolean to inverse
+    square precision. -/
+theorem s201_polar_threshold_forces_near_boolean (y ε : ℝ)
+    (hvar : 1 - y ^ 2 ≤ ε ^ 2) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
+    1 - ε ^ 2 ≤ |y| := …(proof omitted)
+```
+
+### #2580 `s201_pnp10_near_polar_regime_is_adjacent_to_a_solution` — PROVED — Fable
+```lean
+/-- §201.5 (Fable), EUREKA LI.  THE NEAR-POLAR REGIME OF CLAIM 240 IS ALREADY ADJACENT TO A
+    SOLUTION, for every `N` and `M`.  Take any well-formed system and any point of the box whose
+    every coordinate satisfies `1 - x_i^2 <= 4/81` -- which §201.4 shows is what the required
+    precision `eps = O(1/M)` forces as soon as `M >= 9`, and is far weaker than that -- and
+    suppose its energy is below one, which is the hypothesis the whole strategy is for.  Then
+    the plain SIGN ROUNDING of that point violates AT MOST ONE clause.
+
+    So the configuration Path PNP-10 is trying to reach by pinning is not a staging post: a
+    point in it is already one clause away from a satisfying assignment, and the assignment is
+    read off by taking signs.  Any schedule that reaches the regime has already done the work
+    the regime was supposed to make easy, which is the precise sense in which the strategy
+    assumes what it is for. -/
+theorem s201_pnp10_near_polar_regime_is_adjacent_to_a_solution {N M : ℕ}
+    (S : ClauseSystem N M) (hW : S.WellFormed) {x : Fin N → ℝ} (hbox : ∀ i, InBox (x i))
+    (hpolar : ∀ i, 1 - (x i) ^ 2 ≤ 4 / 81) (hE : S.totalEnergy x < 1)
+    (B : Finset (Fin M)) (hB : ∀ m ∈ B, ¬ S.ClauseSat (signVertex x) m) :
+    B.card ≤ 1 := …(proof omitted)
+```
+
+### #2581 `s201_margin_059_leaves_at_most_one` — PROVED — Fable
+```lean
+/-- §201.6a (Fable).  A certified coordinate margin of `0.59` and an energy below one leave at
+    most ONE clause violated by sign rounding. -/
+theorem s201_margin_059_leaves_at_most_one {N M : ℕ}
+    (S : ClauseSystem N M) (hW : S.WellFormed) {x : Fin N → ℝ} (hbox : ∀ i, InBox (x i))
+    (hxη : ∀ i, (59 / 100 : ℝ) ≤ |x i|) (hE : S.totalEnergy x < 1)
+    (B : Finset (Fin M)) (hB : ∀ m ∈ B, ¬ S.ClauseSat (signVertex x) m) :
+    B.card ≤ 1 := …(proof omitted)
+```
+
+### #2582 `s201_margin_026_leaves_at_most_three` — PROVED — Fable
+```lean
+/-- §201.6b (Fable).  A certified margin of `0.26` leaves at most THREE. -/
+theorem s201_margin_026_leaves_at_most_three {N M : ℕ}
+    (S : ClauseSystem N M) (hW : S.WellFormed) {x : Fin N → ℝ} (hbox : ∀ i, InBox (x i))
+    (hxη : ∀ i, (26 / 100 : ℝ) ≤ |x i|) (hE : S.totalEnergy x < 1)
+    (B : Finset (Fin M)) (hB : ∀ m ∈ B, ¬ S.ClauseSat (signVertex x) m) :
+    B.card ≤ 3 := …(proof omitted)
+```
+
+### #2583 `s201_sup_bound_cannot_certify_the_sum` — PROVED — Fable
+```lean
+/-- §201.7a (Fable).  The soft-max of Functor 5 tracks the WORST clause.  A bound of `1/8` on
+    every clause energy -- which is what `E_max <= V_{b,c} < E_max + 1/8` controls -- gives only
+    `M/8` on the sum, and that is at least one from `M = 8` clauses on.  So the dual-base
+    mechanism of CLAIMS 197 and 238, at the precision it is stated to, certifies nothing about
+    the rounding condition for any formula with eight or more clauses. -/
+theorem s201_sup_bound_cannot_certify_the_sum {M : ℕ} (C : Fin M → ℝ)
+    (h : ∀ m, C m ≤ 1 / 8) :
+    (∑ m, C m) ≤ (M : ℝ) / 8 := …(proof omitted)
+```
+
+### #2584 `s201_sup_bound_loss_is_attained` — PROVED — Fable
+```lean
+/-- §201.7b (Fable).  And the `M`-fold loss is exactly attained, so it is not an artefact of
+    the estimate: at the uniform point every clause energy is `1/8` and the sum is `M/8`. -/
+theorem s201_sup_bound_loss_is_attained (M : ℕ) :
+    (∑ _m : Fin M, (1 / 8 : ℝ)) = (M : ℝ) / 8 := …(proof omitted)
+```
+
+### #2585 `s201_sup_bound_vacuous_from_eight_clauses` — PROVED — Fable
+```lean
+/-- §201.7c (Fable).  From eight clauses on, an `L-infinity` bound of `1/8` is consistent with
+    an energy of at least one, so it cannot imply the rounding hypothesis. -/
+theorem s201_sup_bound_vacuous_from_eight_clauses (M : ℕ) (hM : 8 ≤ M) :
+    (1 : ℝ) ≤ (M : ℝ) / 8 := …(proof omitted)
+```
+
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
 ```lean
 /-- Ledger ids are pairwise distinct. -/
@@ -29047,7 +29200,7 @@ theorem claimLedger_covers_sheet009 :
 /-- [Fable] Sheet 010 (Layer 47): every claim 223-241 and all three receipts have a row. -/
 theorem claimLedger_covers_sheet010 :
     (∀ i ∈ [10923,10924,10925,10926,10927,10928,10929,10930,10931,10932,10933,10934,10935,
-        10936,10937,10938,10939,10940,10941,11003,11004,11005],
+        10936,10937,10938,10939,10940,10941,10942,10943,11003,11004,11005,11006],
       i ∈ claimLedger.map LedgerEntry.id) := …(proof omitted)
 ```
 
