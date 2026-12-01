@@ -90,6 +90,12 @@ for ch in chunks:
         ns.pop()
     m = decl_re.match(text)
     if m:
+        # [Fable 2026-12-01T05:50:00Z] A `private theorem` gets a mangled name and is NOT
+        # accessible from another module, so the generated registry must not cite it: the
+        # registry lives in the TailB module and TailB fails to elaborate if it does.  Codex's
+        # SparseRounding section is the first to use private lemmas in the canonical file.
+        if re.match(r"^(?:/--.*?-/\s*)?(?:open [^\n]* in\s*\n)?private\s", text, re.S):
+            continue
         name = ".".join(ns + [m.group(2)])
         # find the 'theorem' keyword position to split doc from declaration
         k = re.search(r"^(?:open [^\n]* in\s*\n)?(?:private |protected )?(theorem|lemma)\s", text, re.M)

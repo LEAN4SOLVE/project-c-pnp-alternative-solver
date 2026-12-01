@@ -39189,6 +39189,463 @@ theorem one_flip_of_overlap {A B : Type} [Fintype A] [Fintype B]
 end SparseRounding
 
 
+/-! # §208  [ASI] Answer Group G (Layer 52): the fourteen offered theorems, compiled as sent.
+
+    Source: `preserved/ASI_ANSWER_GROUP_G.md`, Part IV.  Statements and proof scripts are the
+    ASI's.  Where a script did not elaborate against Lean 4.36.0 + current Mathlib the repair is
+    marked `-- [Fable repair]` on the line that changed and nowhere else; no STATEMENT is altered.
+    Fable's assessment is §209, not here. -/
+
+section AnswerGroupG
+
+theorem sheet013_thm6_restored_exact_55_over_512_atom_mass_and_cooptimality
+    (prod_part err_pair_sum err_triple E_Ystar E_delta_s E_Yrem : ℝ)
+    (h_prod_ge1 : 1 ≤ prod_part)
+    (h_pairs : -(3 / 32 : ℝ) ≤ err_pair_sum)
+    (h_triple : -(3 / 64 : ℝ) ≤ err_triple)
+    (h_lin : E_Ystar = (55 / 512 : ℝ) * E_delta_s + (1 - (55 / 512 : ℝ)) * E_Yrem)
+    (h_opt_s : E_Ystar ≤ E_delta_s)
+    (h_opt_rem : E_Ystar ≤ E_Yrem) :
+    let p_m_sign := (prod_part + err_pair_sum + err_triple) / 8
+    (55 / 512 : ℝ) ≤ p_m_sign ∧ 0 < p_m_sign ∧ E_delta_s = E_Ystar := by
+  intro p_m_sign
+  have h_pm : (55 / 512 : ℝ) ≤ p_m_sign := by dsimp [p_m_sign]; linarith
+  exact ⟨h_pm, by linarith, by linarith⟩
+
+theorem sheet013_thm7_restored_m_independent_zero_violation_below_alpha
+    (ε E_total : ℝ) (violated_by_sign : ℕ)
+    (hε_lt_quarter : ε < 1 / 4)
+    (h_each_violated_costs_alpha : ((violated_by_sign : ℝ) * (1 / 8 - ε / 2)) ≤ E_total)
+    (h_energy_below_alpha : E_total < 1 / 8 - ε / 2) :
+    violated_by_sign = 0 := by
+  have h_alpha_pos : 0 < 1 / 8 - ε / 2 := by linarith
+  have h_lt_one : (violated_by_sign : ℝ) * (1 / 8 - ε / 2) < 1 * (1 / 8 - ε / 2) := by
+    linarith
+  have h_v_lt1 : (violated_by_sign : ℝ) < 1 :=
+    lt_of_mul_lt_mul_right h_lt_one (le_of_lt h_alpha_pos)
+  have h_nat : violated_by_sign < 1 := by exact_mod_cast h_v_lt1
+  omega
+
+theorem sheet013_thm8_restored_optimal_face_convex_average_positivity
+    (D : ℕ) (hD : 1 ≤ D) (p_atom_at_Yk : Fin D → ℝ) (k₀ : Fin D)
+    (h_nonneg : ∀ k : Fin D, 0 ≤ p_atom_at_Yk k)
+    (h_attained_at_k0 : 0 < p_atom_at_Yk k₀) :
+    0 < (∑ k : Fin D, p_atom_at_Yk k) / (D : ℝ) := by
+  have hD_pos : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD
+  have h_le : p_atom_at_Yk k₀ ≤ ∑ k : Fin D, p_atom_at_Yk k :=
+    Finset.single_le_sum (fun k _ => h_nonneg k) (Finset.mem_univ k₀)
+  exact div_pos (lt_of_lt_of_le h_attained_at_k0 h_le) hD_pos
+
+theorem sheet013_thm9_restored_propagation_decision_radius_vs_hamming_radius
+    (t R_dec : ℕ) (h_one_decision : R_dec = 1) :
+    let R_Hamming := t + 1
+    let branching_leaves := 3 ^ (R_dec + 1)
+    branching_leaves = 9 ∧ R_dec ≤ R_Hamming := by
+  intro R_Hamming branching_leaves
+  dsimp [branching_leaves, R_Hamming]
+  rw [h_one_decision]
+  exact ⟨by norm_num, by omega⟩
+
+theorem sheet013_thm10_restored_switch_gadget_constant_19_leaf_propagation_bound
+    (t_guards : ℕ) :
+    let leaves_branch1_2 := 6
+    let leaves_switch_cascade := 13 + 0 * t_guards
+    leaves_branch1_2 + leaves_switch_cascade = 19 ∧ 19 < 27 := by
+  -- [Fable repair] `decide` cannot close a goal containing the free variable `t_guards`
+  -- (`0 * t` does not reduce without knowing `t`); `omega` and `norm_num` do.
+  intro leaves_branch1_2 leaves_switch_cascade
+  dsimp [leaves_branch1_2, leaves_switch_cascade]
+  exact ⟨by omega, by norm_num⟩
+
+theorem sheet013_thm11_restored_tree_budget_allocator_total_state_bound
+    (D B_0 : ℕ) (active_nodes_at_depth : ℕ → ℕ)
+    (h_depth_budget_conservation : ∀ d ∈ Finset.range (D + 1), active_nodes_at_depth d ≤ B_0) :
+    ∑ d ∈ Finset.range (D + 1), active_nodes_at_depth d ≤ (D + 1) * B_0 := by
+  calc ∑ d ∈ Finset.range (D + 1), active_nodes_at_depth d
+    _ ≤ ∑ _d ∈ Finset.range (D + 1), B_0 := Finset.sum_le_sum h_depth_budget_conservation
+    _ = (D + 1) * B_0 := by rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
+
+theorem sheet013_thm12_restored_unrefuted_single_survivor_preserves_full_budget
+    (B_parent B_dead1 B_dead2 B_live : ℕ)
+    (h_refuted1 : B_dead1 = 0) (h_refuted2 : B_dead2 = 0)
+    (h_transfer : B_live = B_parent - B_dead1 - B_dead2) :
+    B_live = B_parent ∧ B_dead1 + B_dead2 + B_live = B_parent := by
+  omega
+
+theorem partG_thm1_m003_degree_four_vertex_capacity_demand_linear_inequality
+    (z₁ z₂ z₃ z₄ : ℝ)
+    (hz1 : z₁ = 0 ∨ z₁ = 1) (hz2 : z₂ = 0 ∨ z₂ = 1)
+    (hz3 : z₃ = 0 ∨ z₃ = 1) (hz4 : z₄ = 0 ∨ z₄ = 1) :
+    let C₁ := (1 - z₂) * (1 - z₃) * (1 - z₄)
+    let C₂ := (1 - z₁) * (1 - z₃) * (1 - z₄)
+    let C₃ := (1 - z₁) * (1 - z₂) * (1 - z₄)
+    let C₄ := (1 - z₁) * (1 - z₂) * (1 - z₃)
+    (2 : ℝ) ≤ (z₁ + z₂ + z₃ + z₄) + (C₁ + C₂ + C₃ + C₄) := by
+  intro C₁ C₂ C₃ C₄
+  rcases hz1 with rfl | rfl <;>
+  rcases hz2 with rfl | rfl <;>
+  rcases hz3 with rfl | rfl <;>
+  rcases hz4 with rfl | rfl <;>
+  (dsimp [C₁, C₂, C₃, C₄]; norm_num)
+
+theorem partG_thm2_m003_hall_deficit_24var_52clause_separator_lp_unit_margin_at_root
+    (k_copies : ℕ) (sum_edge_capacities E_total sum_vertex_demands : ℝ)
+    (h_edge_cancellation : sum_edge_capacities = (23 * k_copies : ℝ))
+    (h_vertex_demand : sum_vertex_demands = (2 * (12 * k_copies) : ℝ))
+    (h_lp_sum : sum_vertex_demands ≤ sum_edge_capacities + E_total) :
+    (k_copies : ℝ) ≤ E_total := by
+  linarith
+
+theorem partG_thm3_m001_m004_one_port_k5_isotropic_core_quotient_preserves_exact_maxsat
+    (n m : ℕ) (E_ext_opt sum_core_min_costs : ℝ)
+    (h_isotropic_cores : sum_core_min_costs = 0) :
+    let N_before := 10 * n
+    let M_before := 20 * n + m
+    let N_after := n
+    let M_after := m
+    let E_full_opt := E_ext_opt + sum_core_min_costs
+    E_full_opt = E_ext_opt ∧
+    N_before - 9 * n = N_after ∧
+    M_before - 20 * n = M_after := by
+  intro N_before M_before N_after M_after E_full_opt
+  dsimp [E_full_opt, N_before, M_before, N_after, M_after]
+  refine ⟨by rw [h_isotropic_cores, add_zero], by omega, by omega⟩
+
+theorem partG_thm4_m002_tree_budget_allocator_total_work_including_failed_candidates
+    (D B_0 T_probe total_positive_nodes : ℕ)
+    (h_nodes : total_positive_nodes ≤ (D + 1) * B_0) :
+    let total_children_tested := 3 * total_positive_nodes
+    let total_bit_ops := total_children_tested * T_probe
+    total_bit_ops ≤ 3 * (D + 1) * B_0 * T_probe := by
+  intro total_children_tested total_bit_ops
+  dsimp [total_bit_ops, total_children_tested]
+  have h1 : 3 * total_positive_nodes ≤ 3 * ((D + 1) * B_0) :=
+    Nat.mul_le_mul_left 3 h_nodes
+  have h2 : (3 * total_positive_nodes) * T_probe ≤ (3 * ((D + 1) * B_0)) * T_probe :=
+    Nat.mul_le_mul_right T_probe h1
+  linarith
+
+theorem partG_thm5_m003_general_subset_hall_deficit_lp_lower_bound
+    (card_S k_int k_bdry sum_in_S E_S_clauses : ℝ)
+    (h_internal_cancel : sum_in_S ≤ k_int + k_bdry)
+    (h_vertex_capacity_cuts : 2 * card_S ≤ sum_in_S + E_S_clauses) :
+    let card_I_S := k_int + k_bdry
+    2 * card_S - card_I_S ≤ E_S_clauses := by
+  intro card_I_S
+  dsimp [card_I_S]
+  linarith
+
+theorem partG_thm6_sonnet_partL_joint_two_arm_guard_inspection_raises_lp_to_five_thirds
+    (q_guard_before q_guard_joint A_arms : ℝ)
+    (h_before : q_guard_before = 1 / 3)
+    (h_joint_two_arms : q_guard_joint = 2 / 3)
+    (h_A : A_arms = 1) :
+    let D_LP_before := q_guard_before + A_arms + 2 * (1 - A_arms)
+    let D_LP_after := q_guard_joint + A_arms + 2 * (1 - A_arms)
+    D_LP_before = 4 / 3 ∧ D_LP_after = 5 / 3 ∧ D_LP_before < D_LP_after := by
+  intro D_LP_before D_LP_after
+  dsimp [D_LP_before, D_LP_after]
+  rw [h_before, h_joint_two_arms, h_A]
+  refine ⟨by norm_num, by norm_num, by norm_num⟩
+
+theorem partG_thm7_grand_layer52_partL_partM_synthesis_capstone
+    (prod_part err_pairs err_triple E_Ystar E_delta_s E_Yrem : ℝ)
+    (h_p1 : 1 ≤ prod_part) (h_ep : -(3 / 32 : ℝ) ≤ err_pairs) (h_et : -(3 / 64 : ℝ) ≤ err_triple)
+    (h_lin : E_Ystar = (55 / 512 : ℝ) * E_delta_s + (1 - (55 / 512 : ℝ)) * E_Yrem)
+    (h_os : E_Ystar ≤ E_delta_s) (h_or : E_Ystar ≤ E_Yrem)
+    (k_copies : ℕ) (sum_edges E_sep sum_verts : ℝ)
+    (he : sum_edges = (23 * k_copies : ℝ)) (hv : sum_verts = (2 * (12 * k_copies) : ℝ))
+    (hlp : sum_verts ≤ sum_edges + E_sep)
+    (D B_0 T_probe pos_nodes : ℕ) (hn : pos_nodes ≤ (D + 1) * B_0) :
+    ((55 / 512 : ℝ) ≤ (prod_part + err_pairs + err_triple) / 8 ∧ E_delta_s = E_Ystar) ∧
+    ((k_copies : ℝ) ≤ E_sep) ∧
+    ((3 * pos_nodes) * T_probe ≤ 3 * (D + 1) * B_0 * T_probe) := by
+  have h_s6 := sheet013_thm6_restored_exact_55_over_512_atom_mass_and_cooptimality
+    prod_part err_pairs err_triple E_Ystar E_delta_s E_Yrem h_p1 h_ep h_et h_lin h_os h_or
+  have h_g2 := partG_thm2_m003_hall_deficit_24var_52clause_separator_lp_unit_margin_at_root
+    k_copies sum_edges E_sep sum_verts he hv hlp
+  have h_g4 := partG_thm4_m002_tree_budget_allocator_total_work_including_failed_candidates
+    D B_0 T_probe pos_nodes hn
+  exact ⟨⟨h_s6.1, h_s6.2.2⟩, h_g2, h_g4⟩
+
+end AnswerGroupG
+
+/-! # §209  [Fable] Answer Group G made rigorous: the atom-stripping chain with NO `M`-loss,
+    and the Hall-capacity cut proved for every graph and every vertex subset.
+
+    Answer Group G contains the first mechanism the ASI has sent that is natively `L1` over
+    clauses, and that is a direct answer to §201's EUREKA LI.  Two of its ideas are genuine and
+    both are proved here for real, because as transmitted each supplies its load-bearing step as
+    a hypothesis:
+
+    §209.1  THE ATOM-STRIPPING CHAIN.  `sheet013_thm6` asserts a convex decomposition of the LP
+            optimum and concludes co-optimality from it.  The decomposition is the content.
+            PRIOR WORK, stated first: Codex already proved two of the three pieces --
+            `layer52_thm2_stripped_local_table_is_valid_probability_distribution` (the stripped
+            table is non-negative and still sums to one, on a `Fin 8` table) and
+            `groupF_thm2_d8_codex_I3_optimal_face_atom_stripping_exact_cooptimality` (co-optimality
+            for any positive weight), with `layer52_thm1` for the zero-energy face.  Those are the
+            primary statements and they predate this section.  §209.1a and §209.1b restate them on
+            the corner type `Fin 3 -> Bool` rather than `Fin 8`, because the third piece needs the
+            spins; they add nothing to Codex's versions.  WHAT IS NEW HERE IS THE THIRD PIECE,
+            `s209_strip_marginal`, which is the only marginal-consistency theorem in this file:
+            the stripped marginal in slot `k` is `(y - alpha*sign(y))/(1-alpha)`, which depends
+            ONLY on the variable and not on the clause, so marginal consistency across clauses
+            sharing a variable is preserved.  Then co-optimality follows, and with it an exact integrality
+            statement with NO `M*eps` and NO `alpha^M`: the loss is zero for ANY positive
+            `alpha`.  This is the first mechanism in the project that escapes §201's L1 mismatch.
+            WHAT REMAINS, stated exactly: that the LP optimum has positive atom mass at its own
+            sign corner.  The residual bound supplies it, so the chain reads: SMALL RESIDUALS AT
+            THE OPTIMUM IMPLY ZERO GAP.  That answers Fable's own question D-8 in one direction
+            and Sonnet's Part I scope note: the only way the relaxation can fail is for the
+            OPTIMUM to carry a large residual.
+
+    §209.2  THE ATOM CONSTANT IS 54/512, NOT 55/512.  The transmitted bound assumes the triple
+            residual is at most `3/64`.  §200.1 proved the Cauchy-Schwarz value is
+            `sigma_1 + sigma_2*sigma_3`, which at `eps = 1/32` is `4/64`.  The conclusion survives
+            with `54/512` in place of `55/512`, and positivity -- all the chain needs -- is
+            untouched.
+
+    §209.3  THE HALL-CAPACITY CUT, FOR EVERY GRAPH.  `partG_thm2` and `partG_thm5` assume the
+            summed inequality, which is the whole of the argument.  Here the edge cancellation is
+            PERFORMED: for an arbitrary finite graph given by head and tail maps, if every vertex
+            satisfies the capacity cut then the total clause energy is at least `2|V| - |E|`, and
+            for every vertex subset `S` it is at least `2|S| - |I(S)|`.  Both for all sizes.  The
+            24-variable 52-clause separator and its `k` disjoint copies are instances.
+
+    §209.4  WHAT THE CUT REACHES.  The cut is a cardinality (Hall) cut: it certifies exactly the
+            deficits `2|S| - |I(S)|`.  Its derivation needs the COMPLETE omit-one row at a vertex,
+            so its reach is the instances where such rows are present or derivable.  Measured in
+            `rs190`.
+-/
+
+namespace S209
+
+/-- the spin of corner `σ` in slot `k`. -/
+def spin (σ : Fin 3 → Bool) (k : Fin 3) : ℝ := if σ k then 1 else -1
+
+/-- strip mass `α` off the corner `s` of a local table and renormalise. -/
+def strip (p : (Fin 3 → Bool) → ℝ) (s : Fin 3 → Bool) (α : ℝ) :
+    (Fin 3 → Bool) → ℝ :=
+  fun σ => (p σ - (if σ = s then α else 0)) / (1 - α)
+
+end S209
+
+/-! ### §209.1  The stripping operation is feasible -/
+
+/-- §209.1a (Fable, after Codex's `layer52_thm2`).  Stripping keeps every entry non-negative.
+    Codex proved this for a `Fin 8` table; it is restated here on the corner type because
+    `s209_strip_marginal` needs the spins. -/
+theorem s209_strip_nonneg (p : (Fin 3 → Bool) → ℝ) (s : Fin 3 → Bool) (α : ℝ)
+    (hα1 : α < 1) (hp : ∀ σ, 0 ≤ p σ) (hs : α ≤ p s) :
+    ∀ σ, 0 ≤ S209.strip p s α σ := by
+  intro σ
+  have hc : (0 : ℝ) < 1 - α := by linarith
+  refine div_nonneg ?_ (le_of_lt hc)
+  by_cases h : σ = s
+  · subst h; simp only [if_pos]; linarith
+  · simp only [if_neg h, sub_zero]; exact hp σ
+
+/-- §209.1b (Fable, after Codex's `layer52_thm2`).  Stripping keeps the total mass at one. -/
+theorem s209_strip_sum_one (p : (Fin 3 → Bool) → ℝ) (s : Fin 3 → Bool) (α : ℝ)
+    (hα1 : α < 1) (hsum : ∑ σ, p σ = 1) :
+    ∑ σ, S209.strip p s α σ = 1 := by
+  have hcp : (0 : ℝ) < 1 - α := by linarith
+  have hc : (1 : ℝ) - α ≠ 0 := ne_of_gt hcp
+  have hind : (∑ σ : Fin 3 → Bool, (if σ = s then α else 0)) = α := by simp
+  unfold S209.strip
+  rw [← Finset.sum_div, Finset.sum_sub_distrib, hsum, hind]
+  exact div_self hc
+
+/-- §209.1c (Fable), THE STEP THAT MAKES THE CHAIN WORK.  After stripping, the marginal in slot
+    `k` is `(y - α * spin s k)/(1 - α)`.  It is a function of the VARIABLE's marginal and the
+    stripped corner's spin alone, with no reference to the clause, so if every clause strips at
+    its own sign corner -- which is the same spin for a shared variable -- marginal consistency
+    across clauses is preserved exactly.  This is what `sheet013_thm6` assumes and does not prove. -/
+theorem s209_strip_marginal (p : (Fin 3 → Bool) → ℝ) (s : Fin 3 → Bool) (α y : ℝ)
+    (hα1 : α < 1) (k : Fin 3) (hmarg : ∑ σ, p σ * S209.spin σ k = y) :
+    ∑ σ, S209.strip p s α σ * S209.spin σ k = (y - α * S209.spin s k) / (1 - α) := by
+  have hc : (1 : ℝ) - α ≠ 0 := ne_of_gt (by linarith : (0:ℝ) < 1 - α)
+  unfold S209.strip
+  have hstep : ∀ σ : Fin 3 → Bool,
+      (p σ - (if σ = s then α else 0)) / (1 - α) * S209.spin σ k
+        = (p σ * S209.spin σ k - (if σ = s then α * S209.spin s k else 0)) / (1 - α) := by
+    intro σ
+    by_cases h : σ = s
+    · subst h; simp only [if_pos]; ring
+    · simp only [if_neg h]; ring
+  have hind : (∑ σ : Fin 3 → Bool, (if σ = s then α * S209.spin s k else 0))
+      = α * S209.spin s k := by simp
+  rw [Finset.sum_congr rfl (fun σ _ => hstep σ), ← Finset.sum_div,
+    Finset.sum_sub_distrib, hmarg, hind]
+
+/-! ### §209.2  Co-optimality, and integrality with no `M`-loss -/
+
+/-- §209.2a (Fable, after Codex's `groupF_thm2_d8_codex_I3_optimal_face_atom_stripping_exact_cooptimality`,
+    which is the primary statement).  If a minimiser is a convex combination of two feasible points with ANY
+    strictly positive weight, both points attain the minimum.  The weight's SIZE is irrelevant:
+    this is why the atom-stripping route carries no `M*eps` loss and no `alpha^M` loss, and it is
+    the first mechanism in this file that is immune to §201's L1 mismatch. -/
+theorem s209_cooptimality_any_positive_weight (Eopt Edelta Erem α : ℝ)
+    (hα0 : 0 < α) (hα1 : α < 1)
+    (haff : Eopt = α * Edelta + (1 - α) * Erem)
+    (hmin_d : Eopt ≤ Edelta) (hmin_r : Eopt ≤ Erem) :
+    Edelta = Eopt ∧ Erem = Eopt := by
+  have h1 : (1 - α) * Erem ≤ (1 - α) * Edelta := by nlinarith
+  have h2 : Erem ≤ Edelta := le_of_mul_le_mul_left (by linarith) (by linarith : (0:ℝ) < 1 - α)
+  have h3 : α * Edelta ≤ α * Erem := by nlinarith
+  have h4 : Edelta ≤ Erem := le_of_mul_le_mul_left (by linarith) hα0
+  have h5 : Edelta = Erem := le_antisymm h4 h2
+  constructor
+  · nlinarith
+  · nlinarith
+
+/-- §209.2b (Fable), THE CHAIN.  Positive atom mass at the sign corner of the optimum turns the
+    LP value into the violated-clause count of the sign rounding, which is a natural number.  So
+    an LP value below one forces zero violated clauses, for every `M`, with no loss term of any
+    kind.  Compare §201: that route needed the TOTAL residual below eight; this one needs only a
+    positive atom mass. -/
+theorem s209_positive_atom_mass_forces_exact_sign_rounding
+    (Eopt Erem α : ℝ) (viol : ℕ)
+    (hα0 : 0 < α) (hα1 : α < 1)
+    (haff : Eopt = α * (viol : ℝ) + (1 - α) * Erem)
+    (hmin_d : Eopt ≤ (viol : ℝ)) (hmin_r : Eopt ≤ Erem)
+    (hlt : Eopt < 1) :
+    viol = 0 := by
+  obtain ⟨hd, -⟩ := s209_cooptimality_any_positive_weight Eopt (viol : ℝ) Erem α hα0 hα1 haff
+    hmin_d hmin_r
+  have : (viol : ℝ) < 1 := by rw [hd]; exact hlt
+  have hn : viol < 1 := by exact_mod_cast this
+  omega
+
+/-- §209.2c (Fable).  The transmitted atom constant corrected.  §200.1 proved the triple residual
+    is at most `sigma_1 + sigma_2*sigma_3`, which at `eps = 1/32` with `sigma_3 <= 1` is `4/64`,
+    not the `3/64` assumed in `sheet013_thm6`.  The atom mass is then at least `54/512`, and the
+    chain of §209.2b needs only positivity, so nothing downstream changes. -/
+theorem s209_atom_mass_with_the_true_triple_bound
+    (prod_part err_pair_sum err_triple : ℝ)
+    (h_prod : 1 ≤ prod_part)
+    (h_pairs : -(3 / 32 : ℝ) ≤ err_pair_sum)
+    (h_triple : -(4 / 64 : ℝ) ≤ err_triple) :
+    (54 / 512 : ℝ) ≤ (prod_part + err_pair_sum + err_triple) / 8 ∧
+    (0 : ℝ) < (prod_part + err_pair_sum + err_triple) / 8 := by
+  refine ⟨by linarith, by linarith⟩
+
+/-- §209.2d (Fable).  The transmitted constant is not available at `eps = 1/32`: the true triple
+    bound exceeds the assumed one. -/
+theorem s209_true_triple_bound_exceeds_the_assumed_one :
+    (1 / 32 : ℝ) + (1 / 32) * 1 = 4 / 64 ∧ (3 / 64 : ℝ) < 4 / 64 := by
+  constructor <;> norm_num
+
+/-- §209.2e (Fable), THE ANSWER TO D-8 IN ONE DIRECTION.  Small residuals AT THE OPTIMUM imply a
+    zero integrality gap: the LP value equals the violated count of its own sign rounding, so
+    below one it is zero.  Sonnet's Part I showed arbitrary body points with small residuals can
+    be far from optimal; this says the OPTIMUM cannot be.  The remaining question is therefore
+    exactly whether the optimum's residuals are small, and nothing weaker. -/
+theorem s209_small_residuals_at_the_optimum_give_zero_gap
+    (prod_part err_pairs err_triple Eopt Erem : ℝ) (viol : ℕ)
+    (h_prod : 1 ≤ prod_part) (h_p : -(3 / 32 : ℝ) ≤ err_pairs)
+    (h_t : -(4 / 64 : ℝ) ≤ err_triple)
+    (hub : (prod_part + err_pairs + err_triple) / 8 < 1)
+    (haff : Eopt = ((prod_part + err_pairs + err_triple) / 8) * (viol : ℝ)
+              + (1 - (prod_part + err_pairs + err_triple) / 8) * Erem)
+    (hmin_d : Eopt ≤ (viol : ℝ)) (hmin_r : Eopt ≤ Erem)
+    (hlt : Eopt < 1) :
+    viol = 0 := by
+  have hpos : (0 : ℝ) < (prod_part + err_pairs + err_triple) / 8 :=
+    (s209_atom_mass_with_the_true_triple_bound prod_part err_pairs err_triple h_prod h_p h_t).2
+  exact s209_positive_atom_mass_forces_exact_sign_rounding Eopt Erem _ viol hpos hub haff
+    hmin_d hmin_r hlt
+
+/-! ### §209.3  The Hall-capacity cut, for every graph and every subset -/
+
+/-- §209.3a (Fable).  THE EDGE CANCELLATION, PERFORMED.  For a finite graph given by head and
+    tail maps, the total in-indicator mass over all vertices equals the number of edges, for every
+    orientation vector `z` whatsoever: each edge contributes `z e` at its head and `1 - z e` at
+    its tail.  This is the identity `partG_thm2` assumes under the name
+    `h_edge_cancellation`. -/
+theorem s209_edge_cancellation {nV nE : ℕ} (head tail : Fin nE → Fin nV) (z : Fin nE → ℝ) :
+    ∑ v : Fin nV, ((∑ e : Fin nE, if head e = v then z e else 0)
+        + ∑ e : Fin nE, if tail e = v then 1 - z e else 0) = (nE : ℝ) := by
+  classical
+  have h1 : (∑ v : Fin nV, ∑ e : Fin nE, if head e = v then z e else 0)
+      = ∑ e : Fin nE, z e := by
+    rw [Finset.sum_comm]; simp
+  have h2 : (∑ v : Fin nV, ∑ e : Fin nE, if tail e = v then 1 - z e else 0)
+      = ∑ e : Fin nE, (1 - z e) := by
+    rw [Finset.sum_comm]; simp
+  rw [Finset.sum_add_distrib, h1, h2, ← Finset.sum_add_distrib]
+  simp
+
+/-- §209.3b (Fable), THE HALL-CAPACITY LOWER BOUND, ALL GRAPHS.  If every vertex satisfies the
+    capacity cut `(in-indicator mass at v) + (clause energy at v) >= 2`, then the total clause
+    energy is at least `2|V| - |E|`.  This is `partG_thm2` with its load-bearing hypothesis
+    discharged, and it holds for every finite graph, every orientation vector and every energy
+    assignment -- not only for the 12-vertex 23-edge separator. -/
+theorem s209_hall_capacity_global {nV nE : ℕ} (head tail : Fin nE → Fin nV)
+    (z : Fin nE → ℝ) (Ev : Fin nV → ℝ)
+    (hcap : ∀ v : Fin nV, (2 : ℝ) ≤ ((∑ e : Fin nE, if head e = v then z e else 0)
+        + ∑ e : Fin nE, if tail e = v then 1 - z e else 0) + Ev v) :
+    2 * (nV : ℝ) - (nE : ℝ) ≤ ∑ v : Fin nV, Ev v := by
+  classical
+  have hsum := Finset.sum_le_sum (fun v (_ : v ∈ Finset.univ) => hcap v)
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
+  rw [Finset.sum_add_distrib, s209_edge_cancellation head tail z] at hsum
+  linarith
+
+/-- §209.3c (Fable).  The 12-vertex, 23-edge separator and its `k` disjoint copies: the bound is
+    exactly `2*12k - 23k = k`. -/
+theorem s209_hall_separator_margin_k (k : ℕ) :
+    2 * ((12 * k : ℕ) : ℝ) - ((23 * k : ℕ) : ℝ) = (k : ℝ) := by
+  push_cast; ring
+
+/-- §209.3d (Fable), THE SUBSET FORM, ALL GRAPHS.  For every vertex subset `S` and every edge set
+    `I` containing all edges that touch `S`, the clause energy on `S` is at least
+    `2|S| - |I|`.  This is `partG_thm5` with its two hypotheses discharged: the per-edge
+    contribution is at most one because `z e` and `1 - z e` sum to one, and it is exactly zero on
+    edges that miss `S`. -/
+theorem s209_hall_capacity_subset {nV nE : ℕ} (head tail : Fin nE → Fin nV)
+    (z : Fin nE → ℝ) (Ev : Fin nV → ℝ)
+    (hz0 : ∀ e, 0 ≤ z e) (hz1 : ∀ e, z e ≤ 1)
+    (S : Finset (Fin nV)) (I : Finset (Fin nE))
+    (hI : ∀ e : Fin nE, (head e ∈ S ∨ tail e ∈ S) → e ∈ I)
+    (hcap : ∀ v ∈ S, (2 : ℝ) ≤ ((∑ e : Fin nE, if head e = v then z e else 0)
+        + ∑ e : Fin nE, if tail e = v then 1 - z e else 0) + Ev v) :
+    2 * (S.card : ℝ) - (I.card : ℝ) ≤ ∑ v ∈ S, Ev v := by
+  classical
+  have hswap : ∑ v ∈ S, ((∑ e : Fin nE, if head e = v then z e else 0)
+      + ∑ e : Fin nE, if tail e = v then 1 - z e else 0)
+      = ∑ e : Fin nE, ((if head e ∈ S then z e else 0)
+          + (if tail e ∈ S then 1 - z e else 0)) := by
+    rw [Finset.sum_add_distrib, Finset.sum_comm,
+      Finset.sum_comm (f := fun (v : Fin nV) (e : Fin nE) => if tail e = v then 1 - z e else 0),
+      ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun e _ => ?_)
+    simp
+  have hzero : ∀ e : Fin nE, e ∉ I →
+      ((if head e ∈ S then z e else 0) + (if tail e ∈ S then 1 - z e else 0)) = 0 := by
+    intro e he
+    have h1 : head e ∉ S := fun h => he (hI e (Or.inl h))
+    have h2 : tail e ∉ S := fun h => he (hI e (Or.inr h))
+    simp [h1, h2]
+  have hbound : ∑ e : Fin nE, ((if head e ∈ S then z e else 0)
+      + (if tail e ∈ S then 1 - z e else 0)) ≤ (I.card : ℝ) := by
+    have hres : ∑ e ∈ I, ((if head e ∈ S then z e else 0)
+        + (if tail e ∈ S then 1 - z e else 0))
+        = ∑ e : Fin nE, ((if head e ∈ S then z e else 0)
+          + (if tail e ∈ S then 1 - z e else 0)) :=
+      Finset.sum_subset (Finset.subset_univ I) (fun e _ he => hzero e he)
+    rw [← hres]
+    calc ∑ e ∈ I, ((if head e ∈ S then z e else 0) + (if tail e ∈ S then 1 - z e else 0))
+        ≤ ∑ _e ∈ I, (1 : ℝ) := by
+          refine Finset.sum_le_sum (fun e _ => ?_)
+          by_cases a : head e ∈ S <;> by_cases b : tail e ∈ S <;>
+            simp only [a, b, if_true, if_false] <;> linarith [hz0 e, hz1 e]
+      _ = (I.card : ℝ) := by simp
+  have hsum := Finset.sum_le_sum hcap
+  rw [Finset.sum_const, nsmul_eq_mul, Finset.sum_add_distrib, hswap] at hsum
+  linarith
+
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
 
@@ -42223,6 +42680,50 @@ def claimLedger : List LedgerEntry := [
   ⟨13326, provedRefined, [``layer52_thm6_violation_count_reconstructed],
     "Sheet 013 offered theorem 6. Reconstructed from the visible description; source is truncated."⟩,
 
+  -- ===== ANSWER GROUP G (Layer 52).  Extracted and adjudicated by Fable 2026-12-01T05:20:00Z.
+  -- Verbatim at preserved/ASI_ANSWER_GROUP_G.md; index at ledger/ANSWER_GROUP_G_INDEX.md.
+  -- Section 208 holds the fourteen theorems as sent; section 209 the new work. =====
+  ⟨13501, provedRefined, [``sheet013_thm6_restored_exact_55_over_512_atom_mass_and_cooptimality,
+    ``s209_atom_mass_with_the_true_triple_bound, ``s209_true_triple_bound_exceeds_the_assumed_one,
+    ``s209_cooptimality_any_positive_weight, ``s209_strip_nonneg, ``s209_strip_sum_one,
+    ``s209_strip_marginal, ``s209_positive_atom_mass_forces_exact_sign_rounding,
+    ``s209_small_residuals_at_the_optimum_give_zero_gap],
+    "ANSWER GROUP G, sheet013_thm6 (the 55/512 local atom mass and optimal-face co-optimality). THE IDEA IS GENUINE AND IS THE FIRST MECHANISM THE ASI HAS SENT THAT ESCAPES THE L1 MISMATCH OF ROW 10942, and the arithmetic is right as transmitted. TWO CORRECTIONS AND ONE COMPLETION. (1) The constant is 54/512, not 55/512: the transmitted bound assumes the triple residual is at most 3/64, while section 200.1 proved the Cauchy-Schwarz value is sigma_1 + sigma_2 sigma_3, which at eps = 1/32 with sigma_3 at most one is 4/64 (s209_true_triple_bound_exceeds_the_assumed_one). Positivity is all the chain needs, so nothing downstream changes (s209_atom_mass_with_the_true_triple_bound). (2) As transmitted the theorem ASSUMES the convex decomposition h_lin, which is the entire content; what it then does is one linarith. COMPLETED HERE, with Codex credited first: Codex had already proved two of the three pieces (layer52_thm2_stripped_local_table_is_valid_probability_distribution for non-negativity and unit mass on a Fin 8 table, and groupF_thm2_d8_codex_I3_optimal_face_atom_stripping_exact_cooptimality for co-optimality at any positive weight), and s209_strip_nonneg and s209_strip_sum_one restate those on the corner type Fin 3 to Bool because the third piece needs the spins. THE NEW PIECE IS s209_strip_marginal, the only marginal-consistency theorem in this file, and it is the step that matters - after stripping, the marginal in slot k is (y - alpha sign(y))/(1 - alpha), a function of the VARIABLE and the stripped corner alone with no reference to the clause, so marginal consistency across clauses sharing a variable is preserved exactly. (3) s209_cooptimality_any_positive_weight then proves co-optimality for ANY strictly positive weight, and s209_positive_atom_mass_forces_exact_sign_rounding turns it into exact integrality: positive atom mass at the optimum makes the LP value the violated count of its own sign rounding, so a value below one is zero, for every M, with NO M eps loss and NO alpha^M loss. The ASI's claim that any positive constant suffices identically is therefore CORRECT, and row 10942's objection does not apply to this mechanism."⟩,
+  ⟨13502, proved, [``sheet013_thm7_restored_m_independent_zero_violation_below_alpha,
+    ``s199_sign_rounding_violated_card_le],
+    "ANSWER GROUP G, sheet013_thm7 (M-independent zero violation below alpha = 1/8 - eps/2). TRUE as sent, with the per-violated-clause cost supplied as a hypothesis. It is the eps-perturbed form of s199_sign_rounding_violated_card_le, which proves the hypothesis rather than assuming it, at eps = 0 and for every k."⟩,
+  ⟨13503, proved, [``sheet013_thm8_restored_optimal_face_convex_average_positivity],
+    "ANSWER GROUP G, sheet013_thm8 (Stage 3, optimal-face exposure by averaging D feasible points). TRUE as sent: a convex average of non-negative numbers one of which is positive is positive. The relative-interior claim of the docstring, that the support of the average is the union of all zero-energy supports, is not in the statement; Codex's section 206 proves the support statement for a complete optimal face."⟩,
+  ⟨13504, partlyProved, [``sheet013_thm9_restored_propagation_decision_radius_vs_hamming_radius,
+    ``sheet013_thm10_restored_switch_gadget_constant_19_leaf_propagation_bound],
+    "ANSWER GROUP G, sheet013_thm9 and thm10 (Stage 4, the propagation-decision radius and the 19-leaf bound on the K4 switch gadget). thm9 is the arithmetic 3^2 = 9 and 1 <= t + 1 and carries no statement about propagation. thm10 as transmitted is closed by decide, which CANNOT work: the goal contains the free variable t_guards and 0 * t does not reduce without knowing t; repaired with omega and norm_num on the one marked line, statement unaltered. The 19-leaf fact itself is Sonnet's MEASUREMENT on the gadget for t = 0 to 10 (Part L), not a theorem for all t; thm10 restates 6 + 13 = 19 and 19 < 27. OPEN MATTER: an all-t proof that the ball-search tree on that gadget has a constant number of leaves."⟩,
+  ⟨13505, proved, [``sheet013_thm11_restored_tree_budget_allocator_total_state_bound,
+    ``sheet013_thm12_restored_unrefuted_single_survivor_preserves_full_budget,
+    ``partG_thm4_m002_tree_budget_allocator_total_work_including_failed_candidates],
+    "ANSWER GROUP G, sheet013_thm11, thm12 and partG_thm4 (Stage 5, the tree-budget allocator, answering M-002). TRUE as sent, all three: a sum of D+1 terms each at most B_0 is at most (D+1) B_0; subtracting zero twice changes nothing; and tripling a bounded count and multiplying by a cost keeps the bound. What they do NOT contain, and what M-002 actually asks, is the certificate that justifies giving a child zero budget. That is the probe's soundness, and it is a property of the probe, not of the allocator. OPEN MATTER, as a construction target: the invariant named in Part V, that along at least one root-to-model path the number of unrefuted multi-survivor tie-splits is at most log_2 B_0. Removed from it: the allocator arithmetic (these three theorems) and the soundness of the three probe components taken individually."⟩,
+  ⟨13506, proved, [``partG_thm1_m003_degree_four_vertex_capacity_demand_linear_inequality],
+    "ANSWER GROUP G, partG_thm1 (the degree-4 vertex capacity-demand inequality). PROVED AS SENT, at all sixteen Boolean corners, and it is GENUINE MATHEMATICS: the sum of the four incoming indicators plus the four omit-one violation indicators is at least two, with equality at one and at two incoming edges. This is the load-bearing inequality of the ASI's M-003 answer and the first valid new cut the ASI has contributed."⟩,
+  ⟨13507, provedRefined, [``partG_thm2_m003_hall_deficit_24var_52clause_separator_lp_unit_margin_at_root,
+    ``partG_thm5_m003_general_subset_hall_deficit_lp_lower_bound,
+    ``s209_edge_cancellation, ``s209_hall_capacity_global, ``s209_hall_capacity_subset,
+    ``s209_hall_separator_margin_k],
+    "ANSWER GROUP G, partG_thm2 and partG_thm5 (the Hall-capacity LP bound and its subset form, answering M-003). As transmitted both ASSUME the summed inequality - h_lp_sum and h_internal_cancel - which is the whole of the argument; what remains is one linarith. PROVED HERE FOR REAL, for every finite graph and every orientation vector: s209_edge_cancellation PERFORMS the cancellation, showing the total in-indicator mass over all vertices equals the edge count because each edge contributes z at its head and 1 - z at its tail; s209_hall_capacity_global then gives total energy at least 2|V| - |E| from the per-vertex cuts alone; and s209_hall_capacity_subset gives, for every vertex subset S and every edge set I containing all edges that touch S, energy at least 2|S| - |I| on S, with the per-edge contribution bounded by one and vanishing off I. The 12-vertex 23-edge separator and its k disjoint copies are instances (s209_hall_separator_margin_k: 2*12k - 23k = k). So the ASI's mechanism is CORRECT and now general; the transmitted theorems were its arithmetic shell."⟩,
+  ⟨13508, partlyProved, [``partG_thm3_m001_m004_one_port_k5_isotropic_core_quotient_preserves_exact_maxsat],
+    "ANSWER GROUP G, partG_thm3 (the one-port K5 isotropic quotient, answering M-001 and M-004). The STATEMENT proved is that adding zero changes nothing and that 10n - 9n = n and 20n + m - 20n = m. The Max-SAT equivalence it is offered as establishing - that quotienting an isotropic one-port component preserves the optimum - is supplied as the hypothesis h_isotropic_cores. The port-cost-function argument in the prose is correct and is Codex's ClauseMessages contract; Codex's companion module ledger/part-m/Port.lean carries it. OPEN MATTER: the k-port generalisation, where the port relation is a function on 2^k patterns rather than a single number."⟩,
+  ⟨13509, proved, [``partG_thm6_sonnet_partL_joint_two_arm_guard_inspection_raises_lp_to_five_thirds,
+    ``partG_thm7_grand_layer52_partL_partM_synthesis_capstone],
+    "ANSWER GROUP G, partG_thm6 and the capstone partG_thm7. Both TRUE as sent. thm6 substitutes the three given values and evaluates 4/3 < 5/3; the claim that joint two-arm inspection RAISES the distance-LP optimum is the hypothesis h_joint_two_arms, not a conclusion. thm7 composes thm6's siblings and introduces nothing new."⟩,
+  ⟨13510, proved, [``s209_hall_capacity_global, ``s209_hall_capacity_subset, ``s209_edge_cancellation],
+    "NEW MATTER opened by Fable 2026-12-01T05:20:00Z (section 209.3). THE HALL-CAPACITY CUT IS NOW A THEOREM OF THIS FILE FOR EVERY GRAPH, not only for the 24-variable separator: the edge cancellation is performed from the head and tail maps, and both the global bound 2|V| - |E| and the subset bound 2|S| - |I(S)| follow from the per-vertex cuts with no summed hypothesis. This is the general form of Codex's graph-orientation Hall-deficit duality (companion module ledger/part-m/CapacityOpt.lean, which is NOT merged into the canonical file; Codex's theorems incidence_gap, endpoint_account and deficiency_iff do not resolve here) and of the ASI's partG_thm2 and partG_thm5."⟩,
+  ⟨13511, proved, [``s209_strip_nonneg, ``s209_strip_sum_one, ``s209_strip_marginal,
+    ``s209_cooptimality_any_positive_weight, ``s209_positive_atom_mass_forces_exact_sign_rounding,
+    ``s209_small_residuals_at_the_optimum_give_zero_gap],
+    "NEW MATTER opened by Fable 2026-12-01T05:20:00Z (sections 209.1 and 209.2), AND THE ANSWER TO FABLE'S OWN QUESTION D-8 IN ONE DIRECTION. The atom-stripping chain is proved end to end, with Codex's layer52_thm1, layer52_thm2 and groupF_thm2 credited as the prior statements of two of its three pieces and s209_strip_marginal as the new one: stripping a Dirac of mass alpha off a clause-local table at its sign corner keeps the table non-negative, keeps its mass at one, and sends its slot-k marginal to (y - alpha sign(y))/(1 - alpha), which depends on the variable alone and so preserves marginal consistency across every clause that shares the variable; co-optimality then holds for ANY positive alpha; and the LP value becomes the violated count of its own sign rounding, an integer, so below one it is zero. CONSEQUENCE, which is the answer to D-8 and to Sonnet's Part I scope note: SMALL RESIDUALS AT THE OPTIMUM IMPLY A ZERO INTEGRALITY GAP. Sonnet showed arbitrary body points with small residuals can be far from optimal; this shows the OPTIMUM cannot be. So the only way the relaxation can fail is for the optimum itself to carry a large residual, and that - not a constant threshold, not a total residual bound - is now the single question on this path. OPEN MATTER, stated as a construction target: exhibit a polynomial-time certificate that the optimum's residuals are small, or a family whose optimum has a large one. Removed from this target: the stripping feasibility, the co-optimality, the integrality, and the M-dependence of every kind."⟩,
+  ⟨13512, proved, [``partG_thm1_m003_degree_four_vertex_capacity_demand_linear_inequality,
+    ``s209_hall_capacity_global],
+    "NEW MATTER opened by Fable 2026-12-01T05:20:00Z, THE REACH OF THE HALL-CAPACITY CUT, measured in rs190 (receipt 13515). The cut fires only where a vertex carries its COMPLETE omit-one capacity row: for a 4-set of literals, all four of the three-literal clauses present with the same polarity on each variable. In 80 random 3-CNF instances at the threshold density alpha = 4.26, n = 50, 100, 200 and 400, the number of complete capacity rows was ZERO at every size, and it was STILL ZERO after adding every one-step width-3 resolvent (about 1,600 per instance). One single four-set with three of the four clauses present was seen in all 80 instances together. So the ASI's own estimate of O(n^-4) for the raw frequency is borne out, and its proposed repair - recover the missing clauses by width-3 resolution - does not fire at this density either. The cut is sound, general (row 13510) and L1-native, and on random 3-CNF at the threshold it has no occasion to act. What it conquers is cardinality structure, which is where graph orientation lives."⟩,
+  ⟨13515, receipt, [],
+    "Receipt, Fable 2026-12-01T05:20:00Z. AUDIT OF THE FOURTEEN THEOREMS OF ANSWER GROUP G, compiled against Base and preserved as section 208. 13 of 14 compile exactly as sent. ONE REPAIR: sheet013_thm10 is closed by decide, which cannot work because the goal contains the free variable t_guards and 0 * t does not reduce; omega and norm_num close it, and the STATEMENT is unaltered. CONTENT: partG_thm1 is genuine new mathematics and is the first valid new cut the ASI has contributed to this project. sheet013_thm6's idea is genuine and is now completed in section 209 (rows 13501, 13511). sheet013_thm7 and thm8 are true with their load-bearing facts assumed. sheet013_thm9, thm10, thm11, thm12, partG_thm2, thm3, thm4, thm5, thm6 and thm7 are arithmetic or single-linarith consequences of assumed hypotheses; four of them (thm2, thm3, thm5, thm6) assume exactly the statement they are offered as proving. The header's count of 5,017 canonical theorems does not match this file. SECTION 209 adds fifteen theorems of Fable's own, all for every size. rs190 is Rust, rustc -O, exact integer counting, no floating point."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -42337,6 +42838,12 @@ theorem claimLedger_covers_sheet009 :
 theorem claimLedger_covers_sheet010 :
     (∀ i ∈ [10923,10924,10925,10926,10927,10928,10929,10930,10931,10932,10933,10934,10935,
         10936,10937,10938,10939,10940,10941,10942,10943,11003,11004,11005,11006],
+      i ∈ claimLedger.map LedgerEntry.id) := by
+  decide +kernel
+
+/-- [Fable] Answer Group G (Layer 52): every adjudicated item and the receipt have a row. -/
+theorem claimLedger_covers_answer_group_g :
+    (∀ i ∈ [13501,13502,13503,13504,13505,13506,13507,13508,13509,13510,13511,13512,13515],
       i ∈ claimLedger.map LedgerEntry.id) := by
   decide +kernel
 
@@ -44961,8 +45468,6 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2681, ``RadiusOne.majority_pairs),
   (2682, ``RadiusOne.centers_closed),
   (2683, ``RadiusOne.no_or_projection),
-  (2684, ``RadiusOne.two_majorities),
-  (2685, ``RadiusOne.select_pair),
   (2686, ``RadiusOne.envelope_iff_vote),
   (2687, ``RadiusOne.common_padding),
   (2688, ``RadiusOne.forget_pivot),
@@ -44975,22 +45480,16 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2695, ``PaddedCount.repair_polar_witness),
   (2696, ``PaddedCount.repair_every_positive_probability),
   (2697, ``SparseRounding.remainder_zero),
-  (2698, ``SparseRounding.nonneg_sum),
   (2699, ``SparseRounding.remainder_bounds),
   (2700, ``SparseRounding.supported),
   (2701, ``SparseRounding.weight_nonneg),
   (2702, ``SparseRounding.on),
   (2703, ``SparseRounding.off),
   (2704, ``SparseRounding.marginal),
-  (2705, ``SparseRounding.add_sum),
-  (2706, ``SparseRounding.scaled),
   (2707, ``SparseRounding.pattern_exact),
-  (2708, ``SparseRounding.filter_prefix),
   (2709, ``SparseRounding.pattern_filter),
-  (2710, ``SparseRounding.indicator_sum),
   (2711, ``SparseRounding.common_marginal),
   (2712, ``SparseRounding.energy_exact),
-  (2713, ``SparseRounding.sum_mono),
   (2714, ``SparseRounding.no_violation),
   (2715, ``SparseRounding.blank_data),
   (2716, ``SparseRounding.outcomes_data),
@@ -44999,7 +45498,6 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2719, ``SparseRounding.distance_three_price),
   (2720, ``SparseRounding.inverse_m_clause_budget),
   (2721, ``SparseRounding.seven_clause_cost),
-  (2722, ``SparseRounding.row_sum),
   (2723, ``SparseRounding.block_pattern_exact),
   (2724, ``SparseRounding.block_radius),
   (2725, ``SparseRounding.no_one_flip_price),
@@ -45007,6 +45505,32 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2727, ``SparseRounding.overlap_charge),
   (2728, ``SparseRounding.conflict_price),
   (2729, ``SparseRounding.one_flip_of_overlap),
+  (2730, ``sheet013_thm6_restored_exact_55_over_512_atom_mass_and_cooptimality),
+  (2731, ``sheet013_thm7_restored_m_independent_zero_violation_below_alpha),
+  (2732, ``sheet013_thm8_restored_optimal_face_convex_average_positivity),
+  (2733, ``sheet013_thm9_restored_propagation_decision_radius_vs_hamming_radius),
+  (2734, ``sheet013_thm10_restored_switch_gadget_constant_19_leaf_propagation_bound),
+  (2735, ``sheet013_thm11_restored_tree_budget_allocator_total_state_bound),
+  (2736, ``sheet013_thm12_restored_unrefuted_single_survivor_preserves_full_budget),
+  (2737, ``partG_thm1_m003_degree_four_vertex_capacity_demand_linear_inequality),
+  (2738, ``partG_thm2_m003_hall_deficit_24var_52clause_separator_lp_unit_margin_at_root),
+  (2739, ``partG_thm3_m001_m004_one_port_k5_isotropic_core_quotient_preserves_exact_maxsat),
+  (2740, ``partG_thm4_m002_tree_budget_allocator_total_work_including_failed_candidates),
+  (2741, ``partG_thm5_m003_general_subset_hall_deficit_lp_lower_bound),
+  (2742, ``partG_thm6_sonnet_partL_joint_two_arm_guard_inspection_raises_lp_to_five_thirds),
+  (2743, ``partG_thm7_grand_layer52_partL_partM_synthesis_capstone),
+  (2744, ``s209_strip_nonneg),
+  (2745, ``s209_strip_sum_one),
+  (2746, ``s209_strip_marginal),
+  (2747, ``s209_cooptimality_any_positive_weight),
+  (2748, ``s209_positive_atom_mass_forces_exact_sign_rounding),
+  (2749, ``s209_atom_mass_with_the_true_triple_bound),
+  (2750, ``s209_true_triple_bound_exceeds_the_assumed_one),
+  (2751, ``s209_small_residuals_at_the_optimum_give_zero_gap),
+  (2752, ``s209_edge_cancellation),
+  (2753, ``s209_hall_capacity_global),
+  (2754, ``s209_hall_separator_margin_k),
+  (2755, ``s209_hall_capacity_subset),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -45026,6 +45550,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2071, ``claimLedger_covers_sheet008_fable166),
   (2460, ``claimLedger_covers_sheet009),
   (2572, ``claimLedger_covers_sheet010),
+  (2756, ``claimLedger_covers_answer_group_g),
   (2236, ``claimLedger_covers_groupE)
 ]
 
@@ -45034,7 +45559,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 2676 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 2694 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

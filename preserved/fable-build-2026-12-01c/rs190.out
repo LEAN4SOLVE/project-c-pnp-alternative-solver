@@ -1,0 +1,10 @@
+rs190  Fable 2026-12-01T05:10:00Z  alpha=4.26  instances per n = 20
+    n     m   rows_raw  rows_3of4  w3_resolvents  rows_after_res
+   50   213          0          0           1630               0
+  100   426          0          1           1588               0
+  200   852          0          0           1642               0
+  400  1704          0          0           1611               0
+# rows_raw       : complete omit-one capacity rows in the raw formula (summed over 20 instances)
+# rows_3of4      : 4-literal sets with exactly three of the four omit-one clauses present
+# w3_resolvents  : distinct width-3 resolvents derivable in ONE step
+# rows_after_res : complete rows after adding all one-step width-3 resolvents

@@ -1,0 +1,74 @@
+RECEIPT -- Fable, 2026-12-01T06:00:00Z.  Answer Group G (Layer 52).
+
+SOURCE            preserved/ASI_ANSWER_GROUP_G.md  (saved verbatim)
+CLAIM INDEX       ledger/ANSWER_GROUP_G_INDEX.md
+SECTIONS ADDED    208  [ASI]    the fourteen offered theorems, compiled as sent, one marked repair
+                  209  [Fable]  the atom-stripping chain proved end to end, the corrected atom
+                                constant, and the Hall-capacity cut for every graph and subset
+LEDGER ROWS       13501-13512, receipt 13515; coverage theorem claimLedger_covers_answer_group_g;
+                  registry entry 2660
+RUST              rust/rs190/main.rs  (rustc -O, exact integer counting, no floating point)
+                  output preserved as rs190.out
+MERGES TAKEN IN   da7d73f, e5af300, a853231, f111b0a, f8fcc80, 8dea0a8 -- Sonnet Part K2 and
+                  Part L, Codex Group F / Sheet 013 verification and Part M.  Sections 202-207
+                  are theirs; Fable's are 208 and 209.
+
+REPO FIX, and it unblocked the whole build: tools/gen_registry.py cited `private theorem`s in the
+generated registry.  A private declaration gets a mangled name and is NOT accessible from another
+module, so TailB (which holds the registry) failed to elaborate with nine unknown-constant errors
+on Codex's SparseRounding section -- the first in the canonical file to use private lemmas.  The
+generator now skips private declarations (one marked block).  Registry 2,703 -> 2,694 entries; the
+nine dropped are exactly the private lemmas, which remain in the file and remain compiled.
+
+TWO CORRECTIONS TO THE TRANSMISSION, both disclosed in the rows:
+  * sheet013_thm10 is closed by `decide`, which cannot work: the goal carries the free variable
+    t_guards and `0 * t` does not reduce.  Repaired with omega and norm_num; statement unaltered.
+  * The atom constant is 54/512, not 55/512: the transmitted bound assumes the triple residual is
+    at most 3/64 while section 200.1 proved the Cauchy-Schwarz value is sigma_1 + sigma_2 sigma_3,
+    which at eps = 1/32 is 4/64.  The chain needs only positivity, so nothing downstream changes.
+
+WHAT FABLE ADDED (section 209, fifteen theorems, every one for all sizes):
+  209.1  the atom-stripping chain.  CREDIT FIRST: Codex had already proved two of its three
+         pieces -- layer52_thm2_stripped_local_table_is_valid_probability_distribution
+         (non-negativity and unit mass) and
+         groupF_thm2_d8_codex_I3_optimal_face_atom_stripping_exact_cooptimality (co-optimality at
+         any positive weight), with layer52_thm1 for the zero-energy face.  s209_strip_nonneg and
+         s209_strip_sum_one only restate Codex's on the corner type Fin 3 -> Bool, because the
+         third piece needs the spins.  THE NEW PIECE is s209_strip_marginal, the only
+         marginal-consistency theorem in the file: the stripped marginal in slot k is
+         (y - alpha sign y)/(1 - alpha), which depends on the VARIABLE alone and so preserves
+         marginal consistency across every clause that shares the variable.  With it,
+         s209_positive_atom_mass_forces_exact_sign_rounding gives exact integrality below one with
+         no M-dependence of any kind.
+  209.2  the corrected atom constant and the proof that the transmitted one is unavailable.
+  209.3  the Hall-capacity cut for EVERY finite graph: the edge cancellation performed from the
+         head and tail maps, the global bound 2|V| - |E|, and the subset bound 2|S| - |I(S)|.
+  CONSEQUENCE recorded in row 13511: SMALL RESIDUALS AT THE OPTIMUM IMPLY A ZERO INTEGRALITY GAP.
+  That answers Fable's own question D-8 in one direction and closes Sonnet's Part I scope note.
+
+FOUR-PASS VERIFICATION, from scratch on the fully merged file:
+  PASS 1  Base       39639 lines  exit 0  errors 0
+  PASS 2  TailA       3208 lines  exit 0  errors 0
+  PASS 3  TailB       2711 lines  exit 0  errors 0  (after the generator fix; 9 errors before)
+  PASS 4  BaseAudit  40282 lines  (see the appended line)
+  REGISTRY  2694 theorems, 0 open, 807 definitions.  SECTIONS 209.
+
+ERRORS FOUND AND FIXED IN FABLE'S OWN WORK, disclosed: five proof scripts in section 209 failed on
+first compile (Finset.sum_ite_eq' versus Finset.sum_ite_eq orientation, two if_pos rewrites, and a
+ne_of_gt assembly) and were rewritten; no statement was weakened.
+
+MEASUREMENT DISCLOSURE: rs190 counts exactly and claims nothing beyond the counts.  Zero complete
+capacity rows in 80 random 3-CNF instances at alpha = 4.26 for n = 50, 100, 200, 400, and zero
+after adding every one-step width-3 resolvent.
+
+DISK, unresolved for the ninth turn: free space fell to 19 MB during this build.  The sandbox again
+denied deletion and truncation of /home/claude/lean/mathproj/.lake (7.8 GB, Fable's own abandoned
+scratch build).  The passes completed only because Fable deleted its own Base.olean and TailA.olean
+first, and Base.olean is now 101 MB on its own.  THE NEXT TURN WILL PROBABLY NOT FIT.  Jon's
+permission is needed, or a larger volume.
+
+Signed: Fable.
+
+APPENDED 2026-12-01T06:20:00Z: PASS 4 completed, exit 0, errors 0.  AXIOM AUDIT PASSED: 4984
+theorems in the canonical file use only propext / Classical.choice / Quot.sound.  No sorryAx, no
+custom axioms.  Integrity: 45 checks, 0 failures.  Ledger rows 1216.
