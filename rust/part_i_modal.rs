@@ -70,7 +70,120 @@ fn check_ternary_relations() {
     println!("All 256 ternary supports: one majority step equals the binary envelope. 116 only majority-closed, 2 only affine, 50 both, 88 neither (empty allowed vacuously).");
 }
 
+fn sparse_weights(numerators: &[i64], denominator: i64, degree: u32) -> Vec<i64> {
+    // Moments and atoms share the denominator denominator^degree.
+    let mut weights = vec![0; 1 << numerators.len()];
+    for k in (0..=degree).rev() {
+        for mask in 0usize..weights.len() {
+            if mask.count_ones() != k { continue; }
+            let mut moment = denominator.pow(degree - k);
+            for (i, &p) in numerators.iter().enumerate() {
+                if mask & (1 << i) != 0 { moment *= p; }
+            }
+            let larger: i64 = weights.iter().enumerate()
+                .filter(|(s, _)| *s != mask && *s & mask == mask)
+                .map(|(_, &value)| value).sum();
+            weights[mask] = moment - larger;
+        }
+    }
+    weights
+}
+
+fn check_sparse_rounding() {
+    let mut cases = 0;
+    let mut cylinder_count = 0;
+    for n in 3..=9 {
+        for seed in 0..12 {
+            let numerator: Vec<i64> = (0..n).map(|i| (i * 7 + seed * 5) as i64 % 9).collect();
+            let den = numerator.iter().sum::<i64>().max(1) + (seed % 2) as i64;
+            for degree in 1..=4u32.min(n as u32) {
+                let weights = sparse_weights(&numerator, den, degree);
+                assert!(weights.iter().all(|&w| w >= 0));
+                assert_eq!(weights.iter().sum::<i64>(), den.pow(degree));
+                for scope in 0usize..(1 << n) {
+                    if scope.count_ones() > degree { continue; }
+                    let mut sub = scope;
+                    loop {
+                        let actual: i64 = weights.iter().enumerate()
+                            .filter(|(s, _)| *s & scope == sub).map(|(_, &w)| w).sum();
+                        let mut expected = den.pow(degree - scope.count_ones());
+                        for (i, &u) in numerator.iter().enumerate() {
+                            if scope & (1 << i) != 0 {
+                                expected *= if sub & (1 << i) != 0 { u } else { den - u };
+                            }
+                        }
+                        assert_eq!(actual, expected);
+                        cylinder_count += 1;
+                        if sub == 0 { break; }
+                        sub = (sub - 1) & scope;
+                    }
+                }
+                cases += 1;
+            }
+        }
+    }
+    // Uniform p=1/5 on eight variables: the degree-three inverse has a negative pair atom.
+    assert!(sparse_weights(&[1; 8], 5, 3)[3] < 0);
+    // Seven strict clauses enforce a=b=c=true with cost exactly 1-a*b*c.
+    let mut nearest = 7;
+    for x in 0u32..64 {
+        let b = |i: u32| (x >> i) & 1 == 1;
+        let (a, u, v, t, y, z) = (b(0),b(1),b(2),b(3),b(4),b(5));
+        let clauses = [a||u||v,a||u||!v,a||!u||v,a||!u||!v,
+                       !a||y||t,!a||y||!t,!a||!y||z];
+        let cost = clauses.iter().filter(|&&sat| !sat).count();
+        assert_eq!(cost, usize::from(!(a && y && z)));
+        if cost == 0 { nearest = nearest.min(x.count_ones()); }
+    }
+    assert_eq!(nearest, 3);
+    println!("Sparse rounding: {cases} exact input/degree cases, {cylinder_count} cylinder probabilities, degree 1..4, all matched. Seven-clause witness has nearest distance 3 and energy 1-q^3.");
+}
+
+
+// Form a product of two differently biased sparse laws. Check signed cylinders
+// directly on the joint distribution, including scopes crossing the partition.
+fn check_grouped_rounding() {
+    let parameters = [2i64, 3, 1, 2, 3, 1, 2, 1];
+    let denominator = 8i64;
+    let mut cylinders = 0;
+    for degree in 1..=3u32 {
+        let left = sparse_weights(&parameters[..4], denominator, degree);
+        let right = sparse_weights(&parameters[4..], denominator, degree);
+        let joint: Vec<i64> = (0usize..256)
+            .map(|mask| left[mask & 15] * right[mask >> 4])
+            .collect();
+        assert!(joint.iter().all(|&w| w >= 0));
+        assert!(joint.iter().enumerate().all(|(mask, &w)|
+            w == 0 || mask.count_ones() <= 2 * degree));
+        assert_eq!(joint.iter().sum::<i64>(), denominator.pow(2*degree));
+        for scope in 0usize..256 {
+            if (scope & 15).count_ones() > degree || (scope >> 4).count_ones() > degree {
+                continue;
+            }
+            let mut required = scope;
+            loop {
+                let observed: i64 = joint.iter().enumerate()
+                    .filter(|(mask, _)| mask & scope == required)
+                    .map(|(_, &w)| w).sum();
+                let mut expected = denominator.pow(2 * degree - scope.count_ones());
+                for (i, &p) in parameters.iter().enumerate() {
+                    if scope & (1 << i) != 0 {
+                        expected *= if required & (1 << i) == 0 { denominator - p } else { p };
+                    }
+                }
+                assert_eq!(observed, expected);
+                cylinders += 1;
+                if required == 0 { break; }
+                required = (required - 1) & scope;
+            }
+        }
+    }
+    println!("Grouped sparse rounding: {cylinders} exact cross-group cylinder tests, 3 degrees, total minority mass 15/8.");
+}
+
 fn main() {
+    check_grouped_rounding();
+    check_sparse_rounding();
     check_ternary_relations();
     let mut counts = [0; 3];
     for d in 1..=16 { enumerate(0, d, d, &mut [0;8], &mut counts); }

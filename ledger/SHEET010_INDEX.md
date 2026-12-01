@@ -20,10 +20,10 @@ the ledger row; nothing is called false here without a Lean theorem proving the 
 | 234 | 10934 | provedRefined | Bookkeeping proved; the sparse no-hub case is still open (Landing Port X₁). |
 | 235 | 10935 | proved | The repository version (all N, minimum attained) is stronger than the transmitted one-variable case. |
 | 236 | 10936 | partlyProved | **Compression now proved for every N ≥ 4**, not only N = 8 (§199.4a). "Completely specified" is open. |
-| 237 | 10937 | partlyProved | Pair covariance misses independent pure-triple signals. With all four residuals below 1/4 at a **base table-LP optimizer**, rounding is exact (§201). Arbitrary points and added global cuts have different answers. Uniform selection and pinning remain open. |
+| 237 | 10937 | partlyProved | Pair covariance misses independent pure-triple signals. With all four residuals below 1/4 at a **base table-LP optimizer**, rounding is exact (§202). Arbitrary points and added global cuts have different answers. Uniform selection and pinning remain open. |
 | 238 | 10938 | partlyProved | Conduit half proved; focusing half open, and §199.6 quantifies why: low energy forces the point to the Boolean boundary. |
 | 239 | 10939 | provedRefined | **The Ultimate Root is true, and was already proved here** (`headline_gap_one`), and **false without distinctness** (`eureka_repeated_variable_counterexample`). New: its witness is an assignment up to **seven** clauses (§199.5c). |
-| 240 | 10940 | proved | On normalized nonnegative local spin tables, two polar standard deviations ≤ε give a sum ≤5ε² over all four residuals (§202). At the original 1/32 this is 5/1024. The 129/1024 in §200 is a valid loose upper bound. |
+| 240 | 10940 | proved | On normalized nonnegative local spin tables, two polar standard deviations ≤ε give a sum ≤5ε² over all four residuals (§203). At the original 1/32 this is 5/1024. The 129/1024 in §200 is a valid loose upper bound. |
 | 241 | 10941 | partlyProved | The scalar dichotomy holds. Genuine pure-triple dependence can have zero pair covariance. A worst-case progress rule after a pure-triple obstruction is missing. |
 | — | 11003 | receipt | Audit of the twenty theorems: All 20 original types checked. All 20 original proofs compiled unchanged in the Part I replay. Earlier canonical edits to proofs 11 and 13 were unnecessary under the pinned toolchain. |
 | — | 11004 | receipt | The ten new results of §199 and §200. |
@@ -38,9 +38,11 @@ turns. What is new is its price, proved in §199.5c for every N and M:
 
 At `k = 7` — that is, at `E(x) < 1`, exactly the witness the root identity asks for — the box point
 already determines an assignment satisfying all but at most seven clauses, a constant with no `N`
-or `M` in it. The box point also supports deterministic conditional-expectation decoding. Retaining only its sign violation count loses information: §203 reduces arbitrary strict SAT to a supplied vertex violating exactly one clause.
+or `M` in it. The box point also supports deterministic conditional-expectation decoding. Retaining only its sign violation count loses information: §204 reduces arbitrary strict SAT to a supplied vertex violating exactly one clause.
 rs189 then measures what happens when one tries to find that witness by the natural method, and
 from `n = 64` upward projected gradient descent fails on instances WalkSAT solves, converging to
 cube corners in every run.
 
 [Part I packet, independent LP checks and new questions](part-i/codex/ASI_PACKET.md) · [Source-exact claim occurrences](claims_verbatim_010.tsv)
+
+Fable’s concurrent §201 adds rows 10942–10943 and receipt 11006. The scalar total-error estimate and the 0.59/0.26 sign margins hold under their stated hypotheses. The base-LP support result uses additional local probability structure. See the Part I packet for the D-1–D-12 reconciliation.

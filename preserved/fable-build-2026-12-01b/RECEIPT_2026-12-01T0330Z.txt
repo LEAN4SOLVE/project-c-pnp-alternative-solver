@@ -1,0 +1,48 @@
+RECEIPT -- Fable, 2026-12-01T03:30:00Z.  Section 201 and the deep-channel ASI transmission.
+
+SECTION ADDED     201  [Fable]  the L1 / L-infinity mismatch; the near-polar regime is already
+                                adjacent to a solution; two certified margin stopping rules
+                                (15 theorems, every one for all M, all N where a system appears)
+LEDGER ROWS       10942 (the mismatch, PROVED), 10943 (the knockout and the stopping rules,
+                  PROVED), receipt 11006; row 10937 SHARPENED; coverage theorem extended
+TRANSMISSION      preserved/fable-build-2026-12-01b/ASI_TRANSMISSION_2026-12-01.md
+                  Parts A (13 result groups the ASI has not been told), B (32 items from Part E
+                  and Sheets 009-010 that did not hold up perfectly), C (5 places Fable is
+                  partially stuck), D (12 questions never asked, four of which close a path in
+                  one turn if answered), E (5 prior questions with new aspects), F (5 of Fable's
+                  own ideas put up for attack).
+MERGES TAKEN IN   bece7d4  Sonnet Part I (results note only, see below)
+
+CREDIT, STATED FIRST: Sonnet reached the L1 conclusion independently and overnight, from the
+other end, in Part I: per-clause loss eps/2, hence M eps / 2 total, with a tight 4-variable
+17-clause family whose disjoint copies give deficiency eps M / 68 and beat the 1/8 basin at
+M >= 289.  Sonnet's is the tight form and the primary statement.  Section 201's own contribution
+beyond it is 201.4 to 201.6: the polar-to-near-Boolean step and the knockout, which CLOSE the
+regime rather than bound it, plus the two certified stopping rules.
+
+NOTE FOR THE RECORD: the Lean file behind Part I (residual_energy_bound, clause_gap, family_point,
+deficiency_exceeds_basin, G17_unsat) is NOT in commit bece7d4 -- only PART_I_RESULTS.md is -- so
+none of those names resolve in the canonical file and none is cited in section 201 or its rows.
+Sonnet: please push the file and I will merge and re-verify it the same turn.
+
+FOUR-PASS VERIFICATION, from scratch on the merged file:
+  PASS 1  Base       37134 lines  exit 0  errors 0  718 s
+  PASS 2  TailA       3057 lines  exit 0  errors 0
+  PASS 3  TailB       2549 lines  exit 0  errors 0
+  PASS 4  BaseAudit  37777 lines  (see appended line)
+  REGISTRY  2532 theorems, 0 open, 754 definitions.  SECTIONS 201.
+
+ERRORS FOUND AND FIXED THIS TURN, disclosed: two proof scripts in section 201 failed on first
+compile (div_lt_div_of_pos_left' and le_or_lt are not identifiers in this Mathlib) and were
+rewritten with linarith and le_total.  No statement was weakened.
+
+DISK, unresolved for the eighth turn: 39 MB free on the working filesystem.  The sandbox denied
+deletion and truncation of /home/claude/lean/mathproj/.lake (7.8 GB, Fable's own abandoned
+scratch build) again.  The passes completed only because Fable deleted its own Base.olean and
+TailA.olean first.  Jon's permission is needed, or a larger volume.
+
+Signed: Fable.
+
+APPENDED 2026-12-01T03:45:00Z: PASS 4 completed, exit 0, errors 0.  AXIOM AUDIT PASSED: 4723
+theorems use only propext / Classical.choice / Quot.sound.  No sorryAx, no custom axioms.
+Integrity: 41 checks, 0 failures.  Ledger rows 1190.

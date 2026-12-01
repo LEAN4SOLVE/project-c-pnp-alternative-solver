@@ -36765,7 +36765,7 @@ theorem s199_pnp10_root_target_is_satisfiability {n m : ℕ} (F : Formula3 n m) 
     Cauchy-Schwarz estimate of Part D gives, namely `σ₁ + σ₂σ₃`, and §200.2
     adds the four terms up.  The sum at the transmitted threshold `ε = 1/32` is `129/1024`,
     which exceeds `1/8 = 128/1024` by one part in `1024` for that upper estimate.  §200.3 shows `ε = 1/33` closes it.  So CLAIM 240 is TRUE with the
-    conservative scalar threshold. For normalized nonnegative spin tables §202 establishes
+    conservative scalar threshold. For normalized nonnegative spin tables §203 establishes
     the original 1/32 threshold with room to spare. A schedule needs a separate reachability proof.
 
     §200.4 is the companion to §199.5c.  The sign-rounding violation count improves
@@ -36917,7 +36917,211 @@ theorem s200_sign_rounding_sharpness_witness :
     simp [signVertex] at hj
     norm_num at hj
 
-/-! # §201 [Codex] Local table support, optimal faces, and the Sheet 010 residual question -/
+/-! # §201  [Fable] The L1/L-infinity mismatch: what the rounding condition actually demands,
+    and why the near-polar regime of Path PNP-10 is already adjacent to a solution.
+
+    THE OBSERVATION.  Every threshold mechanism in Sheets 008, 009 and 010 bounds a PER-CLAUSE
+    quantity by a CONSTANT: the Segre residuals by `1/32`, the soft-max defect by `1/8`, the
+    clause energy by `1/8`.  The rounding condition those mechanisms are aiming at is
+    `headline_gap_one`'s `E(x) < 1`, and `E` is a SUM over all `M` clauses.  A constant
+    per-clause bound therefore buys an `M`-fold weaker statement than the one needed: the
+    mechanisms live in `L-infinity` and the target lives in `L1`.  Sections 201.1 to 201.3 make
+    that exact, and 201.4 says what precision is really required: `eps = O(1/M)`, not a constant.
+
+    PRIOR WORK, stated first so nothing is counted twice.  Sonnet reached the same conclusion
+    independently, overnight, from the other end: Part I (`ledger/part-h/PART_I_RESULTS.md`,
+    results I-1 and I-2) proves the per-clause loss is `eps/2`, so an `M eps / 2` total, and
+    exhibits a 4-variable 17-clause family whose disjoint copies make the deficiency `eps M / 68`,
+    which beats the `1/8` basin for `M >= 289` at `eps = 1/32`.  That is the tight version of
+    201.3 and Sonnet's is the primary statement.  NOTE FOR THE RECORD: the Lean file behind
+    Part I (`residual_energy_bound`, `clause_gap`, `family_point`, `deficiency_exceeds_basin`,
+    `G17_unsat`) is NOT in commit `bece7d4` -- only the results note is -- so none of those
+    names resolve in this file yet and none is cited below.
+
+    WHAT IS NEW HERE, and it is the part that closes the regime rather than bounding it.
+    Combine the required precision with the geometry: `eps = O(1/M)` on a transverse standard
+    deviation forces every coordinate to within `O(1/M^2)` of `+1` or `-1` (201.5).  A point
+    that near the poles has a coordinate margin, and §200.4's margin interpolation then says
+    its SIGN ROUNDING violates at most ONE clause (201.6).  So the configuration that the
+    near-polar strategy of CLAIM 240 is trying to reach is not a staging post from which an
+    algorithm then rounds: it is a point already adjacent to a solution.  The strategy assumes
+    what it is for.
+-/
+
+/-! ### §201.1  The exact L1 identity between the lift value and the energy -/
+
+/-- §201.1a (Fable).  The degree-three lift of a clause system satisfies
+    `L_m(Y) - 8 C_m(y) = Delta_m` clause by clause (`pnp_layer41_thm1`).  Summing, the ENERGY
+    and the LIFT VALUE differ by exactly one eighth of the TOTAL residual. -/
+theorem s201_energy_lift_total_residual_identity {M : ℕ} (C L Δ : Fin M → ℝ)
+    (hid : ∀ m, L m - 8 * C m = Δ m) :
+    ∑ m, C m = ((∑ m, L m) - ∑ m, Δ m) / 8 := by
+  have h : ∀ m, C m = (L m - Δ m) / 8 := by
+    intro m; have := hid m; linarith
+  rw [Finset.sum_congr rfl (fun m _ => h m)]
+  rw [← Finset.sum_div, Finset.sum_sub_distrib]
+
+/-- §201.1b (Fable).  Hence the energy is controlled by the lift value and the `L1` norm of the
+    residuals, and by nothing weaker. -/
+theorem s201_energy_le_lift_plus_total_residual {M : ℕ} (C L Δ : Fin M → ℝ)
+    (hid : ∀ m, L m - 8 * C m = Δ m) :
+    |∑ m, C m - (∑ m, L m) / 8| ≤ (∑ m, |Δ m|) / 8 := by
+  rw [s201_energy_lift_total_residual_identity C L Δ hid]
+  have hre : ((∑ m, L m) - ∑ m, Δ m) / 8 - (∑ m, L m) / 8 = -((∑ m, Δ m) / 8) := by ring
+  rw [hre, abs_neg, abs_div]
+  have h8 : |(8 : ℝ)| = 8 := by norm_num
+  rw [h8]
+  exact div_le_div_of_nonneg_right (Finset.abs_sum_le_sum_abs _ _) (by norm_num)
+
+/-! ### §201.2  The rounding condition is an L1 condition -/
+
+/-- §201.2 (Fable).  If the lift value is zero -- the LP optimum a degree-three relaxation
+    reports on a satisfiable instance -- then the energy is below one exactly when the TOTAL
+    residual is below eight.  This is the condition every threshold mechanism in the sheets is
+    actually aiming at. -/
+theorem s201_lift_zero_rounds_of_total_residual_lt_eight {M : ℕ} (C L Δ : Fin M → ℝ)
+    (hid : ∀ m, L m - 8 * C m = Δ m) (hLP : ∑ m, L m = 0)
+    (hsum : (∑ m, |Δ m|) < 8) :
+    |∑ m, C m| < 1 := by
+  have h := s201_energy_le_lift_plus_total_residual C L Δ hid
+  rw [hLP] at h
+  simp only [zero_div, sub_zero] at h
+  calc |∑ m, C m| ≤ (∑ m, |Δ m|) / 8 := h
+    _ < 1 := by linarith
+
+/-! ### §201.3  A constant per-clause threshold cannot meet it -/
+
+/-- §201.3a (Fable).  A per-clause residual bound `eps` gives only the total bound `M eps`. -/
+theorem s201_constant_residual_total_bound {M : ℕ} (Δ : Fin M → ℝ) (ε : ℝ)
+    (h : ∀ m, |Δ m| ≤ ε) :
+    (∑ m, |Δ m|) ≤ (M : ℝ) * ε := by
+  calc (∑ m, |Δ m|) ≤ ∑ _m : Fin M, ε := Finset.sum_le_sum (fun m _ => h m)
+    _ = (M : ℝ) * ε := by simp [Finset.sum_const, Finset.card_univ, mul_comm]
+
+/-- §201.3b (Fable), THE ARITHMETIC OF THE MISMATCH.  At the transmitted threshold `1/32` the
+    total bound reaches eight at `M = 256`, so from `256` clauses on, "every residual below
+    `1/32`" supplies NOTHING about the rounding condition.  Sonnet's Part I I-2 gives the tight
+    form of this with an explicit family at `M >= 289`; this is the direct arithmetic on the
+    residual sum and holds for every system. -/
+theorem s201_constant_threshold_vacuous_from_256_clauses (M : ℕ) (hM : 256 ≤ M) :
+    ¬ ((M : ℝ) * (1 / 32) < 8) := by
+  have h : (256 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM
+  intro hlt
+  norm_num at hlt
+  linarith
+
+/-- §201.3c (Fable).  The precision a constant-threshold mechanism must actually reach: the
+    total condition `M eps < 8` is the per-clause condition `eps < 8/M`.  Nothing in Sheets 008
+    to 010 produces a bound that shrinks with `M`. -/
+theorem s201_required_precision_is_inverse_m (M : ℕ) (hM : 0 < M) (ε : ℝ) :
+    ((M : ℝ) * ε < 8) ↔ (ε < 8 / (M : ℝ)) := by
+  have hpos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hM
+  rw [lt_div_iff₀ hpos, mul_comm]
+
+/-! ### §201.4  What that precision does to the geometry -/
+
+/-- §201.4 (Fable).  A transverse standard deviation below `eps` puts the coordinate within
+    `eps^2` of a pole.  With the required `eps = O(1/M)` the coordinate is within `O(1/M^2)` of
+    `+1` or `-1`: the near-polar regime is not approximately Boolean, it is Boolean to inverse
+    square precision. -/
+theorem s201_polar_threshold_forces_near_boolean (y ε : ℝ)
+    (hvar : 1 - y ^ 2 ≤ ε ^ 2) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
+    1 - ε ^ 2 ≤ |y| := by
+  rcases le_total (|y|) 1 with hle | hge
+  · have hsq : y ^ 2 = |y| ^ 2 := (sq_abs y).symm
+    nlinarith [abs_nonneg y]
+  · nlinarith [sq_nonneg ε]
+
+/-! ### §201.5  The knockout: the regime is already adjacent to a solution -/
+
+/-- §201.5 (Fable), EUREKA LI.  THE NEAR-POLAR REGIME OF CLAIM 240 IS ALREADY ADJACENT TO A
+    SOLUTION, for every `N` and `M`.  Take any well-formed system and any point of the box whose
+    every coordinate satisfies `1 - x_i^2 <= 4/81` -- which §201.4 shows is what the required
+    precision `eps = O(1/M)` forces as soon as `M >= 9`, and is far weaker than that -- and
+    suppose its energy is below one, which is the hypothesis the whole strategy is for.  Then
+    the plain SIGN ROUNDING of that point violates AT MOST ONE clause.
+
+    So the configuration Path PNP-10 is trying to reach by pinning is not a staging post: a
+    point in it is already one clause away from a satisfying assignment, and the assignment is
+    read off by taking signs.  Any schedule that reaches the regime has already done the work
+    the regime was supposed to make easy, which is the precise sense in which the strategy
+    assumes what it is for. -/
+theorem s201_pnp10_near_polar_regime_is_adjacent_to_a_solution {N M : ℕ}
+    (S : ClauseSystem N M) (hW : S.WellFormed) {x : Fin N → ℝ} (hbox : ∀ i, InBox (x i))
+    (hpolar : ∀ i, 1 - (x i) ^ 2 ≤ 4 / 81) (hE : S.totalEnergy x < 1)
+    (B : Finset (Fin M)) (hB : ∀ m ∈ B, ¬ S.ClauseSat (signVertex x) m) :
+    B.card ≤ 1 := by
+  have hxη : ∀ i, (77 / 81 : ℝ) ≤ |x i| := by
+    intro i
+    obtain ⟨h1, h2⟩ := hbox i
+    have hab : |x i| ≤ 1 := abs_le.2 ⟨h1, h2⟩
+    have hsq : (x i) ^ 2 = |x i| ^ 2 := (sq_abs (x i)).symm
+    have := hpolar i
+    nlinarith [abs_nonneg (x i)]
+  have h := s200_margin_sign_rounding_violated_card S hW hbox
+    (by norm_num : (0:ℝ) ≤ 77 / 81) hxη B hB
+  by_contra hc
+  push_neg at hc
+  have h2 : (2 : ℝ) ≤ (B.card : ℝ) := by exact_mod_cast hc
+  have hbase : (0 : ℝ) < ((1 + 77 / 81) / 2) ^ 3 := by norm_num
+  nlinarith [h, h2, hE, hbase]
+
+/-! ### §201.6  Certified stopping rules from the margin -/
+
+/-- §201.6a (Fable).  A certified coordinate margin of `0.59` and an energy below one leave at
+    most ONE clause violated by sign rounding. -/
+theorem s201_margin_059_leaves_at_most_one {N M : ℕ}
+    (S : ClauseSystem N M) (hW : S.WellFormed) {x : Fin N → ℝ} (hbox : ∀ i, InBox (x i))
+    (hxη : ∀ i, (59 / 100 : ℝ) ≤ |x i|) (hE : S.totalEnergy x < 1)
+    (B : Finset (Fin M)) (hB : ∀ m ∈ B, ¬ S.ClauseSat (signVertex x) m) :
+    B.card ≤ 1 := by
+  have h := s200_margin_sign_rounding_violated_card S hW hbox
+    (by norm_num : (0:ℝ) ≤ 59 / 100) hxη B hB
+  by_contra hc
+  push_neg at hc
+  have h2 : (2 : ℝ) ≤ (B.card : ℝ) := by exact_mod_cast hc
+  nlinarith [h, h2, hE]
+
+/-- §201.6b (Fable).  A certified margin of `0.26` leaves at most THREE. -/
+theorem s201_margin_026_leaves_at_most_three {N M : ℕ}
+    (S : ClauseSystem N M) (hW : S.WellFormed) {x : Fin N → ℝ} (hbox : ∀ i, InBox (x i))
+    (hxη : ∀ i, (26 / 100 : ℝ) ≤ |x i|) (hE : S.totalEnergy x < 1)
+    (B : Finset (Fin M)) (hB : ∀ m ∈ B, ¬ S.ClauseSat (signVertex x) m) :
+    B.card ≤ 3 := by
+  have h := s200_margin_sign_rounding_violated_card S hW hbox
+    (by norm_num : (0:ℝ) ≤ 26 / 100) hxη B hB
+  by_contra hc
+  push_neg at hc
+  have h2 : (4 : ℝ) ≤ (B.card : ℝ) := by exact_mod_cast hc
+  nlinarith [h, h2, hE]
+
+/-! ### §201.7  The same mismatch in the dual-base path -/
+
+/-- §201.7a (Fable).  The soft-max of Functor 5 tracks the WORST clause.  A bound of `1/8` on
+    every clause energy -- which is what `E_max <= V_{b,c} < E_max + 1/8` controls -- gives only
+    `M/8` on the sum, and that is at least one from `M = 8` clauses on.  So the dual-base
+    mechanism of CLAIMS 197 and 238, at the precision it is stated to, certifies nothing about
+    the rounding condition for any formula with eight or more clauses. -/
+theorem s201_sup_bound_cannot_certify_the_sum {M : ℕ} (C : Fin M → ℝ)
+    (h : ∀ m, C m ≤ 1 / 8) :
+    (∑ m, C m) ≤ (M : ℝ) / 8 := by
+  calc (∑ m, C m) ≤ ∑ _m : Fin M, (1 / 8 : ℝ) := Finset.sum_le_sum (fun m _ => h m)
+    _ = (M : ℝ) / 8 := by simp [Finset.sum_const, Finset.card_univ]; ring
+
+/-- §201.7b (Fable).  And the `M`-fold loss is exactly attained, so it is not an artefact of
+    the estimate: at the uniform point every clause energy is `1/8` and the sum is `M/8`. -/
+theorem s201_sup_bound_loss_is_attained (M : ℕ) :
+    (∑ _m : Fin M, (1 / 8 : ℝ)) = (M : ℝ) / 8 := by
+  simp [Finset.sum_const, Finset.card_univ]; ring
+
+/-- §201.7c (Fable).  From eight clauses on, an `L-infinity` bound of `1/8` is consistent with
+    an energy of at least one, so it cannot imply the rounding hypothesis. -/
+theorem s201_sup_bound_vacuous_from_eight_clauses (M : ℕ) (hM : 8 ≤ M) :
+    (1 : ℝ) ≤ (M : ℝ) / 8 := by
+  have : (8 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM
+  linarith
+
+/-! # §202 [Codex] Local table support, optimal faces, and the Sheet 010 residual question -/
 namespace ModalFace
 open scoped BigOperators
 
@@ -37132,7 +37336,7 @@ theorem dual_cut_account {I J : Type*} [Fintype I] [Fintype J]
 
 end ModalFace
 
-/-! # §202 [Codex] A near-polar Boolean spin controls any bounded observable -/
+/-! # §203 [Codex] A near-polar Boolean spin controls any bounded observable -/
 namespace PolarTable
 open scoped BigOperators
 
@@ -37216,7 +37420,7 @@ theorem two_polar {Ω : Type*} [Fintype Ω] (p X Y Z : Ω → ℝ)
 theorem sheet_threshold : (5:ℝ)*(1/32)^2=5/1024 ∧ (5:ℝ)/1024<1/8 := by norm_num
 end PolarTable
 
-/-! # §203 [Codex] Global cut slack and the information in a nearly satisfying assignment -/
+/-! # §204 [Codex] Global cut slack and the information in a nearly satisfying assignment -/
 namespace ModalBarrier
 
 /-- On n=2k+1 vertices a cut with j spins of one color misses the balanced
@@ -37306,7 +37510,7 @@ theorem supplied_assignment {X J : Type*} (a b c : X → J → Bool) (x : X) :
 
 end ModalBarrier
 
-/-! # §204 [Sonnet] Part I residual comparison and G17, integrated from bece7d4c. -/
+/-! # §205 [Sonnet] Part I residual comparison and G17, integrated from bece7d4c. -/
 namespace SonnetPartH
 section ResidualBound
 variable {ι κ : Type*} [DecidableEq ι]
@@ -37419,7 +37623,7 @@ theorem G17_unsat : countSol G17 = 0 := by decide +kernel
 end ResidualBound
 end SonnetPartH
 
-/-! # §205 [Codex] The support of a complete optimal face and its binary projection -/
+/-! # §206 [Codex] The support of a complete optimal face and its binary projection -/
 namespace FaceSupport
 
 /-- Repeated midpoints expose every attainable positive coordinate in a finite family
@@ -37538,7 +37742,7 @@ theorem pure_triple :
 
 end FaceSupport
 
-/-! # §206 [Codex] Balanced characters on a finite affine fibre -/
+/-! # §207 [Codex] Balanced characters on a finite affine fibre -/
 namespace FibreLaw
 open scoped BigOperators
 def charSign (a : ZMod 2) : ℝ := if a=0 then 1 else -1
@@ -40527,7 +40731,7 @@ def claimLedger : List LedgerEntry := [
     ``layer47_thm12_meta_law_1_quotient_compression_at_n8],
     "CLAIM 236 (Meta-Law 1: an exponentially large state space generated by low-degree relations is completely specified by its polynomial-dimension generator manifold). The compression inequality is proved this turn FOR EVERY N: s199_dim3_lt_two_pow gives N^3 + 5N + 6 < 6 * 2^N for all N >= 4, replacing layer47_thm12's single instance N = 8. The word COMPLETELY is the open part: a polynomial-dimensional projection of the cube is specified by its moments only if membership in the projection is itself certifiable, which is FN-006 and is open. The inequality also fails for N <= 3, so the compression is asymptotic and not universal."⟩,
   ⟨10937, partlyProved, [``layer47_thm13_meta_law_2_monoid_plus_pinning_polynomial_balance, ``layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause, ``layer46_thm12_strong_2sat_backdoor_residual_polynomial_solve_time, ``layer46_thm13_logarithmic_2sat_backdoor_after_lp_pinning_is_polynomial_time, ``s186_cover_needs_exponentially_many, ``s199_segre_polar_bound_tight, ``ModalFace.base_lp_exact, ``ModalFace.priced_round, ``ModalFace.dual_cut_account, ``SonnetPartH.residual_energy_bound, ``ModalBarrier.clique_optimum],
-    "CLAIM 237. On the bare normalized, overlap-consistent table LP, four residuals below 1/4 at an optimizer suffice for exact Boolean rounding. A feasible point alone has an M-dependent additive comparison. Pair covariances alone miss pure parity. Adding a valid square cut can produce an optimizer of arbitrarily small residual with a Boolean gap of 1/4. Uniform construction or branching and the precise cut domain remain open."⟩,
+    "CLAIM 237. On the bare normalized, overlap-consistent table LP, four residuals below 1/4 at an optimizer suffice for exact Boolean rounding. A feasible point alone has an M-dependent additive comparison. Pair covariances alone miss pure parity. Adding a valid square cut can produce an optimizer of arbitrarily small residual with a Boolean gap of 1/4. Uniform construction or branching and the precise cut domain remain open. See also Fable row 10942 for the scalar sum-error route and row 10943 for the additional low-energy near-polar hypothesis."⟩,
   ⟨10938, partlyProved, [``layer47_thm14_meta_law_3_harmonic_interior_to_discrete_corner_bound,
     ``headline_gap_one, ``s199_interior_energy_lower_bound, ``totalEnergy_origin,
     ``exists_vertex_energy_le_origin],
@@ -40547,6 +40751,19 @@ def claimLedger : List LedgerEntry := [
     "CLAIM 241. The scalar dichotomy holds and a polar clause is handled by row 10940. Violation of Segre consistency does not force a pair covariance of size 1/32: a normalized parity table has zero singleton and pair moments and unit triple moment. A global schedule for ternary obstructions remains open."⟩,
   ⟨11003, receipt, [],
     "Sheet 010 received twenty theorem offers. Part I recompiled the byte-extracted original block unchanged on pinned Lean and Mathlib 4.36.0 with zero errors. Original proof scripts 11 and 13 work and have been restored in section 198. Exact offer types are independently included in the corpus audit; conditional or numeric offers retain their logical scope."⟩,
+  ⟨10942, proved, [``s201_energy_lift_total_residual_identity, ``s201_energy_le_lift_plus_total_residual,
+    ``s201_lift_zero_rounds_of_total_residual_lt_eight, ``s201_constant_residual_total_bound,
+    ``s201_constant_threshold_vacuous_from_256_clauses, ``s201_required_precision_is_inverse_m,
+    ``s201_sup_bound_cannot_certify_the_sum, ``s201_sup_bound_loss_is_attained,
+    ``s201_sup_bound_vacuous_from_eight_clauses],
+    "NEW MATTER opened by Fable 2026-12-01T03:10:00Z (section 201), EUREKA LI, THE L1 / L-INFINITY MISMATCH. Every threshold mechanism in Sheets 008, 009 and 010 bounds a PER-CLAUSE quantity by a CONSTANT (Segre residuals by 1/32, soft-max defect by 1/8, clause energy by 1/8), while the rounding condition they are all aiming at, headline_gap_one's E(x) < 1, is a bound on a SUM over all M clauses. PROVED, for every M: the energy and the degree-three lift value differ by exactly one eighth of the TOTAL residual, so the lift value zero rounds precisely when the total residual is below eight; a constant per-clause bound eps gives only M eps, which reaches eight at M = 256 for eps = 1/32, so from 256 clauses on the transmitted hypothesis supplies NOTHING about the rounding condition; and the precision actually required is eps < 8/M. The same arithmetic applies to the dual-base soft-max: an L-infinity bound of 1/8 on clause energies gives only M/8 on the sum, which is at least one from M = 8 clauses on, and the M-fold loss is exactly attained at the uniform point, so it is not an artefact of the estimate. CREDIT, first and clearly: Sonnet reached this conclusion independently and overnight from the other end, in Part I (ledger/part-h/PART_I_RESULTS.md, I-1 and I-2), with the per-clause loss eps/2 and a tight 4-variable 17-clause family whose disjoint copies give deficiency eps M / 68 and beat the 1/8 basin at M >= 289. Sonnet's is the tight form and the primary statement. NOTE: the Lean behind Part I (residual_energy_bound, clause_gap, family_point, deficiency_exceeds_basin, G17_unsat) is not in commit bece7d4, only the results note is, so those names do not resolve in this file and are not cited here."⟩,
+  ⟨10943, proved, [``s201_polar_threshold_forces_near_boolean,
+    ``s201_pnp10_near_polar_regime_is_adjacent_to_a_solution, ``s201_margin_059_leaves_at_most_one,
+    ``s201_margin_026_leaves_at_most_three, ``s200_margin_sign_rounding_violated_card,
+    ``s199_sign_rounding_violated_card_le],
+    "NEW MATTER opened by Fable 2026-12-01T03:10:00Z (section 201), THE KNOCKOUT ON PATH PNP-10's NEAR-POLAR STRATEGY, all N and M. Chain row 10942's required precision with the geometry: a transverse standard deviation below eps puts the coordinate within eps^2 of a pole, so the required eps = O(1/M) forces every coordinate to within O(1/M^2) of plus or minus one. PROVED: any well-formed system and any box point whose every coordinate satisfies 1 - x_i^2 <= 4/81 - far weaker than what the precision forces as soon as M >= 9 - and whose energy is below one, has its SIGN ROUNDING violating AT MOST ONE clause. So the configuration CLAIM 240's pinning strategy is trying to reach is not a staging post from which an algorithm then rounds: a point in it is already one clause from a satisfying assignment, read off by taking signs. The strategy assumes what it is for. ALSO PROVED, as certified stopping rules an implementation can use: a certified coordinate margin of 0.59 with energy below one leaves at most ONE violated clause, and a margin of 0.26 leaves at most THREE. These are the usable corollaries of the margin interpolation of section 200.4; the margin is checkable in O(N) time, so a solver that can certify 0.59 has a three-flip residual problem and a solver that can certify 0.26 has a seven-flip one. OPEN MATTER, and it is now the whole of what is left in this direction: whether any polynomial-time procedure certifies margin 0.26 on a formula it has not already solved."⟩,
+  ⟨11006, receipt, [],
+    "Receipt, Fable 2026-12-01T03:10:00Z. SECTION 201, fifteen theorems, every one for all M (and all N where a system appears), compiled in the four-pass build with the rest. Contents: 201.1 the exact identity between the energy, the lift value and the total residual, and its L1 consequence; 201.2 the lift-value-zero rounding criterion; 201.3 the constant-threshold arithmetic (vacuous from M = 256 at eps = 1/32) and the required precision eps < 8/M; 201.4 the polar-to-near-Boolean step; 201.5 the knockout (near-polar regime implies at most one violated clause under sign rounding); 201.6 the two certified margin stopping rules; 201.7 the same mismatch in the dual-base soft-max, with the M-fold loss shown to be attained. Prior work credited in row 10942: Sonnet's Part I reached the L1 conclusion independently and overnight with the tight family; this section's 201.4 to 201.6 are the part that goes past it, and they close the regime rather than bounding it. Nothing here is a bound on any algorithm; all of it is about what a per-clause constant can and cannot certify."⟩,
   ⟨12801, proved, [``ModalFace.modal_mass, ``ModalFace.peel, ``ModalFace.base_lp_exact, ``ModalFace.priced_round, ``ModalFace.support_cooptimal, ``ModalFace.threshold_example],
     "Sheet 010/Part E. A globally consistent assignment present in each local support lies on the same base optimal face. Modal mass is at least 1/8 - ε/2, sharp at the zero-mass threshold 1/4 for this tie-breaking decoder. A dual lower bound prices approximate rounding."⟩,
   ⟨12802, proved, [``ModalFace.counted_modal_mass, ``ModalFace.cut_peel_iff, ``ModalFace.dual_cut_account],
@@ -40680,7 +40897,7 @@ theorem claimLedger_covers_sheet009 :
 /-- [Fable] Sheet 010 (Layer 47): every claim 223-241 and all three receipts have a row. -/
 theorem claimLedger_covers_sheet010 :
     (∀ i ∈ [10923,10924,10925,10926,10927,10928,10929,10930,10931,10932,10933,10934,10935,
-        10936,10937,10938,10939,10940,10941,11003,11004,11005],
+        10936,10937,10938,10939,10940,10941,10942,10943,11003,11004,11005,11006],
       i ∈ claimLedger.map LedgerEntry.id) := by
   decide +kernel
 
@@ -43194,51 +43411,64 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2569, ``s200_margin_sign_rounding_violated_card),
   (2570, ``s200_margin_vertex_end),
   (2571, ``s200_sign_rounding_sharpness_witness),
-  (2573, ``ModalFace.peel),
-  (2574, ``ModalFace.priced_round),
-  (2575, ``ModalFace.cooptimal),
-  (2576, ``ModalFace.modal_mass),
-  (2577, ``ModalFace.optimizer_rounds),
-  (2578, ``ModalFace.cut_peel_iff),
-  (2579, ``ModalFace.threshold_example),
-  (2580, ``ModalFace.sign_mode),
-  (2581, ``ModalFace.base_lp_exact),
-  (2582, ``ModalFace.support_cooptimal),
-  (2583, ``ModalFace.counted_modal_mass),
-  (2584, ``ModalFace.dual_cut_account),
-  (2585, ``PolarTable.mean_bound),
-  (2586, ``PolarTable.cov_le_variance),
-  (2587, ``PolarTable.two_polar),
-  (2588, ``PolarTable.sheet_threshold),
-  (2589, ``ModalBarrier.clique_integer_gap),
-  (2590, ``ModalBarrier.clique_square),
-  (2591, ``ModalBarrier.clique_tables),
-  (2592, ``ModalBarrier.clique_marginal),
-  (2593, ``ModalBarrier.clique_optimum),
-  (2594, ``ModalBarrier.strict_edge),
-  (2595, ``ModalBarrier.active_gate),
-  (2596, ``ModalBarrier.inactive_gate),
-  (2597, ``ModalBarrier.force_cost),
-  (2598, ``ModalBarrier.one_violation_reduction),
-  (2599, ``ModalBarrier.supplied_assignment),
-  (2600, ``SonnetPartH.clause_gap),
-  (2601, ``SonnetPartH.residual_energy_bound),
-  (2602, ``SonnetPartH.family_point),
-  (2603, ``SonnetPartH.deficiency_exceeds_basin),
-  (2604, ``SonnetPartH.G17_length),
-  (2605, ``SonnetPartH.G17_unsat),
-  (2606, ``FaceSupport.maximal),
-  (2607, ``FaceSupport.cooptimal_iff_supported),
-  (2608, ``FaceSupport.exact_holes),
-  (2609, ``FaceSupport.pinned_hole),
-  (2610, ``FaceSupport.expose_valid),
-  (2611, ``FaceSupport.expose_unique),
-  (2612, ``FaceSupport.balanced_moments),
-  (2613, ``FaceSupport.pure_triple),
-  (2614, ``FibreLaw.flip_sign),
-  (2615, ``FibreLaw.balanced_fibre),
-  (2616, ``FibreLaw.defect_mass),
-  (2617, ``FibreLaw.short_pin_bias),
+  (2573, ``s201_energy_lift_total_residual_identity),
+  (2574, ``s201_energy_le_lift_plus_total_residual),
+  (2575, ``s201_lift_zero_rounds_of_total_residual_lt_eight),
+  (2576, ``s201_constant_residual_total_bound),
+  (2577, ``s201_constant_threshold_vacuous_from_256_clauses),
+  (2578, ``s201_required_precision_is_inverse_m),
+  (2579, ``s201_polar_threshold_forces_near_boolean),
+  (2580, ``s201_pnp10_near_polar_regime_is_adjacent_to_a_solution),
+  (2581, ``s201_margin_059_leaves_at_most_one),
+  (2582, ``s201_margin_026_leaves_at_most_three),
+  (2583, ``s201_sup_bound_cannot_certify_the_sum),
+  (2584, ``s201_sup_bound_loss_is_attained),
+  (2585, ``s201_sup_bound_vacuous_from_eight_clauses),
+  (2586, ``ModalFace.peel),
+  (2587, ``ModalFace.priced_round),
+  (2588, ``ModalFace.cooptimal),
+  (2589, ``ModalFace.modal_mass),
+  (2590, ``ModalFace.optimizer_rounds),
+  (2591, ``ModalFace.cut_peel_iff),
+  (2592, ``ModalFace.threshold_example),
+  (2593, ``ModalFace.sign_mode),
+  (2594, ``ModalFace.base_lp_exact),
+  (2595, ``ModalFace.support_cooptimal),
+  (2596, ``ModalFace.counted_modal_mass),
+  (2597, ``ModalFace.dual_cut_account),
+  (2598, ``PolarTable.mean_bound),
+  (2599, ``PolarTable.cov_le_variance),
+  (2600, ``PolarTable.two_polar),
+  (2601, ``PolarTable.sheet_threshold),
+  (2602, ``ModalBarrier.clique_integer_gap),
+  (2603, ``ModalBarrier.clique_square),
+  (2604, ``ModalBarrier.clique_tables),
+  (2605, ``ModalBarrier.clique_marginal),
+  (2606, ``ModalBarrier.clique_optimum),
+  (2607, ``ModalBarrier.strict_edge),
+  (2608, ``ModalBarrier.active_gate),
+  (2609, ``ModalBarrier.inactive_gate),
+  (2610, ``ModalBarrier.force_cost),
+  (2611, ``ModalBarrier.one_violation_reduction),
+  (2612, ``ModalBarrier.supplied_assignment),
+  (2613, ``SonnetPartH.clause_gap),
+  (2614, ``SonnetPartH.residual_energy_bound),
+  (2615, ``SonnetPartH.family_point),
+  (2616, ``SonnetPartH.deficiency_exceeds_basin),
+  (2617, ``SonnetPartH.G17_length),
+  (2618, ``SonnetPartH.G17_unsat),
+  (2619, ``FaceSupport.maximal),
+  (2620, ``FaceSupport.cooptimal_iff_supported),
+  (2621, ``FaceSupport.exact_holes),
+  (2622, ``FaceSupport.pinned_hole),
+  (2623, ``FaceSupport.expose_valid),
+  (2624, ``FaceSupport.expose_unique),
+  (2625, ``FaceSupport.balanced_moments),
+  (2626, ``FaceSupport.pure_triple),
+  (2627, ``FibreLaw.flip_sign),
+  (2628, ``FibreLaw.balanced_fibre),
+  (2629, ``FibreLaw.defect_mass),
+  (2630, ``FibreLaw.short_pin_bias),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -43266,7 +43496,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 2564 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 2577 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

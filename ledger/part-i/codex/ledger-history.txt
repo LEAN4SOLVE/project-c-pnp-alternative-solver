@@ -1,0 +1,13 @@
+Git history check for the merged canonical ledger
+
+76 distinct reachable versions of lean/ProjectC.lean were checked across main and the fetched recovery, sonnet-stranded and sonnet-sync refs before publishing this merge. The current canonical claimLedger has 1,159 distinct IDs. The dependency export independently enumerates the compiled ledger. Eight additions to 6229509 are IDs 12801–12808.
+
+Revision    Canonical IDs    IDs missing from the merge
+c842896     1148             none
+bece7d4c    1148             none
+6229509     1151             none
+21e7f41     1156             none
+
+Across the 76 historical canonical files, 18 formerly used numeric IDs are absent today. Their theorem handles survive. Old row 1462 is now 1762 with the same two handles. Old rows 1604–1620 are now 1404–1420 with identical ordered handles. The mapping was checked in blob 8bb95112b836318d9c1b719c139be04f2174ee50. Thus the old IDs require no replacement claims. This comparison covers available Git objects; unattached chat text and an unpublished working directory cannot be checked this way.
+
+The preserved Fable receipt at 6229509 reported 1190 rows. Its regex applied to the published commit returns 1151. The earlier reported 1187 at c842896 corresponds to 1148 in that published source. No missing IDs in the three recent peer revisions explain the difference. The compiled ledger and index counts here use the reproducible source.

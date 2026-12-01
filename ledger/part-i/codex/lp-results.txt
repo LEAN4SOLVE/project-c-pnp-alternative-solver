@@ -1,3 +1,5 @@
+One-flip star: clause-scope optimum 1.333333333, all-triples optimum 1.666666667, exact true distance 2.
+Zero-energy distance LP: 432 formula/centre/domain comparisons, 176 within one flip; all met the 4/3 gap.
 G17 s=0: max residual 0, energy 1
 G17 s=1/128: max residual 27361/884736, energy 127/128
 G17 s=3/4: max residual 1, energy 1/4

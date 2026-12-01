@@ -1,3 +1,5 @@
+Grouped sparse rounding: 5395 exact cross-group cylinder tests, 3 degrees, total minority mass 15/8.
+Sparse rounding: 324 exact input/degree cases, 109884 cylinder probabilities, degree 1..4, all matched. Seven-clause witness has nearest distance 3 and energy 1-q^3.
 All 256 ternary supports: one majority step equals the binary envelope. 116 only majority-closed, 2 only affine, 50 both, 88 neither (empty allowed vacuously).
 Eight-atom tables on denominators 1..16: 735470. Strict residual below 1/4: 72678. Zero modal atom: 24318.
 Strict one-violation reduction verified on 256 distinct formulas.

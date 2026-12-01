@@ -201,7 +201,7 @@
     },
     {
       "source": "rust/part_i_modal.rs",
-      "source_sha256": "89cf315757755b9b554083973c6aab569977683a99508890839136cccd2c81a0",
+      "source_sha256": "39edce4e06243e8c88f539ff111e5caa3e39e988000b765a0221408c8cf67e16",
       "modes": {
         "main": {
           "compile_exit": 0,

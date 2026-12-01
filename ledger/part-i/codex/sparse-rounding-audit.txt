@@ -1,0 +1,11 @@
+'SparseRounding.one_flip_of_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseRounding.no_one_flip_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseRounding.block_pattern_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseRounding.block_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseRounding.inverse_m_clause_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseRounding.seven_clause_cost' does not depend on any axioms
+'SparseRounding.sparse_decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseRounding.no_violation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseRounding.weight_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseRounding.supported' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseRounding.pattern_exact' depends on axioms: [propext, Classical.choice, Quot.sound]

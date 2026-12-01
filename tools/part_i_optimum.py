@@ -166,7 +166,65 @@ def random_formulas():
 
     print(f"Component decoder agreed on all 70: {pin_free} instances settled without reaching the pin search; component jobs {job_counts}.")
 
+def zero_face_distance(lp, forbidden, center, all_scopes):
+    """Minimum expected Hamming distance on the specified zero-energy face."""
+    selected = {lp.atoms[i][0] for i in forbidden}
+    keep = [i for i, (scope, _) in enumerate(lp.atoms)
+            if all_scopes or scope in selected]
+    # Explicit spin bounds also cover any variable absent from imposed scopes.
+    objective = np.zeros(len(lp.keys))
+    for i, sign in enumerate(center):
+        objective[lp.ix[(i,)]] = -sign / 2
+    result = linprog(objective, A_ub=lp.rows[keep], b_ub=np.ones(len(keep)),
+                     A_eq=lp.rows[forbidden], b_eq=np.ones(len(forbidden)),
+                     bounds=(-1,1), method="highs")
+    if result.status == 2:
+        return float("inf")
+    assert result.success, result.message
+    return result.fun + lp.n/2
+
+
+def one_flip_gap():
+    # Positive x,y,z clause and three implications xi -> w, all three padded
+    # to strict width using the same free bit. The clauses use four scopes.
+    lp = Tables(5)
+    used = [((0,1,2),(-1,-1,-1))]
+    used += [((i,3,4),(1,-1,sign)) for i in range(3) for sign in (-1,1)]
+    forbidden = [lp.atoms.index(a) for a in used]
+    center = (-1,)*5
+    price = zero_face_distance(lp, forbidden, center, False)
+    full = zero_face_distance(lp, forbidden, center, True)
+    distances = [sum(a != b for a, b in zip(center, vertex))
+                 for vertex in product((-1,1), repeat=5)
+                 if all(tuple(vertex[i] for i in scope) != pattern for scope, pattern in used)]
+    assert min(distances) == 2
+    assert abs(price-4/3) < 1e-8
+    print(f"One-flip star: clause-scope optimum {price:.9f}, all-triples optimum {full:.9f}, exact true distance 2.")
+    rng = Random(109430)
+    checked = within = 0
+    for n in (4,5,6):
+        t = Tables(n)
+        vertices = list(product((-1,1), repeat=n))
+        for _ in range(18):
+            indices = rng.sample(range(len(t.atoms)), rng.randrange(5, min(len(t.atoms),30)))
+            models = [v for v in vertices if all(
+                tuple(v[j] for j in t.atoms[i][0]) != t.atoms[i][1] for i in indices)]
+            for candidate in rng.sample(vertices,4):
+                dist = min((sum(a!=b for a,b in zip(candidate,v)) for v in models),
+                           default=n+1)
+                for all_scopes in (False, True):
+                    price = zero_face_distance(t, indices, candidate, all_scopes)
+                    # Radius one is exact even when compared with strict 4/3.
+                    assert (dist<=1) == (price<4/3-1e-7)
+                    if dist<=1:
+                        assert abs(price-dist)<1e-7
+                    within += int(dist<=1)
+                    checked += 1
+    print(f"Zero-energy distance LP: {checked} formula/centre/domain comparisons, {within} within one flip; all met the 4/3 gap.")
+
+
 if __name__=="__main__":
+    one_flip_gap()
     g17()
     cliques()
     balanced_true_hull()

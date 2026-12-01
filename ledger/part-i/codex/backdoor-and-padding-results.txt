@@ -1,0 +1,3 @@
+Six-clause repair control: energy 16383/16384, minimum spin margin 63/64, one sign violation, nearest model distance two; all models need variable 2 outside the failed clause.
+496 strict SAT instances: ordered resolution agreed with enumeration, 120 refutations replayed, longest 506 derived lines.
+336 direct strict-clause padding counts: sevenfold exactly; both near-unit count errors recover the original integer.
