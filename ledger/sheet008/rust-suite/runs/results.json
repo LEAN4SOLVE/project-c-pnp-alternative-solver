@@ -200,6 +200,22 @@
       "log": "rust_part_h_clause_order.txt.gz"
     },
     {
+      "source": "rust/part_i_modal.rs",
+      "source_sha256": "89cf315757755b9b554083973c6aab569977683a99508890839136cccd2c81a0",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      },
+      "status": "passed",
+      "generated": {},
+      "log": "rust_part_i_modal.txt.gz",
+      "compiler": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.90.0\nLLVM version: 20.1.8\n"
+    },
+    {
       "source": "rust/project_c_empirical_monolith.rs",
       "source_sha256": "8ad0148332a78a6aaec9934a999ddaaae973a348bda75133e3146b1e0f1b36bb",
       "modes": {

@@ -1,0 +1,16 @@
+G17 s=0: max residual 0, energy 1
+G17 s=1/128: max residual 27361/884736, energy 127/128
+G17 s=3/4: max residual 1, energy 1/4
+G17 s=1: max residual 28/27, energy 0
+G17 Boolean minimum 1, base LP minimum 0, endpoint certificate s=1.
+Full 5-spin LP: base=3.33333, square=3.75, odd square=4, Boolean=4.
+Full 7-spin LP: base=7, square=8.75, odd square=9, Boolean=9.
+Full 9-spin LP: base=12, square=15.75, odd square=16, Boolean=16.
+True hull n=5: positive mean 1/5, max residual 6/25, optimum 4, mode cost 10.
+True hull n=7: positive mean 1/7, max residual 8/49, optimum 9, mode cost 21.
+True hull n=35: positive mean 1/35, max residual 36/1225, optimum 289, mode cost 595.
+True hull n=65: positive mean 1/65, max residual 66/4225, optimum 1024, mode cost 2080.
+True hull n=129: positive mean 1/129, max residual 130/16641, optimum 4096, mode cost 8256.
+Seed 10037, nonredundant strict clauses, full LP: {'total': 70, 'near': 62, 'supported': 62, 'gaps': 3, 'miss': 7}
+Maximal faces: 67 integral-optimum witnesses; 3 infeasible supports; at most 10 auxiliary LPs and 2 pins on this sample.
+Component decoder agreed on all 70: 60 instances settled without reaching the pin search; component jobs {'pairs': 60, 'affine': 0, 'pins': 10}.

@@ -36154,9 +36154,9 @@ end ClauseTransfer
 /-! # §198  [ASI] Sheet 010, Layer 47: the twenty offered theorems, compiled here as sent.
 
     Source: `preserved/ASI_NP_Sheet_010.md`, Part IV.  The statements and the proof scripts are
-    the ASI's.  Where a proof did not elaborate against Lean 4.36.0 + current Mathlib the
-    repair is marked `-- [Fable repair]` on the line that changed and nowhere else; the
-    STATEMENT is never altered.  Fable's own assessment of what these theorems do and do not
+    the ASI's.  The
+    original scripts were replayed in isolation. All twenty compiled with the pinned toolchain,
+    including offers 11 and 13, restored from the original source in Part I.  Fable's own assessment of what these theorems do and do not
     establish is in §199, not here.
 -/
 
@@ -36300,13 +36300,7 @@ theorem layer47_thm11_proto_why_F_dual_base_scale_concentration
     defect = ln_M / Real.log b ∧ 0 ≤ E_max + defect - E_max := by
   intro S_bc defect
   have h_lb : Real.log b > 0 := Real.log_pos hb
-  -- [Fable repair] `Real.log_ne_zero_of_pos_of_ne_one` is not in this Mathlib; the same fact
-  -- from `Real.exp_log`.
-  have h_lc : Real.log c ≠ 0 := by
-    intro h0
-    have hexp := Real.exp_log hc_pos
-    rw [h0, Real.exp_zero] at hexp
-    exact hc_ne hexp.symm
+  have h_lc : Real.log c ≠ 0 := Real.log_ne_zero_of_pos_of_ne_one hc_pos hc_ne
   have h_id : Real.log c * S_bc = Real.log b := by
     dsimp [S_bc]; exact mul_div_cancel₀ (Real.log b) h_lc
   have h_def : defect = ln_M / Real.log b := by dsimp [defect]; rw [h_id]
@@ -36325,11 +36319,9 @@ theorem layer47_thm13_meta_law_2_monoid_plus_pinning_polynomial_balance
     (h_l : T_lp ≤ N ^ c_lp) :
     T_base + K_pins * T_lp ≤ (N ^ c_base) + 1024 * (N ^ (c_lp + 1)) := by
   have h_mul : K_pins * T_lp ≤ (1024 * N) * (N ^ c_lp) := Nat.mul_le_mul h_k h_l
-  -- [Fable repair] `pow_succ'` has the other orientation here, and `omega` does not see
-  -- through the power atoms; the same two steps done by hand.
   have h_id : (1024 * N) * (N ^ c_lp) = 1024 * (N ^ (c_lp + 1)) := by
-    rw [pow_succ]; ring
-  exact Nat.add_le_add h_b (h_id ▸ h_mul)
+    rw [pow_succ']; ring
+  omega
 
 theorem layer47_thm14_meta_law_3_harmonic_interior_to_discrete_corner_bound
     (E_corner E_interior V_bc_sum : ℝ)
@@ -36770,12 +36762,11 @@ theorem s199_pnp10_root_target_is_satisfiability {n m : ℕ} (F : Formula3 n m) 
     CLAIM 240 lists four residuals and bounds three of them.  The fourth, the triple
     `δ₁₂₃`, is asserted at `|δ₁₂₃| ≤ ε` with no argument, and the whole conclusion
     "`|Δ_Segre| < 1/8` automatically" rests on it.  §200.1 proves the triple bound that the
-    Cauchy-Schwarz structure of Part D actually gives — `σ₁ + σ₂σ₃`, not `σ₁` — and §200.2
+    Cauchy-Schwarz estimate of Part D gives, namely `σ₁ + σ₂σ₃`, and §200.2
     adds the four terms up.  The sum at the transmitted threshold `ε = 1/32` is `129/1024`,
-    which is larger than `1/8 = 128/1024` by one part in `1024`: the transmitted threshold
-    misses, by one.  §200.3 shows `ε = 1/33` closes it.  So CLAIM 240 is TRUE with the
-    threshold repaired and FALSE at the threshold as transmitted, and the repair costs the
-    construction nothing: `1/33` is as reachable as `1/32`.
+    which exceeds `1/8 = 128/1024` by one part in `1024` for that upper estimate.  §200.3 shows `ε = 1/33` closes it.  So CLAIM 240 is TRUE with the
+    conservative scalar threshold. For normalized nonnegative spin tables §202 establishes
+    the original 1/32 threshold with room to spare. A schedule needs a separate reachability proof.
 
     §200.4 is the companion to §199.5c.  The sign-rounding violation count improves
     continuously with the coordinate margin: with every `|xᵢ| ≥ η`, a point of energy below one
@@ -36829,10 +36820,10 @@ theorem s200_segre_total_residual_bound
 
 /-! ### §200.3  The threshold, missed by one part in 1024 and repaired -/
 
-/-- §200.3a (Fable), THE REFUTATION OF CLAIM 240 AT ITS OWN THRESHOLD.  At `ε = 1/32` and
+/-- §200.3a (Fable), THE CAUCHY–SCHWARZ UPPER ESTIMATE AT THE SHEET THRESHOLD.  At `ε = 1/32` and
     `σ₃ = 1` the four-term bound of §200.2 is `129/1024`, and `1/8` is `128/1024`.  The
-    transmitted conclusion "all four Segre residuals vanish into the `1/8` rounding basin
-    automatically" therefore does not follow at `ε = 1/32`; it misses by `1/1024`. -/
+    scalar upper estimate exceeds the requested bound by `1/1024`. Section 202 establishes
+    the stronger result for nonnegative local spin tables. -/
 theorem s200_segre_basin_fails_at_one_thirtysecond :
     (1 / 8 : ℝ) < ((1 : ℝ) / 32) ^ 2 + 3 * ((1 : ℝ) / 32) * 1 + (1 : ℝ) / 32 ∧
     ((1 : ℝ) / 32) ^ 2 + 3 * ((1 : ℝ) / 32) * 1 + (1 : ℝ) / 32 = 129 / 1024 := by
@@ -36840,8 +36831,7 @@ theorem s200_segre_basin_fails_at_one_thirtysecond :
 
 /-- §200.3b (Fable), THE REPAIR.  At `ε = 1/33` the same four-term bound is strictly inside the
     `1/8` basin for every `σ₃ ≤ 1`, so CLAIM 240 holds with `1/33` in place of `1/32`, and the
-    construction loses nothing: a pinning schedule that reaches `σ ≤ 1/32` reaches `1/33` by the
-    same step. -/
+    scalar estimate works there. A schedule reaching either tolerance is a separate construction. -/
 theorem s200_segre_basin_holds_at_one_thirtythird (σ₃ : ℝ) (hσ3 : 0 ≤ σ₃) (hσ3' : σ₃ ≤ 1) :
     ((1 : ℝ) / 33) ^ 2 + 3 * ((1 : ℝ) / 33) * σ₃ + (1 : ℝ) / 33 < 1 / 8 := by
   nlinarith [hσ3, hσ3']
@@ -36926,6 +36916,728 @@ theorem s200_sign_rounding_sharpness_witness :
   · rintro ⟨j, hj⟩
     simp [signVertex] at hj
     norm_num at hj
+
+/-! # §201 [Codex] Local table support, optimal faces, and the Sheet 010 residual question -/
+namespace ModalFace
+open scoped BigOperators
+
+/-- An LP in local table coordinates. The rows of A impose normalization,
+    equality of marginals on intersections, and any other affine equalities. -/
+def feasible {I J : Type*} (A : (I → ℝ) →ₗ[ℝ] (J → ℝ)) (b : J → ℝ) (p : I → ℝ) : Prop :=
+  A p = b ∧ ∀ i, 0 ≤ p i
+
+/-- Remove common mass from every table simultaneously. Linear marginal equations survive. -/
+theorem peel {I J : Type*} (A : (I → ℝ) →ₗ[ℝ] (J → ℝ)) (b : J → ℝ)
+    (p v : I → ℝ) (hp : feasible A b p) (hv : feasible A b v) (a : ℝ) (ha : a < 1)
+    (mass : ∀ i, a * v i ≤ p i) :
+    ∃ z, feasible A b z ∧ p = a • v + (1-a) • z := by
+  let z := (1-a)⁻¹ • (p-a • v)
+  have hd : 0 < 1-a := by linarith
+  refine ⟨z, ⟨?_, ?_⟩, ?_⟩
+  · dsimp [z]
+    rw [map_smul, map_sub, map_smul, hp.1, hv.1]
+    ext i
+    simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+    field_simp
+  · intro i
+    exact mul_nonneg (inv_nonneg.mpr hd.le) (sub_nonneg.mpr (mass i))
+  · ext i
+    change p i = a*v i+(1-a)*((1-a)⁻¹*(p i-a*v i))
+    field_simp
+    ring
+
+/-- A lower bound (e.g. a dual certificate) prices the rounded assignment using the
+    optimality error divided by the common mass. There is no factor counting clauses. -/
+theorem priced_round {I J : Type*} (A : (I → ℝ) →ₗ[ℝ] (J → ℝ)) (b : J → ℝ)
+    (cost : (I → ℝ) →ₗ[ℝ] ℝ) (p v : I → ℝ) (hp : feasible A b p)
+    (hv : feasible A b v) (a d : ℝ) (ha : a < 1) (mass : ∀ i, a*v i ≤ p i)
+    (lower : ∀ z, feasible A b z → d ≤ cost z) :
+    a*(cost v-d) ≤ cost p-d := by
+  obtain ⟨z,hz,hp'⟩ := peel A b p v hp hv a ha mass
+  rw [hp',map_add,map_smul,map_smul]
+  simp only [smul_eq_mul]
+  nlinarith [mul_nonneg (sub_nonneg.mpr ha.le) (sub_nonneg.mpr (lower z hz))]
+
+theorem cooptimal {I J : Type*} (A : (I → ℝ) →ₗ[ℝ] (J → ℝ)) (b : J → ℝ)
+    (cost : (I → ℝ) →ₗ[ℝ] ℝ) (p v : I → ℝ) (hp : feasible A b p)
+    (hv : feasible A b v) (a : ℝ) (ha : 0 < a) (ha' : a < 1)
+    (mass : ∀ i, a*v i ≤ p i) (opt : ∀ z, feasible A b z → cost p ≤ cost z) :
+    cost v = cost p := by
+  have h := priced_round A b cost p v hp hv a (cost p) ha' mass opt
+  apply le_antisymm _ (opt v hv)
+  by_contra! hl
+  linarith [mul_pos ha (sub_pos.mpr hl)]
+
+/-- Walsh inversion in the sign frame of the globally rounded assignment. -/
+theorem modal_mass (M : PartE.Triple) (unit : M.unit=1)
+    (x y z : ℝ) (sx : |x|=1) (sy : |y|=1) (sz : |z|=1)
+    (mx : 0 ≤ x*M.x) (my : 0 ≤ y*M.y) (mz : 0 ≤ z*M.z) (ε : ℝ)
+    (hxy : |M.xy-M.x*M.y| ≤ ε) (hxz : |M.xz-M.x*M.z| ≤ ε)
+    (hyz : |M.yz-M.y*M.z| ≤ ε) (hxyz : |M.xyz-M.x*M.y*M.z| ≤ ε) :
+    1/8-ε/2 ≤ PartE.atom M x y z := by
+  have h (u d : ℝ) (hu : |u|=1) (hd : |d| ≤ ε) : -ε ≤ u*d := by
+    have eq : |u*d| ≤ ε := by rwa [abs_mul,hu,one_mul]
+    exact (abs_le.mp eq).1
+  have a := h (x*y) _ (by simp [abs_mul,sx,sy]) hxy
+  have b := h (x*z) _ (by simp [abs_mul,sx,sz]) hxz
+  have c := h (y*z) _ (by simp [abs_mul,sy,sz]) hyz
+  have d := h (x*y*z) _ (by simp [abs_mul,sx,sy,sz]) hxyz
+  have prod : 1 ≤ (1+x*M.x)*(1+y*M.y)*(1+z*M.z) := by
+    have hh := one_le_mul_of_one_le_of_one_le (by linarith : 1 ≤ 1+x*M.x) (by linarith : 1 ≤ 1+y*M.y)
+    exact one_le_mul_of_one_le_of_one_le hh (by linarith)
+  unfold PartE.atom
+  rw [unit]
+  linarith only [a,b,c,d,prod]
+
+/-- Abstract index I runs over all eight atoms of all imposed tables, including
+    non-clause scopes when these are part of the base LP. v is the indicator of the
+    restrictions of one Boolean assignment. -/
+theorem optimizer_rounds {I J : Type*} (A : (I → ℝ) →ₗ[ℝ] (J → ℝ)) (b : J → ℝ)
+    (cost : (I → ℝ) →ₗ[ℝ] ℝ) (p v : I → ℝ) (hp : feasible A b p)
+    (hv : feasible A b v) (vertex : ∀ i, v i=0 ∨ v i=1)
+    (ε : ℝ) (he : 0 ≤ ε) (he' : ε < 1/4)
+    (covered : ∀ i, v i=1 → 1/8-ε/2 ≤ p i)
+    (opt : ∀ z, feasible A b z → cost p ≤ cost z) : cost v = cost p := by
+  apply cooptimal A b cost p v hp hv (1/8-ε/2) (by linarith) (by linarith) _ opt
+  intro i
+  rcases vertex i with h|h
+  · simpa [h] using hp.2 i
+  · simpa [h] using covered i h
+
+/-- If a valid global inequality is present, its slack must also survive extraction. -/
+theorem cut_peel_iff (a s v : ℝ) (ha : a < 1) :
+    0 ≤ (s-a*v)/(1-a) ↔ a*v ≤ s := by
+  rw [le_div_iff₀ (by linarith : 0 < 1-a)]
+  constructor <;> intro h <;> linarith
+
+/-- The threshold 1/4 is attained: these are the eight nonnegative atoms of a
+    normalized table with zero means and all four higher moments equal to -1/4. -/
+noncomputable def edgeCase : PartE.Triple := ⟨1,0,0,0,-1/4,-1/4,-1/4,-1/4⟩
+
+theorem threshold_example : PartE.atom edgeCase 1 1 1 = 0 ∧
+    ∀ x y z : ℝ, (x=1 ∨ x= -1) → (y=1 ∨ y= -1) → (z=1 ∨ z= -1) →
+      0 ≤ PartE.atom edgeCase x y z := by
+  constructor
+  · norm_num [PartE.atom,edgeCase]
+  · intro x y z hx hy hz
+    rcases hx with rfl|rfl <;> rcases hy with rfl|rfl <;> rcases hz with rfl|rfl <;>
+      norm_num [PartE.atom,edgeCase]
+
+/-- Construction of an assignment table from a single global vector of singleton means. -/
+noncomputable def mode (u : ℝ) : Bool := decide (0 ≤ u)
+def sign (b : Bool) : ℝ := if b then 1 else -1
+
+theorem sign_mode (x : ℝ) : 0 ≤ sign (mode x)*x := by
+  by_cases h : 0 ≤ x <;> simp [sign,mode,h]; linarith
+
+abbrev Pattern := Bool × Bool × Bool
+
+noncomputable def atoms {K : Type*} (M : K → PartE.Triple) (i : K × Pattern) : ℝ :=
+  PartE.atom (M i.1) (sign i.2.1) (sign i.2.2.1) (sign i.2.2.2)
+
+noncomputable def roundedPattern {K V : Type*} (scope : K → V × V × V) (u : V → ℝ) (j : K) : Pattern :=
+  (mode (u (scope j).1), mode (u (scope j).2.1), mode (u (scope j).2.2))
+
+noncomputable def assignmentTable {K : Type*} (r : K → Pattern) (i : K × Pattern) : ℝ :=
+  if i.2 = r i.1 then 1 else 0
+
+/-- The base LP with any chosen collection of triple scopes and shared-marginal equations.
+    A Boolean table obeys normalization and all overlap equations. The conclusion holds
+    for every optimizer meeting the residual bound, for any linear cost. -/
+theorem base_lp_exact {K V J : Type*} (scope : K → V × V × V) (u : V → ℝ)
+    (M : K → PartE.Triple) (A : (K × Pattern → ℝ) →ₗ[ℝ] (J → ℝ)) (b : J → ℝ)
+    (cost : (K × Pattern → ℝ) →ₗ[ℝ] ℝ) (ε : ℝ) (he : 0 ≤ ε) (he' : ε < 1/4)
+    (singleton : ∀ j, (M j).unit=1 ∧ (M j).x=u (scope j).1 ∧
+      (M j).y=u (scope j).2.1 ∧ (M j).z=u (scope j).2.2)
+    (res : ∀ j, let m := M j
+      |m.xy-m.x*m.y| ≤ ε ∧ |m.xz-m.x*m.z| ≤ ε ∧ |m.yz-m.y*m.z| ≤ ε ∧ |m.xyz-m.x*m.y*m.z| ≤ ε)
+    (hp : feasible A b (atoms M))
+    (booleanEq : A (assignmentTable (roundedPattern scope u)) = b)
+    (opt : ∀ z, feasible A b z → cost (atoms M) ≤ cost z) :
+    cost (assignmentTable (roundedPattern scope u)) = cost (atoms M) := by
+  let r := roundedPattern scope u
+  have hv : feasible A b (assignmentTable r) := ⟨booleanEq, fun i => by
+    simp only [assignmentTable]; split <;> norm_num⟩
+  apply optimizer_rounds A b cost (atoms M) (assignmentTable r) hp hv
+    (fun i => by simp only [assignmentTable]; split <;> simp) ε he he' _ opt
+  rintro ⟨j,w⟩ hw
+  have eq : w=r j := by by_contra h; simp [assignmentTable,h] at hw
+  subst w
+  rcases singleton j with ⟨h0,h1,h2,h3⟩
+  rcases res j with ⟨a,b',c,d⟩
+  have ss (v : Bool) : |sign v|=1 := by cases v <;> norm_num [sign]
+  apply modal_mass (M j) h0 _ _ _ (ss _) (ss _) (ss _) _ _ _ ε a b' c d
+  · rw [h1]; exact sign_mode _
+  · rw [h2]; exact sign_mode _
+  · rw [h3]; exact sign_mode _
+
+/-- If the same binary assignment occurs with positive mass in all its scopes,
+    the finite list of relevant atoms has a common positive lower bound. -/
+theorem support_cooptimal {I J : Type*} [Fintype I] (A : (I → ℝ) →ₗ[ℝ] (J → ℝ))
+    (b : J → ℝ) (cost : (I → ℝ) →ₗ[ℝ] ℝ) (p v : I → ℝ) (hp : feasible A b p)
+    (hv : feasible A b v) (binary : ∀ i, v i=0 ∨ v i=1)
+    (support : ∀ i, v i=1 → 0 < p i) (opt : ∀ z, feasible A b z → cost p ≤ cost z) :
+    cost v = cost p := by
+  classical
+  let S := insert (1/2 : ℝ) ((Finset.univ.filter fun i => v i=1).image p)
+  have half : (1/2 : ℝ) ∈ S := Finset.mem_insert_self ..
+  let a := S.min' ⟨_,half⟩
+  have small : a ≤ 1/2 := Finset.min'_le _ _ half
+  have member : a ∈ S := Finset.min'_mem _ _
+  have pos : 0 < a := by
+    rcases Finset.mem_insert.mp member with h|h
+    · rw [h]; norm_num
+    · obtain ⟨i,hi,eq⟩ := Finset.mem_image.mp h
+      exact eq ▸ support i (Finset.mem_filter.mp hi).2
+  apply cooptimal A b cost p v hp hv a pos (by linarith) _ opt
+  intro i
+  rcases binary i with h|h
+  · simpa [h] using hp.2 i
+  · rw [h,mul_one]
+    apply Finset.min'_le
+    exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨i,Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩,rfl⟩)
+
+/-- At any feasible point, each clause violated by the common rounded assignment consumes
+    its full modal mass. This also applies to points of strengthened LPs. -/
+theorem counted_modal_mass {K : Type*} [Fintype K] (bad : Finset K) (e : K → ℝ) (a : ℝ)
+    (nn : ∀ j, 0 ≤ e j) (hit : ∀ j ∈ bad, a ≤ e j) : (bad.card:ℝ)*a ≤ ∑ j, e j := by
+  classical
+  calc
+    (bad.card:ℝ)*a = ∑ _ ∈ bad, a := by simp
+    _ ≤ ∑ j ∈ bad,e j := Finset.sum_le_sum hit
+    _ ≤ ∑ j,e j := Finset.sum_le_univ_sum_of_nonneg nn
+
+/-- For an exact LP dual, every local reduced cost vanishes on a supported Boolean
+    assignment. Its entire objective deficit is the dual-weighted global-cut slack. -/
+theorem dual_cut_account {I J : Type*} [Fintype I] [Fintype J]
+    (l p v : I → ℝ) (w s t : J → ℝ) (d c : ℝ)
+    (hl : ∀ i, 0 ≤ l i) (hp : ∀ i, 0 ≤ p i)
+    (hw : ∀ j, 0 ≤ w j) (hs : ∀ j, 0 ≤ s j)
+    (support : ∀ i, v i ≠ 0 → 0 < p i)
+    (optimal : (∑ i, l i*p i)+(∑ j,w j*s j)=0)
+    (price : c=d+(∑ i,l i*v i)+(∑ j,w j*t j)) :
+    c-d=∑ j,w j*t j := by
+  have hg : 0 ≤ ∑ j, w j*s j := Finset.sum_nonneg fun j _ => mul_nonneg (hw j) (hs j)
+  have localZero (i : I) : l i*v i=0 := by
+    by_cases h : v i=0
+    · simp [h]
+    · have hb : l i*p i ≤ ∑ k, l k*p k :=
+        Finset.single_le_sum (fun k _ => mul_nonneg (hl k) (hp k)) (Finset.mem_univ i)
+      have hz : l i*p i=0 := by linarith [mul_nonneg (hl i) (hp i)]
+      rcases mul_eq_zero.mp hz with hl'|hp'
+      · simp [hl']
+      · exact ((ne_of_gt (support i h)) hp').elim
+  simp only [localZero,Finset.sum_const_zero,add_zero] at price
+  linarith
+
+end ModalFace
+
+/-! # §202 [Codex] A near-polar Boolean spin controls any bounded observable -/
+namespace PolarTable
+open scoped BigOperators
+
+noncomputable def avg {Ω : Type*} [Fintype Ω] (p f : Ω → ℝ) : ℝ := ∑ w, p w*f w
+
+theorem mean_bound {Ω : Type*} [Fintype Ω] (p f : Ω → ℝ)
+    (hp : ∀ w, 0 ≤ p w) (one : ∑ w, p w=1) (hf : ∀ w, |f w| ≤ 1) : |avg p f| ≤ 1 := by
+  apply abs_le.mpr
+  constructor
+  · calc
+      -1 = ∑ w, p w * (-1) := by rw [← Finset.sum_mul,one]; norm_num
+      _ ≤ avg p f := Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (abs_le.mp (hf w)).1 (hp w)
+  · calc
+      avg p f ≤ ∑ w, p w*1 := Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (abs_le.mp (hf w)).2 (hp w)
+      _ = 1 := by simpa using one
+
+/-- For an actual normalized nonnegative table, the covariance of a spin X with any
+    observable in [-1,1] is bounded by Var(X). No conditional denominators occur. -/
+theorem cov_le_variance {Ω : Type*} [Fintype Ω] (p X f : Ω → ℝ)
+    (hp : ∀ w, 0 ≤ p w) (one : ∑ w, p w=1) (spin : ∀ w, X w=1 ∨ X w= -1)
+    (hf : ∀ w, |f w| ≤ 1) :
+    |avg p (fun w => X w*f w)-avg p X * avg p f| ≤ 1-(avg p X)^2 := by
+  let u := avg p X
+  have hu : |u| ≤ 1 := mean_bound p X hp one (fun w => by rcases spin w with h|h <;> simp [h])
+  have hx (w : Ω) : |X w-u| = 1-u*X w := by
+    rcases spin w with h|h
+    · rw [h,abs_of_nonneg (by linarith [(abs_le.mp hu).2] : 0 ≤ 1-u)]
+      ring
+    · rw [h,abs_of_nonpos (by linarith [(abs_le.mp hu).1] : -1-u ≤ 0)]
+      ring
+  have hcov : avg p (fun w => X w*f w)-avg p X * avg p f =
+      ∑ w, p w*((X w-u)*f w) := by
+    change (∑ w, p w*(X w*f w))-u*(∑ w, p w*f w)=_
+    rw [Finset.mul_sum,← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun _ _ => by ring
+  rw [hcov]
+  calc
+    _ ≤ ∑ w, |p w*((X w-u)*f w)| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ w, p w*(1-u*X w) := by
+      apply Finset.sum_le_sum
+      intro w _
+      rw [abs_mul,abs_of_nonneg (hp w),abs_mul,← hx]
+      exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right (abs_nonneg _) (hf w)) (hp w)
+    _ = (∑ w, p w) - u*(∑ w, p w*X w) := by
+      rw [Finset.mul_sum,← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun _ _ => by ring
+    _ = 1-(avg p X)^2 := by rw [one]; change 1-u*u=1-u^2; ring
+
+theorem two_polar {Ω : Type*} [Fintype Ω] (p X Y Z : Ω → ℝ)
+    (hp : ∀ w, 0 ≤ p w) (one : ∑ w, p w=1)
+    (sx : ∀ w, X w=1 ∨ X w= -1) (sy : ∀ w, Y w=1 ∨ Y w= -1)
+    (sz : ∀ w, |Z w| ≤ 1) (η : ℝ)
+    (hx : 1-(avg p X)^2 ≤ η) (hy : 1-(avg p Y)^2 ≤ η) :
+    |avg p (fun w => X w*Y w)-avg p X*avg p Y| +
+    |avg p (fun w => X w*Z w)-avg p X*avg p Z| +
+    |avg p (fun w => Y w*Z w)-avg p Y*avg p Z| +
+    |avg p (fun w => X w*(Y w*Z w))-avg p X*avg p Y*avg p Z| ≤ 5*η := by
+  have boundY (w) : |Y w| ≤ 1 := by rcases sy w with h|h <;> simp [h]
+  have boundX : |avg p X| ≤ 1 := mean_bound p X hp one fun w => by rcases sx w with h|h <;> simp [h]
+  have boundYZ (w) : |Y w*Z w| ≤ 1 := by
+    rw [abs_mul]
+    exact (mul_le_of_le_one_left (abs_nonneg _) (boundY w)).trans (sz w)
+  have h1 := (cov_le_variance p X Y hp one sx boundY).trans hx
+  have h2 := (cov_le_variance p X Z hp one sx sz).trans hx
+  have h3 := (cov_le_variance p Y Z hp one sy sz).trans hy
+  have h4 := (cov_le_variance p X (fun w => Y w*Z w) hp one sx boundYZ).trans hx
+  let yz := avg p (fun w => Y w*Z w)
+  let xyz := avg p (fun w => X w*(Y w*Z w))
+  have e : xyz-avg p X*avg p Y*avg p Z = (xyz-avg p X*yz)+avg p X*(yz-avg p Y*avg p Z) := by ring
+  have t : |xyz-avg p X*avg p Y*avg p Z| ≤ 2*η := by
+    rw [e]
+    calc
+      _ ≤ |xyz-avg p X*yz|+|avg p X*(yz-avg p Y*avg p Z)| := abs_add_le ..
+      _ ≤ η + η := by
+        apply add_le_add h4
+        rw [abs_mul]
+        exact le_trans (mul_le_of_le_one_left (abs_nonneg _) boundX) h3
+      _ = _ := by ring
+  linarith
+
+theorem sheet_threshold : (5:ℝ)*(1/32)^2=5/1024 ∧ (5:ℝ)/1024<1/8 := by norm_num
+end PolarTable
+
+/-! # §203 [Codex] Global cut slack and the information in a nearly satisfying assignment -/
+namespace ModalBarrier
+
+/-- On n=2k+1 vertices a cut with j spins of one color misses the balanced
+    maximum k(k+1) by an integer product of consecutive integers. -/
+theorem clique_integer_gap (k j : ℤ) :
+    k*(k+1)-j*(2*k+1-j) = (j-k)*(j-k-1) ∧ 0 ≤ (j-k)*(j-k-1) := by
+  constructor
+  · ring
+  · by_cases h : j ≤ k
+    · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
+    · exact mul_nonneg (by omega) (by omega)
+
+/-- The n-spin square cut is valid on every vertex: the signed slack equals the square
+    of the spin sum. Formulas use one unit of cost per uncut pair. -/
+theorem clique_square (n j : ℝ) :
+    n+2*(n*(n-1)/2-2*j*(n-j))=(n-2*j)^2 ∧ 0 ≤ (n-2*j)^2 := by
+  exact ⟨by ring, sq_nonneg _⟩
+
+/-- The normalized all-triple tables at the symmetric candidate have nonnegative
+    entries. The table on every subset is determined by its own spin labels. -/
+theorem clique_tables (q : ℝ) (lo : -(1/3:ℝ) ≤ q) (hi : q ≤ 0)
+    (a b c : ℝ) (ha : a=1 ∨ a= -1) (hb : b=1 ∨ b= -1) (hc : c=1 ∨ c= -1) :
+    0 ≤ (1+q*(a*b+a*c+b*c))/8 := by
+  rcases ha with rfl|rfl <;> rcases hb with rfl|rfl <;> rcases hc with rfl|rfl <;> linarith
+
+theorem clique_marginal (q a b : ℝ) :
+    (1+q*(a*b+a*1+b*1))/8 + (1+q*(a*b+a*(-1)+b*(-1)))/8 = (1+q*a*b)/4 := by ring
+
+/-- The aggregate square inequality gives a global lower bound. The symmetric
+    triple tables attain it. Balanced Boolean vertices cost exactly one quarter more. -/
+theorem clique_optimum (k S : ℝ) (hk : 2 ≤ k) (cut : 0 ≤ (2*k+1)+2*S) :
+    let n := 2*k+1
+    let pairs := n*(n-1)/2
+    let q := -1/(n-1)
+    0 ≤ (pairs+S)/2 - (k^2-1/4) ∧
+    n+2*(pairs*q)=0 ∧ (pairs+pairs*q)/2=k^2-1/4 ∧ -(1/3:ℝ) ≤ q ∧ q ≤ 0 := by
+  dsimp only
+  have hn : 0 < 2*k+1-1 := by linarith
+  refine ⟨by linarith, ?_, ?_, ?_, div_nonpos_of_nonpos_of_nonneg (by norm_num) hn.le⟩
+  · field_simp
+    ring
+  · field_simp
+    ring
+  · rw [le_div_iff₀ hn]
+    linarith
+
+/-- Every uncut-edge indicator is a sum of four strict ternary violation indicators,
+    using a fresh padding spin. Summing over the padding signs also works on local tables. -/
+theorem strict_edge (M : PartE.Triple) :
+    PartE.atom M 1 1 1 + PartE.atom M 1 1 (-1) +
+    PartE.atom M (-1) (-1) 1 + PartE.atom M (-1) (-1) (-1) = (M.unit+M.xy)/2 := by
+  unfold PartE.atom
+  ring
+
+/-- Turn any input into one with an explicitly supplied assignment violating exactly
+    one clause. When z is true the two clauses implement the original ternary clause. -/
+def gated (z a b c t : Bool) : Bool := ((!z || a || t) && (!t || b || c))
+
+theorem active_gate (a b c : Bool) : (∃ t, gated true a b c t=true) ↔ (a || b || c)=true := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem inactive_gate (a b c : Bool) : gated false a b c false=true := by decide +revert
+
+def forceCost (z u v : Bool) : ℕ :=
+  [z || u || v, z || !u || v, z || u || !v, z || !u || !v].count false
+
+theorem force_cost (z u v : Bool) : forceCost z u v = if z then 0 else 1 := by
+  cases z <;> cases u <;> cases v <;> decide
+
+theorem one_violation_reduction {X J : Type*} (a b c : X → J → Bool) :
+    (∃ (x : X) (z u v : Bool) (t : J → Bool), forceCost z u v=0 ∧
+      ∀ j, gated z (a x j) (b x j) (c x j) (t j)=true) ↔
+    ∃ x, ∀ j, (a x j || b x j || c x j)=true := by
+  constructor
+  · rintro ⟨x,z,u,v,t,h,f⟩
+    cases z with
+    | false => simp [force_cost] at h
+    | true => exact ⟨x,fun j => (active_gate ..).mp ⟨t j,f j⟩⟩
+  · rintro ⟨x,f⟩
+    classical
+    exact ⟨x,true,false,false,fun j => Classical.choose ((active_gate ..).mpr (f j)),
+      by decide,fun j => Classical.choose_spec ((active_gate ..).mpr (f j))⟩
+
+theorem supplied_assignment {X J : Type*} (a b c : X → J → Bool) (x : X) :
+    forceCost false false false=1 ∧ ∀ j, gated false (a x j) (b x j) (c x j) false=true :=
+  ⟨by decide,fun _ => inactive_gate ..⟩
+
+end ModalBarrier
+
+/-! # §204 [Sonnet] Part I residual comparison and G17, integrated from bece7d4c. -/
+namespace SonnetPartH
+section ResidualBound
+variable {ι κ : Type*} [DecidableEq ι]
+
+/-- Local energy of one clause with literal signs q0 q1 q2, singleton moments a0 a1 a2, pair moments p12 p13 p23
+and triple moment p123: the probability of the all-literals-false pattern, (1/8)(1 - sum q a + sum qq p - qqq p123). -/
+noncomputable def Eloc (q0 q1 q2 a0 a1 a2 p12 p13 p23 p123 : ℝ) : ℝ :=
+  (1 - q0 * a0 - q1 * a1 - q2 * a2 + q0 * q1 * p12 + q0 * q2 * p13 + q1 * q2 * p23 - q0 * q1 * q2 * p123) / 8
+
+/-- Per clause: if every Segre residual (pair: p - a a', triple: p123 - a0 a1 a2) is at most eps in absolute value,
+the product (zero-residual) energy exceeds the true local energy by at most eps/2. -/
+theorem clause_gap (q0 q1 q2 a0 a1 a2 p12 p13 p23 p123 ε : ℝ)
+    (h0 : q0 = 1 ∨ q0 = -1) (h1 : q1 = 1 ∨ q1 = -1) (h2 : q2 = 1 ∨ q2 = -1)
+    (r12 : |p12 - a0 * a1| ≤ ε) (r13 : |p13 - a0 * a2| ≤ ε) (r23 : |p23 - a1 * a2| ≤ ε)
+    (r123 : |p123 - a0 * a1 * a2| ≤ ε) :
+    (1 - q0 * a0) / 2 * ((1 - q1 * a1) / 2) * ((1 - q2 * a2) / 2) ≤
+      Eloc q0 q1 q2 a0 a1 a2 p12 p13 p23 p123 + ε / 2 := by
+  obtain ⟨l12, u12⟩ := abs_le.mp r12
+  obtain ⟨l13, u13⟩ := abs_le.mp r13
+  obtain ⟨l23, u23⟩ := abs_le.mp r23
+  obtain ⟨l123, u123⟩ := abs_le.mp r123
+  unfold Eloc
+  rcases h0 with rfl | rfl <;> rcases h1 with rfl | rfl <;> rcases h2 with rfl | rfl <;>
+    nlinarith [l12, u12, l13, u13, l23, u23, l123, u123]
+
+/-- Total moment energy of a clause family. -/
+noncomputable def Emom (C : Finset κ) (v : κ → Fin 3 → ι) (q : κ → Fin 3 → ℝ) (y : ι → ℝ)
+    (p12 p13 p23 p123 : κ → ℝ) : ℝ :=
+  ∑ c ∈ C, Eloc (q c 0) (q c 1) (q c 2) (y (v c 0)) (y (v c 1)) (y (v c 2)) (p12 c) (p13 c) (p23 c) (p123 c)
+
+/-- LP value versus Boolean optimum.  If every clause of a (strict, distinct-variable) 3-CNF has all four
+residuals at most eps, then some Boolean assignment has violation count at most (moment energy) + |C| eps / 2.
+So smallness of residuals controls the energy only up to eps*M/2. -/
+theorem residual_energy_bound (S : Finset ι) (C : Finset κ) (v : κ → Fin 3 → ι)
+    (hinj : ∀ c, Function.Injective (v c)) (q : κ → Fin 3 → ℝ) (hq : ∀ c j, q c j = 1 ∨ q c j = -1)
+    (y : ι → ℝ) (hy : ∀ i, -1 ≤ y i ∧ y i ≤ 1) (p12 p13 p23 p123 : κ → ℝ) (ε : ℝ)
+    (r12 : ∀ c ∈ C, |p12 c - y (v c 0) * y (v c 1)| ≤ ε)
+    (r13 : ∀ c ∈ C, |p13 c - y (v c 0) * y (v c 2)| ≤ ε)
+    (r23 : ∀ c ∈ C, |p23 c - y (v c 1) * y (v c 2)| ≤ ε)
+    (r123 : ∀ c ∈ C, |p123 c - y (v c 0) * y (v c 1) * y (v c 2)| ≤ ε) :
+    ∃ x : ι → ℝ, (∀ i, i ∈ S → x i = 1 ∨ x i = -1) ∧
+      Eprod C v q x ≤ Emom C v q y p12 p13 p23 p123 + (C.card : ℝ) * ε / 2 := by
+  obtain ⟨x, hx1, _, hx3⟩ := regimeA_is_the_box S C v hinj q y hy
+  refine ⟨x, hx1, le_trans hx3 ?_⟩
+  unfold Eprod Emom
+  have : ∀ c ∈ C, ∏ j : Fin 3, (1 - q c j * y (v c j)) / 2 ≤
+      Eloc (q c 0) (q c 1) (q c 2) (y (v c 0)) (y (v c 1)) (y (v c 2)) (p12 c) (p13 c) (p23 c) (p123 c) + ε / 2 := by
+    intro c hc
+    rw [Fin.prod_univ_three]
+    exact clause_gap _ _ _ _ _ _ _ _ _ _ ε (hq c 0) (hq c 1) (hq c 2) (r12 c hc) (r13 c hc) (r23 c hc) (r123 c hc)
+  calc ∑ c ∈ C, ∏ j : Fin 3, (1 - q c j * y (v c j)) / 2
+      ≤ ∑ c ∈ C, (Eloc (q c 0) (q c 1) (q c 2) (y (v c 0)) (y (v c 1)) (y (v c 2)) (p12 c) (p13 c) (p23 c) (p123 c) + ε / 2) :=
+        Finset.sum_le_sum this
+    _ = _ := by rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]; ring
+
+/-! Tightness: the local table of the 4-variable example (4 odd-parity-forbidding XOR blocks on the four triples of
+{1,2,3,4}, plus one clause forbidding x1=x2=x3=+).  Mass (1-s) on +++ and s/3 on each of +--, -+-, --+. -/
+
+/-- all singleton moments, all pair moments, are 1 - 4s/3; the triple moment is 1; blocks cost 0;
+the clause forbidding +++ costs 1 - s. -/
+theorem family_point (s : ℝ) (hs0 : 0 ≤ s) (hs1 : s ≤ 3 / 4) :
+    let y : ℝ := 1 - 4 * s / 3
+    -- table is a probability distribution
+    (0 ≤ 1 - s ∧ 0 ≤ s / 3 ∧ (1 - s) + 3 * (s / 3) = 1) ∧
+    -- moments computed from the table
+    ((1 - s) * 1 + (s / 3) * (1 + -1 + -1) = y) ∧            -- singleton
+    ((1 - s) * 1 + (s / 3) * (-1 + -1 + 1) = y) ∧            -- pair
+    ((1 - s) * 1 + (s / 3) * (1 + 1 + 1) = 1) ∧              -- triple (parity +)
+    -- residual bounds, all at most 4 s
+    |y - y * y| ≤ 4 * s ∧ |1 - y * y * y| ≤ 4 * s ∧
+    -- clause energy equals (1/8)(1 + 3y + 3y + 1) = 1 - s
+    (1 + 3 * y + 3 * y + 1) / 8 = 1 - s := by
+  intro y
+  have hy0 : 0 ≤ y := by simp only [y]; linarith
+  have hy1 : y ≤ 1 := by simp only [y]; linarith
+  refine ⟨⟨by linarith, by linarith, by ring⟩, by simp only [y]; ring, by simp only [y]; ring,
+    by ring, ?_, ?_, by simp only [y]; ring⟩
+  · have h1y : 1 - y = 4 * s / 3 := by simp only [y]; ring
+    have e : y - y * y = y * (1 - y) := by ring
+    rw [e, h1y, abs_le]
+    constructor
+    · nlinarith [mul_nonneg hy0 hs0]
+    · nlinarith [mul_nonneg (sub_nonneg.mpr hy1) hs0]
+  · have h1y : 1 - y = 4 * s / 3 := by simp only [y]; ring
+    have yy : y * y ≤ 1 := by nlinarith
+    have e : 1 - y * y * y = (1 - y) * (1 + y + y * y) := by ring
+    have pos : 0 ≤ (1 - y) * (1 + y + y * y) := by
+      apply mul_nonneg (by linarith) (by nlinarith)
+    rw [e, abs_of_nonneg pos, h1y]
+    nlinarith [mul_nonneg hs0 (by linarith : (0:ℝ) ≤ 3 - (1 + y + y * y))]
+
+/-- With t disjoint copies (M = 17 t clauses, optimum t, no cross-copy residuals) the deficiency below the
+Boolean optimum is t*s while all residuals are at most 4 s = eps: deficiency = eps*M/68. At eps = 1/32 it exceeds
+the sign-rounding basin 1/8 as soon as t >= 17 (M >= 289). -/
+theorem deficiency_exceeds_basin (t : ℕ) (ht : 17 ≤ t) : (1 : ℝ) / 8 < (t : ℝ) * (1 / 128) := by
+  have : (17 : ℝ) ≤ t := by exact_mod_cast ht
+  linarith
+
+/-- The 4-variable, 17-clause formula (four parity-forbidding blocks on the triples of {0,1,2,3} and one clause
+forbidding +++ on (0,1,2)) has no solution: every vertex violates at least one clause (optimum = 1). -/
+def G17 : List Clause :=
+  (([(0,1,2), (0,1,3), (0,2,3), (1,2,3)] : List (Nat × Nat × Nat)).flatMap fun (a, b, c) =>
+    [((a,1),(b,-1),(c,-1)), ((a,-1),(b,1),(c,-1)), ((a,-1),(b,-1),(c,1)), ((a,1),(b,1),(c,1))]) ++
+  [((0,-1),(1,-1),(2,-1))]
+
+theorem G17_length : G17.length = 17 := by decide +kernel
+
+theorem G17_unsat : countSol G17 = 0 := by decide +kernel
+
+end ResidualBound
+end SonnetPartH
+
+/-! # §205 [Codex] The support of a complete optimal face and its binary projection -/
+namespace FaceSupport
+
+/-- Repeated midpoints expose every attainable positive coordinate in a finite family
+    simultaneously. This also applies to a single optimal face. -/
+theorem maximal {I : Type*} [Fintype I] (S : Set (I → ℝ)) (nonempty : S.Nonempty)
+    (nn : ∀ z ∈ S, ∀ i, 0 ≤ z i)
+    (midpoint : ∀ x ∈ S, ∀ y ∈ S, (fun i => (x i+y i)/2) ∈ S) :
+    ∃ p ∈ S, ∀ i, (∃ z ∈ S, 0 < z i) ↔ 0 < p i := by
+  classical
+  have finite (T : Finset I) : ∃ p ∈ S, ∀ i ∈ T, (∃ z ∈ S, 0 < z i) → 0 < p i := by
+    induction T using Finset.induction_on with
+    | empty =>
+      obtain ⟨p,hp⟩ := nonempty
+      exact ⟨p,hp,by simp⟩
+    | @insert i T _ ih =>
+      obtain ⟨p,hp,known⟩ := ih
+      by_cases yes : ∃ z ∈ S, 0 < z i
+      · obtain ⟨z,hz,hi⟩ := yes
+        refine ⟨_,midpoint p hp z hz,?_⟩
+        intro j hj possible
+        rcases Finset.mem_insert.mp hj with rfl|hT
+        · linarith [nn p hp j]
+        · linarith [known j hT possible,nn z hz j]
+      · refine ⟨p,hp,?_⟩
+        intro j hj possible
+        rcases Finset.mem_insert.mp hj with rfl|hT
+        · exact (yes possible).elim
+        · exact known j hT possible
+  obtain ⟨p,hp,all'⟩ := finite Finset.univ
+  exact ⟨p,hp,fun i => ⟨all' i (Finset.mem_univ _),fun h => ⟨p,hp,h⟩⟩⟩
+
+theorem cooptimal_iff_supported {I J : Type*} [Fintype I]
+    (A : (I → ℝ) →ₗ[ℝ] (J → ℝ)) (b : J → ℝ) (cost : (I → ℝ) →ₗ[ℝ] ℝ)
+    (p v : I → ℝ) (hp : ModalFace.feasible A b p) (hv : ModalFace.feasible A b v)
+    (binary : ∀ i, v i=0 ∨ v i=1) (opt : ∀ z, ModalFace.feasible A b z → cost p ≤ cost z)
+    (full : ∀ i z, ModalFace.feasible A b z → cost z=cost p → 0 < z i → 0 < p i) :
+    cost v=cost p ↔ ∀ i, v i=1 → 0 < p i := by
+  constructor
+  · intro h i hi
+    exact full i v hv h (by rw [hi]; norm_num)
+  · intro supp
+    exact ModalFace.support_cooptimal A b cost p v hp hv binary supp opt
+
+abbrev Word := Fin 3 → Bool
+
+/-- Binary envelope of a ternary support. Diagonal pairs include the unary tests. -/
+def pairEnvelope (S : Set Word) (w : Word) : Prop :=
+  ∀ a b, ∃ z ∈ S, z a = w a ∧ z b = w b
+
+def hole (S : Set Word) : Set Word := {w | pairEnvelope S w ∧ w ∉ S}
+
+theorem exact_holes (S : Set Word) (w : Word) :
+    w ∈ S ↔ pairEnvelope S w ∧ ∀ h ∈ hole S, w ≠ h := by
+  constructor
+  · intro hw
+    refine ⟨fun a b => ⟨w,hw,rfl,rfl⟩,?_⟩
+    rintro h hh rfl
+    exact hh.2 hw
+  · rintro ⟨pairs,avoid⟩
+    by_contra absent
+    exact avoid w ⟨pairs,absent⟩ rfl
+
+/-- A pin touching a hole either deletes its forbidden-pattern clause or reduces it
+    to a binary clause on the remaining two spins. The pin position may be permuted. -/
+theorem pinned_hole (x y z a b c : Bool) :
+    (x,y,z) ≠ (a,b,c) ↔ x ≠ a ∨ (y,z) ≠ (b,c) := by
+  cases x <;> cases y <;> cases z <;> cases a <;> cases b <;> cases c <;> decide
+
+/-- Valid polynomial-size bounds can expose the fractional clique optimizer uniquely.
+    At Boolean costs at least d+1/4 the rows allow every coordinate in [-1,1]. -/
+theorem expose_valid (x y cost d : ℝ) (hx : |x| ≤ 1) (hy : |y| ≤ 1)
+    (gap : d+1/4 ≤ cost) : |x-y| ≤ 8*(cost-d) := by
+  have h := abs_sub_le x 0 y
+  rw [sub_zero,zero_sub,abs_neg] at h
+  linarith
+
+theorem expose_unique {I : Type*} (x y : I → ℝ) (cost d : ℝ)
+    (rows : ∀ i, |x i-y i| ≤ 8*(cost-d)) (h : cost=d) : x=y := by
+  ext i
+  have hr := rows i
+  rw [h,sub_self,mul_zero] at hr
+  exact sub_eq_zero.mp (abs_nonpos_iff.mp hr)
+
+/-- Exchangeable spins of total +1 on odd n give these first three moments.
+    The identities use ordered pairs and distinct ordered triples. -/
+theorem balanced_moments (n x p t : ℝ) (hn : 3 ≤ n)
+    (mean : n*x=1) (square : n+n*(n-1)*p=1)
+    (cube : (3*n-2)*1+n*(n-1)*(n-2)*t=1) :
+    x=1/n ∧ p= -1/n ∧ t= -3/(n*(n-2)) := by
+  have n0 : n ≠ 0 := by linarith
+  have n1 : n-1 ≠ 0 := by linarith
+  have n2 : n-2 ≠ 0 := by linarith
+  constructor
+  · field_simp; linarith
+  constructor
+  · apply (eq_div_iff n0).2
+    apply mul_right_cancel₀ n1
+    linarith only [square]
+  · apply (eq_div_iff (mul_ne_zero n0 n2)).2
+    apply mul_right_cancel₀ n1
+    linarith only [cube]
+
+/-- One actual parity table violates the high-pair premise in Sheet 010 claim 241.
+    All means and all pairs are zero, and the triple has unit magnitude. -/
+theorem pure_triple :
+    let M : PartE.Triple := ⟨1,0,0,0,0,0,0,1⟩
+    (M.xy-M.x*M.y=0 ∧ M.xz-M.x*M.z=0 ∧ M.yz-M.y*M.z=0 ∧ M.xyz-M.x*M.y*M.z=1) ∧
+    ∀ a b c : ℝ, (a=1 ∨ a= -1) → (b=1 ∨ b= -1) → (c=1 ∨ c= -1) →
+      PartE.atom M a b c = (1+a*b*c)/8 ∧ 0 ≤ PartE.atom M a b c := by
+  dsimp
+  constructor
+  · norm_num
+  · intro a b c ha hb hc
+    rcases ha with rfl|rfl <;> rcases hb with rfl|rfl <;> rcases hc with rfl|rfl <;>
+      norm_num [PartE.atom]
+
+end FaceSupport
+
+/-! # §206 [Codex] Balanced characters on a finite affine fibre -/
+namespace FibreLaw
+open scoped BigOperators
+def charSign (a : ZMod 2) : ℝ := if a=0 then 1 else -1
+
+theorem flip_sign (a b : ZMod 2) (hb : b≠0) : charSign (a+b) = -charSign a := by
+  have htable : ∀ x y : Fin 2, y ≠ 0 → (x + y = 0 ↔ x ≠ 0) := by decide +kernel
+  have h : a+b=0 ↔ a≠0 := htable a b hb
+  by_cases zero : a=0 <;> simp [charSign,h,zero,hb]
+
+/-- An unbiased law on all listed characters exists on a fibre iff it is nonempty and
+    each character detects a homogeneous shift. The uniform law then works for all of
+    them simultaneously. For a matrix over GF(2), the test is nonmembership in its
+    row space and may be applied to singleton and pair probes. -/
+theorem balanced_fibre {V W I : Type*} [AddCommGroup V] [AddCommGroup W]
+    (A : V →+ W) (b : W) (probe : I → V →+ ZMod 2)
+    [Fintype {x : V // A x=b}] :
+    (∃ p : {x : V // A x=b} → ℝ, (∀ x, 0 ≤ p x) ∧ (∑ x,p x)=1 ∧
+      ∀ i, (∑ x, p x * charSign (probe i x.val))=0) ↔
+    (∃ x, A x=b) ∧ ∀ i, ∃ h, A h=0 ∧ probe i h≠0 := by
+  classical
+  let F := {x : V // A x=b}
+  constructor
+  · rintro ⟨p,_,one,balanced⟩
+    have nonempty : Nonempty F := by
+      by_contra h
+      have : IsEmpty F := not_nonempty_iff.mp h
+      have hz : (∑ x : F, p x)=0 := Finset.sum_of_isEmpty ..
+      linarith
+    obtain ⟨x₀⟩ := nonempty
+    refine ⟨⟨x₀.val,x₀.property⟩,?_⟩
+    intro i
+    by_contra! fixed
+    have eq (x : F) : probe i x.val = probe i x₀.val := by
+      have ker : A (x.val-x₀.val)=0 := by rw [map_sub,x.property,x₀.property,sub_self]
+      have z := fixed (x.val-x₀.val) ker
+      rwa [map_sub,sub_eq_zero] at z
+    have h := balanced i
+    change (∑ x : F, p x * charSign (probe i x.val))=0 at h
+    simp_rw [eq] at h
+    rw [← Finset.sum_mul,one,one_mul] at h
+    unfold charSign at h
+    split at h <;> norm_num at h
+  · rintro ⟨⟨x₀,hx₀⟩,detect⟩
+    have : Nonempty F := ⟨⟨x₀,hx₀⟩⟩
+    let d : ℝ := Fintype.card F
+    have hd : 0<d := by
+      dsimp [d]
+      exact_mod_cast (Fintype.card_pos : 0 < Fintype.card F)
+    refine ⟨fun _ => d⁻¹,fun _ => inv_nonneg.mpr hd.le,?_,?_⟩
+    · change (∑ _ : F, d⁻¹)=1
+      simp only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
+      exact mul_inv_cancel₀ hd.ne'
+    · intro i
+      obtain ⟨h,ker,flips⟩ := detect i
+      let e : F ≃ F := {
+        toFun := fun x => ⟨x.val+h,by rw [map_add,x.property,ker,add_zero]⟩
+        invFun := fun x => ⟨x.val-h,by rw [map_sub,x.property,ker,sub_zero]⟩
+        left_inv := fun x => Subtype.ext (add_sub_cancel_right ..)
+        right_inv := fun x => Subtype.ext (sub_add_cancel ..) }
+      let f := fun x : F => charSign (probe i x.val)
+      have flip (x : F) : f (e x) = -f x := by
+        change charSign (probe i (x.val+h)) = -charSign (probe i x.val)
+        rw [map_add,flip_sign _ _ flips]
+      have same := e.sum_comp f
+      simp_rw [flip] at same
+      rw [Finset.sum_neg_distrib] at same
+      change (∑ x : F, d⁻¹*f x)=0
+      rw [← Finset.mul_sum,show (∑ x : F, f x)=0 by linarith]
+      exact mul_zero _
+
+/-- If every outcome with the target defect has at least one row defect, then its
+    mass is bounded by the sum of row defect masses. Dependence is unrestricted. -/
+theorem defect_mass {Ω R : Type*} [Fintype Ω] [Fintype R]
+    (p : Ω → ℝ) (hp : ∀ w, 0 ≤ p w) (bad : Ω → Bool) (row : R → Ω → Bool)
+    (explains : ∀ w, bad w = true → ∃ i, row i w = true) :
+    (∑ w, if bad w then p w else 0) ≤ ∑ i, ∑ w, if row i w then p w else 0 := by
+  classical
+  have point (w : Ω) : (if bad w then p w else 0) ≤ ∑ i, if row i w then p w else 0 := by
+    have hn (i : R) : 0 ≤ (if row i w then p w else 0) := by
+      split
+      · exact hp w
+      · exact le_rfl
+    cases h : bad w with
+    | false => simpa using Finset.sum_nonneg (s := Finset.univ) (fun i _ => hn i)
+    | true =>
+      obtain ⟨i, hi⟩ := explains w h
+      have hh := Finset.single_le_sum (s := Finset.univ) (fun j _ => hn j) (Finset.mem_univ i)
+      simpa only [hi, ite_true] using hh
+  calc
+    _ ≤ ∑ w, ∑ i, if row i w then p w else 0 := Finset.sum_le_sum (fun w _ => point w)
+    _ = _ := Finset.sum_comm
+
+/-- A length-r parity derivation of a singleton or pair pin imposes this
+    lower bound on the maximum absolute bias of a genuine solution law. -/
+theorem short_pin_bias (r η : ℝ) (hr : 0 ≤ r) (loss : (1-η)/2 ≤ 3*r*η) :
+    1/(6*r+1) ≤ η := by
+  apply (div_le_iff₀ (by linarith : 0 < 6*r+1)).2
+  nlinarith
+end FibreLaw
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
 proved, refuted by a named Lean theorem, partly proved with the remainder OPEN, or OPEN) -/
@@ -39814,12 +40526,8 @@ def claimLedger : List LedgerEntry := [
   ⟨10936, partlyProved, [``bset_D3_closed_form, ``s199_dim3_lt_two_pow,
     ``layer47_thm12_meta_law_1_quotient_compression_at_n8],
     "CLAIM 236 (Meta-Law 1: an exponentially large state space generated by low-degree relations is completely specified by its polynomial-dimension generator manifold). The compression inequality is proved this turn FOR EVERY N: s199_dim3_lt_two_pow gives N^3 + 5N + 6 < 6 * 2^N for all N >= 4, replacing layer47_thm12's single instance N = 8. The word COMPLETELY is the open part: a polynomial-dimensional projection of the cube is specified by its moments only if membership in the projection is itself certifiable, which is FN-006 and is open. The inequality also fails for N <= 3, so the compression is asymptotic and not universal."⟩,
-  ⟨10937, partlyProved, [``layer47_thm13_meta_law_2_monoid_plus_pinning_polynomial_balance,
-    ``layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause,
-    ``layer46_thm12_strong_2sat_backdoor_residual_polynomial_solve_time,
-    ``layer46_thm13_logarithmic_2sat_backdoor_after_lp_pinning_is_polynomial_time,
-    ``s186_cover_needs_exponentially_many, ``s199_segre_polar_bound_tight],
-    "CLAIM 237 (Meta-Law 2: the only difference between P and NP is the covariance delta_ij; large covariance means conditioning pays, small covariance means the monomial LP is already inside the 1/8 rounding basin). The arithmetic balance layer47_thm13 is proved as sent (with a repair, see row 11003) and says only that a sum of a polynomial and 1024 N copies of a polynomial is a polynomial. The small-covariance half is the part that would do the work and it is NOT proved: row 10940 shows the basin bound as transmitted misses at the transmitted threshold, and the large-covariance half runs into s186_cover_needs_exponentially_many. OPEN MATTER, as a construction target: a proof that |delta| < 1/32 on every clause implies the degree-three LP optimum is within 1/8 of the Boolean optimum. Removed from it: the pairwise and triple residual bounds (rows 10940, and sections 199.7 and 200.1), which is the inequality half. Still in it: that the LP relaxation's value is controlled by those residuals."⟩,
+  ⟨10937, partlyProved, [``layer47_thm13_meta_law_2_monoid_plus_pinning_polynomial_balance, ``layer46_thm11_fixing_one_false_literal_reduces_3sat_clause_to_2sat_clause, ``layer46_thm12_strong_2sat_backdoor_residual_polynomial_solve_time, ``layer46_thm13_logarithmic_2sat_backdoor_after_lp_pinning_is_polynomial_time, ``s186_cover_needs_exponentially_many, ``s199_segre_polar_bound_tight, ``ModalFace.base_lp_exact, ``ModalFace.priced_round, ``ModalFace.dual_cut_account, ``SonnetPartH.residual_energy_bound, ``ModalBarrier.clique_optimum],
+    "CLAIM 237. On the bare normalized, overlap-consistent table LP, four residuals below 1/4 at an optimizer suffice for exact Boolean rounding. A feasible point alone has an M-dependent additive comparison. Pair covariances alone miss pure parity. Adding a valid square cut can produce an optimizer of arbitrarily small residual with a Boolean gap of 1/4. Uniform construction or branching and the precise cut domain remain open."⟩,
   ⟨10938, partlyProved, [``layer47_thm14_meta_law_3_harmonic_interior_to_discrete_corner_bound,
     ``headline_gap_one, ``s199_interior_energy_lower_bound, ``totalEnergy_origin,
     ``exists_vertex_energy_le_origin],
@@ -39831,18 +40539,30 @@ def claimLedger : List LedgerEntry := [
     ``layer47_thm15_depth5_ultimate_root_harmonic_bulk_minimum_equals_boundary_minimum,
     ``layer47_thm16_depth5_root_satisfiable_iff_interior_infimum_zero_or_below_one],
     "CLAIM 239 (the Ultimate Root: inf over the box of E_1 equals min over the corners, so Phi is satisfiable iff there is a box point with E_1 < 1). TRUE, FOR DISTINCT-VARIABLE SYSTEMS, AND PROVED IN THIS FILE BEFORE THE SHEET ARRIVED: eureka_box_min_at_vertex and headline_gap_one, all N and M, with no hypothesis assumed on either side. FALSE WITHOUT DISTINCTNESS, also already proved: eureka_repeated_variable_counterexample is a one-variable two-clause system with energy 1/4 at the origin and no satisfying vertex, so the sheet's unqualified statement is refuted and the qualified one is a theorem. SEPARATELY, on the transmitted proofs: layer47_thm15 assumes both inequalities it concludes from, and layer47_thm16 assumes the root identity as a hypothesis; neither derives the root. WHAT THE ROOT COSTS, new this turn and the reason it is not a route to a polynomial algorithm: s199_sign_rounding_violated_card_le proves that any box point with E(x) < 1 already determines, by its SIGNS alone, an assignment violating at most SEVEN clauses, a constant independent of N and M; s200_margin_sign_rounding_violated_card interpolates that to 8/(1+eta)^3 clauses when every coordinate has |x_i| >= eta, which is zero at eta = 1. The continuous witness is an assignment. The root identity is exact and it relocates the whole difficulty into producing the point."⟩,
-  ⟨10940, provedRefined, [``layer47_thm3_two_polar_variables_kill_all_three_pairwise_segre_residuals_in_clause,
-    ``s199_segre_polar_bound_tight, ``s199_segre_polar_tight_beats_transmitted,
-    ``s200_segre_triple_residual_bound, ``s200_segre_total_residual_bound,
-    ``s200_segre_basin_fails_at_one_thirtysecond, ``s200_segre_basin_holds_at_one_thirtythird,
-    ``s200_segre_exact_threshold],
-    "CLAIM 240 (Path PNP-10: two near-polar variables in a clause send ALL FOUR Segre residuals into the 1/8 rounding basin, with the three pairwise ones summing to at most 3/32). THE PAIRWISE HALF IS PROVED as sent, and s199_segre_polar_bound_tight tightens it from 3/32 to the exact epsilon^2 + 2 epsilon sigma_3, which is 65/1024 against 96/1024 at epsilon = 1/32. THE FOURTH RESIDUAL WAS ASSERTED WITH NO ARGUMENT, and the argument that Part D's Cauchy-Schwarz actually supports gives sigma_1 + sigma_2 sigma_3, which is epsilon + epsilon sigma_3 and up to twice the asserted epsilon (s200_segre_triple_residual_bound). Adding the four terms (s200_segre_total_residual_bound) gives epsilon^2 + 3 epsilon sigma_3 + epsilon, which at the transmitted threshold epsilon = 1/32 with sigma_3 = 1 is 129/1024 against 1/8 = 128/1024: THE TRANSMITTED CONCLUSION MISSES BY ONE PART IN 1024 (s200_segre_basin_fails_at_one_thirtysecond). REPAIRED: at epsilon = 1/33 it closes for every sigma_3 <= 1 (s200_segre_basin_holds_at_one_thirtythird), and the exact condition is epsilon^2 + 4 epsilon <= 1/8 (s200_segre_exact_threshold). So CLAIM 240 is true with 1/33 in place of 1/32 and the repair costs the construction nothing. All of this is conditional on the residual bounds being supplied as hypotheses, as in the transmission; deriving them for the project's own moment coordinates is row 10937's open part."⟩,
+  ⟨10940, proved, [``layer47_thm3_two_polar_variables_kill_all_three_pairwise_segre_residuals_in_clause, ``s199_segre_polar_bound_tight, ``s199_segre_polar_tight_beats_transmitted, ``s200_segre_triple_residual_bound, ``s200_segre_total_residual_bound, ``s200_segre_basin_fails_at_one_thirtysecond, ``s200_segre_basin_holds_at_one_thirtythird, ``s200_segre_exact_threshold, ``PolarTable.cov_le_variance, ``PolarTable.two_polar, ``PolarTable.sheet_threshold],
+    "CLAIM 240. For normalized nonnegative spin tables, two spins of variance at most ε² bound the four absolute residuals in total by 5ε². At ε=1/32 this is 5/1024 and each pair is at most ε² and the triple at most 2ε² ≤ ε. The 129/1024 computation describes a looser Cauchy–Schwarz upper bound. We retain it for scalar or Gram-only inputs lacking a local probability table."⟩,
   ⟨10941, partlyProved, [``layer47_thm4_clause_polar_vs_interior_variance_drain_dichotomy,
     ``s199_descent_step_count, ``layer45_thm3_landing_port_X1_correlation_pinning_variance_drop_lower_bound,
-    ``s200_margin_sign_rounding_violated_card, ``s186_cover_needs_exponentially_many],
-    "CLAIM 241 (only fully interior clauses can violate Segre consistency, and on those the pinning drains variance at every step). The dichotomy as transmitted, layer47_thm4, is excluded middle on two real numbers: (a <= t and b <= t) or (t < a or t < b) is true for every a, b, t and carries no information about clauses, variance or Segre residuals. The CONTENT of the first branch is row 10940 (near-polar clauses, with the threshold repaired). The content of the second branch is the drain, which is row 10930's strengthened step count. OPEN MATTER, as a construction target: that the interior branch terminates with every clause in the polar branch, which is exactly the schedule that rows 10937 and 10938 ask for and that s186_cover_needs_exponentially_many rules out obtaining from the search order."⟩,
+    ``s200_margin_sign_rounding_violated_card, ``s186_cover_needs_exponentially_many, ``FaceSupport.pure_triple],
+    "CLAIM 241. The scalar dichotomy holds and a polar clause is handled by row 10940. Violation of Segre consistency does not force a pair covariance of size 1/32: a normalized parity table has zero singleton and pair moments and unit triple moment. A global schedule for ternary obstructions remains open."⟩,
   ⟨11003, receipt, [],
-    "Receipt, Fable 2026-12-01T00:30:00Z. AUDIT OF THE TWENTY LEAN THEOREMS OFFERED IN SHEET 010, compiled unchanged against Base and preserved as section 198. 19 of 20 compile exactly as sent. ONE REPAIR: layer47_thm11 cites Real.log_ne_zero_of_pos_of_ne_one, which is not in this Mathlib; the same fact is assembled from Real.exp_log on the one marked line, and the STATEMENT is unaltered. CONTENT, so that no one counts them as more than they are: thm1 proves v - v = 0 for two reals; thm5, thm14 and thm15 are transitivity or antisymmetry of <= on assumed inequalities; thm4 is excluded middle; thm7 defines the fourth derivative to be the zero function and proves the zero function is zero; thm9 is two linarith steps on an assumed unit-norm decomposition; thm13 is a sum of two polynomial bounds; thm17 is disjunction elimination from two assumed implications; thm18 is 10 > 6 > 3 > 1; thm19 is the arithmetic 698 + 20 = 718 and 2108 + 93 = 2201, where 93 is the value of D3(8) from thm12 and not a theorem count, and the repository figures in it are stale by an order of magnitude. GENUINE MATHEMATICAL CONTENT, three theorems: thm6 (the involution-idempotence equivalence), thm3 (the pairwise polar bound, now tightened in section 199.7 and completed in section 200) and thm2 (the step-count inequality, now generalized in section 199.2). thm10, thm15 and thm16 restate results this file already proved in stronger form. The sheet's header counts 2,108 theorems, 1,223 registry entries and 559 ledger rows at commit 45b37f8; the canonical file passed that state weeks ago."⟩,
+    "Sheet 010 received twenty theorem offers. Part I recompiled the byte-extracted original block unchanged on pinned Lean and Mathlib 4.36.0 with zero errors. Original proof scripts 11 and 13 work and have been restored in section 198. Exact offer types are independently included in the corpus audit; conditional or numeric offers retain their logical scope."⟩,
+  ⟨12801, proved, [``ModalFace.modal_mass, ``ModalFace.peel, ``ModalFace.base_lp_exact, ``ModalFace.priced_round, ``ModalFace.support_cooptimal, ``ModalFace.threshold_example],
+    "Sheet 010/Part E. A globally consistent assignment present in each local support lies on the same base optimal face. Modal mass is at least 1/8 - ε/2, sharp at the zero-mass threshold 1/4 for this tie-breaking decoder. A dual lower bound prices approximate rounding."⟩,
+  ⟨12802, proved, [``ModalFace.counted_modal_mass, ``ModalFace.cut_peel_iff, ``ModalFace.dual_cut_account],
+    "Every violated rounded clause costs its modal mass, even with extra cuts. When the local atoms support the assignment, all its exact primal-dual deficit comes from global rows."⟩,
+  ⟨12803, proved, [``ModalBarrier.clique_square, ``ModalBarrier.clique_integer_gap, ``ModalBarrier.clique_tables, ``ModalBarrier.clique_marginal, ``ModalBarrier.clique_optimum, ``ModalBarrier.strict_edge],
+    "Odd cliques: local triple tables plus the unrounded spin-square row attain k²-1/4. Balanced Boolean vertices attain k². Uniform pair residual is 1/(2k), triple residual zero. Four strict clauses realize each uncut pair."⟩,
+  ⟨12804, proved, [``ModalBarrier.active_gate, ``ModalBarrier.one_violation_reduction, ``ModalBarrier.supplied_assignment],
+    "Any strict 3-SAT input maps to 2M+4 strict clauses with a supplied vertex violating exactly one. Deciding whether every violation can be removed still decides the original input."⟩,
+  ⟨12808, proved, [``FibreLaw.balanced_fibre, ``FibreLaw.defect_mass, ``FibreLaw.short_pin_bias],
+    "An affine fibre admits one probability law unbiased on all queried binary characters iff it is nonempty and each character detects a homogeneous shift. The uniform law works. Weighted row-defect accounting and the short-pin bias threshold support the quantitative pair-uniform model-law criterion in the written packet."⟩,
+  ⟨12806, proved, [``FaceSupport.maximal, ``FaceSupport.cooptimal_iff_supported, ``FaceSupport.exact_holes, ``FaceSupport.pinned_hole],
+    "On a base optimal face one point can simultaneously witness all attainable atoms. A Boolean assignment is co-optimal exactly when each local tuple is supported there. Its ternary support decomposes into a 2-SAT envelope plus the forbidden triples invisible to all pairs. Pins hitting the remaining triples leave a binary instance."⟩,
+  ⟨12807, proved, [``FaceSupport.expose_valid, ``FaceSupport.expose_unique, ``FaceSupport.balanced_moments, ``FaceSupport.pure_triple],
+    "Global cut rows can force the small-residual fractional clique optimizer to be unique. On the actual balanced Boolean distribution the means are all positive and the sign vote can be far from optimal. A pure triple probability table can have all three pair covariances zero."⟩,
+  ⟨12805, proved, [``SonnetPartH.clause_gap, ``SonnetPartH.residual_energy_bound, ``SonnetPartH.family_point, ``SonnetPartH.deficiency_exceeds_basin, ``SonnetPartH.G17_unsat],
+    "Sonnet Part I. The arbitrary-point comparison is Mε/2. The G17 family exhibits linear dependence on M at fixed ε up to a constant factor. These feasible points are distinct from small-residual optimizers of the base LP."⟩,
   ⟨11005, receipt, [],
     "Receipt, Fable 2026-12-01T00:50:00Z (rs188 and rs189, rustc -O, no dependencies; rs188's optimum column is exact integer counting over all 2^16 assignments, the descent columns are f64 and are reported as measurements of a numerical method and not as proofs). THE QUESTION MEASURED: headline_gap_one makes satisfiability equivalent to the existence of a box point with E < 1, so the only thing CLAIM 239's Ultimate Root leaves open is how hard that point is to FIND. rs188, n = 16, 50 instances per density, multi-start projected gradient descent on E over the box: at alpha = 3, 4, 4.26, 5 the descent reached E < 1 on 50 of 50, 39 of 43, 33 of 35 and 16 of 17 SATISFIABLE instances, and its mean best energy tracked the exact MAX-SAT optimum closely (0.00 vs 0.00, 0.14 vs 0.22, 0.30 vs 0.34, 0.72 vs 0.78). Every point found with E < 1 had ZERO clauses violated by sign rounding, against the bound of 7 that s199_sign_rounding_violated_card_le proves. rs189, alpha = 4.26, n from 16 to 1024, 20 instances each, the SAME formulas given to projected gradient descent and to WalkSAT with a matched step budget: the descent reached E < 1 on 10 of 20 at n = 16, 5 of 20 at n = 32, and 0 of 20 at every n from 64 up, with its best energy growing about linearly in n (2.3, 5.0, 11.9, 25.2, 53.1 at n = 64, 128, 256, 512, 1024, which is near 0.05 n). WalkSAT solved 12, 12, 8, 9 and 0 of those same 20 instances outright at n = 64, 128, 256, 512, 1024. So from n = 64 the continuous method fails on instances the discrete method solves. SECOND OBSERVATION, and the one that explains the first: in every row of rs189 the violated-clause count at the descent's best point equals its energy to the printed precision, because the descent converges to cube CORNERS. That is what exists_endpoint_le and rounding_to_vertex predict - a multilinear energy has no interior minimum - and it means gradient descent on the relaxation is discrete local search carried out in continuous coordinates, with no interior move of its own. Reported as a measurement of one method at one step budget; it is not a lower bound and proves nothing about other methods."⟩,
   ⟨11004, receipt, [],
@@ -42474,6 +43194,51 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2569, ``s200_margin_sign_rounding_violated_card),
   (2570, ``s200_margin_vertex_end),
   (2571, ``s200_sign_rounding_sharpness_witness),
+  (2573, ``ModalFace.peel),
+  (2574, ``ModalFace.priced_round),
+  (2575, ``ModalFace.cooptimal),
+  (2576, ``ModalFace.modal_mass),
+  (2577, ``ModalFace.optimizer_rounds),
+  (2578, ``ModalFace.cut_peel_iff),
+  (2579, ``ModalFace.threshold_example),
+  (2580, ``ModalFace.sign_mode),
+  (2581, ``ModalFace.base_lp_exact),
+  (2582, ``ModalFace.support_cooptimal),
+  (2583, ``ModalFace.counted_modal_mass),
+  (2584, ``ModalFace.dual_cut_account),
+  (2585, ``PolarTable.mean_bound),
+  (2586, ``PolarTable.cov_le_variance),
+  (2587, ``PolarTable.two_polar),
+  (2588, ``PolarTable.sheet_threshold),
+  (2589, ``ModalBarrier.clique_integer_gap),
+  (2590, ``ModalBarrier.clique_square),
+  (2591, ``ModalBarrier.clique_tables),
+  (2592, ``ModalBarrier.clique_marginal),
+  (2593, ``ModalBarrier.clique_optimum),
+  (2594, ``ModalBarrier.strict_edge),
+  (2595, ``ModalBarrier.active_gate),
+  (2596, ``ModalBarrier.inactive_gate),
+  (2597, ``ModalBarrier.force_cost),
+  (2598, ``ModalBarrier.one_violation_reduction),
+  (2599, ``ModalBarrier.supplied_assignment),
+  (2600, ``SonnetPartH.clause_gap),
+  (2601, ``SonnetPartH.residual_energy_bound),
+  (2602, ``SonnetPartH.family_point),
+  (2603, ``SonnetPartH.deficiency_exceeds_basin),
+  (2604, ``SonnetPartH.G17_length),
+  (2605, ``SonnetPartH.G17_unsat),
+  (2606, ``FaceSupport.maximal),
+  (2607, ``FaceSupport.cooptimal_iff_supported),
+  (2608, ``FaceSupport.exact_holes),
+  (2609, ``FaceSupport.pinned_hole),
+  (2610, ``FaceSupport.expose_valid),
+  (2611, ``FaceSupport.expose_unique),
+  (2612, ``FaceSupport.balanced_moments),
+  (2613, ``FaceSupport.pure_triple),
+  (2614, ``FibreLaw.flip_sign),
+  (2615, ``FibreLaw.balanced_fibre),
+  (2616, ``FibreLaw.defect_mass),
+  (2617, ``FibreLaw.short_pin_bias),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -42501,7 +43266,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 2519 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 2564 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

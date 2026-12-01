@@ -1,6 +1,6 @@
-# PROGRESS — ASI NP Sheets 001–009 and Answer Groups A–E
+# PROGRESS — ASI NP Sheets 001–010 and Answer Groups A–E
 
-Generated 2026-12-01T01:40:00Z by Fable (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-12-01T03:18:20Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -83,6 +83,13 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 |---|---|---|---|---|---|---|---|---|---|
 | review rows | 0 | 15 | 9 | 3 | 1 | 2 | 60.0% | 60.0% | 73.3% |
 | **all** | **0** | **15** | **9** | **3** | **1** | **2** | **60.0%** | **60.0%** | **73.3%** |
+
+## SHEET 010
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| 19 new tagged claims 223–241 | 0 | 19 | 11 | 8 | 0 | 0 | 57.9% | 57.9% | 57.9% |
+| **all** | **0** | **19** | **11** | **8** | **0** | **0** | **57.9%** | **57.9%** | **57.9%** |
 
 ## ANSWER GROUP A (B-001…B-087, ledger rows 1001…1087)
 
@@ -204,8 +211,23 @@ Remaining partial or open claims include B-144 (partlyProved), B-147 (partlyProv
 | 10305 | partlyProved | F | Direct residuals of magnitude 1/16 give a sharp four-term error of 1/4. An orthogonal nonzero family is dimension bounded. An arbitrary iterate need not satisfy the stationary hypothesis. |
 | 10306 | partlyProved | Q | The integer example has three roots. Five primes cover this modulus. The polynomial may have degree six. A coprime counterfamily disproves uniform 99.9 percent nonroot filtering. A polynomial-time general interval solver remains open. |
 | 10307 | partlyProved | Q | The repaired five benchmark variants at six sizes have checked outcomes. Negative controls identify a false mixed-XOR SAT result and a 64-variable NAE assertion failure in the source solver. A timeout yields unknown. No uniform polynomial bound follows. |
+| 10905 | openMatter | ? | UNCLASSIFIED |
+| 10906 | partlyProved | ? | UNCLASSIFIED |
+| 10915 | openMatter | ? | UNCLASSIFIED |
+| 8404 | partlyProved | ? | UNCLASSIFIED |
+| 8410 | partlyProved | ? | UNCLASSIFIED |
+| 8411 | partlyProved | ? | UNCLASSIFIED |
+| 8413 | receipt | ? | UNCLASSIFIED |
+| 10923 | partlyProved | ? | UNCLASSIFIED |
+| 10926 | partlyProved | ? | UNCLASSIFIED |
+| 10932 | partlyProved | ? | UNCLASSIFIED |
+| 10933 | partlyProved | ? | UNCLASSIFIED |
+| 10936 | partlyProved | ? | UNCLASSIFIED |
+| 10937 | partlyProved | ? | UNCLASSIFIED |
+| 10938 | partlyProved | ? | UNCLASSIFIED |
+| 10941 | partlyProved | ? | UNCLASSIFIED |
 
-Residual classes: ?: 16, E: 2, F: 21, FQ: 2, H: 7, L: 1, M: 5, Q: 23, V: 2.
+Residual classes: ?: 31, E: 2, F: 21, FQ: 2, H: 7, L: 1, M: 5, Q: 23, V: 2.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)

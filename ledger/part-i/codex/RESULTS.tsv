@@ -1,0 +1,14 @@
+result	related_ledger	verification	lean_handles	scope
+I-001	12801	canonical	ModalFace.modal_mass ModalFace.peel	Common modal mass and extraction on affine rows with coordinate nonnegativity.
+I-002	12801	canonical	ModalFace.base_lp_exact ModalFace.priced_round ModalFace.threshold_example	Exact base optimality, approximate dual price, edge of positivity.
+I-003	12801 12802	canonical	ModalFace.counted_modal_mass ModalFace.modal_mass	An all-four-residual bound prices each violated sign clause.
+I-004	12805	canonical and exact replay	SonnetPartH.residual_energy_bound	The G17 dilution is suboptimal; exact rational LP control.
+I-005	12803 12807	canonical identities and family argument	ModalBarrier.clique_optimum ModalBarrier.clique_tables FaceSupport.expose_valid FaceSupport.expose_unique	Odd clique realizes a quarter-unit Boolean gap with arbitrarily small residual, including a unique-optimizer extension.
+I-006	12802 12807	canonical and family argument	ModalFace.cut_peel_iff ModalFace.dual_cut_account FaceSupport.balanced_moments	Gap decomposition and balanced clique distribution.
+I-007	10940	canonical	PolarTable.cov_le_variance PolarTable.two_polar PolarTable.sheet_threshold	Claim 240 holds at 1/32 on genuine local probabilities.
+I-008	12804	canonical	ModalBarrier.one_violation_reduction ModalBarrier.supplied_assignment	Strict SAT with a known one-violation assignment.
+I-009	12806	canonical with executable algorithm	FaceSupport.maximal FaceSupport.cooptimal_iff_supported FaceSupport.exact_holes FaceSupport.pinned_hole	Maximal support, pair projections, hole transversal and SCC.
+I-010	12808	canonical fibre criterion and written CNF corollary	FibreLaw.balanced_fibre	Character balance on a nonempty fibre; identify singleton/pair row-span test for genuine model distributions.
+I-011	12808	canonical probability lemmas and written CNF corollary	FibreLaw.defect_mass FibreLaw.short_pin_bias	Bias below 1/(6M+1) yields an exact affine solution law.
+I-012	12806	Lean companion and executable algorithm	RadiusOne.formula_ball	Radius-one strict solution ball exactly recognizable by SCC; separate affine components and sum residual pin costs.
+I-013	12806	Lean companion and exact Rust census	RadiusOne.envelope_iff_vote RadiusOne.centers_closed RadiusOne.no_or_projection RadiusOne.common_padding RadiusOne.forget_pivot	Exactly 166 of 256 ternary supports have robust-centre raw-port encodings. Ternary envelope is one majority step; no majority-compatible auxiliary encoding of 3-OR as robust-centre ports.

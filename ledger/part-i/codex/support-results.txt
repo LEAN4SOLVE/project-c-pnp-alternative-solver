@@ -1,0 +1,11 @@
+656 exact support-CSP comparisons: all 256 one-table masks; 400 overlap instances, 347 satisfiable, 53 infeasible.
+Complete positive formula n=4: 4 genuine ternary holes, minimum hitting size 2, satisfiable.
+Complete positive formula n=6: 20 genuine ternary holes, minimum hitting size 4, satisfiable.
+Complete positive formula n=8: 56 genuine ternary holes, minimum hitting size 6, satisfiable.
+Complete positive formula n=10: 120 genuine ternary holes, minimum hitting size 8, satisfiable.
+Connected hidden-polarity positive family n=5: 10 holes; hitting size 3; one pair-clause solve, zero pins.
+Connected hidden-polarity positive family n=12: 220 holes; hitting size 10; one pair-clause solve, zero pins.
+Connected hidden-polarity positive family n=35: 6545 holes; hitting size 33; one pair-clause solve, zero pins.
+80 disconnected parity tables: 80 affine solves, no pins, global hitting size 80.
+80 disconnected NAE tables: 80 one-pin jobs (sum of 3^b terms 240), global hitting size 80.
+496 strict formulas: pair-clause SCC solver agrees with enumerating every radius-one solution ball.

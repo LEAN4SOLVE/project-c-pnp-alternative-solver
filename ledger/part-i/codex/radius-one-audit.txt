@@ -1,0 +1,6 @@
+'RadiusOne.forget_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RadiusOne.common_padding' does not depend on any axioms
+'RadiusOne.envelope_iff_vote' does not depend on any axioms
+'RadiusOne.formula_ball' depends on axioms: [propext]
+'RadiusOne.centers_closed' does not depend on any axioms
+'RadiusOne.no_or_projection' does not depend on any axioms
