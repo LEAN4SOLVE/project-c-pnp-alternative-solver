@@ -5,11 +5,15 @@ import RandomOverlap
 import WeightedStar
 import SelfCentre
 import Join
+import SupportClosure
+import Sonnet_PartK
+import Sonnet_PartK2
 
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
-  let modules : List Name := [`GateLift,`RadiusLift,`PairComplete,`RandomOverlap,`WeightedStar,`SelfCentre,`Join]
+  let modules : List Name := [`GateLift,`RadiusLift,`PairComplete,`RandomOverlap,`WeightedStar,`SelfCentre,`Join,
+    `SupportClosure,`Sonnet_PartK,`Sonnet_PartK2]
   let allowed : List Name := [``propext,``Classical.choice,``Quot.sound]
   let mut counts : Std.HashMap Name Nat := {}
   for (n, ci) in env.constants.toList do

@@ -10,7 +10,10 @@ lake build ProjectC
 base_path=$(lake env printenv LEAN_PATH)
 compiler=$(lake env which lean)
 export LEAN_PATH="$out:$base_path"
-for module in GateLift RadiusLift PairComplete RandomOverlap WeightedStar SelfCentre Join; do
+for module in Sonnet_PartK Sonnet_PartK2; do
+  "$compiler" -R "$root/ledger/part-k" -o "$out/$module.olean" "$root/ledger/part-k/$module.lean"
+done
+for module in GateLift RadiusLift PairComplete RandomOverlap WeightedStar SelfCentre SupportClosure Join; do
   "$compiler" -R "$src" -o "$out/$module.olean" "$src/$module.lean"
 done
 "$compiler" -R "$src" "$src/Audit.lean"

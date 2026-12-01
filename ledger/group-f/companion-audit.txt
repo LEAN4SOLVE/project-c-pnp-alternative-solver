@@ -19,6 +19,8 @@
 'SelfCentre.constant_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SelfCentre.odd_K4' does not depend on any axioms
 'SelfCentre.orbit_cancels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SupportClosure.binary_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SupportClosure.odd_cycle' does not depend on any axioms
 'GroupFJoin.switched_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
 'GroupFJoin.radius_LP' depends on axioms: [propext, Classical.choice, Quot.sound]
 Companion audit GateLift: 27 theorems, standard axioms only
@@ -28,6 +30,9 @@ Companion audit RandomOverlap: 9 theorems, standard axioms only
 Companion audit WeightedStar: 3 theorems, standard axioms only
 Companion audit SelfCentre: 3 theorems, standard axioms only
 Companion audit Join: 13 theorems, standard axioms only
+Companion audit SupportClosure: 5 theorems, standard axioms only
+Companion audit Sonnet_PartK: 21 theorems, standard axioms only
+Companion audit Sonnet_PartK2: 3 theorems, standard axioms only
 89887 bytes, 30 claim occurrences, 20 distinct tags, 46 canonical rows, 39 requested answer slots, 17 complete offers, one partial and six unreceived.
 656 claim occurrences, 20 Lean blocks, 284 offered theorem declarations
 656 claim occurrences, 284 offered theorem occurrences audited (256 distinct), 209 answer locations
