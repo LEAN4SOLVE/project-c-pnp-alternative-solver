@@ -1,20 +1,20 @@
 # Claims ledger for the preserved ASI sheets and answer groups
 
-Generated 2026-12-01T04:07:59Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
+Generated 2026-12-01T12:00:00Z by Codex (generator by Sonnet, revised by Fable) from `lean/ProjectC.lean` (`claimLedger`) and `ledger/claims_verbatim.tsv`.
 Do not edit by hand: re-run `python3 -I tools/build_ledger.py <repo> <utc>` after changing the Lean registry.
 
 ## Status totals
 
 | status | count |
 |---|---|
-| proved | 668 |
-| partlyProved | 167 |
-| provedRefined | 132 |
-| receipt | 95 |
-| openMatter | 46 |
-| refuted | 26 |
+| proved | 693 |
+| partlyProved | 172 |
+| provedRefined | 142 |
+| receipt | 96 |
+| openMatter | 48 |
+| refuted | 29 |
 | definitionEncoded | 25 |
-| **total entries** | **1159** |
+| **total entries** | **1205** |
 
 Status meanings: `proved` the matter, as encoded, is proved in Lean · `provedRefined` conclusion proved in a refined form; the literal wording has a Lean counterexample (both named) · `refuted` the opposite is proved in Lean (theorem named) · `partlyProved` named components proved; the remainder is OPEN (pending, not judged) · `definitionEncoded` a definition/setting encoded in Lean · `openMatter` no Lean proof yet either way (pending, not judged) · `receipt` an execution record (compile/run), not a Lean proposition.
 
@@ -1639,6 +1639,72 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 9409 | `partlyProved` | `pnp_unified_thm14_single_reality_physical_to_clay_tm_composition`, `pnp_layer41_thm16_krylov_epoch_bit_complexity_sixth_degree_bound`, `ClauseCover.pivot_pair_budget`, `ClauseCover.resolvent_budget` | Sheet 007, Gate C-09. Polynomial bounds compose given a uniform generator, bit-cost simulation and bounded run. The gate supplies no such complete solver implementation. For a supplied elimination order with at most w remaining neighbors per pivot, the algorithm tries at most 9^w pairs and generates at most 3^w distinct consistent resolvents per pivot. General uniform bit-cost hardware simulation remains open. |
 | 9410 | `partlyProved` | `pnp_unified_thm20_the_100th_projectC_single_reality_grand_capstone`, `s134_capstone_one_inverse_polynomial_scalar`, `s007_sat_iff_penalty`, `s156_checked_refutation_iff`, `s161_parity_regions` | Sheet 007, Gate C-10. The paths compose conditionally. An unconditional uniform polynomial SAT decider or a general lower bound remains open. A complete Boolean cover proof system and a direct parity rule now feed the normalized objective. A uniform polynomial-cost constructor deciding arbitrary 3-SAT remains open. |
 
+## Group F original tagged claims, including B-160
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 13160 | `partlyProved` | `ClauseWalsh.rational_dual_support` | B-160 repeat from E. Signed sums of flats support exact intersection arithmetic. Neither a polynomial representation bound nor the claimed nonsimulation by proof systems was established. |
+| 13183 | `proved` | `SparseRounding.sparse_decode`, `SparseRounding.block_radius`, `s130_radNodes_le` | B-183. Product energy below one and total minority mass at most one give radius three. Grouping gives a logarithmic radius for logarithmic total mass. |
+| 13184 | `proved` | `SparseRounding.one_flip_of_overlap`, `GroupFReview.star_marginals`, `GroupFStar.two_arm_price` | B-184. The sharp 4/3 gap uses overlapping nonnegative local tables; attainability is a family example at distance two, not every input. |
+| 13185 | `proved` | `ModalFace.modal_mass`, `ModalFace.base_lp_exact` | B-185. All-four residual control on every imposed scope gives positive common mass and exact Boolean co-optimality in the base LP. |
+| 13186 | `provedRefined` | `FaceSupport.exact_holes` | B-186. D+1 auxiliary LPs expose the union of attainable atoms. The 67/70 test and connected 35-variable test were separate. Exposing support does not compute all globally optimal Boolean models. |
+| 13187 | `provedRefined` | `s201_margin_059_leaves_at_most_one`, `s201_margin_026_leaves_at_most_three`, `PaddedCount.repair_witness` | B-187. Violation counts hold with E below one. The 8/M tolerance suffices through the worst-case sup estimate. Testing only the failed clauses' variables can miss every repair. |
+| 13188 | `proved` | `SonnetPartJ.defect_chain`, `SonnetPartJ.conflict_energy_bound`, `SonnetPartJ.closure_blind_of_closed` | B-188. The leaf multiplicity prices a derivation tree on its specified relaxation. Cap-three closure admits the separated cubic examples. |
+| 13189 | `provedRefined` | `ModalFace.modal_mass`, `GroupFReview.submitted_atom_bound_false` | B-189. The 7/64 claim from four errors of at most 1/32 holds. The offered scalar premise permits the smaller value 55/512. |
+| 13190 | `proved` | `ModalFace.peel`, `ModalFace.base_lp_exact` | B-190. A simultaneous positive Boolean atom can be stripped across the normalized overlap equations of the base local LP. |
+| 13191 | `provedRefined` | `GroupFReview.prefix_projection`, `SonnetPartJ.conflict_energy_bound` | B-191. An inconsistent GF(2) system supplies a subset dependency with odd charge. A selected prefix lift gives the signed cut. Row rank at most N does not bound all distinct intermediate supports across arbitrary queries. The original unstrengthened local relaxation can have zero energy. |
+| 13192 | `refuted` | `GroupFReview.star_marginals`, `GroupFReview.jump_price`, `GroupFStar.two_arm_price` | B-192. The claimed forced +1 at the sharp clause-scope star and automatic centre jump fail. Every optimizer has all four main probabilities 1/3. Richer probes change the price. A nonzero disagreement gives a conditional improvement only. |
+| 13193 | `partlyProved` | `groupF_thm8_j001_signed_binary_exclusion_count_quadratic_bound`, `GroupFReview.global_mixed_reduction` | B-193. Infeasible pair pins give sound binary clauses. A clause obtained after fixing a variable is in general valid only on that branch; no global bound on failed branches follows. |
+| 13194 | `provedRefined` | `groupF_thm9_j003_pure_triple_parity_plus_or_clause_forces_nonzero_singleton_and_pair_sums`, `GroupFReview.one_iff_punctured_parity`, `GroupFStar.quantitative_crossing` | B-194. The three surviving atoms give the stated moment sums and pair clauses. Keep the parity equation when replacing OR. Zero means describe the table before crossing, not the surviving table. |
+| 13195 | `partlyProved` | `groupF_thm10_j004_dual_multiplier_weighted_global_slack_bound`, `ModalFace.dual_cut_account` | B-195. Nonnegative slacks have individual bounds from their own positive multipliers. Independent local minimizers need not assemble; a reciprocal maximum multiplier does not bound every slack. |
+| 13196 | `provedRefined` | `s199_sign_rounding_violated_card_le`, `ModalBarrier.one_violation_reduction` | B-196. E below one implies at most seven violated sign clauses on strict scopes. Checking a supplied point and constructing a point on arbitrary YES inputs are different tasks. |
+| 13197 | `partlyProved` | `GroupFReview.disjoint_xor_binary_reduction`, `ResolutionInterface.two_outside` | B-197. A supplied small interface makes the relevant dynamic program efficient. The bound on every residual and the cost of identifying interfaces are not supplied. Disjoint XOR rows coupled by binary clauses can express arbitrary SAT. |
+| 13198 | `proved` | `PaddedCount.attach`, `PaddedCount.extract` | B-198. Scaling and rounding a density approximation below half a count recovers exact model count. Disjoint-clause padding gives the earlier stronger tolerance. |
+| 13199 | `provedRefined` | `s199_sign_rounding_violated_card_le` | B-199. The volume inequality uses normalized uniform box measure. It does not control arbitrary sampling or prove that every projected-gradient schedule follows Boolean search. |
+| 13200 | `openMatter` | — | B-200. The claimed fixed-cap random-XOR limits require a specified ensemble, conditioning, cycle convention and a proof. The numerical frequencies are observations. Dense consistent inputs do not have contradiction certificates. |
+| 13201 | `provedRefined` | `groupF_thm11_sonnet_qj4_treewidth_w_caps_intermediate_parity_support_at_w_plus_one` | B-201. The offer is transitivity of two supplied inequalities. A primal elimination order bounds row scope by bag size. Bipartite incidence width requires a conversion; an incidence-tree example already refutes the raw support-size inference. |
+
+## Group F theorem offers
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 13301 | `refuted` | `GroupFReview.submitted_atom_bound_false`, `groupF_thm1_codex_I3_local_sign_atom_mass_lower_bound_repaired` | Group F offered theorem 1. Original premise false; corrected theorem uses -1/8. |
+| 13302 | `proved` | `groupF_thm2_d8_codex_I3_optimal_face_atom_stripping_exact_cooptimality` | Group F offered theorem 2. Verified at the supplied type; prose audited separately. |
+| 13303 | `proved` | `groupF_thm3_sonnet_qj1_qj3_prefix_extension_telescopes_to_kappa_one_unit_margin` | Group F offered theorem 3. Verified at the supplied type; prose audited separately. |
+| 13304 | `proved` | `groupF_thm4_sonnet_stuck_point_local_uniform_affine_block_distribution` | Group F offered theorem 4. Verified at the supplied type; prose audited separately. |
+| 13305 | `proved` | `groupF_thm5_codex_I2_sharp_four_thirds_distance_lp_lower_bound` | Group F offered theorem 5. Verified at the supplied type; prose audited separately. |
+| 13306 | `proved` | `groupF_thm6_j009_distance_lp_forced_outside_flip_strictly_reduces_distance` | Group F offered theorem 6. Verified at the supplied type; prose audited separately. |
+| 13307 | `proved` | `groupF_thm7_codex_I1_minority_mass_group_count_and_flip_radius_bound` | Group F offered theorem 7. Verified at the supplied type; prose audited separately. |
+| 13308 | `proved` | `groupF_thm8_j001_signed_binary_exclusion_count_quadratic_bound` | Group F offered theorem 8. Verified at the supplied type; prose audited separately. |
+| 13309 | `proved` | `groupF_thm9_j003_pure_triple_parity_plus_or_clause_forces_nonzero_singleton_and_pair_sums` | Group F offered theorem 9. Verified at the supplied type; prose audited separately. |
+| 13310 | `provedRefined` | `groupF_thm10_j004_dual_multiplier_weighted_global_slack_bound` | Group F offered theorem 10. Same scalar type after renaming the malformed lambda binder. |
+| 13311 | `proved` | `groupF_thm11_sonnet_qj4_treewidth_w_caps_intermediate_parity_support_at_w_plus_one` | Group F offered theorem 11. Verified at the supplied type; prose audited separately. |
+| 13312 | `proved` | `groupF_thm12_grand_groupF_master_synthesis_capstone` | Group F offered theorem 12. Verified at the supplied type; prose audited separately. |
+
+## Sheet 013 received theorem offers and incomplete sixth
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 13321 | `proved` | `layer52_thm1_atom_stripping_on_zero_energy_face_has_zero_m_accumulation` | Sheet 013 offered theorem 1. Full received statement and proof verified. |
+| 13322 | `proved` | `layer52_thm2_stripped_local_table_is_valid_probability_distribution` | Sheet 013 offered theorem 2. Full received statement and proof verified. |
+| 13323 | `proved` | `layer52_thm3_j001_j003_triple_parity_plus_3or_collapses_to_three_binary_2sat_clauses` | Sheet 013 offered theorem 3. Full received statement and proof verified. |
+| 13324 | `proved` | `layer52_thm4_j003_opposite_triple_parity_makes_3or_clause_redundant` | Sheet 013 offered theorem 4. Full received statement and proof verified. |
+| 13325 | `proved` | `layer52_thm5_j009_distance_lp_bounds_sign_disagreement_cardinality` | Sheet 013 offered theorem 5. Full received statement and proof verified. |
+| 13326 | `provedRefined` | `layer52_thm6_violation_count_reconstructed` | Sheet 013 offered theorem 6. Reconstructed from the visible description; source is truncated. |
+
+## Layer 52 review and constructive extensions
+
+| id | status | Lean | status note |
+|---|---|---|---|
+| 13401 | `proved` | `GroupFReview.global_mixed_reduction`, `GroupFReview.disjoint_xor_binary_reduction` | After all ternary ORs on an entailed parity can be replaced by binary ORs, solving the coupled affine and binary system still includes arbitrary 3-SAT by a linear-size witness-preserving reduction. |
+| 13402 | `refuted` | `GroupFReview.gated_forces_switch`, `GroupFReview.every_guard_true`, `GroupFReview.switched_product_energy` | Sheet 013 implication 3 and stage 3C without a product energy premise. A punctured and gated K4 with copied forced guards has bounded local LP distance and linearly distant genuine models, also under width-three product triangles and variable-pair hypermetrics. |
+| 13403 | `proved` | `GroupFReview.prefix_projection`, `GroupFReview.aggregated_bias` | A chosen nonnegative one-sided defect chain projects exactly to its sum cut. Collecting repeated lower-moment coefficients improves the quantitative balanced-slice exclusion. |
+| 13404 | `proved` | `GroupFReview.star_marginals`, `GroupFStar.two_arm_price`, `GroupFStar.probe_cover` | Clause-local, two-arm and whole-star views have exact prices 4/3, 5/3 and 2. A regular cover of s-arm projections yields 1+s/k on the k-arm star with matching tables. |
+| 13405 | `proved` | `GroupFStar.quantitative_crossing`, `GroupFReview.one_iff_punctured_parity` | The probability of parity leakage gives explicit sharp error terms for binary penalties and unary bias when parity and a forbidden corner interact. |
+| 13406 | `partlyProved` | `GroupFReview.leaf_decode`, `s130_radSearch_iff`, `s130_radNodes_le` | A bounded ordered split gives an explicit valid extension and a cutoff-exact distance LP around a supplied centre. A finder covering every satisfiable input remains open. |
+| 13407 | `openMatter` | — | Sheet 013 stage 4. A deterministic polynomial bound on seed selection and all connected residuals is absent. A log bound on the number of named pin variables alone does not pay for choosing their identities. |
+| 13408 | `receipt` | — | Sheet 013 is cut at theorem 6's hypothesis. Implication 4, stages 5-6 and theorem bodies 7-12 are absent. No attributed source statements were invented. |
+
 ## Answer Group E tagged claims
 
 | id | status | Lean | status note |
@@ -2282,4 +2348,4 @@ Status note: Engine summary. Proved: the rounding trigger, the dual-base secant 
 | 11004 | `receipt` | — | Receipt, Fable 2026-12-01T00:30:00Z. NEW RESULTS OF SECTIONS 199 AND 200, all for every N and M unless a size is named. (1) s199_sign_rounding_violated_card_le: for every well-formed system, every box point and every k, E(x) < (k+1)/8 implies the SIGN rounding of x violates at most k clauses. k = 0 recovers the known 1/8 theorem; k = 7 is new and says the E < 1 witness of CLAIM 239 is an assignment to within seven clauses. (2) s200_margin_sign_rounding_violated_card: with every /x_i/ >= eta the count is at most E(x) (2/(1+eta))^3, interpolating between the 1/8 theorem at eta = 0 and the vertex case at eta = 1 (s200_margin_vertex_end). (3) s200_sign_rounding_sharpness_witness: an explicit three-variable one-clause system and a point of energy 1331/8000 < 1 whose sign rounding violates the clause, so the eta = 0 end cannot be improved to zero. (4) s199_ambiguous_clause_card_le: at any box point the clauses all three of whose literals have defect at least t number at most E(x)/t^3. (5) s199_interior_energy_lower_bound: all coordinates gamma from the poles forces energy at least M (gamma/2)^3. (6) s199_descent_step_count: the telescoped pinning cap derived from a per-step decrease. (7) s199_dim3_lt_two_pow: the degree-three compression for every N >= 4. (8) s199_fourth_difference_of_cubic_vanishes. (9) s200_segre_triple_residual_bound and s200_segre_total_residual_bound with the threshold repair at 1/33. (10) s199_grover_bound_is_about_step_size_not_unitarity. Sections 199.1a to 199.1d restate CLAIM 007's affineness dichotomy in Sheet 010's bit-functor language and add no new mathematics beyond CLAIM 007, which is stated in the section itself. |
 
 ---
-Signed: Codex · 2026-12-01T04:07:59Z
+Signed: Codex · 2026-12-01T12:00:00Z

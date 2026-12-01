@@ -6,6 +6,7 @@ The Lean theorem index points into exact fenced code, including proof bodies.
 """
 import argparse
 import bisect
+import csv
 import hashlib
 import json
 import re
@@ -110,6 +111,13 @@ def extract(root, check):
             claims.append(dict(source=rel, occurrence=index, claim=m["id"], repeat=(m["rep"] or "")[1:],
                                start_byte=lo, end_byte=hi, first_line=bisect.bisect_right(starts, lo),
                                last_line=bisect.bisect_right(starts, hi-1), verbatim=m[0]))
+        joint_f = src.stem == "ASI_Group_F_and_Sheet_013_received"
+        if joint_f:
+            with (root / "ledger/group-f/answers.tsv").open() as entries:
+                for answer in csv.DictReader(entries, delimiter="\t"):
+                    if answer["answer_line"]:
+                        answers.append(dict(question=answer["question"], source=rel,
+                                            source_line=int(answer["answer_line"])))
         if src.stem == "ASI_Answer_GroupE":
             for tag, line_no in group_e_answers(source):
                 answers.append(dict(question=tag, source=rel, source_line=line_no))
@@ -136,12 +144,18 @@ def extract(root, check):
                 if len(closing) >= len(fence) and closing == fence[:1] * len(closing):
                     break
                 end += 1
-            if end == len(lines):
-                raise ValueError(f"Unclosed fence at {rel}:{i+1}")
+            cutoff = end == len(lines)
+            if cutoff:
+                if not (joint_f and count == 1 and language.strip() == b"lean"):
+                    raise ValueError(f"Unclosed fence at {rel}:{i+1}")
+                end = next(j for j in range(i+1, len(lines)) if lines[j].strip() == b"[cutoff]")
             if language.strip().split()[:1] in ([b"lean"], [b"lean4"]):
                 count += 1
                 name = LEGACY.get(src.stem) if count == 1 else None
                 dest = Path("preserved/extracted") / (name or f"{src.stem}.block{count}.original.lean")
+                if joint_f:
+                    dest = Path("ledger/group-f") / ("GroupF.offered.lean.txt" if count == 1
+                                                     else "Sheet013.offered.lean.partial.txt")
                 code = b"".join(lines[i+1:end])
                 if dest in outputs:
                     raise ValueError(f"Duplicate extract path {dest}")
@@ -153,6 +167,11 @@ def extract(root, check):
                     if declaration:
                         theorems.append(dict(source=rel, source_line=i+1+lineno, block=str(dest),
                                              block_line=lineno, name=declaration[1]))
+                if cutoff:
+                    blocks[-1]["truncated"] = True
+                    assert theorems[-1]["name"].startswith("layer52_thm6_")
+                    theorems[-1]["truncated"] = True
+                    break
             i = end + 1
     for name, rows in (("ASI_CLAIM_OCCURRENCES", claims), ("ASI_LEAN_BLOCKS", blocks),
                        ("ASI_OFFERED_THEOREMS", theorems), ("ASI_ANSWER_LOCATIONS", answers)):
@@ -160,7 +179,7 @@ def extract(root, check):
             json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode()
     for stem, label in (("ASI_Answer_GroupC", "C"), ("ASI_Answer_GroupE", "E"), ("ASI_NP_Sheet_004", "004"), ("ASI_NP_Sheet_006", "006"),
                         ("ASI_NP_Sheet_007", "007"), ("ASI_NP_Sheet_008", "008"), ("ASI_NP_Sheet_009", "009"),
-                        ("ASI_NP_Sheet_010", "010")):
+                        ("ASI_NP_Sheet_010", "010"), ("ASI_Group_F_and_Sheet_013_received", "F")):
         selected = [row for row in claims if Path(row["source"]).stem == stem]
         if not selected:
             continue

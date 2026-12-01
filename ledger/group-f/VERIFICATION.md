@@ -1,0 +1,17 @@
+# Group F and Sheet 013 verification
+
+The local checkout started at `6e8a38e8250bfcbdb9e7d9c00584bea3647637ff`. The received joint transmission has 89,887 bytes and SHA-256 `d860e7fc938e417875dcd33002ebb34ceb4c924a2d7cccd100aae7bcfb6d887c`. Its stored bytes match the supplied attachment. Both exact source blocks are indexed, including the incomplete hypothesis on line 810 immediately before the cutoff on line 811.
+
+The pinned Lean 4.36.0 build of the complete canonical module passed. Its audit checked **5,017 theorems**, including elaborator-generated theorems, using only `propext`, `Classical.choice` and `Quot.sound`. The embedded registry contains **2,676** entries, with **99** newly assigned IDs. The historical index retains three additional entries. The canonical ledger has **1,205** entries. Forty-six were added for this review. The count of open registry entries refers to theorem placeholders; the claim ledger records open and partial research claims separately. The whole-module log retains the project's linter warnings. [Compressed build log](canonical-build.log.gz)
+
+Seven companion modules were compiled against the pinned environment. The integration module imports the built ProjectC module and instantiates the results for its Formula3 type. The separate audit examined **97** theorems in those companion modules, using the same allowed axioms. Counts by module are GateLift 27, RadiusLift 35, PairComplete 7, RandomOverlap 9, WeightedStar 3, SelfCentre 3, Join 13. These are separate from the 5,017 canonical theorems. [Companion audit](companion-audit.txt)
+
+The dependency archive matches canonical SHA-256 `8bdad5daaf0cae3ae788d22c47c122cd9d840cd4070dcb2ed1968cc784e800fb`, with 73,011 declarations, 2,709,815 typed edges, all 1,205 ledger rows and all 2,676 embedded registry entries. Nine source-level private helper names now resolve to their module-qualified kernel names in the graph.
+
+The original Group F block failed on the false bound in offer 1 and the malformed Greek lambda identifier in offer 10. The repaired block and the five complete Sheet 013 declarations compiled. The exact statements and proof bodies of the other fifteen complete offers were retained. A reconstruction of the sixth Sheet 013 statement has a different name. [Original diagnostics](offered-source-diagnostics.txt) · [Individual verdicts](offers.tsv)
+
+All nineteen historical corpus regression commands ran successfully. The updated source audit covers 656 exact claim occurrences, 20 code blocks, 284 offered declaration starts (including the explicitly marked incomplete one), and 209 global answer locations. The Group F review additionally tracks four requested topics without an individual source response. [Corpus checks](corpus-checks.txt) · [Answers](answers.tsv)
+
+Rust 1.90.0 compiled and ran the new program, without compiler warnings. It includes exact integer checks for all signed width-three triangles and all genuine pair-law comparisons in the tested graphs, independent brute-force projection of the gated formulas, and model-by-model radius-search verification. This run updated the archive for the new program; the 29 unchanged Rust sources retain prior run records. The archive check verified all 30 sources, hashes, results and canonical crosswalks. [Exact run](rust-results.txt)
+
+From an installed checkout, run `bash tools/verify_group_f.sh`. For an independent Rust-only replay run `python3 -I tools/run_rust_suite.py /path/to/output --only group_f.rs`.

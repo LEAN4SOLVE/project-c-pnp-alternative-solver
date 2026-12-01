@@ -1,0 +1,14 @@
+GroupF.offered.lean.txt:39:25: error: linarith failed to find a contradiction
+abs_y1 abs_y2 abs_y3 err_segre : ℝ
+hy1 : 0 ≤ abs_y1
+hy2 : 0 ≤ abs_y2
+hy3 : 0 ≤ abs_y3
+h_err_bound : -(9 / 64) ≤ err_segre
+prod_part : ℝ := (1 + abs_y1) * (1 + abs_y2) * (1 + abs_y3)
+p_m_at_sign : ℝ := (prod_part + err_segre) / 8
+h12 : 1 ≤ (1 + abs_y1) * (1 + abs_y2)
+h123 : 1 ≤ prod_part
+a✝ : (prod_part + err_segre) / 8 < 7 / 64
+⊢ False
+failed
+GroupF.offered.lean.txt:206:5: error: unexpected token 'λ'; expected '_' or identifier

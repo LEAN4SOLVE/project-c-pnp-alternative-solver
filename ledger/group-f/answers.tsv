@@ -1,0 +1,40 @@
+question	answer_line	related_review_rows	scope
+Codex-J-001	146	13193 13401	Global binary consequences can be retained. Conditional pins need branch labels and a bound on surviving branches.
+Codex-J-002	158	13197 13407	Tractable given appropriate interfaces or hole sets. A greedy hitting set has no supplied logarithmic guarantee.
+Codex-J-003	161	13194 13401 13405	Exact same-scope crossing, with a sharp leakage account. Joint parity and binary satisfiability still includes general 3-SAT.
+Codex-J-004	169	13195	Each positive dual multiplier controls its own slack. Global sign selection needs an assembly proof.
+Codex-J-005	171	13192 13402	An outside bit can move fractionally without changing sign. The switch example hides arbitrarily many necessary outside flips.
+Codex-J-006	173	13160	A basis of known models spans those models. Completeness for the surviving solution set requires finding a basis of that set.
+Codex-J-007	175	13406 13407	No witness for the universal running-time bound or minimal escaping class. The explicit radius extension is small for a supplied logarithmic radius.
+Codex-J-008	177	13401	The coordinate-projection obstruction follows from majority closure. Its converse does not classify all possible global encodings.
+Codex-J-009	125	13192 13402 13406	The LP objective lower-bounds true distance. A bounded-distance outer-LP point need not predict a nearby model. A finite certificate repairs the supplied-centre test.
+Fable-D-1	184	13185 13188	The sum objective and transport of a shared atom are valid under the stated premises. No progress inequality for a sequence of updates follows.
+Fable-D-2	189	13196	Favorable supplied points decode. A uniform schedule to reach that regime is absent.
+Fable-D-3	191	13196	Sign violation bounds apply at a supplied point. Constructing the point is a separate obligation.
+Fable-D-4	197	13197 13401	Width charges a supplied decomposition, including ALL coupling constraints. No arbitrary-input width bound is proved.
+Fable-D-5	198	13160	Signed flat counts are exact given a representation. Exponential expansion is possible. High polynomial degree of one presentation does not prove proof-system separations.
+Fable-D-6	201	13160	Retires literal truncation in favor of exact counting. No Wick closure definition or uniform compact representation is supplied.
+Fable-D-7	202	13194 13401	One parity plus one OR is tractable. The global mixed system encodes arbitrary SAT.
+Fable-D-8	204	13185 13189 13190	The base optimum allows joint atom removal. Extra cuts require feasibility of the remainder unless energy zero already excludes every bad atom.
+Fable-D-9	205	13197	A backdoor to an affine-plus-binary target does not give a backdoor of the same size to pure 2-SAT.
+Fable-D-10	206	13198	Scaled error below half a count recovers the exact integer.
+Fable-D-11	207	13402 13406	Search around a supplied centre is bounded by radius. One violated clause does not determine that radius.
+Fable-D-12	209	13403 13407	Gates G2/G3 nominated. No polynomial total charge over chosen extensions or residuals.
+Fable-E-1		13407	No individual answer. An exact polynomial-bit membership certificate and a polynomial decision or separation algorithm are distinct targets.
+Fable-E-2		13407	No individual answer. No theorem supplying the proposed sparse high-covariance family or scaling is present in this transmission.
+Fable-E-3	197	13197 13401	Joined with D-4. No width-reducing rule on the full coupled incidence graph.
+Fable-E-4		13407	No individual answer. No inverse-polynomial slope or polynomial hitting-time bound is supplied.
+Fable-E-5		13195	No individual answer. The singleton information retained by a fixed reference spin has to appear in a proposed projected cut.
+Fable-F-1	212	13185 13188	Grouped endorsement. Clause-wise errors can accumulate. Exact shared-atom stripping is a conditional escape from accumulation.
+Fable-F-2	212	13199	Grouped endorsement. Coordinatewise affinity permits endpoint minimization; it does not ensure that all gradient flows approach a vertex.
+Fable-F-3	212	13199	Grouped endorsement. The orthant bound holds under normalized uniform box measure.
+Fable-F-4	212	13196	Grouped endorsement. At most seven violated clauses imposes no constant bound on repair distance.
+Fable-F-5	212	13407	Grouped endorsement of a research objective. No update with a uniform gain and bounded total budget is constructed.
+Sonnet-Q-J1	218	13191 13403	A selected inconsistent parity dependency has unit multiplicity in its prefix lift. Elimination can recover the dependency explicitly.
+Sonnet-Q-J2	219	13200	No finite-size-to-limit argument. The ensemble, conditioning on inconsistency and cycle convention matter.
+Sonnet-Q-J3	218	13191 13403	The one-sided prefix system projects to one linear cut. Distinct queries may need distinct extensions.
+Sonnet-Q-J4	221	13201	Primal bag width and clause-variable incidence width differ. The submitted theorem assumes the support bound.
+Sonnet-Q-J5	223	13188 13191	Component charge decides the graph case. An arbitrary XOR dependency uses row provenance; ordinary clauses need new reasoning.
+Sonnet-E1	223	13188	Grouped endorsement. Width-capped XOR derivation alone does not identify every bounded-degree proof system.
+Sonnet-E2	223	13191	Grouped endorsement. A component charge or row dependency supplies a global parity certificate.
+Sonnet-E3	223	13401 13403	Grouped endorsement. Prefix coordinates encode the selected certificate. Mixed affine and binary constraints still require joint solution.

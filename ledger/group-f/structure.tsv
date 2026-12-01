@@ -1,0 +1,20 @@
+item	lines	review_rows	disposition
+Group F opening	1-31	13183-13188	Prior-work recap. Each claim occurrence and repeat is in the byte-offset index.
+F-1 optimal face	32-76	13185 13189 13190 13195	Base optimum co-optimality from a common atom. Extra-cut closure needs slack; zero-energy clause positivity alone already licenses sign decoding.
+F-2 prefix extensions	77-118	13188 13191 13200 13201 13403	One detected contradictory dependency gives one valid cut with multiplicity one. Rank does not bound the total number of supports or the cost of discovering useful non-affine dependencies.
+Group F answers	119-226	13160 13183-13201	39 requested question/idea slots separately reviewed in answers.tsv. Four have no individual source answer.
+Group F offer block	227-490	13301-13312	12 complete offered declarations. One false premise repaired; one identifier spelling repaired.
+Group F synthesis	491-509	13401 13402 13407	Conditional ingredients. No general centre finder, accepting/rejecting certificate search or arbitrary-input total budget.
+Sheet 013 opening and implication 1	510-554	13185 13189 13190 13321 13322	Positive mass shared across all scopes suffices. Independent rounding can have zero loss too. The per-clause residual expression is an upper bound.
+Sheet 013 implication 2	555-580	13194 13401 13405	OR redundant or replaceable by binary clauses under the retained same-scope parity. A joint mixed system still encodes general SAT.
+Sheet 013 implication 3	581-592	13192 13325 13402 13406	Markov bounds sign disagreement with the centre. It does not place a true model nearby. See the punctured K4.
+Sheet 013 stage 1	597-603	13191 13194 13401	Parity preprocessing, same-scope crossing and binary implications are sound. The coupled residual must be retained.
+Sheet 013 stage 2	604-608	13186 13193 13195	Positive lower bounds refute. Face exposure needs a specified tractable relaxation. Globally valid new exclusions count quadratically; failed conditional branches do not.
+Sheet 013 stage 3A	609-611	13185 13190 13321	Decodes a zero face with positive local sign atoms even under extra valid cuts. Co-optimality for a general objective uses feasible stripping.
+Sheet 013 stage 3B	612	13191 13403	A model of all opposite-forbidden parity rows satisfies the ORs. Low-weight exclusions in the row span matter for balanced moments, not this Boolean implication.
+Sheet 013 stage 3C	613	13183 13402 13406	The grouped cylinder decoder uses small minority mass AND product energy below one. Static zero energy does not imply that bound.
+Sheet 013 stage 4	615-619	13197 13407	Logarithmic width/radius gives a conditional algorithm. Residual identification, compatibility and total deterministic cost for every input remain outstanding.
+Sheet 013 offers 1-5	620-805	13321-13325	Five complete declarations. Counted by exact received names.
+Sheet 013 offer 6	806-811	13326 13408	Ends inside the strict energy hypothesis. Separately named reconstruction follows the visible mathematical description.
+Sheet 013 promised remainder	811	13408	No fourth implication heading, stages 5–6, or declarations 7–12 in the received bytes.
+Sheet 013 cascade dichotomy	519-527	13402 13403 13407	Logarithmic depth pays for two signs per fixed or adaptively chosen bit, given an efficient rule selecting that bit. Large depth by itself proves no lower bound on every dynamic solver.

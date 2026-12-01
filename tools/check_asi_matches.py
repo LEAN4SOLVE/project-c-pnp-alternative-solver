@@ -51,6 +51,8 @@ def signature(text, name):
 
 def claim_ids(source, tag):
     number = int(tag.split("-")[-1])
+    if "ASI_Group_F_and" in source:
+        return [13000 + number]
     if "GroupE" in source:
         return [12000 + number]
     if "GroupC" in source:
@@ -101,6 +103,15 @@ def build():
     for row in offers:
         name = row["name"]
         source_text = (ROOT / row["block"]).read_text()
+        if "ASI_Group_F_and" in row["source"]:
+            if row.get("truncated") or name.startswith("groupF_thm1_"):
+                entry = 13326 if row.get("truncated") else 13301
+                status, handles = mapped([entry])
+                note = "partial source only; reconstruction separate" if entry == 13326 else "original false; corrected premise checked"
+                output.append((row["source"], row["source_line"], "offered theorem", name, status + " " + note, handles))
+                continue
+            if name.startswith("groupF_thm10_"):
+                source_text = source_text.replace("λ_cut", "cutWeight").replace("hλ_pos", "hWeight")
         if row["source"].endswith("/ASI_Answer_GroupE.md"):
             ordinal = int(re.match(r"partE_thm(\d+)_", name)[1])
             if ordinal in (2, 11):
@@ -145,14 +156,16 @@ def build():
                        *mapped([4300 + ordinal])))
 
     answers = indexed("ASI_ANSWER_LOCATIONS")
+    with (LEDGER / "group-f/answers.tsv").open() as stream:
+        group_f = {r["question"]: r for r in csv.DictReader(stream, delimiter="\t")}
     group_e = {}
     if any("GroupE" in answer["source"] for answer in answers):
         with (LEDGER / "group-e/answers.tsv").open() as stream:
             group_e = {answer["question"]: answer for answer in csv.DictReader(stream, delimiter="\t")}
     for row in answers:
         source, line, question = row["source"], row["source_line"], row["question"]
-        if "GroupE" in source:
-            review = group_e[question]
+        if "GroupE" in source or "ASI_Group_F_and" in source:
+            review = (group_e if "GroupE" in source else group_f)[question]
             if int(review["answer_line"]) != line:
                 raise ValueError(f"Stale Group E answer span for {question}")
             ids = [int(i) for i in review["related_review_rows"].split()]

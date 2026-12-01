@@ -1,0 +1,33 @@
+'GateLift.arbitrary_residual' depends on axioms: [Classical.choice]
+'GateLift.arbitrary_residual_invisible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GateLift.all_product_triangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GateLift.local_atoms_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GateLift.global_pair_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GateLift.core_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GateLift.distance_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RadiusLift.lp_cutoff_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RadiusLift.cutoff_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RadiusLift.leaf_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupFPair.models' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupFPair.pair_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupFPair.nonzero_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupFPair.uniform_attains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupFRandom.collision_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupFRandom.overlap_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupFPerturb.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupFPerturb.stated_perturbation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SelfCentre.constant_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SelfCentre.odd_K4' does not depend on any axioms
+'SelfCentre.orbit_cancels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupFJoin.switched_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupFJoin.radius_LP' depends on axioms: [propext, Classical.choice, Quot.sound]
+Companion audit GateLift: 27 theorems, standard axioms only
+Companion audit RadiusLift: 35 theorems, standard axioms only
+Companion audit PairComplete: 7 theorems, standard axioms only
+Companion audit RandomOverlap: 9 theorems, standard axioms only
+Companion audit WeightedStar: 3 theorems, standard axioms only
+Companion audit SelfCentre: 3 theorems, standard axioms only
+Companion audit Join: 13 theorems, standard axioms only
+89887 bytes, 30 claim occurrences, 20 distinct tags, 46 canonical rows, 39 requested answer slots, 17 complete offers, one partial and six unreceived.
+656 claim occurrences, 20 Lean blocks, 284 offered theorem declarations
+656 claim occurrences, 284 offered theorem occurrences audited (256 distinct), 209 answer locations

@@ -122,6 +122,22 @@
       "log": "rust_group_e.txt.gz"
     },
     {
+      "source": "rust/group_f.rs",
+      "source_sha256": "31e838eb97a3a91694de7f7c3cae646bcd99ba1c7bb8373830dded8b277b66a5",
+      "modes": {
+        "main": {
+          "compile_exit": 0,
+          "compiler_warnings": 0,
+          "exit": 0,
+          "status": "passed"
+        }
+      },
+      "status": "passed",
+      "generated": {},
+      "log": "rust_group_f.txt.gz",
+      "compiler": "rustc 1.90.0 (1159e78c4 2025-09-14)"
+    },
+    {
       "source": "rust/harmonic_hessian_escape_test.rs",
       "source_sha256": "757b1e933f7471877b33a591c1ffc67fc0b7ea14084a733d8716cf39d2fcff68",
       "modes": {

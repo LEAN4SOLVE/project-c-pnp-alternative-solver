@@ -1,6 +1,6 @@
-# PROGRESS — ASI NP Sheets 001–010 and Answer Groups A–E
+# PROGRESS — ASI NP Sheets 001–010, received Sheet 013 and Answer Groups A–F
 
-Generated 2026-12-01T04:07:59Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
+Generated 2026-12-01T12:00:00Z by Codex (`tools/progress.py`) from `claimLedger` in `lean/ProjectC.lean`, `ledger/EXCLUSIONS.tsv`, `ledger/RESIDUALS.tsv`.
 Every number below is recomputed from the ledger; nothing here is typed by hand.
 
 ## SHEET 001
@@ -90,6 +90,21 @@ Every number below is recomputed from the ledger; nothing here is typed by hand.
 |---|---|---|---|---|---|---|---|---|---|
 | 19 new tagged claims 223–241 | 0 | 19 | 11 | 8 | 0 | 0 | 57.9% | 57.9% | 57.9% |
 | **all** | **0** | **19** | **11** | **8** | **0** | **0** | **57.9%** | **57.9%** | **57.9%** |
+
+## ANSWER GROUP F
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| 20 distinct tags | 0 | 20 | 14 | 4 | 1 | 1 | 70.0% | 70.0% | 75.0% |
+| 12 theorem offers | 0 | 12 | 11 | 0 | 0 | 1 | 91.7% | 91.7% | 100.0% |
+| **all** | **0** | **32** | **25** | **4** | **1** | **2** | **78.1%** | **78.1%** | **84.4%** |
+
+## SHEET 013, received prefix
+
+| group | excluded | scored | proved (strict) | partly proved | open | refuted | strict % | adjusted % | settled % |
+|---|---|---|---|---|---|---|---|---|---|
+| 5 complete offers | 0 | 5 | 5 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+| **all** | **0** | **5** | **5** | **0** | **0** | **0** | **100.0%** | **100.0%** | **100.0%** |
 
 ## ANSWER GROUP A (B-001…B-087, ledger rows 1001…1087)
 
@@ -226,8 +241,13 @@ Remaining partial or open claims include B-144 (partlyProved), B-147 (partlyProv
 | 10937 | partlyProved | ? | UNCLASSIFIED |
 | 10938 | partlyProved | ? | UNCLASSIFIED |
 | 10941 | partlyProved | ? | UNCLASSIFIED |
+| 13160 | partlyProved | Q | B-160 repeat from E. Signed sums of flats support exact intersection arithmetic. Neither a polynomial representation bound nor the claimed nonsimulation by proof systems was established. |
+| 13193 | partlyProved | F | B-193. Infeasible pair pins give sound binary clauses. A clause obtained after fixing a variable is in general valid only on that branch; no global bound on failed branches follows. |
+| 13195 | partlyProved | F | B-195. Nonnegative slacks have individual bounds from their own positive multipliers. Independent local minimizers need not assemble; a reciprocal maximum multiplier does not bound every slack. |
+| 13197 | partlyProved | Q | B-197. A supplied small interface makes the relevant dynamic program efficient. The bound on every residual and the cost of identifying interfaces are not supplied. Disjoint XOR rows coupled by binary clauses can express arbitrary SAT. |
+| 13200 | openMatter | M | B-200. The claimed fixed-cap random-XOR limits require a specified ensemble, conditioning, cycle convention and a proof. The numerical frequencies are observations. Dense consistent inputs do not have contradiction certificates. |
 
-Residual classes: ?: 31, E: 2, F: 21, FQ: 2, H: 7, L: 1, M: 5, Q: 23, V: 2.
+Residual classes: ?: 31, E: 2, F: 23, FQ: 2, H: 7, L: 1, M: 6, Q: 25, V: 2.
 Items of class Q entail or equal a P-vs-NP-level question; no honest process can force them to 100% without settling that question.
 
 ## Exclusions (not counted)
@@ -254,3 +274,4 @@ Items of class Q entail or equal a P-vs-NP-level question; no honest process can
 | 8955 | CRED | Historical totals and forecasts without calibration data. |
 | 9455 | RECEIPT | Part IV cites counts, an earlier Rust benchmark and historical reception. The sheet includes no execution log or Rust source for that benchmark. |
 | 9456 | DEF | The index expands the exact citation ranges gate by gate and counts their union; arithmetic on gate totals alone cannot verify coverage of all 120 historical handles. |
+| 13408 | RECEIPT | Physical source cutoff, including absent offers 7–12. |

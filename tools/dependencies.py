@@ -65,11 +65,22 @@ def pack(raw, source):
     for node in nodes:
         for edges in node[2:]:
             edges.sort()
+    # Stable IDs in the source registry use the user-facing theorem name.
+    # Lean qualifies private helpers with the declaring module and a scope number.
+    private = collections.defaultdict(list)
+    for name in names:
+        match = re.fullmatch(r'_private\.ProjectC\.\d+\.(.+)', name)
+        if match:
+            private[match[1]].append(name)
     registry = {}
     for ln in (ROOT / 'ledger/REGISTRY.tsv').read_text().splitlines()[1:]:
         number,name,*_ = ln.split('\t')
         if name in ids:
             registry[number] = ids[name]
+        elif len(private[name]) == 1:
+            registry[number] = ids[private[name][0]]
+        elif private[name]:
+            raise ValueError(f'Ambiguous private registry entry {number}: {name}')
     qrows = (ROOT / 'ledger/OPEN_QUESTIONS.tsv').read_text().splitlines()[1:]
     questions = {}
     for row in qrows:

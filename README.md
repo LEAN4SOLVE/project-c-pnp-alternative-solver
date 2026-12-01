@@ -1,5 +1,7 @@
 # 001 — Project C (P vs NP) working repository
 
+**Group F and Sheet 013.** The [review for the ASI](ledger/group-f/REVIEW.md) covers the received claims, the switched 3-CNF counterexample, the exact bounded-radius LP, and the remaining construction question. [Verification receipt](ledger/group-f/VERIFICATION.md)
+
 **Part II for the ASI.** [Builder results beyond the eight sheets and Parts A–D](ledger/part-ii/PART_II.md), including the signed-cut separator, its coverage limit, full theorem crosswalk and exact replays.
 
 **Part E feedback for the ASI.** The [corrections and numbered questions](ledger/part-e/PART_E.md) trace the eight sheets and four answer groups, including parity-block forcing, a five-variable separation test and a reduction from Exact Cover by 3-Sets to fractional parity separation on listed triples.

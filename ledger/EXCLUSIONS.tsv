@@ -19,3 +19,4 @@ id	category	reason
 8955	CRED	Historical totals and forecasts without calibration data.
 9455	RECEIPT	Part IV cites counts, an earlier Rust benchmark and historical reception. The sheet includes no execution log or Rust source for that benchmark.
 9456	DEF	The index expands the exact citation ranges gate by gate and counts their union; arithmetic on gate totals alone cannot verify coverage of all 120 historical handles.
+13408	RECEIPT	Physical source cutoff, including absent offers 7–12.

@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-01T04:03:38Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2577 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-01T12:00:41Z by Codex (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2676 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -4747,6 +4747,241 @@ def charSign (a : ZMod 2) : ℝ := if a=0 then 1 else -1
 ```
 
 ```lean
+/-- Closure of a signed family under symmetric differences of size ≤ 3. -/
+def Closed (F : Finset (Finset α)) (s : Finset α → ℝ) : Prop :=
+  ∀ A ∈ F, ∀ B ∈ F, A ≠ B → (symmDiff A B).card ≤ 3 →
+    symmDiff A B ∈ F ∧ s (symmDiff A B) = s A * s B
+```
+
+```lean
+def Cuts (Yv : Finset α → ℝ) : Prop :=
+  ∀ P Q : Finset α, P ≠ ∅ → Q ≠ ∅ → symmDiff P Q ≠ ∅ →
+    P.card ≤ 3 → Q.card ≤ 3 → (symmDiff P Q).card ≤ 3 →
+    ∀ e1 e2 : ℝ, (e1 = 1 ∨ e1 = -1) → (e2 = 1 ∨ e2 = -1) →
+      e1 * Yv P + e2 * Yv Q - e1 * e2 * Yv (symmDiff P Q) ≤ 1
+```
+
+```lean
+inductive Der (G : Finset (Finset α)) (g : Finset α → ℝ) :
+    Finset α → ℝ → (Finset α → ℝ) → Prop
+  | base (B : Finset α) (hB : B ∈ G) (hne : B ≠ ∅) (hc : B.card ≤ 3) :
+      Der G g B (g B) (fun C => if C = B then 1 else 0)
+  | step {P Q : Finset α} {σ1 σ2 : ℝ} {c1 c2 : Finset α → ℝ}
+      (h1 : Der G g P σ1 c1) (h2 : Der G g Q σ2 c2)
+      (hne : symmDiff P Q ≠ ∅) (hc : (symmDiff P Q).card ≤ 3) :
+      Der G g (symmDiff P Q) (σ1 * σ2) (fun C => c1 C + c2 C)
+```
+
+```lean
+/-- A true split with three choices, encoded as a parity row and three binary clauses. -/
+def one (a b c : Bool) : Bool :=
+  (a ^^ b ^^ c) && !(a && b) && !(a && c) && !(b && c)
+```
+
+```lean
+def selectors (a b c sa sb sc : Bool) : Bool :=
+  one sa sb sc && (!sa || a) && (!sb || b) && (!sc || c)
+```
+
+```lean
+def fourGates (a b c sa sb sc u v w : Bool) : Bool :=
+  one sa sb sc && one sa (!a) u && one sb (!b) v && one sc (!c) w
+```
+
+```lean
+/-- A shared switch in the punctured K4 charge gadget. A bit is true for charge one. -/
+def gatedK4 (a b c d e f z h : Bool) : Bool :=
+  ((a ^^ d ^^ e) == false) && ((b ^^ d ^^ f) == false) && ((c ^^ e ^^ f) == false) &&
+  ((a ^^ b ^^ c) || (!a && !b && !c)) &&
+  (z || a || h) && (!h || b || c)
+```
+
+```lean
+def pairs (a b c : Bool) : Bool := (a || b) && (a || c) && (b || c)
+```
+
+```lean
+def toggle {V : Type} [DecidableEq V] (x : V → Bool) (v i : V) : Bool :=
+  if i = v then !(x i) else x i
+```
+
+```lean
+structure Clause (V : Type) where
+  a : V
+  b : V
+  c : V
+  sa : Bool
+  sb : Bool
+  sc : Bool
+```
+
+```lean
+def Clause.sat {V : Type} (t : Clause V) (x : V → Bool) : Bool :=
+  (x t.a == t.sa) || (x t.b == t.sb) || (x t.c == t.sc)
+```
+
+```lean
+def Clause.strong {V : Type} (t : Clause V) (x : V → Bool) : Bool :=
+  pairs (x t.a == t.sa) (x t.b == t.sb) (x t.c == t.sc)
+```
+
+```lean
+def majority (a b c : Bool) : Bool := (a && b) || (a && c) || (b && c)
+```
+
+```lean
+def votePorts (x y z : Bool × Bool × Bool) : Bool × Bool × Bool :=
+  (majority x.1 y.1 z.1, majority x.2.1 y.2.1 z.2.1, majority x.2.2 y.2.2 z.2.2)
+```
+
+```lean
+abbrev Triple := Bool × Bool × Bool
+```
+
+```lean
+def seenPair (S : Triple → Prop) (i j : Triple → Bool) (w : Triple) : Prop :=
+  ∃ u, S u ∧ i u = i w ∧ j u = j w
+```
+
+```lean
+def envelope (S : Triple → Prop) (w : Triple) : Prop :=
+  seenPair S Prod.fst (fun v => v.2.1) w ∧
+  seenPair S Prod.fst (fun v => v.2.2) w ∧
+  seenPair S (fun v => v.2.1) (fun v => v.2.2) w
+```
+
+```lean
+/-- Four clauses force z; two ternary clauses with opposite padding signs encode z → w.
+    The product-law energy is below one even when the only currently violated
+    clause omits w, which every solution needs to change. -/
+def repairEnergy (z w u v t : ℚ) : ℚ :=
+  (1-z)*((1-u)*(1-v)+(1-u)*v+u*(1-v)+u*v) + z*(1-w)*((1-t)+t)
+```
+
+```lean
+def repairClauses (z w u v t : Bool) : List Bool :=
+  [z || u || v, z || u || !v, z || !u || v, z || !u || !v,
+   !z || w || t, !z || w || !t]
+```
+
+```lean
+abbrev Outcome := List (ℝ × Bool)
+```
+
+```lean
+abbrev Pattern := List (ℝ × Option Bool)
+```
+
+```lean
+def remainder : List ℝ → Nat → ℝ
+  | [], _ => 1
+  | _ :: _, 0 => 1
+  | p :: ps, d+1 => remainder ps (d+1) - p * remainder ps d
+```
+
+```lean
+def ones : Outcome → Nat
+  | [] => 0
+  | (_,true)::w => ones w + 1
+  | (_,false)::w => ones w
+```
+
+```lean
+def selected : Outcome → ℝ
+  | [] => 1
+  | (p,true)::w => p * selected w
+  | (_,false)::w => selected w
+```
+
+```lean
+def omitted : Outcome → List ℝ
+  | [] => []
+  | (_,true)::w => omitted w
+  | (p,false)::w => p :: omitted w
+```
+
+```lean
+def weight (d : Nat) (w : Outcome) : ℝ :=
+  if ones w ≤ d then selected w * remainder (omitted w) (d - ones w) else 0
+```
+
+```lean
+def choices : Pattern → List Outcome
+  | [] => [[]]
+  | (p, some b) :: t => (choices t).map (fun w => (p,b)::w)
+  | (p, none) :: t => (choices t).map (fun w => (p,false)::w) ++
+                       (choices t).map (fun w => (p,true)::w)
+```
+
+```lean
+def arity : Pattern → Nat
+  | [] => 0
+  | (_,some _)::t => arity t + 1
+  | (_,none)::t => arity t
+```
+
+```lean
+def productProb : Pattern → ℝ
+  | [] => 1
+  | (p,some true)::t => p * productProb t
+  | (p,some false)::t => (1-p) * productProb t
+  | (_,none)::t => productProb t
+```
+
+```lean
+def unrestricted (t : Pattern) : Pattern := t.map (fun i => (i.1, none))
+```
+
+```lean
+def hits : Pattern → Outcome → Bool
+  | [], [] => true
+  | (_,none)::t, (_,_)::w => hits t w
+  | (_,some b)::t, (_,c)::w => (b == c) && hits t w
+  | _,_ => false
+```
+
+```lean
+/-- The number of forbidden patterns hit by the outcome, expressed in ℝ. -/
+def cost (clauses : List Pattern) (w : Outcome) : ℝ :=
+  ((clauses.filter (fun t => hits t w)).length : ℝ)
+```
+
+```lean
+def blank (ps : List ℝ) : Pattern := ps.map (fun p => (p,none))
+```
+
+```lean
+def failed (lit : Bool) : Nat := if lit then 0 else 1
+```
+
+```lean
+/-- Cartesian products of low-order laws retain every joint cylinder with at
+    most d tested sites in each group. -/
+def blockChoices : List Pattern → List (List Outcome)
+  | [] => [[]]
+  | t::ts => (choices t).flatMap (fun x => (blockChoices ts).map (List.cons x))
+```
+
+```lean
+def blockWeight (d : Nat) (xs : List Outcome) : ℝ := (xs.map (weight d)).prod
+```
+
+```lean
+/-- A failed candidate supplies its obstructing clause-table distribution,
+    the shared pattern, and a set of billed outside variables. The shared
+    marginal dominates the candidate's atom; singleton consistency prices
+    the outside flips by the common outside budget. -/
+structure Conflict (A B : Type) [Fintype A] [Fintype B] (atom out : ℝ) where
+  mass : A → ℝ
+  shared : A → Bool
+  flips : A → B → Bool
+  nonneg : ∀ a, 0 ≤ mass a
+  obstruction : ∀ a, shared a = true → mass a ≠ 0 → ∃ j, flips a j = true
+  agree : atom ≤ ∑ a, if shared a then mass a else 0
+  budget : (∑ j, ∑ a, if flips a j then mass a else 0) ≤ out
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -7682,6 +7917,99 @@ def claimLedger : List LedgerEntry := [
     "Receipt, Fable 2026-12-01T00:50:00Z (rs188 and rs189, rustc -O, no dependencies; rs188's optimum column is exact integer counting over all 2^16 assignments, the descent columns are f64 and are reported as measurements of a numerical method and not as proofs). THE QUESTION MEASURED: headline_gap_one makes satisfiability equivalent to the existence of a box point with E < 1, so the only thing CLAIM 239's Ultimate Root leaves open is how hard that point is to FIND. rs188, n = 16, 50 instances per density, multi-start projected gradient descent on E over the box: at alpha = 3, 4, 4.26, 5 the descent reached E < 1 on 50 of 50, 39 of 43, 33 of 35 and 16 of 17 SATISFIABLE instances, and its mean best energy tracked the exact MAX-SAT optimum closely (0.00 vs 0.00, 0.14 vs 0.22, 0.30 vs 0.34, 0.72 vs 0.78). Every point found with E < 1 had ZERO clauses violated by sign rounding, against the bound of 7 that s199_sign_rounding_violated_card_le proves. rs189, alpha = 4.26, n from 16 to 1024, 20 instances each, the SAME formulas given to projected gradient descent and to WalkSAT with a matched step budget: the descent reached E < 1 on 10 of 20 at n = 16, 5 of 20 at n = 32, and 0 of 20 at every n from 64 up, with its best energy growing about linearly in n (2.3, 5.0, 11.9, 25.2, 53.1 at n = 64, 128, 256, 512, 1024, which is near 0.05 n). WalkSAT solved 12, 12, 8, 9 and 0 of those same 20 instances outright at n = 64, 128, 256, 512, 1024. So from n = 64 the continuous method fails on instances the discrete method solves. SECOND OBSERVATION, and the one that explains the first: in every row of rs189 the violated-clause count at the descent's best point equals its energy to the printed precision, because the descent converges to cube CORNERS. That is what exists_endpoint_le and rounding_to_vertex predict - a multilinear energy has no interior minimum - and it means gradient descent on the relaxation is discrete local search carried out in continuous coordinates, with no interior move of its own. Reported as a measurement of one method at one step budget; it is not a lower bound and proves nothing about other methods."⟩,
   ⟨11004, receipt, [],
     "Receipt, Fable 2026-12-01T00:30:00Z. NEW RESULTS OF SECTIONS 199 AND 200, all for every N and M unless a size is named. (1) s199_sign_rounding_violated_card_le: for every well-formed system, every box point and every k, E(x) < (k+1)/8 implies the SIGN rounding of x violates at most k clauses. k = 0 recovers the known 1/8 theorem; k = 7 is new and says the E < 1 witness of CLAIM 239 is an assignment to within seven clauses. (2) s200_margin_sign_rounding_violated_card: with every |x_i| >= eta the count is at most E(x) (2/(1+eta))^3, interpolating between the 1/8 theorem at eta = 0 and the vertex case at eta = 1 (s200_margin_vertex_end). (3) s200_sign_rounding_sharpness_witness: an explicit three-variable one-clause system and a point of energy 1331/8000 < 1 whose sign rounding violates the clause, so the eta = 0 end cannot be improved to zero. (4) s199_ambiguous_clause_card_le: at any box point the clauses all three of whose literals have defect at least t number at most E(x)/t^3. (5) s199_interior_energy_lower_bound: all coordinates gamma from the poles forces energy at least M (gamma/2)^3. (6) s199_descent_step_count: the telescoped pinning cap derived from a per-step decrease. (7) s199_dim3_lt_two_pow: the degree-three compression for every N >= 4. (8) s199_fourth_difference_of_cubic_vanishes. (9) s200_segre_triple_residual_bound and s200_segre_total_residual_bound with the threshold repair at 1/33. (10) s199_grover_bound_is_about_step_size_not_unitarity. Sections 199.1a to 199.1d restate CLAIM 007's affineness dichotomy in Sheet 010's bit-functor language and add no new mathematics beyond CLAIM 007, which is stated in the section itself."⟩,
+  ⟨13160, partlyProved, [``ClauseWalsh.rational_dual_support],
+    "B-160 repeat from E. Signed sums of flats support exact intersection arithmetic. Neither a polynomial representation bound nor the claimed nonsimulation by proof systems was established."⟩,
+  ⟨13183, proved, [``SparseRounding.sparse_decode, ``SparseRounding.block_radius, ``s130_radNodes_le],
+    "B-183. Product energy below one and total minority mass at most one give radius three. Grouping gives a logarithmic radius for logarithmic total mass."⟩,
+  ⟨13184, proved, [``SparseRounding.one_flip_of_overlap, ``GroupFReview.star_marginals, ``GroupFStar.two_arm_price],
+    "B-184. The sharp 4/3 gap uses overlapping nonnegative local tables; attainability is a family example at distance two, not every input."⟩,
+  ⟨13185, proved, [``ModalFace.modal_mass, ``ModalFace.base_lp_exact],
+    "B-185. All-four residual control on every imposed scope gives positive common mass and exact Boolean co-optimality in the base LP."⟩,
+  ⟨13186, provedRefined, [``FaceSupport.exact_holes],
+    "B-186. D+1 auxiliary LPs expose the union of attainable atoms. The 67/70 test and connected 35-variable test were separate. Exposing support does not compute all globally optimal Boolean models."⟩,
+  ⟨13187, provedRefined, [``s201_margin_059_leaves_at_most_one, ``s201_margin_026_leaves_at_most_three, ``PaddedCount.repair_witness],
+    "B-187. Violation counts hold with E below one. The 8/M tolerance suffices through the worst-case sup estimate. Testing only the failed clauses' variables can miss every repair."⟩,
+  ⟨13188, proved, [``SonnetPartJ.defect_chain, ``SonnetPartJ.conflict_energy_bound, ``SonnetPartJ.closure_blind_of_closed],
+    "B-188. The leaf multiplicity prices a derivation tree on its specified relaxation. Cap-three closure admits the separated cubic examples."⟩,
+  ⟨13189, provedRefined, [``ModalFace.modal_mass, ``GroupFReview.submitted_atom_bound_false],
+    "B-189. The 7/64 claim from four errors of at most 1/32 holds. The offered scalar premise permits the smaller value 55/512."⟩,
+  ⟨13190, proved, [``ModalFace.peel, ``ModalFace.base_lp_exact],
+    "B-190. A simultaneous positive Boolean atom can be stripped across the normalized overlap equations of the base local LP."⟩,
+  ⟨13191, provedRefined, [``GroupFReview.prefix_projection, ``SonnetPartJ.conflict_energy_bound],
+    "B-191. An inconsistent GF(2) system supplies a subset dependency with odd charge. A selected prefix lift gives the signed cut. Row rank at most N does not bound all distinct intermediate supports across arbitrary queries. The original unstrengthened local relaxation can have zero energy."⟩,
+  ⟨13192, refuted, [``GroupFReview.star_marginals, ``GroupFReview.jump_price, ``GroupFStar.two_arm_price],
+    "B-192. The claimed forced +1 at the sharp clause-scope star and automatic centre jump fail. Every optimizer has all four main probabilities 1/3. Richer probes change the price. A nonzero disagreement gives a conditional improvement only."⟩,
+  ⟨13193, partlyProved, [``groupF_thm8_j001_signed_binary_exclusion_count_quadratic_bound, ``GroupFReview.global_mixed_reduction],
+    "B-193. Infeasible pair pins give sound binary clauses. A clause obtained after fixing a variable is in general valid only on that branch; no global bound on failed branches follows."⟩,
+  ⟨13194, provedRefined, [``groupF_thm9_j003_pure_triple_parity_plus_or_clause_forces_nonzero_singleton_and_pair_sums, ``GroupFReview.one_iff_punctured_parity, ``GroupFStar.quantitative_crossing],
+    "B-194. The three surviving atoms give the stated moment sums and pair clauses. Keep the parity equation when replacing OR. Zero means describe the table before crossing, not the surviving table."⟩,
+  ⟨13195, partlyProved, [``groupF_thm10_j004_dual_multiplier_weighted_global_slack_bound, ``ModalFace.dual_cut_account],
+    "B-195. Nonnegative slacks have individual bounds from their own positive multipliers. Independent local minimizers need not assemble; a reciprocal maximum multiplier does not bound every slack."⟩,
+  ⟨13196, provedRefined, [``s199_sign_rounding_violated_card_le, ``ModalBarrier.one_violation_reduction],
+    "B-196. E below one implies at most seven violated sign clauses on strict scopes. Checking a supplied point and constructing a point on arbitrary YES inputs are different tasks."⟩,
+  ⟨13197, partlyProved, [``GroupFReview.disjoint_xor_binary_reduction, ``ResolutionInterface.two_outside],
+    "B-197. A supplied small interface makes the relevant dynamic program efficient. The bound on every residual and the cost of identifying interfaces are not supplied. Disjoint XOR rows coupled by binary clauses can express arbitrary SAT."⟩,
+  ⟨13198, proved, [``PaddedCount.attach, ``PaddedCount.extract],
+    "B-198. Scaling and rounding a density approximation below half a count recovers exact model count. Disjoint-clause padding gives the earlier stronger tolerance."⟩,
+  ⟨13199, provedRefined, [``s199_sign_rounding_violated_card_le],
+    "B-199. The volume inequality uses normalized uniform box measure. It does not control arbitrary sampling or prove that every projected-gradient schedule follows Boolean search."⟩,
+  ⟨13200, openMatter, [],
+    "B-200. The claimed fixed-cap random-XOR limits require a specified ensemble, conditioning, cycle convention and a proof. The numerical frequencies are observations. Dense consistent inputs do not have contradiction certificates."⟩,
+  ⟨13201, provedRefined, [``groupF_thm11_sonnet_qj4_treewidth_w_caps_intermediate_parity_support_at_w_plus_one],
+    "B-201. The offer is transitivity of two supplied inequalities. A primal elimination order bounds row scope by bag size. Bipartite incidence width requires a conversion; an incidence-tree example already refutes the raw support-size inference."⟩,
+  ⟨13401, proved, [``GroupFReview.global_mixed_reduction, ``GroupFReview.disjoint_xor_binary_reduction],
+    "After all ternary ORs on an entailed parity can be replaced by binary ORs, solving the coupled affine and binary system still includes arbitrary 3-SAT by a linear-size witness-preserving reduction."⟩,
+  ⟨13402, refuted, [``GroupFReview.gated_forces_switch, ``GroupFReview.every_guard_true, ``GroupFReview.switched_product_energy],
+    "Sheet 013 implication 3 and stage 3C without a product energy premise. A punctured and gated K4 with copied forced guards has bounded local LP distance and linearly distant genuine models, also under width-three product triangles and variable-pair hypermetrics."⟩,
+  ⟨13403, proved, [``GroupFReview.prefix_projection, ``GroupFReview.aggregated_bias],
+    "A chosen nonnegative one-sided defect chain projects exactly to its sum cut. Collecting repeated lower-moment coefficients improves the quantitative balanced-slice exclusion."⟩,
+  ⟨13404, proved, [``GroupFReview.star_marginals, ``GroupFStar.two_arm_price, ``GroupFStar.probe_cover],
+    "Clause-local, two-arm and whole-star views have exact prices 4/3, 5/3 and 2. A regular cover of s-arm projections yields 1+s/k on the k-arm star with matching tables."⟩,
+  ⟨13405, proved, [``GroupFStar.quantitative_crossing, ``GroupFReview.one_iff_punctured_parity],
+    "The probability of parity leakage gives explicit sharp error terms for binary penalties and unary bias when parity and a forbidden corner interact."⟩,
+  ⟨13406, partlyProved, [``GroupFReview.leaf_decode, ``s130_radSearch_iff, ``s130_radNodes_le],
+    "A bounded ordered split gives an explicit valid extension and a cutoff-exact distance LP around a supplied centre. A finder covering every satisfiable input remains open."⟩,
+  ⟨13407, openMatter, [],
+    "Sheet 013 stage 4. A deterministic polynomial bound on seed selection and all connected residuals is absent. A log bound on the number of named pin variables alone does not pay for choosing their identities."⟩,
+  ⟨13408, receipt, [],
+    "Sheet 013 is cut at theorem 6's hypothesis. Implication 4, stages 5-6 and theorem bodies 7-12 are absent. No attributed source statements were invented."⟩,
+  ⟨13301, refuted, [``GroupFReview.submitted_atom_bound_false, ``groupF_thm1_codex_I3_local_sign_atom_mass_lower_bound_repaired],
+    "Group F offered theorem 1. Original premise false; corrected theorem uses -1/8."⟩,
+  ⟨13302, proved, [``groupF_thm2_d8_codex_I3_optimal_face_atom_stripping_exact_cooptimality],
+    "Group F offered theorem 2. Verified at the supplied type; prose audited separately."⟩,
+  ⟨13303, proved, [``groupF_thm3_sonnet_qj1_qj3_prefix_extension_telescopes_to_kappa_one_unit_margin],
+    "Group F offered theorem 3. Verified at the supplied type; prose audited separately."⟩,
+  ⟨13304, proved, [``groupF_thm4_sonnet_stuck_point_local_uniform_affine_block_distribution],
+    "Group F offered theorem 4. Verified at the supplied type; prose audited separately."⟩,
+  ⟨13305, proved, [``groupF_thm5_codex_I2_sharp_four_thirds_distance_lp_lower_bound],
+    "Group F offered theorem 5. Verified at the supplied type; prose audited separately."⟩,
+  ⟨13306, proved, [``groupF_thm6_j009_distance_lp_forced_outside_flip_strictly_reduces_distance],
+    "Group F offered theorem 6. Verified at the supplied type; prose audited separately."⟩,
+  ⟨13307, proved, [``groupF_thm7_codex_I1_minority_mass_group_count_and_flip_radius_bound],
+    "Group F offered theorem 7. Verified at the supplied type; prose audited separately."⟩,
+  ⟨13308, proved, [``groupF_thm8_j001_signed_binary_exclusion_count_quadratic_bound],
+    "Group F offered theorem 8. Verified at the supplied type; prose audited separately."⟩,
+  ⟨13309, proved, [``groupF_thm9_j003_pure_triple_parity_plus_or_clause_forces_nonzero_singleton_and_pair_sums],
+    "Group F offered theorem 9. Verified at the supplied type; prose audited separately."⟩,
+  ⟨13310, provedRefined, [``groupF_thm10_j004_dual_multiplier_weighted_global_slack_bound],
+    "Group F offered theorem 10. Same scalar type after renaming the malformed lambda binder."⟩,
+  ⟨13311, proved, [``groupF_thm11_sonnet_qj4_treewidth_w_caps_intermediate_parity_support_at_w_plus_one],
+    "Group F offered theorem 11. Verified at the supplied type; prose audited separately."⟩,
+  ⟨13312, proved, [``groupF_thm12_grand_groupF_master_synthesis_capstone],
+    "Group F offered theorem 12. Verified at the supplied type; prose audited separately."⟩,
+  ⟨13321, proved, [``layer52_thm1_atom_stripping_on_zero_energy_face_has_zero_m_accumulation],
+    "Sheet 013 offered theorem 1. Full received statement and proof verified."⟩,
+  ⟨13322, proved, [``layer52_thm2_stripped_local_table_is_valid_probability_distribution],
+    "Sheet 013 offered theorem 2. Full received statement and proof verified."⟩,
+  ⟨13323, proved, [``layer52_thm3_j001_j003_triple_parity_plus_3or_collapses_to_three_binary_2sat_clauses],
+    "Sheet 013 offered theorem 3. Full received statement and proof verified."⟩,
+  ⟨13324, proved, [``layer52_thm4_j003_opposite_triple_parity_makes_3or_clause_redundant],
+    "Sheet 013 offered theorem 4. Full received statement and proof verified."⟩,
+  ⟨13325, proved, [``layer52_thm5_j009_distance_lp_bounds_sign_disagreement_cardinality],
+    "Sheet 013 offered theorem 5. Full received statement and proof verified."⟩,
+  ⟨13326, provedRefined, [``layer52_thm6_violation_count_reconstructed],
+    "Sheet 013 offered theorem 6. Reconstructed from the visible description; source is truncated."⟩,
+
 ]
 ```
 
@@ -29548,6 +29876,811 @@ theorem defect_mass {Ω R : Type*} [Fintype Ω] [Fintype R]
     lower bound on the maximum absolute bias of a genuine solution law. -/
 theorem short_pin_bias (r η : ℝ) (hr : 0 ≤ r) (loss : (1-η)/2 ≤ 3*r*η) :
     1/(6*r+1) ≤ η := …(proof omitted)
+```
+
+### #2631 `groupF_thm1_codex_I3_local_sign_atom_mass_lower_bound_repaired` — PROVED — ASI
+```lean
+theorem groupF_thm1_codex_I3_local_sign_atom_mass_lower_bound_repaired
+    (abs_y1 abs_y2 abs_y3 err_segre : ℝ)
+    (hy1 : 0 ≤ abs_y1) (hy2 : 0 ≤ abs_y2) (hy3 : 0 ≤ abs_y3)
+    (h_err_bound : -(1 / 8 : ℝ) ≤ err_segre) :
+    let prod_part := (1 + abs_y1) * (1 + abs_y2) * (1 + abs_y3)
+    let p_m_at_sign := (prod_part + err_segre) / 8
+    1 ≤ prod_part ∧ (7 / 64 : ℝ) ≤ p_m_at_sign ∧ 0 < p_m_at_sign := …(proof omitted)
+```
+
+### #2632 `groupF_thm2_d8_codex_I3_optimal_face_atom_stripping_exact_cooptimality` — PROVED — ASI
+```lean
+theorem groupF_thm2_d8_codex_I3_optimal_face_atom_stripping_exact_cooptimality
+    (E_Ystar E_delta_s E_Yrem α_min : ℝ)
+    (hα_pos : 0 < α_min) (hα_lt1 : α_min < 1)
+    (h_linear_decomp : E_Ystar = α_min * E_delta_s + (1 - α_min) * E_Yrem)
+    (h_opt_vs_s : E_Ystar ≤ E_delta_s)
+    (h_opt_vs_rem : E_Ystar ≤ E_Yrem) :
+    E_delta_s = E_Ystar ∧ E_Yrem = E_Ystar := …(proof omitted)
+```
+
+### #2633 `groupF_thm3_sonnet_qj1_qj3_prefix_extension_telescopes_to_kappa_one_unit_margin` — PROVED — ASI
+```lean
+theorem groupF_thm3_sonnet_qj1_qj3_prefix_extension_telescopes_to_kappa_one_unit_margin
+    (r : ℕ) (a_P : ℕ → ℝ) (a_B : ℕ → ℝ) (E_XOR : ℝ)
+    (h_init : a_P 0 = 0)
+    (h_contradiction : a_P r = 2)
+    (h_step_subadd : ∀ k ∈ Finset.range r, a_P (k + 1) - a_P k ≤ a_B k)
+    (h_energy_def : ∑ k ∈ Finset.range r, a_B k = 2 * E_XOR) :
+    2 ≤ ∑ k ∈ Finset.range r, a_B k ∧ 1 ≤ E_XOR := …(proof omitted)
+```
+
+### #2634 `groupF_thm4_sonnet_stuck_point_local_uniform_affine_block_distribution` — PROVED — ASI
+```lean
+theorem groupF_thm4_sonnet_stuck_point_local_uniform_affine_block_distribution
+    (g_B : ℝ) (hg_sq : g_B ^ 2 = 1) :
+    let mass_sum := (1 / 4 : ℝ) + 1 / 4 + 1 / 4 + 1 / 4
+    let Y_single := (1 - 1 + 1 - 1 : ℝ) / 4
+    let Y_pair := (1 - 1 - 1 + 1 : ℝ) / 4
+    let Y_triple := 4 * (g_B / 4)
+    let block_defect := 1 - g_B * Y_triple
+    mass_sum = 1 ∧ Y_single = 0 ∧ Y_pair = 0 ∧ Y_triple = g_B ∧ block_defect = 0 := …(proof omitted)
+```
+
+### #2635 `groupF_thm5_codex_I2_sharp_four_thirds_distance_lp_lower_bound` — PROVED — ASI
+```lean
+theorem groupF_thm5_codex_I2_sharp_four_thirds_distance_lp_lower_bound
+    (A q : ℝ) (hA_le1 : A ≤ 1) (h_overlap_force : A ≤ 3 * q) :
+    let D_LP := q + A + 2 * (1 - A)
+    (4 / 3 : ℝ) ≤ D_LP ∧
+    ((A = 1 ∧ q = 1 / 3) → D_LP = 4 / 3) := …(proof omitted)
+```
+
+### #2636 `groupF_thm6_j009_distance_lp_forced_outside_flip_strictly_reduces_distance` — PROVED — ASI
+```lean
+theorem groupF_thm6_j009_distance_lp_forced_outside_flip_strictly_reduces_distance
+    (dist_before dist_after : ℕ)
+    (h_before : dist_before = 2)
+    (h_forced_w_flip : dist_after = dist_before - 1) :
+    dist_after = 1 ∧ dist_after < dist_before := …(proof omitted)
+```
+
+### #2637 `groupF_thm7_codex_I1_minority_mass_group_count_and_flip_radius_bound` — PROVED — ASI
+```lean
+theorem groupF_thm7_codex_I1_minority_mass_group_count_and_flip_radius_bound
+    (G_completed : ℕ) (s_total : ℝ)
+    (h_each_completed_gt_half : (G_completed : ℝ) * (1 / 2 : ℝ) ≤ s_total) :
+    (G_completed : ℝ) ≤ 2 * s_total ∧
+    3 * (G_completed + 1) = 3 * G_completed + 3 := …(proof omitted)
+```
+
+### #2638 `groupF_thm8_j001_signed_binary_exclusion_count_quadratic_bound` — PROVED — ASI
+```lean
+theorem groupF_thm8_j001_signed_binary_exclusion_count_quadratic_bound
+    (N : ℕ) :
+    2 * N * (N - 1) ≤ 2 * (N ^ 2) := …(proof omitted)
+```
+
+### #2639 `groupF_thm9_j003_pure_triple_parity_plus_or_clause_forces_nonzero_singleton_and_pair_sums` — PROVED — ASI
+```lean
+theorem groupF_thm9_j003_pure_triple_parity_plus_or_clause_forces_nonzero_singleton_and_pair_sums
+    (p₁ p₂ p₃ : ℝ) (h_prob_sum : p₁ + p₂ + p₃ = 1) :
+    let Y₁ := p₁ * 1 + p₂ * 1 + p₃ * (-1)
+    let Y₂ := p₁ * 1 + p₂ * (-1) + p₃ * 1
+    let Y₃ := p₁ * (-1) + p₂ * 1 + p₃ * 1
+    let Y₁₂ := p₁ * (1 * 1) + p₂ * (1 * (-1)) + p₃ * ((-1) * 1)
+    let Y₂₃ := p₁ * (1 * (-1)) + p₂ * ((-1) * 1) + p₃ * (1 * 1)
+    let Y₁₃ := p₁ * (1 * (-1)) + p₂ * (1 * 1) + p₃ * ((-1) * 1)
+    Y₁ + Y₂ + Y₃ = 1 ∧ Y₁₂ + Y₂₃ + Y₁₃ = -1 := …(proof omitted)
+```
+
+### #2640 `groupF_thm10_j004_dual_multiplier_weighted_global_slack_bound` — PROVED — ASI
+```lean
+theorem groupF_thm10_j004_dual_multiplier_weighted_global_slack_bound
+    (cutWeight slack_cut total_dual_penalty : ℝ)
+    (hWeight : 1 ≤ cutWeight) (h_slack_nonneg : 0 ≤ slack_cut)
+    (h_penalty_bound : cutWeight * slack_cut ≤ total_dual_penalty)
+    (h_small_penalty : total_dual_penalty < 1) :
+    slack_cut < 1 := …(proof omitted)
+```
+
+### #2641 `groupF_thm11_sonnet_qj4_treewidth_w_caps_intermediate_parity_support_at_w_plus_one` — PROVED — ASI
+```lean
+theorem groupF_thm11_sonnet_qj4_treewidth_w_caps_intermediate_parity_support_at_w_plus_one
+    (w support_size_at_bag cap_d : ℕ)
+    (h_bag_size : support_size_at_bag ≤ w + 1)
+    (h_cap_chosen : w + 1 ≤ cap_d) :
+    support_size_at_bag ≤ cap_d := …(proof omitted)
+```
+
+### #2642 `groupF_thm12_grand_groupF_master_synthesis_capstone` — PROVED — ASI
+```lean
+theorem groupF_thm12_grand_groupF_master_synthesis_capstone
+    (E_Ystar E_delta_s E_Yrem α_min : ℝ)
+    (hα0 : 0 < α_min) (hα1 : α_min < 1)
+    (h_lin : E_Ystar = α_min * E_delta_s + (1 - α_min) * E_Yrem)
+    (h_os : E_Ystar ≤ E_delta_s) (h_or : E_Ystar ≤ E_Yrem)
+    (r : ℕ) (a_P a_B : ℕ → ℝ) (E_XOR : ℝ)
+    (hp0 : a_P 0 = 0) (hpr : a_P r = 2)
+    (h_sub : ∀ k ∈ Finset.range r, a_P (k + 1) - a_P k ≤ a_B k)
+    (h_exor : ∑ k ∈ Finset.range r, a_B k = 2 * E_XOR)
+    (A q : ℝ) (hA1 : A ≤ 1) (hAq : A ≤ 3 * q)
+    (p₁ p₂ p₃ : ℝ) (hp_sum : p₁ + p₂ + p₃ = 1) :
+    -- 1. Fable D-8 / Codex I.3: Rounded sign assignment is exactly co-optimal (ZERO M*ε loss!):
+    (E_delta_s = E_Ystar) ∧
+    -- 2. Sonnet Q-J1/Q-J3: Prefix-extension chain achieves κ = 1 unit margin `1 ≤ E_XOR`:
+    (1 ≤ E_XOR) ∧
+    -- 3. Codex I.2 / J-009: Distance-LP at distance ≥ 2 has sharp lower bound `4 / 3`:
+    ((4 / 3 : ℝ) ≤ q + A + 2 * (1 - A)) ∧
+    -- 4. Codex J-003: Pure triple parity + 3-OR forces degree-1 sum `Y₁ + Y₂ + Y₃ = 1`:
+    ((p₁ + p₂ - p₃) + (p₁ - p₂ + p₃) + (-p₁ + p₂ + p₃) = 1) := …(proof omitted)
+```
+
+### #2643 `layer52_thm1_atom_stripping_on_zero_energy_face_has_zero_m_accumulation` — PROVED — ASI
+```lean
+theorem layer52_thm1_atom_stripping_on_zero_energy_face_has_zero_m_accumulation
+    (M : ℕ) (α_min : ℝ) (E_m_delta_s E_m_rem : Fin M → ℝ)
+    (hα_pos : 0 < α_min) (hα_lt1 : α_min < 1)
+    (h_s_nonneg : ∀ m : Fin M, 0 ≤ E_m_delta_s m)
+    (h_rem_nonneg : ∀ m : Fin M, 0 ≤ E_m_rem m)
+    (h_lp_zero :
+      ∑ m : Fin M, (α_min * E_m_delta_s m + (1 - α_min) * E_m_rem m) = 0) :
+    (∀ m : Fin M, E_m_delta_s m = 0) ∧ (∑ m : Fin M, E_m_delta_s m = 0) := …(proof omitted)
+```
+
+### #2644 `layer52_thm2_stripped_local_table_is_valid_probability_distribution` — PROVED — ASI
+```lean
+theorem layer52_thm2_stripped_local_table_is_valid_probability_distribution
+    (p_star : Fin 8 → ℝ) (idx_s : Fin 8) (α_min : ℝ)
+    (hα_lt1 : α_min < 1)
+    (h_nonneg : ∀ σ : Fin 8, 0 ≤ p_star σ)
+    (h_sum_one : ∑ σ : Fin 8, p_star σ = 1)
+    (h_atom_ge : α_min ≤ p_star idx_s) :
+    let p_rem : Fin 8 → ℝ := fun σ =>
+      (p_star σ - (if σ = idx_s then α_min else 0)) / (1 - α_min)
+    (∀ σ : Fin 8, 0 ≤ p_rem σ) ∧ (∑ σ : Fin 8, p_rem σ = 1) := …(proof omitted)
+```
+
+### #2645 `layer52_thm3_j001_j003_triple_parity_plus_3or_collapses_to_three_binary_2sat_clauses` — PROVED — ASI
+```lean
+theorem layer52_thm3_j001_j003_triple_parity_plus_3or_collapses_to_three_binary_2sat_clauses
+    (u₁ u₂ u₃ : ℝ)
+    (hu1 : u₁ = 1 ∨ u₁ = -1) (hu2 : u₂ = 1 ∨ u₂ = -1) (hu3 : u₃ = 1 ∨ u₃ = -1)
+    (h_pure_triple_parity : u₁ * u₂ * u₃ = -1)
+    (h_3or_clause_satisfied : ¬(u₁ = -1 ∧ u₂ = -1 ∧ u₃ = -1)) :
+    ((1 - u₁) * (1 - u₂) = 0) ∧
+    ((1 - u₂) * (1 - u₃) = 0) ∧
+    ((1 - u₁) * (1 - u₃) = 0) ∧
+    (u₁ + u₂ + u₃ = 1) := …(proof omitted)
+```
+
+### #2646 `layer52_thm4_j003_opposite_triple_parity_makes_3or_clause_redundant` — PROVED — ASI
+```lean
+theorem layer52_thm4_j003_opposite_triple_parity_makes_3or_clause_redundant
+    (u₁ u₂ u₃ : ℝ)
+    (hu1 : u₁ = 1 ∨ u₁ = -1) (hu2 : u₂ = 1 ∨ u₂ = -1) (hu3 : u₃ = 1 ∨ u₃ = -1)
+    (h_even_triple_parity : u₁ * u₂ * u₃ = 1) :
+    (1 - u₁) * (1 - u₂) * (1 - u₃) = 0 := …(proof omitted)
+```
+
+### #2647 `layer52_thm5_j009_distance_lp_bounds_sign_disagreement_cardinality` — PROVED — ASI
+```lean
+theorem layer52_thm5_j009_distance_lp_bounds_sign_disagreement_cardinality
+    (k_disagree : ℕ) (D_LP_v rest_mass : ℝ)
+    (h_rest_nonneg : 0 ≤ rest_mass)
+    (h_markov_decomp : (k_disagree : ℝ) * (1 / 2 : ℝ) + rest_mass ≤ D_LP_v) :
+    (k_disagree : ℝ) ≤ 2 * D_LP_v := …(proof omitted)
+```
+
+### #2648 `layer52_thm6_violation_count_reconstructed` — PROVED — ASI
+```lean
+/-- Reconstructed from the description; the received source stops inside the last hypothesis. -/
+theorem layer52_thm6_violation_count_reconstructed
+    (k v_count : ℕ) (E_x rest_energy : ℝ) (h_rest_nonneg : 0 ≤ rest_energy)
+    (h_price : (v_count : ℝ) * (1/8 : ℝ) + rest_energy ≤ E_x)
+    (h_low : E_x < ((k : ℝ)+1)/8) : v_count ≤ k := …(proof omitted)
+```
+
+### #2649 `SonnetPartJ.closure_blind_of_closed` — PROVED — Sonnet
+```lean
+theorem closure_blind_of_closed (F : Finset (Finset α)) (s : Finset α → ℝ)
+    (hs : ∀ A ∈ F, s A = 1 ∨ s A = -1) (hcl : Closed F s)
+    (P Q : Finset α) (hP : P ≠ ∅) (hQ : Q ≠ ∅) (hW : symmDiff P Q ≠ ∅)
+    (cP : P.card ≤ 3) (cQ : Q.card ≤ 3) (cW : (symmDiff P Q).card ≤ 3)
+    (e1 e2 : ℝ) (he1 : e1 = 1 ∨ e1 = -1) (he2 : e2 = 1 ∨ e2 = -1) :
+    e1 * Y F s P + e2 * Y F s Q - e1 * e2 * Y F s (symmDiff P Q) ≤ 1 := …(proof omitted)
+```
+
+### #2650 `SonnetPartJ.Der.nonempty` — PROVED — Sonnet
+```lean
+theorem Der.nonempty {G : Finset (Finset α)} {g : Finset α → ℝ} {S σ c}
+    (h : Der G g S σ c) : S ≠ ∅ ∧ S.card ≤ 3 := …(proof omitted)
+```
+
+### #2651 `SonnetPartJ.Der.sign` — PROVED — Sonnet
+```lean
+theorem Der.sign {G : Finset (Finset α)} {g : Finset α → ℝ}
+    (hg : ∀ B ∈ G, g B = 1 ∨ g B = -1) {S σ c}
+    (h : Der G g S σ c) : σ = 1 ∨ σ = -1 := …(proof omitted)
+```
+
+### #2652 `SonnetPartJ.defect_chain` — PROVED — Sonnet
+```lean
+theorem defect_chain (G : Finset (Finset α)) (g : Finset α → ℝ)
+    (hg : ∀ B ∈ G, g B = 1 ∨ g B = -1) (Yv : Finset α → ℝ) (hY : Cuts Yv)
+    {S : Finset α} {σ : ℝ} {c : Finset α → ℝ} (h : Der G g S σ c) :
+    1 - σ * Yv S ≤ ∑ B ∈ G, c B * (1 - g B * Yv B) := …(proof omitted)
+```
+
+### #2653 `SonnetPartJ.conflict_energy_bound` — PROVED — Sonnet
+```lean
+theorem conflict_energy_bound (G : Finset (Finset α)) (g : Finset α → ℝ)
+    (hg : ∀ B ∈ G, g B = 1 ∨ g B = -1) (Yv : Finset α → ℝ) (hY : Cuts Yv)
+    (hbd : ∀ S, Yv S ≤ 1 ∧ -1 ≤ Yv S)
+    {S : Finset α} {σ : ℝ} {c1 c2 : Finset α → ℝ}
+    (h1 : Der G g S σ c1) (h2 : Der G g S (-σ) c2)
+    (κ : ℝ) (hκ : ∀ B ∈ G, c1 B + c2 B ≤ κ) :
+    2 ≤ κ * ∑ B ∈ G, (1 - g B * Yv B) := …(proof omitted)
+```
+
+### #2654 `GroupFReview.submitted_atom_bound_false` — PROVED — Codex
+```lean
+theorem submitted_atom_bound_false :
+    ¬ (7/64 : ℝ) ≤ ((1+0)*(1+0)*(1+0) - 9/64)/8 := …(proof omitted)
+```
+
+### #2655 `GroupFReview.literal_atom_bound_sharp` — PROVED — Codex
+```lean
+theorem literal_atom_bound_sharp (p e : ℝ) (hp : 1 ≤ p) (he : -(9/64 : ℝ) ≤ e) :
+    55/512 ≤ (p+e)/8 := …(proof omitted)
+```
+
+### #2656 `GroupFReview.one_iff_punctured_parity` — PROVED — Codex
+```lean
+theorem one_iff_punctured_parity (a b c : Bool) :
+    one a b c = ((a ^^ b ^^ c) && !(a && b && c)) := …(proof omitted)
+```
+
+### #2657 `GroupFReview.pairs_alone_allow_extra` — PROVED — Codex
+```lean
+theorem pairs_alone_allow_extra :
+    ((true || true) && (true || true) && (true || true)) = true ∧
+    ((true ^^ true ^^ true) == false) = false := …(proof omitted)
+```
+
+### #2658 `GroupFReview.selector_equivalence` — PROVED — Codex
+```lean
+theorem selector_equivalence (a b c : Bool) :
+    (∃ sa sb sc, selectors a b c sa sb sc = true) ↔ (a || b || c) = true := …(proof omitted)
+```
+
+### #2659 `GroupFReview.four_gate_equivalence` — PROVED — Codex
+```lean
+theorem four_gate_equivalence (a b c : Bool) :
+    (∃ sa sb sc u v w, fourGates a b c sa sb sc u v w = true) ↔ (a || b || c) = true := …(proof omitted)
+```
+
+### #2660 `GroupFReview.global_mixed_reduction` — PROVED — Codex
+```lean
+/-- A simultaneous assignment to all original variables is shared between clauses.
+    New selectors and slack bits are private to each clause. -/
+theorem global_mixed_reduction {V J : Type*} (lit : (V → Bool) → J → Fin 3 → Bool) :
+    (∃ x, ∀ j, (lit x j 0 || lit x j 1 || lit x j 2) = true) ↔
+    (∃ x, ∃ aux : J → Fin 6 → Bool, ∀ j,
+      fourGates (lit x j 0) (lit x j 1) (lit x j 2)
+        (aux j 0) (aux j 1) (aux j 2) (aux j 3) (aux j 4) (aux j 5) = true) := …(proof omitted)
+```
+
+### #2661 `GroupFReview.disjoint_xor_binary_reduction` — PROVED — Codex
+```lean
+/-- The lighter encoding uses three fresh bits and just one *disjoint* XOR row per clause. -/
+theorem disjoint_xor_binary_reduction {V J : Type*} (lit : (V → Bool) → J → Fin 3 → Bool) :
+    (∃ x, ∀ j, (lit x j 0 || lit x j 1 || lit x j 2) = true) ↔
+    (∃ x, ∃ s : J → Fin 3 → Bool, ∀ j,
+      selectors (lit x j 0) (lit x j 1) (lit x j 2) (s j 0) (s j 1) (s j 2) = true) := …(proof omitted)
+```
+
+### #2662 `GroupFReview.star_marginals` — PROVED — Codex
+```lean
+/-- Exact marginal rigidity at the sharp star optimizer. -/
+theorem star_marginals (a b c w : ℝ) (cover : 1 ≤ a+b+c)
+    (ha : a ≤ w) (hb : b ≤ w) (hc : c ≤ w) (opt : a+b+c+w ≤ 4/3) :
+    a = 1/3 ∧ b = 1/3 ∧ c = 1/3 ∧ w = 1/3 := …(proof omitted)
+```
+
+### #2663 `GroupFReview.jump_price` — PROVED — Codex
+```lean
+/-- For any normalized zero-face optimizer, sign jumping improves its distance
+    score by at least the sum of absolute means on the genuinely changed bits. -/
+theorem jump_price {ι : Type*} (U : Finset ι) (v y : ι → ℝ)
+    (h : ∀ i ∈ U, v i*y i ≤ 0) :
+    (∑ i ∈ U, (1-v i*y i)/2) - (∑ i ∈ U, (1+v i*y i)/2)
+      = ∑ i ∈ U, |v i*y i| := …(proof omitted)
+```
+
+### #2664 `GroupFReview.prefix_projection` — PROVED — Codex
+```lean
+/-- Shortest-path projection of nonnegative prefix defects. Each prefix may be
+    assigned the lesser of its cumulative defect and two. -/
+theorem prefix_projection {r : ℕ} (a : ℕ → ℝ) (hn : ∀ i < r, 0 ≤ a i) :
+    (∃ p : ℕ → ℝ, p 0 = 0 ∧ p r = 2 ∧
+      (∀ i, 0 ≤ p i ∧ p i ≤ 2) ∧ ∀ i < r, p (i+1) ≤ p i + a i) ↔
+      2 ≤ ∑ i ∈ Finset.range r, a i := …(proof omitted)
+```
+
+### #2665 `GroupFReview.aggregated_bias` — PROVED — Codex
+```lean
+/-- At a zero-energy table, one inconsistent parity dependency forces
+    an oriented bias even after collecting cancellations of repeated coordinates. -/
+theorem aggregated_bias {ι : Type*} (S : Finset ι) (coeff val : ι → ℝ)
+    (cost radius : ℝ) (row : 2 ≤ 8*cost + ∑ i ∈ S, coeff i * val i)
+    (hb : ∀ i ∈ S, |val i| ≤ radius) :
+    2 ≤ 8*cost + radius * ∑ i ∈ S, |coeff i| := …(proof omitted)
+```
+
+### #2666 `GroupFReview.gated_forces_switch` — PROVED — Codex
+```lean
+theorem gated_forces_switch (a b c d e f z h : Bool) :
+    gatedK4 a b c d e f z h = true → z = true := …(proof omitted)
+```
+
+### #2667 `GroupFReview.gated_reachable` — PROVED — Codex
+```lean
+theorem gated_reachable : gatedK4 false false false false false false true false = true := …(proof omitted)
+```
+
+### #2668 `GroupFReview.every_guard_true` — PROVED — Codex
+```lean
+theorem every_guard_true {n : ℕ} (a b c d e f z h : Bool) (w : Fin n → Bool)
+    (hg : gatedK4 a b c d e f z h = true) (guards : ∀ i, (!z || w i) = true) :
+    z = true ∧ ∀ i, w i = true := …(proof omitted)
+```
+
+### #2669 `GroupFReview.sign_count_price` — PROVED — Codex
+```lean
+theorem sign_count_price {ι : Type*} (S : Finset ι) (p : ι → ℝ)
+    (changed : ∀ i ∈ S, 1/2 ≤ p i) :
+    (S.card : ℝ) ≤ 2 * ∑ i ∈ S, p i := …(proof omitted)
+```
+
+### #2670 `GroupFReview.switched_product_energy` — PROVED — Codex
+```lean
+theorem switched_product_energy : (15:ℚ)/8 + 1/4 + 1/8 = 9/4 := …(proof omitted)
+```
+
+### #2671 `GroupFReview.leaf_decode` — PROVED — Codex
+```lean
+/-- Each leaf of a bounded clause split fixes a set of flips. A convex mixture
+    of leaves whose cost is below the cutoff must give mass to a cheaper leaf. -/
+theorem leaf_decode {ι : Type*} (leaves : Finset ι) (mass price : ι → ℝ) (limit : ℝ)
+    (hn : ∀ i ∈ leaves, 0 ≤ mass i) (unit : ∑ i ∈ leaves, mass i = 1)
+    (low : ∑ i ∈ leaves, mass i * price i < limit) :
+    ∃ i ∈ leaves, 0 < mass i ∧ price i < limit := …(proof omitted)
+```
+
+### #2672 `GroupFReview.budget_is_not_product_energy` — PROVED — Codex
+```lean
+/-- For an independent product on the four edge/auxiliary clause types,
+    the cost is already above the threshold one. -/
+theorem budget_is_not_product_energy : (1:ℚ) < 15/8+1/4+1/8 := …(proof omitted)
+```
+
+### #2673 `GroupFStar.two_arm_price` — PROVED — Codex
+```lean
+/-- In the three-arm star, two-arm views with the common guard force its mass
+    over the majority threshold. t is the mass of the all-three-true atom. -/
+theorem two_arm_price (S T t w : ℝ) (ht : 0 ≤ t) (one : 1+2*t ≤ S)
+    (union_id : S-T+t=1) (implications : 2*S-T ≤ 3*w) :
+    2/3 ≤ w ∧ 5/3 ≤ S+w := …(proof omitted)
+```
+
+### #2674 `GroupFStar.probe_cover` — PROVED — Codex
+```lean
+/-- Every possible nonempty arm configuration hits at least s probes. If each
+    probe has a joint table with the common guard, its hit mass is at most w. -/
+theorem probe_cover {A J : Type*} [Fintype A] [Fintype J] (p : A → ℝ)
+    (hits : A → J → ℝ) (s w : ℝ) (hn : ∀ a, 0 ≤ p a) (norm : ∑ a, p a=1)
+    (cover : ∀ a, p a ≠ 0 → s ≤ ∑ j, hits a j)
+    (probe : ∀ j, ∑ a, p a * hits a j ≤ w) :
+    s ≤ (Fintype.card J:ℝ)*w := …(proof omitted)
+```
+
+### #2675 `GroupFStar.quantitative_crossing` — PROVED — Codex
+```lean
+/-- On a punctured odd-parity sector, B is the forbidden all-true mass,
+    and A is the even-parity error. The new binary penalties and the bias
+    have sharp two-sided prices even when both errors are positive. -/
+theorem quantitative_crossing (p0 p1 p2 p3 : ℝ) (h0 : 0 ≤ p0) (h2 : 0 ≤ p2)
+    (norm : p0+p1+p2+p3=1) :
+    |(p1+2*p2+3*p3)-1-2*p3| ≤ p0+p2 ∧
+      3*p3 ≤ p2+3*p3 ∧ p2+3*p3 ≤ (p0+p2)+3*p3 := …(proof omitted)
+```
+
+### #2676 `RadiusOne.bit_check` — PROVED — Codex
+```lean
+theorem bit_check (a b c : Bool) :
+    pairs a b c = true ↔ (a || b || c) = true ∧ (!a || b || c) = true ∧
+      (a || !b || c) = true ∧ (a || b || !c) = true := …(proof omitted)
+```
+
+### #2677 `RadiusOne.opposite` — PROVED — Codex
+```lean
+theorem opposite (a s : Bool) : ((!a) == s) = !(a == s) := …(proof omitted)
+```
+
+### #2678 `RadiusOne.clause_ball` — PROVED — Codex
+```lean
+theorem clause_ball {V : Type} [DecidableEq V] (t : Clause V) (x : V → Bool)
+    (ab : t.a ≠ t.b) (ac : t.a ≠ t.c) (bc : t.b ≠ t.c) :
+    t.strong x = true ↔ t.sat x = true ∧ ∀ v, t.sat (toggle x v) = true := …(proof omitted)
+```
+
+### #2679 `RadiusOne.formula_ball` — PROVED — Codex
+```lean
+theorem formula_ball {V J : Type} [DecidableEq V] (f : J → Clause V) (x : V → Bool)
+    (strict : ∀ j, (f j).a ≠ (f j).b ∧ (f j).a ≠ (f j).c ∧ (f j).b ≠ (f j).c) :
+    (∀ j, (f j).strong x = true) ↔
+      (∀ j, (f j).sat x = true) ∧ ∀ v j, (f j).sat (toggle x v) = true := …(proof omitted)
+```
+
+### #2680 `RadiusOne.majority_lit` — PROVED — Codex
+```lean
+theorem majority_lit (x y z s : Bool) :
+    (majority x y z == s) = majority (x == s) (y == s) (z == s) := …(proof omitted)
+```
+
+### #2681 `RadiusOne.majority_pairs` — PROVED — Codex
+```lean
+theorem majority_pairs (a b c d e f g h i : Bool) :
+    pairs a b c = true → pairs d e f = true → pairs g h i = true →
+    pairs (majority a d g) (majority b e h) (majority c f i) = true := …(proof omitted)
+```
+
+### #2682 `RadiusOne.centers_closed` — PROVED — Codex
+```lean
+theorem centers_closed {V J : Type} (f : J → Clause V) (x y z : V → Bool)
+    (hx : ∀ j, (f j).strong x = true) (hy : ∀ j, (f j).strong y = true)
+    (hz : ∀ j, (f j).strong z = true) :
+    ∀ j, (f j).strong (fun v => majority (x v) (y v) (z v)) = true := …(proof omitted)
+```
+
+### #2683 `RadiusOne.no_or_projection` — PROVED — Codex
+```lean
+/-- Auxiliary variables do not make a majority-compatible projection of a
+    closed family of witnesses represent the satisfying raw ports of 3-OR. -/
+theorem no_or_projection {W : Type} (good : W → Prop) (ports : W → Bool × Bool × Bool)
+    (combine : W → W → W → W)
+    (closed : ∀ x y z, good x → good y → good z → good (combine x y z))
+    (reads : ∀ x y z, ports (combine x y z) = votePorts (ports x) (ports y) (ports z)) :
+    ¬ (∀ a b c : Bool, (a || b || c) = true ↔ ∃ w, good w ∧ ports w = (a,b,c)) := …(proof omitted)
+```
+
+### #2684 `RadiusOne.two_majorities` — PROVED — Codex
+```lean
+private theorem two_majorities (a b c d e f : Bool) :
+    (a = majority a b c ∧ d = majority d e f) ∨
+    (b = majority a b c ∧ e = majority d e f) ∨
+    (c = majority a b c ∧ f = majority d e f) := …(proof omitted)
+```
+
+### #2685 `RadiusOne.select_pair` — PROVED — Codex
+```lean
+private theorem select_pair (S : Triple → Prop) (i j : Triple → Bool) (x y z : Triple)
+    (hx : S x) (hy : S y) (hz : S z) :
+    ∃ u, S u ∧ i u = majority (i x) (i y) (i z) ∧ j u = majority (j x) (j y) (j z) := …(proof omitted)
+```
+
+### #2686 `RadiusOne.envelope_iff_vote` — PROVED — Codex
+```lean
+/-- On a ternary relation, one application of majority is precisely its entire
+    binary projection envelope. Every irreducible hole has a three-tuple witness. -/
+theorem envelope_iff_vote (S : Triple → Prop) (w : Triple) :
+    envelope S w ↔ ∃ x, S x ∧ ∃ y, S y ∧ ∃ z, S z ∧ votePorts x y z = w := …(proof omitted)
+```
+
+### #2687 `RadiusOne.common_padding` — PROVED — Codex
+```lean
+/-- A single fresh positive literal supplies the third distinct port for every
+    binary clause. Its robust-centre requirement projects back to the binary CNF. -/
+theorem common_padding {J : Type} (a b : J → Bool) :
+    (∃ z : Bool, ∀ j, pairs (a j) (b j) z = true) ↔ ∀ j, (a j || b j) = true := …(proof omitted)
+```
+
+### #2688 `RadiusOne.forget_pivot` — PROVED — Codex
+```lean
+/-- Resolving one existential pivot preserves the represented relation. For a
+    binary clause its remainder is one literal or false, so each result is binary. -/
+theorem forget_pivot {I J : Type} (A : I → Prop) (B : J → Prop) :
+    (∃ p : Bool, (∀ i, p = true ∨ A i) ∧ (∀ j, p = false ∨ B j)) ↔
+      ∀ i j, A i ∨ B j := …(proof omitted)
+```
+
+### #2689 `ResolutionInterface.two_outside` — PROVED — Codex
+```lean
+/-- For a resolution pivot outside the backdoor, each parent loses that
+    variable. Their union still has at most two outside variables. -/
+theorem two_outside {V : Type} [DecidableEq V] (s t : Finset V) (p : V)
+    (hs : s.card ≤ 2) (ht : t.card ≤ 2) (hps : p ∈ s) (hpt : p ∈ t) :
+    ((s.erase p) ∪ (t.erase p)).card ≤ 2 := …(proof omitted)
+```
+
+### #2690 `PaddedCount.attach` — PROVED — Codex
+```lean
+/-- A disjoint strict clause admits seven of the eight assignments to its new bits. -/
+theorem attach {A : Type} (models : Finset A) :
+    (models.product ((Finset.univ : Finset (Fin 8)).erase 0)).card = 7 * models.card := …(proof omitted)
+```
+
+### #2691 `PaddedCount.extract` — PROVED — Codex
+```lean
+/-- Normalize a density estimate by the number of padded assignments first.
+    An error below one in the padded count recovers the unpadded count by rounding. -/
+theorem extract (a : ℚ) (k : ℕ) (h : |a - 7*(k : ℚ)| < 1) :
+    |a/7-(k : ℚ)| < 1/2 := …(proof omitted)
+```
+
+### #2692 `PaddedCount.repair_energy` — PROVED — Codex
+```lean
+theorem repair_energy (z w u v t : ℚ) : repairEnergy z w u v t = 1-z*w := …(proof omitted)
+```
+
+### #2693 `PaddedCount.repair_model` — PROVED — Codex
+```lean
+theorem repair_model (z w u v t : Bool) :
+    (repairClauses z w u v t).all id = (z && w) := …(proof omitted)
+```
+
+### #2694 `PaddedCount.repair_witness` — PROVED — Codex
+```lean
+theorem repair_witness :
+    repairEnergy (1/8) (1/8) 0 0 0 = 63/64 ∧
+    repairClauses false false false false false = [false,true,true,true,true,true] ∧
+    ∀ z u v t, (repairClauses z false u v t).all id = false := …(proof omitted)
+```
+
+### #2695 `PaddedCount.repair_polar_witness` — PROVED — Codex
+```lean
+theorem repair_polar_witness :
+    repairEnergy (1/128) (1/128) 0 0 0 = 16383/16384 ∧
+    (1-(63/64 : ℚ)^2) < 4/81 ∧ (59/100 : ℚ) < 63/64 := …(proof omitted)
+```
+
+### #2696 `PaddedCount.repair_every_positive_probability` — PROVED — Codex
+```lean
+theorem repair_every_positive_probability (q : ℚ) (hq : 0 < q) :
+    repairEnergy q q 0 0 0 < 1 := …(proof omitted)
+```
+
+### #2697 `SparseRounding.remainder_zero` — PROVED — Codex
+```lean
+theorem remainder_zero (ps : List ℝ) : remainder ps 0 = 1 := …(proof omitted)
+```
+
+### #2698 `SparseRounding.nonneg_sum` — PROVED — Codex
+```lean
+private theorem nonneg_sum (l : List ℝ) (h : ∀ p ∈ l, 0 ≤ p) : 0 ≤ l.sum := …(proof omitted)
+```
+
+### #2699 `SparseRounding.remainder_bounds` — PROVED — Codex
+```lean
+theorem remainder_bounds (ps : List ℝ) (hn : ∀ p ∈ ps, 0 ≤ p) (hs : ps.sum ≤ 1) :
+    ∀ d, 1 - ps.sum ≤ remainder ps d ∧ remainder ps d ≤ 1 := …(proof omitted)
+```
+
+### #2700 `SparseRounding.supported` — PROVED — Codex
+```lean
+theorem supported (d : Nat) (w : Outcome) (h : d < ones w) : weight d w = 0 := …(proof omitted)
+```
+
+### #2701 `SparseRounding.weight_nonneg` — PROVED — Codex
+```lean
+theorem weight_nonneg (d : Nat) (w : Outcome)
+    (hn : ∀ pair ∈ w, 0 ≤ pair.1) (hs : (w.map Prod.fst).sum ≤ 1) :
+    0 ≤ weight d w := …(proof omitted)
+```
+
+### #2702 `SparseRounding.on` — PROVED — Codex
+```lean
+theorem on (p : ℝ) (d : Nat) (w : Outcome) :
+    weight (d+1) ((p,true)::w) = p * weight d w := …(proof omitted)
+```
+
+### #2703 `SparseRounding.off` — PROVED — Codex
+```lean
+theorem off (p : ℝ) (d : Nat) (w : Outcome) :
+    weight (d+1) ((p,false)::w) = weight (d+1) w - p * weight d w := …(proof omitted)
+```
+
+### #2704 `SparseRounding.marginal` — PROVED — Codex
+```lean
+theorem marginal (p : ℝ) (d : Nat) (w : Outcome) :
+    weight d ((p,false)::w) + weight d ((p,true)::w) = weight d w := …(proof omitted)
+```
+
+### #2705 `SparseRounding.add_sum` — PROVED — Codex
+```lean
+private theorem add_sum (l : List Outcome) (f g : Outcome → ℝ) :
+    (l.map (fun w => f w + g w)).sum = (l.map f).sum + (l.map g).sum := …(proof omitted)
+```
+
+### #2706 `SparseRounding.scaled` — PROVED — Codex
+```lean
+private theorem scaled (l : List Outcome) (p : ℝ) (f : Outcome → ℝ) :
+    (l.map (fun w => p * f w)).sum = p * (l.map f).sum := …(proof omitted)
+```
+
+### #2707 `SparseRounding.pattern_exact` — PROVED — Codex
+```lean
+/-- Every pattern on at most d positions has exactly its product probability.
+    In particular the empty specification has mass one. -/
+theorem pattern_exact (t : Pattern) :
+    ∀ d, arity t ≤ d → ((choices t).map (weight d)).sum = productProb t := …(proof omitted)
+```
+
+### #2708 `SparseRounding.filter_prefix` — PROVED — Codex
+```lean
+private theorem filter_prefix {A B : Type} (l : List A) (f : A → B) (test : B → Bool) :
+    (l.map f).filter test = (l.filter (fun a => test (f a))).map f := …(proof omitted)
+```
+
+### #2709 `SparseRounding.pattern_filter` — PROVED — Codex
+```lean
+theorem pattern_filter (t : Pattern) :
+    (choices (unrestricted t)).filter (hits t) = choices t := …(proof omitted)
+```
+
+### #2710 `SparseRounding.indicator_sum` — PROVED — Codex
+```lean
+private theorem indicator_sum (l : List Outcome) (test : Outcome → Bool) (f : Outcome → ℝ) :
+    (l.map (fun w => if test w then f w else 0)).sum = ((l.filter test).map f).sum := …(proof omitted)
+```
+
+### #2711 `SparseRounding.common_marginal` — PROVED — Codex
+```lean
+theorem common_marginal (univ : Pattern) (t : Pattern) (d : Nat)
+    (hs : unrestricted t = univ) (ha : arity t ≤ d) :
+    ((choices univ).map (fun w => if hits t w then weight d w else 0)).sum = productProb t := …(proof omitted)
+```
+
+### #2712 `SparseRounding.energy_exact` — PROVED — Codex
+```lean
+theorem energy_exact (univ : Pattern) (d : Nat) (clauses : List Pattern)
+    (scopes : ∀ t ∈ clauses, unrestricted t = univ ∧ arity t ≤ d) :
+    ((choices univ).map (fun w => weight d w * cost clauses w)).sum =
+    (clauses.map productProb).sum := …(proof omitted)
+```
+
+### #2713 `SparseRounding.sum_mono` — PROVED — Codex
+```lean
+private theorem sum_mono (l : List Outcome) (f g : Outcome → ℝ) (h : ∀ w ∈ l, f w ≤ g w) :
+    (l.map f).sum ≤ (l.map g).sum := …(proof omitted)
+```
+
+### #2714 `SparseRounding.no_violation` — PROVED — Codex
+```lean
+theorem no_violation {univ : Pattern} (d : Nat) (clauses : List Pattern)
+    (scopes : ∀ t ∈ clauses, unrestricted t = univ ∧ arity t ≤ d)
+    (norm : ((choices univ).map (weight d)).sum = 1)
+    (nonneg : ∀ w ∈ choices univ, 0 ≤ weight d w)
+    (low : (clauses.map productProb).sum < 1) :
+    ∃ w ∈ choices univ, ones w ≤ d ∧ ∀ t ∈ clauses, hits t w = false := …(proof omitted)
+```
+
+### #2715 `SparseRounding.blank_data` — PROVED — Codex
+```lean
+theorem blank_data (ps : List ℝ) :
+    arity (blank ps) = 0 ∧ productProb (blank ps) = 1 ∧ (blank ps).map Prod.fst = ps := …(proof omitted)
+```
+
+### #2716 `SparseRounding.outcomes_data` — PROVED — Codex
+```lean
+theorem outcomes_data (t : Pattern) (w : Outcome) (hw : w ∈ choices t) :
+    w.map Prod.fst = t.map Prod.fst := …(proof omitted)
+```
+
+### #2717 `SparseRounding.sparse_decode` — PROVED — Codex
+```lean
+/-- An energy below one for forbidden patterns of width at most d admits a
+    solution within d flips of the reference corner if the minority budget is ≤1.
+    Each pattern uses one entry per variable and a required bit on its scope. -/
+theorem sparse_decode (ps : List ℝ) (d : Nat) (clauses : List Pattern)
+    (hp : ∀ p ∈ ps, 0 ≤ p) (budget : ps.sum ≤ 1)
+    (scopes : ∀ t ∈ clauses, unrestricted t = blank ps ∧ arity t ≤ d)
+    (low : (clauses.map productProb).sum < 1) :
+    ∃ w ∈ choices (blank ps), ones w ≤ d ∧ ∀ t ∈ clauses, hits t w = false := …(proof omitted)
+```
+
+### #2718 `SparseRounding.minority_variance` — PROVED — Codex
+```lean
+/-- For minority probability q, the spin variance bounds twice q. -/
+theorem minority_variance (q : ℝ) (hq : 0 ≤ q) (h : q ≤ 1/2) :
+    2*q ≤ 1-(1-2*q)^2 := …(proof omitted)
+```
+
+### #2719 `SparseRounding.distance_three_price` — PROVED — Codex
+```lean
+/-- The first false bit among three specified bits costs one. All three must
+    flip to repair; the seven strict clauses are checked in the Rust crosswalk. -/
+theorem distance_three_price (a b c : ℝ) :
+    (1-a)+a*(1-b)+a*b*(1-c) = 1-a*b*c := …(proof omitted)
+```
+
+### #2720 `SparseRounding.inverse_m_clause_budget` — PROVED — Codex
+```lean
+/-- With M≥4, variance at most 4/M² gives per-site minority mass at most
+    1/(3M). This polynomial version avoids division. -/
+theorem inverse_m_clause_budget (m p : ℝ) (hm : 4 ≤ m) (hp : 0 ≤ p)
+    (hp' : p ≤ 1/2) (hv : m^2 * p * (1-p) ≤ 1) : 3*m*p ≤ 1 := …(proof omitted)
+```
+
+### #2721 `SparseRounding.seven_clause_cost` — PROVED — Codex
+```lean
+theorem seven_clause_cost (a b c u v t : Bool) :
+    failed (a || u || v) + failed (a || !u || v) +
+    failed (a || u || !v) + failed (a || !u || !v) +
+    failed (!a || b || t) + failed (!a || b || !t) +
+    failed (!a || !b || c) = (if a && b && c then 0 else 1) := …(proof omitted)
+```
+
+### #2722 `SparseRounding.row_sum` — PROVED — Codex
+```lean
+private theorem row_sum (rows : List Outcome) (rest : List (List Outcome)) (d : Nat) :
+    ((rows.flatMap (fun x => rest.map (List.cons x))).map (blockWeight d)).sum =
+    (rows.map (weight d)).sum * (rest.map (blockWeight d)).sum := …(proof omitted)
+```
+
+### #2723 `SparseRounding.block_pattern_exact` — PROVED — Codex
+```lean
+theorem block_pattern_exact (ts : List Pattern) (d : Nat) (ha : ∀ t ∈ ts, arity t ≤ d) :
+    ((blockChoices ts).map (blockWeight d)).sum = (ts.map productProb).prod := …(proof omitted)
+```
+
+### #2724 `SparseRounding.block_radius` — PROVED — Codex
+```lean
+theorem block_radius (d : Nat) (ws : List Outcome) (h : blockWeight d ws ≠ 0) :
+    (ws.map ones).sum ≤ d * ws.length := …(proof omitted)
+```
+
+### #2725 `SparseRounding.no_one_flip_price` — PROVED — Codex
+```lean
+/-- On a centre-violated ternary scope the zero-cost table has only seven
+    possible atoms. If none of its one-flips extends with the outside bits
+    unchanged, each singleton atom costs at least its mass in outside flips. -/
+theorem no_one_flip_price (a b c ab ac bc abc outside : ℝ)
+    (h : a+b+c+ab+ac+bc+abc = 1)
+    (h1 : a ≤ outside) (h2 : b ≤ outside) (h3 : c ≤ outside)
+    (hab : 0 ≤ ab) (hac : 0 ≤ ac) (hbc : 0 ≤ bc) (habc : 0 ≤ abc) :
+    4/3 ≤ outside + a+b+c + 2*(ab+ac+bc) + 3*abc := …(proof omitted)
+```
+
+### #2726 `SparseRounding.star_price` — PROVED — Codex
+```lean
+theorem star_price :
+    (3 : ℚ)*(1/3) + 1/3 = 4/3 ∧ (3 : ℚ)*(1/3) = 1 := …(proof omitted)
+```
+
+### #2727 `SparseRounding.overlap_charge` — PROVED — Codex
+```lean
+/-- Within a conflicting clause, every supported atom matching the shared
+    pattern has at least one outside flip. Charge its mass to an outside bit. -/
+theorem overlap_charge {A B : Type} [Fintype A] [Fintype B]
+    (p : A → ℝ) (matched : A → Bool) (flip : A → B → Bool)
+    (hp : ∀ a, 0 ≤ p a)
+    (hit : ∀ a, matched a = true → p a ≠ 0 → ∃ j, flip a j = true) :
+    (∑ a, if matched a then p a else 0) ≤ ∑ j, ∑ a, if flip a j then p a else 0 := …(proof omitted)
+```
+
+### #2728 `SparseRounding.conflict_price` — PROVED — Codex
+```lean
+theorem conflict_price {A B : Type} [Fintype A] [Fintype B] {atom out : ℝ}
+    (w : Conflict A B atom out) : atom ≤ out := …(proof omitted)
+```
+
+### #2729 `SparseRounding.one_flip_of_overlap` — PROVED — Codex
+```lean
+theorem one_flip_of_overlap {A B : Type} [Fintype A] [Fintype B]
+    (atom : Fin 3 → ℝ) (works : Fin 3 → Bool) (ab ac bc abc out : ℝ)
+    (norm : atom 0+atom 1+atom 2+ab+ac+bc+abc = 1)
+    (hab : 0 ≤ ab) (hac : 0 ≤ ac) (hbc : 0 ≤ bc) (habc : 0 ≤ abc)
+    (failed_cases : ∀ i, works i = false → Nonempty (Conflict A B (atom i) out))
+    (price : out+atom 0+atom 1+atom 2+2*(ab+ac+bc)+3*abc < 4/3) :
+    ∃ i, works i = true := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

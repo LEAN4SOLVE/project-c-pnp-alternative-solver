@@ -1,0 +1,20 @@
+offer	row	source_status	what_the_statement_establishes
+Group F 1	13301	refuted as submitted	Nonnegative singleton magnitudes with error at least -9/64 guarantee only 55/512. Four direct residuals bounded by 1/32 imply error at least -1/8 and give 7/64.
+Group F 2	13302	unchanged	Optimality inequalities plus a strict convex combination force equality of both endpoint costs. Feasibility of peeling is a separate theorem.
+Group F 3	13303	unchanged	Telescopes an assumed defect chain with final defect 2. The required encoding and the parity provenance matter.
+Group F 4	13304	unchanged	Computes the normalized entries and moments of the uniform parity sector. It constructs no global joint law.
+Group F 5	13305	unchanged	Minimizing the scalar lower bound under A<=1 and A<=3q yields 4/3, with the indicated equality case. The guard need not have Boolean marginal 1.
+Group F 6	13306	unchanged	Given distance 2 and an update already known to subtract one, the new distance is 1. The forced update is the substantive missing premise.
+Group F 7	13307	unchanged	Counts completed groups from their mass premise and expands their possible radius. Producing a model also requires the product-energy hypothesis.
+Group F 8	13308	unchanged	Counts possible signed binary exclusions. A conditional exclusion is local to a branch.
+Group F 9	13309	unchanged	Three surviving pattern masses summing to one force the displayed singleton and pair sums. Coupling constraints remain global.
+Group F 10	13310	identifier repair	One slack is below 1 given its own multiplier and the supplied penalty bound. This is weaker than the multi-cut claim B-195.
+Group F 11	13311	unchanged	Transitivity transfers a supplied support bound to the chosen cap. The tree decomposition is absent from the theorem's type.
+Group F 12	13312	unchanged	Combines the conclusions of offers 2, 3 and 5 under all their premises. No algorithm or complexity theorem occurs in its type.
+Sheet 013 1	13321	unchanged	Zero nonnegative objective and positive atom weight force zero cost at that atom.
+Sheet 013 2	13322	unchanged	Removing an admissible atom from one eight-entry probability table keeps it normalized and nonnegative.
+Sheet 013 3	13323	unchanged	On the specified parity class the three surviving two-true patterns satisfy the binary exclusions. Keep the parity condition.
+Sheet 013 4	13324	unchanged	The opposite parity sector cannot contain the forbidden sign corner.
+Sheet 013 5	13325	unchanged	Each disagreement costs at least one half. This bounds disagreements with the centre and supplies no witness of satisfaction.
+Sheet 013 6	13326	incomplete	Visible description gives v_count <= k from E < (k+1)/8 and the eighth-per-violation price. Verified under a new name, separate from the incomplete offering.
+Sheet 013 7-12	13408	unreceived	The source supplies neither names nor statements. Six slots are tracked without any inferred theorem.

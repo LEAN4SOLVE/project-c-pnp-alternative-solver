@@ -1,0 +1,6 @@
+[main]
+2048 arbitrary-residual projections and inactive LP gate checks passed.
+8 literal patterns, 512 selector/slack combinations; exact extension multiplicities agree.
+10752 formula/centre/radius comparisons; exhaustive model coverage, disjointness and capped optimum agree.
+11253 normalized star probe tables and all one-arm marginalizations checked.
+9 strict gated formulas, 8..16 variables, all assignments; 1156284 signed product inequalities, all local atoms and all global pair-law comparisons passed. LP cost 7/2; nearest-model costs 1..9.
