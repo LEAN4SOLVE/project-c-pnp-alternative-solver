@@ -1,0 +1,14 @@
+id	status	claim	evidence
+D13-001	proved	All-optima NAE-5 floor 1/3, attained even with four-local consistency	D13.NAE.every_zero_point, four_law, sharp_upper
+D13-002	proved	Pentagonal cut restores the integer optimum one on NAE-5	D13.NAE.five_identity, five_cut_repairs, cut_valid_sharp
+D13-003	proved	At radius 1/4 every biased clause at zero forbidden mass is already satisfied by a biased variable	D13.local_budget, critical_zero_means, biased_clause_satisfied
+D13-004	proved	Existence of a 48-variable 256-clause UNSAT signing by counting	D13.latin_density
+D13-005	proved	Specific 196-clause Latin prefix UNSAT; 195-clause prefix SAT with forced false port	D13.Pin.prefix_unsat, pin_exists, pins_false, no_model
+D13-006	proved	Uniform strict ternary expansion, unique pair incidence, exact SAT and Max-SAT preservation	D13.clause_count, coordinate_unique, raw_expansion, projection_cost, extension_cost
+D13-007	proved	All-triples LP optimum zero for both cases; minimum direct residual on optimal face is 0 versus 1/4	D13.tablesOK, every_input_at_quarter, integral_on_sat, residual_gap
+D13-008	proved	Additive accuracy strictly better than 1/8 on this statistic decides arbitrary 3-SAT	D13.accuracy_decides, residual_gap
+D13-009	proved	NAE designs of uniform pair multiplicity depend only on the signed spin total	D13.Balanced.design_energy
+D13-010	proved	Weighted-score polynomial rewrite, exact DP recurrence, bound on reachable scores	D13.Score.score_rewrite, profile_decides, reachable_bound
+D13-011	tested	Exact execution of the raw recognizer, Latin gadget, local tables, and pair-linear expansion	score.rs, replay.rs, VERIFICATION.md
+D13-012	replayed	Fable's one-step Hall benchmark reproduced byte for byte	verify.sh, VERIFICATION.md
+D13-013	open	Uniform polynomial method for the all-zero core, general decomposition or separation rule	REPORT.md

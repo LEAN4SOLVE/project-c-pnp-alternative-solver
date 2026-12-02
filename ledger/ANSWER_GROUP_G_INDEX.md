@@ -38,3 +38,7 @@ weight be **positive** — its size never enters. Proved here:
 **Therefore: small residuals at the optimum ⟹ zero integrality gap.** Sonnet's Part I showed
 arbitrary body points with small residuals can be far from optimal; this shows the *optimum*
 cannot be. The whole path now rests on one question: **can the LP optimum's residuals be large?**
+
+## D-13 follow-up
+
+On the all-triples local LP, every optimum can be forced to carry a large residual. The smallest possible maximum is 1/3 for NAE-5. For a strict pair-linear expansion of any 3-CNF it is zero on SAT inputs and exactly 1/4 on UNSAT inputs. Both LP objectives are zero. See the [D-13 report](d13/REPORT.md), the [checked optimal-face theorem](d13/D13EndToEnd.lean), and the [companion ledger](d13/claims.tsv).
