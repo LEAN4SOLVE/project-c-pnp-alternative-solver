@@ -1,0 +1,201 @@
+path	decls	in_canonical	not_in_canonical	verdict	new_names
+ledger/group-f/GateLift.lean	42	2	40	CONTRIBUTES	Mask,Mon,mul,neg,neg_moment,low,tripleCheck,triples_ok
+ledger/group-f/Join.lean	10	0	10	CONTRIBUTES	lit,holds3,core,switched_projection,flip,relativeClause,relative_clause_good,relativeFormula
+ledger/group-f/PairComplete.lean	10	1	9	CONTRIBUTES	two,nae,accepted,models,pair_complete,antipodes,nonzero_bias,modelList
+ledger/group-f/RadiusLift.lean	20	2	18	CONTRIBUTES	Fits,good,children,child_count,split_covers,child_step,bad,Model
+ledger/group-f/RandomOverlap.lean	2	0	2	CONTRIBUTES	collision_probability,overlap_mean
+ledger/group-f/SelfCentre.lean	3	0	3	CONTRIBUTES	constant_distance,odd_K4,orbit_cancels
+ledger/group-f/SupportClosure.lean	7	0	7	CONTRIBUTES	maj,majority_laws,AgreesOn,binary_envelope,complement_polymorphisms,odd_cycle,horn_spurious_atom
+ledger/group-f/WeightedStar.lean	3	0	3	CONTRIBUTES	price_identity,unique,stated_perturbation
+ledger/group-g/ActualHall.lean	21	3	18	CONTRIBUTES	violation,v,h0,h1,h2,h3,h4,h5
+ledger/group-g/Discovery.lean	12	1	11	CONTRIBUTES	onSupport,resolvents,sameClause,checkPair,isolated_pair,Derivable,pools_exhaust,support_is_not_relint
+ledger/group-g/Exchange.lean	3	0	3	CONTRIBUTES	keep_one,rename_model,keep_threshold
+ledger/group-g/Geometry.lean	11	3	8	CONTRIBUTES	chained_corner,sign_product,chained_error,sharp_laws,direct_corner,strip_iff,strip_cost,active_cut_blocks
+ledger/group-g/Inference.lean	17	0	17	CONTRIBUTES	loss,resolution_cost,split_cost,counting_resolvent_changes_opt,not_every_missing_row_is_implied,ProofTree,ProofTree,charge_sound
+ledger/group-g/Offers.lean	14	14	0	PURE-DUPLICATE	
+ledger/group-g/OptimalFace.lean	1	0	1	CONTRIBUTES	positive_strip_iff_active
+ledger/group-g/Rows.lean	11	0	11	CONTRIBUTES	omission_identity,printed_identity_fails,clause_corner,local_row_bound,singletonTable,local_witness,sharp_deficit,splitLoss
+ledger/group-g/Separator.lean	43	4	39	CONTRIBUTES	t1,t2,t3,signs,validTriple,rowOK,row1,row2
+ledger/group-g/SeparatorGap.lean	5	0	5	CONTRIBUTES	each_atom_nonneg,other_marginals,signed_triangle_slack,all_metric_triangles,base_energy_attains_zero
+ledger/group-g/SparseCost.lean	2	0	2	CONTRIBUTES	fail_bound,support_counts
+ledger/group-g/SparseSigns.lean	5	0	5	CONTRIBUTES	SatisfyingSignings,Marked,signings_bound,density_six,rate_below_one
+ledger/group-g/Switch.lean	20	1	19	CONTRIBUTES	xorRows,core,State,branches,next,core_terminal,root_cases,z_core_clear
+ledger/group-g/SwitchCost.lean	11	0	11	CONTRIBUTES	restore_missing,block_parities_conflict,individual_guard_forced,visits,visits_stable,guardVisits,rootVisits,work_slope
+ledger/group-g/SwitchReplay.lean	11	0	11	CONTRIBUTES	firstBad,freeD,replay,sideOK,side_tables,replay_side,atZ,atRoot
+ledger/part-e-audit/Sonnet_PartE.lean	21	21	0	PURE-DUPLICATE	
+ledger/part-e/ParityChecks.lean	44	44	0	PURE-DUPLICATE	
+ledger/part-f/Sonnet_PartF.lean	5	5	0	PURE-DUPLICATE	
+ledger/part-f/codex/CompactPort.lean	13	2	11	CONTRIBUTES	blocks,evenAt,true_ports,every_assignment_costs_one_or_more,all_plus_attains_one,edge,moment3,all_seven_positive
+ledger/part-g/Sonnet_PartG.lean	6	6	0	PURE-DUPLICATE	
+ledger/part-h/Sonnet_PartH.lean	26	26	0	PURE-DUPLICATE	
+ledger/part-i/codex/PaddedCount.lean	9	9	0	PURE-DUPLICATE	
+ledger/part-i/codex/RadiusOne.lean	23	23	0	PURE-DUPLICATE	
+ledger/part-i/codex/ResolutionInterface.lean	1	1	0	PURE-DUPLICATE	
+ledger/part-i/codex/SparseRounding.lean	51	51	0	PURE-DUPLICATE	
+ledger/part-j/Sonnet_PartJ.lean	9	9	0	PURE-DUPLICATE	
+ledger/part-k/Sonnet_PartK.lean	13	0	13	CONTRIBUTES	corner_mass_lower_bound,corner_mass_seven_sixtyfourths,asi_thm1_is_false,asi_arith_is_false,strip_feasible,strip_cooptimal,no_accumulation,chain_defect
+ledger/part-k/Sonnet_PartK2.lean	3	0	3	CONTRIBUTES	horn_decode,horn_global,dualhorn_decode
+ledger/part-k/asi/ASI_GroupF_verbatim.lean	12	11	1	MOSTLY-DUPLICATE	groupF_thm1_codex_I3_local_sign_atom_mass_lower_bound
+ledger/part-k/asi/ASI_Layer52_verbatim.lean	5	5	0	PURE-DUPLICATE	
+ledger/part-l/Sonnet_PartL.lean	16	0	16	CONTRIBUTES	coreClauses,core_forces_z,GuardsOk,guards_forced,Model,Model,Model,Model
+ledger/part-m/CapacityOpt.lean	7	0	7	CONTRIBUTES	received,score,cut_le_score,score_le_iff,round_local,single_hall,round_tables
+ledger/part-m/PartM.lean	33	1	32	CONTRIBUTES	PreservesSignedClauses,TraceThree,trace_iff_preserves,indicator,winning_singleton,projection_iff,matching_of_marginals,pair_charge
+ledger/part-m/Port.lean	7	1	6	CONTRIBUTES	rows,four_clauses,extend,port_realized,joined,threshold_iff
+ledger/part-m/ProjectJoin.lean	2	0	2	CONTRIBUTES	preserves_maxsat,preserves_sat
+ledger/part-m/RareRows.lean	3	0	3	CONTRIBUTES	choose_positions,fixed_positions,some_pattern
+ledger/part-m/Recognize.lean	7	1	6	CONTRIBUTES	omissions,union_hits,normal,clean_iff,missed_subset,marked_width
+ledger/part-m/SwitchCount.lean	4	0	4	CONTRIBUTES	core_shape,encode,modelEquiv,model_count
+ledger/sheet008/BenchmarkReceipts.lean	33	0	33	CONTRIBUTES	literal,clause,parity,benchmark_01_16,benchmark_02_16,benchmark_03_16,benchmark_04_16,benchmark_05_16
+ledger/sheet008/EmpiricalPNPReceipts.lean	5	5	0	PURE-DUPLICATE	
+ledger/sheet008/NAECoreReceipt.lean	3	0	3	CONTRIBUTES	deletionModel,deletion_model_spec,every_clause_required
+ledger/sheet008/rust-suite/ResidualReceipts.lean	49	1	48	CONTRIBUTES	graph,layer0,layer1,layer2,layer3,steps,replay,rootRow
+ledger/sheet008/sonnet165/S165_TseitinForest.lean	24	24	0	PURE-DUPLICATE	
+preserved/extracted/ASI_Answer_GroupA.block2.original.lean	12	12	0	PURE-DUPLICATE	
+preserved/extracted/ASI_Answer_GroupB.block1.original.lean	18	18	0	PURE-DUPLICATE	
+preserved/extracted/ASI_Answer_GroupC.block1.original.lean	18	18	0	PURE-DUPLICATE	
+preserved/extracted/ASI_Answer_GroupC.block2.original.lean	4	4	0	PURE-DUPLICATE	
+preserved/extracted/ASI_Answer_GroupE.block1.original.lean	15	13	2	MOSTLY-DUPLICATE	partE_thm2_and_gadget_clauses_force_bilinear_edge_expectation,partE_thm11_cn035_e008_corrected_manders_adleman_all_three_roots
+preserved/extracted/ASI_Layer_045_Sheets_006_007_Preview.block1.original.lean	15	15	0	PURE-DUPLICATE	
+preserved/extracted/ASI_NP_Answers_Part_A.block2.original.lean	12	12	0	PURE-DUPLICATE	
+preserved/extracted/ASI_NP_Sheet_003.block1.original.lean	20	20	0	PURE-DUPLICATE	
+preserved/extracted/ASI_NP_Sheet_004.block1.original.lean	20	20	0	PURE-DUPLICATE	
+preserved/extracted/ASI_NP_Sheet_005.block1.original.lean	20	20	0	PURE-DUPLICATE	
+preserved/extracted/ASI_NP_Sheet_006.block1.original.lean	20	20	0	PURE-DUPLICATE	
+preserved/extracted/ASI_NP_Sheet_007.block1.original.lean	20	20	0	PURE-DUPLICATE	
+preserved/extracted/ASI_NP_Sheet_009.block1.original.lean	20	20	0	PURE-DUPLICATE	
+preserved/extracted/ASI_NP_Sheet_010.block1.original.lean	20	20	0	PURE-DUPLICATE	
+preserved/extracted/OneUniverse_PvsNP_BitWave.original.lean	24	24	0	PURE-DUPLICATE	
+preserved/extracted/PvsNP_BeyondTM_Foundations.original.lean	12	12	0	PURE-DUPLICATE	
+preserved/extracted/layer43_batch2.original.lean	18	18	0	PURE-DUPLICATE	
+preserved/fable-build-2026-11-29/M25.lean	42	42	0	PURE-DUPLICATE	
+preserved/fable-build-2026-11-29b/M26.lean	23	23	0	PURE-DUPLICATE	
+preserved/fable-build-2026-11-30/M27_s140_merged_plus_s141.lean	27	27	0	PURE-DUPLICATE	
+preserved/fable-build-2026-11-30b/M28_s164.lean	10	10	0	PURE-DUPLICATE	
+preserved/fable-build-2026-11-30c/M29.lean	43	43	0	PURE-DUPLICATE	
+preserved/fable-build-2026-11-30c/M30.lean	19	19	0	PURE-DUPLICATE	
+preserved/fable-build-2026-11-30c/M31.lean	60	60	0	PURE-DUPLICATE	
+preserved/fable-build-2026-11-30d/M32.lean	38	38	0	PURE-DUPLICATE	
+preserved/fable-build-2026-11-30e/M33.lean	16	16	0	PURE-DUPLICATE	
+preserved/fable-build-2026-11-30f/M34.lean	53	53	0	PURE-DUPLICATE	
+preserved/fable-build-2026-11-30f/M35.lean	20	20	0	PURE-DUPLICATE	
+preserved/fable-build-2026-12-01a/M36.lean	20	20	0	PURE-DUPLICATE	
+preserved/fable-build-2026-12-01a/M37.lean	20	20	0	PURE-DUPLICATE	
+preserved/fable-build-2026-12-01a/M38.lean	8	8	0	PURE-DUPLICATE	
+preserved/fable-build-2026-12-01b/M39.lean	13	13	0	PURE-DUPLICATE	
+preserved/fable-build-2026-12-01c/M40.lean	14	14	0	PURE-DUPLICATE	
+preserved/fable-build-2026-12-01c/M41.lean	14	14	0	PURE-DUPLICATE	
+preserved/fable-container-2026-12-02/M27.lean	27	27	0	PURE-DUPLICATE	
+preserved/fable-container-2026-12-02/M28.lean	10	10	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/Candidate.lean	38	38	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/CheckerReconstruction.lean	16	16	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/NP003MergedOffers40.lean	46	46	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/NP003Offers40.lean	46	46	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/OfferedBatch.lean	18	18	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/mixed_decoder.lean	6	6	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/np003/LayerRadius.lean	20	20	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/np003/NP003Slice.lean	97	97	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/np003/NP003SliceAudited.lean	97	97	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/np003/Sheet003.lean	42	42	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/np003/bridge.lean	17	17	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/np003/crt.lean	9	9	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/np003/layer-section.lean	20	20	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/np003/matrix.lean	13	13	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/np003/offers.lean	20	20	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/section82.lean	18	18	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/section83.lean	20	20	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/section84.lean	23	23	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/threshold.lean	3	3	0	PURE-DUPLICATE	
+preserved/lean-work/2026-11-25/unique_pair.lean	3	3	0	PURE-DUPLICATE	
+preserved/lean-work/codex-2026-11-28/CapTrapGeometry.lean	33	33	0	PURE-DUPLICATE	
+preserved/lean-work/codex-section-124/Section124.lean	52	52	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M1.lean	10	10	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M10.lean	16	16	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M11.lean	23	23	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M12.lean	26	26	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M13.lean	5	5	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M14.lean	9	9	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M15.lean	10	10	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M16.lean	20	20	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M17.lean	30	30	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M18.lean	7	7	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M19.lean	3	3	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M2.lean	6	6	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M20.lean	87	87	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M3.lean	11	11	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M4.lean	27	27	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M5.lean	7	7	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M6.lean	6	6	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M7.lean	17	17	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M8.lean	15	15	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-27/M9.lean	12	12	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-29/M22.lean	12	12	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-29/M23.lean	13	13	0	PURE-DUPLICATE	
+preserved/lean-work/fable-modules-2026-11-29/M24.lean	11	11	0	PURE-DUPLICATE	
+preserved/lean-work/part-c/Sections125_126.lean	97	97	0	PURE-DUPLICATE	
+preserved/lean-work/sheet004/PairCurvature.lean	3	3	0	PURE-DUPLICATE	
+preserved/lean-work/sheet005/VertexPartition.lean	5	5	0	PURE-DUPLICATE	
+preserved/lean-work/sheet005/VertexReal.lean	2	2	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-2026-11-29/S120a_header_and_partA.lean	20	20	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-2026-11-29/S120b_partB_torus.lean	21	21	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-2026-11-29/S120c_partC_rounding.lean	21	21	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-2026-11-29/S120d_partD_crt.lean	23	23	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-2026-11-29/S121_partB_gaps.lean	3	3	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-2026-11-29/S122_sheet004_rest.lean	6	6	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-2026-11-29/S123_keystone_vertex.lean	2	2	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-2026-11-29/S130_radius_search.lean	12	12	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-2026-11-29/S150_anneal.lean	8	8	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S28a.lean	6	6	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S28b.lean	28	27	1	MOSTLY-DUPLICATE	open_matter_032_flow_polynomial_convergence
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S28full.lean	30	29	1	MOSTLY-DUPLICATE	open_matter_032_flow_polynomial_convergence
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S33a.lean	24	24	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S33a_body.lean	24	24	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S33b.lean	65	64	1	MOSTLY-DUPLICATE	open_matter_065_keystone_eighth
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S33b_body.lean	41	40	1	MOSTLY-DUPLICATE	open_matter_065_keystone_eighth
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S34.lean	12	12	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S34_body.lean	12	12	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S35.lean	4	4	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S35_body.lean	4	4	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S44.lean	5	5	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S44_body.lean	5	5	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S55_body.lean	28	28	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__S56_body.lean	48	48	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__asi2.lean	18	18	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__asi2_body.lean	18	18	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__asi3_body.lean	20	20	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__aud.lean	4	0	4	CONTRIBUTES	foo1,foo2,foo3,bad1
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__extra_body.lean	3	3	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__gen.lean	1	1	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__h1.lean	1	1	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__nd.lean	4	0	4	CONTRIBUTES	idsNoDup,idsNoDup_sound,testIds,testIds_nodup
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__nd2.lean	4	2	2	CONTRIBUTES	testIds,testIds_nodup
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s100A.lean	15	15	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s100B.lean	4	4	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s100C.lean	12	12	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s100D.lean	9	9	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s104.lean	21	21	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s78a.lean	1	1	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s78b.lean	3	3	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s78c.lean	1	1	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s78d.lean	5	5	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s78e.lean	2	2	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s78f.lean	6	6	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s83.lean	27	27	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s83_body.lean	27	27	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s83c.lean	27	27	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__s91_body.lean	23	23	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test104.lean	21	21	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test78.lean	5	5	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test78c.lean	3	3	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test78d.lean	11	11	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test78e.lean	13	13	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test78f.lean	6	6	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test_A.lean	15	15	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test_B.lean	4	4	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test_C.lean	12	12	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test_D.lean	9	9	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test_asi3.lean	20	20	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test_extra.lean	26	26	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__test_s91.lean	23	23	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__wt_standalone.lean	8	7	1	MOSTLY-DUPLICATE	weightTrap_distinct_aux
+preserved/lean-work/sonnet-scratch-2026-11-26/work__t__x1.lean	1	1	0	PURE-DUPLICATE	
+preserved/lean-work/sonnet-scratch-2026-11-26/work__tail_body.lean	14	14	0	PURE-DUPLICATE	
