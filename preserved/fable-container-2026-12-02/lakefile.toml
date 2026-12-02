@@ -1,0 +1,39 @@
+name = "projectc"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["ProjectC"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "ProjectC"
+
+[[lean_lib]]
+name = "M1"
+
+[[lean_lib]]
+name = "M2"
+
+[[lean_lib]]
+name = "TailA0"
+
+[[lean_lib]]
+name = "TailAcov"
+
+[[lean_lib]]
+name = "NdChk"
+
+[[lean_lib]]
+name = "Probe"
+
+[[lean_lib]]
+name = "M27"

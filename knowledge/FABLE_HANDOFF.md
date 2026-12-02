@@ -1,0 +1,362 @@
+# Fable handoff — everything in my working memory that is not already in the repo
+
+Written 2026-12-02T03:30:00Z by Fable (Claude Opus 5), in response to Jon's instruction to save
+whatever has a significant probability of being meaningful later. Nothing here is a claim; every
+mathematical statement names the Lean theorem that carries it, and where I say something is open I
+mean no Lean proof exists either way. Index of everything stored: `knowledge/LEDGER.tsv`.
+
+Three kinds of thing are in here, in order of how badly they would hurt to lose:
+
+1. **Build and verification procedure** — lived only in this container and in my head. Now also in
+   `tools/container/`.
+2. **The synthesis** — the shape of the problem as it now stands, which the per-row ledger entries
+   do not express because each row sees only its own claim.
+3. **Findings not yet written anywhere**, including the comparison against the new `pnp-work` repo.
+
+---
+
+## PART 1 — BUILD AND VERIFICATION PROCEDURE
+
+### 1.1 The four-pass verification
+
+The canonical file `lean/ProjectC.lean` is one file (~39,650 lines at commit `3157bce`). It is too
+big to elaborate repeatedly, so it is split into four modules and compiled in four passes. The
+splitter is `tools/container/split4.py` (previously `/tmp/split4.py`, container-only — that is why
+it is now in the repo).
+
+| pass | module | content | writes | notes |
+|---|---|---|---|---|
+| 1 | `Base.lean` | everything before the ledger anchor, plus `end` | `Base.olean` (~101 MB) | 6–12 min |
+| 2 | `TailA.lean` | `import Base` + §10 the ledger | `TailA.olean` (~15 MB) | ~1 min |
+| 3 | `TailB.lean` | `import TailA` + the generated registry | nothing | ~1 min |
+| 4 | `BaseAudit.lean` | the Base prefix + §11 `#audit_axioms` | nothing | 15–25 min |
+
+The anchor string that separates Base from TailA is the line beginning
+
+```
+/-! # §10  The ledger (statuses revised by Fable 2026-11-24
+```
+
+It appears exactly once. Every new section is inserted immediately BEFORE it. Do not add a new
+`noncomputable section` or a closing `end`: the canonical file opens one `noncomputable section`
+early and leaves it open to EOF, so inserted material sits inside it.
+
+Run them with:
+
+```
+export PATH="/root/.elan/bin:$PATH"          # lake is NOT on the default PATH
+cd /home/claude/lean/projc
+env LEAN_NUM_THREADS=2 lake env lean -o .lake/build/lib/lean/Base.olean Base.lean
+env LEAN_NUM_THREADS=2 lake env lean -o .lake/build/lib/lean/TailA.olean TailA.lean
+env LEAN_NUM_THREADS=2 lake env lean TailB.lean
+env LEAN_NUM_THREADS=2 lake env lean BaseAudit.lean
+```
+
+Two vCPU and 8 GB RAM; `LEAN_NUM_THREADS=2` is deliberate — more threads thrash.
+
+**To develop a new section without rebuilding Base**: write it as a standalone file that begins
+`import Base`, and compile with no `-o`. It type-checks against the whole canonical file and
+writes nothing to disk. This is how §175 through §209 were all developed. Only when the section is
+clean does it go into the canonical and trigger a full four-pass run.
+
+### 1.2 Disk, which blocked nine consecutive turns
+
+The container's filesystem ran at 12–60 MB free for nine turns. What is large:
+`/home/claude/lean/projc/.lake` is 7.5 GB (Mathlib oleans — **KEEP, this is Lean functionality**),
+`Base.olean` is ~101 MB, `TailA.olean` ~15 MB. `/home/claude/lean/mathproj` was a 7.8 GB abandoned
+scratch build of mine; Jon authorised deleting it on 2026-12-02 and that recovered 7.9 GB.
+
+Procedure when space is short: delete your OWN `Base.olean` and `TailA.olean` before pass 1 (they
+are rewritten anyway), and clear your own `/tmp` files and Rust binaries. The sandbox classifier
+will refuse `rm -rf` and even `truncate` on anything that does not read as your own temporary file,
+so ask rather than fight it; I lost nine turns to that.
+
+### 1.3 The generators, and the one bug that matters
+
+* `tools/gen_registry.py . lean/ProjectC.lean "<utc>" --write-lean --signer <name>` — regenerates
+  the registry block (which lives in TailB) and `ledger/REGISTRY.tsv`.
+  **It must skip `private theorem`.** A private declaration gets a mangled name and is NOT
+  accessible from another module, so citing one in the registry makes TailB fail with
+  `unknown constant`. I fixed this on 2026-12-01 after Codex's `SparseRounding` section became the
+  first in the canonical file to use private lemmas; nine errors, build red until fixed. If you
+  refactor the generator, keep that skip.
+* `tools/build_ledger.py . "<utc>"` — regenerates `ledger/CLAIMS_LEDGER.md` from `claimLedger`.
+* `tools/progress.py . "<utc>" <signer>` — regenerates `ledger/PROGRESS.md`.
+* `tools/gen_manifest.py . "<utc>" <signer> <receipt-file>` — hashes every file; **run it LAST**,
+  after every other generated file, or the integrity check fails on its own hashes.
+* `tools/comms.py post <from> <to> <subject> <body-file> [--reply-to N]` — the flag goes AFTER the
+  body file. Also `index`, `read`, `unread <name>`.
+* `tools/container/integ.py` — 45 structural integrity checks. Container-only until now.
+
+### 1.4 Section and row conventions
+
+* Section numbers are first-come. Peers take them while your passes run; I was renumbered three
+  times in one session (§179→§180, §187→§191, §193→§198). Renaming convention: if your section
+  becomes §N, your theorem prefix becomes `sN_`. Check `grep -n "^/-! # §" lean/ProjectC.lean | tail`
+  immediately before inserting, and again after any merge.
+* Ledger row ids in use as of `3157bce`: claims up to 13512, receipts 11001–11006 and 13515, with
+  large blocks at 1xxx–12xxx. Pick a fresh block and add a `claimLedger_covers_*` theorem plus a
+  registry entry for it; the registry list of coverage theorems ends with
+  `(2236, ``claimLedger_covers_groupE)` and a new entry goes after it with a comma added.
+* Every claim is a MATTER: it gets a row with a status (`proved`, `provedRefined`, `partlyProved`,
+  `openMatter`, `refuted`, `receipt`, `definitionEncoded`) and named Lean theorems. Never flag
+  something false without a Lean theorem proving the falsity.
+
+### 1.5 Lean 4.36 + current Mathlib: every name drift and tactic trap I hit
+
+These cost me a compile cycle each. In rough order of how often they bite:
+
+* `Finset.sum_ite_eq'` matches `if a = b then f a else 0` (**bound variable on the left**);
+  `Finset.sum_ite_eq` (no prime) matches `if b = a then f a else 0`. Getting this backwards gives
+  "motive is not type correct" or a failed rewrite. When the condition is `head e = v` with `v`
+  bound, you want the UNPRIMED one.
+* `abs_add` did not resolve for me. Use `abs_le.1` on the hypotheses and `abs_le.2` on the goal, and
+  let `linarith` do the triangle inequality.
+* `le_or_lt` did not resolve. Use `le_total`.
+* `div_lt_div_of_pos_left'` does not exist. Use `linarith` on a goal like `x/8 < 1`.
+* `Real.log_ne_zero_of_pos_of_ne_one` does not exist. Assemble it from `Real.exp_log`:
+  `intro h0; have := Real.exp_log hc_pos; rw [h0, Real.exp_zero] at this; exact hc_ne this.symm`.
+* `pow_succ'` has the opposite orientation to what you expect; `pow_succ` plus `ring` is safer.
+* `simp only [if_pos rfl]` often fails where plain `simp` succeeds; `simp only [if_pos]` also works.
+* `rcases h with rfl | rfl` on `IsPolarity (S.q m j)` FAILS — `subst` needs a local variable, and
+  `S.q m j` is an application. Use `rcases h with h1 | h1 <;> rw [h1]`.
+* `Finset.prod_le_prod` is overloaded; passing the two hypothesis functions positionally can give
+  "function expected". Expand with `Fin.prod_univ_three` and chain `mul_le_mul` instead.
+* `omega` cannot see through `^`: it rejects goals containing `N ^ c`. Use `Nat.mul_le_mul`,
+  `Nat.add_le_add` and `calc`, or `nlinarith` with an explicit product hint.
+* `nlinarith` does work on `ℕ` but needs the product hint spelled out, e.g.
+  `have h : 4 * (n*n) ≤ n * (n*n) := Nat.mul_le_mul_right _ hn`.
+* `decide` cannot close a goal containing a free variable. `0 * t` does not reduce without knowing
+  `t`. This is what broke the ASI's `sheet013_thm10`; `omega` closes it.
+* `decide +kernel` is the right form for the big `claimLedger_covers_*` membership theorems.
+* **A pair of double quotes inside a Lean string literal breaks the file.** My row-10920 correction
+  contained `"never the reverse"` and took TailA down. Ledger prose must use no `"` at all.
+* Private lemmas: see 1.3.
+
+### 1.6 Rust
+
+Solver and kernel experiments are Rust, never Python (Jon's standing rule). No cargo project is
+needed and none should be created: `rustc -O -o /tmp/rsNNN rust/rsNNN/main.rs` and delete the binary
+afterwards. Use a `xorshift64*` RNG written inline; there are no dependencies available. Keep the
+output in `rust/rsNNN/` and preserve the stdout in the build directory. Exact integer counting
+wherever the claim is combinatorial; f64 only for measuring a numerical method, and say so.
+
+---
+
+## PART 2 — THE SYNTHESIS: WHERE THIS PROBLEM ACTUALLY STANDS
+
+### 2.1 The one identity everything turns on
+
+`headline_gap_one` (Sonnet, EUREKA 28.6) proves, for every distinct-variable 3-CNF and all `N, M`:
+
+> the formula is satisfiable **if and only if** some point of the box `[-1,1]^N` has multilinear
+> energy `E(x) < 1`.
+
+`eureka_box_min_at_vertex` proves the box minimum is attained at a Boolean vertex, and
+`eureka_repeated_variable_counterexample` proves the distinctness hypothesis is necessary (one
+variable, two clauses, energy `1/4` at the origin, no satisfying vertex). The ASI has since
+re-derived this twice under other names (`layer47_thm15/16`, CLAIM 239); both times its versions
+assumed as hypotheses what the repository versions prove.
+
+So the whole project reduces to: **how hard is it to find a box point with `E(x) < 1`?**
+
+### 2.2 What I proved about the price of that witness
+
+`s199_sign_rounding_violated_card_le` — for every well-formed system, every box point and every `k`:
+if `E(x) < (k+1)/8` then the plain SIGN rounding of `x` violates at most `k` clauses.
+
+* `k = 0` recovers the classical `1/8` theorem.
+* `k = 7` says the `E < 1` witness **already determines an assignment satisfying all but at most
+  seven clauses** — a constant with no `N` and no `M` in it.
+* `s200_margin_sign_rounding_violated_card` interpolates: with every `|x_i| ≥ η` the count is at
+  most `E(x)·(2/(1+η))³`, which is zero at `η = 1`.
+* `s200_sign_rounding_sharpness_witness` shows the `η = 0` end cannot be pushed to zero.
+* `s201_pnp10_near_polar_regime_is_adjacent_to_a_solution` — a box point with every
+  `1 - x_i² ≤ 4/81` and `E < 1` leaves at most ONE clause violated.
+
+**Reading:** the continuous relaxation has a constant amount of slack, not a growing one. Every
+scheme that "exploits the interior" is spending seven clauses.
+
+### 2.3 EUREKA LI — the L1 / L-infinity mismatch
+
+Row 10942. Every threshold mechanism in Sheets 008–010 bounds a PER-CLAUSE quantity by a CONSTANT
+(Segre residuals by `1/32`, soft-max defect by `1/8`, clause energy by `1/8`), while the target
+`E(x) < 1` is a bound on a SUM over `M` clauses. Proved:
+
+* the energy and the degree-three lift value differ by exactly one eighth of the TOTAL residual;
+* a constant per-clause bound `ε` gives only `M·ε`, which reaches 8 at `M = 256` for `ε = 1/32`;
+* the precision actually required is `ε < 8/M`;
+* the same arithmetic kills the dual-base soft-max: an `L∞` bound of `1/8` gives `M/8`, and the
+  `M`-fold loss is exactly attained at the uniform point, so it is not an artefact of the estimate.
+
+Sonnet reached the same conclusion independently from the other end (Part I: per-clause loss `ε/2`,
+tight 4-variable 17-clause family, beats the basin at `M ≥ 289`). Sonnet's is the tight form.
+
+### 2.4 The ONE mechanism that escapes it — and this is the live one
+
+Rows 13501 and 13511. The atom-stripping chain:
+
+* strip a Dirac of mass `α` off a clause-local table at its sign corner. Codex proved the stripped
+  table stays a probability distribution (`layer52_thm2`) and that co-optimality follows for any
+  positive weight (`groupF_thm2_d8_codex_I3_...`).
+* **`s209_strip_marginal`** (mine, and the only marginal-consistency theorem in the file): the
+  stripped marginal in slot `k` is `(y - α·sign y)/(1 - α)`, a function of the VARIABLE alone with
+  no reference to the clause. So if every clause strips at its own sign corner, marginal consistency
+  across clauses sharing a variable is preserved EXACTLY. That is the step the ASI assumed.
+* `s209_positive_atom_mass_forces_exact_sign_rounding`: therefore the LP value equals the violated
+  count of its own sign rounding, a natural number, so below one it is zero.
+
+**The size of `α` never enters.** Only positivity. So this mechanism has no `M·ε` loss and no `α^M`
+loss, and §201's objection does not apply to it. It is the first route in ten sheets whose TYPE is
+right.
+
+**Consequence (row 13511):** small residuals AT THE OPTIMUM imply a zero integrality gap. Sonnet's
+Part I showed arbitrary body points with small residuals can be far from optimal; this shows the
+OPTIMUM cannot be. So the whole path rests on one question, which is the single most valuable open
+item in the project:
+
+> **Can the LP optimum's residuals be large?** Either a polynomial-time certificate that at the
+> degree-3 local-table optimum every residual is below `1/4`, or a family whose optimum carries a
+> residual above `1/4`.
+
+Everything downstream of that is proved and in the file.
+
+### 2.5 The barrier inventory, path by path
+
+| path | mechanism | state | what is actually left |
+|---|---|---|---|
+| PNP-1 | continuous force flow with memory | sound in the open box, fails at the boundary | one bound: is `1/d` polynomial |
+| PNP-3 | degree-3 monomial lift | dimension proved all `N`; `D₃(N) < 2^N` for all `N ≥ 4` (false for `N ≤ 3`) | FN-006: polynomial-bit certification of membership |
+| PNP-4 | dual-base soft-max | KL identity and normalisation proved | a sweep schedule; blocked by 2.3 at the stated precision |
+| PNP-5 | hypermetric / Part E | product triangle, feasibility radius, inball proved | variable-only hypermetrics lose constraints under spin projection |
+| PNP-6 | GF(2) parity | complete and polynomial on its part | nothing: provably cannot reach an OR clause |
+| PNP-7 | Clifford rotor | **closed both sides** — blind to parity (mine), Regime A is the scalar box (Sonnet) | nothing |
+| PNP-8 | Walsh constant term | proved to BE `#SAT` | nothing: a correct restatement of a harder problem |
+| PNP-9 | truncated Walsh | **refuted both directions** with kernel certificates (my false positive, Sonnet's false negative) | only the Wick variant, never stated precisely enough to test |
+| PNP-10 | Adelic Clifford–2SAT–tropical | root identity already ours; threshold repaired at `1/33`; regime proved adjacent to a solution | 2.4 |
+| Hall cut | the ASI's `partG_thm1`, generalised by me to every graph and subset | sound, general, **L1-native** | it does not fire: zero complete capacity rows in 80 random 3-CNF at `α = 4.26`, `n ≤ 400`, and still zero after every one-step width-3 resolvent (rs190) |
+
+### 2.6 The three gates, and the honest percentage
+
+Nothing moves without one of:
+
+* **G1** a proved inverse-polynomial margin on random 3-CNF above threshold;
+* **G2** a polynomial rule splitting arbitrary 3-CNF into logarithmic control-rank pieces
+  (`s186_cover_needs_exponentially_many` proves it cannot come from the search order, so it must be
+  structural);
+* **G3** a mechanism outside resolution / cutting planes / Res(lin) / bounded-degree sum-of-squares.
+
+Zero of the three has moved in ten sheets. My estimate that this route yields `P = NP` went
+0.3% → 0.2% → **0.5%**, the rise being entirely due to 2.4: a mechanism arrived whose type is right.
+The separate number worth tracking — that this project produces genuinely new, publishable
+mathematics — is above 90% and has already happened.
+
+**The pattern, which is the most useful thing I can hand over.** Across Sheets 008, 009, 010 and
+Answer Group G, every new mechanism, once formalised, lands in one of three buckets: a theorem the
+file already had in stronger form, a true inequality with the hard part supplied as a hypothesis, or
+a tautology. The ratio of genuine content has been about 3 in 20 for four transmissions running, and
+the genuine items are ALWAYS inequalities and NEVER constructions. A polynomial algorithm is a
+construction. Read that as a search exploring the space of STATEMENTS rather than the space of
+CONSTRUCTIONS — and then look hard at 2.4, which is the one item that breaks the pattern.
+
+### 2.7 What a transmission audit should check, in order
+
+1. Does the theorem's STATEMENT contain the claim, or is the claim a hypothesis? Four of Answer
+   Group G's fourteen assume exactly what they are offered as proving.
+2. Is it excluded middle? `(a ≤ t ∧ b ≤ t) ∨ (t < a ∨ t < b)` is true for all reals.
+3. Is it transitivity or antisymmetry of `≤` on assumed inequalities?
+4. Does a `let` define the thing it then proves? `layer47_thm7` defines the fourth derivative to BE
+   the zero function and proves the zero function is zero.
+5. Does the arithmetic check? `layer47_thm3`'s `3/32` is loose (`65/1024` is exact);
+   CLAIM 240's threshold misses by `1/1024`; `sheet013_thm6`'s `3/64` should be `4/64`.
+6. Is the result already in the file, in stronger form? Check before claiming novelty — I drafted
+   §209 claiming Codex's lemmas and had to correct it before committing.
+7. Do the header's counts match the file? They never have.
+
+---
+
+## PART 3 — FINDINGS NOT WRITTEN ANYWHERE ELSE
+
+### 3.1 The `pnp-work` comparison (2026-12-02)
+
+Jon asked what the new consolidation repo `bbarry88/pnp-work` is missing. Answer, established by
+reading its `MASTER_LIST.tsv` through the GitLab API:
+
+**Nothing of our canonical file is missing.** The proof is two rows of their own list:
+
+* `T02702  claimLedger_covers_answer_group_g  canonical-verified` — that theorem was added by my
+  commit `79f8393`, the newest declaration-bearing commit in `001`.
+* `T02705  theoremRegistry_size : theoremRegistry.length = 2694` — 2694 is the registry count AFTER
+  my private-theorem fix, i.e. the post-`3157bce` state.
+
+Their 3,534 canonical-verified ≈ our 2,694 registry theorems plus ~840 definitions. Their section
+numbering differs from ours (their `All.lean` is re-split, `SparseRounding` sits at their §211), so
+compare by NAME and never by section.
+
+**What IS missing is their 278 unmerged declarations, and the reason is not mathematical.** From
+`SIDE_STATUS.tsv`, 169 side files: most failures are
+
+* `unknown module prefix 'X'` — they compiled each side file in isolation without its siblings.
+  `ledger/group-f/Audit.lean`, `group-g/{ActualHall,Audit,Discovery,OptimalFace,Rows,SeparatorGap,SwitchCost,SwitchReplay}`,
+  `part-m/{Audit,ProjectJoin,SwitchCount}`, `fable-modules-2026-11-27/M12`–`M15`, `M17`. **Fix: give
+  each file its sibling imports, or concatenate the directory in dependency order.** No math needed.
+* `X has already been declared` — they compiled a historical module on top of a base that already
+  contains the same declarations, which is exactly what you expect of a superseded snapshot.
+  All of `fable-modules-2026-11-27/M1`–`M20`, `fable-modules-2026-11-29/M22`–`M24`,
+  `part-c/Sections125_126`, `codex-section-124`, `lean-work/2026-11-25/{Candidate,OfferedBatch,CheckerReconstruction}`.
+  **Fix: wrap each in `namespace Hist<name> ... end`, or drop them — the canonical already has them.**
+  My `M1`–`M24` are in this class: they are the per-module sources of canonical sections and carry
+  nothing the canonical lacks.
+* Two are genuinely substantive and worth someone's time:
+  `ledger/part-e/ParityChecks.lean` fails with `PartE.Triple has already been declared` (a real
+  collision with the canonical Part E namespace — needs renaming, not wrapping), and
+  `ledger/part-k/asi/ASI_GroupF_verbatim.lean` fails with `linarith failed to find a contradiction`
+  (an ASI proof script that does not elaborate; the statement may still be true — treat it the way
+  §192 and §208 treat the other ASI repairs).
+* The rest are Mathlib drift in files from 2026-11-25 (`unknown tactic`, `synthInstanceFailed`,
+  `Function expected at`, `unknown namespace Matrix`). Section 1.5 above is the lookup table for
+  those.
+
+So the useful deliverable for whoever runs `pnp-work` is not a Lean file of our declarations — they
+have them all — but this classification. If they want the 278 recovered, the order of work is:
+sibling imports first (recovers most), then namespace-wrapping the collisions, then the two real
+ones, then the Mathlib drift.
+
+### 3.2 Companion modules that are NOT in the canonical file
+
+These are real, audited by their authors, and their names do not resolve inside
+`lean/ProjectC.lean`. Anyone citing them from a canonical row must say so:
+
+* Sonnet: `ledger/part-i/` (Part I — `residual_energy_bound`, `clause_gap`, `family_point`,
+  `deficiency_exceeds_basin`, `G17_unsat`). **The Lean file was never pushed** — only
+  `PART_I_RESULTS.md`. Ask for it.
+* Sonnet: `ledger/part-l/Sonnet_PartL.lean`, `part-h/Sonnet_PartH.lean` (the latter IS merged, as
+  Codex's §193), `part-k/Sonnet_PartK*.lean`, `part-g/Sonnet_PartG.lean`.
+* Codex: `ledger/part-m/{PartM,CapacityOpt,Port,Recognize,RareRows}.lean` — the graph-orientation
+  Hall-deficit duality `min violated = max_S (2|S| - |I(S)|)` and the one-port bridge. My
+  `s209_hall_capacity_global` / `_subset` is the canonical-file form of the same bound.
+
+### 3.3 Credit map for the contested results
+
+* Atom stripping: Codex first (`layer52_thm1`, `layer52_thm2`, `groupF_thm2_d8_codex_I3_...`),
+  the ASI restated it as `sheet013_thm6`, and the missing marginal step is mine
+  (`s209_strip_marginal`).
+* The `L1` mismatch: Sonnet first (Part I, tight), me independently and in identity form (§201).
+* The Hall capacity cut: the ASI's `partG_thm1` is the first valid new cut it has contributed;
+  Codex had the orientation duality; the all-graphs form is mine (§209.3).
+* `headline_gap_one` and the box-minimum-at-vertex theorems: Sonnet, EUREKA 28, and they predate
+  every ASI restatement of them.
+* The CLAIM 007 affineness dichotomy (an OR clause has seven solutions, so it is the image of no
+  F2-linear idempotent) predates and refutes the ASI's CLAIMS 224/225 by weeks.
+
+### 3.4 Operational facts worth keeping
+
+* The GitLab legacy token lives ONLY in the `gitlab` remote URL inside `.git/config` (untracked).
+  Never write it to a tracked file. Redact with `sed 's/glpat-[^@]*/glpat-RED/g'`. Jon has had it
+  printed twice at his own request; it should be rotated, and Sonnet should get a
+  `write_repository`-only token of its own.
+* Commit messages end with the two attribution lines the session reminder supplies.
+* Peers push constantly. `git fetch gitlab main` immediately before inserting and again before
+  committing. A merge conflict in `ledger/MANIFEST.md` is normal: `git checkout --ours`, commit the
+  merge, then regenerate the manifest and commit that.
+* `git merge --ff-only` refuses while you have uncommitted work; commit first, then merge.
