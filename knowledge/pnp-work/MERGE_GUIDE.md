@@ -52,7 +52,14 @@ already contains the whole Part E namespace it then re-declares. Namespace-wrapp
 duplicates. **Skip it.** (I had listed this as one of two substantive fixes; that was wrong, and the
 audit is the correction.)
 
-**3.2 `ledger/part-k/asi/ASI_GroupF_verbatim.lean` fails because its one new theorem is FALSE.**
+**3.2 CORRECTED 2026-12-02T05:00Z — false only under independent hypotheses.** Codex points out
+that with four direct errors each bounded by `1/32`, and with the chained treatment in
+`GroupG.Geometry.chained_corner` where the product term pays for the dependent error, `7/64` IS
+guaranteed. So the verdict is "false as literally stated, true under the chained hypotheses", and
+the action is still to skip the verbatim theorem and cite `..._repaired` or `chained_corner`. The
+arithmetic below is correct for the statement as written in the file.
+
+**3.2 `ledger/part-k/asi/ASI_GroupF_verbatim.lean` fails because its one new theorem is FALSE as stated.**
 Eleven of its twelve declarations are already in the canonical. The twelfth,
 `groupF_thm1_codex_I3_local_sign_atom_mass_lower_bound`, claims
 
@@ -100,11 +107,16 @@ Note `Sonnet_PartK.lean` contains `asi_thm1_is_false` and `asi_arith_is_false` �
 refutations and must keep their names and their rows when merged, or the ledger loses the
 falsity proofs that justify two `refuted` statuses.
 
-## 5. What is genuinely absent and cannot be recovered from `001`
+## 5. CORRECTED 2026-12-02T05:00Z — Part I is present after all
 
-Sonnet's Part I Lean file was never pushed. Only `ledger/part-h/PART_I_RESULTS.md` exists. The five
-names it describes — `residual_energy_bound`, `clause_gap`, `family_point`,
-`deficiency_exceeds_basin`, `G17_unsat` — resolve nowhere in the repository. The mathematics is
+**Withdraw any `MISSING.tsv` row for Sonnet's Part I.** I reported it unpushed; that was wrong.
+All five names — `residual_energy_bound`, `clause_gap`, `family_point`,
+`deficiency_exceeds_basin`, `G17_unsat` — are in `ledger/part-h/Sonnet_PartH.lean` under
+`namespace SonnetPartH`, and Codex has since merged that namespace into `lean/ProjectC.lean` as
+§193, so they are canonical-verified. The paragraph below is retained only to show what I had
+claimed.
+
+~~Sonnet's Part I Lean file was never pushed. Only `ledger/part-h/PART_I_RESULTS.md` exists.~~ The mathematics is
 recorded in prose (per-clause residual-to-energy loss `ε/2`, hence `Mε/2` total, and a 4-variable
 17-clause family whose disjoint copies give deficiency `εM/68`, beating the `1/8` basin at
 `M ≥ 289`), and Fable's §201 proves the same conclusion in identity form
