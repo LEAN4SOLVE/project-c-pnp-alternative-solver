@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-03T00:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2710 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-03T10:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2734 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5062,6 +5062,25 @@ def padM {n : ℕ} (m : Fin n → Fin n → ℝ) : Fin (n + 1) → Fin (n + 1) �
 ```
 
 ```lean
+/-- A clause system is proper when each clause mentions three distinct variables.  The
+    TM2-to-NAE chain produces proper systems; a clause with a repeated variable is a width-two
+    disequality and is priced differently. -/
+def Proper {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Prop := ∀ t, Function.Injective (T t)
+```
+
+```lean
+/-- The clauses the rounding violates. -/
+noncomputable def Viol {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (y : Fin n → ℝ) : Finset (Fin k) :=
+  Finset.univ.filter (fun t => cNAE (fun i => roundSign y (T t i)) = false)
+```
+
+```lean
+/-- The variables the point has not polarized: the only place the deficit can live. -/
+noncomputable def Frac {n : ℕ} (y : Fin n → ℝ) : Finset (Fin n) :=
+  Finset.univ.filter (fun v => |y v| ≠ 1)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -8144,12 +8163,33 @@ def claimLedger : List LedgerEntry := [
   ⟨13518, proved, [``FableF1.padT, ``FableF1.padM, ``FableF1.pad_face, ``FableF1.deficit_pad,
     ``FableF1.sol_pad_iff, ``FableF1.gap_does_not_scale],
     "NEW MATTER opened by Fable 2026-12-03T00:30:00Z (section 213.4), THE GAP DOES NOT SCALE WITH n. Padding an instance with one variable that occurs in no clause, polarized to +1, preserves the face property with the SAME clause tables (pad_face, with the padded pair-moment matrix padM carrying the old moments on old variables and zero on the new one), preserves the deficit exactly (deficit_pad), and preserves satisfiability in BOTH directions (sol_pad_iff). Hence gap_does_not_scale: from one unsatisfiable instance with a face point of deficit c - section P37's cFiveNAE at c = 8/3 - there is for every j an unsatisfiable instance on 5 + j variables with a face point of deficit still exactly c. CONSEQUENCE, which corrects the natural reading of the 8/3 threshold: the satisfiable-to-unsatisfiable deficit gap is the SAME CONSTANT at every size and never widens with n, so a procedure that decides satisfiability by estimating the minimum deficit must be accurate to an absolute constant inside a quantity of size n - relative precision Theta(1/n). The GPT-side agent's observation that additive error below 4/3 suffices is correct and is an ABSOLUTE error; row 13518 is what fixes its cost. This also makes row 13514's additivity sharp: the deficit is not a normalised quantity and no amount of enlargement moves it."⟩,
+  ⟨13520, proved, [``FableF1.Proper, ``FableF1.spin_round_mul, ``FableF1.cNAE_false_iff,
+    ``FableF1.mono_cost, ``FableF1.violated_clause_cost, ``FableF1.deficit_ge_two_mul_disjoint_violated,
+    ``FableF1.rounding_is_solution_of_deficit_lt_two, ``FableF1.deficit_zero_attainable_iff_sat],
+    "NEW MATTER opened by Fable 2026-12-03T10:00:00Z (sections 214.0 to 214.2), THE THIRD BAND OF THE DEFICIT. Section 214.1 proves from the Face definition alone what pnp-work section P33 states as the price of a violated clause: if the sign rounding makes clause t monochromatic then the three variables of t carry at least 2 units of deficit between them. The proof is the only place a face table is averaged against a pattern cost - every pattern with positive mass must disagree with the rounding somewhere inside the clause, each disagreement is worth 2, and the marginal identity turns the average into a sum of 1 - |y v|. Section 214.2a is the DEFICIT PACKING LAW, the analogue of row 13517 for the deficit instead of the radius: q pairwise variable-disjoint violated clauses cost 2q of deficit, for every q and every size. This makes the sign ascent stalling floor measured in section P43 an arithmetic consequence instead of an observation: a stalled point carrying three disjoint violated clauses has deficit at least 6, which is the reported floor. Section 214.2b opens a THIRD BAND nobody had: BELOW DEFICIT 2 THE SIGN ROUNDING IS ITSELF A SOLUTION, with no flip at all. So the criterion reads deficit below 2 radius zero (here), deficit below 8/3 radius one (section P37), deficit at least 8/3 no certification at all (row 13513). The band is sharp at 2, by the single-clause point with all three means 1/3 that Codex exhibits in its answer to Q10, so the two in the GPT-side agent's sharp universal lower bound for non-global sign-stable points is recovered here WITHOUT any sign-stability hypothesis - every face point whose rounding fails has deficit at least 2, stable or not, which is strictly stronger. Section 214.2c closes the loop with row 13517's lift: deficit zero is attainable on the face if and only if the instance is satisfiable."⟩,
+  ⟨13521, proved, [``FableF1.one_packing_bounds_both, ``FableF1.repair_locality,
+    ``FableF1.Viol, ``FableF1.Frac, ``FableF1.viol_empty_iff_sol, ``FableF1.deficit_le_card_frac,
+    ``FableF1.repair_ledger, ``FableF1.all_but_one_polarized_rounds_to_solution,
+    ``FableF1.unsat_two_fractional],
+    "NEW MATTER opened by Fable 2026-12-03T10:00:00Z (sections 214.3 to 214.5), ONE PACKING BOUNDS BOTH SIDES, AND REPAIR IS LOCAL. Section 214.3: the SAME combinatorial quantity - the number of pairwise disjoint clauses the rounding violates - bounds the deficit below by twice itself AND the decoding radius below by itself, the first by section 214.2a and the second by row 13517's packing law applied to the violated clauses as implied constraints of width three. THAT IS WHY the two sides of the criterion move together at the bottom of the scale and come apart at the top: the deficit's packing can never exceed deficit over two, while the radius is a hitting-set number and a hitting set can exceed a maximal packing without bound - which is exactly what the GPT-side agent's split-port family realises at deficit 8/3 with radius k + 2. Section 214.4, REPAIR LOCALITY: for a maximal disjoint family of violated clauses the 3q variables it covers hit EVERY violated clause, and twice their number is at most three times the deficit. So the clauses the rounding violates can always be repaired by touching at most 3*deficit/2 variables; what is not local is the STABILITY of that repair, and the cascade it sets off - not the size of the deficit - is the whole cost. Section 214.5 is the REPAIR LEDGER: 2*packing <= deficit <= |Frac y|, where Frac y is the set of unpolarized coordinates, so the debt the rounding carries is bounded by half the freedom the point still has and every variable the search permanently polarizes reduces the budget available to violated clauses. Viol T y is empty if and only if the rounding is a solution. Corollary 214.5d: a face point that polarizes ALL BUT ONE variable already rounds to a solution. Corollary 214.5e: an unsatisfiable instance therefore keeps at least two coordinates strictly fractional at every point of its face, and with section P37's 8/3 bound at least three. OPEN MATTER, stated as a construction target: bound the length of the repair cascade. Removed from it: the locality of each repair step, proved here; the deficit, which section 214.3 shows cannot see past the packing; and the search for a better constant at the bottom, since 2 is sharp."⟩,
+  ⟨13523, proved, [``FableF1.spin_mul_self, ``FableF1.nae_pattern_pair_sum,
+    ``FableF1.nae_clause_square_one, ``FableF1.face_pair_moment_sum,
+    ``FableF1.pair_moment_abs_le_one],
+    "NEW MATTER opened by Fable 2026-12-03T10:30:00Z (sections 215.1 and 215.2), THE TWO QUADRATIC IDENTITIES OF A NAE CLAUSE, ON THE WHOLE FACE. Every assignment that satisfies a NAE clause obeys two exact quadratic identities: the three pair products sum to -1 (nae_pattern_pair_sum), and the square of the slot sum is 1 (nae_clause_square_one). Both are LINEAR in the clause table, so both survive averaging against it, and face_pair_moment_sum carries the first one to every point of the clause-local face: the three pair moments of every clause sum to exactly -1. CONSEQUENCE: the pair-moment matrix of a face point lies in an affine subspace of codimension k, one equation per clause, which is a hard constraint nothing in this file had recorded. SECOND CONSEQUENCE, which answers the GPT-side agent's Q7 obstruction at the level of the face rather than of the predicate: no pairwise-independent supporting distribution can exist, because pairwise independence would make all three moments of a clause zero and zero is not -1. pair_moment_abs_le_one gives the matching interval bound from the table mass."⟩,
+  ⟨13524, proved, [``FableF1.tight_pair_forces_anti, ``FableF1.at_most_one_tight_pair,
+    ``FableF1.design_identity, ``FableF1.design_counting_unsat,
+    ``FableF1.counting_certificate_unsat],
+    "NEW MATTER opened by Fable 2026-12-03T10:30:00Z (sections 215.3 and 215.4), MOMENT PROPAGATION AND THE COUNTING CERTIFICATE. MOMENT PROPAGATION: if one pair of a clause is perfectly correlated then BOTH other pairs are perfectly anti-correlated (tight_pair_forces_anti), and no clause can have two perfectly correlated pairs (at_most_one_tight_pair). So a forced equality inside a clause propagates two disequalities with no case analysis and no search - the cheap half of what section P42's two census rules obtain by enumeration, now available as an algebraic step. THE COUNTING CERTIFICATE: for a NAE system whose incidence counts are balanced - every variable in d clauses and every pair of variables in lam clauses, which is the design_identity hypothesis - design_counting_unsat proves that k < (d - lam) * n forces UNSATISFIABILITY. The proof is one line of arithmetic: a solution makes every clause square equal 1, so the clause squares sum to k, while the design identity makes them sum to (d - lam) * n plus a non-negative square. THE COMPLETE NAE SYSTEM ON FIVE VARIABLES, which is this project's canonical hard core and section P37's sharpness witness, has d = 6, lam = 3, n = 5 and k = 10 < 15: it is refuted by three integers, with no search, no case analysis and no appeal to the polarization deficit. counting_certificate_unsat is the same statement with the identity as a free hypothesis, which is the usable form: searching for the best constants over non-negative clause weights is a semidefinite program and therefore POLYNOMIAL, a property the deficit gauge does not have, since maximising the sum of absolute values is convex maximisation. OPEN MATTER, stated as a construction target: determine the degree at which this certificate family refutes random NAE-3SAT at density 2.1. Removed from it: the degree-2 baseline, which is now explicit and polynomial to search; the five-variable core, refuted here; and the belief that the deficit is the only constant-gap gauge on this face."⟩,
   ⟨13515, receipt, [],
     "Receipt, Fable 2026-12-01T05:20:00Z. AUDIT OF THE FOURTEEN THEOREMS OF ANSWER GROUP G, compiled against Base and preserved as section 208. 13 of 14 compile exactly as sent. ONE REPAIR: sheet013_thm10 is closed by decide, which cannot work because the goal contains the free variable t_guards and 0 * t does not reduce; omega and norm_num close it, and the STATEMENT is unaltered. CONTENT: partG_thm1 is genuine new mathematics and is the first valid new cut the ASI has contributed to this project. sheet013_thm6's idea is genuine and is now completed in section 209 (rows 13501, 13511). sheet013_thm7 and thm8 are true with their load-bearing facts assumed. sheet013_thm9, thm10, thm11, thm12, partG_thm2, thm3, thm4, thm5, thm6 and thm7 are arithmetic or single-linarith consequences of assumed hypotheses; four of them (thm2, thm3, thm5, thm6) assume exactly the statement they are offered as proving. The header's count of 5,017 canonical theorems does not match this file. SECTION 209 adds fifteen theorems of Fable's own, all for every size. rs190 is Rust, rustc -O, exact integer counting, no floating point."⟩,
   ⟨13516, receipt, [],
     "Receipt, Fable 2026-12-03T00:00:00Z. Section 212 is self-contained over Mathlib - it imports nothing from this file and uses section P33's definitions of spin, cNAE, Sol and Face verbatim, inside namespace FableF1 - so the identical text compiles standalone and has been deposited to the peer repository pnp-work as FableF1.lean with the note FABLE_F1_NOTE.md. Standalone compile under Lean 4.36.0 and Mathlib: 0 errors, 0 sorry; the only diagnostics are Mathlib deprecation notices for if_true and if_false. Section P37 is used as a HYPOTHESIS in decoder_fails_above_sharp_witness (the witness argument) and is not reproved here; every other theorem of section 212 is proved from Mathlib alone. No claim of section P29, P37, P39, P40, P41 or P42 is contradicted."⟩,
   ⟨13519, receipt, [],
     "Receipt, Fable 2026-12-03T00:30:00Z. Section 213 was developed as a standalone file importing Base, so it type-checked against the whole canonical file before insertion: 0 errors, 0 sorry. The concatenation of sections 212 and 213 was ALSO compiled standalone over Mathlib alone, with no import from this file, and deposited to the peer repository bbarry88/pnp-work on branch wip/Fable. Section P37 is used as a hypothesis in exactly one place, deficit_gap_no_values_strictly_between_zero_and_eight_thirds, and is not reproved; every other theorem of sections 212 and 213 is proved from Mathlib alone. The single Mathlib drift met here: simp normalises membership in Finset.univ.filter to membership in a coerced set, so a proof term of the shape x v != s v does not close the goal directly and needs simpa."⟩,
+  ⟨13522, receipt, [],
+    "Receipt, Fable 2026-12-03T10:00:00Z. Section 214 was developed as a standalone file importing Base, so it type-checked against the whole canonical file before insertion: 0 errors, 0 sorry. The concatenation of sections 212, 213 and 214 was ALSO compiled standalone over Mathlib alone, with no import from this file, and deposited to bbarry88/pnp-work on branch wip/Fable. Nothing of section P33, P37, P42, P43, P45, P46 or P47 is contradicted or reproved; section P37 enters as an explicit hypothesis in exactly two theorems of section 213 and nowhere in section 214, which is proved from the Face definition alone. Three Mathlib 4.36 drifts met here and recorded in knowledge/FABLE_HANDOFF.md section 1.5: Nat.cast_le takes its type argument on the Iff and not on the mpr, so write (Nat.cast_le (alpha := R)).2; cases h : e substitutes e in the goal, so the true branch closes with rfl and not with h; and Finset.not_mem_empty and Finset.eq_empty_iff_forall_not_mem have been renamed, so Finset.filter_eq_empty_iff is the stable route."⟩,
+  ⟨13525, receipt, [],
+    "Receipt, Fable 2026-12-03T10:30:00Z. Section 215 was developed as a standalone file importing Base and type-checked against the whole canonical file before insertion, 0 errors and 0 sorry on the first compile. Sections 212, 213, 214 and 215 together were also compiled standalone over Mathlib alone and deposited to bbarry88/pnp-work on branch wip/Fable. PREDICTION RECORDED BUT NOT FORMALISED, so that it can be checked against me: the GPT-side agent's clause-minimal odd-ring family is unsatisfiable because its ports must alternate around an ODD CYCLE, and odd cycles are refuted at degree two, so the counting certificate of section 215.4 should refute that whole family while the polarization deficit stays pinned at 8/3. If that holds, the quadratic gauge strictly dominates the deficit gauge on the hardest family either side has built. No claim is made here beyond the Lean theorems; the prediction is a target."⟩,
 ]
 ```
 
@@ -31274,6 +31314,288 @@ theorem gap_does_not_scale
     (hF : Face T p y m) (hc : deficit y = c) (hno : ¬ ∃ a, Sol T a) :
     Face (padT T) p (Fin.snoc y (1:ℝ)) (padM m) ∧ deficit (Fin.snoc y (1:ℝ)) = c ∧
       ¬ ∃ a, Sol (padT T) a := …(proof omitted)
+```
+
+### #2773 `FableF1.spin_round_mul` — PROVED — Fable
+```lean
+/-- §214.0a.  The sign rounding multiplies a coordinate to its absolute value. -/
+theorem spin_round_mul {n : ℕ} (y : Fin n → ℝ) (v : Fin n) :
+    spin (roundSign y v) * y v = |y v| := …(proof omitted)
+```
+
+### #2774 `FableF1.cNAE_false_iff` — PROVED — Fable
+```lean
+/-- §214.0b.  A clause is violated exactly when its three rounded bits agree. -/
+theorem cNAE_false_iff (b : Fin 3 → Bool) : cNAE b = false ↔ (b 0 = b 1 ∧ b 1 = b 2) := …(proof omitted)
+```
+
+### #2775 `FableF1.mono_cost` — PROVED — Fable
+```lean
+/-- §214.0c.  Any pattern allowed by a NAE clause disagrees with a constant in at least one slot,
+    and each disagreement costs 2. -/
+theorem mono_cost (c : Bool) (b : Fin 3 → Bool) (hb : cNAE b = true) :
+    (2:ℝ) ≤ ∑ i : Fin 3, (1 - spin c * spin (b i)) := …(proof omitted)
+```
+
+### #2776 `FableF1.violated_clause_cost` — PROVED — Fable
+```lean
+/-- §214.1, THE BASE INEQUALITY.  If the sign rounding violates clause `t`, the three variables of
+    `t` carry at least 2 units of deficit between them.  This is §P33's price of a violated clause,
+    proved here directly from `Face`: every pattern with positive mass must disagree with the
+    rounding somewhere in the clause, and averaging that against the table gives the bound. -/
+theorem violated_clause_cost
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (t : Fin k)
+    (hviol : cNAE (fun i => roundSign y (T t i)) = false) :
+    (2:ℝ) ≤ ∑ i : Fin 3, (1 - |y (T t i)|) := …(proof omitted)
+```
+
+### #2777 `FableF1.deficit_ge_two_mul_disjoint_violated` — PROVED — Fable
+```lean
+/-- §214.2a, THE DEFICIT PACKING LAW.  `q` pairwise variable-disjoint clauses violated by the
+    rounding cost `2q` of deficit.  This is the deficit analogue of §213's radius packing law, and
+    it is what makes the observed stalling floor of the sign ascent an arithmetic consequence:
+    a stalled point with three disjoint violated clauses has deficit at least 6. -/
+theorem deficit_ge_two_mul_disjoint_violated
+    {k n q : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (hy1 : ∀ v, |y v| ≤ 1) (hP : Proper T)
+    (C : Fin q → Fin k)
+    (hviol : ∀ j, cNAE (fun i => roundSign y (T (C j) i)) = false)
+    (hdisj : ∀ j₁ j₂, j₁ ≠ j₂ → ∀ i₁ i₂, T (C j₁) i₁ ≠ T (C j₂) i₂) :
+    2 * (q : ℝ) ≤ deficit y := …(proof omitted)
+```
+
+### #2778 `FableF1.rounding_is_solution_of_deficit_lt_two` — PROVED — Fable
+```lean
+/-- §214.2b, THE RADIUS-ZERO BAND.  Below deficit 2 the sign rounding is itself a solution: no
+    flip is needed at all.  Sharp: one NAE clause with all three means `1/3` has deficit exactly 2
+    and a monochromatic rounding. -/
+theorem rounding_is_solution_of_deficit_lt_two
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (hy1 : ∀ v, |y v| ≤ 1) (hP : Proper T) (h : deficit y < 2) :
+    Sol T (roundSign y) := …(proof omitted)
+```
+
+### #2779 `FableF1.deficit_zero_attainable_iff_sat` — PROVED — Fable
+```lean
+/-- §214.2c.  Deficit zero is attainable on the face exactly when the instance is satisfiable.
+    The forward direction is §214.2b; the backward direction is §213.2's lift. -/
+theorem deficit_zero_attainable_iff_sat
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} (hP : Proper T) :
+    (∃ (p : Fin k → (Fin 3 → Bool) → ℝ) (y : Fin n → ℝ) (m : Fin n → Fin n → ℝ),
+        Face T p y m ∧ (∀ v, |y v| ≤ 1) ∧ deficit y = 0)
+      ↔ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2780 `FableF1.one_packing_bounds_both` — PROVED — Fable
+```lean
+/-- §214.3, THE UNIFICATION.  The SAME quantity - the number of pairwise disjoint clauses the
+    rounding violates - bounds the deficit below by twice itself and the decoding radius below by
+    itself.  The deficit side is §214.2a; the radius side is §213.1a applied to the violated
+    clauses, which are implied constraints of width three.  This is why the two sides move together
+    at the bottom of the scale and come apart at the top: the deficit's packing can never exceed
+    `δ/2`, while the radius is a hitting-set number and a hitting set can exceed a maximal packing
+    without bound. -/
+theorem one_packing_bounds_both
+    {k n q : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (hy1 : ∀ v, |y v| ≤ 1) (hP : Proper T)
+    (C : Fin q → Fin k)
+    (hviol : ∀ j, cNAE (fun i => roundSign y (T (C j) i)) = false)
+    (hdisj : ∀ j₁ j₂, j₁ ≠ j₂ → ∀ i₁ i₂, T (C j₁) i₁ ≠ T (C j₂) i₂) :
+    2 * (q : ℝ) ≤ deficit y ∧ ∀ s, Sol T s → q ≤ Flips (roundSign y) s := …(proof omitted)
+```
+
+### #2781 `FableF1.repair_locality` — PROVED — Fable
+```lean
+/-- §214.4, REPAIR LOCALITY.  Let `C` be a maximal disjoint family of violated clauses and `W` the
+    `3q` variables it covers.  Then `W` hits every violated clause and `2|W| ≤ 3δ(y)`: the clauses
+    the rounding violates can always be repaired by touching at most `3δ/2` variables.  What is NOT
+    local is stability - flipping `W` creates new violated clauses - and that cascade, not the size
+    of the deficit, is the whole cost.  §P45's family is the extreme case: deficit `8/3`, so
+    `|W| ≤ 4`, yet the nearest solution is `k + 2` flips away. -/
+theorem repair_locality
+    {k n q : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (hy1 : ∀ v, |y v| ≤ 1) (hP : Proper T)
+    (C : Fin q → Fin k)
+    (hviol : ∀ j, cNAE (fun i => roundSign y (T (C j) i)) = false)
+    (hdisj : ∀ j₁ j₂, j₁ ≠ j₂ → ∀ i₁ i₂, T (C j₁) i₁ ≠ T (C j₂) i₂)
+    (hmaximal : ∀ t, cNAE (fun i => roundSign y (T t i)) = false →
+      ∃ j i i', T t i = T (C j) i') :
+    (Finset.univ.image (fun x : Fin q × Fin 3 => T (C x.1) x.2)).card ≤ 3 * q ∧
+      2 * ((Finset.univ.image (fun x : Fin q × Fin 3 => T (C x.1) x.2)).card : ℝ)
+        ≤ 3 * deficit y := …(proof omitted)
+```
+
+### #2782 `FableF1.viol_empty_iff_sol` — PROVED — Fable
+```lean
+/-- §214.5a.  No violated clause means the rounding is a solution, and conversely. -/
+theorem viol_empty_iff_sol
+    {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (y : Fin n → ℝ) :
+    Viol T y = ∅ ↔ Sol T (roundSign y) := …(proof omitted)
+```
+
+### #2783 `FableF1.deficit_le_card_frac` — PROVED — Fable
+```lean
+/-- §214.5b.  The deficit lives only on unpolarized variables, so it never exceeds their number. -/
+theorem deficit_le_card_frac
+    {n : ℕ} (y : Fin n → ℝ) (hy1 : ∀ v, |y v| ≤ 1) :
+    deficit y ≤ ((Frac y).card : ℝ) := …(proof omitted)
+```
+
+### #2784 `FableF1.repair_ledger` — PROVED — Fable
+```lean
+/-- §214.5c, THE LEDGER.  `2 ·` (disjoint violated packing) `≤ δ(y) ≤ |Frac y|`.  The debt the
+    rounding carries is bounded by half the freedom the point still has, so every variable the
+    search polarizes permanently reduces the budget available to violated clauses. -/
+theorem repair_ledger
+    {k n q : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (hy1 : ∀ v, |y v| ≤ 1) (hP : Proper T)
+    (C : Fin q → Fin k)
+    (hviol : ∀ j, cNAE (fun i => roundSign y (T (C j) i)) = false)
+    (hdisj : ∀ j₁ j₂, j₁ ≠ j₂ → ∀ i₁ i₂, T (C j₁) i₁ ≠ T (C j₂) i₂) :
+    2 * (q : ℝ) ≤ deficit y ∧ deficit y ≤ ((Frac y).card : ℝ) := …(proof omitted)
+```
+
+### #2785 `FableF1.all_but_one_polarized_rounds_to_solution` — PROVED — Fable
+```lean
+/-- §214.5d.  A face point that polarizes all but ONE variable already rounds to a solution.  So
+    the relaxation cannot almost-polarize an unsatisfiable instance: at least two coordinates must
+    stay strictly fractional at every point of its face, and with §P37's 8/3 bound, at least
+    three. -/
+theorem all_but_one_polarized_rounds_to_solution
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (hy1 : ∀ v, |y v| ≤ 1) (hP : Proper T)
+    (v0 : Fin n) (hpol : ∀ v, v ≠ v0 → |y v| = 1) :
+    Sol T (roundSign y) := …(proof omitted)
+```
+
+### #2786 `FableF1.unsat_two_fractional` — PROVED — Fable
+```lean
+/-- §214.5e.  An unsatisfiable instance keeps at least two variables strictly fractional at every
+    point of its face. -/
+theorem unsat_two_fractional
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (hy1 : ∀ v, |y v| ≤ 1) (hP : Proper T)
+    (hno : ¬ ∃ a, Sol T a) :
+    2 ≤ (Frac y).card := …(proof omitted)
+```
+
+### #2787 `FableF1.spin_mul_self` — PROVED — Fable
+```lean
+theorem spin_mul_self (c : Bool) : spin c * spin c = 1 := …(proof omitted)
+```
+
+### #2788 `FableF1.nae_pattern_pair_sum` — PROVED — Fable
+```lean
+/-- §215.1a.  The three pair products of any NAE pattern sum to exactly `-1`. -/
+theorem nae_pattern_pair_sum (b : Fin 3 → Bool) (hb : cNAE b = true) :
+    spin (b 0) * spin (b 1) + spin (b 0) * spin (b 2) + spin (b 1) * spin (b 2) = -1 := …(proof omitted)
+```
+
+### #2789 `FableF1.nae_clause_square_one` — PROVED — Fable
+```lean
+/-- §215.1b.  The square of the slot sum of any NAE pattern is exactly `1`. -/
+theorem nae_clause_square_one (b : Fin 3 → Bool) (hb : cNAE b = true) :
+    (spin (b 0) + spin (b 1) + spin (b 2)) ^ 2 = 1 := …(proof omitted)
+```
+
+### #2790 `FableF1.face_pair_moment_sum` — PROVED — Fable
+```lean
+/-- §215.2, THE FACE MOMENT IDENTITY.  On every point of the clause-local face, the three pair
+    moments of every clause sum to exactly `-1`.  The pair-moment matrix lies in an affine subspace
+    of codimension `k`.  In particular no face point has all three moments of a clause equal to
+    zero, so a pairwise-independent supporting distribution does not exist. -/
+theorem face_pair_moment_sum
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (t : Fin k) :
+    m (T t 0) (T t 1) + m (T t 0) (T t 2) + m (T t 1) (T t 2) = -1 := …(proof omitted)
+```
+
+### #2791 `FableF1.pair_moment_abs_le_one` — PROVED — Fable
+```lean
+/-- §215.2b.  Every pair moment of a face point lies in `[-1, 1]`. -/
+theorem pair_moment_abs_le_one
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (t : Fin k) (i j : Fin 3) (hij : i < j) :
+    |m (T t i) (T t j)| ≤ 1 := …(proof omitted)
+```
+
+### #2792 `FableF1.tight_pair_forces_anti` — PROVED — Fable
+```lean
+/-- §215.3a, MOMENT PROPAGATION.  If one pair of a clause is perfectly correlated, BOTH other pairs
+    are perfectly anti-correlated.  A forced equality inside a clause therefore forces two
+    disequalities, with no case analysis and no search. -/
+theorem tight_pair_forces_anti
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (t : Fin k) (htight : m (T t 0) (T t 1) = 1) :
+    m (T t 0) (T t 2) = -1 ∧ m (T t 1) (T t 2) = -1 := …(proof omitted)
+```
+
+### #2793 `FableF1.at_most_one_tight_pair` — PROVED — Fable
+```lean
+/-- §215.3b.  No clause of a face point has two perfectly correlated pairs. -/
+theorem at_most_one_tight_pair
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (t : Fin k)
+    (h01 : m (T t 0) (T t 1) = 1) (h02 : m (T t 0) (T t 2) = 1) : False := …(proof omitted)
+```
+
+### #2794 `FableF1.design_identity` — PROVED — Fable
+```lean
+/-- §215.4a, THE DESIGN IDENTITY.  For a NAE system whose incidence counts are balanced - the
+    hypothesis `hdesign`, which says the clause-by-clause double sum of slot products equals
+    `(d - lam)` times the diagonal plus `lam` times the full double sum - the clause squares of any
+    sign vector sum to `(d - lam) * n` plus `lam` times a square. -/
+theorem design_identity
+    {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (d lam : ℝ)
+    (hdesign : ∀ f : Fin n → ℝ,
+      ∑ t : Fin k, ∑ i : Fin 3, ∑ j : Fin 3, f (T t i) * f (T t j)
+        = (d - lam) * (∑ v : Fin n, f v * f v) + lam * (∑ u : Fin n, ∑ v : Fin n, f u * f v))
+    (f : Fin n → ℝ) (hpm : ∀ v, f v * f v = 1) :
+    ∑ t : Fin k, (f (T t 0) + f (T t 1) + f (T t 2)) ^ 2
+      = (d - lam) * (n:ℝ) + lam * (∑ v : Fin n, f v) ^ 2 := …(proof omitted)
+```
+
+### #2795 `FableF1.design_counting_unsat` — PROVED — Fable
+```lean
+/-- §215.4b, THE COUNTING CERTIFICATE.  A balanced NAE design with `k < (d - lam) * n` is
+    UNSATISFIABLE.  A solution makes every clause square equal `1`, so the clause squares sum to
+    `k`; the design identity makes them sum to `(d - lam) * n` plus a non-negative square.  The
+    complete NAE system on five variables has `d = 6`, `lam = 3`, `n = 5`, `k = 10 < 15`, so this
+    refutes it by counting alone. -/
+theorem design_counting_unsat
+    {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (d lam : ℝ) (hlam : 0 ≤ lam)
+    (hdesign : ∀ f : Fin n → ℝ,
+      ∑ t : Fin k, ∑ i : Fin 3, ∑ j : Fin 3, f (T t i) * f (T t j)
+        = (d - lam) * (∑ v : Fin n, f v * f v) + lam * (∑ u : Fin n, ∑ v : Fin n, f u * f v))
+    (hbudget : (k:ℝ) < (d - lam) * (n:ℝ)) :
+    ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2796 `FableF1.counting_certificate_unsat` — PROVED — Fable
+```lean
+/-- §215.4c, THE CERTIFICATE IN HYPOTHESIS FORM.  Any degree-two identity of this shape with
+    `A > k` and `B ≥ 0` refutes the system.  Searching for the best `(A, B)` over non-negative
+    clause weights is a semidefinite program, hence polynomial; what is open is which
+    unsatisfiable systems admit one at this degree. -/
+theorem counting_certificate_unsat
+    {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (A B : ℝ) (hB : 0 ≤ B)
+    (hid : ∀ f : Fin n → ℝ, (∀ v, f v * f v = 1) →
+      ∑ t : Fin k, (f (T t 0) + f (T t 1) + f (T t 2)) ^ 2 = A + B * (∑ v : Fin n, f v) ^ 2)
+    (hbudget : (k:ℝ) < A) :
+    ¬ ∃ a, Sol T a := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

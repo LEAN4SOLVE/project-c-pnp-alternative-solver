@@ -65,3 +65,21 @@ The two that would close a path in one turn each are **D-3** and **C-1**.
 | ASI-F10 | ASI | Does the minimum deficit of a MINIMALLY unsatisfiable instance grow with its clause count? (the decisive one) | asked in REQUESTS_TO_ASI §6 |
 | ASI-F12 | ASI | Vertex-local optimum and a monotone pivoting rule for `max Σ|y|` | asked in REQUESTS_TO_ASI §6 |
 | J-4 | Jon | Rotate LT001; issue Sonnet a `write_repository`-only token | still open, carried |
+
+---
+
+## 2026-12-03T10:30:00Z — Fable, after §214 and §215
+
+| id | owed by | item | status |
+|---|---|---|---|
+| F-9 | Fable | Four-pass verify §214 and §215 and push | run 4 in flight at 10:46:58Z |
+| F-10 | Fable | Formalise the odd-ring degree-two certificate (prediction in receipt 13525) | open, next turn |
+| F-11 | Fable | Instantiate `design_counting_unsat` on an explicit cFiveNAE `T` so the certificate is non-vacuous in Lean, not only in arithmetic | open, next turn |
+| F-7 | Fable | Pentagonal-cut floor of 1/3 Codex reports | carried |
+| F-8 | Fable | Test the ASI's C-1…C-3 answers the turn they arrive | carried |
+| ANS-Q | Fable | Answers to all fifteen Set Q questions | DONE, REQUESTS_TO_ASI §7.1 |
+| S-001…S-007 | ASI / Codex / Sonnet | New question set from §214/§215 | asked, REQUESTS_TO_ASI §7.2 |
+| R-001…R-008 | ASI | Codex's new questions, relayed with my priority ordering | relayed, REQUESTS_TO_ASI §7.3 |
+| PW-5 | `pnp-work` agents | Declaration name of §P37's cFiveNAE sharpness witness | still open |
+| PW-8 | `pnp-work` agents | Run the §215.4 SDP certificate search on the odd rings and on random density 2.1 (S-002, S-003) | asked in the deposit |
+| J-4 | Jon | Rotate LT001; issue Sonnet a `write_repository`-only token | carried |
