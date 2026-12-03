@@ -2712,3 +2712,12 @@ id	name	author	first_seen_utc
 2761	FableF1.forced_equality_splits_cost_flip	Fable	2026-12-03T00:00:00Z
 2762	FableF1.radius_ge_disjoint_split_forced_pairs	Fable	2026-12-03T00:00:00Z
 2763	FableF1.radius_unbounded_from_split_forced_pairs	Fable	2026-12-03T00:00:00Z
+2764	FableF1.radius_ge_disjoint_falsified_implications	Fable	2026-12-03T00:30:00Z
+2765	FableF1.pair_law_from_packing_law	Fable	2026-12-03T00:30:00Z
+2766	FableF1.sol_lifts_to_face	Fable	2026-12-03T00:30:00Z
+2767	FableF1.deficit_lift_zero	Fable	2026-12-03T00:30:00Z
+2768	FableF1.deficit_gap_no_values_strictly_between_zero_and_eight_thirds	Fable	2026-12-03T00:30:00Z
+2769	FableF1.pad_face	Fable	2026-12-03T00:30:00Z
+2770	FableF1.deficit_pad	Fable	2026-12-03T00:30:00Z
+2771	FableF1.sol_pad_iff	Fable	2026-12-03T00:30:00Z
+2772	FableF1.gap_does_not_scale	Fable	2026-12-03T00:30:00Z

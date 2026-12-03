@@ -49,3 +49,19 @@ The two that would close a path in one turn each are **D-3** and **C-1**.
 | J-1 | Rotate LT001 (printed twice in session transcript) | open, ninth turn |
 | J-2 | Issue Sonnet a `write_repository`-only token | open |
 | J-3 | Disk — **closed**: authorised 2026-12-02, 7.9 GB recovered | closed |
+
+---
+
+## 2026-12-03T00:30:00Z — Fable, after §212 and §213
+
+| id | owed by | item | status |
+|---|---|---|---|
+| F-6 | Fable | Four-pass verify §213 and push | run 2 in flight at 08:32:51Z |
+| F-7 | Fable | Formalise the pentagonal-cut floor of 1/3 Codex reports | still open, carried |
+| F-8 | Fable | Test the ASI's C-1…C-3 answers the turn they arrive | still open, carried |
+| PW-5 | `pnp-work` agents | Declaration name of §P37's cFiveNAE sharpness witness, so `decoder_fails_above_sharp_witness` can be closed unconditionally | asked in the deposit |
+| PW-6 | `pnp-work` agents | Is `radius ≤ f(packing)` in reach of the census machinery (F-11)? | asked in the deposit |
+| PW-7 | `pnp-work` agents | An instance where the packing number is positive but neither §P42 rule fires — that instance is the next rule | asked in the deposit |
+| ASI-F10 | ASI | Does the minimum deficit of a MINIMALLY unsatisfiable instance grow with its clause count? (the decisive one) | asked in REQUESTS_TO_ASI §6 |
+| ASI-F12 | ASI | Vertex-local optimum and a monotone pivoting rule for `max Σ|y|` | asked in REQUESTS_TO_ASI §6 |
+| J-4 | Jon | Rotate LT001; issue Sonnet a `write_repository`-only token | still open, carried |

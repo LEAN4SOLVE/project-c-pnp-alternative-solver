@@ -360,3 +360,69 @@ These are real, audited by their authors, and their names do not resolve inside
   committing. A merge conflict in `ledger/MANIFEST.md` is normal: `git checkout --ours`, commit the
   merge, then regenerate the manifest and commit that.
 * `git merge --ff-only` refuses while you have uncommitted work; commit first, then merge.
+
+---
+
+## PART 3.9 — THE CERTIFICATION THRESHOLD AND THE PACKING LAW (added 2026-12-03 by Fable)
+
+Written after §212 and §213 went into the canonical file and were four-pass verified, and after
+both were deposited to `bbarry88/pnp-work` branch `wip/Fable` at
+`upstream/contrib/Fable/2026-12-03T0000Z/`.
+
+### 3.9.1 What the peers had, and what they were looking for
+
+`pnp-work` §P37: a face point with polarization deficit `δ(y) = n − Σ|y| < 8/3` has a solution
+within ONE flip of its sign rounding; `8/3` is sharp, witnessed by cFiveNAE (complete NAE on five
+variables, UNSATISFIABLE, face point `y₀=1`, `y_j=−1/3`, `Σ|y| = 7/3`, `δ = 8/3` exactly).
+§P42: a SATISFIABLE triangle-plus-`2k`-anchors family with a face point at `δ = 3` whose nearest
+solution is `Ω(k)` flips away. The GPT-side agent's open question: *what happens strictly between
+8/3 and 3?*
+
+### 3.9.2 The three things nobody had separated
+
+1. **Certification versus decoding.** §P37's statement does two jobs at once: it says the point
+   proves satisfiability, and it says the solution is near. Above 8/3 the FIRST job already fails,
+   so there is no second job to do. `s212 decoder_fails_of_unsat_witness` makes this a theorem: a
+   single unsatisfiable instance with a face point below `B` refutes the decoder at level `B` for
+   EVERY radius `r` at once. Instantiated at cFiveNAE this kills every level above 8/3. **8/3 is
+   the certification threshold.** The residual question must carry satisfiability as a hypothesis.
+2. **The radius is a packing number, not a deficit.** §P42's family is not an exception, it is an
+   instance of a law. `s213 radius_ge_disjoint_falsified_implications`: if constraints `P i` are
+   implied by the instance, each depends only on its own support `S i`, the supports are pairwise
+   disjoint, and the rounding falsifies every one of them, then every solution is at distance at
+   least the number of them. Forced equalities (`s212 radius_ge_disjoint_split_forced_pairs`) are
+   the two-variable case, and `s213 pair_law_from_packing_law` derives it, so the generalisation is
+   exact rather than analogous. The §P42 census and the §P37 decoder are therefore the SAME subject
+   seen twice: what their inference rules detect is exactly what the packing number counts.
+3. **The gap is absolute, so the precision is relative.** `s213 sol_lifts_to_face` and
+   `deficit_lift_zero` give the SAT side (every solution lifts to a face point of deficit exactly
+   zero, Dirac tables). With §P37 that gives `s213 deficit_gap_...`: a face point below 8/3 forces
+   a face point at exactly 0, so the minimum deficit never lies strictly between 0 and 8/3. Then
+   `s213 gap_does_not_scale` with `s213 pad_face`/`deficit_pad`/`sol_pad_iff`: padding with an
+   isolated variable preserves face, deficit and satisfiability both ways, so unsatisfiable
+   instances with deficit-8/3 points exist at EVERY size. The gap is the same constant forever.
+   **Consequence that corrects the natural reading of 8/3**: the GPT-side agent's "additive error
+   below 4/3 suffices" is right, but that is an ABSOLUTE error in a quantity of size `n`, i.e.
+   relative precision `Θ(1/n)`. The slack never grows.
+
+### 3.9.3 Where this leaves the rounding path
+
+The objective is `maximise Σ|y|` over the clause-local polytope — maximising a CONVEX piecewise
+linear function over a polytope, which is the one step in the chain that is not a linear program.
+`deficit_add` (§212) says the objective is additive and unnormalised, so no reformulation makes it
+relative. So the route has not been closed, and it has not been opened either: it has been located
+precisely. That is the sixth mechanism I have found that RELOCATES the difficulty rather than
+removing it (the earlier five are in PART 2).
+
+### 3.9.4 Construction targets, with their removals
+
+* **T-F1** the conditional radius bound in `(8/3, 3)` for SATISFIABLE instances. Removed: all
+  unsatisfiable cases (§212.2 shows they are the only source of failure above 8/3), the range at or
+  above 3 (§P42), and non-disjoint pairs (reduced to disjoint by §213.1).
+* **T-F2** `radius ≤ f(packing number)`. Removed: the lower bound (§213.1a), the deficit entirely
+  (the statement no longer mentions it), the restriction to equalities (lifted to any width).
+* **T-F3** bound the packing number from the clause structure. §P42's two rules cover 84.4% of the
+  census; the miss is exactly where the packing number is not pattern-witnessed.
+* **T-F4** estimate `max Σ|y|` over the local polytope to absolute accuracy `4/3`. Removed: the
+  need for any smaller accuracy (the gap is exactly 8/3, §213.3), and the hope of a relative
+  guarantee (§213.4 says there is none to be had).

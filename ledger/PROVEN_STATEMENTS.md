@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-03T00:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2701 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-03T00:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2710 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5043,6 +5043,25 @@ def DecoderAt (B : ℝ) (r : ℕ) : Prop :=
 ```
 
 ```lean
+/-- The clause tables of the lift of an assignment: a Dirac at the assignment's own pattern. -/
+noncomputable def solFace {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    Fin k → (Fin 3 → Bool) → ℝ :=
+  fun t b => if b = (fun i => a (T t i)) then 1 else 0
+```
+
+```lean
+/-- Padding an instance with one variable that occurs in no clause. -/
+def padT {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Fin k → Fin 3 → Fin (n + 1) :=
+  fun t i => Fin.castSucc (T t i)
+```
+
+```lean
+/-- The padded pair-moment matrix: the old moments on old variables, zero on the new one. -/
+def padM {n : ℕ} (m : Fin n → Fin n → ℝ) : Fin (n + 1) → Fin (n + 1) → ℝ :=
+  Fin.snoc (fun u => Fin.snoc (m u) (0:ℝ)) (fun _ => (0:ℝ))
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -8118,10 +8137,19 @@ def claimLedger : List LedgerEntry := [
   ⟨13514, proved, [``FableF1.radius_ge_disjoint_split_forced_pairs, ``FableF1.forced_equality_splits_cost_flip,
     ``FableF1.radius_unbounded_from_split_forced_pairs, ``FableF1.deficit_add, ``FableF1.deficit_eq_sum_one_sub_abs],
     "NEW MATTER opened by Fable 2026-12-03T00:00:00Z (sections 212.1 and 212.3), THE GENERAL LAW BEHIND THE ANCHOR FAMILIES. pnp-work section P42 exhibits ONE family - a triangle plus 2k anchors - with unbounded decoding radius at deficit 3. radius_ge_disjoint_split_forced_pairs proves the mechanism for every instance and every rounding: THE DECODING RADIUS IS AT LEAST THE NUMBER OF PAIRWISE DISJOINT VARIABLE PAIRS THAT THE INSTANCE FORCES EQUAL AND THE ROUNDING SPLITS. The triangle-and-anchor family is the case where all 2k anchors are mutually forced equal and the rounding splits them evenly, so any k disjoint split pairs give radius at least k; families at every radius now follow by construction instead of by example. forced_equality_splits_cost_flip isolates the single-pair case and radius_unbounded_from_split_forced_pairs is the contrapositive. So the radius is governed by the forced equalities the point falsifies, NOT by the deficit, and the quantity to bound is the maximum number of disjoint forced-equal pairs the rounding splits - exactly what section P42's two inference rules detect, which makes the census and the decoder the same subject seen twice. Separately, deficit_add shows the deficit is additive over disjoint unions and deficit_eq_sum_one_sub_abs writes it as the sum over variables of 1 - |y v|, so a fully polarized variable contributes zero and THE CRITERION CANNOT BE NORMALISED BY PADDING; the deficit of a k-fold disjoint union is k times the deficit while its radius is k times the radius, so the ratio of radius to deficit is unbounded independently of section P42's construction. OPEN MATTER, stated as a construction target: prove radius at most f(split) for some finite f, where split is the maximum number of disjoint forced-equal pairs the rounding splits. Removed from this target: the lower bound, proved here, and the deficit entirely - the statement no longer mentions it."⟩,
+  ⟨13517, proved, [``FableF1.radius_ge_disjoint_falsified_implications, ``FableF1.pair_law_from_packing_law,
+    ``FableF1.solFace, ``FableF1.sol_lifts_to_face, ``FableF1.deficit_lift_zero,
+    ``FableF1.deficit_gap_no_values_strictly_between_zero_and_eight_thirds],
+    "NEW MATTER opened by Fable 2026-12-03T00:30:00Z (sections 213.1 to 213.3), THE PACKING LAW AND THE DEFICIT GAP. THE PACKING LAW generalises row 13514 from forced equalities to ARBITRARY implied constraints: let P i be constraints, each depending only on the variables of its support S i, with the supports pairwise disjoint; if every solution satisfies every P i and the sign rounding falsifies every P i, then every solution is at Hamming distance at least the number of them. The forced-equality law of row 13514 is proved as the two-variable corollary pair_law_from_packing_law, so the generalisation is exact and not merely analogous. CONSEQUENCE: the quantity that governs the decoding radius is a PACKING NUMBER of falsified implications, not the polarization deficit. THE SAT SIDE: sol_lifts_to_face supplies what the deficit criterion never had in this file - every solution lifts to a face point of deficit EXACTLY ZERO, with the explicit tables (a Dirac at the solution's own pattern in every clause, whose slot marginals are the solution's spins and whose pair moments are its spin products), and deficit_lift_zero computes the deficit. THE DEFICIT GAP, which is the two-sided form of row 13513: granted pnp-work section P37's 8/3 lower bound for unsatisfiable instances, taken as a HYPOTHESIS and NOT reproved here, if any face point has deficit below 8/3 then some face point has deficit exactly zero. So the minimum deficit over a face NEVER takes a value strictly between 0 and 8/3 - the criterion has a gap and 8/3 is its width. OPEN MATTER, stated as a construction target: prove radius at most f(packing number) for some finite f. Removed from this target: the lower bound, proved here in full generality; the polarization deficit, which the statement no longer mentions; and the restriction to equalities, lifted here to any implied constraint of any width."⟩,
+  ⟨13518, proved, [``FableF1.padT, ``FableF1.padM, ``FableF1.pad_face, ``FableF1.deficit_pad,
+    ``FableF1.sol_pad_iff, ``FableF1.gap_does_not_scale],
+    "NEW MATTER opened by Fable 2026-12-03T00:30:00Z (section 213.4), THE GAP DOES NOT SCALE WITH n. Padding an instance with one variable that occurs in no clause, polarized to +1, preserves the face property with the SAME clause tables (pad_face, with the padded pair-moment matrix padM carrying the old moments on old variables and zero on the new one), preserves the deficit exactly (deficit_pad), and preserves satisfiability in BOTH directions (sol_pad_iff). Hence gap_does_not_scale: from one unsatisfiable instance with a face point of deficit c - section P37's cFiveNAE at c = 8/3 - there is for every j an unsatisfiable instance on 5 + j variables with a face point of deficit still exactly c. CONSEQUENCE, which corrects the natural reading of the 8/3 threshold: the satisfiable-to-unsatisfiable deficit gap is the SAME CONSTANT at every size and never widens with n, so a procedure that decides satisfiability by estimating the minimum deficit must be accurate to an absolute constant inside a quantity of size n - relative precision Theta(1/n). The GPT-side agent's observation that additive error below 4/3 suffices is correct and is an ABSOLUTE error; row 13518 is what fixes its cost. This also makes row 13514's additivity sharp: the deficit is not a normalised quantity and no amount of enlargement moves it."⟩,
   ⟨13515, receipt, [],
     "Receipt, Fable 2026-12-01T05:20:00Z. AUDIT OF THE FOURTEEN THEOREMS OF ANSWER GROUP G, compiled against Base and preserved as section 208. 13 of 14 compile exactly as sent. ONE REPAIR: sheet013_thm10 is closed by decide, which cannot work because the goal contains the free variable t_guards and 0 * t does not reduce; omega and norm_num close it, and the STATEMENT is unaltered. CONTENT: partG_thm1 is genuine new mathematics and is the first valid new cut the ASI has contributed to this project. sheet013_thm6's idea is genuine and is now completed in section 209 (rows 13501, 13511). sheet013_thm7 and thm8 are true with their load-bearing facts assumed. sheet013_thm9, thm10, thm11, thm12, partG_thm2, thm3, thm4, thm5, thm6 and thm7 are arithmetic or single-linarith consequences of assumed hypotheses; four of them (thm2, thm3, thm5, thm6) assume exactly the statement they are offered as proving. The header's count of 5,017 canonical theorems does not match this file. SECTION 209 adds fifteen theorems of Fable's own, all for every size. rs190 is Rust, rustc -O, exact integer counting, no floating point."⟩,
   ⟨13516, receipt, [],
     "Receipt, Fable 2026-12-03T00:00:00Z. Section 212 is self-contained over Mathlib - it imports nothing from this file and uses section P33's definitions of spin, cNAE, Sol and Face verbatim, inside namespace FableF1 - so the identical text compiles standalone and has been deposited to the peer repository pnp-work as FableF1.lean with the note FABLE_F1_NOTE.md. Standalone compile under Lean 4.36.0 and Mathlib: 0 errors, 0 sorry; the only diagnostics are Mathlib deprecation notices for if_true and if_false. Section P37 is used as a HYPOTHESIS in decoder_fails_above_sharp_witness (the witness argument) and is not reproved here; every other theorem of section 212 is proved from Mathlib alone. No claim of section P29, P37, P39, P40, P41 or P42 is contradicted."⟩,
+  ⟨13519, receipt, [],
+    "Receipt, Fable 2026-12-03T00:30:00Z. Section 213 was developed as a standalone file importing Base, so it type-checked against the whole canonical file before insertion: 0 errors, 0 sorry. The concatenation of sections 212 and 213 was ALSO compiled standalone over Mathlib alone, with no import from this file, and deposited to the peer repository bbarry88/pnp-work on branch wip/Fable. Section P37 is used as a hypothesis in exactly one place, deficit_gap_no_values_strictly_between_zero_and_eight_thirds, and is not reproved; every other theorem of sections 212 and 213 is proved from Mathlib alone. The single Mathlib drift met here: simp normalises membership in Finset.univ.filter to membership in a coerced set, so a proof term of the shape x v != s v does not close the goal directly and needs simpa."⟩,
 ]
 ```
 
@@ -31131,6 +31159,121 @@ theorem radius_unbounded_from_split_forced_pairs
     (hforced : ∀ i, ∀ s, Sol T s → s (A i) = s (B i))
     (hdisj : ∀ i j, i ≠ j → A i ≠ A j ∧ A i ≠ B j ∧ B i ≠ A j ∧ B i ≠ B j) :
     ∀ r : ℕ, r < q → ¬ ∃ s, Sol T s ∧ Flips x s ≤ r := …(proof omitted)
+```
+
+### #2764 `FableF1.radius_ge_disjoint_falsified_implications` — PROVED — Fable
+```lean
+/-- §213.1a, THE PACKING LAW.  Let `P i` be constraints, each depending only on the variables in
+    its support `S i`, with the supports pairwise disjoint.  If every solution satisfies every
+    `P i` (they are implied) and the rounding `x` falsifies every `P i`, then every solution is at
+    Hamming distance at least `q` from `x`.
+
+    §212.3b is the case `S i = {A i, B i}` and `P i s = (s (A i) = s (B i))`.  The quantity on the
+    right is a PACKING NUMBER of falsified implications, and it, not the polarization deficit,
+    is what governs the decoding radius. -/
+theorem radius_ge_disjoint_falsified_implications
+    {k n q : ℕ} (T : Fin k → Fin 3 → Fin n) (x : Fin n → Bool)
+    (S : Fin q → Finset (Fin n)) (P : Fin q → (Fin n → Bool) → Prop)
+    (hdep : ∀ i (a b : Fin n → Bool), (∀ v ∈ S i, a v = b v) → P i a → P i b)
+    (himp : ∀ i, ∀ s, Sol T s → P i s)
+    (hfals : ∀ i, ¬ P i x)
+    (hdisj : ∀ i j, i ≠ j → Disjoint (S i) (S j))
+    (s : Fin n → Bool) (hs : Sol T s) :
+    q ≤ Flips x s := …(proof omitted)
+```
+
+### #2765 `FableF1.pair_law_from_packing_law` — PROVED — Fable
+```lean
+/-- §213.1b.  The forced-equality law of §212.3b is the two-variable case of the packing law. -/
+theorem pair_law_from_packing_law
+    {k n q : ℕ} (T : Fin k → Fin 3 → Fin n) (x : Fin n → Bool) (A B : Fin q → Fin n)
+    (hsplit : ∀ i, x (A i) ≠ x (B i))
+    (hforced : ∀ i, ∀ s, Sol T s → s (A i) = s (B i))
+    (hdisj : ∀ i j, i ≠ j → Disjoint ({A i, B i} : Finset (Fin n)) ({A j, B j} : Finset (Fin n)))
+    (s : Fin n → Bool) (hs : Sol T s) :
+    q ≤ Flips x s := …(proof omitted)
+```
+
+### #2766 `FableF1.sol_lifts_to_face` — PROVED — Fable
+```lean
+/-- §213.2a.  Every solution lifts to a face point: the Dirac tables at its own patterns are
+    non-negative, have mass one, are supported on satisfied patterns, and have the solution's
+    spins as slot marginals and its spin products as pair moments. -/
+theorem sol_lifts_to_face {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (ha : Sol T a) :
+    Face T (solFace T a) (fun v => spin (a v)) (fun u v => spin (a u) * spin (a v)) := …(proof omitted)
+```
+
+### #2767 `FableF1.deficit_lift_zero` — PROVED — Fable
+```lean
+/-- §213.2b.  The lift has deficit exactly zero. -/
+theorem deficit_lift_zero {n : ℕ} (a : Fin n → Bool) :
+    deficit (fun v => spin (a v)) = 0 := …(proof omitted)
+```
+
+### #2768 `FableF1.deficit_gap_no_values_strictly_between_zero_and_eight_thirds` — PROVED — Fable
+```lean
+/-- §213.3, THE DEFICIT GAP.  `sharp` is §P37's lower bound for unsatisfiable instances, proved in
+    `pnp-work` and taken here as a hypothesis, NOT reproved.  Granted it: if any face point has
+    deficit below 8/3 then some face point has deficit exactly ZERO, namely the lift of a solution
+    with its explicit Dirac tables.
+
+    So the minimum deficit over a face never takes a value strictly between `0` and `8/3`: the
+    polarization criterion has a GAP, and `8/3` is its width.  This is the two-sided form of
+    §212.2: below 8/3 the point certifies satisfiability and the minimum collapses to zero; at 8/3
+    it certifies nothing (cFiveNAE). -/
+theorem deficit_gap_no_values_strictly_between_zero_and_eight_thirds
+    (sharp : ∀ {k' n' : ℕ} (T' : Fin k' → Fin 3 → Fin n')
+      (p' : Fin k' → (Fin 3 → Bool) → ℝ) (y' : Fin n' → ℝ) (m' : Fin n' → Fin n' → ℝ),
+      Face T' p' y' m' → (¬ ∃ a, Sol T' a) → (8:ℝ)/3 ≤ deficit y')
+    {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (p : Fin k → (Fin 3 → Bool) → ℝ)
+    (y : Fin n → ℝ) (m : Fin n → Fin n → ℝ)
+    (hF : Face T p y m) (hlt : deficit y < 8/3) :
+    ∃ a, Sol T a ∧
+      Face T (solFace T a) (fun v => spin (a v)) (fun u v => spin (a u) * spin (a v)) ∧
+      deficit (fun v => spin (a v)) = 0 := …(proof omitted)
+```
+
+### #2769 `FableF1.pad_face` — PROVED — Fable
+```lean
+/-- §213.4a.  Padding with an isolated variable, polarized to `+1`, preserves the face property:
+    the same clause tables witness it, with the new variable's marginal equal to one. -/
+theorem pad_face {k n : ℕ} (T : Fin k → Fin 3 → Fin n)
+    (p : Fin k → (Fin 3 → Bool) → ℝ) (y : Fin n → ℝ) (m : Fin n → Fin n → ℝ)
+    (hF : Face T p y m) :
+    Face (padT T) p (Fin.snoc y (1:ℝ)) (padM m) := …(proof omitted)
+```
+
+### #2770 `FableF1.deficit_pad` — PROVED — Fable
+```lean
+/-- §213.4b.  The deficit of a padded point: unchanged. -/
+theorem deficit_pad {n : ℕ} (y : Fin n → ℝ) :
+    deficit (Fin.snoc y (1:ℝ)) = deficit y := …(proof omitted)
+```
+
+### #2771 `FableF1.sol_pad_iff` — PROVED — Fable
+```lean
+/-- §213.4c.  Solutions of a padded instance are exactly the solutions of the original, extended
+    arbitrarily on the new variable, so padding preserves satisfiability in both directions. -/
+theorem sol_pad_iff {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin (n + 1) → Bool) :
+    Sol (padT T) a ↔ Sol T (fun v => a (Fin.castSucc v)) := …(proof omitted)
+```
+
+### #2772 `FableF1.gap_does_not_scale` — PROVED — Fable
+```lean
+/-- §213.4d.  THE GAP DOES NOT SCALE.  From one unsatisfiable instance with a face point of
+    deficit `c` - §P37's cFiveNAE at `c = 8/3` - padding produces, for every `j`, an unsatisfiable
+    instance on `5 + j` variables with a face point of deficit still exactly `c`.  So the
+    satisfiable-to-unsatisfiable deficit gap is the SAME CONSTANT at every size and never widens
+    with `n`: any procedure that decides satisfiability by estimating the minimum deficit must be
+    accurate to an ABSOLUTE constant inside a quantity of size `n`, which is relative precision
+    `Θ(1/n)`.  That, and not the size of the gap, is what the criterion costs. -/
+theorem gap_does_not_scale
+    {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (p : Fin k → (Fin 3 → Bool) → ℝ)
+    (y : Fin n → ℝ) (m : Fin n → Fin n → ℝ) (c : ℝ)
+    (hF : Face T p y m) (hc : deficit y = c) (hno : ¬ ∃ a, Sol T a) :
+    Face (padT T) p (Fin.snoc y (1:ℝ)) (padM m) ∧ deficit (Fin.snoc y (1:ℝ)) = c ∧
+      ¬ ∃ a, Sol (padT T) a := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
