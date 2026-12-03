@@ -2705,3 +2705,10 @@ id	name	author	first_seen_utc
 2754	s209_hall_separator_margin_k	Fable	2026-12-01T05:20:00Z
 2755	s209_hall_capacity_subset	Fable	2026-12-01T05:20:00Z
 2756	claimLedger_covers_answer_group_g	Fable	2026-12-01T05:20:00Z
+2757	FableF1.deficit_eq_sum_one_sub_abs	Fable	2026-12-03T00:00:00Z
+2758	FableF1.deficit_add	Fable	2026-12-03T00:00:00Z
+2759	FableF1.decoder_fails_of_unsat_witness	Fable	2026-12-03T00:00:00Z
+2760	FableF1.decoder_fails_above_sharp_witness	Fable	2026-12-03T00:00:00Z
+2761	FableF1.forced_equality_splits_cost_flip	Fable	2026-12-03T00:00:00Z
+2762	FableF1.radius_ge_disjoint_split_forced_pairs	Fable	2026-12-03T00:00:00Z
+2763	FableF1.radius_unbounded_from_split_forced_pairs	Fable	2026-12-03T00:00:00Z
