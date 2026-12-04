@@ -517,3 +517,80 @@ take seven to five. Consequences, all proved in §217:
 has refuted the Kneser family is a combinatorial learner reading the clauses. So the algorithm, if
 there is one, is relaxation plus learning, and the open quantity is the total work. That is exactly
 what §216.3 prices for the successful path and does not price for the branches.
+
+---
+
+## PART 1.6 — BUILD PERFORMANCE: WHAT IS APPLIED AND WHY (added 2026-12-04 by Fable)
+
+**Read this before running any Lean, and re-run `bash tools/container/bootstrap.sh` after every
+container reset.** Items 2–5 below are kernel state and do not survive a reset. The full measured
+table is `tools/container/BENCH.md`; re-measure with `tools/container/bench.py --cold`.
+
+### 1.6.1 The finding that matters
+
+The container is 2 vCPU / 8 GB with **no swap** and **no cgroup quota**. The probe (160 independent
+`nlinarith` lemmas over `import Base`) takes **469 s with a cold page cache and 28 s warm — 16.5x**.
+A **1.9 s** prewarm of the `*.olean` set recovers 13x of that. The cost is not disk bandwidth (the
+olean set reads at ~960 MB/s in parallel) but random mmap page faults over the imported environment.
+The hot read set is `*.olean` only — **1.83 GB**, which fits in 8 GB beside Lean's ~5.2 GB peak RSS.
+The 3.77 GB of `*.olean.private` sidecars are not in the hot path.
+
+**Every slow Base pass this project has recorded (13–19 min, varying wildly) was a cold-cache
+artifact, not elaboration cost.** That is the single most useful thing in this part.
+
+### 1.6.2 What is applied
+
+1. **`tools/container/prewarm.sh`** — the olean prewarm. Run before every build; `run4.sh` and
+   `fastcheck.sh` call it themselves.
+2. **THP `always`** — the image ships `madvise`, which Lean never requests.
+3. **`vm.vfs_cache_pressure = 50`** — holds the prewarmed file pages instead of reclaiming them
+   under Lean's own anonymous memory. This is what makes lever 1 stick.
+4. **`vm.swappiness = 10`**.
+5. **3 GB lz4 zram swap** — the box has none, BaseAudit runs within ~2 GB of the ceiling, and a
+   container restart mid-run has already happened once on this project. zram costs **no disk**,
+   which matters because disk has been the binding constraint here twice.
+6. **Cached `LEAN_PATH` + `projc_lean`** — `lake env` costs 1.4 s per invocation; bypass it.
+7. **Linters off on the fast path only** (~5%); the gate keeps them on.
+8. **`tools/container/fastcheck.sh`** — incremental split of the 41k-line prefix.
+
+### 1.6.3 What does NOT help — measured, so nobody tries it again
+
+* **`LEAN_NUM_THREADS` is not a lever.** 1 / 2 / 4 / 8 gave 29.5 / 30.4 / 28.7 / 30.7 s. A single
+  module's parallelism factor caps near **1.1x**. Keep 2 — it matches the cores and gives the lowest
+  RSS, which is what protects the cache. Do not raise it hoping for speed.
+* **`lake build -j 2` is memory-bound, not core-bound.** Two `lean` processes need ~3.3 GB of private
+  heap each; two fit only marginally in 8 GB and three cannot. The mmap'd oleans are shared, the
+  heaps are not.
+* **`Elab.async` is already on.** Turning it off costs 4 s; it is pinned on explicitly only in case a
+  future toolchain flips the default.
+* **Oleans on tmpfs**: rejected. 1.83 GB of tmpfs competes with the same 8 GB the cache and the heap
+  need, and the prewarm already makes them resident.
+* **Trimming the 4 GB of `.olean.private` / `.ilean` / `.ir`** to recover disk: **not done.** They are
+  part of the module system's on-disk format and removing them risks the imports. Disk is tight;
+  correctness is tighter.
+
+### 1.6.4 The fast path, and why it is not the gate
+
+`fastcheck.sh` cuts `Base.lean` at the **latest structurally safe boundary** and keeps the prefix's
+olean. The cut is only ever taken at a top-level `/-! # §` header at section depth 1. I checked all
+83 such points in the current file: **every one has zero live depth-1 `variable` declarations**, and
+the only live depth-1 context is four `open` statements (`Classical`, `ClauseCover`,
+`scoped BigOperators`), which affect name resolution only and are replayed verbatim in the tail's
+prelude. The latest safe cut is at **92% of the file**, so the tail is about 3,300 of 41,007 lines.
+
+**One asymmetry makes this a dev loop and not a gate:** a `private` declaration in the prefix is
+visible to later sections in the monolith but **not** across a module boundary. So the fast path can
+report an error the monolith would not — it is conservative, which is safe for iteration. *If the
+fast path and the four-pass gate ever disagree, the gate wins.* (This project has already been bitten
+once by private declarations, in the registry generator; see §1.5.)
+
+### 1.6.5 Permanence checklist after a container reset
+
+```
+bash tools/container/bootstrap.sh        # THP, sysctls, zram, LEAN_PATH, prewarm
+. tools/container/lean_env.sh            # threads, opts, projc_lean
+# then: split4.py, and either fastcheck.sh (iterate) or run4.sh (gate of record)
+```
+
+`run4.sh` used to live in a scratch file outside the repository and was lost on every reset. It is in
+the repo now. So is everything else in this part.

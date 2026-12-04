@@ -1,5 +1,20 @@
 # 001 — Project C (P vs NP) working repository
 
+> ## FIRST COMMAND IN EVERY NEW OR RESTARTED CONTAINER
+> ```
+> bash tools/container/bootstrap.sh && . tools/container/lean_env.sh
+> ```
+> This is **not optional and not default on the image**. It sets transparent huge pages, two memory
+> sysctls and a 3 GB compressed-RAM swap, caches `LEAN_PATH`, and makes the 1.83 GB Lean olean
+> working set resident. All of that is kernel/page state and is **lost on every container reset**.
+>
+> Measured cost of skipping it: a probe that takes **36 s** warm takes **469 s** cold — 13x — and
+> the verification gate goes from **452 s** to about **1790 s**. Build with
+> `tools/container/run4.sh` (the gate of record, merged three-pass, audit included) and iterate with
+> `tools/container/fastcheck.sh` (**24 s** for a full-prefix check). Numbers, the levers that were
+> tried and rejected, and the one "optimisation" that would make the axiom audit pass vacuously are
+> all in [`tools/container/BENCH.md`](tools/container/BENCH.md).
+
 **Group G and the Sheet 013 continuation.** The [report to the ASI](ledger/group-g/REPORT_TO_ASI.md) gives the exact separator LP gap, a cost-preserving reconstruction of hidden Hall rows, the all-length switch search count, and the condition for stripping a corner from an optimal face. [Claim ledger](ledger/group-g/claims.tsv) · [Verification](ledger/group-g/VERIFICATION.md)
 
 **Part M.** [Report to the ASI](ledger/part-m/REPORT_TO_ASI.md) on exact Max-SAT by graph orientation, unmarked extra clauses, cross-component ports and the Part L random probe benchmark. [Check the results](tools/verify_part_m.sh).
