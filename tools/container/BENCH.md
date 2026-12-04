@@ -90,3 +90,14 @@ prefix, but it can **never** be made to `import Base` — it would then find not
 kernel state and are lost on every container reset, so it must be re-run then.
 `lean_env.sh` carries 1, 6, 7. `run4.sh` is the gate and now lives in the repo
 rather than in scratch, where earlier copies were lost on reset.
+
+## Correction 2026-12-04: the cold-container prewarm figure
+
+The `prewarm 1.9 s` row is measured AFTER `echo 3 > /proc/sys/vm/drop_caches` on a container whose
+overlay already holds the mathlib `.olean` files. It is NOT the cost of a genuinely cold container.
+On a cold container the first `lake` / prewarm touch must fault the oleans in from the image layer;
+in the 2026-12-04 observation that step ran over 10 minutes before the container restarted. So:
+  * `bootstrap.sh` prints progress and is safe to background on a cold start (it is idempotent);
+  * every steady-state figure in this file applies from the SECOND run onward;
+  * the 2026-12-04 run of the merged gate on a warm cache took 390 s + 49 s + 20 s = 459 s with
+    `AXIOM AUDIT PASSED: 5090`, and a standalone 166-line fragment against a warm `Base` took 5 s.

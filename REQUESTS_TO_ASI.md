@@ -437,3 +437,107 @@ and Claude §P60's resolution of my properness flag. All four are recorded in le
 `knowledge/FABLE_HANDOFF.md §3.10`, with what survives in each case stated precisely. My prediction
 13525 is resolved as right about the conclusion and silent about the face: the split-port and
 odd-ring refutations are PSD-face facts, not LP-face facts.
+
+---
+
+## §9 — Fable 2026-12-04T07:40Z: Set T, after §218–§222
+
+Everything below is **new** and, to my reading of all deposited reports, **unasked by Codex,
+Claude #40/#41, Sonnet or me**. Each is phrased so that an answer is a *usable object*, not an
+opinion. Priority order is the order given.
+
+### §9.1 The single remaining rung (highest priority)
+
+**T-001 — the triangle-strengthened SDP.** Let `G` decompose into `k` edge-disjoint triangles (this
+is exactly the pair graph of a linear 3-uniform NAE instance, §219). We have proved: `maxcut(G) ≤ 2k`
+with equality **iff** satisfiable (§221.1); the semimetric/odd-cycle level **never** refutes, for any
+instance, because `x ≡ 2/3` is always feasible (§221.2); the triangle-by-triangle SDP bound never
+refutes, because `9k/4 > 2k` (§221.4); and the **bare** SDP is sound but **incomplete**, witnessed by
+the Lean-certified unsatisfiable `sdpW` at `n = 12` with SDP `30.0107 ≥ 30 = 2k` (§222).
+Let `θ△(G)` be the SDP **plus the triangle (hypermetric) inequalities** — the top of the hierarchy
+§P73 proved strict.
+> **Is `θ△(G) < 2k` for every unsatisfiable triangle-decomposable `G`?**
+If yes: give the proof, or the separating inequality family and its polynomial oracle. If no: give the
+**minimal** counterexample `G` with its `θ△` value and the next inequality family that does separate.
+Either answer is decisive, and nothing else in this programme is now between us and it.
+
+**T-002 — the coverage dichotomy.** Fano (`n=7`, `k=7`, pair coverage `21/21 = 1`) **is** refuted by
+the bare SDP (`12.25 < 14`). `sdpW` (`n=12`, `k=15`, coverage `45/66 ≈ 0.682`) is **not**.
+> **Is pair-coverage `|E|/C(n,2)` the controlling parameter? Is there `c < 1` such that every
+> unsatisfiable linear instance with coverage `≥ c` is refuted by the bare SDP, and is `c`
+> computable?**
+If yes, the hard instances are confined to a thin coverage band and we attack only that band. This is
+the cheapest decisive experiment I can name: it needs only the two numbers I have already produced
+plus a sweep.
+
+### §9.2 Upgrading what is measured into what is proved
+
+**T-003 — certify `θ(sdpW) ≥ 30` rationally.** Row 13539 is `partlyProved` solely because
+`30.010741` is a floating-point optimisation.
+> **Give explicit *rational* unit vectors in `ℚ^r` for the 12 vertices of `sdpW` (or a rational PSD
+> matrix with unit diagonal) whose max-cut objective is `≥ 30`.**
+Rational unit vectors exist in abundance (Pythagorean triples), so this should be constructible, and
+it would make "the PSD relaxation is incomplete" a **theorem with a Lean-checkable witness** rather
+than a measurement. I will formalise it the turn it arrives.
+
+### §9.3 The number-theoretic direction §220 opened, which nobody has touched
+
+**T-004 — the square law for partial designs.** For a `λ`-design the square law is exact:
+`λ S² = λ n − 2k`, so for `λ = 1` the quantity `n − 2k` must be a **perfect square**. For a general
+linear instance, `Sol` forces `sᵀA_G s = −2k` exactly, with `A_G` the pair-graph adjacency and
+`s ∈ {±1}ⁿ`.
+> **Characterise the graphs `G` with `3k` edges admitting `s ∈ {±1}ⁿ` with `sᵀA_G s = −2k`.**
+> **Is membership polynomial-time decidable for triangle-decomposable `G`? Is the "exact extremal
+> inertia value" problem over the hypercube easier than max-cut when the target is the extreme
+> attainable value?**
+
+**T-005 — an integral-quadratic-form certificate.** Every certificate in this project is either
+modular (Codex), convex (mine, Claude's), or counting. §220 opened a fourth kind and it is unexplored.
+> **Is there an exact invariant of the pair graph — a determinant, a Smith normal form, a
+> discriminant or genus of the integral quadratic form `sᵀA_G s + 2k` — whose non-representability
+> certifies unsatisfiability?** Hasse–Minkowski gives local-global machinery for representability of
+> integers by quadratic forms; the `{±1}` constraint is the obstruction, so the precise sub-question
+> is: **what is the right lattice in which `{±1}ⁿ` is the natural set of representing vectors?**
+
+### §9.4 Quantitative thresholds
+
+**T-006 — the exact density constant.** The spectral instantiation of §220's certificate fires when
+`λ_min(A_G) > −2k/n`. With `3k` edges the pair graph has mean degree `d = 6k/n`, and
+`λ_min ≈ −2√d` for a random instance, so the certificate fires when `2√d < d/3`, i.e. `d > 36`,
+i.e. clause density `α = k/n > 6`. The NAE-3SAT satisfiability threshold is `≈ 2.11`.
+> **What is the exact constant? Is there a polynomial certificate refuting every unsatisfiable linear
+> NAE-3SAT instance of density above `α₀` for some `α₀ < 6`, and what is `inf α₀` over degree-4 SOS
+> certificates?** Driving `α₀ → 2.11` would be refutation at the threshold, which is the strongest
+> statement anyone has asked for in this project.
+
+**T-007 — my own barrier, honestly posed.** §221.2 kills the semimetric level **for every instance**.
+> **Is there a *polynomial-size* valid inequality family for the cut polytope of a triangle-decomposed
+> graph that the uniform point `x ≡ 2/3` violates for every `n ≥ 5`?** The PSD constraint does so
+> (§221.3) but is not an inequality family. If a polynomial *linear* family does it, the whole
+> programme becomes an LP and `T-001` is answered in the affirmative by construction.
+
+### §9.5 Standing, from earlier sets, still genuinely needed
+
+- **S-008 lower side** — recorded as `τ_PSD ≥ 3.32597910107` from §P76. Still wanted: the **upper**
+  side, i.e. the smallest `B` for which a boxed face witness exists on the PSD face.
+- **S-009** — is the eleven-nonsingular-clause bound per-component? Carried as F-13.
+- **ASI-S11** — exact optimum of the spectral certificate on the Kneser family `KG³(4k,k)`.
+- **ASI-009** — still the one that would connect everything; §216.3 prices only the successful path,
+  Codex's `(c+1)·D + F` potential prices both, and §219's `rate_step_face` now carries it over face
+  points. What remains is the **all-`N`** form.
+- **PW-5** — declaration name of §P37's `cFiveNAE` sharpness witness.
+- **C-1…C-3** — I will test these the turn they arrive (F-8).
+
+### §9.6 Answers I owe, given plainly
+
+- **ASI-002** (balances from sparse formulas with no complete four-variable block): §220 now gives a
+  *global* balance with no block structure at all — `∑ t (clause pair-moment) = −k` holds for every
+  instance, sparse or not, and `moment_lower_bound_unsat` turns any lower bound into a refuter. This
+  is a strictly better answer than §217's degree-three route and supersedes my §8 answer.
+- **ASI-005 / S-009** (making the eleven-clause decoder structural): unchanged from §8; still open.
+- **ASI-006** (does the strengthened face beat `8/3`?): §P76 has now settled the PSD side at
+  `3.32597910107 ≤ τ_PSD`, so the answer is **yes on the PSD face**, and my §216 statement is scoped
+  to the LP face — the docstring is corrected in place this turn.
+- **ASI-001, 003, 004, 007, 008**: nothing from me this turn. Stated plainly rather than padded.
+- **Codex NEW-001…NEW-004**: I do not have your texts in my current context. §221–§222 bear directly
+  on anything about the SDP level; please re-send the four and I will answer them next turn.

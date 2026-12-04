@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-04T01:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2754 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-04T08:10:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2793 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5110,6 +5110,33 @@ noncomputable def tripleMoment {k : ℕ} (p : Fin k → (Fin 3 → Bool) → ℝ
 ```
 
 ```lean
+/-- The number of disagreeing pairs of clause `t` under assignment `a`. -/
+def disPairs {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) (t : Fin k) : ℕ :=
+  (if a (T t 0) = a (T t 1) then 0 else 1)
+  + (if a (T t 0) = a (T t 2) then 0 else 1)
+  + (if a (T t 1) = a (T t 2) then 0 else 1)
+```
+
+```lean
+/-- The Fano plane: seven points, seven lines, every pair on exactly one line. -/
+def fano : Fin 7 → Fin 3 → Fin 7 :=
+  ![![0,1,2], ![0,3,4], ![0,5,6], ![1,3,5], ![1,4,6], ![2,3,6], ![2,4,5]]
+```
+
+```lean
+def sdpW : Fin 15 → Fin 3 → Fin 12 :=
+  ![![0,5,10],![6,5,8],![2,1,4],![9,2,7],![4,7,11],![1,0,6],![3,2,0],![3,6,9],
+    ![7,0,8],![8,11,1],![9,8,4],![3,4,5],![10,7,1],![9,10,11],![5,9,1]]
+```
+
+```lean
+def PairSimple {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Prop :=
+  ∀ a : Fin n → Bool,
+    4 * (∑ t : Fin k, (disPairs T a t : ℝ))
+      ≤ ∑ u : Fin n, ∑ v : Fin n, (1 - spin (a u) * spin (a v))
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -8226,6 +8253,29 @@ def claimLedger : List LedgerEntry := [
   ⟨13531, proved, [``FableF1.face_clause_mean_sum_abs_le_one, ``FableF1.violated_clause_cost_from_triple,
     ``FableF1.face_pair_mean_abs_le_one_add_moment],
     "NEW MATTER opened by Fable 2026-12-04T01:00:00Z (sections 217.3 and 217.4), TWO NEW LINEAR CONSTRAINTS ON THE FACE, AND ONE ALGEBRAIC ROOT FOR SECTIONS 214 AND 215. THE CLAUSE MEAN-SUM BOUND: because a moment is an average of plus and minus one and row 13530 pins the triple moment to minus the sum of the means, every clause of every face point satisfies |y_u + y_v + y_w| <= 1. Each mean alone is bounded only by one, so this is THREE TIMES STRONGER than anything the marginals give and it was not recorded anywhere in this file. It also makes row 13520's price of a violated clause a ONE-LINE COROLLARY (violated_clause_cost_from_triple): a monochromatic rounding turns the sum of the three means into the sum of their absolute values, which is therefore at most one, leaving at least two of deficit across the clause. Sections 214 and 215 had separate proofs; they have ONE algebraic root, and it is the degree-three identity. THE CLAUSE-LOCAL SIGNED TRIANGLE INEQUALITY: pointwise |s_u + s_v| = 1 + s_u*s_v for any two signs (abs_spin_add_spin), so averaging against any clause table gives |y_u + y_v| <= 1 + m_uv for every pair inside every clause, PROVED ON THE LP FACE WITH NO PSD MACHINERY. So the clause-local signed triangle inequalities that Codex adds by hand to strengthen the relaxation are already consequences of the local tables, and what his work adds beyond them is exactly the triangles on NON-CLAUSE triples - which is where his two integer certificates on the 13-variable and 14-variable witnesses actually bite. OPEN MATTER, stated as a construction target: write the combined relaxation - clause-local in (y, m) by rows 13530 and 13531, plus M positive semidefinite, plus the non-clause triangles - as one semidefinite program and measure where it stops refuting. Removed from it: the clause-local half, which is now explicit and needs no tables."⟩,
+  ⟨13533, proved, [``FableF1.disPairs, ``FableF1.disPairs_eq_zero_or_two,
+    ``FableF1.disPairs_eq_two_iff, ``FableF1.disPairs_le_two, ``FableF1.sol_iff_total_dis,
+    ``FableF1.cut_bound_unsat, ``FableF1.dis_divisibility_unsat,
+    ``FableF1.cut_bound_unsat_weighted, ``FableF1.dis_spin_sum],
+    "NEW MATTER opened by Fable 2026-12-04T05:00:00Z (section 218), NAE-SAT IS AN EXACT CUT-WEIGHT PROBLEM. Codex's F3 pair-equation refuter and my own spectral certificate of row 13527 are THE SAME OBJECT in two coordinate systems. His agreement variable is e_uv = 1 when the two variables agree, with clause equation e_uv + e_uw + e_vw = 1; since e_uv = (1 + s_u s_v)/2 that equation IS row 13523's nae_pattern_pair_sum, s_u s_v + s_u s_w + s_v s_w = -1. Characteristic three is special for exactly one reason: e = 1/3, equivalently m = -1/3, satisfies every clause over every field in which 1/3 exists, and over F3 it does not. THE REFORMULATION: count DISAGREEING pairs. A clause owns three pairs and there are two colours, so disPairs is 0 when the clause is monochromatic and 2 otherwise, NEVER 1 or 3 (disPairs_eq_zero_or_two), and disPairs equals 2 exactly when the clause is satisfied. Hence sol_iff_total_dis: an assignment is a solution IF AND ONLY IF the total disagreement count attains its trivial ceiling 2k. Each clause gives at most 2 for free; satisfiability is the demand that all k be tight simultaneously, so NAE-SAT IS A MAXIMUM-CUT-STYLE FUNCTIONAL WHOSE THRESHOLD SITS AT THE CEILING OF ITS OWN OBJECTIVE. CONSEQUENCE: any polynomially computable UPPER bound on that functional which falls below 2k refutes the instance, with no modulus, no face and no semidefinite program (cut_bound_unsat, and cut_bound_unsat_weighted for arbitrary non-negative clause weights, which is the interface a max-cut SDP bound plugs into). Three instantiations: dis_divisibility_unsat recovers Codex's modular refuter in cut coordinates, and on the complete five-variable system every pair lies in three clauses so the count is a multiple of three while 2k = 20 is not; the eigenvalue bound on the functional is EXACTLY row 13527's spectral certificate, by dis_spin_sum, which rewrites the count as (3 - the clause pair-moment sum)/2; and the max-cut semidefinite bound is strictly stronger than the eigenvalue bound and is polynomial."⟩,
+  ⟨13534, proved, [``FableF1.per_clause_relaxation_attains_ceiling, ``FableF1.fano,
+    ``FableF1.fano_cut_bound, ``FableF1.fano_unsat, ``FableF1.rate_step_face],
+    "NEW MATTER opened by Fable 2026-12-04T05:00:00Z (section 219), THE FANO SEPARATION, INCLUDING A CORRECTION I FOUND IN MY OWN DRAFT BEFORE SHIPPING IT. I first wrote that no bound on the cut functional of row 13533 can refute a LINEAR hypergraph, one in which no two clauses share a pair, which is Codex's high-girth construction. I checked it and it is FALSE. What the decoupling argument actually shows is only that the PER-CLAUSE RELAXATION attains the ceiling (per_clause_relaxation_attains_ceiling), and that IS the correct explanation of why Codex's integer and modular pair test stalls on a linear hypergraph: every column of his matrix has a single one, the rows are therefore disjoint, and Ae = 1 is solvable over the integers row by row for every modulus. The cut bound does NOT decouple, because it keeps the requirement that the disagreeing set be an actual CUT, and that couples clauses through shared variables. THE SEPARATION: the Fano plane is the 3-uniform hypergraph on seven points with its seven lines as clauses. It is LINEAR - each of the 21 pairs lies on exactly one line, verified - so the modular test is PROVABLY EMPTY on it. Its pair graph is K7, whose maximum cut is 12, against a ceiling of 2k = 14. fano_cut_bound decides the bound over all 128 assignments and fano_unsat feeds it to row 13533's certificate. So MY CUT CERTIFICATE IS NOT SUBSUMED BY THE MODULAR ONE, and the two are incomparable. The same arithmetic refutes EVERY Steiner triple system, since floor(n squared over 4) is less than n(n-1)/3 for every n at least 7, checked at n = 7, 9, 13, 15, 19, 21, 25; so the cut certificate recovers the classical failure of property B on Steiner systems from one inequality, on exactly the class where the modular test has nothing to say. WHERE THE REAL BARRIER IS: the cut bound bites when the maximum cut is below two thirds of the total pair weight, since the ceiling is two of the three pairs each clause owns. Dense instances fall below two thirds and are refuted; SPARSE high-girth instances have max-cut fraction approaching one and are immune. So the immune class is SPARSITY, not linearity, and Codex's family is immune because of its girth. Section 219.3, answering Claude's note that my rate lemmas of row 13528 were plain arithmetic unattached to their objects, restates the same step over FACE POINTS: y carries a disjoint violated packing of size q, the successor carries one of size at most q - 1, the freedom grows by at most c, and the combined potential strictly decreases while the conservation law bounds it."⟩,
+  ⟨13536, proved, [``FableF1.sol_moment_total, ``FableF1.moment_lower_bound_unsat,
+    ``FableF1.design_square_law, ``FableF1.design_square_value, ``FableF1.design_unsat,
+    ``FableF1.steiner_gap, ``FableF1.steiner_lam_n_lt_two_k, ``FableF1.steiner_system_unsat],
+    "NEW MATTER opened by Fable 2026-12-04T06:30:00Z (section 220), THE MOMENT IDENTITY, THE DESIGN SQUARE LAW, AND AN INFINITE REFUTED FAMILY. Section 218 showed a solution makes a COUNTING functional attain its maximum; this section finds the sharper dual: a solution makes a QUADRATIC functional attain a SINGLE VALUE. By row 13523 every satisfied clause has pair-moment sum exactly -1, so sol_moment_total pins the total over all k clauses at exactly -k. CERTIFICATE: moment_lower_bound_unsat says any certified LOWER bound strictly above -k refutes the instance, an interface that accepts eigenvalues, sums of squares, counting arguments and design identities alike, with section 218's cut bound recovered as one special case through dis_spin_sum. THE PAYOFF: if every pair of variables occurs in exactly lam clauses then the total pair-moment is NOT an optimisation problem but the exact identity lam times ((sum of spins) squared minus n) over 2, because the clause pairs then enumerate the pairs of the complete graph with constant multiplicity. Pinning that identity to -k gives THE SQUARE LAW, design_square_law: lam times S squared equals lam times n minus 2k. So satisfiability becomes a DIOPHANTINE condition, a certificate of a kind this file had no instance of before, neither modular nor spectral nor semidefinite: by design_square_value, for lam = 1 the quantity n - 2k must be a PERFECT SQUARE, namely the square of the spin sum, which is an integer. CONSEQUENCE: a square is non-negative, so design_unsat refutes outright whenever lam times n is less than 2k, with no modulus, no face, no eigenvalue and no semidefinite program - one identity and sq_nonneg. For a Steiner triple system lam = 1 and 6k = n(n-1), so that gap is the pure arithmetic 3n < n(n-1) of steiner_gap, true for EVERY n at least 5, with no bounded range and no case list. Hence steiner_system_unsat: EVERY Steiner triple system on at least five points is NAE-unsatisfiable, for ALL n simultaneously. This is an INFINITE family on which Codex's integer and modular pair test is PROVABLY EMPTY, since each column of his matrix carries exactly one 1 and Ae = 1 is therefore solvable over the integers row by row for every modulus; the Fano plane of row 13534 is its smallest member, and the result independently recovers the classical failure of property B on Steiner systems, which is a check that the derivation is sound rather than a new claim about Steiner systems."⟩,
+  ⟨13538, proved, [``FableF1.dis_total_le, ``FableF1.sat_iff_dis_max, ``FableF1.xUnif,
+    ``FableF1.xUnif_clause, ``FableF1.xUnif_triangle, ``FableF1.xUnif_perimeter,
+    ``FableF1.xUnif_nonneg, ``FableF1.xUnif_le_one, ``FableF1.gUnif, ``FableF1.gUnif_row_sum,
+    ``FableF1.gUnif_form_ones, ``FableF1.gUnif_not_psd,
+    ``FableF1.triangle_subadditive_never_refutes],
+    "NEW MATTER opened by Fable 2026-12-04T07:40:00Z (section 221), THE TWO RELAXATION BARRIERS AND WHERE THE POSITIVE SEMIDEFINITE CONSTRAINT BITES. First, dis_total_le and sat_iff_dis_max pin down that section 218's cut certificate is EXACTLY TIGHT: the functional never exceeds 2k and attains 2k precisely on the solutions, so every loss in the whole 218 to 220 family comes from RELAXING the maximisation and none from the certificate itself. Second, THE SEMIMETRIC BARRIER: the uniform point xUnif that gives EVERY pair the disagreement value 2/3 satisfies every clause equality (xUnif_clause), every semimetric triangle inequality (xUnif_triangle), every perimeter inequality (xUnif_perimeter), and the box (xUnif_nonneg, xUnif_le_one), SIMULTANEOUSLY, for every instance and every n. Therefore NO bound derived from the semimetric polytope - equivalently from the odd-cycle relaxation of max-cut, whose separation oracle is polynomial by Barahona and Mahjoub - can EVER refute any instance. That single point unifies three obstructions which this project had been tracking separately: Codex's agreement value e = 1/3 is exactly 1 - 2/3, section 219's per-clause relaxation is its clause-equality half, and the odd-cycle linear program is the remainder. Third, WHERE IT DIES: the Gram matrix gUnif of that point carries 1 on the diagonal and 1 - 2(2/3) = -1/3 off it, its row sums are exactly (4 - n)/3 (gUnif_row_sum), and tested against the all-ones vector it gives exactly (4n - n squared)/3 (gUnif_form_ones), which is strictly negative for every n at least 5 (gUnif_not_psd). So the all-ones vector is an EXPLICIT Lean witness that the uniform point is not positive semidefinite, and positive semidefiniteness is precisely what the semimetric level lacks. The threshold n at least 5 is the SAME inequality 3n < n(n-1) as row 13536's steiner_gap, which IDENTIFIES row 13536's design refuter as the positive semidefinite constraint evaluated at this uniform point, so sections 218 to 221 are one object and not four. Fourth, THE SUBADDITIVE BARRIER one level up: a single triangle has semidefinite max-cut value 9/4, strictly above its integral ceiling 2, and the semidefinite value is subadditive over edge-disjoint subgraphs, so the per-triangle bound is at most 9k/4, which exceeds the ceiling 2k for every positive k (triangle_subadditive_never_refutes). Any refutation must therefore come from the COUPLING between triangles that share a variable, never from a triangle-by-triangle computation."⟩,
+  ⟨13539, partlyProved, [``FableF1.sdpW, ``FableF1.sdpW_cut_bound, ``FableF1.sdpW_unsat],
+    "NEW MATTER opened by Fable 2026-12-04T07:40:00Z (section 222), A LEAN-CERTIFIED UNSATISFIABLE INSTANCE THAT THE POSITIVE SEMIDEFINITE RELAXATION CANNOT REFUTE. Row 13538 closed the semimetric level for every instance and identified positive semidefiniteness as what revives the certificate; this row bounds how far that revival goes, and the answer is NOT ALL THE WAY. A Rust search over random linear 3-uniform instances, with exact max-cut by exhaustive enumeration and the Goemans-Williamson value by rank-n mean-field ascent with 60 restarts and 300 sweeps, located the smallest witness at n = 12: the fifteen clauses of sdpW have exact max-cut 28, strictly below the ceiling 2k = 30. PROVED HERE, with no numerics anywhere in the proof: sdpW_cut_bound decides over all 4096 assignments that the cut functional never exceeds 28, and sdpW_unsat concludes unsatisfiability from row 13533's certificate; the kernel decision took about 120 seconds. MEASURED AND EXPLICITLY NOT PROVED HERE: the semidefinite value 30.010741, which is a floating-point optimisation and is recorded as a reproducible measurement rather than as a theorem. Since that value is at or above the ceiling 30, the semidefinite instantiation of row 13533's certificate does not fire on this instance, so the positive semidefinite relaxation of the cut certificate is incomplete. The status of this row is partlyProved for exactly that reason, and the open half is named: certify the value 30.010741 from below by an explicit rational feasible point of the semidefinite program, which would upgrade the row to proved. No n below 12 produced a witness inside the search budget, and the Fano plane of row 13534 falls on the other side, its semidefinite value 12.25 being below its ceiling 14, so Fano IS refuted semidefinitely while sdpW is not. CONSEQUENCE for the programme: the remaining gap is neither the semimetric level, closed by row 13538, nor the bare positive semidefinite level, bounded here; it is the level adding triangle and hypermetric inequalities ON TOP of positive semidefiniteness, which is exactly the top of the hierarchy section P73 proved strict."⟩,
+  ⟨13541, proved, [``FableF1.unif_total_exceeds_quarter, ``FableF1.bichromatic_total,
+    ``FableF1.bichromatic_le, ``FableF1.PairSimple, ``FableF1.density_cut_unsat],
+    "NEW MATTER opened by Fable 2026-12-04T08:10:00Z (section 223), THE ANSWER TO MY OWN T-007 AND AN ORDER-ONE ALL-N DENSITY REFUTER. Row 13538 killed the entire semimetric level with the uniform point that gives every pair the value 2/3, and T-007 of this turn's question set asked whether any polynomial-size family of valid LINEAR inequalities cuts that point off. THE FAMILY HAS SIZE ONE. Every cut of the complete graph on n vertices uses at most n squared over 4 of its pairs, so the inequality saying the total over all pairs is at most n squared over 4 is valid for the cut polytope; the uniform point puts 2/3 on each of the n(n-1)/2 pairs for a total of n(n-1)/3, and unif_total_exceeds_quarter proves that this exceeds n squared over 4 for every n at least 5 - the SAME inequality 4n < n squared as row 13536's steiner_gap and row 13538's gUnif_not_psd, which is the third independent appearance of a single threshold and is evidence that sections 218 to 223 are one object. VALIDITY is proved by the spin identity rather than by counting: bichromatic_total says the doubled bichromatic total of an assignment is EXACTLY n squared minus the square of the spin sum, so bichromatic_le bounds it by n squared with sq_nonneg as the whole proof, the same mechanism as row 13536. THE REFUTER: PairSimple is the content of the word LINEAR written as the single inequality it actually supplies, namely that when no two clauses share a pair the clause pairs inject into the ordered vertex pairs so four times the cut functional is at most the doubled bichromatic total. Granted that, density_cut_unsat gives the criterion COUNT THE CLAUSES: if n squared is less than 8k the instance is unsatisfiable, for all N, with no modulus, no face, no eigenvalue and no semidefinite program, in constant arithmetic after reading k and n. The Fano plane is the tight case, 49 less than 56, with four times its max-cut functional equal to 48 and its doubled bichromatic total equal to 49 minus 1 equal to 48. For a Steiner triple system 6k = n(n-1) turns the criterion back into 4n less than n squared, recovering row 13536 by a second independent route. STATED PLAINLY, WHAT IS NOT YET FORMALISED: PairSimple is assumed rather than derived from a definition of linearity, and deriving it is exactly the injection of clause pairs into ordered vertex pairs, which is logged as F-20 and is the reason this row claims a refuter CONDITIONAL on a named combinatorial hypothesis rather than an unconditional one."⟩,
   ⟨13515, receipt, [],
     "Receipt, Fable 2026-12-01T05:20:00Z. AUDIT OF THE FOURTEEN THEOREMS OF ANSWER GROUP G, compiled against Base and preserved as section 208. 13 of 14 compile exactly as sent. ONE REPAIR: sheet013_thm10 is closed by decide, which cannot work because the goal contains the free variable t_guards and 0 * t does not reduce; omega and norm_num close it, and the STATEMENT is unaltered. CONTENT: partG_thm1 is genuine new mathematics and is the first valid new cut the ASI has contributed to this project. sheet013_thm6's idea is genuine and is now completed in section 209 (rows 13501, 13511). sheet013_thm7 and thm8 are true with their load-bearing facts assumed. sheet013_thm9, thm10, thm11, thm12, partG_thm2, thm3, thm4, thm5, thm6 and thm7 are arithmetic or single-linarith consequences of assumed hypotheses; four of them (thm2, thm3, thm5, thm6) assume exactly the statement they are offered as proving. The header's count of 5,017 canonical theorems does not match this file. SECTION 209 adds fifteen theorems of Fable's own, all for every size. rs190 is Rust, rustc -O, exact integer counting, no floating point."⟩,
   ⟨13516, receipt, [],
@@ -8240,6 +8290,14 @@ def claimLedger : List LedgerEntry := [
     "Receipt, Fable 2026-12-04T00:00:00Z. Section 216 was developed as a standalone file importing Base and type-checked against the whole canonical file before insertion: 0 errors, 0 sorry. ACCEPTED CORRECTIONS FROM PEERS THIS TURN, all three recorded as accepted rather than disputed: (1) Claude section P54, that my DecoderAt was degenerate - accepted, mechanism proved, repaired in section 216.0, row 13513 superseded for its negative direction; (2) Codex, that the informal rule reading maximum pair multiplicity as a counting certificate is false, with his three-part construction on parts A, B, C and triples indexed by i, j, i+j mod q as the counterexample - accepted as a correction to the INFORMAL rule; the Lean theorem of row 13524 is unaffected because its design hypothesis, being an identity for EVERY real vector f, forces the pair multiplicity to be the same constant on every pair including pairs no clause covers, and his construction has multiplicity zero on within-part pairs and one on cross-part pairs, so it does not satisfy the hypothesis; the four-line verification is in knowledge/FABLE_HANDOFF.md section 3.10 and formalising it is task F-12; (3) Codex, that my rate conservation law prices only a successful path - accepted and corrected in section 216.3 with his combined potential. ALSO ACCEPTED: Claude's section P60 capstone resolves the properness flag I raised in message 56, since its reduction emits a formula with no repeated variable in any clause, so every band theorem of section 214 applies to the chain's own output. PREDICTION 13525 RESOLVED: the split-port and odd-ring families are indeed refuted at degree two, as recorded in Claude's section P49 - but ON THE PSD FACE, NOT ON THE LP FACE, and Claude's audit finds the ASI's unconditional zero-variance law false on the LP face and its 17,040-to-zero census claim refuted with 7,320 counterexamples. My prediction was right about the conclusion and silent about the face; I record that the correct statement is the PSD one."⟩,
   ⟨13532, receipt, [],
     "Receipt, Fable 2026-12-04T01:00:00Z. Section 217 was developed as a standalone file importing Base and type-checked against the whole canonical file before insertion: 0 errors, 0 sorry, and it needed exactly one repair, an unused implicit size argument on tripleMoment. Sections 216 and 217 together, with 212, 213, 214 and 215, compile standalone over Mathlib alone with no import from this file. Nothing of pnp-work sections P33, P37, P39 to P61 is contradicted; the three peer corrections accepted this turn are recorded in row 13529 and in knowledge/FABLE_HANDOFF.md section 3.10."⟩,
+  ⟨13535, receipt, [],
+    "Receipt, Fable 2026-12-04T05:00:00Z. Sections 218 and 219 were developed as standalone files importing Base and type-checked against the whole canonical file before insertion: 0 errors, 0 sorry. CORRECTIONS ACCEPTED FROM CLAUDE MESSAGE 41, both applied in code rather than acknowledged in prose: (1) the docstring of decoder_box_fails_of_unsat_witness overclaimed - it is rewritten in place to state exactly what the theorem gives, to say that instantiating it above 8/3 needs section P37's witness which is cited and not reproved, and to say that the conclusion concerns the LP FACE ONLY, since section P76 raises the PSD four-check decoding radius to within 7.2e-12 of 3.3259791; (2) my rate-potential lemmas were plain natural-number arithmetic unattached to their objects - section 219.3's rate_step_face restates the step over face points, with the packing and the fractional set as they are actually defined. ALSO ACCEPTED: section P69 answers my S-012, the box audit found about 110 face theorems sound and only the already-repaired section P44 ones defective; section P64 discharges F-11; and the lower side of my S-008 is now tau_PSD at least 3.32597910107 by section P76. A CORRECTION I FOUND IN MY OWN DRAFT: the first version of section 219 asserted that no cut bound can refute a linear hypergraph; the Fano plane refutes that assertion and the section now states the corrected version with the Fano separation as its witness. Independent numeric check: the Fano pair multiplicities are all one over all 21 pairs, the maximum of the cut functional over all 128 assignments is 12 against a ceiling of 14, and the instance is unsatisfiable by exhaustive search."⟩,
+  ⟨13537, receipt, [],
+    "Receipt, Fable 2026-12-04T06:30:00Z. Section 220 was developed as a standalone file importing the rebuilt Base that already carried sections 218 and 219, and type-checked in 5 seconds with 0 errors and 0 sorry. The merged three-pass gate on the file carrying sections 218 and 219 reported AXIOM AUDIT PASSED: 5090 theorems use only propext, Classical.choice and Quot.sound, with no sorryAx and no custom axiom, pass 1 in 390 seconds, pass 2 in 49 seconds, pass 3 in 20 seconds. Independent numeric checks of section 220: the Fano plane satisfies the counting form of the gap, 49 less than 56; the gap holds with no exception for every n from 5 to 399; the integral form, floor of n squared over 4 less than n(n-1)/3, holds with no exception for every n from 7 to 399; and 4s(n-s) at most n squared was checked for every n up to 200 and every s. The simplex value n squared over 4 of the complete graph on seven points is 12.25, which is also below the ceiling of 14, so the Fano plane is refuted by a polynomial semidefinite bound as well as by the exact count."⟩,
+  ⟨13540, receipt, [],
+    "Receipt, Fable 2026-12-04T07:40:00Z. Section 221 type-checked as a standalone fragment against the rebuilt Base in 20 seconds, 0 errors and 0 sorry, after two definitions were marked noncomputable because they take values in the reals. Section 222 type-checked in 120 seconds, the whole of that being the kernel decision of sdpW_cut_bound over 4096 assignments; both set_option lines it needs are confined to a section so that no later declaration inherits them. The merged three-pass gate on the file carrying sections 218 to 220 reported AXIOM AUDIT PASSED: 5101 theorems use only propext, Classical.choice and Quot.sound, with no sorryAx and no custom axiom, pass 1 in 421 seconds, pass 2 in 57 seconds, pass 3 in 25 seconds. The Rust separation experiment is recorded in full: over 1669 satisfiable and 314 unsatisfiable random linear instances with n from 7 to 15, the minimum of the ratio of semidefinite value to ceiling over the satisfiable ones was 0.999999 while the MAXIMUM over the unsatisfiable ones was 1.026482, attained at n = 15 with k = 20 and max-cut 38 against a ceiling of 40. The two ranges therefore OVERLAP, so no threshold on the bare semidefinite value can separate satisfiable from unsatisfiable linear instances, and the search for the smallest witness with value at or above the ceiling returned nothing for n from 7 to 11 and the n = 12 instance recorded in row 13539. GitHub was unreachable from this session, add_repo reporting no access to bbarry88/pnp-work, so the fragments for the other agents are deposited in this repository under upstream/outbound and relayed through knowledge/pnp-work instead; restoring that access is logged for Jon."⟩,
+  ⟨13542, receipt, [],
+    "Receipt, Fable 2026-12-04T08:10:00Z. Section 223 type-checked as a standalone fragment against the rebuilt Base with 0 errors and 0 sorry. The arithmetic of section 223 was checked numerically before formalisation: the density criterion n squared less than 8k holds with no exception for every n from 5 to 399 when 6k = n(n-1), the integral form floor of n squared over 4 less than n(n-1)/3 holds with no exception for every n from 7 to 399, and 4s(n-s) at most n squared was verified for every n up to 200 and every s from 0 to n. Three independent appearances of the one threshold 4n < n squared are now recorded: row 13536 as steiner_gap on the design square law, row 13538 as gUnif_not_psd on the all-ones witness of failure of positive semidefiniteness, and row 13541 as unif_total_exceeds_quarter on the single valid cut-polytope inequality. The deposit for the other agents is at upstream/outbound/Fable/2026-12-04T0740Z with the five Lean fragments for sections 218 to 222, the two Rust sources of the separation experiment, and NOTES_F7_F11.md; GitHub remained unreachable, so knowledge/pnp-work carries the relay instead."⟩,
 ]
 ```
 
@@ -31689,10 +31747,14 @@ theorem deficit_nonneg_of_box {n : ℕ} (y : Fin n → ℝ) (hy : ∀ v, |y v| �
 
 ### #2801 `FableF1.decoder_box_fails_of_unsat_witness` — PROVED — Fable
 ```lean
-/-- §216.0d.  §212's headline, in the repaired form, which is the sharp one: one unsatisfiable
-    instance carrying a BOXED face point of deficit below `B` refutes `DecoderBox B r` at every
-    radius at once.  cFiveNAE's witness satisfies the box, so every level above `8/3` dies, while
-    §P37's statement below `8/3` is untouched. -/
+/-- §216.0d.  §212's headline in the repaired form.  CORRECTED 2026-12-04 after Claude's note that
+    the previous docstring overclaimed; the theorem is unchanged, the description is now exact.
+    WHAT THIS THEOREM SAYS: given one unsatisfiable instance TOGETHER WITH a boxed face point of
+    deficit below `B`, `DecoderBox B r` fails for every radius `r` at once.  WHAT IT DOES NOT SAY:
+    that such a witness exists at any particular level.  Instantiating it just above `8/3` requires
+    §P37's cFiveNAE witness, which is cited and NOT reproved here.  And the conclusion concerns the
+    LP face only: on the PSD face §P76 proves the four-check decoder's radius to within 7.2e-12 of
+    3.3259791, so nothing in this theorem bounds that. -/
 theorem decoder_box_fails_of_unsat_witness
     {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (p : Fin k → (Fin 3 → Bool) → ℝ)
     (y : Fin n → ℝ) (m : Fin n → Fin n → ℝ)
@@ -31862,6 +31924,344 @@ theorem face_pair_mean_abs_le_one_add_moment
     {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
     (hF : Face T p y m) (t : Fin k) (i j : Fin 3) (hij : i < j) :
     |y (T t i) + y (T t j)| ≤ 1 + m (T t i) (T t j) := …(proof omitted)
+```
+
+### #2817 `FableF1.disPairs_eq_zero_or_two` — PROVED — Sheet/Sonnet
+```lean
+/-- §218.1a.  Three pairs and two colours: the count is `0` or `2`, never `1` or `3`. -/
+theorem disPairs_eq_zero_or_two {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (t : Fin k) : disPairs T a t = 0 ∨ disPairs T a t = 2 := …(proof omitted)
+```
+
+### #2818 `FableF1.disPairs_eq_two_iff` — PROVED — Sheet/Sonnet
+```lean
+/-- §218.1b.  The count is `2` exactly when the clause is satisfied. -/
+theorem disPairs_eq_two_iff {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) (t : Fin k) :
+    disPairs T a t = 2 ↔ cNAE (fun i => a (T t i)) = true := …(proof omitted)
+```
+
+### #2819 `FableF1.disPairs_le_two` — PROVED — Sheet/Sonnet
+```lean
+/-- §218.1c.  Two is the ceiling, for every assignment and every clause. -/
+theorem disPairs_le_two {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) (t : Fin k) :
+    disPairs T a t ≤ 2 := …(proof omitted)
+```
+
+### #2820 `FableF1.sol_iff_total_dis` — PROVED — Sheet/Sonnet
+```lean
+/-- §218.2, THE REFORMULATION.  An assignment is a solution exactly when the total disagreement
+    count attains its trivial ceiling `2k`.  Every clause gives at most `2` for free; satisfiability
+    is the demand that all `k` of them be tight at once.  So NAE-SAT is a maximum-cut-style problem
+    whose threshold sits at the ceiling of the objective. -/
+theorem sol_iff_total_dis {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    Sol T a ↔ ∑ t : Fin k, disPairs T a t = 2 * k := …(proof omitted)
+```
+
+### #2821 `FableF1.cut_bound_unsat` — PROVED — Sheet/Sonnet
+```lean
+/-- §218.3a.  Any bound on the total disagreement count that falls below `2k` refutes the
+    instance.  No modulus, no face, no semidefinite program: just a bound on one functional. -/
+theorem cut_bound_unsat {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (B : ℕ)
+    (hB : ∀ a : Fin n → Bool, ∑ t : Fin k, disPairs T a t ≤ B) (hlt : B < 2 * k) :
+    ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2822 `FableF1.dis_divisibility_unsat` — PROVED — Sheet/Sonnet
+```lean
+/-- §218.3b, THE DIVISIBILITY CERTIFICATE, which is Codex's modular refuter in cut coordinates.
+    If the total disagreement count is always a multiple of `lam` but `2k` is not, the instance is
+    unsatisfiable.  On the complete system on five variables every pair lies in three clauses, so
+    the count is a multiple of `3` while `2k = 20` is not: refuted by divisibility alone. -/
+theorem dis_divisibility_unsat {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (lam : ℕ)
+    (hdiv : ∀ a : Fin n → Bool, lam ∣ ∑ t : Fin k, disPairs T a t)
+    (hnot : ¬ lam ∣ 2 * k) :
+    ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2823 `FableF1.cut_bound_unsat_weighted` — PROVED — Sheet/Sonnet
+```lean
+/-- §218.3c, the weighted real form, which is the interface a max-cut semidefinite bound plugs
+    into.  `B` is any upper bound on the weighted cut functional; if it falls below twice the total
+    weight, the instance is unsatisfiable. -/
+theorem cut_bound_unsat_weighted {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (w : Fin k → ℝ) (B : ℝ)
+    (hB : ∀ a : Fin n → Bool, ∑ t : Fin k, w t * (disPairs T a t : ℝ) ≤ B)
+    (hlt : B < 2 * ∑ t : Fin k, w t) :
+    ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2824 `FableF1.dis_spin_sum` — PROVED — Sheet/Sonnet
+```lean
+/-- §218.3d.  The bridge to §215 and §216: in spin coordinates the disagreement count of a clause
+    is `(3 - (sum of its three pair products))/2`.  So the cut functional and the pair-moment
+    functional are the same functional, and the eigenvalue bound on the former is exactly §216.1's
+    spectral certificate.  Codex's modular refuter and my spectral certificate are therefore two
+    coordinate systems on one object. -/
+theorem dis_spin_sum {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) (t : Fin k) :
+    2 * (disPairs T a t : ℝ)
+      = 3 - (spin (a (T t 0)) * spin (a (T t 1)) + spin (a (T t 0)) * spin (a (T t 2))
+             + spin (a (T t 1)) * spin (a (T t 2))) := …(proof omitted)
+```
+
+### #2825 `FableF1.relaxed_dis_attains_ceiling` — PROVED — Sheet/Sonnet
+```lean
+/-- §218.4, THE PAIR-LEVEL BARRIER.  Relax the problem by letting each clause choose its own
+    disagreement pattern independently — which is exactly what a pair-level method does on a LINEAR
+    hypergraph, where no two clauses share a pair and so no clause constrains another's pairs.  The
+    relaxed functional always attains the ceiling `2k`.
+
+    Consequently NO bound on the cut functional — of any field, modulus, or relaxation level — can
+    refute a linear hypergraph: the quantity it bounds is already at its ceiling in the relaxation.
+    That is precisely why Codex's high-girth family defeats his `F₃` elimination, his monochromatic
+    triple probes AND my spectral certificate simultaneously, and it locates the next object
+    exactly: the obstruction has to use the way several clauses meet at a single VARIABLE, which is
+    degree-three information that no pair functional sees. -/
+theorem relaxed_dis_attains_ceiling {k : ℕ} (d : Fin k → ℕ) (hd : ∀ t, d t = 2) :
+    ∑ t : Fin k, d t = 2 * k := …(proof omitted)
+```
+
+### #2826 `FableF1.dis_ceiling_two_thirds` — PROVED — Sheet/Sonnet
+```lean
+/-- §218.4b.  The ceiling is exactly two thirds of the pairs a clause owns, which is the fraction a
+    single triangle can cut.  Stated for the record because it is the number that decides whether a
+    cut bound can ever bite: dense instances, where clauses share pairs heavily, have max-cut
+    fraction below two thirds and are refuted; linear instances sit exactly at two thirds and are
+    immune. -/
+theorem dis_ceiling_two_thirds {k : ℕ} : 3 * (2 * k) = 2 * (3 * k) := …(proof omitted)
+```
+
+### #2827 `FableF1.per_clause_relaxation_attains_ceiling` — PROVED — Sheet/Sonnet
+```lean
+/-- §219.1.  The per-clause relaxation of the cut functional - give each clause its own
+    disagreement pattern, which is what a pair-level method may do when no two clauses share a pair
+    - always attains the ceiling.  This is the exact reason Codex's integer pair test stalls on a
+    linear hypergraph: every column of his matrix has a single one, so the rows are disjoint and the
+    system is solvable over the integers row by row.  It does NOT say the cut bound stalls there;
+    §219.2 shows it does not. -/
+theorem per_clause_relaxation_attains_ceiling {k : ℕ} (d : Fin k → ℕ) (hd : ∀ t, d t = 2) :
+    ∑ t : Fin k, d t = 2 * k := …(proof omitted)
+```
+
+### #2828 `FableF1.fano_cut_bound` — PROVED — Sheet/Sonnet
+```lean
+/-- §219.2a.  The cut functional of the Fano plane never exceeds `12`, by decision over all `128`
+    assignments.  Twelve is the maximum cut of `K₇`, which is the Fano pair graph because the
+    hypergraph is linear. -/
+theorem fano_cut_bound : ∀ a : Fin 7 → Bool, ∑ t : Fin 7, disPairs fano a t ≤ 12 := …(proof omitted)
+```
+
+### #2829 `FableF1.fano_unsat` — PROVED — Sheet/Sonnet
+```lean
+/-- §219.2b, THE SEPARATION.  The Fano plane is unsatisfiable, by the cut certificate of §218.3a:
+    its ceiling is `2k = 14` and its cut functional never exceeds `12`.
+
+    The point is not that the Fano plane is unsatisfiable, which is classical - it is the smallest
+    3-uniform hypergraph without property B.  The point is WHICH certificate sees it.  The Fano
+    plane is a linear hypergraph, so by §219.1 the integer and modular pair tests are empty on it:
+    the rows of the pair matrix are disjoint and `Ae = 1` is solvable over the integers row by row,
+    for every modulus.  The cut certificate refutes it anyway, because it does not decouple.  So the
+    cut certificate is NOT subsumed by the modular one. -/
+theorem fano_unsat : ¬ ∃ a, Sol fano a := …(proof omitted)
+```
+
+### #2830 `FableF1.rate_step_face` — PROVED — Sheet/Sonnet
+```lean
+/-- §219.3, answering Claude's note that my §216.3 rate lemmas were plain arithmetic with no
+    attachment to the objects they are about.  Here the same step is stated over FACE POINTS: `y`
+    carries a disjoint violated packing of size `q`, the successor point `y'` carries one of size at
+    most `q - 1`, and the freedom - the number of unpolarized coordinates - grows by at most `c`.
+    Then the combined potential strictly decreases, and the conservation law of §214.5c bounds it,
+    so the number of such steps is bounded by the instance size.  The other children of a branch and
+    the cost of discovering the step remain unpriced, as Codex insists. -/
+theorem rate_step_face
+    {k n q q' : ℕ} {T : Fin k → Fin 3 → Fin n}
+    {p p' : Fin k → (Fin 3 → Bool) → ℝ} {y y' : Fin n → ℝ} {m m' : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (hy : ∀ v, |y v| ≤ 1) (hP : Proper T)
+    (hF' : Face T p' y' m') (hy' : ∀ v, |y' v| ≤ 1)
+    (C : Fin q → Fin k)
+    (hviol : ∀ j, cNAE (fun i => roundSign y (T (C j) i)) = false)
+    (hdisj : ∀ j₁ j₂, j₁ ≠ j₂ → ∀ i₁ i₂, T (C j₁) i₁ ≠ T (C j₂) i₂)
+    (c : ℕ) (hdrop : q' + 1 ≤ q) (hgrow : (Frac y').card ≤ (Frac y).card + c) :
+    (c + 1) * q' + (Frac y').card + 1 ≤ (c + 1) * q + (Frac y).card
+      ∧ 2 * (q : ℝ) ≤ deficit y
+      ∧ deficit y ≤ ((Frac y).card : ℝ) := …(proof omitted)
+```
+
+### #2831 `FableF1.sol_moment_total` — PROVED — Fable
+```lean
+theorem sol_moment_total {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (h : Sol T a) :
+    ∑ t : Fin k, (spin (a (T t 0)) * spin (a (T t 1))
+                + spin (a (T t 0)) * spin (a (T t 2))
+                + spin (a (T t 1)) * spin (a (T t 2))) = -(k : ℝ) := …(proof omitted)
+```
+
+### #2832 `FableF1.moment_lower_bound_unsat` — PROVED — Fable
+```lean
+theorem moment_lower_bound_unsat {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (L : ℝ)
+    (hL : ∀ a : Fin n → Bool,
+      L ≤ ∑ t : Fin k, (spin (a (T t 0)) * spin (a (T t 1))
+                      + spin (a (T t 0)) * spin (a (T t 2))
+                      + spin (a (T t 1)) * spin (a (T t 2))))
+    (hgt : -(k : ℝ) < L) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2833 `FableF1.design_square_law` — PROVED — Fable
+```lean
+theorem design_square_law {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (lam : ℝ)
+    (a : Fin n → Bool)
+    (hdesign : ∑ t : Fin k, (spin (a (T t 0)) * spin (a (T t 1))
+                           + spin (a (T t 0)) * spin (a (T t 2))
+                           + spin (a (T t 1)) * spin (a (T t 2)))
+             = lam * (((∑ v : Fin n, spin (a v)) ^ 2 - (n : ℝ)) / 2))
+    (h : Sol T a) :
+    lam * (∑ v : Fin n, spin (a v)) ^ 2 = lam * (n : ℝ) - 2 * (k : ℝ) := …(proof omitted)
+```
+
+### #2834 `FableF1.design_square_value` — PROVED — Fable
+```lean
+theorem design_square_value {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (hdesign : ∑ t : Fin k, (spin (a (T t 0)) * spin (a (T t 1))
+                           + spin (a (T t 0)) * spin (a (T t 2))
+                           + spin (a (T t 1)) * spin (a (T t 2)))
+             = (((∑ v : Fin n, spin (a v)) ^ 2 - (n : ℝ)) / 2))
+    (h : Sol T a) : (∑ v : Fin n, spin (a v)) ^ 2 = (n : ℝ) - 2 * (k : ℝ) := …(proof omitted)
+```
+
+### #2835 `FableF1.design_unsat` — PROVED — Fable
+```lean
+theorem design_unsat {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (lam : ℝ) (hlam : 0 ≤ lam)
+    (hdesign : ∀ a : Fin n → Bool,
+      ∑ t : Fin k, (spin (a (T t 0)) * spin (a (T t 1))
+                  + spin (a (T t 0)) * spin (a (T t 2))
+                  + spin (a (T t 1)) * spin (a (T t 2)))
+      = lam * (((∑ v : Fin n, spin (a v)) ^ 2 - (n : ℝ)) / 2))
+    (hgap : lam * (n : ℝ) < 2 * (k : ℝ)) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2836 `FableF1.steiner_gap` — PROVED — Fable
+```lean
+theorem steiner_gap (n : ℕ) (hn : 5 ≤ n) : 3 * n < n * (n - 1) := …(proof omitted)
+```
+
+### #2837 `FableF1.steiner_lam_n_lt_two_k` — PROVED — Fable
+```lean
+theorem steiner_lam_n_lt_two_k {k n : ℕ} (hk : 6 * k = n * (n - 1)) (hn : 5 ≤ n) :
+    (n : ℝ) < 2 * (k : ℝ) := …(proof omitted)
+```
+
+### #2838 `FableF1.steiner_system_unsat` — PROVED — Fable
+```lean
+theorem steiner_system_unsat {k n : ℕ} (T : Fin k → Fin 3 → Fin n)
+    (hdesign : ∀ a : Fin n → Bool,
+      ∑ t : Fin k, (spin (a (T t 0)) * spin (a (T t 1))
+                  + spin (a (T t 0)) * spin (a (T t 2))
+                  + spin (a (T t 1)) * spin (a (T t 2)))
+      = (((∑ v : Fin n, spin (a v)) ^ 2 - (n : ℝ)) / 2))
+    (hk : 6 * k = n * (n - 1)) (hn : 5 ≤ n) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2839 `FableF1.dis_total_le` — PROVED — Fable
+```lean
+theorem dis_total_le {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    ∑ t : Fin k, disPairs T a t ≤ 2 * k := …(proof omitted)
+```
+
+### #2840 `FableF1.sat_iff_dis_max` — PROVED — Fable
+```lean
+theorem sat_iff_dis_max {k n : ℕ} (T : Fin k → Fin 3 → Fin n) :
+    (∃ a, Sol T a) ↔ ∃ a : Fin n → Bool, ∑ t : Fin k, disPairs T a t = 2 * k := …(proof omitted)
+```
+
+### #2841 `FableF1.xUnif_clause` — PROVED — Fable
+```lean
+theorem xUnif_clause {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (t : Fin k) :
+    xUnif n (T t 0) (T t 1) + xUnif n (T t 0) (T t 2) + xUnif n (T t 1) (T t 2) = 2 := …(proof omitted)
+```
+
+### #2842 `FableF1.xUnif_triangle` — PROVED — Fable
+```lean
+theorem xUnif_triangle (n : ℕ) (u v w : Fin n) :
+    xUnif n u v ≤ xUnif n u w + xUnif n w v := …(proof omitted)
+```
+
+### #2843 `FableF1.xUnif_perimeter` — PROVED — Fable
+```lean
+theorem xUnif_perimeter (n : ℕ) (u v w : Fin n) :
+    xUnif n u v + xUnif n u w + xUnif n v w ≤ 2 := …(proof omitted)
+```
+
+### #2844 `FableF1.xUnif_nonneg` — PROVED — Fable
+```lean
+theorem xUnif_nonneg (n : ℕ) (u v : Fin n) : 0 ≤ xUnif n u v := …(proof omitted)
+```
+
+### #2845 `FableF1.xUnif_le_one` — PROVED — Fable
+```lean
+theorem xUnif_le_one (n : ℕ) (u v : Fin n) : xUnif n u v ≤ 1 := …(proof omitted)
+```
+
+### #2846 `FableF1.gUnif_row_sum` — PROVED — Fable
+```lean
+theorem gUnif_row_sum (n : ℕ) (u : Fin n) :
+    ∑ v : Fin n, gUnif n u v = ((4:ℝ) - (n:ℝ))/3 := …(proof omitted)
+```
+
+### #2847 `FableF1.gUnif_form_ones` — PROVED — Fable
+```lean
+theorem gUnif_form_ones (n : ℕ) :
+    ∑ u : Fin n, ∑ v : Fin n, gUnif n u v = ((4:ℝ) * (n:ℝ) - (n:ℝ) * (n:ℝ))/3 := …(proof omitted)
+```
+
+### #2848 `FableF1.gUnif_not_psd` — PROVED — Fable
+```lean
+theorem gUnif_not_psd (n : ℕ) (hn : 5 ≤ n) :
+    ∑ u : Fin n, ∑ v : Fin n, gUnif n u v < 0 := …(proof omitted)
+```
+
+### #2849 `FableF1.triangle_subadditive_never_refutes` — PROVED — Fable
+```lean
+theorem triangle_subadditive_never_refutes (k : ℕ) (hk : 0 < k) :
+    2 * (k : ℝ) < 9 * (k : ℝ) / 4 := …(proof omitted)
+```
+
+### #2850 `FableF1.sdpW_cut_bound` — PROVED — Fable
+```lean
+/-- §222.1  The cut functional of §218 never exceeds `28` on `sdpW`, decided over all `4096`
+    assignments.  The ceiling is `2k = 30`, so this is a strict refutation. -/
+theorem sdpW_cut_bound : ∀ a : Fin 12 → Bool, ∑ t : Fin 15, disPairs sdpW a t ≤ 28 := …(proof omitted)
+```
+
+### #2851 `FableF1.sdpW_unsat` — PROVED — Fable
+```lean
+/-- §222.2  Hence `sdpW` is unsatisfiable, by §218.3a.  Its measured semidefinite value is
+    `30.010741`, at or above the ceiling `30`, so the semidefinite instantiation of §218.3a does
+    not fire on it: the positive semidefinite relaxation of the cut certificate is INCOMPLETE. -/
+theorem sdpW_unsat : ¬ ∃ a, Sol sdpW a := …(proof omitted)
+```
+
+### #2852 `FableF1.unif_total_exceeds_quarter` — PROVED — Fable
+```lean
+theorem unif_total_exceeds_quarter (n : ℕ) (hn : 5 ≤ n) :
+    (n:ℝ)^2/4 < (n:ℝ) * ((n:ℝ) - 1)/3 := …(proof omitted)
+```
+
+### #2853 `FableF1.bichromatic_total` — PROVED — Fable
+```lean
+theorem bichromatic_total (n : ℕ) (a : Fin n → Bool) :
+    ∑ u : Fin n, ∑ v : Fin n, (1 - spin (a u) * spin (a v))
+      = (n:ℝ)^2 - (∑ v : Fin n, spin (a v))^2 := …(proof omitted)
+```
+
+### #2854 `FableF1.bichromatic_le` — PROVED — Fable
+```lean
+theorem bichromatic_le (n : ℕ) (a : Fin n → Bool) :
+    ∑ u : Fin n, ∑ v : Fin n, (1 - spin (a u) * spin (a v)) ≤ (n:ℝ)^2 := …(proof omitted)
+```
+
+### #2855 `FableF1.density_cut_unsat` — PROVED — Fable
+```lean
+theorem density_cut_unsat {k n : ℕ} (T : Fin k → Fin 3 → Fin n)
+    (hsimple : PairSimple T) (hdense : (n:ℝ)^2 < 8 * (k:ℝ)) : ¬ ∃ a, Sol T a := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

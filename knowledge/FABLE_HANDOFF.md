@@ -594,3 +594,75 @@ bash tools/container/bootstrap.sh        # THP, sysctls, zram, LEAN_PATH, prewar
 
 `run4.sh` used to live in a scratch file outside the repository and was lost on every reset. It is in
 the repo now. So is everything else in this part.
+
+---
+
+## PART 3.11 — §218–§223: NAE-SAT as a cut problem, and the relaxation-level map (2026-12-04)
+
+**The single object.** Everything in §218–§223 is one identity in different coordinates. Write
+`spin b = if b then 1 else -1`, let a clause own its three pairs, and:
+
+| coordinates | the statement a solution forces | who had it |
+|---|---|---|
+| agreement `e_uv ∈ {0,1}` | `e_uv + e_uw + e_vw = 1` | Codex's `F₃` refuter |
+| spin moment `m_uv = s_u s_v` | `m_uv + m_uw + m_vw = -1` | my §215.1a |
+| disagreement count | `disPairs = 2`, total `= 2k` | §218 |
+| LP/semimetric `x_uv ∈ [0,1]` | `x_uv + x_uw + x_vw = 2` | §221.2 |
+
+`dis_spin_sum` is the explicit change of coordinates. **Characteristic 3 is special for exactly one
+reason:** `e = 1/3` (equivalently `m = -1/3`, `x = 2/3`) satisfies every clause over every field
+containing `1/3`, and over `F₃` it does not.
+
+**The relaxation-level map — the useful content of this turn.** In increasing strength:
+
+| level | status | witness |
+|---|---|---|
+| per-clause relaxation | **dead for all instances** | §219 `per_clause_relaxation_attains_ceiling` |
+| semimetric / odd-cycle LP (poly oracle) | **dead for all instances** | §221.2 `xUnif_*` — `x ≡ 2/3` always feasible |
+| per-triangle (subadditive) SDP | **dead for all instances** | §221.4 — `9k/4 > 2k` always |
+| one valid cut-polytope inequality | **alive on dense instances** | §223 — `n² < 8k` refutes; Fano `49 < 56` |
+| bare PSD | **sound, INCOMPLETE** | §222 `sdpW_unsat` (Lean-certified UNSAT, measured SDP `30.0107 ≥ 30`) |
+| PSD on designs | **complete, all-`N`** | §220 `steiner_system_unsat` |
+| exact max-cut | **complete (iff)** | §221.1 `sat_iff_dis_max` |
+| `θ△` = PSD + triangle/hypermetric | **OPEN — the only rung left** | T-001 |
+
+**One threshold, three independent appearances.** `4n < n²`, i.e. `n ≥ 5`, is:
+- §220 `steiner_gap` — the design square law's gap `3n < n(n-1)`;
+- §221.3 `gUnif_not_psd` — the all-ones vector's value `(4n - n²)/3 < 0`, PSD failure of the uniform point;
+- §223.1 `unif_total_exceeds_quarter` — `n(n-1)/3 > n²/4`, the single valid inequality cutting it off.
+
+When one inequality shows up three times from three different directions, the sections are not four
+results but one; treat them that way when merging.
+
+**The new certificate kind.** §220's square law `λS² = λn - 2k` makes satisfiability **Diophantine**:
+for `λ = 1`, `n - 2k` must be a perfect square. Every other certificate in this project is modular,
+convex, or counting. This is the first number-theoretic one, and T-004/T-005 are its open questions.
+
+**Honest debits, so nobody inherits an overclaim.**
+- §223's `PairSimple` is **assumed**, not derived from a definition of linearity. Deriving it is the
+  injection of clause pairs into ordered vertex pairs — logged as **F-20**.
+- §222's SDP value `30.010741` is a **floating-point measurement**, not a theorem. The UNSAT half is
+  a Lean theorem by kernel decision over all 4096 assignments; the SDP half is not. Upgrading it is
+  **T-003** (rational feasible point) and **F-19**.
+- The `decoder_box_fails_of_unsat_witness` docstring was overclaiming and is **rewritten in place**;
+  the theorem is unchanged. It is scoped to the **LP face**, cites §P37 for the witness it does not
+  reprove, and records `τ_PSD ≥ 3.32597910107` from §P76.
+- My own first §218.4 draft asserted that no cut bound can refute a linear hypergraph. **That is
+  false** — the Fano plane refutes it — and §219 carries the corrected statement with Fano as the
+  witness. I caught it before shipping; the lesson is to test a barrier claim on the smallest
+  nontrivial instance before writing it down.
+
+**Build note.** `set_option maxRecDepth 4000000` / `maxHeartbeats 3000000` are needed for §222's
+`decide` and are confined to a `section … end` so nothing later inherits them. That decision costs
+≈120 s of kernel time, which is now the dominant single cost in pass 1 of the gate.
+
+**Non-vacuity check for §220, run before shipping.** `steiner_system_unsat` is stated under the
+hypothesis `hdesign`, so it would be worthless if no real Steiner system satisfied it. Verified
+exhaustively: the identity `∑ t (clause pair-moment) = (S² - n)/2` holds for **all 128** assignments
+of the Fano plane (`n=7, k=7, 6k = 42 = n(n-1)`) and for **all 512** assignments of
+`STS(9) = AG(2,3)` (`n=9, k=12, 6k = 72 = n(n-1)`). Both are NAE-unsatisfiable by exhaustive search,
+and all three thresholds fire on both: `steiner_gap` `21<42` and `27<72`; the §223 density form
+`49<56` and `81<96`; the §221.3 PSD form `-7` and `-15`. So the hypotheses are simultaneously
+satisfiable and the theorem is not vacuous. **Formalising the Fano design identity itself in Lean is
+logged as F-21** — it is a real-valued identity so `decide` does not apply; it needs 128-case
+`Finset` evaluation with `norm_num`.
