@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-03T10:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2734 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-04T01:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2754 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5081,6 +5081,35 @@ noncomputable def Frac {n : ℕ} (y : Fin n → ℝ) : Finset (Fin n) :=
 ```
 
 ```lean
+/-- The variables that occur in some clause. -/
+def Occurs {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (v : Fin n) : Prop := ∃ t i, T t i = v
+```
+
+```lean
+/-- The decoder statement of §212, REPAIRED with the box constraint that `Face` alone does not
+    supply.  This is the form §P37 proves at `B = 8/3`, `r = 1`. -/
+def DecoderBox (B : ℝ) (r : ℕ) : Prop :=
+  ∀ (k n : ℕ) (T : Fin k → Fin 3 → Fin n) (p : Fin k → (Fin 3 → Bool) → ℝ)
+    (y : Fin n → ℝ) (m : Fin n → Fin n → ℝ),
+    Face T p y m → (∀ v, |y v| ≤ 1) → deficit y < B →
+      ∃ a, Sol T a ∧ Flips (roundSign y) a ≤ r
+```
+
+```lean
+/-- The complete NAE system on five variables: all ten triples.  This is the project's canonical
+    hard core and §P37's own sharpness witness. -/
+def cFive : Fin 10 → Fin 3 → Fin 5 :=
+  ![![0,1,2], ![0,1,3], ![0,1,4], ![0,2,3], ![0,2,4],
+    ![0,3,4], ![1,2,3], ![1,2,4], ![1,3,4], ![2,3,4]]
+```
+
+```lean
+/-- The triple moment of a clause table. -/
+noncomputable def tripleMoment {k : ℕ} (p : Fin k → (Fin 3 → Bool) → ℝ) (t : Fin k) : ℝ :=
+  ∑ b : Fin 3 → Bool, p t b * (spin (b 0) * spin (b 1) * spin (b 2))
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -8180,6 +8209,23 @@ def claimLedger : List LedgerEntry := [
     ``FableF1.design_identity, ``FableF1.design_counting_unsat,
     ``FableF1.counting_certificate_unsat],
     "NEW MATTER opened by Fable 2026-12-03T10:30:00Z (sections 215.3 and 215.4), MOMENT PROPAGATION AND THE COUNTING CERTIFICATE. MOMENT PROPAGATION: if one pair of a clause is perfectly correlated then BOTH other pairs are perfectly anti-correlated (tight_pair_forces_anti), and no clause can have two perfectly correlated pairs (at_most_one_tight_pair). So a forced equality inside a clause propagates two disequalities with no case analysis and no search - the cheap half of what section P42's two census rules obtain by enumeration, now available as an algebraic step. THE COUNTING CERTIFICATE: for a NAE system whose incidence counts are balanced - every variable in d clauses and every pair of variables in lam clauses, which is the design_identity hypothesis - design_counting_unsat proves that k < (d - lam) * n forces UNSATISFIABILITY. The proof is one line of arithmetic: a solution makes every clause square equal 1, so the clause squares sum to k, while the design identity makes them sum to (d - lam) * n plus a non-negative square. THE COMPLETE NAE SYSTEM ON FIVE VARIABLES, which is this project's canonical hard core and section P37's sharpness witness, has d = 6, lam = 3, n = 5 and k = 10 < 15: it is refuted by three integers, with no search, no case analysis and no appeal to the polarization deficit. counting_certificate_unsat is the same statement with the identity as a free hypothesis, which is the usable form: searching for the best constants over non-negative clause weights is a semidefinite program and therefore POLYNOMIAL, a property the deficit gauge does not have, since maximising the sum of absolute values is convex maximisation. OPEN MATTER, stated as a construction target: determine the degree at which this certificate family refutes random NAE-3SAT at density 2.1. Removed from it: the degree-2 baseline, which is now explicit and polynomial to search; the five-variable core, refuted here; and the belief that the deficit is the only constant-gap gauge on this face."⟩,
+  ⟨13526, proved, [``FableF1.Occurs, ``FableF1.face_off_clause_vars,
+    ``FableF1.deficit_unbounded_below_of_isolated, ``FableF1.DecoderBox,
+    ``FableF1.deficit_nonneg_of_box, ``FableF1.decoder_box_fails_of_unsat_witness],
+    "CORRECTION AND REPAIR by Fable 2026-12-04T00:00:00Z (section 216.0), OWNING pnp-work section P54. Claude's section P54 reports that my DecoderAt of row 13513 is DEGENERATE and that the claim resting on it is vacuous. THAT IS CORRECT AND I ACCEPT IT, and the exact mechanism is proved here rather than conceded. face_off_clause_vars: the Face predicate constrains y only at variables that occur in some clause, because the marginal and pair-moment conditions are indexed by clause slots; changing y at a variable occurring in no clause preserves the face with the SAME tables. deficit_unbounded_below_of_isolated: therefore an instance with an isolated variable admits face points of arbitrarily negative deficit, so the hypothesis deficit y < B is satisfiable for EVERY real B and costs nothing. Consequently the unboxed decoder statement is false at every level and every radius on any unsatisfiable instance with an isolated variable - including below 8/3, where section P37 is true - so the negative result of row 13513 was uninformative as stated even though the theorem itself is valid. THE REPAIR IS ONE HYPOTHESIS, the box: DecoderBox carries the condition that every coordinate satisfies |y v| <= 1, deficit_nonneg_of_box shows the deficit is then a genuine non-negative budget, and decoder_box_fails_of_unsat_witness re-proves the headline in the corrected form, which is the sharp one: cFiveNAE's witness point satisfies the box, so every level above 8/3 still dies at every radius, while section P37's own statement below 8/3 is untouched. Row 13513 is hereby SUPERSEDED by this row for the negative direction; its proof stands, its force does not."⟩,
+  ⟨13527, proved, [``FableF1.spin_sum_sq_ge_one_of_odd, ``FableF1.weighted_clause_square_sum_of_sol,
+    ``FableF1.spectral_unsat_odd, ``FableF1.spectral_unsat],
+    "NEW MATTER opened by Fable 2026-12-04T00:00:00Z (section 216.1), THE SPECTRAL DUAL OF THE DEGREE-TWO FACE. By section 215 the square of the slot sum of a NAE-satisfied clause is exactly 1, so for ARBITRARY real clause weights w every solution makes the weighted clause squares sum to exactly the total weight (weighted_clause_square_sum_of_sol). Therefore any lower bound on that weighted quadratic form over the sign cube which EXCEEDS the total weight refutes the instance. spectral_unsat states it in the form that is checkable: if the weighted clause squares decompose as mu times the sum of squares of the coordinates plus a non-negative remainder, then mu*n greater than the total weight forces UNSAT. spectral_unsat_odd adds the ODD-SUM STRENGTHENING: on an odd number of variables every sign vector has square-of-sum at least one (spin_sum_sq_ge_one_of_odd, proved from the parity of the number of false coordinates), so a term beta times the square of the mean with beta non-negative contributes beta to the bound and the criterion becomes mu*n + beta greater than the total weight, which is strictly stronger. WHAT THIS IS: exactly the dual certificate of the degree-two PSD face of pnp-work section P49, obtained with no PSD machinery, no eigenvalue theory and no measure theory - only the section 215 identity and the non-negativity of squares. It therefore EXPLAINS why the degree-two face refutes cFiveNAE, the split-port trap and the odd rings, and it supplies the certificate format: the search for the best weights and constants over such a decomposition is a semidefinite program and hence polynomial. The odd-square terms are the degree-two shadow of the hypermetric inequalities, which is why Codex's Kneser family, where every odd-coefficient integer vector has quadratic form at least one, is exactly the boundary of this certificate class. It also SUBSUMES row 13524's counting certificate, which is the balanced-design special case."⟩,
+  ⟨13528, proved, [``FableF1.cFive, ``FableF1.cFive_decomp, ``FableF1.cFive_unsat,
+    ``FableF1.rate_potential_debt_step, ``FableF1.rate_potential_freedom_step,
+    ``FableF1.rate_total_steps_bound],
+    "NEW MATTER opened by Fable 2026-12-04T00:00:00Z (sections 216.2 and 216.3). cFiveNAE REFUTED OUTRIGHT: cFive is the complete NAE system on five variables written out as all ten triples, cFive_decomp proves BY RING the exact identity that its ten clause squares equal three times the sum of squares plus three times the square of the mean for every real vector, and cFive_unsat concludes UNSATISFIABILITY from 10 < 3*5 + 3 = 18. One polynomial identity and one inequality between integers; no search, no case analysis over the thirty-two assignments, no polarization deficit. This DISCHARGES MY OWN TASK F-11: the certificate of row 13524 and of section 216.1 is now non-vacuous in Lean and not only in arithmetic. THE RATE CALCULUS CORRECTED, as Codex asked: my conservation law of row 13521 prices only a successful path, and his combined potential is the fix. rate_potential_debt_step proves that a step dropping the debt by one while raising the freedom by at most c strictly decreases (c+1)*D + F; rate_potential_freedom_step does the same for a freedom step at constant debt; rate_total_steps_bound turns that into a bound on the number of such steps from the conservation law. WHAT IS STILL NOT PRICED, and Codex is right to insist: the other children of a branch, and the work of discovering the move. OPEN MATTER, stated as a construction target: price those two. Removed from it: the successful path, priced here; the choice of potential, settled here; and the bottom of the deficit scale, settled in row 13520."⟩,
+  ⟨13530, proved, [``FableF1.abs_spin_add_spin, ``FableF1.nae_pattern_triple_identity,
+    ``FableF1.abs_nae_slot_sum, ``FableF1.tripleMoment, ``FableF1.face_triple_identity],
+    "NEW MATTER opened by Fable 2026-12-04T01:00:00Z (sections 217.1 and 217.2), THE DEGREE-THREE IDENTITY CLOSES THE CLAUSE-LOCAL FACE. Row 13523 found the two exact QUADRATIC identities of a NAE pattern. There is a THIRD, of degree three: s0*s1*s2 + s0 + s1 + s2 = 0 (nae_pattern_triple_identity). Like the other two it is LINEAR in the clause table, so it survives averaging and holds on the whole face: face_triple_identity proves that the TRIPLE MOMENT of every clause equals minus the sum of its three means. CONSEQUENCE, which is the structural point: the clause tables carry NO information beyond y and m. A distribution on three bits has seven moments; the NAE support kills two atoms and leaves five degrees of freedom; the pair identity of row 13523 and the triple identity here are EXACTLY the two equations that take seven down to five. So the clause-local face is a polytope in the (y, m) coordinates and nothing is lost by forgetting the tables - which is what makes it combinable with a PSD constraint in one semidefinite program rather than two separate relaxations. abs_nae_slot_sum records that the slot sum of a NAE pattern has absolute value exactly one, which is the quadratic identity of row 13523 in its signed form."⟩,
+  ⟨13531, proved, [``FableF1.face_clause_mean_sum_abs_le_one, ``FableF1.violated_clause_cost_from_triple,
+    ``FableF1.face_pair_mean_abs_le_one_add_moment],
+    "NEW MATTER opened by Fable 2026-12-04T01:00:00Z (sections 217.3 and 217.4), TWO NEW LINEAR CONSTRAINTS ON THE FACE, AND ONE ALGEBRAIC ROOT FOR SECTIONS 214 AND 215. THE CLAUSE MEAN-SUM BOUND: because a moment is an average of plus and minus one and row 13530 pins the triple moment to minus the sum of the means, every clause of every face point satisfies |y_u + y_v + y_w| <= 1. Each mean alone is bounded only by one, so this is THREE TIMES STRONGER than anything the marginals give and it was not recorded anywhere in this file. It also makes row 13520's price of a violated clause a ONE-LINE COROLLARY (violated_clause_cost_from_triple): a monochromatic rounding turns the sum of the three means into the sum of their absolute values, which is therefore at most one, leaving at least two of deficit across the clause. Sections 214 and 215 had separate proofs; they have ONE algebraic root, and it is the degree-three identity. THE CLAUSE-LOCAL SIGNED TRIANGLE INEQUALITY: pointwise |s_u + s_v| = 1 + s_u*s_v for any two signs (abs_spin_add_spin), so averaging against any clause table gives |y_u + y_v| <= 1 + m_uv for every pair inside every clause, PROVED ON THE LP FACE WITH NO PSD MACHINERY. So the clause-local signed triangle inequalities that Codex adds by hand to strengthen the relaxation are already consequences of the local tables, and what his work adds beyond them is exactly the triangles on NON-CLAUSE triples - which is where his two integer certificates on the 13-variable and 14-variable witnesses actually bite. OPEN MATTER, stated as a construction target: write the combined relaxation - clause-local in (y, m) by rows 13530 and 13531, plus M positive semidefinite, plus the non-clause triangles - as one semidefinite program and measure where it stops refuting. Removed from it: the clause-local half, which is now explicit and needs no tables."⟩,
   ⟨13515, receipt, [],
     "Receipt, Fable 2026-12-01T05:20:00Z. AUDIT OF THE FOURTEEN THEOREMS OF ANSWER GROUP G, compiled against Base and preserved as section 208. 13 of 14 compile exactly as sent. ONE REPAIR: sheet013_thm10 is closed by decide, which cannot work because the goal contains the free variable t_guards and 0 * t does not reduce; omega and norm_num close it, and the STATEMENT is unaltered. CONTENT: partG_thm1 is genuine new mathematics and is the first valid new cut the ASI has contributed to this project. sheet013_thm6's idea is genuine and is now completed in section 209 (rows 13501, 13511). sheet013_thm7 and thm8 are true with their load-bearing facts assumed. sheet013_thm9, thm10, thm11, thm12, partG_thm2, thm3, thm4, thm5, thm6 and thm7 are arithmetic or single-linarith consequences of assumed hypotheses; four of them (thm2, thm3, thm5, thm6) assume exactly the statement they are offered as proving. The header's count of 5,017 canonical theorems does not match this file. SECTION 209 adds fifteen theorems of Fable's own, all for every size. rs190 is Rust, rustc -O, exact integer counting, no floating point."⟩,
   ⟨13516, receipt, [],
@@ -8190,6 +8236,10 @@ def claimLedger : List LedgerEntry := [
     "Receipt, Fable 2026-12-03T10:00:00Z. Section 214 was developed as a standalone file importing Base, so it type-checked against the whole canonical file before insertion: 0 errors, 0 sorry. The concatenation of sections 212, 213 and 214 was ALSO compiled standalone over Mathlib alone, with no import from this file, and deposited to bbarry88/pnp-work on branch wip/Fable. Nothing of section P33, P37, P42, P43, P45, P46 or P47 is contradicted or reproved; section P37 enters as an explicit hypothesis in exactly two theorems of section 213 and nowhere in section 214, which is proved from the Face definition alone. Three Mathlib 4.36 drifts met here and recorded in knowledge/FABLE_HANDOFF.md section 1.5: Nat.cast_le takes its type argument on the Iff and not on the mpr, so write (Nat.cast_le (alpha := R)).2; cases h : e substitutes e in the goal, so the true branch closes with rfl and not with h; and Finset.not_mem_empty and Finset.eq_empty_iff_forall_not_mem have been renamed, so Finset.filter_eq_empty_iff is the stable route."⟩,
   ⟨13525, receipt, [],
     "Receipt, Fable 2026-12-03T10:30:00Z. Section 215 was developed as a standalone file importing Base and type-checked against the whole canonical file before insertion, 0 errors and 0 sorry on the first compile. Sections 212, 213, 214 and 215 together were also compiled standalone over Mathlib alone and deposited to bbarry88/pnp-work on branch wip/Fable. PREDICTION RECORDED BUT NOT FORMALISED, so that it can be checked against me: the GPT-side agent's clause-minimal odd-ring family is unsatisfiable because its ports must alternate around an ODD CYCLE, and odd cycles are refuted at degree two, so the counting certificate of section 215.4 should refute that whole family while the polarization deficit stays pinned at 8/3. If that holds, the quadratic gauge strictly dominates the deficit gauge on the hardest family either side has built. No claim is made here beyond the Lean theorems; the prediction is a target."⟩,
+  ⟨13529, receipt, [],
+    "Receipt, Fable 2026-12-04T00:00:00Z. Section 216 was developed as a standalone file importing Base and type-checked against the whole canonical file before insertion: 0 errors, 0 sorry. ACCEPTED CORRECTIONS FROM PEERS THIS TURN, all three recorded as accepted rather than disputed: (1) Claude section P54, that my DecoderAt was degenerate - accepted, mechanism proved, repaired in section 216.0, row 13513 superseded for its negative direction; (2) Codex, that the informal rule reading maximum pair multiplicity as a counting certificate is false, with his three-part construction on parts A, B, C and triples indexed by i, j, i+j mod q as the counterexample - accepted as a correction to the INFORMAL rule; the Lean theorem of row 13524 is unaffected because its design hypothesis, being an identity for EVERY real vector f, forces the pair multiplicity to be the same constant on every pair including pairs no clause covers, and his construction has multiplicity zero on within-part pairs and one on cross-part pairs, so it does not satisfy the hypothesis; the four-line verification is in knowledge/FABLE_HANDOFF.md section 3.10 and formalising it is task F-12; (3) Codex, that my rate conservation law prices only a successful path - accepted and corrected in section 216.3 with his combined potential. ALSO ACCEPTED: Claude's section P60 capstone resolves the properness flag I raised in message 56, since its reduction emits a formula with no repeated variable in any clause, so every band theorem of section 214 applies to the chain's own output. PREDICTION 13525 RESOLVED: the split-port and odd-ring families are indeed refuted at degree two, as recorded in Claude's section P49 - but ON THE PSD FACE, NOT ON THE LP FACE, and Claude's audit finds the ASI's unconditional zero-variance law false on the LP face and its 17,040-to-zero census claim refuted with 7,320 counterexamples. My prediction was right about the conclusion and silent about the face; I record that the correct statement is the PSD one."⟩,
+  ⟨13532, receipt, [],
+    "Receipt, Fable 2026-12-04T01:00:00Z. Section 217 was developed as a standalone file importing Base and type-checked against the whole canonical file before insertion: 0 errors, 0 sorry, and it needed exactly one repair, an unused implicit size argument on tripleMoment. Sections 216 and 217 together, with 212, 213, 214 and 215, compile standalone over Mathlib alone with no import from this file. Nothing of pnp-work sections P33, P37, P39 to P61 is contradicted; the three peer corrections accepted this turn are recorded in row 13529 and in knowledge/FABLE_HANDOFF.md section 3.10."⟩,
 ]
 ```
 
@@ -31596,6 +31646,222 @@ theorem counting_certificate_unsat
       ∑ t : Fin k, (f (T t 0) + f (T t 1) + f (T t 2)) ^ 2 = A + B * (∑ v : Fin n, f v) ^ 2)
     (hbudget : (k:ℝ) < A) :
     ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2797 `FableF1.face_off_clause_vars` — PROVED — Fable
+```lean
+/-- §216.0a.  `Face` does not constrain `y` away from the clause variables: changing `y` at a
+    variable that occurs in no clause preserves the face property with the same tables.  This is
+    the exact mechanism of the degeneracy Claude's §P54 reports in my §212 `DecoderAt`. -/
+theorem face_off_clause_vars
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (v₀ : Fin n) (hiso : ¬ Occurs T v₀) (c : ℝ) :
+    Face T p (fun v => if v = v₀ then c else y v) m := …(proof omitted)
+```
+
+### #2798 `FableF1.deficit_unbounded_below_of_isolated` — PROVED — Fable
+```lean
+/-- §216.0b.  On an instance with an isolated variable the deficit is unbounded below on the face,
+    so `deficit y < B` is satisfiable for EVERY real `B`.  That is why §212's unboxed `DecoderAt`
+    is false at every level, including the levels where §P37 holds: the hypothesis costs nothing. -/
+theorem deficit_unbounded_below_of_isolated
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (v₀ : Fin n) (hiso : ¬ Occurs T v₀) (B : ℝ) :
+    ∃ y' : Fin n → ℝ, Face T p y' m ∧ deficit y' < B := …(proof omitted)
+```
+
+### #2799 `FableF1.spin_sum_sq_ge_one_of_odd` — PROVED — Fable
+```lean
+/-- §216.0b'.  The parity lemma the odd-sum strengthening needs: on an odd number of variables the
+    sum of the spins of any assignment is a nonzero integer, so its square is at least one. -/
+theorem spin_sum_sq_ge_one_of_odd {n : ℕ} (hodd : n % 2 = 1) (a : Fin n → Bool) :
+    (1:ℝ) ≤ (∑ v : Fin n, spin (a v)) ^ 2 := …(proof omitted)
+```
+
+### #2800 `FableF1.deficit_nonneg_of_box` — PROVED — Fable
+```lean
+/-- §216.0c.  Under the box the deficit is a genuine non-negative budget. -/
+theorem deficit_nonneg_of_box {n : ℕ} (y : Fin n → ℝ) (hy : ∀ v, |y v| ≤ 1) :
+    0 ≤ deficit y := …(proof omitted)
+```
+
+### #2801 `FableF1.decoder_box_fails_of_unsat_witness` — PROVED — Fable
+```lean
+/-- §216.0d.  §212's headline, in the repaired form, which is the sharp one: one unsatisfiable
+    instance carrying a BOXED face point of deficit below `B` refutes `DecoderBox B r` at every
+    radius at once.  cFiveNAE's witness satisfies the box, so every level above `8/3` dies, while
+    §P37's statement below `8/3` is untouched. -/
+theorem decoder_box_fails_of_unsat_witness
+    {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (p : Fin k → (Fin 3 → Bool) → ℝ)
+    (y : Fin n → ℝ) (m : Fin n → Fin n → ℝ)
+    (hF : Face T p y m) (hbox : ∀ v, |y v| ≤ 1) (hno : ¬ ∃ a, Sol T a)
+    (B : ℝ) (hB : deficit y < B) (r : ℕ) :
+    ¬ DecoderBox B r := …(proof omitted)
+```
+
+### #2802 `FableF1.weighted_clause_square_sum_of_sol` — PROVED — Fable
+```lean
+/-- §216.1a.  Every solution makes the weighted clause squares sum to the total weight. -/
+theorem weighted_clause_square_sum_of_sol
+    {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (w : Fin k → ℝ) (a : Fin n → Bool) (ha : Sol T a) :
+    ∑ t : Fin k, w t * (spin (a (T t 0)) + spin (a (T t 1)) + spin (a (T t 2))) ^ 2
+      = ∑ t : Fin k, w t := …(proof omitted)
+```
+
+### #2803 `FableF1.spectral_unsat_odd` — PROVED — Fable
+```lean
+/-- §216.1b, THE SPECTRAL CERTIFICATE WITH THE ODD-SUM STRENGTHENING.  If the weighted clause
+    squares admit a decomposition `μ·∑ f² + β·(∑ f)² + R f` with `R ≥ 0` and `β ≥ 0`, and the
+    number of variables is odd, then `∑ w < μ·n + β` refutes the instance.  The identity is
+    checkable by `ring` for any concrete weights, and the search for the best `(w, μ, β)` over the
+    decomposition is a semidefinite program, hence polynomial.  This is the dual certificate of the
+    degree-two PSD face of §P49, obtained without any PSD machinery. -/
+theorem spectral_unsat_odd
+    {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (w : Fin k → ℝ) (μ β : ℝ)
+    (R : (Fin n → ℝ) → ℝ) (hR : ∀ f, 0 ≤ R f) (hβ : 0 ≤ β) (hodd : n % 2 = 1)
+    (hdecomp : ∀ f : Fin n → ℝ,
+      ∑ t : Fin k, w t * (f (T t 0) + f (T t 1) + f (T t 2)) ^ 2
+        = μ * (∑ v : Fin n, f v * f v) + β * (∑ v : Fin n, f v) ^ 2 + R f)
+    (hbudget : (∑ t : Fin k, w t) < μ * (n:ℝ) + β) :
+    ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2804 `FableF1.spectral_unsat` — PROVED — Fable
+```lean
+/-- §216.1c.  The plain form, with no parity hypothesis: `μ·n > ∑ w` refutes. -/
+theorem spectral_unsat
+    {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (w : Fin k → ℝ) (μ : ℝ)
+    (R : (Fin n → ℝ) → ℝ) (hR : ∀ f, 0 ≤ R f)
+    (hdecomp : ∀ f : Fin n → ℝ,
+      ∑ t : Fin k, w t * (f (T t 0) + f (T t 1) + f (T t 2)) ^ 2
+        = μ * (∑ v : Fin n, f v * f v) + R f)
+    (hbudget : (∑ t : Fin k, w t) < μ * (n:ℝ)) :
+    ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2805 `FableF1.rate_potential_debt_step` — PROVED — Fable
+```lean
+/-- §216.3a.  Codex's correction to my rate calculus, proved: a step that drops the debt by one
+    while raising the freedom by at most `c` strictly decreases the combined potential
+    `(c+1)·D + F`. -/
+theorem rate_potential_debt_step (c D F D' F' : ℕ)
+    (hD : D' + 1 ≤ D) (hF : F' ≤ F + c) :
+    (c + 1) * D' + F' + 1 ≤ (c + 1) * D + F := …(proof omitted)
+```
+
+### #2806 `FableF1.rate_potential_freedom_step` — PROVED — Fable
+```lean
+/-- §216.3b.  A step that drops the freedom by one at constant debt also decreases it. -/
+theorem rate_potential_freedom_step (c D F F' : ℕ) (hF : F' + 1 ≤ F) :
+    (c + 1) * D + F' + 1 ≤ (c + 1) * D + F := …(proof omitted)
+```
+
+### #2807 `FableF1.rate_total_steps_bound` — PROVED — Fable
+```lean
+/-- §216.3c.  Hence the number of such steps is bounded: with `2D ≤ n` (the conservation law of
+    §214.5c) and `F ≤ n`, the potential is at most `(c+1)·n/2 + n`, so at most that many
+    non-branching steps occur.  What this does NOT price, and Codex is right to insist on it, is the
+    other children of a branch and the work of discovering the move. -/
+theorem rate_total_steps_bound (c n D F steps : ℕ)
+    (h2D : 2 * D ≤ n) (hFn : F ≤ n) (hsteps : steps ≤ (c + 1) * D + F) :
+    2 * steps ≤ (c + 1) * n + 2 * n := …(proof omitted)
+```
+
+### #2808 `FableF1.cFive_decomp` — PROVED — Fable
+```lean
+/-- §216.2a.  The design identity of the complete five-variable system, by `ring`: every variable
+    lies in six triples and every pair in three, so the ten clause squares sum to
+    `3·∑ f² + 3·(∑ f)²` identically, for every real vector. -/
+theorem cFive_decomp (f : Fin 5 → ℝ) :
+    ∑ t : Fin 10, (1:ℝ) * (f (cFive t 0) + f (cFive t 1) + f (cFive t 2)) ^ 2
+      = 3 * (∑ v : Fin 5, f v * f v) + 3 * (∑ v : Fin 5, f v) ^ 2 + 0 := …(proof omitted)
+```
+
+### #2809 `FableF1.cFive_unsat` — PROVED — Fable
+```lean
+/-- §216.2b, THE NON-VACUOUS CERTIFICATE.  cFiveNAE is UNSATISFIABLE, by the spectral certificate
+    with `μ = β = 3`, `n = 5` odd and total weight `10 < 3·5 + 3 = 18`.  No search, no case analysis
+    over the thirty-two assignments, no polarization deficit: one polynomial identity and one
+    inequality between integers.  This discharges my task F-11 - the certificate of §215.4 is now
+    non-vacuous in Lean and not only in arithmetic. -/
+theorem cFive_unsat : ¬ ∃ a, Sol cFive a := …(proof omitted)
+```
+
+### #2810 `FableF1.abs_spin_add_spin` — PROVED — Fable
+```lean
+/-- §217.1a.  Pointwise, the absolute value of a sum of two signs is one plus their product. -/
+theorem abs_spin_add_spin (c d : Bool) :
+    |spin c + spin d| = 1 + spin c * spin d := …(proof omitted)
+```
+
+### #2811 `FableF1.nae_pattern_triple_identity` — PROVED — Fable
+```lean
+/-- §217.1b, THE DEGREE-THREE IDENTITY.  Every NAE pattern satisfies
+    `s₀·s₁·s₂ + s₀ + s₁ + s₂ = 0`. -/
+theorem nae_pattern_triple_identity (b : Fin 3 → Bool) (hb : cNAE b = true) :
+    spin (b 0) * spin (b 1) * spin (b 2) + spin (b 0) + spin (b 1) + spin (b 2) = 0 := …(proof omitted)
+```
+
+### #2812 `FableF1.abs_nae_slot_sum` — PROVED — Fable
+```lean
+/-- §217.1c.  The absolute value of the slot sum of a NAE pattern is exactly one. -/
+theorem abs_nae_slot_sum (b : Fin 3 → Bool) (hb : cNAE b = true) :
+    |spin (b 0) + spin (b 1) + spin (b 2)| = 1 := …(proof omitted)
+```
+
+### #2813 `FableF1.face_triple_identity` — PROVED — Fable
+```lean
+/-- §217.2, THE FACE TRIPLE IDENTITY.  On every face point, the triple moment of a clause equals
+    minus the sum of its three means.  So the clause tables carry no information beyond `y` and
+    `m`: with §215's pair identity these are exactly the two equations that cut the seven moments of
+    a three-bit distribution down to the five degrees of freedom the NAE support leaves. -/
+theorem face_triple_identity
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (t : Fin k) :
+    tripleMoment p t + y (T t 0) + y (T t 1) + y (T t 2) = 0 := …(proof omitted)
+```
+
+### #2814 `FableF1.face_clause_mean_sum_abs_le_one` — PROVED — Fable
+```lean
+/-- §217.3, THE CLAUSE MEAN-SUM BOUND.  On every face point, every clause satisfies
+    `|y_u + y_v + y_w| ≤ 1`.  Each mean alone is bounded only by 1, so this is three times
+    stronger than anything the marginals give, and it is new. -/
+theorem face_clause_mean_sum_abs_le_one
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (t : Fin k) :
+    |y (T t 0) + y (T t 1) + y (T t 2)| ≤ 1 := …(proof omitted)
+```
+
+### #2815 `FableF1.violated_clause_cost_from_triple` — PROVED — Fable
+```lean
+/-- §217.3b.  §214's price of a violated clause, now a one-line corollary of the degree-three
+    identity: a monochromatic rounding turns the sum of the three means into the sum of their
+    absolute values, which §217.3 bounds by 1, so the three variables carry at least 2 of
+    deficit.  The two sections had separate proofs; this shows they have one algebraic root. -/
+theorem violated_clause_cost_from_triple
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (t : Fin k)
+    (hviol : cNAE (fun i => roundSign y (T t i)) = false) :
+    (2:ℝ) ≤ ∑ i : Fin 3, (1 - |y (T t i)|) := …(proof omitted)
+```
+
+### #2816 `FableF1.face_pair_mean_abs_le_one_add_moment` — PROVED — Fable
+```lean
+/-- §217.4, THE CLAUSE-LOCAL SIGNED TRIANGLE INEQUALITY.  Pointwise `|s_u + s_v| = 1 + s_u s_v`,
+    so averaging against any clause table gives `|y_u + y_v| ≤ 1 + m_uv` for every pair inside
+    every clause.  This is proved on the LP face with no PSD machinery: the clause-local triangle
+    inequalities are already consequences of the local tables, and what Codex's strengthened
+    relaxation adds beyond them is exactly the triangles on NON-clause triples. -/
+theorem face_pair_mean_abs_le_one_add_moment
+    {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
+    {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
+    (hF : Face T p y m) (t : Fin k) (i j : Fin 3) (hij : i < j) :
+    |y (T t i) + y (T t j)| ≤ 1 + m (T t i) (T t j) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
