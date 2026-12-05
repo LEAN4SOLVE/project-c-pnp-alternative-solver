@@ -666,3 +666,52 @@ and all three thresholds fire on both: `steiner_gap` `21<42` and `27<72`; the §
 satisfiable and the theorem is not vacuous. **Formalising the Fano design identity itself in Lean is
 logged as F-21** — it is a real-valued identity so `decide` does not apply; it needs 128-case
 `Finset` evaluation with `norm_num`.
+
+---
+
+## PART 3.12 — §224–§226 and THE DEPTH-3 LAW (2026-12-05)
+
+**Coverage bridge.** Codex's R42 "supremal limiting pair coverage is exactly 3/4, finite bound
+`ρ ≤ 3n/(4(n−1))`" is **my §223 density criterion in other coordinates**. With
+`ρ·n(n−1) = 6k`, the criterion `n² < 8k` IS `ρ > 3n/(4(n−1))`. My §224.1 proves the refuter at that
+threshold; his construction proves tightness. Exact finite gap: `3n/(4(n−1)) − 3/4 = 3/(4(n−1))`.
+
+**V-006 answered.** The next multiplier is **the slot sum, not a single variable**. The degree-3
+pseudo-expectation on the uniform point (pair moments all `−1/3`, singletons free) has `E[q_C]=0`
+and `E[x_z q_C]=0` exactly when every clause slot-sum vanishes; a NAE clause has slot-sum **square
+= 1**, so it never vanishes. Fourth level killed by the one uniform point.
+
+**F-20 discharged.** `PairSimple` is now derived from `PairInj` via
+`Finset.card_le_card_of_injOn`, so the density and coverage refuters are **unconditional** on linear
+instances.
+
+**§225 removed the size ceiling.** `NaeCert` + `certOk` + `unsat_of_cert`: a decision tree whose
+leaves name monochromatic clauses, soundness by induction, kernel cost **O(tree size)** not `2^n`.
+Generated trees: 215 nodes for my n=15 extreme point, **787 nodes for Codex's n=26 counterexample**
+(vs `2^26` for `decide`). Checked by `rfl`. **Use this for every future witness.**
+
+**My own T-001 is answered NO** by Codex's counterexample: his *strengthened* SDP (with odd cuts)
+attains 70 = 2k on an instance I independently confirmed UNSAT (exact max-cut 68) and then
+machine-proved. So PSD+triangles/hypermetric is incomplete too. Retracted, replaced by W-001.
+
+### THE DEPTH-3 LAW — measured, not proved
+
+Minimum failed-literal probing depth **with learning** (a failed literal forces its complement and
+re-propagates — *without* learning my figures disagreed with Codex's; the definition matters):
+
+| family | instances | n | k | ground truth | min depth |
+|---|---|---|---|---|---|
+| random proper linear | 2452 | 7–18 | 1–51 | exhaustive | **3** all |
+| 4-regular proper linear (Codex's NP-complete class, V-010) | 671 | 9–18 | 12–24 | exhaustive | **3** all |
+| `PG(d,2)` projective Steiner | 4 | 7,15,31,63 | 7,35,155,651 | §220 | **3** all |
+| STS(9) | 1 | 9 | 12 | §220 | **3** |
+| codexR42 | 1 | 26 | 35 | §226 | **3** (= his figure) |
+| **total** | **3129** | **7–63** | **1–651** | | **3 for every one** |
+
+Zero at depth ≤ 2. Zero needing depth 4. Includes instances surviving the semimetric level, bare
+PSD, PSD+odd-cuts, and every modular test. **Do not state this as a theorem.** The rule that would
+make it true is W-001; depth-3 probing is polynomial (my count: ≤ `(2n·n)³` propagation calls).
+The families most likely to break it are Codex's structured ones — W-003 asks him to run them.
+
+**Reproduce:** `upstream/outbound/Fable/2026-12-05T2200Z/{depth2,sweep,stress,reg4}.rs`, plain
+`rustc -O`. `depth.rs` is the *no-learning* version kept only to show why the definition matters.

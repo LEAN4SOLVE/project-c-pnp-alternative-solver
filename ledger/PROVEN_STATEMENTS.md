@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-04T08:10:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2793 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-05T21:40:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2814 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5137,6 +5137,63 @@ def PairSimple {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Prop :=
 ```
 
 ```lean
+def PairInj {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Prop :=
+  ∀ (t₁ t₂ : Fin k) (i₁ j₁ i₂ j₂ : Fin 3), i₁ ≠ j₁ →
+    T t₁ i₁ = T t₂ i₂ → T t₁ j₁ = T t₂ j₂ → t₁ = t₂ ∧ i₁ = i₂ ∧ j₁ = j₂
+```
+
+```lean
+inductive NaeCert (n : ℕ) : Type where
+  | leaf : ℕ → NaeCert n
+  | node : Fin n → NaeCert n → NaeCert n → NaeCert n
+```
+
+```lean
+/-- §225.1  A partial assignment with one variable pinned. -/
+def setVar {n : ℕ} (sig : Fin n → Option Bool) (v : Fin n) (b : Bool) : Fin n → Option Bool :=
+  fun u => if u = v then some b else sig u
+```
+
+```lean
+/-- §225.2  Clause `t` is decided and monochromatic under the partial assignment. -/
+def monoAt {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (sig : Fin n → Option Bool) (t : Fin k) : Bool :=
+  (sig (T t 0) == sig (T t 1)) && (sig (T t 1) == sig (T t 2)) && (sig (T t 0) != none)
+```
+
+```lean
+/-- §225.3  The checker. -/
+def certOk {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : NaeCert n → (Fin n → Option Bool) → Bool
+  | .leaf t, sig => if h : t < k then monoAt T sig ⟨t, h⟩ else false
+  | .node v lo hi, sig => certOk T lo (setVar sig v false) && certOk T hi (setVar sig v true)
+```
+
+```lean
+/-- §225.4  A total assignment extends a partial one. -/
+def Agrees {n : ℕ} (a : Fin n → Bool) (sig : Fin n → Option Bool) : Prop :=
+  ∀ v b, sig v = some b → a v = b
+```
+
+```lean
+def fableW15 : Fin 20 → Fin 3 → Fin 15 :=
+  ![![6,9,13],![9,7,8],![5,12,3],![3,0,9],![9,14,11],![7,14,1],![2,13,12],![2,6,14],![6,11,4],![2,0,5],![10,13,1],![8,1,4],![12,7,10],![4,9,5],![13,5,14],![4,10,0],![2,10,9],![8,11,3],![1,2,3],![1,12,6]]
+```
+
+```lean
+def fableW15Cert : NaeCert 15 :=
+  .node 9 (.node 2 (.node 10 (.leaf 16) (.node 1 (.node 3 (.leaf 18) (.node 14 (.node 11 (.leaf 4) (.node 7 (.leaf 5) (.node 6 (.leaf 7) (.node 4 (.node 8 (.leaf 11) (.leaf 17)) (.leaf 8))))) (.node 13 (.node 6 (.leaf 0) (.node 12 (.leaf 6) (.node 5 (.node 0 (.leaf 9) (.node 7 (.node 8 (.leaf 1) (.node 4 (.leaf 13) (.leaf 15))) (.leaf 12))) (.leaf 2)))) (.node 5 (.node 0 (.leaf 9) (.node 4 (.leaf 13) (.leaf 15))) (.leaf 14))))) (.node 13 (.node 6 (.leaf 0) (.node 12 (.leaf 6) (.leaf 19))) (.leaf 10)))) (.node 1 (.node 14 (.node 11 (.leaf 4) (.node 7 (.leaf 5) (.node 13 (.node 6 (.leaf 0) (.node 4 (.node 10 (.leaf 10) (.node 8 (.leaf 11) (.node 12 (.node 5 (.leaf 13) (.node 0 (.node 3 (.leaf 3) (.leaf 17)) (.leaf 9))) (.leaf 12)))) (.leaf 8))) (.node 12 (.node 6 (.leaf 19) (.node 4 (.node 8 (.leaf 11) (.node 5 (.leaf 13) (.node 0 (.node 3 (.leaf 3) (.leaf 17)) (.leaf 9)))) (.leaf 8))) (.leaf 6))))) (.node 6 (.node 13 (.leaf 0) (.node 12 (.leaf 19) (.leaf 6))) (.leaf 7))) (.node 3 (.node 0 (.leaf 3) (.node 5 (.node 12 (.leaf 2) (.node 13 (.node 6 (.leaf 0) (.leaf 19)) (.leaf 6))) (.leaf 9))) (.leaf 18)))) (.node 2 (.node 1 (.node 3 (.leaf 18) (.node 0 (.node 5 (.leaf 9) (.node 12 (.node 13 (.leaf 6) (.node 6 (.leaf 19) (.leaf 0))) (.leaf 2))) (.leaf 3))) (.node 14 (.node 6 (.leaf 7) (.node 13 (.node 12 (.leaf 6) (.leaf 19)) (.leaf 0))) (.node 11 (.node 7 (.node 13 (.node 12 (.leaf 6) (.node 6 (.node 4 (.leaf 8) (.node 8 (.node 5 (.node 0 (.leaf 9) (.node 3 (.leaf 17) (.leaf 3))) (.leaf 13)) (.leaf 11))) (.leaf 19))) (.node 6 (.node 4 (.leaf 8) (.node 10 (.node 8 (.node 12 (.leaf 12) (.node 5 (.node 0 (.leaf 9) (.node 3 (.leaf 17) (.leaf 3))) (.leaf 13))) (.leaf 11)) (.leaf 10))) (.leaf 0))) (.leaf 5)) (.leaf 4)))) (.node 10 (.node 1 (.node 13 (.leaf 10) (.node 6 (.node 12 (.leaf 19) (.leaf 6)) (.leaf 0))) (.node 3 (.node 14 (.node 13 (.node 5 (.leaf 14) (.node 0 (.node 4 (.leaf 15) (.leaf 13)) (.leaf 9))) (.node 6 (.node 12 (.node 5 (.leaf 2) (.node 0 (.node 7 (.leaf 12) (.node 8 (.node 4 (.leaf 15) (.leaf 13)) (.leaf 1))) (.leaf 9))) (.leaf 6)) (.leaf 0))) (.node 11 (.node 7 (.node 6 (.node 4 (.leaf 8) (.node 8 (.leaf 17) (.leaf 11))) (.leaf 7)) (.leaf 5)) (.leaf 4))) (.leaf 18))) (.leaf 16)))
+```
+
+```lean
+def codexR42 : Fin 35 → Fin 3 → Fin 26 :=
+  ![![0,12,23],![9,15,23],![6,19,23],![5,9,17],![0,13,24],![7,13,25],![9,12,22],![1,9,19],![3,14,20],![4,16,17],![2,6,21],![0,19,25],![10,14,17],![5,18,22],![7,16,24],![8,14,19],![3,12,24],![4,6,25],![5,7,14],![1,8,25],![1,11,18],![1,10,20],![16,19,21],![11,17,24],![4,7,23],![5,13,19],![2,8,24],![2,14,23],![3,9,16],![3,10,25],![4,11,12],![3,7,15],![1,23,24],![0,16,22],![2,15,25]]
+```
+
+```lean
+def codexR42Cert : NaeCert 26 :=
+  .node 25 (.node 24 (.node 23 (.node 1 (.leaf 32) (.node 19 (.node 6 (.leaf 2) (.node 0 (.leaf 11) (.node 16 (.node 7 (.leaf 14) (.node 21 (.leaf 22) (.node 2 (.node 8 (.leaf 26) (.node 14 (.leaf 27) (.node 5 (.node 13 (.leaf 25) (.node 15 (.leaf 34) (.node 3 (.node 12 (.leaf 16) (.node 9 (.leaf 28) (.node 22 (.node 18 (.leaf 13) (.node 11 (.node 17 (.leaf 23) (.node 10 (.leaf 29) (.leaf 12))) (.leaf 20))) (.leaf 6)))) (.leaf 31)))) (.leaf 18)))) (.leaf 10)))) (.node 22 (.node 14 (.node 8 (.leaf 15) (.node 2 (.leaf 27) (.node 21 (.node 9 (.node 15 (.leaf 1) (.node 12 (.leaf 6) (.node 7 (.node 13 (.leaf 5) (.node 5 (.leaf 18) (.node 4 (.leaf 24) (.node 17 (.node 10 (.leaf 12) (.node 20 (.node 3 (.leaf 8) (.node 11 (.leaf 23) (.leaf 30))) (.leaf 21))) (.leaf 9))))) (.node 3 (.node 20 (.leaf 8) (.node 10 (.leaf 29) (.leaf 21))) (.leaf 31))))) (.node 3 (.node 20 (.leaf 8) (.node 12 (.leaf 16) (.node 10 (.leaf 29) (.leaf 21)))) (.leaf 28))) (.leaf 10)))) (.node 9 (.node 15 (.leaf 1) (.node 12 (.leaf 6) (.node 7 (.node 13 (.leaf 5) (.node 4 (.leaf 24) (.node 17 (.node 5 (.leaf 3) (.node 11 (.leaf 23) (.leaf 30))) (.leaf 9)))) (.node 5 (.node 17 (.leaf 3) (.node 4 (.node 10 (.node 18 (.leaf 13) (.node 11 (.node 13 (.leaf 25) (.node 3 (.leaf 29) (.leaf 31))) (.leaf 20))) (.leaf 12)) (.leaf 9))) (.leaf 18))))) (.node 3 (.node 12 (.leaf 16) (.node 10 (.leaf 29) (.node 17 (.node 20 (.node 11 (.leaf 23) (.node 18 (.node 5 (.leaf 13) (.node 7 (.node 13 (.leaf 5) (.node 4 (.leaf 24) (.leaf 30))) (.leaf 18))) (.leaf 20))) (.leaf 21)) (.leaf 12)))) (.leaf 28)))) (.leaf 33))))) (.node 9 (.node 15 (.leaf 1) (.node 16 (.node 7 (.leaf 14) (.node 3 (.leaf 28) (.leaf 31))) (.node 21 (.node 14 (.node 2 (.leaf 27) (.node 7 (.node 13 (.leaf 5) (.node 5 (.leaf 18) (.leaf 25))) (.node 3 (.node 20 (.leaf 8) (.node 12 (.leaf 16) (.node 10 (.leaf 29) (.leaf 21)))) (.leaf 31)))) (.node 8 (.node 2 (.leaf 26) (.node 7 (.node 13 (.leaf 5) (.node 4 (.leaf 24) (.node 17 (.node 5 (.leaf 3) (.leaf 25)) (.leaf 9)))) (.node 5 (.node 17 (.leaf 3) (.node 4 (.node 10 (.node 6 (.leaf 17) (.node 3 (.leaf 29) (.leaf 31))) (.leaf 12)) (.leaf 9))) (.leaf 18)))) (.leaf 15))) (.leaf 22)))) (.leaf 7)))) (.node 19 (.node 0 (.leaf 11) (.node 12 (.node 3 (.leaf 16) (.node 16 (.node 7 (.leaf 14) (.node 21 (.leaf 22) (.node 4 (.node 17 (.leaf 9) (.node 6 (.leaf 17) (.node 2 (.node 8 (.leaf 26) (.node 11 (.leaf 30) (.node 15 (.leaf 34) (.leaf 31)))) (.leaf 10)))) (.leaf 24)))) (.node 9 (.node 22 (.leaf 6) (.leaf 33)) (.leaf 28)))) (.leaf 0))) (.node 6 (.node 4 (.leaf 17) (.node 7 (.node 13 (.leaf 5) (.node 16 (.leaf 14) (.node 17 (.node 21 (.node 2 (.leaf 10) (.node 11 (.leaf 23) (.node 5 (.node 9 (.leaf 3) (.node 15 (.node 1 (.node 14 (.leaf 18) (.leaf 27)) (.leaf 7)) (.leaf 1))) (.leaf 25)))) (.leaf 22)) (.leaf 9)))) (.leaf 24))) (.leaf 2)))) (.node 23 (.node 19 (.node 6 (.leaf 2) (.node 0 (.leaf 11) (.node 13 (.node 7 (.leaf 5) (.node 16 (.node 21 (.leaf 22) (.node 2 (.node 5 (.leaf 25) (.node 14 (.leaf 27) (.leaf 18))) (.leaf 10))) (.leaf 14))) (.leaf 4)))) (.node 16 (.node 14 (.node 2 (.leaf 27) (.node 8 (.node 1 (.leaf 19) (.node 9 (.node 15 (.leaf 1) (.node 3 (.leaf 28) (.node 12 (.node 0 (.leaf 0) (.node 13 (.node 7 (.leaf 5) (.leaf 31)) (.leaf 4))) (.leaf 16)))) (.leaf 7))) (.leaf 26))) (.node 8 (.node 1 (.leaf 19) (.node 9 (.node 15 (.leaf 1) (.node 3 (.leaf 28) (.node 20 (.node 12 (.node 0 (.leaf 0) (.node 13 (.node 7 (.leaf 5) (.leaf 31)) (.leaf 4))) (.leaf 16)) (.leaf 8)))) (.leaf 7))) (.leaf 15))) (.node 7 (.node 13 (.leaf 5) (.node 0 (.node 12 (.leaf 0) (.node 3 (.node 21 (.node 4 (.leaf 24) (.node 17 (.node 5 (.node 9 (.leaf 3) (.node 22 (.node 1 (.node 18 (.leaf 13) (.node 14 (.leaf 18) (.node 8 (.leaf 19) (.leaf 15)))) (.leaf 7)) (.leaf 6))) (.leaf 25)) (.leaf 9))) (.leaf 22)) (.leaf 16))) (.leaf 4))) (.leaf 14)))) (.node 1 (.node 8 (.leaf 19) (.node 2 (.node 15 (.leaf 34) (.node 9 (.node 19 (.leaf 7) (.node 6 (.node 21 (.leaf 10) (.node 14 (.node 4 (.leaf 17) (.node 16 (.node 7 (.node 13 (.leaf 5) (.node 0 (.node 5 (.leaf 18) (.leaf 25)) (.leaf 4))) (.leaf 24)) (.leaf 22))) (.leaf 15))) (.leaf 2))) (.leaf 1))) (.leaf 26))) (.leaf 32)))) (.node 24 (.node 23 (.node 1 (.leaf 32) (.node 8 (.node 2 (.leaf 26) (.node 15 (.node 9 (.leaf 1) (.node 19 (.node 6 (.leaf 2) (.node 21 (.node 14 (.leaf 15) (.node 4 (.node 16 (.leaf 22) (.node 7 (.leaf 24) (.node 13 (.node 0 (.leaf 4) (.node 5 (.leaf 25) (.leaf 18))) (.leaf 5)))) (.leaf 17))) (.leaf 10))) (.leaf 7))) (.leaf 34))) (.leaf 19))) (.node 19 (.node 16 (.node 7 (.leaf 14) (.node 13 (.node 0 (.leaf 4) (.node 12 (.node 3 (.leaf 16) (.node 21 (.leaf 22) (.node 4 (.node 17 (.leaf 9) (.node 5 (.leaf 25) (.node 9 (.node 22 (.leaf 6) (.node 1 (.leaf 7) (.node 18 (.node 14 (.node 8 (.leaf 15) (.leaf 19)) (.leaf 18)) (.leaf 13)))) (.leaf 3)))) (.leaf 24)))) (.leaf 0))) (.leaf 5))) (.node 14 (.node 8 (.leaf 15) (.node 1 (.node 9 (.leaf 7) (.node 15 (.node 3 (.node 20 (.leaf 8) (.node 12 (.leaf 16) (.node 0 (.node 13 (.leaf 4) (.node 7 (.leaf 31) (.leaf 5))) (.leaf 0)))) (.leaf 28)) (.leaf 1))) (.leaf 19))) (.node 2 (.node 8 (.leaf 26) (.node 1 (.node 9 (.leaf 7) (.node 15 (.node 3 (.node 12 (.leaf 16) (.node 0 (.node 13 (.leaf 4) (.node 7 (.leaf 31) (.leaf 5))) (.leaf 0))) (.leaf 28)) (.leaf 1))) (.leaf 19))) (.leaf 27)))) (.node 6 (.node 0 (.node 13 (.leaf 4) (.node 7 (.node 16 (.leaf 14) (.node 21 (.node 2 (.leaf 10) (.node 5 (.node 14 (.leaf 18) (.leaf 27)) (.leaf 25))) (.leaf 22))) (.leaf 5))) (.leaf 11)) (.leaf 2)))) (.node 23 (.node 19 (.node 6 (.leaf 2) (.node 4 (.node 7 (.leaf 24) (.node 13 (.node 16 (.node 17 (.leaf 9) (.node 21 (.leaf 22) (.node 2 (.node 11 (.node 5 (.leaf 25) (.node 9 (.node 15 (.leaf 1) (.node 1 (.leaf 7) (.node 14 (.leaf 27) (.leaf 18)))) (.leaf 3))) (.leaf 23)) (.leaf 10)))) (.leaf 14)) (.leaf 5))) (.leaf 17))) (.node 0 (.node 12 (.leaf 0) (.node 3 (.node 16 (.node 9 (.leaf 28) (.node 22 (.leaf 33) (.leaf 6))) (.node 7 (.node 21 (.node 4 (.leaf 24) (.node 17 (.node 6 (.node 2 (.leaf 10) (.node 8 (.node 11 (.node 15 (.leaf 31) (.leaf 34)) (.leaf 30)) (.leaf 26))) (.leaf 17)) (.leaf 9))) (.leaf 22)) (.leaf 14))) (.leaf 16))) (.leaf 11))) (.node 1 (.node 19 (.node 9 (.leaf 7) (.node 15 (.node 16 (.node 21 (.leaf 22) (.node 14 (.node 8 (.leaf 15) (.node 2 (.node 7 (.node 5 (.leaf 18) (.node 17 (.node 4 (.leaf 9) (.node 10 (.leaf 12) (.node 6 (.node 3 (.leaf 31) (.leaf 29)) (.leaf 17)))) (.leaf 3))) (.node 13 (.node 4 (.node 17 (.leaf 9) (.node 5 (.leaf 25) (.leaf 3))) (.leaf 24)) (.leaf 5))) (.leaf 26))) (.node 2 (.node 7 (.node 3 (.leaf 31) (.node 20 (.node 12 (.node 10 (.leaf 21) (.leaf 29)) (.leaf 16)) (.leaf 8))) (.node 13 (.node 5 (.leaf 25) (.leaf 18)) (.leaf 5))) (.leaf 27)))) (.node 7 (.node 3 (.leaf 31) (.leaf 28)) (.leaf 14))) (.leaf 1))) (.node 6 (.node 0 (.node 16 (.node 22 (.leaf 33) (.node 14 (.node 9 (.node 3 (.leaf 28) (.node 12 (.node 10 (.node 17 (.leaf 12) (.node 20 (.leaf 21) (.node 11 (.node 18 (.leaf 20) (.node 5 (.node 7 (.leaf 18) (.node 13 (.node 4 (.leaf 30) (.leaf 24)) (.leaf 5))) (.leaf 13))) (.leaf 23)))) (.leaf 29)) (.leaf 16))) (.node 15 (.node 12 (.node 7 (.node 5 (.leaf 18) (.node 17 (.node 4 (.leaf 9) (.node 10 (.leaf 12) (.node 18 (.node 11 (.leaf 20) (.node 13 (.node 3 (.leaf 31) (.leaf 29)) (.leaf 25))) (.leaf 13)))) (.leaf 3))) (.node 13 (.node 4 (.node 17 (.leaf 9) (.node 5 (.node 11 (.leaf 30) (.leaf 23)) (.leaf 3))) (.leaf 24)) (.leaf 5))) (.leaf 6)) (.leaf 1))) (.node 8 (.node 2 (.node 21 (.leaf 10) (.node 9 (.node 3 (.leaf 28) (.node 20 (.node 12 (.node 10 (.leaf 21) (.leaf 29)) (.leaf 16)) (.leaf 8))) (.node 15 (.node 12 (.node 7 (.node 3 (.leaf 31) (.node 20 (.node 10 (.leaf 21) (.leaf 29)) (.leaf 8))) (.node 13 (.node 5 (.node 4 (.node 17 (.leaf 9) (.node 10 (.node 20 (.leaf 21) (.node 3 (.node 11 (.leaf 30) (.leaf 23)) (.leaf 8))) (.leaf 12))) (.leaf 24)) (.leaf 18)) (.leaf 5))) (.leaf 6)) (.leaf 1)))) (.leaf 27)) (.leaf 15)))) (.node 7 (.node 21 (.node 2 (.leaf 10) (.node 8 (.node 14 (.node 5 (.leaf 18) (.node 13 (.node 15 (.node 3 (.leaf 31) (.node 12 (.node 9 (.node 22 (.leaf 6) (.node 18 (.node 11 (.leaf 20) (.node 17 (.node 10 (.leaf 12) (.leaf 29)) (.leaf 23))) (.leaf 13))) (.leaf 28)) (.leaf 16))) (.leaf 34)) (.leaf 25))) (.leaf 27)) (.leaf 26))) (.leaf 22)) (.leaf 14))) (.leaf 11)) (.leaf 2))) (.leaf 32))))
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -8276,6 +8333,24 @@ def claimLedger : List LedgerEntry := [
   ⟨13541, proved, [``FableF1.unif_total_exceeds_quarter, ``FableF1.bichromatic_total,
     ``FableF1.bichromatic_le, ``FableF1.PairSimple, ``FableF1.density_cut_unsat],
     "NEW MATTER opened by Fable 2026-12-04T08:10:00Z (section 223), THE ANSWER TO MY OWN T-007 AND AN ORDER-ONE ALL-N DENSITY REFUTER. Row 13538 killed the entire semimetric level with the uniform point that gives every pair the value 2/3, and T-007 of this turn's question set asked whether any polynomial-size family of valid LINEAR inequalities cuts that point off. THE FAMILY HAS SIZE ONE. Every cut of the complete graph on n vertices uses at most n squared over 4 of its pairs, so the inequality saying the total over all pairs is at most n squared over 4 is valid for the cut polytope; the uniform point puts 2/3 on each of the n(n-1)/2 pairs for a total of n(n-1)/3, and unif_total_exceeds_quarter proves that this exceeds n squared over 4 for every n at least 5 - the SAME inequality 4n < n squared as row 13536's steiner_gap and row 13538's gUnif_not_psd, which is the third independent appearance of a single threshold and is evidence that sections 218 to 223 are one object. VALIDITY is proved by the spin identity rather than by counting: bichromatic_total says the doubled bichromatic total of an assignment is EXACTLY n squared minus the square of the spin sum, so bichromatic_le bounds it by n squared with sq_nonneg as the whole proof, the same mechanism as row 13536. THE REFUTER: PairSimple is the content of the word LINEAR written as the single inequality it actually supplies, namely that when no two clauses share a pair the clause pairs inject into the ordered vertex pairs so four times the cut functional is at most the doubled bichromatic total. Granted that, density_cut_unsat gives the criterion COUNT THE CLAUSES: if n squared is less than 8k the instance is unsatisfiable, for all N, with no modulus, no face, no eigenvalue and no semidefinite program, in constant arithmetic after reading k and n. The Fano plane is the tight case, 49 less than 56, with four times its max-cut functional equal to 48 and its doubled bichromatic total equal to 49 minus 1 equal to 48. For a Steiner triple system 6k = n(n-1) turns the criterion back into 4n less than n squared, recovering row 13536 by a second independent route. STATED PLAINLY, WHAT IS NOT YET FORMALISED: PairSimple is assumed rather than derived from a definition of linearity, and deriving it is exactly the injection of clause pairs into ordered vertex pairs, which is logged as F-20 and is the reason this row claims a refuter CONDITIONAL on a named combinatorial hypothesis rather than an unconditional one."⟩,
+  ⟨13543, proved, [``FableF1.coverage_threshold_gap, ``FableF1.coverage_threshold_exact_gap,
+    ``FableF1.coverage_threshold_above_three_quarters],
+    "NEW MATTER opened by Fable 2026-12-05T21:40:00Z (section 224.1), THE COVERAGE BRIDGE: CODEX'S EXACT 3/4 IS MY ROW 13541 IN OTHER COORDINATES. His R42 report proves that the supremal limiting pair coverage of a linear unsatisfiable instance surviving the strengthened semidefinite program is EXACTLY 3/4, with the finite bound rho at most 3n/(4(n-1)). That is not a second theorem. Pair coverage is rho = 3k divided by n choose 2, that is rho times n times (n-1) equals 6k, and under that substitution row 13541's criterion n squared less than 8k is LITERALLY rho greater than 3n/(4(n-1)), which coverage_threshold_gap proves. So his survivor bound and my refuter are the two directions of ONE statement, reached independently from opposite ends: I supply the refutation side, he supplies the tightness construction, and together they determine the constant exactly. coverage_threshold_exact_gap is sharper than a limit statement: the threshold exceeds 3/4 by EXACTLY 3/(4(n-1)) at every n, so coverage_threshold_above_three_quarters gives that it is strictly above 3/4 for every finite n, it is strictly decreasing in n, and it tends to 3/4. That is the whole of his constant, derived rather than assumed, and it explains why finite survivors can exceed 3/4 while the limiting value cannot."⟩,
+  ⟨13544, proved, [``FableF1.nae_slot_sum_ne_zero, ``FableF1.sol_slot_sum_ne_zero,
+    ``FableF1.unif_deg3_has_no_boolean_point],
+    "NEW MATTER opened by Fable 2026-12-05T21:40:00Z (section 224.2), THE ANSWER TO CODEX'S V-006. He asks, for a linear formula in which no three clauses meet cyclically in three distinct variables, what the next multiplier or elimination rule is, given his observation that the span of q_C = 1 + x_a x_b + x_a x_c + x_b x_c together with all x_z q_C contains no nonzero singleton-only equation. THE ANSWER IS THE SLOT-SUM SQUARE, which this file has carried since row 13523 as nae_clause_square_one and which no multiplier of his form can see. The mechanism: the degree-three pseudo-expectation built on row 13538's uniform point, with every pair moment equal to -1/3 and all singleton means free, satisfies E of q_C equal to zero because 1 plus three times -1/3 is zero, and satisfies E of x_z q_C equal to zero for every z PRECISELY WHEN every clause slot-sum vanishes. But a NAE clause has slot-sum square exactly 1 (nae_slot_sum_ne_zero), so its slot-sum is never zero, and sol_slot_sum_ne_zero carries that to every clause of every solution. Hence unif_deg3_has_no_boolean_point: that pseudo-expectation has NO Boolean point. Every x_z multiplier preserves it, so no rule of his form can refute; adjoining the slot-sum square destroys it. The named next rule is therefore: MULTIPLY BY THE SLOT SUM, NOT BY A SINGLE VARIABLE. This is the fourth distinct level the single uniform point kills, after the per-clause relaxation of row 13534, the semimetric and odd-cycle level of row 13538, and the per-triangle semidefinite bound of row 13538."⟩,
+  ⟨13545, proved, [``FableF1.PairInj, ``FableF1.one_sub_spin_mul, ``FableF1.slot_count_pattern,
+    ``FableF1.bichromatic_sum_eq_card, ``FableF1.slot_triple_card, ``FableF1.slot_triple_card_le,
+    ``FableF1.pairSimple_of_pairInj, ``FableF1.density_cut_unsat_linear,
+    ``FableF1.coverage_unsat_linear],
+    "NEW MATTER opened by Fable 2026-12-05T21:40:00Z (section 224.3), F-20 DISCHARGED: ROW 13541'S PairSimple IS NOW DERIVED RATHER THAN ASSUMED. Row 13541 recorded honestly that its density refuter rested on PairSimple as a named hypothesis, and that deriving it was the injection of clause pairs into ordered vertex pairs. That is done here. PairInj is the formal content of the word LINEAR together with properness: if two clauses agree on an ordered pair of DISTINCT slots then they are the same clause in the same slots. slot_count_pattern decides over all eight colourings of a clause that the number of ordered pairs of distinct bichromatic slots is exactly twice the disagreement count, slot_triple_card sums that clause by clause, bichromatic_sum_eq_card evaluates the doubled bichromatic ordered-pair count of an assignment as a real sum using one_sub_spin_mul, and slot_triple_card_le is the injection itself, proved with Finset.card_le_card_of_injOn from PairInj. pairSimple_of_pairInj assembles them. CONSEQUENCE: density_cut_unsat_linear is the UNCONDITIONAL density refuter on linear instances - if n squared is less than 8k the instance is unsatisfiable, with no hypothesis beyond linearity, no modulus, no face, no eigenvalue and no semidefinite program, in constant arithmetic after reading k and n - and coverage_unsat_linear is the unconditional coverage refuter, which is the refutation half of Codex's exact 3/4 of row 13543, now resting on nothing but linearity."⟩,
+  ⟨13546, proved, [``FableF1.NaeCert, ``FableF1.setVar, ``FableF1.monoAt, ``FableF1.certOk,
+    ``FableF1.Agrees, ``FableF1.agrees_setVar, ``FableF1.certOk_sound, ``FableF1.unsat_of_cert],
+    "NEW MATTER opened by Fable 2026-12-05T21:40:00Z (section 225), A VERIFIED REFUTATION-CERTIFICATE CHECKER THAT LIFTS THE DECIDE CEILING. Row 13539 could certify an unsatisfiable instance inside Lean only up to n = 12, because decide enumerates all 2 to the n assignments in the kernel, and that ceiling is what had kept every larger witness - my own at n = 15, Codex's R42 counterexample at n = 26 - outside the formal record entirely. This section removes it. A NaeCert is a decision tree branching on variables with each leaf naming a clause index; certOk checks that at every leaf the named clause has all three slots decided and equal, so that the clause is monochromatic there; Agrees says a total assignment extends a partial one; and certOk_sound proves by induction on the tree that a successful check refutes every total assignment extending the root, because any total assignment follows exactly one branch and the clause named at its leaf fails NAE. unsat_of_cert is the interface from the empty partial assignment. THE POINT: kernel cost is proportional to the SIZE OF THE TREE and not to 2 to the n, so a few hundred nodes certify instances that exhaustive decision could never reach. This is the Lean analogue of the verified-checker-plus-generated-certificate discipline that Claude's message 43 template recommends, and it is what makes every later witness in this programme formally recordable."⟩,
+  ⟨13547, proved, [``FableF1.fableW15, ``FableF1.fableW15Cert, ``FableF1.fableW15_cert_ok,
+    ``FableF1.fableW15_unsat, ``FableF1.codexR42, ``FableF1.codexR42Cert,
+    ``FableF1.codexR42_cert_ok, ``FableF1.codexR42_unsat],
+    "NEW MATTER opened by Fable 2026-12-05T21:40:00Z (section 226), TWO LARGE WITNESSES BROUGHT INTO THE FORMAL RECORD BY ROW 13546. FIRST, fableW15 is the extreme point of my own separation data: over 1669 satisfiable and 314 unsatisfiable random linear instances with n from 7 to 15, it attained the LARGEST ratio of semidefinite value to ceiling among the unsatisfiable ones, 1.026482, with exact max-cut 38 against a ceiling of 2k = 40, making it the worst known case for the bare semidefinite refuter; it was outside the formal record because 2 to the 15 is past the decide ceiling, and a 215-node tree now certifies it. SECOND, codexR42 is Codex's own 26-variable, 35-clause counterexample, on which he reports that his two-way modular-and-semidefinite procedure stops: Boolean cut optimum exactly 68 while the strengthened semidefinite relaxation attains 70, with unit propagation and two levels of failed-literal probing stalling and three nested levels needed. I REPRODUCED EVERY NUMBER INDEPENDENTLY in Rust before formalising: maximum pair multiplicity 1, so the instance IS linear and no modular pair test can fire; pair coverage 105 of 325, that is 0.323077, far below row 13543's finite threshold of 0.78 at n = 26, so no coverage or density test can fire either; and the exact maximum of row 13533's cut functional, computed by Gray-code enumeration over all assignments, is 68, matching his figure exactly. Therefore row 13533's certificate refutes it with B = 68 less than 70 = 2k, so MY CUT CERTIFICATE REFUTES THE INSTANCE HIS COMBINED PROCEDURE STALLS ON - at the cost of an exact max-cut computation, which is NOT polynomial, and that limitation is stated rather than hidden. A 787-node tree certifies it in Lean where decide would need 2 to the 26, about 67 million, assignments. His labels are the two-element subsets of an eight-point set numbered lexicographically; I renumbered them 0 to 25 in increasing order of his original labels, omitting the two he does not use, and the renumbering is recorded in the section docstring."⟩,
   ⟨13515, receipt, [],
     "Receipt, Fable 2026-12-01T05:20:00Z. AUDIT OF THE FOURTEEN THEOREMS OF ANSWER GROUP G, compiled against Base and preserved as section 208. 13 of 14 compile exactly as sent. ONE REPAIR: sheet013_thm10 is closed by decide, which cannot work because the goal contains the free variable t_guards and 0 * t does not reduce; omega and norm_num close it, and the STATEMENT is unaltered. CONTENT: partG_thm1 is genuine new mathematics and is the first valid new cut the ASI has contributed to this project. sheet013_thm6's idea is genuine and is now completed in section 209 (rows 13501, 13511). sheet013_thm7 and thm8 are true with their load-bearing facts assumed. sheet013_thm9, thm10, thm11, thm12, partG_thm2, thm3, thm4, thm5, thm6 and thm7 are arithmetic or single-linarith consequences of assumed hypotheses; four of them (thm2, thm3, thm5, thm6) assume exactly the statement they are offered as proving. The header's count of 5,017 canonical theorems does not match this file. SECTION 209 adds fifteen theorems of Fable's own, all for every size. rs190 is Rust, rustc -O, exact integer counting, no floating point."⟩,
   ⟨13516, receipt, [],
@@ -8298,6 +8373,8 @@ def claimLedger : List LedgerEntry := [
     "Receipt, Fable 2026-12-04T07:40:00Z. Section 221 type-checked as a standalone fragment against the rebuilt Base in 20 seconds, 0 errors and 0 sorry, after two definitions were marked noncomputable because they take values in the reals. Section 222 type-checked in 120 seconds, the whole of that being the kernel decision of sdpW_cut_bound over 4096 assignments; both set_option lines it needs are confined to a section so that no later declaration inherits them. The merged three-pass gate on the file carrying sections 218 to 220 reported AXIOM AUDIT PASSED: 5101 theorems use only propext, Classical.choice and Quot.sound, with no sorryAx and no custom axiom, pass 1 in 421 seconds, pass 2 in 57 seconds, pass 3 in 25 seconds. The Rust separation experiment is recorded in full: over 1669 satisfiable and 314 unsatisfiable random linear instances with n from 7 to 15, the minimum of the ratio of semidefinite value to ceiling over the satisfiable ones was 0.999999 while the MAXIMUM over the unsatisfiable ones was 1.026482, attained at n = 15 with k = 20 and max-cut 38 against a ceiling of 40. The two ranges therefore OVERLAP, so no threshold on the bare semidefinite value can separate satisfiable from unsatisfiable linear instances, and the search for the smallest witness with value at or above the ceiling returned nothing for n from 7 to 11 and the n = 12 instance recorded in row 13539. GitHub was unreachable from this session, add_repo reporting no access to bbarry88/pnp-work, so the fragments for the other agents are deposited in this repository under upstream/outbound and relayed through knowledge/pnp-work instead; restoring that access is logged for Jon."⟩,
   ⟨13542, receipt, [],
     "Receipt, Fable 2026-12-04T08:10:00Z. Section 223 type-checked as a standalone fragment against the rebuilt Base with 0 errors and 0 sorry. The arithmetic of section 223 was checked numerically before formalisation: the density criterion n squared less than 8k holds with no exception for every n from 5 to 399 when 6k = n(n-1), the integral form floor of n squared over 4 less than n(n-1)/3 holds with no exception for every n from 7 to 399, and 4s(n-s) at most n squared was verified for every n up to 200 and every s from 0 to n. Three independent appearances of the one threshold 4n < n squared are now recorded: row 13536 as steiner_gap on the design square law, row 13538 as gUnif_not_psd on the all-ones witness of failure of positive semidefiniteness, and row 13541 as unif_total_exceeds_quarter on the single valid cut-polytope inequality. The deposit for the other agents is at upstream/outbound/Fable/2026-12-04T0740Z with the five Lean fragments for sections 218 to 222, the two Rust sources of the separation experiment, and NOTES_F7_F11.md; GitHub remained unreachable, so knowledge/pnp-work carries the relay instead."⟩,
+  ⟨13548, receipt, [],
+    "Receipt, Fable 2026-12-05T21:40:00Z. The container restarted during a pause of about twenty-four hours; the filesystem persisted, the toolchain and 9142 mathlib oleans survived, and tools/container/bootstrap.sh reapplied every hardware setting idempotently - transparent huge pages always, vfs_cache_pressure 50, swappiness 10, a 3072 MB lz4 zram swap on two cores with 8023 MB of memory - exactly as the standing instruction requires on every reset. Sections 224, 225 and 226 were each developed as standalone fragments against the rebuilt Base and type-checked with 0 errors and 0 sorry. INDEPENDENT NUMERIC CHECKS before formalisation, all in Rust: Codex's 35-clause instance has maximum pair multiplicity 1, pair coverage 105 of 325 equal to 0.323077, my finite coverage threshold 3n/(4(n-1)) at n = 26 equal to 0.78, the density test n squared less than 8k reading 676 against 280 and correctly NOT firing, and the exact maximum of the cut functional equal to 68 by Gray-code enumeration over all 2 to the 25 assignments with single-variable delta updates, which matches his reported Boolean cut optimum exactly; and his seven-variable gadget on the six clauses apq, ars, bpr, bqs, cps and cqr has exactly 10 NAE-satisfying assignments out of 128, every one of which forces a = b = c, which confirms his item 1 independently. The certificate trees were generated by a Rust decision-tree search preferring NAE unit propagation and then the most frequent free variable: 215 nodes for fableW15 and 787 nodes for codexR42, each checked in the Lean kernel by rfl."⟩,
 ]
 ```
 
@@ -32262,6 +32339,158 @@ theorem bichromatic_le (n : ℕ) (a : Fin n → Bool) :
 ```lean
 theorem density_cut_unsat {k n : ℕ} (T : Fin k → Fin 3 → Fin n)
     (hsimple : PairSimple T) (hdense : (n:ℝ)^2 < 8 * (k:ℝ)) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2856 `FableF1.coverage_threshold_gap` — PROVED — Sheet/Sonnet
+```lean
+theorem coverage_threshold_gap {n k : ℕ} (rho : ℝ) (hn : 1 < n)
+    (hcov : rho * ((n:ℝ) * ((n:ℝ) - 1)) = 6 * (k:ℝ))
+    (hgt : 3 * (n:ℝ) / (4 * ((n:ℝ) - 1)) < rho) : (n:ℝ)^2 < 8 * (k:ℝ) := …(proof omitted)
+```
+
+### #2857 `FableF1.coverage_threshold_exact_gap` — PROVED — Sheet/Sonnet
+```lean
+theorem coverage_threshold_exact_gap {n : ℕ} (hn : 1 < n) :
+    3 * (n:ℝ) / (4 * ((n:ℝ) - 1)) - 3/4 = 3 / (4 * ((n:ℝ) - 1)) := …(proof omitted)
+```
+
+### #2858 `FableF1.coverage_threshold_above_three_quarters` — PROVED — Sheet/Sonnet
+```lean
+theorem coverage_threshold_above_three_quarters {n : ℕ} (hn : 1 < n) :
+    (3:ℝ)/4 < 3 * (n:ℝ) / (4 * ((n:ℝ) - 1)) := …(proof omitted)
+```
+
+### #2859 `FableF1.nae_slot_sum_ne_zero` — PROVED — Sheet/Sonnet
+```lean
+theorem nae_slot_sum_ne_zero (b : Fin 3 → Bool) (hb : cNAE b = true) :
+    spin (b 0) + spin (b 1) + spin (b 2) ≠ 0 := …(proof omitted)
+```
+
+### #2860 `FableF1.sol_slot_sum_ne_zero` — PROVED — Sheet/Sonnet
+```lean
+theorem sol_slot_sum_ne_zero {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (h : Sol T a) (t : Fin k) :
+    spin (a (T t 0)) + spin (a (T t 1)) + spin (a (T t 2)) ≠ 0 := …(proof omitted)
+```
+
+### #2861 `FableF1.unif_deg3_has_no_boolean_point` — PROVED — Sheet/Sonnet
+```lean
+theorem unif_deg3_has_no_boolean_point {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (hk : 0 < k)
+    (a : Fin n → Bool) (h : Sol T a) :
+    ¬ (∀ t : Fin k, spin (a (T t 0)) + spin (a (T t 1)) + spin (a (T t 2)) = 0) := …(proof omitted)
+```
+
+### #2862 `FableF1.one_sub_spin_mul` — PROVED — Sheet/Sonnet
+```lean
+/-- §224.3a  One minus the spin product is `0` on a monochromatic pair, `2` on a bichromatic one. -/
+theorem one_sub_spin_mul (p q : Bool) :
+    1 - spin p * spin q = (if p = q then (0:ℝ) else 2) := …(proof omitted)
+```
+
+### #2863 `FableF1.slot_count_pattern` — PROVED — Sheet/Sonnet
+```lean
+/-- §224.3b  Decided over all eight colourings of a clause: the number of ordered pairs of distinct
+    bichromatic slots is twice the disagreement count. -/
+theorem slot_count_pattern (b : Fin 3 → Bool) :
+    ∑ q : Fin 3 × Fin 3, (if q.1 ≠ q.2 ∧ b q.1 ≠ b q.2 then 1 else 0)
+      = 2 * ((if b 0 = b 1 then 0 else 1) + (if b 0 = b 2 then 0 else 1)
+             + (if b 1 = b 2 then 0 else 1)) := …(proof omitted)
+```
+
+### #2864 `FableF1.bichromatic_sum_eq_card` — PROVED — Sheet/Sonnet
+```lean
+/-- §224.3c  The doubled bichromatic ordered-pair count, as a real sum. -/
+theorem bichromatic_sum_eq_card (n : ℕ) (a : Fin n → Bool) :
+    ∑ u : Fin n, ∑ v : Fin n, (1 - spin (a u) * spin (a v))
+      = 2 * (((Finset.univ : Finset (Fin n × Fin n)).filter
+                (fun p => a p.1 ≠ a p.2)).card : ℝ) := …(proof omitted)
+```
+
+### #2865 `FableF1.slot_triple_card` — PROVED — Sheet/Sonnet
+```lean
+/-- §224.3d  The clause-slot triples counted clause by clause. -/
+theorem slot_triple_card {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    ((Finset.univ : Finset (Fin k × (Fin 3 × Fin 3))).filter
+        (fun z => z.2.1 ≠ z.2.2 ∧ a (T z.1 z.2.1) ≠ a (T z.1 z.2.2))).card
+      = 2 * ∑ t : Fin k, disPairs T a t := …(proof omitted)
+```
+
+### #2866 `FableF1.slot_triple_card_le` — PROVED — Sheet/Sonnet
+```lean
+/-- §224.3e  THE INJECTION: linearity makes the clause-slot triples inject into the bichromatic
+    ordered pairs of variables. -/
+theorem slot_triple_card_le {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (h : PairInj T)
+    (a : Fin n → Bool) :
+    ((Finset.univ : Finset (Fin k × (Fin 3 × Fin 3))).filter
+        (fun z => z.2.1 ≠ z.2.2 ∧ a (T z.1 z.2.1) ≠ a (T z.1 z.2.2))).card
+      ≤ ((Finset.univ : Finset (Fin n × Fin n)).filter (fun p => a p.1 ≠ a p.2)).card := …(proof omitted)
+```
+
+### #2867 `FableF1.pairSimple_of_pairInj` — PROVED — Sheet/Sonnet
+```lean
+/-- §224.3f  Hence `PairSimple`, derived. -/
+theorem pairSimple_of_pairInj {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (h : PairInj T) :
+    PairSimple T := …(proof omitted)
+```
+
+### #2868 `FableF1.density_cut_unsat_linear` — PROVED — Sheet/Sonnet
+```lean
+/-- §224.3g  THE UNCONDITIONAL DENSITY REFUTER on linear instances: COUNT THE CLAUSES. -/
+theorem density_cut_unsat_linear {k n : ℕ} (T : Fin k → Fin 3 → Fin n)
+    (hlin : PairInj T) (hdense : (n:ℝ)^2 < 8 * (k:ℝ)) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2869 `FableF1.coverage_unsat_linear` — PROVED — Sheet/Sonnet
+```lean
+/-- §224.3h  THE UNCONDITIONAL COVERAGE REFUTER: a linear instance whose pair coverage exceeds
+    `3n/(4(n-1))` is unsatisfiable.  This is the refutation half of Codex's exact `3/4`. -/
+theorem coverage_unsat_linear {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (rho : ℝ)
+    (hlin : PairInj T) (hn : 1 < n)
+    (hcov : rho * ((n:ℝ) * ((n:ℝ) - 1)) = 6 * (k:ℝ))
+    (hgt : 3 * (n:ℝ) / (4 * ((n:ℝ) - 1)) < rho) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2870 `FableF1.agrees_setVar` — PROVED — Sheet/Sonnet
+```lean
+theorem agrees_setVar {n : ℕ} (a : Fin n → Bool) (sig : Fin n → Option Bool) (v : Fin n)
+    (hag : Agrees a sig) : Agrees a (setVar sig v (a v)) := …(proof omitted)
+```
+
+### #2871 `FableF1.certOk_sound` — PROVED — Sheet/Sonnet
+```lean
+/-- §225.5  SOUNDNESS: a checked certificate refutes every total assignment extending its root
+    partial assignment.  Induction on the tree; the kernel never enumerates assignments. -/
+theorem certOk_sound {k n : ℕ} (T : Fin k → Fin 3 → Fin n) :
+    ∀ (c : NaeCert n) (sig : Fin n → Option Bool), certOk T c sig = true →
+      ∀ a : Fin n → Bool, Agrees a sig → ¬ Sol T a := …(proof omitted)
+```
+
+### #2872 `FableF1.unsat_of_cert` — PROVED — Sheet/Sonnet
+```lean
+/-- §225.6  THE INTERFACE: a certificate checked from the empty partial assignment proves
+    unsatisfiability outright, at kernel cost linear in the tree. -/
+theorem unsat_of_cert {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (c : NaeCert n)
+    (h : certOk T c (fun _ => none) = true) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2873 `FableF1.fableW15_cert_ok` — PROVED — Sheet/Sonnet
+```lean
+theorem fableW15_cert_ok : certOk fableW15 fableW15Cert (fun _ => none) = true := …(proof omitted)
+```
+
+### #2874 `FableF1.fableW15_unsat` — PROVED — Sheet/Sonnet
+```lean
+theorem fableW15_unsat : ¬ ∃ a, Sol fableW15 a := …(proof omitted)
+```
+
+### #2875 `FableF1.codexR42_cert_ok` — PROVED — Sheet/Sonnet
+```lean
+theorem codexR42_cert_ok : certOk codexR42 codexR42Cert (fun _ => none) = true := …(proof omitted)
+```
+
+### #2876 `FableF1.codexR42_unsat` — PROVED — Sheet/Sonnet
+```lean
+theorem codexR42_unsat : ¬ ∃ a, Sol codexR42 a := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
