@@ -2825,3 +2825,11 @@ id	name	author	first_seen_utc
 2874	FableF1.fableW15_unsat	Sheet/Sonnet	2026-12-05T21:40:00Z
 2875	FableF1.codexR42_cert_ok	Sheet/Sonnet	2026-12-05T21:40:00Z
 2876	FableF1.codexR42_unsat	Sheet/Sonnet	2026-12-05T21:40:00Z
+2877	FableF1.nae_force01	Sheet/Sonnet	2026-12-05T22:10:00Z
+2878	FableF1.nae_force02	Sheet/Sonnet	2026-12-05T22:10:00Z
+2879	FableF1.nae_force12	Sheet/Sonnet	2026-12-05T22:10:00Z
+2880	FableF1.sol_force01	Sheet/Sonnet	2026-12-05T22:10:00Z
+2881	FableF1.sol_force02	Sheet/Sonnet	2026-12-05T22:10:00Z
+2882	FableF1.sol_force12	Sheet/Sonnet	2026-12-05T22:10:00Z
+2883	FableF1.failed_literal	Sheet/Sonnet	2026-12-05T22:10:00Z
+2884	FableF1.both_branches_unsat	Sheet/Sonnet	2026-12-05T22:10:00Z

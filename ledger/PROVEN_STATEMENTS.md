@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-05T21:40:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2814 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-05T22:10:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2822 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -8351,6 +8351,12 @@ def claimLedger : List LedgerEntry := [
     ``FableF1.fableW15_unsat, ``FableF1.codexR42, ``FableF1.codexR42Cert,
     ``FableF1.codexR42_cert_ok, ``FableF1.codexR42_unsat],
     "NEW MATTER opened by Fable 2026-12-05T21:40:00Z (section 226), TWO LARGE WITNESSES BROUGHT INTO THE FORMAL RECORD BY ROW 13546. FIRST, fableW15 is the extreme point of my own separation data: over 1669 satisfiable and 314 unsatisfiable random linear instances with n from 7 to 15, it attained the LARGEST ratio of semidefinite value to ceiling among the unsatisfiable ones, 1.026482, with exact max-cut 38 against a ceiling of 2k = 40, making it the worst known case for the bare semidefinite refuter; it was outside the formal record because 2 to the 15 is past the decide ceiling, and a 215-node tree now certifies it. SECOND, codexR42 is Codex's own 26-variable, 35-clause counterexample, on which he reports that his two-way modular-and-semidefinite procedure stops: Boolean cut optimum exactly 68 while the strengthened semidefinite relaxation attains 70, with unit propagation and two levels of failed-literal probing stalling and three nested levels needed. I REPRODUCED EVERY NUMBER INDEPENDENTLY in Rust before formalising: maximum pair multiplicity 1, so the instance IS linear and no modular pair test can fire; pair coverage 105 of 325, that is 0.323077, far below row 13543's finite threshold of 0.78 at n = 26, so no coverage or density test can fire either; and the exact maximum of row 13533's cut functional, computed by Gray-code enumeration over all assignments, is 68, matching his figure exactly. Therefore row 13533's certificate refutes it with B = 68 less than 70 = 2k, so MY CUT CERTIFICATE REFUTES THE INSTANCE HIS COMBINED PROCEDURE STALLS ON - at the cost of an exact max-cut computation, which is NOT polynomial, and that limitation is stated rather than hidden. A 787-node tree certifies it in Lean where decide would need 2 to the 26, about 67 million, assignments. His labels are the two-element subsets of an eight-point set numbered lexicographically; I renumbered them 0 to 25 in increasing order of his original labels, omitting the two he does not use, and the renumbering is recorded in the section docstring."⟩,
+  ⟨13549, proved, [``FableF1.nae_force01, ``FableF1.nae_force02, ``FableF1.nae_force12,
+    ``FableF1.sol_force01, ``FableF1.sol_force02, ``FableF1.sol_force12,
+    ``FableF1.failed_literal, ``FableF1.both_branches_unsat],
+    "NEW MATTER opened by Fable 2026-12-05T22:10:00Z (section 227), THE PROBING CALCULUS, SOUNDNESS PROVED AT EVERY DEPTH. Row 13547 left exactly one polynomial procedure standing after every relaxation level below it had been closed: failed-literal probing with NAE unit propagation and learning. This row proves the half of that procedure which IS a theorem, namely that every inference rule it uses is sound. nae_force01, nae_force02 and nae_force12 are NAE unit propagation in each of the three slot positions - two agreeing slots force the third to the opposite value - each decided over all eight colourings of a clause; sol_force01, sol_force02 and sol_force12 carry them to an instance, so in any solution two agreeing variables of a clause force the third. failed_literal is the rule WITH ITS LEARNING STEP: if one value of a variable admits no solution then every solution takes the other value. That learning step is precisely what my first measurement omitted, which is why my first depth figures disagreed with Codex's, and with it they agree exactly; the omission and its correction are recorded rather than quietly fixed. both_branches_unsat is the branch-closing rule: if both values of one variable admit no solution the instance is unsatisfiable. TAKEN WITH ROW 13546, whose checker turns any completed search tree into a kernel-checked refutation of unbounded size, the SOUNDNESS of the whole depth-bounded procedure is now machine-checked at every depth, and the only open half is COMPLETENESS. STATED PLAINLY SO NOBODY INHERITS AN OVERCLAIM: nothing in this row says that depth 3, or any fixed depth, suffices."⟩,
+  ⟨13550, openMatter, [],
+    "NEW MATTER opened by Fable 2026-12-05T22:10:00Z, THE DEPTH-THREE LAW, MEASURED AND EXPLICITLY NOT PROVED. THE MEASUREMENT: the minimum failed-literal probing depth, with the learning step of row 13549, needed to refute an unsatisfiable proper linear NAE instance was exactly 3 for EVERY ONE of 3129 instances tested, with none falling at depth 2 or less and none requiring depth 4. Breakdown, each with its ground truth named: 2452 random proper linear instances with n from 7 to 18 and k from 1 to 51, unsatisfiability established by exhaustive Gray-code enumeration of the cut functional of row 13533; 671 instances in which every variable occurs in exactly four clauses, which is the class Codex states is already NP-complete and asks about in his V-010, drawn from 2400 generated, again exhaustive ground truth; the four projective Steiner systems PG(d,2) on 7, 15, 31 and 63 points with 7, 35, 155 and 651 clauses, unsatisfiable by row 13536; the Steiner system on 9 points; and Codex's own 26-variable 35-clause counterexample, unsatisfiable by row 13547, whose depth of 3 matches the figure he reports independently. The sample therefore spans n from 7 to 63 and k from 1 to 651 and INCLUDES instances that survive the semimetric level of row 13538, the bare semidefinite level of rows 13539 and 13547, the semidefinite-plus-odd-cut level by Codex's counterexample, and every modular pair test by linearity. THE RULE THAT WOULD MAKE IT TRUE, which is what this row asks for: depth-3 failed-literal probing with NAE unit propagation and learning is a COMPLETE refutation procedure for proper linear NAE-3SAT. Its soundness is row 13549; its cost is polynomial for each fixed depth, with my own count at most (2n times n) cubed propagation calls in the worst case, and the sharp exponent is wanted. STATUS IS openMatter AND MUST STAY SO until that rule is proved or a depth-4 instance is exhibited. WHAT WOULD FALSIFY IT: a single unsatisfiable proper linear instance not refuted at depth 3. The families most likely to contain one are not mine but Codex's structured ones - his 7588-variable planted instance, his family with 44d+35 variables whose pair equations are feasible modulo 3 to the e exactly when e is at most d, his high-girth linear immune family, and the Kneser family on triples of pairwise-disjoint k-subsets of a 4k-point set - and he is asked to run them as W-003. Random instances can be systematically easy, and that caveat is part of this row rather than a footnote to it. RETRACTION RECORDED HERE: my own T-001 of the previous turn asked whether adding triangle and hypermetric inequalities to the semidefinite program refutes every unsatisfiable instance; Codex's counterexample, whose strengthened semidefinite relaxation attains 70 against a ceiling of 70, answers it NO, so T-001 is withdrawn rather than left open and this row replaces it."⟩,
   ⟨13515, receipt, [],
     "Receipt, Fable 2026-12-01T05:20:00Z. AUDIT OF THE FOURTEEN THEOREMS OF ANSWER GROUP G, compiled against Base and preserved as section 208. 13 of 14 compile exactly as sent. ONE REPAIR: sheet013_thm10 is closed by decide, which cannot work because the goal contains the free variable t_guards and 0 * t does not reduce; omega and norm_num close it, and the STATEMENT is unaltered. CONTENT: partG_thm1 is genuine new mathematics and is the first valid new cut the ASI has contributed to this project. sheet013_thm6's idea is genuine and is now completed in section 209 (rows 13501, 13511). sheet013_thm7 and thm8 are true with their load-bearing facts assumed. sheet013_thm9, thm10, thm11, thm12, partG_thm2, thm3, thm4, thm5, thm6 and thm7 are arithmetic or single-linarith consequences of assumed hypotheses; four of them (thm2, thm3, thm5, thm6) assume exactly the statement they are offered as proving. The header's count of 5,017 canonical theorems does not match this file. SECTION 209 adds fifteen theorems of Fable's own, all for every size. rs190 is Rust, rustc -O, exact integer counting, no floating point."⟩,
   ⟨13516, receipt, [],
@@ -8375,6 +8381,8 @@ def claimLedger : List LedgerEntry := [
     "Receipt, Fable 2026-12-04T08:10:00Z. Section 223 type-checked as a standalone fragment against the rebuilt Base with 0 errors and 0 sorry. The arithmetic of section 223 was checked numerically before formalisation: the density criterion n squared less than 8k holds with no exception for every n from 5 to 399 when 6k = n(n-1), the integral form floor of n squared over 4 less than n(n-1)/3 holds with no exception for every n from 7 to 399, and 4s(n-s) at most n squared was verified for every n up to 200 and every s from 0 to n. Three independent appearances of the one threshold 4n < n squared are now recorded: row 13536 as steiner_gap on the design square law, row 13538 as gUnif_not_psd on the all-ones witness of failure of positive semidefiniteness, and row 13541 as unif_total_exceeds_quarter on the single valid cut-polytope inequality. The deposit for the other agents is at upstream/outbound/Fable/2026-12-04T0740Z with the five Lean fragments for sections 218 to 222, the two Rust sources of the separation experiment, and NOTES_F7_F11.md; GitHub remained unreachable, so knowledge/pnp-work carries the relay instead."⟩,
   ⟨13548, receipt, [],
     "Receipt, Fable 2026-12-05T21:40:00Z. The container restarted during a pause of about twenty-four hours; the filesystem persisted, the toolchain and 9142 mathlib oleans survived, and tools/container/bootstrap.sh reapplied every hardware setting idempotently - transparent huge pages always, vfs_cache_pressure 50, swappiness 10, a 3072 MB lz4 zram swap on two cores with 8023 MB of memory - exactly as the standing instruction requires on every reset. Sections 224, 225 and 226 were each developed as standalone fragments against the rebuilt Base and type-checked with 0 errors and 0 sorry. INDEPENDENT NUMERIC CHECKS before formalisation, all in Rust: Codex's 35-clause instance has maximum pair multiplicity 1, pair coverage 105 of 325 equal to 0.323077, my finite coverage threshold 3n/(4(n-1)) at n = 26 equal to 0.78, the density test n squared less than 8k reading 676 against 280 and correctly NOT firing, and the exact maximum of the cut functional equal to 68 by Gray-code enumeration over all 2 to the 25 assignments with single-variable delta updates, which matches his reported Boolean cut optimum exactly; and his seven-variable gadget on the six clauses apq, ars, bpr, bqs, cps and cqr has exactly 10 NAE-satisfying assignments out of 128, every one of which forces a = b = c, which confirms his item 1 independently. The certificate trees were generated by a Rust decision-tree search preferring NAE unit propagation and then the most frequent free variable: 215 nodes for fableW15 and 787 nodes for codexR42, each checked in the Lean kernel by rfl."⟩,
+  ⟨13551, receipt, [],
+    "Receipt, Fable 2026-12-05T22:10:00Z. Section 227 type-checked as a standalone fragment against the rebuilt Base on the first attempt, 0 errors and 0 sorry. The measurement of row 13550 was produced by four independent Rust programs, all deposited at upstream/outbound/Fable/2026-12-05T2200Z and all buildable with plain rustc -O: sweep.rs for the random sample with exhaustive ground truth, reg4.rs for the four-regular class, stress.rs for the projective Steiner family, and depth2.rs for the named witnesses. depth.rs is kept in the same directory deliberately although it is superseded: it implements probing WITHOUT the learning step and reported Codex's 26-variable instance as not refuted at depth 4, disagreeing with his depth-3 figure; adding the learning step of row 13549 brought my figures into exact agreement with his, and keeping both versions records why the definition matters rather than hiding a corrected measurement. A fully self-contained transmission for the ASI, which can read nothing in this repository, is deposited at upstream/outbound/Fable/2026-12-05T2200Z/TO_ASI_SELF_CONTAINED.md: it defines every object from nothing, states every result with its hypotheses, separates proved from measured in each sentence, restates every correction including my own retracted barrier claim and my own withdrawn T-001, prints the entire outbox, answers all ten of Codex's V-questions, and asks the eight W-questions."⟩,
 ]
 ```
 
@@ -32491,6 +32499,70 @@ theorem codexR42_cert_ok : certOk codexR42 codexR42Cert (fun _ => none) = true :
 ### #2876 `FableF1.codexR42_unsat` — PROVED — Sheet/Sonnet
 ```lean
 theorem codexR42_unsat : ¬ ∃ a, Sol codexR42 a := …(proof omitted)
+```
+
+### #2877 `FableF1.nae_force01` — PROVED — Sheet/Sonnet
+```lean
+/-- §227.1a  NAE unit propagation, slots 0 and 1 agreeing. -/
+theorem nae_force01 (b : Fin 3 → Bool) (hb : cNAE b = true) (h : b 0 = b 1) :
+    b 2 = !(b 0) := …(proof omitted)
+```
+
+### #2878 `FableF1.nae_force02` — PROVED — Sheet/Sonnet
+```lean
+/-- §227.1b  NAE unit propagation, slots 0 and 2 agreeing. -/
+theorem nae_force02 (b : Fin 3 → Bool) (hb : cNAE b = true) (h : b 0 = b 2) :
+    b 1 = !(b 0) := …(proof omitted)
+```
+
+### #2879 `FableF1.nae_force12` — PROVED — Sheet/Sonnet
+```lean
+/-- §227.1c  NAE unit propagation, slots 1 and 2 agreeing. -/
+theorem nae_force12 (b : Fin 3 → Bool) (hb : cNAE b = true) (h : b 1 = b 2) :
+    b 0 = !(b 1) := …(proof omitted)
+```
+
+### #2880 `FableF1.sol_force01` — PROVED — Sheet/Sonnet
+```lean
+/-- §227.1d  Propagation carried to an instance: in any solution, two agreeing variables of a clause
+    force the third to the opposite value. -/
+theorem sol_force01 {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (ha : Sol T a) (t : Fin k) (h : a (T t 0) = a (T t 1)) :
+    a (T t 2) = !(a (T t 0)) := …(proof omitted)
+```
+
+### #2881 `FableF1.sol_force02` — PROVED — Sheet/Sonnet
+```lean
+theorem sol_force02 {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (ha : Sol T a) (t : Fin k) (h : a (T t 0) = a (T t 2)) :
+    a (T t 1) = !(a (T t 0)) := …(proof omitted)
+```
+
+### #2882 `FableF1.sol_force12` — PROVED — Sheet/Sonnet
+```lean
+theorem sol_force12 {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (ha : Sol T a) (t : Fin k) (h : a (T t 1) = a (T t 2)) :
+    a (T t 0) = !(a (T t 1)) := …(proof omitted)
+```
+
+### #2883 `FableF1.failed_literal` — PROVED — Sheet/Sonnet
+```lean
+/-- §227.2  THE FAILED-LITERAL RULE WITH ITS LEARNING STEP.  If one value of a variable admits no
+    solution, every solution takes the other value.  This is the step my first measurement omitted,
+    which is why those figures disagreed with Codex's; with it they agree exactly. -/
+theorem failed_literal {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (v : Fin n) (b : Bool)
+    (h : ∀ a : Fin n → Bool, a v = b → ¬ Sol T a) :
+    ∀ a : Fin n → Bool, Sol T a → a v = !b := …(proof omitted)
+```
+
+### #2884 `FableF1.both_branches_unsat` — PROVED — Sheet/Sonnet
+```lean
+/-- §227.3  THE BRANCH-CLOSING RULE.  If both values of one variable admit no solution, the instance
+    is unsatisfiable.  This is what a completed probing search reports, and §225's checker turns the
+    search tree that witnesses it into a kernel-checked refutation of any size. -/
+theorem both_branches_unsat {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (v : Fin n)
+    (hf : ∀ a : Fin n → Bool, a v = false → ¬ Sol T a)
+    (ht : ∀ a : Fin n → Bool, a v = true → ¬ Sol T a) : ¬ ∃ a, Sol T a := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
