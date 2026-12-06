@@ -2843,3 +2843,9 @@ id	name	author	first_seen_utc
 2892	FableF1.split_clause_count_linear	Fable	2026-12-06T04:00:00Z
 2893	FableF1.split_var_count_linear	Fable	2026-12-06T04:00:00Z
 2894	FableF1.split_count_bound	Fable	2026-12-06T04:00:00Z
+2895	FableF1.sdpB_norm	Fable	2026-12-06T13:00:00Z
+2896	FableF1.sdpB_edge_sum	Fable	2026-12-06T13:00:00Z
+2897	FableF1.psd_relaxation_incomplete	Fable	2026-12-06T13:00:00Z
+2898	FableF1.sdpRows_norm	Fable	2026-12-06T13:30:00Z
+2899	FableF1.sdpRows_length	Fable	2026-12-06T13:30:00Z
+2900	FableF1.sdpRows_edge_sum	Fable	2026-12-06T13:30:00Z

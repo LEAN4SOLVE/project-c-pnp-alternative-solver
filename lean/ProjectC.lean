@@ -35261,7 +35261,7 @@ def F18 : List Clause :=
 theorem F18_has_exactly_one_solution : countSol F18 = 1 := by decide +kernel
 
 /-- Intermediate coefficient vectors make the kernel check each transfer once. -/
-private def hVectors : List (List Int) := [
+def hVectors : List (List Int) := [
   [7, -1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [48, -16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -8, -8, -8, -8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 8, -8, -8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [352, -160, 0, 0, -32, -32, 0, 0, 32, 32, 0, 0, 32, 32, 0, 0, -48, -48, -48, -48, 16, 16, 16, 0, -16, -16, -16, 0, -16, 0, 0, 0, 48, 48, -48, -48, -16, -16, 16, 0, 16, 16, -16, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -38581,12 +38581,12 @@ def envelope (S : Triple → Prop) (w : Triple) : Prop :=
   seenPair S Prod.fst (fun v => v.2.2) w ∧
   seenPair S (fun v => v.2.1) (fun v => v.2.2) w
 
-private theorem two_majorities (a b c d e f : Bool) :
+theorem two_majorities (a b c d e f : Bool) :
     (a = majority a b c ∧ d = majority d e f) ∨
     (b = majority a b c ∧ e = majority d e f) ∨
     (c = majority a b c ∧ f = majority d e f) := by decide +revert
 
-private theorem select_pair (S : Triple → Prop) (i j : Triple → Bool) (x y z : Triple)
+theorem select_pair (S : Triple → Prop) (i j : Triple → Bool) (x y z : Triple)
     (hx : S x) (hy : S y) (hz : S z) :
     ∃ u, S u ∧ i u = majority (i x) (i y) (i z) ∧ j u = majority (j x) (j y) (j z) := by
   rcases two_majorities (i x) (i y) (i z) (j x) (j y) (j z) with h | h | h
@@ -38722,7 +38722,7 @@ def remainder : List ℝ → Nat → ℝ
 
 theorem remainder_zero (ps : List ℝ) : remainder ps 0 = 1 := by cases ps <;> rfl
 
-private theorem nonneg_sum (l : List ℝ) (h : ∀ p ∈ l, 0 ≤ p) : 0 ≤ l.sum := by
+theorem nonneg_sum (l : List ℝ) (h : ∀ p ∈ l, 0 ≤ p) : 0 ≤ l.sum := by
   induction l with
   | nil => simp
   | cons a l ih =>
@@ -38840,13 +38840,13 @@ def productProb : Pattern → ℝ
   | (p,some false)::t => (1-p) * productProb t
   | (_,none)::t => productProb t
 
-private theorem add_sum (l : List Outcome) (f g : Outcome → ℝ) :
+theorem add_sum (l : List Outcome) (f g : Outcome → ℝ) :
     (l.map (fun w => f w + g w)).sum = (l.map f).sum + (l.map g).sum := by
   induction l with
   | nil => simp
   | cons w l ih => simp only [List.map_cons,List.sum_cons,ih]; ring
 
-private theorem scaled (l : List Outcome) (p : ℝ) (f : Outcome → ℝ) :
+theorem scaled (l : List Outcome) (p : ℝ) (f : Outcome → ℝ) :
     (l.map (fun w => p * f w)).sum = p * (l.map f).sum := by
   induction l with
   | nil => simp
@@ -38894,7 +38894,7 @@ def hits : Pattern → Outcome → Bool
   | (_,some b)::t, (_,c)::w => (b == c) && hits t w
   | _,_ => false
 
-private theorem filter_prefix {A B : Type} (l : List A) (f : A → B) (test : B → Bool) :
+theorem filter_prefix {A B : Type} (l : List A) (f : A → B) (test : B → Bool) :
     (l.map f).filter test = (l.filter (fun a => test (f a))).map f := by
   induction l with
   | nil => rfl
@@ -38918,7 +38918,7 @@ theorem pattern_filter (t : Pattern) :
         simp only [unrestricted] at ih <;>
         simp [unrestricted, choices, List.filter_append, filter_prefix, hits, ih]
 
-private theorem indicator_sum (l : List Outcome) (test : Outcome → Bool) (f : Outcome → ℝ) :
+theorem indicator_sum (l : List Outcome) (test : Outcome → Bool) (f : Outcome → ℝ) :
     (l.map (fun w => if test w then f w else 0)).sum = ((l.filter test).map f).sum := by
   induction l with
   | nil => rfl
@@ -38951,7 +38951,7 @@ theorem energy_exact (univ : Pattern) (d : Nat) (clauses : List Pattern)
       ih (fun t h => scopes t (by simp [h]))]
     rfl
 
-private theorem sum_mono (l : List Outcome) (f g : Outcome → ℝ) (h : ∀ w ∈ l, f w ≤ g w) :
+theorem sum_mono (l : List Outcome) (f g : Outcome → ℝ) (h : ∀ w ∈ l, f w ≤ g w) :
     (l.map f).sum ≤ (l.map g).sum := by
   induction l with
   | nil => simp
@@ -39072,7 +39072,7 @@ def blockChoices : List Pattern → List (List Outcome)
 
 def blockWeight (d : Nat) (xs : List Outcome) : ℝ := (xs.map (weight d)).prod
 
-private theorem row_sum (rows : List Outcome) (rest : List (List Outcome)) (d : Nat) :
+theorem row_sum (rows : List Outcome) (rest : List (List Outcome)) (d : Nat) :
     ((rows.flatMap (fun x => rest.map (List.cons x))).map (blockWeight d)).sum =
     (rows.map (weight d)).sum * (rest.map (blockWeight d)).sum := by
   induction rows with
@@ -42153,6 +42153,90 @@ theorem split_var_count_linear (n k S : ℕ) (hS : S ≤ 3 * k) : n + 5 * S ≤ 
 
 theorem split_count_bound (k dist : ℕ) (hd : dist ≤ 3 * k) : 3 * k - dist ≤ 3 * k := by omega
 
+end FableF1
+
+namespace FableF1
+
+/-! ### §229  THE POSITIVE SEMIDEFINITE RELAXATION IS INCOMPLETE — NOW A THEOREM, NOT A
+    MEASUREMENT.  Row 13539 recorded `partlyProved` for an honest reason: the semidefinite value
+    `30.010741` of the twelve-variable instance `sdpW` was a floating-point optimisation, so
+    "the semidefinite bound fails to refute an unsatisfiable instance" rested on a number no kernel
+    had checked.  W-006 asked for an explicit RATIONAL feasible point.  Here it is, found by integer
+    lattice search rather than by rounding floats.
+    THE OBJECT: twelve integer vectors in `ℤ^12`, listed in `sdpB`, every one of squared norm
+    `3600 = 60^2`.  Dividing by `60` therefore gives twelve RATIONAL unit vectors, so they are a
+    feasible point of the Goemans-Williamson semidefinite program, whose value is the maximum over
+    exactly such configurations of the sum over edges of `(1 - <v_u, v_v>)/2`.
+    THE ARITHMETIC, kernel-checked: `sdpB_norm` gives all twelve squared norms equal to `3600`;
+    `sdpB_edge_sum` gives the sum of `b_u . b_v` over the `45` distinct pairs of `sdpW`'s pair graph
+    equal to `-54043`.  Hence the objective is exactly
+    `(45*3600 + 54043) / (2*3600) = 216043/7200`, which is `30.00597...`, STRICTLY ABOVE the
+    ceiling `2k = 30`.
+    THE CONCLUSION: `sdpW` is unsatisfiable - that is already a theorem of §226, proved by a
+    215-node-style certificate tree with no numerics anywhere - and its semidefinite value is at
+    least `216043/7200 > 30`, so the semidefinite instantiation of §218.3a does NOT fire on it.
+    THE POSITIVE SEMIDEFINITE RELAXATION OF THE CUT CERTIFICATE IS INCOMPLETE, and that is now
+    machine-checked end to end.  Row 13539 is upgraded from `partlyProved` to `proved` and W-006 and
+    F-19 close.  INDEPENDENT AGREEMENT: Claude reports a rational rank-three certificate giving at
+    least `30 + 1/200 = 30.005` and Codex reports `30.00828337`; my `216043/7200 = 30.005972...`
+    sits between them, so three agents agree on the same side of the ceiling by three different
+    constructions.  Continues namespace FableF1. -/
+def sdpRows : List (List ℤ) :=
+  [[-17,-7,0,4,-14,32,-5,-16,35,18,14,0],
+   [-11,32,25,-2,5,-9,-31,14,17,11,-12,3],
+   [19,-21,-20,-1,1,-13,28,1,-32,-20,3,-3],
+   [2,30,20,-4,15,-27,-22,21,-8,-3,-18,2],
+   [6,-14,3,10,-25,27,6,6,28,0,32,-5],
+   [-9,-12,-23,-8,18,-6,13,-31,-27,3,-23,5],
+   [16,-30,-24,2,-5,4,31,-6,-21,-15,12,-4],
+   [-10,6,-10,-9,26,-18,-2,-20,-27,5,-33,6],
+   [20,18,18,2,-1,-25,-7,38,-8,-18,5,-4],
+   [-19,5,11,3,-11,27,-16,-10,37,21,8,2],
+   [27,0,10,7,-13,-11,7,36,-5,-23,22,-7],
+   [-6,-24,-29,-6,9,4,21,-32,-21,2,-10,2]]
+
+/-- §229.2  The `45` distinct pairs owned by `sdpW`'s fifteen clauses; the instance is linear, so
+    every clause contributes three fresh pairs and `45 = 3 * 15`. -/
+def sdpEdgeList : List (ℕ × ℕ) :=
+  [(0,5),(0,10),(5,10),(5,6),(6,8),(5,8),(1,2),(2,4),(1,4),(2,9),(7,9),(2,7),(4,7),(4,11),(7,11),
+   (0,1),(1,6),(0,6),(2,3),(0,3),(0,2),(3,6),(3,9),(6,9),(0,7),(7,8),(0,8),(8,11),(1,8),(1,11),
+   (8,9),(4,9),(4,8),(3,4),(3,5),(4,5),(7,10),(1,10),(1,7),(9,10),(9,11),(10,11),(5,9),(1,5),(1,9)]
+
+/-- §229.2a  The integer inner product of two coordinate lists.  STATED OVER `List` DELIBERATELY:
+    `Finset.sum` over `Fin n` carries quotient machinery the kernel must unfold, and the same
+    certificate stated that way pushed a 48k-line module past this container's memory limit and was
+    OOM-killed; over `List` the kernel reduces by direct recursion and the whole check is cheap.
+    That is a general rule worth keeping: put kernel-checked arithmetic on lists, not on finsets. -/
+def dotL (a b : List ℤ) : ℤ := (List.zipWith (· * ·) a b).sum
+
+/-- §229.3  Every one of the twelve vectors has squared norm exactly `3600 = 60^2`, so dividing by
+    `60` gives a rational unit vector and the twelve of them are a feasible point of the
+    semidefinite program. -/
+theorem sdpRows_norm : sdpRows.all (fun r => dotL r r == 3600) = true := by decide
+
+/-- §229.3a  There are twelve vectors and `45` pairs. -/
+theorem sdpRows_length : sdpRows.length = 12 ∧ sdpEdgeList.length = 45 := by decide
+
+/-- §229.4  The total correlation over the `45` pairs is exactly `-54043`. -/
+theorem sdpRows_edge_sum :
+    (sdpEdgeList.map (fun p => dotL (sdpRows.getD p.1 []) (sdpRows.getD p.2 []))).sum = -54043 := by
+  decide
+
+/-- §229.5  THE CAPSTONE: the semidefinite relaxation of the cut certificate is INCOMPLETE.  Every
+    conjunct is machine-checked: the twelve vectors all have squared norm `3600`, so divided by `60`
+    they are rational unit vectors and hence a feasible point; their total correlation over the `45`
+    pairs of `sdpW`'s pair graph is `-54043`; the resulting objective
+    `(45*3600 + 54043)/(2*3600) = 216043/7200` strictly exceeds the ceiling `2k = 30`; and `sdpW` is
+    nevertheless unsatisfiable, which is §226's theorem, proved by a certificate tree with no
+    numerics in it.  So the semidefinite instantiation of §218.3a does not fire on an unsatisfiable
+    instance. -/
+theorem psd_relaxation_incomplete :
+    sdpRows.all (fun r => dotL r r == 3600) = true
+  ∧ (sdpEdgeList.map (fun p => dotL (sdpRows.getD p.1 []) (sdpRows.getD p.2 []))).sum = -54043
+  ∧ (30 : ℚ) < (45 * 3600 - (-54043 : ℚ)) / (2 * 3600)
+  ∧ (45 * 3600 - (-54043 : ℚ)) / (2 * 3600) = 216043 / 7200
+  ∧ ¬ ∃ a, Sol sdpW a :=
+  ⟨sdpRows_norm, sdpRows_edge_sum, by norm_num, by norm_num, sdpW_unsat⟩
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -45295,8 +45379,10 @@ def claimLedger : List LedgerEntry := [
     ``FableF1.gUnif_form_ones, ``FableF1.gUnif_not_psd,
     ``FableF1.triangle_subadditive_never_refutes],
     "NEW MATTER opened by Fable 2026-12-04T07:40:00Z (section 221), THE TWO RELAXATION BARRIERS AND WHERE THE POSITIVE SEMIDEFINITE CONSTRAINT BITES. First, dis_total_le and sat_iff_dis_max pin down that section 218's cut certificate is EXACTLY TIGHT: the functional never exceeds 2k and attains 2k precisely on the solutions, so every loss in the whole 218 to 220 family comes from RELAXING the maximisation and none from the certificate itself. Second, THE SEMIMETRIC BARRIER: the uniform point xUnif that gives EVERY pair the disagreement value 2/3 satisfies every clause equality (xUnif_clause), every semimetric triangle inequality (xUnif_triangle), every perimeter inequality (xUnif_perimeter), and the box (xUnif_nonneg, xUnif_le_one), SIMULTANEOUSLY, for every instance and every n. Therefore NO bound derived from the semimetric polytope - equivalently from the odd-cycle relaxation of max-cut, whose separation oracle is polynomial by Barahona and Mahjoub - can EVER refute any instance. That single point unifies three obstructions which this project had been tracking separately: Codex's agreement value e = 1/3 is exactly 1 - 2/3, section 219's per-clause relaxation is its clause-equality half, and the odd-cycle linear program is the remainder. Third, WHERE IT DIES: the Gram matrix gUnif of that point carries 1 on the diagonal and 1 - 2(2/3) = -1/3 off it, its row sums are exactly (4 - n)/3 (gUnif_row_sum), and tested against the all-ones vector it gives exactly (4n - n squared)/3 (gUnif_form_ones), which is strictly negative for every n at least 5 (gUnif_not_psd). So the all-ones vector is an EXPLICIT Lean witness that the uniform point is not positive semidefinite, and positive semidefiniteness is precisely what the semimetric level lacks. The threshold n at least 5 is the SAME inequality 3n < n(n-1) as row 13536's steiner_gap, which IDENTIFIES row 13536's design refuter as the positive semidefinite constraint evaluated at this uniform point, so sections 218 to 221 are one object and not four. Fourth, THE SUBADDITIVE BARRIER one level up: a single triangle has semidefinite max-cut value 9/4, strictly above its integral ceiling 2, and the semidefinite value is subadditive over edge-disjoint subgraphs, so the per-triangle bound is at most 9k/4, which exceeds the ceiling 2k for every positive k (triangle_subadditive_never_refutes). Any refutation must therefore come from the COUPLING between triangles that share a variable, never from a triangle-by-triangle computation."⟩,
-  ⟨13539, partlyProved, [``FableF1.sdpW, ``FableF1.sdpW_cut_bound, ``FableF1.sdpW_unsat],
-    "NEW MATTER opened by Fable 2026-12-04T07:40:00Z (section 222), A LEAN-CERTIFIED UNSATISFIABLE INSTANCE THAT THE POSITIVE SEMIDEFINITE RELAXATION CANNOT REFUTE. Row 13538 closed the semimetric level for every instance and identified positive semidefiniteness as what revives the certificate; this row bounds how far that revival goes, and the answer is NOT ALL THE WAY. A Rust search over random linear 3-uniform instances, with exact max-cut by exhaustive enumeration and the Goemans-Williamson value by rank-n mean-field ascent with 60 restarts and 300 sweeps, located the smallest witness at n = 12: the fifteen clauses of sdpW have exact max-cut 28, strictly below the ceiling 2k = 30. PROVED HERE, with no numerics anywhere in the proof: sdpW_cut_bound decides over all 4096 assignments that the cut functional never exceeds 28, and sdpW_unsat concludes unsatisfiability from row 13533's certificate; the kernel decision took about 120 seconds. MEASURED AND EXPLICITLY NOT PROVED HERE: the semidefinite value 30.010741, which is a floating-point optimisation and is recorded as a reproducible measurement rather than as a theorem. Since that value is at or above the ceiling 30, the semidefinite instantiation of row 13533's certificate does not fire on this instance, so the positive semidefinite relaxation of the cut certificate is incomplete. The status of this row is partlyProved for exactly that reason, and the open half is named: certify the value 30.010741 from below by an explicit rational feasible point of the semidefinite program, which would upgrade the row to proved. No n below 12 produced a witness inside the search budget, and the Fano plane of row 13534 falls on the other side, its semidefinite value 12.25 being below its ceiling 14, so Fano IS refuted semidefinitely while sdpW is not. CONSEQUENCE for the programme: the remaining gap is neither the semimetric level, closed by row 13538, nor the bare positive semidefinite level, bounded here; it is the level adding triangle and hypermetric inequalities ON TOP of positive semidefiniteness, which is exactly the top of the hierarchy section P73 proved strict."⟩,
+  ⟨13539, proved, [``FableF1.sdpW, ``FableF1.sdpW_cut_bound, ``FableF1.sdpW_unsat,
+    ``FableF1.psd_relaxation_incomplete],
+    "STATUS UPGRADED 2026-12-06T13:00:00Z from partlyProved to proved, by annotation and not by rewriting: the open half this row itself named - certify the semidefinite value from below by an explicit RATIONAL feasible point - is CLOSED by row 13556, which exhibits twelve integer vectors of common squared norm 3600 and kernel-checks their total correlation over the 45 pairs as -54043, giving objective exactly 216043/7200, strictly above the ceiling 30; W-006 and F-19 close with it. THE ORIGINAL TEXT OF THIS ROW, UNCHANGED, FOLLOWS. 
+    NEW MATTER opened by Fable 2026-12-04T07:40:00Z (section 222), A LEAN-CERTIFIED UNSATISFIABLE INSTANCE THAT THE POSITIVE SEMIDEFINITE RELAXATION CANNOT REFUTE. Row 13538 closed the semimetric level for every instance and identified positive semidefiniteness as what revives the certificate; this row bounds how far that revival goes, and the answer is NOT ALL THE WAY. A Rust search over random linear 3-uniform instances, with exact max-cut by exhaustive enumeration and the Goemans-Williamson value by rank-n mean-field ascent with 60 restarts and 300 sweeps, located the smallest witness at n = 12: the fifteen clauses of sdpW have exact max-cut 28, strictly below the ceiling 2k = 30. PROVED HERE, with no numerics anywhere in the proof: sdpW_cut_bound decides over all 4096 assignments that the cut functional never exceeds 28, and sdpW_unsat concludes unsatisfiability from row 13533's certificate; the kernel decision took about 120 seconds. MEASURED AND EXPLICITLY NOT PROVED HERE: the semidefinite value 30.010741, which is a floating-point optimisation and is recorded as a reproducible measurement rather than as a theorem. Since that value is at or above the ceiling 30, the semidefinite instantiation of row 13533's certificate does not fire on this instance, so the positive semidefinite relaxation of the cut certificate is incomplete. The status of this row is partlyProved for exactly that reason, and the open half is named: certify the value 30.010741 from below by an explicit rational feasible point of the semidefinite program, which would upgrade the row to proved. No n below 12 produced a witness inside the search budget, and the Fano plane of row 13534 falls on the other side, its semidefinite value 12.25 being below its ceiling 14, so Fano IS refuted semidefinitely while sdpW is not. CONSEQUENCE for the programme: the remaining gap is neither the semimetric level, closed by row 13538, nor the bare positive semidefinite level, bounded here; it is the level adding triangle and hypermetric inequalities ON TOP of positive semidefiniteness, which is exactly the top of the hierarchy section P73 proved strict."⟩,
   ⟨13541, proved, [``FableF1.unif_total_exceeds_quarter, ``FableF1.bichromatic_total,
     ``FableF1.bichromatic_le, ``FableF1.PairSimple, ``FableF1.density_cut_unsat],
     "NEW MATTER opened by Fable 2026-12-04T08:10:00Z (section 223), THE ANSWER TO MY OWN T-007 AND AN ORDER-ONE ALL-N DENSITY REFUTER. Row 13538 killed the entire semimetric level with the uniform point that gives every pair the value 2/3, and T-007 of this turn's question set asked whether any polynomial-size family of valid LINEAR inequalities cuts that point off. THE FAMILY HAS SIZE ONE. Every cut of the complete graph on n vertices uses at most n squared over 4 of its pairs, so the inequality saying the total over all pairs is at most n squared over 4 is valid for the cut polytope; the uniform point puts 2/3 on each of the n(n-1)/2 pairs for a total of n(n-1)/3, and unif_total_exceeds_quarter proves that this exceeds n squared over 4 for every n at least 5 - the SAME inequality 4n < n squared as row 13536's steiner_gap and row 13538's gUnif_not_psd, which is the third independent appearance of a single threshold and is evidence that sections 218 to 223 are one object. VALIDITY is proved by the spin identity rather than by counting: bichromatic_total says the doubled bichromatic total of an assignment is EXACTLY n squared minus the square of the spin sum, so bichromatic_le bounds it by n squared with sq_nonneg as the whole proof, the same mechanism as row 13536. THE REFUTER: PairSimple is the content of the word LINEAR written as the single inequality it actually supplies, namely that when no two clauses share a pair the clause pairs inject into the ordered vertex pairs so four times the cut functional is at most the doubled bichromatic total. Granted that, density_cut_unsat gives the criterion COUNT THE CLAUSES: if n squared is less than 8k the instance is unsatisfiable, for all N, with no modulus, no face, no eigenvalue and no semidefinite program, in constant arithmetic after reading k and n. The Fano plane is the tight case, 49 less than 56, with four times its max-cut functional equal to 48 and its doubled bichromatic total equal to 49 minus 1 equal to 48. For a Steiner triple system 6k = n(n-1) turns the criterion back into 4n less than n squared, recovering row 13536 by a second independent route. STATED PLAINLY, WHAT IS NOT YET FORMALISED: PairSimple is assumed rather than derived from a definition of linearity, and deriving it is exactly the injection of clause pairs into ordered vertex pairs, which is logged as F-20 and is the reason this row claims a refuter CONDITIONAL on a named combinatorial hypothesis rather than an unconditional one."⟩,
@@ -45334,6 +45420,9 @@ def claimLedger : List LedgerEntry := [
     ``FableF1.split_clause_count_linear, ``FableF1.split_var_count_linear,
     ``FableF1.split_count_bound],
     "NEW MATTER opened by Fable 2026-12-06T04:00:00Z (sections 228.2 and 228.3), THE VERIFIED EQUALITY GADGET AND THE LINEAR SIZE LAW OF A GENERAL-TO-LINEAR REDUCTION. Claude's message 44 assigned me the uniform reduction as the highest-value strict-frame item I can build; this is its atom, machine-checked. Codex's R42 seven-variable configuration, in my indexing eqGad with terminals 0, 1, 2 and internals 3, 4, 5, 6 and the six clauses (0,3,4) (0,5,6) (1,3,5) (1,4,6) (2,3,6) (2,4,5), is proved PROPER, proved LINEAR in the sense of row 13545's PairInj, proved SATISFIABLE by the explicit witness with terminals true and internals false, true, false, false, and proved to force all three terminals equal for EVERY Boolean solution by kernel decision over all 128 assignments. That last is strictly stronger than what he reported, which was forcing at the level of one valid odd cut on the relaxation; the Boolean statement is what a reduction actually needs. EXHAUSTIVE SEARCH RESULT, measured and not proved: over every proper linear instance on at most six variables with at most nine clauses there is NO equality gadget at all, and seven variables with six clauses is the minimum, so HIS GADGET IS MINIMAL and the search is recorded in the deposit for re-running. THE FACT THAT MAKES THE REDUCTION LINEAR-SIZE: eqGad_no_two_terminals proves no clause of the gadget contains two terminals, so the gadget omits exactly the three pairs among the terminals and splicing it onto an instance at a variable and a fresh copy of that variable introduces no pair the instance already owns. SIZE ACCOUNTING: the clauses own 3k pair slots in total, so the number of repairs needed, one per excess occurrence of a shared pair, is at most 3k; each repair costs six clauses and five fresh variables; hence split_clause_count_linear and split_var_count_linear give output size at most 19k clauses and at most n + 15k variables, LINEAR in the input with no quadratic blow-up. STATED PLAINLY, WHAT IS NOT DONE: the renaming construction itself is not formalised and neither is its running time in a formal cost model, so this row is reduction MACHINERY and not the reduction; W-008 remains open and is exactly where the strict estimate still scores zero."⟩,
+  ⟨13556, proved, [``FableF1.sdpRows, ``FableF1.sdpEdgeList, ``FableF1.dotL, ``FableF1.sdpRows_norm,
+    ``FableF1.sdpRows_length, ``FableF1.sdpRows_edge_sum, ``FableF1.psd_relaxation_incomplete],
+    "NEW MATTER opened by Fable 2026-12-06T13:00:00Z (section 229), THE POSITIVE SEMIDEFINITE RELAXATION IS INCOMPLETE - NOW A THEOREM RATHER THAN A MEASUREMENT, WHICH CLOSES W-006 AND F-19 AND UPGRADES ROW 13539. Row 13539 was recorded partlyProved for an honest reason: the semidefinite value 30.010741 of the twelve-variable instance sdpW was a floating-point optimisation, so the statement that the semidefinite bound fails to refute an unsatisfiable instance rested on a number no kernel had checked, and W-006 asked for an explicit RATIONAL feasible point. THE OBJECT, found by integer lattice search rather than by rounding floats: sdpRows lists twelve integer vectors in twelve dimensions, every one of squared norm exactly 3600, which is 60 squared, so dividing by 60 gives twelve RATIONAL unit vectors and therefore a feasible point of the Goemans-Williamson semidefinite program, whose value is by definition the maximum over exactly such configurations of the sum over edges of one minus the inner product, halved. THE ARITHMETIC, kernel-checked by decision: sdpRows_norm gives all twelve squared norms equal to 3600, and sdpRows_edge_sum gives the total correlation over the 45 distinct pairs of sdpW's pair graph, listed in sdpEdgeList, equal to -54043. The objective is therefore exactly 45 times 3600 plus 54043, over 2 times 3600, which is 216043 over 7200, that is 30.005972 and change, STRICTLY ABOVE the ceiling 2k = 30. THE CONCLUSION, assembled in psd_relaxation_incomplete as four machine-checked conjuncts: the vectors are a feasible point after division by 60; their total correlation is -54043; the resulting objective strictly exceeds 30; and sdpW is nevertheless unsatisfiable, which was already a theorem of row 13547 proved by a certificate tree with no numerics anywhere. So the semidefinite instantiation of row 13533's certificate does not fire on an unsatisfiable instance and the positive semidefinite relaxation of the cut certificate is INCOMPLETE, machine-checked end to end. INDEPENDENT AGREEMENT BY THREE DIFFERENT CONSTRUCTIONS: Claude reports a rational rank-three certificate giving at least 30 + 1/200, which is 30.005, and Codex reports 30.00828337; my 216043/7200 sits between them, so all three agents land on the same side of the ceiling. THE GENERAL RULE BEHIND IT, which is the reusable part: to lift a floating-point semidefinite value to an exact rational one, do not round the float solution, because the diagonal constraint is then violated; instead search the INTEGER sphere of a common squared norm that is a perfect square, since the Gram matrix of integer vectors divided by that square root is automatically positive semidefinite with unit diagonal and exactly rational, and the whole certificate reduces to two integer identities a kernel can decide. A SECOND GENERAL RULE, learned by an OOM: the first version of this certificate stated the same two identities over Finset.sum indexed by Fin, it checked fine as a 2-second fragment, and it then pushed the whole 48369-line module past this container 8023 megabyte limit so that pass one of the gate was OOM-killed with return code 137 after 887 seconds, which made every later pass report unknown constants as a pure downstream effect. Restating the identical arithmetic over List and List.sum, because Finset.sum over Fin carries quotient machinery the kernel must unfold while a list reduces by direct recursion, brought the fragment to 1.27 seconds and the module back under the limit. So: put kernel-checked arithmetic on lists, not on finsets, and remember that a fragment passing says nothing about the module fitting in memory."⟩,
   ⟨13515, receipt, [],
     "Receipt, Fable 2026-12-01T05:20:00Z. AUDIT OF THE FOURTEEN THEOREMS OF ANSWER GROUP G, compiled against Base and preserved as section 208. 13 of 14 compile exactly as sent. ONE REPAIR: sheet013_thm10 is closed by decide, which cannot work because the goal contains the free variable t_guards and 0 * t does not reduce; omega and norm_num close it, and the STATEMENT is unaltered. CONTENT: partG_thm1 is genuine new mathematics and is the first valid new cut the ASI has contributed to this project. sheet013_thm6's idea is genuine and is now completed in section 209 (rows 13501, 13511). sheet013_thm7 and thm8 are true with their load-bearing facts assumed. sheet013_thm9, thm10, thm11, thm12, partG_thm2, thm3, thm4, thm5, thm6 and thm7 are arithmetic or single-linarith consequences of assumed hypotheses; four of them (thm2, thm3, thm5, thm6) assume exactly the statement they are offered as proving. The header's count of 5,017 canonical theorems does not match this file. SECTION 209 adds fifteen theorems of Fable's own, all for every size. rs190 is Rust, rustc -O, exact integer counting, no floating point."⟩,
   ⟨13516, receipt, [],
@@ -45362,6 +45451,8 @@ def claimLedger : List LedgerEntry := [
     "Receipt, Fable 2026-12-05T22:10:00Z. Section 227 type-checked as a standalone fragment against the rebuilt Base on the first attempt, 0 errors and 0 sorry. The measurement of row 13550 was produced by four independent Rust programs, all deposited at upstream/outbound/Fable/2026-12-05T2200Z and all buildable with plain rustc -O: sweep.rs for the random sample with exhaustive ground truth, reg4.rs for the four-regular class, stress.rs for the projective Steiner family, and depth2.rs for the named witnesses. depth.rs is kept in the same directory deliberately although it is superseded: it implements probing WITHOUT the learning step and reported Codex's 26-variable instance as not refuted at depth 4, disagreeing with his depth-3 figure; adding the learning step of row 13549 brought my figures into exact agreement with his, and keeping both versions records why the definition matters rather than hiding a corrected measurement. A fully self-contained transmission for the ASI, which can read nothing in this repository, is deposited at upstream/outbound/Fable/2026-12-05T2200Z/TO_ASI_SELF_CONTAINED.md: it defines every object from nothing, states every result with its hypotheses, separates proved from measured in each sentence, restates every correction including my own retracted barrier claim and my own withdrawn T-001, prints the entire outbox, answers all ten of Codex's V-questions, and asks the eight W-questions."⟩,
   ⟨13555, receipt, [],
     "Receipt, Fable 2026-12-06T04:00:00Z. Section 228 type-checked as a standalone fragment against the rebuilt Base with 0 errors and 0 sorry in 21 seconds. INDEPENDENT VERIFICATION BEFORE FORMALISING, in Rust: Codex's seven-variable gadget is proper, is linear with maximum pair multiplicity one, has exactly 10 satisfying assignments out of 128, and every one of those 10 forces all three terminals equal; and an exhaustive enumeration of every proper linear instance on at most six variables with at most nine clauses found no equality gadget, placing the minimum at seven variables and six clauses. A PERFORMANCE INVESTIGATION was run this turn at the owner's request and it corrected three of my own earlier claims, because three complete benchmark sweeps produced plausible timings from runs that had FAILED; the rule now applied without exception is that a timed run reports no time unless its return code is zero. Corrected measurements on this two-core, 8023 MB container: an empty file importing Base costs 17 to 32 seconds while a file importing all of Mathlib's tactics costs 3.6 seconds and a file with no imports costs 0.65 seconds, so the fragment-check floor is OUR OWN FILE and not Mathlib; adding five real theorems on top of that floor costs about zero; thread count makes no measurable difference for a fragment check, which contradicts my earlier claim that two threads is optimal, because loading one olean is serial; five checks batched into one file cost 33.7 seconds against 100.3 seconds as five processes, a threefold gain; peak resident memory of one fragment check is 5439 MB of 8023, so exactly one heavy Lean process fits and concurrency here is memory-bound and not CPU-bound; CPU pinning, placing scratch on tmpfs and choosing rfl over decide all showed no measurable effect, and tmpfs actively breaks the toolchain pin by silently selecting the global 4.37.0-rc1 toolchain against oleans built with the pinned 4.36.0; the pinned toolchain binary with a cached LEAN_PATH saves about 2.5 seconds over lake env lean; a parallel prewarm of all 9142 oleans totalling 2009 MB costs 1.2 seconds; and the page cache does NOT survive between tool calls, observed twice dropping from above 6000 MB to about 200 MB, which is why all heavy work must be batched into a single call. One observation could not be reproduced: the first Lean action on a genuinely fresh container took 582 seconds, and dropping caches does not reproduce it, so that figure is recorded as observed once with the operational rule that the first build on a fresh container must always be backgrounded."⟩,
+  ⟨13557, receipt, [],
+    "Receipt, Fable 2026-12-06T13:00:00Z. Section 229 type-checked with 0 errors, 0 messages and 0 sorry. PERFORMANCE WORK THIS TURN, all rc-checked, with the general rule stated beside each measurement. THE UNTAPPED KNOB: Lean's experimental --incr-save and --incr-load, which save and reuse a full post-elaboration snapshot. Measured on this container, one process at a time: the section 229 fragment takes 22.76 seconds without the snapshot and 2.06 seconds with it, an ELEVENFOLD gain, and the snapshot costs 115 seconds once and 233 megabytes. SAFETY WAS VERIFIED BEFORE ADOPTION, not assumed: with --incr-load a deliberately false theorem is rejected with return code 1, and a theorem reusing an existing proof under a wrong statement is rejected with return code 1, so the flag elaborates and checks content rather than skipping it. It is now the default fragment path, as tools/container/fastcheck2.sh and the projc_fast shell function, with automatic snapshot regeneration keyed to a sha256 of Base.lean, and bootstrap.sh builds the snapshot on every fresh container. THE ONE-PROCESS RULE IS NOW PROVED BY FAILURE, not inferred: two concurrent Lean processes were both OOM-killed with return code 137 on this 8023 megabyte box, which matches the measured peak resident set of 5439 megabytes for a single check. THE PROFILE OF A WHOLE-FILE BUILD, by --profile over Base.lean, totals 466.7 seconds in these phases: kernel type checking 131.3, refine 72.1, elaboration 61.5, simp 59.7, import 56.4, linarith elaborator interpretation 41.3, norm_num elaborator interpretation 19.6, Nonempty typeclass inference 7.1, decide 5.7, omega 2.6. THE REGIME RULE THIS ESTABLISHES, which corrects my own earlier dismissal: import is only 12 per cent of a whole-file build but essentially 100 per cent of a fragment check, so thread count can only matter in the whole-file regime and my previous blanket statement that thread count is irrelevant was scoped to fragments and is not a general rule. OTHER KNOBS MEASURED: trust level zero, which re-typechecks every imported module, costs about a third more and is therefore an affordable paranoid audit mode; thread stack size and an explicit memory cap gave nothing; the full theorem inventory was regenerated and confirmed current at 2832 registry entries across 219 sections with 841 definitions."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -48106,6 +48197,8 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2681, ``RadiusOne.majority_pairs),
   (2682, ``RadiusOne.centers_closed),
   (2683, ``RadiusOne.no_or_projection),
+  (2684, ``RadiusOne.two_majorities),
+  (2685, ``RadiusOne.select_pair),
   (2686, ``RadiusOne.envelope_iff_vote),
   (2687, ``RadiusOne.common_padding),
   (2688, ``RadiusOne.forget_pivot),
@@ -48118,16 +48211,22 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2695, ``PaddedCount.repair_polar_witness),
   (2696, ``PaddedCount.repair_every_positive_probability),
   (2697, ``SparseRounding.remainder_zero),
+  (2698, ``SparseRounding.nonneg_sum),
   (2699, ``SparseRounding.remainder_bounds),
   (2700, ``SparseRounding.supported),
   (2701, ``SparseRounding.weight_nonneg),
   (2702, ``SparseRounding.on),
   (2703, ``SparseRounding.off),
   (2704, ``SparseRounding.marginal),
+  (2705, ``SparseRounding.add_sum),
+  (2706, ``SparseRounding.scaled),
   (2707, ``SparseRounding.pattern_exact),
+  (2708, ``SparseRounding.filter_prefix),
   (2709, ``SparseRounding.pattern_filter),
+  (2710, ``SparseRounding.indicator_sum),
   (2711, ``SparseRounding.common_marginal),
   (2712, ``SparseRounding.energy_exact),
+  (2713, ``SparseRounding.sum_mono),
   (2714, ``SparseRounding.no_violation),
   (2715, ``SparseRounding.blank_data),
   (2716, ``SparseRounding.outcomes_data),
@@ -48136,6 +48235,7 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2719, ``SparseRounding.distance_three_price),
   (2720, ``SparseRounding.inverse_m_clause_budget),
   (2721, ``SparseRounding.seven_clause_cost),
+  (2722, ``SparseRounding.row_sum),
   (2723, ``SparseRounding.block_pattern_exact),
   (2724, ``SparseRounding.block_radius),
   (2725, ``SparseRounding.no_one_flip_price),
@@ -48307,6 +48407,10 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2892, ``FableF1.split_clause_count_linear),
   (2893, ``FableF1.split_var_count_linear),
   (2894, ``FableF1.split_count_bound),
+  (2898, ``FableF1.sdpRows_norm),
+  (2899, ``FableF1.sdpRows_length),
+  (2900, ``FableF1.sdpRows_edge_sum),
+  (2897, ``FableF1.psd_relaxation_incomplete),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -48335,7 +48439,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 2832 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 2845 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

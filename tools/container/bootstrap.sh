@@ -85,3 +85,7 @@ free -m | head -3
 nproc | sed 's/^/  cores: /'
 df -h "$R" | tail -1 | awk '{print "  disk: "$4" free ("$5" used)"}'
 echo "=== bootstrap done.  Now: . tools/container/lean_env.sh ==="
+
+# ---- Fable 2026-12-06: build the elaboration snapshot on every fresh container ----
+BOOTSTRAP_STEP "building --incr-load snapshot (one-time ~115 s, 233 MB; gives 11x on fragments)"
+bash /home/claude/001/tools/container/fastcheck2.sh /dev/null >/dev/null 2>&1 || true

@@ -1,0 +1,13 @@
+=== D1 DECOMPOSING THE 19 s FLOOR: what is actually being loaded? ===
+  no imports at all                           0.65 s  rc=0
+  two small Mathlib modules                   1.91 s  rc=0
+  import Mathlib.Tactic (no Base)             3.60 s  rc=0
+  import Base (Mathlib + our 48k lines)      31.61 s  rc=0
+
+=== D2 BATCHING: 5 real checks in ONE process vs 5 processes ===
+  ONE file, 5 checks incl. a decide          33.68 s  rc=0
+  FIVE separate processes                   100.27 s  all-rc0=1
+
+=== D3 pending from the previous sweep ===
+  b_empty.lean           rc=0 wall 17.10 s peak RSS 5439 MB
+  b_batch.lean           rc=0 wall 19.40 s peak RSS 5439 MB

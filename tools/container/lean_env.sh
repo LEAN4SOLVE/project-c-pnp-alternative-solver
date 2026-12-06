@@ -37,3 +37,10 @@ projc_leanpath() {
 }
 # Use `projc_lean <args>` instead of `lake env lean <args>` to skip lake.
 projc_lean() { ( cd "$PROJC_ROOT" && LEAN_PATH="$(projc_leanpath)" lean "$@" ); }
+
+# ---- Fable 2026-12-06: snapshot fast path. MEASURED 11.0x on fragment checks. ----
+# projc_fast <file.lean>  — uses --incr-load against a snapshot of `import Base`.
+# Safety verified: --incr-load rejects false theorems and wrong-statement reuse.
+# ONE Lean process at a time: two concurrent checks were OOM-killed on this 8 GB box.
+projc_fast(){ bash /home/claude/001/tools/container/fastcheck2.sh "$@"; }
+export PROJC_ONE_PROCESS_RULE="peak RSS 5439MB of 8023MB -> never run two heavy lean processes"

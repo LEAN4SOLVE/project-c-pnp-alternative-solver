@@ -1,0 +1,35 @@
+VALID BENCHMARKS (every run rc-checked; a failing run reports no time)
+
+=== B1 the floor: what does 'import Base' alone cost? ===
+  import Base only, -j2                 18.65 s  rc=0
+  import Base only, -j2                 19.47 s  rc=0
+
+=== B2 marginal cost of real elaboration on top of that floor ===
+  5 reused theorems, -j2                18.81 s  rc=0
+
+=== B3 THREAD SWEEP on 2 cores (elaboration fragment) ===
+  b_small -j1                           20.08 s  rc=0
+  b_small -j2                           19.29 s  rc=0
+  b_small -j3                           19.73 s  rc=0
+  b_small -j4                           19.42 s  rc=0
+  b_small -j8                           18.69 s  rc=0
+
+=== B4 kernel decide (2^7 = 128 assignments) vs certificate rfl (215-node tree) ===
+  decide over 128 assignments           20.97 s  rc=0
+  rfl on a 215-node certificate         19.25 s  rc=0
+  decide on the same certificate        19.32 s  rc=0
+
+=== B5 CPU pinning ===
+  taskset -c 0,1                        19.47 s  rc=0
+  unpinned                              20.19 s  rc=0
+
+=== B6 invocation route ===
+  pinned binary + cached LEAN_PATH      20.14 s  rc=0
+  lake env lean (resolves each time)    22.60 s  rc=0
+
+=== B7 peak RSS of a fragment check ===
+  rc=0  wall 21.38 s  peak RSS 5204 MB
+
+=== B8 two concurrent fragment checks vs two sequential (RSS-bound?) ===
+  2 concurrent x -j1                    34.37 s  rc=0,0
+  2 sequential x -j2                    62.09 s  rc=0,0

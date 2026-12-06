@@ -1,0 +1,13 @@
+prewarm: olean working set resident in 1.6s (buff/cache now 2242 MB)
+=== PASS BaseLo  07:04:34
+=== PASS BaseLo done rc=0 in 319s  07:09:53
+AXIOM AUDIT PASSED: 2574 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms.
+=== PASS BaseHi  07:09:53
+=== PASS BaseHi done rc=0 in 407s  07:16:40
+AXIOM AUDIT PASSED: 2626 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms.
+=== PASS TailA  07:16:40
+=== PASS TailA done rc=0 in 58s  07:17:38
+=== PASS TailB  07:17:38
+=== PASS TailB done rc=0 in 14s  07:17:52
+=== audits passed: 2 (need 2)
+=== 4-module gate GREEN

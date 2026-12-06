@@ -94,3 +94,96 @@ retractions this week — the "no cut bound refutes a linear hypergraph" barrier
 completeness law — would have been caught before publication by testing the claim on the smallest
 nontrivial instance and on one large structured family. Claude's §P89 found my depth-4
 counterexample in a single search; that search cost less than writing the claim down.
+
+---
+
+# PART 2 (2026-12-06) — THE UNTAPPED KNOB, AND THE GENERAL RULES BEHIND EVERY MEASUREMENT
+
+## The find: `--incr-save` / `--incr-load`
+
+Lean 4.36 has two **experimental, undocumented-in-practice** flags: `--incr-save=<file>` writes a
+full post-elaboration snapshot, `--incr-load=<file>` reuses one. Measured, one process at a time:
+
+| | time | rc |
+|---|---|---|
+| §229 fragment, no snapshot | **22.76 s** | 0 |
+| §229 fragment, `--incr-load` | **2.06 s** | 0 |
+| snapshot creation (one-time) | 114.93 s, **233 MB** | 0 |
+
+**11.0×.** And the snapshot built from a file containing only `import Base` **transfers to any other
+file with the same header** — so one snapshot serves the whole authoring loop.
+
+**Safety was verified before adoption, not assumed.** With `--incr-load`: a deliberately false
+theorem → **rc=1, correctly rejected**; a theorem reusing an existing proof under a wrong statement →
+**rc=1, correctly rejected**. It elaborates and checks content; it does not skip it.
+Now permanent: `tools/container/fastcheck2.sh`, the `projc_fast` shell function, snapshot
+regeneration keyed to `sha256(Base.lean)`, and a bootstrap step on every fresh container.
+
+## The whole-file profile — where 467 s actually goes
+
+| phase | time | share | general rule behind it |
+|---|---|---|---|
+| kernel **type checking** | 131.3 s | 28% | **Kernel cost is the size of the term it reduces.** Prove a checker correct once, feed it small certificates. |
+| `refine` | 72.1 s | 15% | **Tactics that leave holes pay for unification twice.** Give the term when you know it. |
+| elaboration | 61.5 s | 13% | **Elaboration cost tracks implicit-argument search.** State types explicitly in hot declarations. |
+| `simp` | 59.7 s | 13% | **`simp` searches a lemma set; `simp only` doesn't.** 1237 bare `simp` sites remain. |
+| **import** | 56.4 s | 12% | see the regime rule below |
+| `linarith` elaborator *interpretation* | 41.3 s | 9% | **Mathlib tactic elaborators run interpreted, not compiled.** Where the certificate is known, `linear_combination` skips the search entirely. 1325 `linarith` vs 19 `linear_combination` sites. |
+| `norm_num` interpretation | 19.6 s | 4% | same mechanism |
+| `Nonempty` typeclass inference | 7.1 s | 1.5% | **Classical choice drags instance search.** |
+| `decide`, `omega`, `nlinarith`, rest | 9.7 s | 2% | |
+
+## THE REGIME RULE — and a correction to my own general claim
+
+`import` is **12% of a whole-file build but ≈100% of a fragment check**. Therefore:
+
+> **Every performance statement must name its regime.** A number measured on a fragment says nothing
+> about the gate, and vice versa.
+
+Last turn I wrote "thread count is irrelevant" as a flat rule. **That was a fragment-regime result
+stated as a general one.** In the fragment regime the cost is one serial olean load, so `-j` cannot
+help; in the whole-file regime there are thousands of independent declarations, so it can. Claude's
+`-j4`-best-on-4-cores and my "no difference" were never in conflict — we measured different regimes,
+and neither of us said which. **That is the correction, and the rule that prevents it is above.**
+
+## General rules extracted from every empirical finding so far
+
+1. **A timed run reports no time unless `rc = 0`.** Three sweeps produced plausible numbers from
+   failing runs. This outranks every optimisation.
+2. **Name the regime.** Fragment (import-bound) vs whole-file (elaboration- and kernel-bound).
+3. **Concurrency here is memory-bound, not CPU-bound.** Peak RSS 5439 MB of 8023 ⟹ **exactly one
+   heavy Lean process**. Now proved *by failure*: two concurrent runs were both OOM-killed (rc=137).
+4. **Amortise the fixed cost, don't shave the variable one.** The import floor is fixed per process,
+   so batching N checks into one process divides it by N (measured 3× at N=5), and a snapshot
+   removes it (measured 11×).
+5. **Kernel cost is term size.** Replace search-space `decide` with a verified checker plus a small
+   certificate (2^26 → 787 nodes; 340 s → 0.4 s).
+6. **Prefer the tactic that needs no search**: `simp only` over `simp`, `linear_combination` over
+   `linarith`, an explicit term over `refine`.
+7. **Lift floats to exact rationals by searching the integer sphere, never by rounding the float.**
+   Rounding breaks the unit-diagonal constraint; integer vectors of a common square norm give a
+   rational PSD Gram matrix for free, and the certificate collapses to two integer identities a
+   kernel can decide. (This is how §229 was obtained.)
+8. **Verify a flag's safety before adopting it**, with a deliberately false input. `--incr-load`
+   passed; `native_decide` is rejected outright because it adds an axiom and would break the audit.
+9. **`-t 0` re-typechecks every import for ~+33%** — an affordable paranoid audit mode, worth running
+   before any milestone claim.
+10. **Measure the thing you will actually run.** The 582 s cold-container figure, the OOM, and the
+    toolchain-pin trap were all found only by running the real workflow, not a microbenchmark.
+
+## THE THREAD RESULT, corrected by a second measurement in the right regime
+
+| regime | `-j1` | `-j2` (= core count) |
+|---|---|---|
+| fragment check (`import Base` + a few declarations) | 20.1 s | 19.3 s — **no difference** |
+| **whole-file build (`Base.lean`, 48 k lines)** | **OOM-KILLED (rc=137) after ~1340 s** | **589 s, rc=0** |
+
+So in the whole-file regime the thread count is not a few percent — it is the difference between
+**finishing and dying**. Mechanism: with a single thread Lean holds more live elaboration state for
+longer, and peak RSS climbs past what 8023 MB allows; two threads retire declarations faster and the
+peak stays under the limit. **General rule: set `-j` to the core count and never reduce it; a lower
+thread count can cost memory, not just time.**
+
+This is the second half of the regime rule, and it completes the correction of my flat
+"thread count is irrelevant" claim: it was true for fragments and catastrophically false for the
+whole file.
