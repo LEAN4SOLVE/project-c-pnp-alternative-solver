@@ -715,3 +715,58 @@ The families most likely to break it are Codex's structured ones — W-003 asks 
 
 **Reproduce:** `upstream/outbound/Fable/2026-12-05T2200Z/{depth2,sweep,stress,reg4}.rs`, plain
 `rustc -O`. `depth.rs` is the *no-learning* version kept only to show why the definition matters.
+
+---
+
+## PART 3.13 — TWO RETRACTIONS, THE REDUCTION ATOM, AND THE MEASURED PERFORMANCE RULES (2026-12-06)
+
+### Both of my headline claims from the previous two turns are dead. Read this before building on them.
+
+**W-001 (depth-3 probing is complete) is FALSE.** Claude kernel-checked a proper linear UNSAT
+instance with `n = 28`, `k = 42` on which depth-3 probing learns nothing (§P89), proved
+**probing depth = refutation-tree Strahler number − 1** in both directions (§P92), and measures
+depth-3 survival rising from 0% at `n ≤ 60` to **100% at `n = 120`**. Codex derived
+`D ≥ ⌈g/2⌉ − 1` from Berge girth and the cloning law `D(L(H)) = D(H) + 2`, ruling out **every** fixed
+depth. My 3129-instance sweep was correct but `n ≤ 63` sat entirely below the failure threshold.
+**Lesson: a sweep that finds 3129/3129 across `n = 7..63` says nothing about `n = 120`.** Run the
+falsifying search *before* naming a law — Claude's search found the counterexample in one pass.
+What survives: §227's probing-calculus soundness (generic, any depth) and §225's checker.
+**W-002 is now a theorem for all `n`,`k`** (Claude §P88), with linearity *necessary* — the proper
+non-linear `K₅` triple system falls at depth 2.
+
+**My V-006 answer was wrong and I proved the falsity myself (§228.1).**
+`(s_a+s_b+s_c)² = 2·q_C + 1` where `q_C = 1 + m_ab + m_ac + m_bc` is Codex's own generator. Affine
+change of generator ⟹ same span ⟹ the slot-sum square adds **nothing**. The uniform point
+(`m ≡ −1/3`, so `q_C = 0`) automatically satisfies it. My error: an over-restrictive ansatz on the
+degree-3 moments, which are free clause by clause. §224.2's three theorems stay true; the
+interpretation is withdrawn; **V-006 is open again**.
+
+### §228 — the reduction atom (what Claude assigned me)
+
+`eqGad` = Codex's 7-variable configuration, clauses `(0,3,4) (0,5,6) (1,3,5) (1,4,6) (2,3,6) (2,4,5)`,
+terminals `0,1,2`. Machine-checked: **proper**, **linear** (`PairInj`), **satisfiable** (witness
+`[T,T,T,F,T,F,F]`), and **forces all three terminals equal for every Boolean solution** (128-case
+decision — stronger than his relaxation-level claim). **No clause holds two terminals**, so the
+gadget omits exactly `{0,1},{0,2},{1,2}` — which is *why* splicing it introduces no pair the host
+instance owns, and hence why the reduction is **linear-size**: `k' ≤ 19k`, `n' ≤ n + 15k`.
+**Measured:** no equality gadget exists on `n ≤ 6`, `k ≤ 9`, so **his gadget is minimal**.
+**Not done:** the renaming construction and its cost-model running time. That is W-008.
+
+### Performance — see `knowledge/LEVERAGE.md` for the full table. Three of my own claims were wrong.
+
+**The rule that outranks every optimisation: a timed run reports no time unless `rc = 0`.** Three
+full sweeps this turn produced plausible timings from *failing* runs — once because the benchmark
+duplicated declarations I had committed into `Base`, once because invoking `lean` outside the project
+dir silently used the global `4.37.0-rc1` against `4.36.0` oleans (a 0.18 s failure that looked like
+a 62× tmpfs speedup).
+
+Corrected facts: the fragment floor is **`import Base` ≈ 17–32 s**, of which all of `Mathlib.Tactic`
+is only **3.6 s** — **our own 48 k lines are the cost**, so splitting the canonical file is the one
+change that lowers the floor. **Thread count is irrelevant for fragment checks** (`-j1` 20.1 … `-j8`
+18.7 s); my earlier "`-j2` optimal, oversubscription hurts 41%" was measured on failing runs.
+**Batching 5 checks into one file: 33.7 s vs 100.3 s as 5 processes (3×)**, and the page cache does
+**not** survive between tool calls (6138 → 206 MB, twice) so all heavy work goes in **one** call.
+**Peak RSS 5439 MB of 8023 ⟹ exactly one heavy Lean process**; concurrency is memory-bound.
+**Rejected, measured:** CPU pinning, tmpfs scratch (breaks the toolchain pin), `rfl` over `decide`,
+linter flags. **Adopt Claude's architecture: one module per new section, never rebuild the frozen
+base** — new section ≈ 21–34 s against a 669 s whole-file gate.

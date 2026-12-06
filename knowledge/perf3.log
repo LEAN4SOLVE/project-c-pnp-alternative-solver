@@ -1,0 +1,28 @@
+project pin        : leanprover/lean4:v4.36.0
+pinned lean binary : /root/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean  EXISTS
+PATH lean          : Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+pinned lean        : Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+=== V1 which invocation actually works (rc=0 required) ===
+  pinned lean + cached LEAN_PATH     INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+  PATH lean + cached LEAN_PATH       INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+  lake env lean                      INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+
+=== V2 THREAD SWEEP, pinned binary, rc-checked (2 cores) ===
+  -j1                                INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+  -j2                                INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+  -j3                                INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+  -j4                                INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+  -j8                                INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+
+=== V3 CPU pinning, rc-checked ===
+  taskset -c 0,1                     INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+  unpinned                           INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+
+=== V4 repeated identical run (is there any lean-internal caching?) ===
+  run 1                              INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+  run 2                              INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+  run 3                              INVALID rc=1 : F17check.lean:76:8: error: `FableF1.nae_force01` has already been declared F17check.lean:80:8: error
+
+=== V5 peak RSS, rc-checked ===
+  rc=1  wall 17.40 s  peak RSS 5023 MB

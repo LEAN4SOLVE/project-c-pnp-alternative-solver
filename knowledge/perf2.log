@@ -1,0 +1,24 @@
+=== K5-CORRECTED tmpfs vs overlay, WITH return-code checking ===
+  /dev/shm       -> .183648924 s  rc=1  INVALID: t.lean:1:0: error: failed to read file '/root/.elan/toolchains/leanprover--lean4---v4.36.0/lib/lean/Init.olean', incompa
+  TMPDIR=/dev/shm-> 18.457588519 s  rc=1
+  default TMPDIR -> 4.140031245 s  rc=1
+
+=== K9 one process at -j2  vs  two processes at -j1 (2 cores) ===
+  1 proc x -j2   -> 3.329713930 s  (one fragment)
+  2 proc x -j1   -> 6.281351876 s  (TWO fragments, both done)
+  2 x serial -j2 -> 7.583069580 s  (TWO fragments, sequential)
+
+=== K10 peak memory of one fragment check ===
+  wall 3.2 s  peak RSS 5638 MB
+
+=== K11 COLD-COST DIAGNOSTIC: where does the 582 s actually live? ===
+  dropped caches, cache=128 MB
+  lake env printenv LEAN_PATH, COLD  -> 2.615948027 s   cache=1143 MB
+  parallel prewarm, COLD             -> 1.232716062 s   cache=2303 MB
+  direct lean after cold prewarm     -> 25.660555236 s
+
+=== K12 does a second identical check get faster (lean-internal caching)? ===
+  run 1          -> 16.355530111 s
+  run 2          -> 18.679823802 s
+  run 3          -> 19.657560332 s
+end cache=5809 MB

@@ -1,0 +1,43 @@
+olean count=9142 total=2009 MB
+start cache=229 MB  cores=2  mem=8023 MB
+
+=== K1 kernel/VM knobs: apply and record ===
+  THP            -> [always] madvise never
+  swappiness     -> 10
+  vfs_cache_press-> 50
+  overcommit     -> 1
+  dirty bg/ratio -> 5/40
+  zram swap      -> /dev/zram1   3G 
+  stack ulimit   -> unlimited
+
+=== K2 COLD parallel prewarm (the first action any container must take) ===
+  prewarm -P8    -> 1.158766374 s   cache=2267 MB
+
+=== K3 thread count sweep on a real fragment (2 cores) ===
+  -j1           -> 21.762522670 s
+  -j2           -> 12.330547162 s
+  -j3           -> 13.733374120 s
+  -j4           -> 17.381232987 s
+
+=== K4 lake vs direct lean invocation overhead ===
+  lake env lean  -> 18.638628895 s
+  direct lean    -> 18.826758340 s
+
+=== K5 scratch on tmpfs (/dev/shm) vs overlay disk ===
+  /dev/shm       -> .292283560 s
+  overlay disk   -> 18.115777405 s
+
+=== K6 CPU pinning (taskset) ===
+  taskset 0,1    -> 17.908500539 s
+  unpinned       -> 18.632120391 s
+
+=== K7 fragment-vs-whole-file differential (the biggest single lever) ===
+  fragment against prebuilt Base : see K3 (-j2)
+  whole canonical file, 3-pass gate, measured 2026-12-05 : 589 + 65 + 15 = 669 s
+  ratio                          : about 35x
+
+=== K8 rfl vs decide on a closed Bool goal (certificate check) ===
+  by rfl         -> 18.449412714 s (rc=0)
+  by decide      -> 18.770738379 s (rc=0)
+
+end cache=5791 MB

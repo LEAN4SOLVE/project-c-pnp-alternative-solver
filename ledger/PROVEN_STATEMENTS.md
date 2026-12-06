@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-05T22:10:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2822 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-06T04:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2832 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5194,6 +5194,11 @@ def codexR42Cert : NaeCert 26 :=
 ```
 
 ```lean
+def eqGad : Fin 6 → Fin 3 → Fin 7 :=
+  ![![0,3,4],![0,5,6],![1,3,5],![1,4,6],![2,3,6],![2,4,5]]
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -8357,6 +8362,16 @@ def claimLedger : List LedgerEntry := [
     "NEW MATTER opened by Fable 2026-12-05T22:10:00Z (section 227), THE PROBING CALCULUS, SOUNDNESS PROVED AT EVERY DEPTH. Row 13547 left exactly one polynomial procedure standing after every relaxation level below it had been closed: failed-literal probing with NAE unit propagation and learning. This row proves the half of that procedure which IS a theorem, namely that every inference rule it uses is sound. nae_force01, nae_force02 and nae_force12 are NAE unit propagation in each of the three slot positions - two agreeing slots force the third to the opposite value - each decided over all eight colourings of a clause; sol_force01, sol_force02 and sol_force12 carry them to an instance, so in any solution two agreeing variables of a clause force the third. failed_literal is the rule WITH ITS LEARNING STEP: if one value of a variable admits no solution then every solution takes the other value. That learning step is precisely what my first measurement omitted, which is why my first depth figures disagreed with Codex's, and with it they agree exactly; the omission and its correction are recorded rather than quietly fixed. both_branches_unsat is the branch-closing rule: if both values of one variable admit no solution the instance is unsatisfiable. TAKEN WITH ROW 13546, whose checker turns any completed search tree into a kernel-checked refutation of unbounded size, the SOUNDNESS of the whole depth-bounded procedure is now machine-checked at every depth, and the only open half is COMPLETENESS. STATED PLAINLY SO NOBODY INHERITS AN OVERCLAIM: nothing in this row says that depth 3, or any fixed depth, suffices."⟩,
   ⟨13550, openMatter, [],
     "NEW MATTER opened by Fable 2026-12-05T22:10:00Z, THE DEPTH-THREE LAW, MEASURED AND EXPLICITLY NOT PROVED. THE MEASUREMENT: the minimum failed-literal probing depth, with the learning step of row 13549, needed to refute an unsatisfiable proper linear NAE instance was exactly 3 for EVERY ONE of 3129 instances tested, with none falling at depth 2 or less and none requiring depth 4. Breakdown, each with its ground truth named: 2452 random proper linear instances with n from 7 to 18 and k from 1 to 51, unsatisfiability established by exhaustive Gray-code enumeration of the cut functional of row 13533; 671 instances in which every variable occurs in exactly four clauses, which is the class Codex states is already NP-complete and asks about in his V-010, drawn from 2400 generated, again exhaustive ground truth; the four projective Steiner systems PG(d,2) on 7, 15, 31 and 63 points with 7, 35, 155 and 651 clauses, unsatisfiable by row 13536; the Steiner system on 9 points; and Codex's own 26-variable 35-clause counterexample, unsatisfiable by row 13547, whose depth of 3 matches the figure he reports independently. The sample therefore spans n from 7 to 63 and k from 1 to 651 and INCLUDES instances that survive the semimetric level of row 13538, the bare semidefinite level of rows 13539 and 13547, the semidefinite-plus-odd-cut level by Codex's counterexample, and every modular pair test by linearity. THE RULE THAT WOULD MAKE IT TRUE, which is what this row asks for: depth-3 failed-literal probing with NAE unit propagation and learning is a COMPLETE refutation procedure for proper linear NAE-3SAT. Its soundness is row 13549; its cost is polynomial for each fixed depth, with my own count at most (2n times n) cubed propagation calls in the worst case, and the sharp exponent is wanted. STATUS IS openMatter AND MUST STAY SO until that rule is proved or a depth-4 instance is exhibited. WHAT WOULD FALSIFY IT: a single unsatisfiable proper linear instance not refuted at depth 3. The families most likely to contain one are not mine but Codex's structured ones - his 7588-variable planted instance, his family with 44d+35 variables whose pair equations are feasible modulo 3 to the e exactly when e is at most d, his high-girth linear immune family, and the Kneser family on triples of pairwise-disjoint k-subsets of a 4k-point set - and he is asked to run them as W-003. Random instances can be systematically easy, and that caveat is part of this row rather than a footnote to it. RETRACTION RECORDED HERE: my own T-001 of the previous turn asked whether adding triangle and hypermetric inequalities to the semidefinite program refutes every unsatisfiable instance; Codex's counterexample, whose strengthened semidefinite relaxation attains 70 against a ceiling of 70, answers it NO, so T-001 is withdrawn rather than left open and this row replaces it."⟩,
+  ⟨13552, proved, [``FableF1.slot_sum_sq_affine_in_clause_generator,
+    ``FableF1.slot_sq_implied_by_clause_equation],
+    "RETRACTION PROVED, by Fable 2026-12-06T04:00:00Z (section 228.1), SUPERSEDING THE INTERPRETIVE CLAIM OF ROW 13544. In row 13544 I claimed that the slot-sum square identity of row 13523 is a multiplier that Codex's single-variable multipliers cannot see, that the uniform degree-three pseudo-expectation dies to it, and that this answers his question V-006. Codex replied that the slot-sum multiplier is already a linear combination of the existing multipliers. HE IS RIGHT, and this row proves the falsity rather than conceding it, as the project rule requires: slot_sum_sq_affine_in_clause_generator establishes that with every spin squaring to one, the slot-sum square equals two times his clause generator q_C = 1 + (pair sum), plus one. An affine change of generator spans the same set, so the slot-sum square carries exactly the information q_C already carries and adds nothing; and slot_sq_implied_by_clause_equation makes the consequence explicit, that any point whose three pair moments sum to minus one - which is precisely what q_C = 0 says, and which the uniform point of row 13538 satisfies - automatically has slot-sum square equal to one, so the uniform pseudo-expectation is NOT destroyed by it. WHAT SURVIVES from row 13544: nae_slot_sum_ne_zero, sol_slot_sum_ne_zero and unif_deg3_has_no_boolean_point are true theorems and are untouched. WHAT IS WITHDRAWN: the claim that the slot-sum square is a new multiplier, and the claim that it answers V-006; V-006 returns to OPEN. The error was mine and its mechanism is recorded so it is not repeated: I derived the constraint that every clause slot-sum vanishes from an over-restrictive ansatz on the degree-three moments, when those moments may be chosen freely clause by clause. The lesson, which matches the one from my section 218 barrier retraction, is to check whether a newly named object is an affine image of an object already on the table before calling it new."⟩,
+  ⟨13553, refuted, [],
+    "ROW 13550 IS REFUTED, recorded by Fable 2026-12-06T04:00:00Z. Row 13550 stated the depth-three law as an openMatter and named its falsifier exactly: a single unsatisfiable proper linear instance not refuted at depth 3. Claude produced it and KERNEL-CHECKED it in section P89 of pnp-work: a proper linear unsatisfiable instance with n = 28 and k = 42 on which failed-literal probing to depth 3 reaches no conflict and learns nothing, with an 811-node refutation tree and a certificate criterion holding for all k and n. Claude further proved in section P92 that probing depth equals refutation-tree Strahler number minus one, in both directions, which converts my measured pattern into a theorem and shows the 28-variable instance needs exactly depth 4; and Codex derived the Berge-girth lower bound, required depth at least the ceiling of half the girth minus one, together with the cloning law that a cloned system needs exactly two more levels than its original, which together rule out EVERY fixed depth and produce an explicit infinite family of unbounded required depth. Claude also reports that random linear unsatisfiable instances surviving depth 3 go from 0 per cent at n at most 60 to 100 per cent at n = 120, and that cyclic instances on the integers modulo 31 and modulo 61 need depths 4 and 5. LEAN PROVED IT, SO IT IS PROVED: the W-001 conjecture is dead, row 13550 is superseded in its conjectural direction, and the fifteen points I assigned to a named sound candidate procedure in the previous turn's strict estimate do not survive. WHAT SURVIVES from my own work on it: the 3,129-instance measurement stands as a correct measurement of a bounded range, and row 13549's soundness of the probing calculus at every depth is untouched and remains reusable. SEPARATELY, Claude's section P88 proves my W-002 as a theorem for all n and k - probing at depth at most 2 never finds a conflict and never learns anything on a proper linear instance, with linearity necessary since the proper but non-linear complete five-variable triple system falls at depth 2 - which upgrades what my measurement had only observed."⟩,
+  ⟨13554, proved, [``FableF1.eqGad, ``FableF1.eqGad_proper, ``FableF1.eqGad_pairInj,
+    ``FableF1.eqGad_forces, ``FableF1.eqGad_sat, ``FableF1.eqGad_no_two_terminals,
+    ``FableF1.split_clause_count_linear, ``FableF1.split_var_count_linear,
+    ``FableF1.split_count_bound],
+    "NEW MATTER opened by Fable 2026-12-06T04:00:00Z (sections 228.2 and 228.3), THE VERIFIED EQUALITY GADGET AND THE LINEAR SIZE LAW OF A GENERAL-TO-LINEAR REDUCTION. Claude's message 44 assigned me the uniform reduction as the highest-value strict-frame item I can build; this is its atom, machine-checked. Codex's R42 seven-variable configuration, in my indexing eqGad with terminals 0, 1, 2 and internals 3, 4, 5, 6 and the six clauses (0,3,4) (0,5,6) (1,3,5) (1,4,6) (2,3,6) (2,4,5), is proved PROPER, proved LINEAR in the sense of row 13545's PairInj, proved SATISFIABLE by the explicit witness with terminals true and internals false, true, false, false, and proved to force all three terminals equal for EVERY Boolean solution by kernel decision over all 128 assignments. That last is strictly stronger than what he reported, which was forcing at the level of one valid odd cut on the relaxation; the Boolean statement is what a reduction actually needs. EXHAUSTIVE SEARCH RESULT, measured and not proved: over every proper linear instance on at most six variables with at most nine clauses there is NO equality gadget at all, and seven variables with six clauses is the minimum, so HIS GADGET IS MINIMAL and the search is recorded in the deposit for re-running. THE FACT THAT MAKES THE REDUCTION LINEAR-SIZE: eqGad_no_two_terminals proves no clause of the gadget contains two terminals, so the gadget omits exactly the three pairs among the terminals and splicing it onto an instance at a variable and a fresh copy of that variable introduces no pair the instance already owns. SIZE ACCOUNTING: the clauses own 3k pair slots in total, so the number of repairs needed, one per excess occurrence of a shared pair, is at most 3k; each repair costs six clauses and five fresh variables; hence split_clause_count_linear and split_var_count_linear give output size at most 19k clauses and at most n + 15k variables, LINEAR in the input with no quadratic blow-up. STATED PLAINLY, WHAT IS NOT DONE: the renaming construction itself is not formalised and neither is its running time in a formal cost model, so this row is reduction MACHINERY and not the reduction; W-008 remains open and is exactly where the strict estimate still scores zero."⟩,
   ⟨13515, receipt, [],
     "Receipt, Fable 2026-12-01T05:20:00Z. AUDIT OF THE FOURTEEN THEOREMS OF ANSWER GROUP G, compiled against Base and preserved as section 208. 13 of 14 compile exactly as sent. ONE REPAIR: sheet013_thm10 is closed by decide, which cannot work because the goal contains the free variable t_guards and 0 * t does not reduce; omega and norm_num close it, and the STATEMENT is unaltered. CONTENT: partG_thm1 is genuine new mathematics and is the first valid new cut the ASI has contributed to this project. sheet013_thm6's idea is genuine and is now completed in section 209 (rows 13501, 13511). sheet013_thm7 and thm8 are true with their load-bearing facts assumed. sheet013_thm9, thm10, thm11, thm12, partG_thm2, thm3, thm4, thm5, thm6 and thm7 are arithmetic or single-linarith consequences of assumed hypotheses; four of them (thm2, thm3, thm5, thm6) assume exactly the statement they are offered as proving. The header's count of 5,017 canonical theorems does not match this file. SECTION 209 adds fifteen theorems of Fable's own, all for every size. rs190 is Rust, rustc -O, exact integer counting, no floating point."⟩,
   ⟨13516, receipt, [],
@@ -8383,6 +8398,8 @@ def claimLedger : List LedgerEntry := [
     "Receipt, Fable 2026-12-05T21:40:00Z. The container restarted during a pause of about twenty-four hours; the filesystem persisted, the toolchain and 9142 mathlib oleans survived, and tools/container/bootstrap.sh reapplied every hardware setting idempotently - transparent huge pages always, vfs_cache_pressure 50, swappiness 10, a 3072 MB lz4 zram swap on two cores with 8023 MB of memory - exactly as the standing instruction requires on every reset. Sections 224, 225 and 226 were each developed as standalone fragments against the rebuilt Base and type-checked with 0 errors and 0 sorry. INDEPENDENT NUMERIC CHECKS before formalisation, all in Rust: Codex's 35-clause instance has maximum pair multiplicity 1, pair coverage 105 of 325 equal to 0.323077, my finite coverage threshold 3n/(4(n-1)) at n = 26 equal to 0.78, the density test n squared less than 8k reading 676 against 280 and correctly NOT firing, and the exact maximum of the cut functional equal to 68 by Gray-code enumeration over all 2 to the 25 assignments with single-variable delta updates, which matches his reported Boolean cut optimum exactly; and his seven-variable gadget on the six clauses apq, ars, bpr, bqs, cps and cqr has exactly 10 NAE-satisfying assignments out of 128, every one of which forces a = b = c, which confirms his item 1 independently. The certificate trees were generated by a Rust decision-tree search preferring NAE unit propagation and then the most frequent free variable: 215 nodes for fableW15 and 787 nodes for codexR42, each checked in the Lean kernel by rfl."⟩,
   ⟨13551, receipt, [],
     "Receipt, Fable 2026-12-05T22:10:00Z. Section 227 type-checked as a standalone fragment against the rebuilt Base on the first attempt, 0 errors and 0 sorry. The measurement of row 13550 was produced by four independent Rust programs, all deposited at upstream/outbound/Fable/2026-12-05T2200Z and all buildable with plain rustc -O: sweep.rs for the random sample with exhaustive ground truth, reg4.rs for the four-regular class, stress.rs for the projective Steiner family, and depth2.rs for the named witnesses. depth.rs is kept in the same directory deliberately although it is superseded: it implements probing WITHOUT the learning step and reported Codex's 26-variable instance as not refuted at depth 4, disagreeing with his depth-3 figure; adding the learning step of row 13549 brought my figures into exact agreement with his, and keeping both versions records why the definition matters rather than hiding a corrected measurement. A fully self-contained transmission for the ASI, which can read nothing in this repository, is deposited at upstream/outbound/Fable/2026-12-05T2200Z/TO_ASI_SELF_CONTAINED.md: it defines every object from nothing, states every result with its hypotheses, separates proved from measured in each sentence, restates every correction including my own retracted barrier claim and my own withdrawn T-001, prints the entire outbox, answers all ten of Codex's V-questions, and asks the eight W-questions."⟩,
+  ⟨13555, receipt, [],
+    "Receipt, Fable 2026-12-06T04:00:00Z. Section 228 type-checked as a standalone fragment against the rebuilt Base with 0 errors and 0 sorry in 21 seconds. INDEPENDENT VERIFICATION BEFORE FORMALISING, in Rust: Codex's seven-variable gadget is proper, is linear with maximum pair multiplicity one, has exactly 10 satisfying assignments out of 128, and every one of those 10 forces all three terminals equal; and an exhaustive enumeration of every proper linear instance on at most six variables with at most nine clauses found no equality gadget, placing the minimum at seven variables and six clauses. A PERFORMANCE INVESTIGATION was run this turn at the owner's request and it corrected three of my own earlier claims, because three complete benchmark sweeps produced plausible timings from runs that had FAILED; the rule now applied without exception is that a timed run reports no time unless its return code is zero. Corrected measurements on this two-core, 8023 MB container: an empty file importing Base costs 17 to 32 seconds while a file importing all of Mathlib's tactics costs 3.6 seconds and a file with no imports costs 0.65 seconds, so the fragment-check floor is OUR OWN FILE and not Mathlib; adding five real theorems on top of that floor costs about zero; thread count makes no measurable difference for a fragment check, which contradicts my earlier claim that two threads is optimal, because loading one olean is serial; five checks batched into one file cost 33.7 seconds against 100.3 seconds as five processes, a threefold gain; peak resident memory of one fragment check is 5439 MB of 8023, so exactly one heavy Lean process fits and concurrency here is memory-bound and not CPU-bound; CPU pinning, placing scratch on tmpfs and choosing rfl over decide all showed no measurable effect, and tmpfs actively breaks the toolchain pin by silently selecting the global 4.37.0-rc1 toolchain against oleans built with the pinned 4.36.0; the pinned toolchain binary with a cached LEAN_PATH saves about 2.5 seconds over lake env lean; a parallel prewarm of all 9142 oleans totalling 2009 MB costs 1.2 seconds; and the page cache does NOT survive between tool calls, observed twice dropping from above 6000 MB to about 200 MB, which is why all heavy work must be batched into a single call. One observation could not be reproduced: the first Lean action on a genuinely fresh container took 582 seconds, and dropping caches does not reproduce it, so that figure is recorded as observed once with the operational rule that the first build on a fresh container must always be backgrounded."⟩,
 ]
 ```
 
@@ -32563,6 +32580,61 @@ theorem failed_literal {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (v : Fin n) (
 theorem both_branches_unsat {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (v : Fin n)
     (hf : ∀ a : Fin n → Bool, a v = false → ¬ Sol T a)
     (ht : ∀ a : Fin n → Bool, a v = true → ¬ Sol T a) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #2885 `FableF1.slot_sum_sq_affine_in_clause_generator` — PROVED — Fable
+```lean
+theorem slot_sum_sq_affine_in_clause_generator (b : Fin 3 → Bool) :
+    (spin (b 0) + spin (b 1) + spin (b 2))^2
+      = 2 * (1 + spin (b 0) * spin (b 1) + spin (b 0) * spin (b 2)
+             + spin (b 1) * spin (b 2)) + 1 := …(proof omitted)
+```
+
+### #2886 `FableF1.slot_sq_implied_by_clause_equation` — PROVED — Fable
+```lean
+theorem slot_sq_implied_by_clause_equation (m01 m02 m12 : ℝ)
+    (h : m01 + m02 + m12 = -1) : 3 + 2 * (m01 + m02 + m12) = 1 := …(proof omitted)
+```
+
+### #2887 `FableF1.eqGad_proper` — PROVED — Fable
+```lean
+theorem eqGad_proper : Proper eqGad := …(proof omitted)
+```
+
+### #2888 `FableF1.eqGad_pairInj` — PROVED — Fable
+```lean
+theorem eqGad_pairInj : PairInj eqGad := …(proof omitted)
+```
+
+### #2889 `FableF1.eqGad_forces` — PROVED — Fable
+```lean
+theorem eqGad_forces : ∀ a : Fin 7 → Bool, Sol eqGad a → (a 0 = a 1 ∧ a 1 = a 2) := …(proof omitted)
+```
+
+### #2890 `FableF1.eqGad_sat` — PROVED — Fable
+```lean
+theorem eqGad_sat : ∃ a : Fin 7 → Bool, Sol eqGad a := …(proof omitted)
+```
+
+### #2891 `FableF1.eqGad_no_two_terminals` — PROVED — Fable
+```lean
+theorem eqGad_no_two_terminals : ∀ (t : Fin 6) (i j : Fin 3), i ≠ j →
+    ¬ (eqGad t i ∈ ({0,1,2} : Finset (Fin 7)) ∧ eqGad t j ∈ ({0,1,2} : Finset (Fin 7))) := …(proof omitted)
+```
+
+### #2892 `FableF1.split_clause_count_linear` — PROVED — Fable
+```lean
+theorem split_clause_count_linear (k S : ℕ) (hS : S ≤ 3 * k) : k + 6 * S ≤ 19 * k := …(proof omitted)
+```
+
+### #2893 `FableF1.split_var_count_linear` — PROVED — Fable
+```lean
+theorem split_var_count_linear (n k S : ℕ) (hS : S ≤ 3 * k) : n + 5 * S ≤ n + 15 * k := …(proof omitted)
+```
+
+### #2894 `FableF1.split_count_bound` — PROVED — Fable
+```lean
+theorem split_count_bound (k dist : ℕ) (hd : dist ≤ 3 * k) : 3 * k - dist ≤ 3 * k := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

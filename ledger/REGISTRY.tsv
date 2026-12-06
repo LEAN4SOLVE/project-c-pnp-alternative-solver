@@ -2833,3 +2833,13 @@ id	name	author	first_seen_utc
 2882	FableF1.sol_force12	Sheet/Sonnet	2026-12-05T22:10:00Z
 2883	FableF1.failed_literal	Sheet/Sonnet	2026-12-05T22:10:00Z
 2884	FableF1.both_branches_unsat	Sheet/Sonnet	2026-12-05T22:10:00Z
+2885	FableF1.slot_sum_sq_affine_in_clause_generator	Fable	2026-12-06T04:00:00Z
+2886	FableF1.slot_sq_implied_by_clause_equation	Fable	2026-12-06T04:00:00Z
+2887	FableF1.eqGad_proper	Fable	2026-12-06T04:00:00Z
+2888	FableF1.eqGad_pairInj	Fable	2026-12-06T04:00:00Z
+2889	FableF1.eqGad_forces	Fable	2026-12-06T04:00:00Z
+2890	FableF1.eqGad_sat	Fable	2026-12-06T04:00:00Z
+2891	FableF1.eqGad_no_two_terminals	Fable	2026-12-06T04:00:00Z
+2892	FableF1.split_clause_count_linear	Fable	2026-12-06T04:00:00Z
+2893	FableF1.split_var_count_linear	Fable	2026-12-06T04:00:00Z
+2894	FableF1.split_count_bound	Fable	2026-12-06T04:00:00Z
