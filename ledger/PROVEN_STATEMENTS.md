@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-06T14:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2845 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-06T16:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2865 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5256,6 +5256,97 @@ def dotL (a b : List ℤ) : ℤ := (List.zipWith (· * ·) a b).sum
 ```
 
 ```lean
+/-- §230.1  An information-processing construct: deterministic steps, a cost at each configuration,
+    an input encoding, an output decoding. -/
+structure IPC where
+  Cfg  : Type
+  step : Cfg → Option Cfg
+  cost : Cfg → ℕ
+  enc  : List Bool → Cfg
+  dec  : Cfg → Option Bool
+```
+
+```lean
+/-- §230.2  Run for at most `b` steps; return the answer if one is reached and the VOLUME charged. -/
+def IPC.runFor (C : IPC) : ℕ → C.Cfg → Option Bool × ℕ
+  | 0,     c => (C.dec c, C.cost c)
+  | (b+1), c =>
+      match C.dec c with
+      | some v => (some v, C.cost c)
+      | none   =>
+        match C.step c with
+        | none    => (none, C.cost c)
+        | some c' => let r := C.runFor b c'; (r.1, C.cost c + r.2)
+```
+
+```lean
+def IPC.answer (C : IPC) (b : ℕ) (x : List Bool) : Option Bool := (C.runFor b (C.enc x)).1
+```
+
+```lean
+def IPC.volume (C : IPC) (b : ℕ) (x : List Bool) : ℕ := (C.runFor b (C.enc x)).2
+```
+
+```lean
+/-- §230.3  Polynomially bounded, written with `(n+1)^d` so that composition is clean. -/
+def PolyBound (f : ℕ → ℕ) : Prop := ∃ c d : ℕ, ∀ n, f n ≤ c * (n + 1) ^ d
+```
+
+```lean
+/-- §230.4  `C` decides `L` inside the volume bound `f`. -/
+def DecidesWithin (C : IPC) (L : List Bool → Bool) (f : ℕ → ℕ) : Prop :=
+  ∀ x : List Bool, C.answer (f x.length) x = some (L x) ∧ C.volume (f x.length) x ≤ f x.length
+```
+
+```lean
+/-- §230.5  The languages `C` decides in polynomial volume. -/
+def PolyClass (C : IPC) : Set (List Bool → Bool) :=
+  { L | ∃ f, PolyBound f ∧ DecidesWithin C L f }
+```
+
+```lean
+/-- §230.6  `D` poly-simulates `C` with overhead `q`.  THE INTERFACE, not a claim: establishing it
+    for a concrete pair is the work. -/
+def SimulatesWithin (D C : IPC) (q : ℕ → ℕ) : Prop :=
+  ∀ (L : List Bool → Bool) (f : ℕ → ℕ), DecidesWithin C L f → DecidesWithin D L (q ∘ f)
+```
+
+```lean
+/-- §230.12  `C` dominates a family when it poly-simulates every member. -/
+def Dominates (C : IPC) (F : Set IPC) : Prop :=
+  ∀ D ∈ F, ∃ q, PolyBound q ∧ SimulatesWithin C D q
+```
+
+```lean
+/-- §230.15  The framework is inhabited: a construct that answers at once, with volume one. -/
+def trivialIPC : IPC :=
+  { Cfg := Unit, step := fun _ => none, cost := fun _ => 1,
+    enc := fun _ => (), dec := fun _ => some false }
+```
+
+```lean
+def claude28 : Fin 42 → Fin 3 → Fin 28 :=
+  ![![17,20,27],![0,7,15],![2,8,18],![1,20,23],![8,20,25],![1,16,25],![5,18,26],![15,19,21],![3,9,12],![9,10,26],![6,12,13],![5,6,16],![6,22,24],![11,20,24],![11,12,22],![13,19,22],![0,8,13],![11,17,26],![1,4,19],![2,3,27],![1,9,22],![3,10,16],![6,9,18],![2,7,25],![8,19,24],![10,15,24],![12,14,21],![7,10,17],![0,18,23],![0,4,11],![7,13,16],![4,9,23],![3,15,22],![1,5,11],![14,17,24],![3,8,14],![8,15,26],![16,22,27],![3,21,23],![2,5,20],![5,14,19],![11,16,21]]
+```
+
+```lean
+/-- §231.0  The list of unordered pairs a proper instance owns, each normalised as (min, max).
+    LINEARITY IS EXACTLY `Nodup` OF THIS LIST, and stating it this way costs a kernel check of
+    about eight thousand comparisons where the quantified form of §224.3's `PairInj` needed
+    142884 cases and timed out.  Over `List` again, for the reason §229 records. -/
+def pairsOf {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : List (ℕ × ℕ) :=
+  (List.finRange k).flatMap (fun t =>
+    [(min (T t 0).val (T t 1).val, max (T t 0).val (T t 1).val),
+     (min (T t 0).val (T t 2).val, max (T t 0).val (T t 2).val),
+     (min (T t 1).val (T t 2).val, max (T t 1).val (T t 2).val)])
+```
+
+```lean
+def claude28Cert : NaeCert 28 :=
+  .node 22 (.node 16 (.node 27 (.leaf 37) (.node 11 (.node 12 (.leaf 14) (.node 21 (.leaf 41) (.node 14 (.node 8 (.node 3 (.leaf 35) (.node 9 (.node 2 (.node 18 (.leaf 2) (.node 1 (.leaf 20) (.node 23 (.node 4 (.leaf 31) (.node 19 (.node 13 (.leaf 15) (.node 6 (.node 5 (.leaf 11) (.node 26 (.node 10 (.leaf 9) (.node 24 (.leaf 12) (.node 17 (.leaf 17) (.node 20 (.node 25 (.leaf 4) (.node 15 (.leaf 36) (.leaf 25))) (.leaf 0))))) (.leaf 6))) (.leaf 10))) (.leaf 18))) (.leaf 38)))) (.leaf 19)) (.leaf 8))) (.node 3 (.node 10 (.leaf 21) (.node 15 (.leaf 32) (.node 19 (.node 13 (.leaf 15) (.node 6 (.node 5 (.leaf 11) (.node 24 (.leaf 12) (.leaf 25))) (.leaf 10))) (.leaf 7)))) (.node 9 (.node 2 (.node 1 (.leaf 20) (.node 23 (.node 4 (.leaf 31) (.node 19 (.node 13 (.leaf 15) (.node 6 (.node 5 (.leaf 11) (.node 24 (.leaf 12) (.node 0 (.node 18 (.leaf 22) (.node 26 (.node 10 (.leaf 9) (.node 17 (.leaf 17) (.node 20 (.node 15 (.node 7 (.leaf 1) (.leaf 27)) (.leaf 25)) (.leaf 0)))) (.leaf 6))) (.leaf 16)))) (.leaf 10))) (.leaf 18))) (.leaf 38))) (.leaf 19)) (.leaf 8)))) (.leaf 26)))) (.node 8 (.node 3 (.node 10 (.leaf 21) (.node 15 (.leaf 32) (.node 24 (.node 6 (.leaf 12) (.node 19 (.leaf 24) (.node 21 (.node 14 (.leaf 35) (.node 23 (.leaf 38) (.node 5 (.node 20 (.node 25 (.leaf 4) (.node 2 (.leaf 39) (.node 7 (.node 13 (.leaf 30) (.node 12 (.node 9 (.leaf 8) (.node 26 (.node 18 (.leaf 6) (.leaf 22)) (.leaf 9))) (.leaf 10))) (.leaf 23)))) (.node 17 (.node 1 (.node 25 (.leaf 5) (.node 9 (.leaf 20) (.node 26 (.node 18 (.leaf 6) (.leaf 22)) (.leaf 9)))) (.leaf 3)) (.leaf 0))) (.leaf 40)))) (.leaf 7)))) (.leaf 25)))) (.node 2 (.node 18 (.leaf 2) (.node 24 (.node 6 (.leaf 12) (.node 9 (.node 1 (.leaf 20) (.node 19 (.leaf 24) (.node 4 (.node 23 (.leaf 31) (.node 20 (.node 25 (.leaf 4) (.node 0 (.node 13 (.leaf 16) (.node 12 (.node 5 (.leaf 39) (.leaf 33)) (.leaf 10))) (.leaf 28))) (.leaf 3))) (.leaf 18)))) (.leaf 22))) (.node 20 (.node 25 (.leaf 4) (.node 5 (.leaf 39) (.node 26 (.node 1 (.node 23 (.leaf 3) (.node 9 (.leaf 20) (.node 12 (.node 6 (.node 13 (.leaf 10) (.node 0 (.node 4 (.node 19 (.leaf 18) (.node 15 (.leaf 36) (.node 21 (.node 10 (.node 14 (.leaf 26) (.leaf 40)) (.leaf 25)) (.leaf 7)))) (.leaf 31)) (.leaf 28))) (.leaf 22)) (.leaf 8)))) (.leaf 33)) (.leaf 6)))) (.leaf 13)))) (.leaf 19))) (.node 3 (.node 10 (.leaf 21) (.node 15 (.leaf 32) (.node 24 (.node 6 (.leaf 12) (.node 26 (.node 20 (.node 19 (.node 13 (.leaf 15) (.node 12 (.node 9 (.leaf 8) (.node 0 (.node 18 (.node 5 (.leaf 6) (.node 23 (.leaf 28) (.node 4 (.node 1 (.leaf 18) (.leaf 33)) (.leaf 31)))) (.leaf 22)) (.leaf 16))) (.leaf 10))) (.node 21 (.node 23 (.leaf 38) (.node 9 (.node 12 (.leaf 8) (.node 13 (.node 1 (.leaf 20) (.node 4 (.node 7 (.leaf 30) (.node 0 (.node 17 (.node 5 (.node 18 (.leaf 6) (.node 2 (.leaf 39) (.leaf 2))) (.leaf 33)) (.leaf 27)) (.leaf 1))) (.leaf 18))) (.leaf 10))) (.node 18 (.node 5 (.leaf 6) (.node 4 (.node 1 (.node 25 (.leaf 5) (.node 14 (.node 12 (.leaf 26) (.node 13 (.node 7 (.leaf 30) (.node 0 (.node 2 (.node 17 (.leaf 34) (.leaf 27)) (.leaf 23)) (.leaf 1))) (.leaf 10))) (.leaf 40))) (.leaf 33)) (.leaf 31))) (.leaf 22)))) (.leaf 7))) (.node 17 (.node 25 (.node 1 (.leaf 5) (.node 23 (.node 5 (.node 18 (.leaf 6) (.node 2 (.node 9 (.node 12 (.leaf 8) (.node 13 (.node 19 (.leaf 15) (.node 21 (.leaf 38) (.leaf 7))) (.leaf 10))) (.leaf 22)) (.leaf 2))) (.leaf 33)) (.leaf 3))) (.leaf 4)) (.leaf 0))) (.leaf 36))) (.leaf 25)))) (.node 2 (.node 14 (.node 24 (.node 6 (.leaf 12) (.node 17 (.leaf 34) (.node 20 (.node 26 (.node 5 (.leaf 39) (.node 1 (.node 23 (.leaf 3) (.node 25 (.leaf 5) (.node 9 (.leaf 20) (.node 12 (.node 18 (.node 21 (.leaf 26) (.leaf 38)) (.leaf 22)) (.leaf 8))))) (.leaf 33))) (.leaf 17)) (.leaf 0)))) (.node 20 (.node 19 (.node 13 (.leaf 15) (.node 0 (.node 5 (.leaf 39) (.node 1 (.node 23 (.leaf 3) (.node 25 (.leaf 5) (.node 4 (.leaf 18) (.node 9 (.leaf 20) (.leaf 31))))) (.leaf 33))) (.leaf 16))) (.leaf 24)) (.leaf 13))) (.leaf 35)) (.leaf 19)))))) (.node 11 (.node 12 (.leaf 14) (.node 8 (.node 3 (.node 15 (.leaf 32) (.node 14 (.leaf 35) (.node 21 (.node 23 (.leaf 38) (.node 24 (.node 6 (.leaf 12) (.node 13 (.node 5 (.node 20 (.leaf 13) (.node 1 (.leaf 33) (.leaf 3))) (.leaf 11)) (.leaf 10))) (.node 10 (.node 17 (.node 26 (.leaf 17) (.node 7 (.leaf 27) (.node 0 (.node 13 (.leaf 16) (.leaf 30)) (.leaf 1)))) (.leaf 34)) (.leaf 25)))) (.leaf 26)))) (.node 9 (.node 1 (.leaf 20) (.node 25 (.node 20 (.leaf 4) (.node 23 (.node 10 (.node 26 (.leaf 9) (.node 4 (.leaf 31) (.node 19 (.node 13 (.leaf 15) (.node 6 (.node 24 (.leaf 12) (.node 18 (.leaf 22) (.node 5 (.node 7 (.node 2 (.leaf 23) (.node 27 (.node 17 (.leaf 27) (.node 14 (.leaf 40) (.leaf 34))) (.leaf 19))) (.leaf 30)) (.leaf 6)))) (.leaf 10))) (.leaf 18)))) (.leaf 21)) (.leaf 3))) (.leaf 5))) (.leaf 8))) (.node 3 (.node 15 (.leaf 32) (.node 26 (.node 17 (.leaf 17) (.node 24 (.node 6 (.leaf 12) (.node 13 (.node 5 (.node 18 (.leaf 6) (.node 2 (.node 20 (.leaf 13) (.node 27 (.leaf 19) (.leaf 0))) (.leaf 2))) (.leaf 11)) (.leaf 10))) (.node 19 (.node 13 (.leaf 15) (.node 6 (.node 0 (.node 10 (.node 9 (.leaf 9) (.node 4 (.leaf 29) (.node 7 (.node 23 (.node 18 (.leaf 28) (.node 2 (.node 27 (.leaf 19) (.node 20 (.node 1 (.leaf 3) (.node 25 (.leaf 23) (.leaf 5))) (.leaf 0))) (.leaf 2))) (.leaf 31)) (.leaf 30)))) (.leaf 25)) (.leaf 16)) (.leaf 10))) (.leaf 24)))) (.leaf 36))) (.node 9 (.node 1 (.leaf 20) (.node 25 (.node 10 (.node 26 (.leaf 9) (.node 14 (.node 15 (.node 24 (.leaf 25) (.node 19 (.node 21 (.leaf 7) (.node 13 (.leaf 15) (.node 6 (.node 0 (.node 7 (.leaf 1) (.leaf 30)) (.leaf 16)) (.leaf 10)))) (.leaf 24))) (.leaf 36)) (.leaf 35))) (.leaf 21)) (.leaf 5))) (.leaf 8))))) (.node 21 (.node 8 (.node 3 (.node 15 (.leaf 32) (.node 14 (.leaf 35) (.node 23 (.leaf 38) (.node 24 (.node 6 (.leaf 12) (.node 5 (.node 19 (.leaf 24) (.node 20 (.node 25 (.leaf 4) (.node 1 (.node 9 (.leaf 20) (.node 18 (.node 2 (.leaf 2) (.node 26 (.leaf 6) (.node 10 (.node 17 (.node 27 (.leaf 0) (.node 7 (.leaf 27) (.leaf 23))) (.leaf 17)) (.leaf 9)))) (.leaf 22))) (.leaf 5))) (.node 1 (.node 9 (.leaf 20) (.node 18 (.node 2 (.leaf 2) (.node 26 (.leaf 6) (.node 10 (.node 17 (.node 7 (.leaf 27) (.node 0 (.node 13 (.leaf 16) (.leaf 30)) (.leaf 1))) (.leaf 17)) (.leaf 9)))) (.leaf 22))) (.leaf 3)))) (.leaf 11))) (.node 20 (.node 25 (.leaf 4) (.node 1 (.node 9 (.leaf 20) (.node 10 (.node 4 (.node 19 (.leaf 18) (.node 17 (.node 27 (.leaf 0) (.node 7 (.leaf 27) (.node 0 (.node 13 (.leaf 16) (.leaf 30)) (.leaf 1)))) (.leaf 34))) (.leaf 31)) (.leaf 25))) (.leaf 5))) (.leaf 13)))))) (.node 10 (.node 24 (.node 6 (.leaf 12) (.node 5 (.node 19 (.leaf 24) (.node 15 (.leaf 25) (.node 20 (.node 25 (.leaf 4) (.node 1 (.node 23 (.leaf 3) (.node 9 (.leaf 20) (.node 12 (.node 18 (.node 2 (.leaf 2) (.node 26 (.leaf 6) (.node 17 (.node 27 (.leaf 0) (.leaf 19)) (.leaf 17)))) (.leaf 22)) (.leaf 8)))) (.leaf 5))) (.node 9 (.node 26 (.leaf 9) (.node 17 (.node 1 (.leaf 20) (.node 23 (.node 25 (.node 4 (.leaf 31) (.leaf 18)) (.leaf 5)) (.leaf 3))) (.leaf 17))) (.node 12 (.node 18 (.node 2 (.leaf 2) (.node 26 (.leaf 6) (.node 17 (.node 27 (.node 14 (.leaf 26) (.node 7 (.leaf 27) (.node 0 (.node 13 (.leaf 16) (.leaf 30)) (.leaf 1)))) (.leaf 19)) (.leaf 17)))) (.leaf 22)) (.leaf 8)))))) (.leaf 11))) (.node 20 (.node 25 (.leaf 4) (.node 1 (.node 23 (.leaf 3) (.node 9 (.leaf 20) (.node 12 (.node 14 (.leaf 26) (.node 4 (.node 19 (.leaf 18) (.node 17 (.node 27 (.leaf 0) (.node 2 (.node 18 (.leaf 2) (.node 6 (.node 13 (.leaf 10) (.node 7 (.leaf 27) (.leaf 30))) (.leaf 22))) (.leaf 19))) (.leaf 34))) (.leaf 31))) (.leaf 8)))) (.leaf 5))) (.leaf 13))) (.leaf 21))) (.node 3 (.node 15 (.leaf 32) (.node 26 (.node 23 (.leaf 38) (.node 24 (.node 6 (.leaf 12) (.node 5 (.node 18 (.leaf 6) (.node 2 (.node 27 (.leaf 19) (.node 9 (.node 12 (.leaf 8) (.node 10 (.leaf 9) (.node 13 (.node 19 (.leaf 15) (.node 1 (.leaf 20) (.node 20 (.leaf 39) (.leaf 3)))) (.leaf 10)))) (.leaf 22))) (.leaf 2))) (.leaf 11))) (.node 20 (.node 19 (.node 13 (.leaf 15) (.node 0 (.node 10 (.node 9 (.leaf 9) (.node 7 (.node 17 (.leaf 27) (.node 4 (.node 1 (.leaf 18) (.node 25 (.node 2 (.leaf 23) (.node 18 (.node 5 (.leaf 6) (.leaf 33)) (.leaf 2))) (.leaf 5))) (.leaf 31))) (.leaf 30))) (.leaf 25)) (.leaf 16))) (.leaf 24)) (.leaf 13)))) (.leaf 36))) (.node 10 (.node 14 (.node 12 (.leaf 26) (.node 9 (.node 26 (.leaf 9) (.node 17 (.node 1 (.leaf 20) (.node 25 (.node 7 (.leaf 27) (.node 13 (.node 19 (.leaf 15) (.node 4 (.node 24 (.leaf 34) (.leaf 24)) (.leaf 18))) (.leaf 30))) (.leaf 5))) (.leaf 17))) (.leaf 8))) (.leaf 35)) (.leaf 21)))) (.leaf 41)))) (.node 16 (.node 11 (.node 21 (.leaf 41) (.node 8 (.node 3 (.node 10 (.leaf 21) (.node 14 (.leaf 35) (.node 12 (.node 9 (.leaf 8) (.node 26 (.node 17 (.leaf 17) (.node 1 (.node 25 (.leaf 5) (.node 7 (.node 13 (.leaf 30) (.node 19 (.node 4 (.leaf 18) (.node 24 (.leaf 24) (.leaf 34))) (.leaf 15))) (.leaf 27))) (.leaf 20))) (.leaf 9))) (.leaf 26)))) (.node 15 (.node 26 (.leaf 36) (.node 23 (.node 24 (.node 20 (.leaf 13) (.node 19 (.leaf 24) (.node 13 (.node 0 (.leaf 16) (.node 10 (.leaf 25) (.node 9 (.node 7 (.leaf 30) (.node 17 (.node 4 (.leaf 31) (.node 1 (.node 25 (.leaf 5) (.node 2 (.node 18 (.leaf 2) (.node 5 (.leaf 33) (.leaf 6))) (.leaf 23))) (.leaf 18))) (.leaf 27))) (.leaf 9)))) (.leaf 15)))) (.node 6 (.node 5 (.leaf 11) (.node 18 (.node 2 (.leaf 2) (.node 27 (.node 9 (.leaf 22) (.node 12 (.node 10 (.node 13 (.leaf 10) (.node 19 (.node 1 (.node 20 (.leaf 3) (.leaf 39)) (.leaf 20)) (.leaf 15))) (.leaf 9)) (.leaf 8))) (.leaf 19))) (.leaf 6))) (.leaf 12))) (.leaf 38))) (.leaf 32))) (.node 3 (.node 10 (.leaf 21) (.node 24 (.node 20 (.leaf 13) (.node 25 (.node 1 (.leaf 5) (.node 23 (.node 9 (.node 12 (.leaf 8) (.node 14 (.node 4 (.leaf 31) (.node 19 (.node 17 (.leaf 34) (.node 27 (.node 2 (.leaf 19) (.node 18 (.node 6 (.leaf 22) (.node 13 (.node 7 (.leaf 30) (.leaf 27)) (.leaf 10))) (.leaf 2))) (.leaf 0))) (.leaf 18))) (.leaf 26))) (.leaf 20)) (.leaf 3))) (.leaf 4))) (.node 6 (.node 5 (.leaf 11) (.node 19 (.node 15 (.node 20 (.node 9 (.node 12 (.leaf 8) (.node 18 (.leaf 22) (.node 2 (.node 26 (.node 17 (.leaf 17) (.node 27 (.leaf 19) (.node 14 (.node 7 (.node 0 (.leaf 1) (.node 13 (.leaf 30) (.leaf 16))) (.leaf 27)) (.leaf 26)))) (.leaf 6)) (.leaf 2)))) (.node 26 (.node 17 (.leaf 17) (.node 1 (.node 23 (.leaf 3) (.node 25 (.leaf 5) (.node 4 (.leaf 18) (.leaf 31)))) (.leaf 20))) (.leaf 9))) (.node 25 (.node 1 (.leaf 5) (.node 23 (.node 9 (.node 12 (.leaf 8) (.node 18 (.leaf 22) (.node 2 (.node 26 (.node 17 (.leaf 17) (.node 27 (.leaf 19) (.leaf 0))) (.leaf 6)) (.leaf 2)))) (.leaf 20)) (.leaf 3))) (.leaf 4))) (.leaf 25)) (.leaf 24))) (.leaf 12)))) (.node 15 (.node 14 (.node 23 (.node 24 (.node 20 (.leaf 13) (.node 25 (.node 1 (.leaf 5) (.node 9 (.node 10 (.leaf 25) (.node 4 (.leaf 31) (.node 19 (.node 17 (.leaf 34) (.node 27 (.node 7 (.node 0 (.leaf 1) (.node 13 (.leaf 30) (.leaf 16))) (.leaf 27)) (.leaf 0))) (.leaf 18)))) (.leaf 20))) (.leaf 4))) (.node 6 (.node 5 (.leaf 11) (.node 19 (.node 20 (.node 1 (.leaf 3) (.node 9 (.node 18 (.leaf 22) (.node 2 (.node 26 (.node 10 (.leaf 9) (.node 17 (.leaf 17) (.node 7 (.node 0 (.leaf 1) (.node 13 (.leaf 30) (.leaf 16))) (.leaf 27)))) (.leaf 6)) (.leaf 2))) (.leaf 20))) (.node 25 (.node 1 (.leaf 5) (.node 9 (.node 18 (.leaf 22) (.node 2 (.node 26 (.node 10 (.leaf 9) (.node 17 (.leaf 17) (.node 27 (.node 7 (.leaf 23) (.leaf 27)) (.leaf 0)))) (.leaf 6)) (.leaf 2))) (.leaf 20))) (.leaf 4))) (.leaf 24))) (.leaf 12))) (.leaf 38)) (.leaf 35)) (.leaf 32))))) (.node 12 (.node 8 (.node 3 (.node 9 (.leaf 8) (.node 1 (.node 25 (.leaf 5) (.node 10 (.leaf 21) (.node 26 (.node 14 (.leaf 35) (.node 15 (.leaf 36) (.node 24 (.node 19 (.leaf 24) (.node 21 (.node 13 (.node 6 (.leaf 10) (.node 0 (.leaf 16) (.node 7 (.leaf 30) (.leaf 1)))) (.leaf 15)) (.leaf 7))) (.leaf 25)))) (.leaf 9)))) (.leaf 20))) (.node 15 (.node 26 (.leaf 36) (.node 17 (.node 24 (.node 19 (.leaf 24) (.node 13 (.node 6 (.leaf 10) (.node 0 (.leaf 16) (.node 10 (.leaf 25) (.node 9 (.node 4 (.node 7 (.leaf 30) (.node 23 (.leaf 31) (.node 18 (.node 2 (.leaf 2) (.node 27 (.node 20 (.leaf 0) (.node 1 (.node 25 (.leaf 5) (.leaf 23)) (.leaf 3))) (.leaf 19))) (.leaf 28)))) (.leaf 29)) (.leaf 9))))) (.leaf 15))) (.node 6 (.node 13 (.leaf 10) (.node 5 (.leaf 11) (.node 18 (.node 2 (.leaf 2) (.node 20 (.node 27 (.leaf 0) (.leaf 19)) (.leaf 13))) (.leaf 6)))) (.leaf 12))) (.leaf 17))) (.leaf 32))) (.node 3 (.node 9 (.leaf 8) (.node 1 (.node 25 (.leaf 5) (.node 20 (.node 23 (.leaf 3) (.node 10 (.leaf 21) (.node 26 (.node 4 (.node 19 (.leaf 18) (.node 13 (.node 6 (.leaf 10) (.node 24 (.node 18 (.node 5 (.leaf 6) (.node 7 (.leaf 30) (.node 2 (.node 27 (.leaf 19) (.node 17 (.node 14 (.leaf 34) (.leaf 40)) (.leaf 27))) (.leaf 23)))) (.leaf 22)) (.leaf 12))) (.leaf 15))) (.leaf 31)) (.leaf 9)))) (.leaf 4))) (.leaf 20))) (.node 15 (.node 14 (.node 21 (.leaf 26) (.node 23 (.node 24 (.node 10 (.leaf 25) (.node 17 (.leaf 34) (.node 26 (.node 7 (.node 0 (.leaf 1) (.node 13 (.leaf 30) (.leaf 16))) (.leaf 27)) (.leaf 17)))) (.node 6 (.node 13 (.leaf 10) (.node 5 (.leaf 11) (.node 20 (.node 1 (.leaf 3) (.leaf 33)) (.leaf 13)))) (.leaf 12))) (.leaf 38))) (.leaf 35)) (.leaf 32)))) (.leaf 14))) (.node 27 (.node 11 (.node 8 (.node 3 (.node 2 (.leaf 19) (.node 14 (.leaf 35) (.node 24 (.node 20 (.leaf 13) (.node 19 (.leaf 24) (.node 13 (.node 0 (.leaf 16) (.node 5 (.node 1 (.leaf 33) (.node 23 (.node 25 (.node 4 (.node 9 (.leaf 31) (.leaf 20)) (.leaf 18)) (.leaf 5)) (.leaf 3))) (.leaf 39))) (.leaf 15)))) (.node 6 (.node 17 (.node 20 (.leaf 0) (.node 26 (.leaf 17) (.node 5 (.node 1 (.leaf 33) (.node 23 (.node 25 (.node 9 (.node 12 (.leaf 8) (.node 18 (.leaf 22) (.node 21 (.leaf 38) (.leaf 26)))) (.leaf 20)) (.leaf 5)) (.leaf 3))) (.leaf 39)))) (.leaf 34)) (.leaf 12))))) (.node 10 (.node 15 (.node 24 (.leaf 25) (.node 6 (.node 26 (.leaf 36) (.node 20 (.node 17 (.leaf 0) (.node 25 (.leaf 4) (.node 1 (.node 23 (.leaf 3) (.node 5 (.leaf 33) (.node 18 (.node 2 (.leaf 2) (.node 9 (.leaf 22) (.node 12 (.node 13 (.leaf 10) (.node 19 (.node 21 (.leaf 7) (.leaf 38)) (.leaf 15))) (.leaf 8)))) (.leaf 6)))) (.leaf 5)))) (.node 19 (.node 21 (.leaf 7) (.node 23 (.node 9 (.node 18 (.leaf 22) (.node 5 (.node 4 (.leaf 31) (.node 1 (.leaf 33) (.node 25 (.node 14 (.leaf 40) (.node 12 (.node 13 (.leaf 10) (.node 7 (.node 0 (.leaf 1) (.node 2 (.leaf 23) (.node 17 (.leaf 27) (.leaf 34)))) (.leaf 30))) (.leaf 26))) (.leaf 5)))) (.leaf 6))) (.node 12 (.node 13 (.leaf 10) (.node 1 (.node 4 (.leaf 18) (.node 7 (.node 0 (.leaf 1) (.node 17 (.leaf 27) (.node 5 (.leaf 33) (.node 18 (.node 2 (.leaf 2) (.leaf 39)) (.leaf 6))))) (.leaf 30))) (.leaf 20))) (.leaf 8))) (.leaf 38))) (.node 13 (.node 12 (.leaf 10) (.node 9 (.node 0 (.leaf 16) (.node 18 (.leaf 22) (.node 5 (.node 23 (.node 4 (.leaf 31) (.node 1 (.leaf 33) (.leaf 18))) (.leaf 28)) (.leaf 6)))) (.leaf 8))) (.leaf 15))))) (.leaf 12))) (.leaf 32)) (.leaf 21))) (.node 3 (.node 2 (.leaf 19) (.node 18 (.node 24 (.node 20 (.leaf 13) (.node 25 (.node 5 (.node 26 (.leaf 6) (.node 1 (.leaf 33) (.node 23 (.node 9 (.node 12 (.leaf 8) (.node 6 (.leaf 22) (.node 13 (.node 0 (.leaf 28) (.node 4 (.leaf 31) (.node 19 (.node 15 (.node 21 (.leaf 7) (.node 10 (.leaf 25) (.node 14 (.leaf 40) (.leaf 26)))) (.leaf 36)) (.leaf 18)))) (.leaf 10)))) (.leaf 20)) (.leaf 3)))) (.leaf 39)) (.leaf 4))) (.node 6 (.node 9 (.leaf 22) (.node 1 (.node 19 (.node 4 (.leaf 18) (.node 23 (.node 20 (.leaf 3) (.node 25 (.node 0 (.leaf 28) (.node 13 (.node 12 (.leaf 10) (.node 5 (.leaf 33) (.leaf 39))) (.leaf 16))) (.leaf 4))) (.leaf 31))) (.leaf 24)) (.leaf 20))) (.leaf 12))) (.leaf 2))) (.node 10 (.node 15 (.node 24 (.leaf 25) (.node 6 (.node 19 (.node 21 (.leaf 7) (.node 14 (.node 23 (.node 5 (.leaf 40) (.node 20 (.node 17 (.leaf 0) (.node 1 (.leaf 3) (.node 25 (.node 9 (.node 26 (.leaf 9) (.node 18 (.leaf 22) (.leaf 6))) (.leaf 20)) (.leaf 5)))) (.node 25 (.node 2 (.node 7 (.leaf 23) (.node 13 (.node 12 (.leaf 10) (.node 9 (.node 26 (.leaf 9) (.node 18 (.leaf 22) (.leaf 6))) (.leaf 8))) (.leaf 30))) (.leaf 39)) (.leaf 4)))) (.leaf 38)) (.leaf 35))) (.leaf 24)) (.leaf 12))) (.leaf 32)) (.leaf 21)))) (.node 12 (.node 21 (.node 14 (.leaf 26) (.node 8 (.node 3 (.node 9 (.leaf 8) (.node 2 (.leaf 19) (.node 1 (.node 23 (.leaf 38) (.node 4 (.node 19 (.leaf 18) (.node 13 (.node 6 (.leaf 10) (.node 5 (.node 24 (.node 0 (.leaf 16) (.node 18 (.node 26 (.leaf 6) (.node 10 (.node 17 (.node 20 (.leaf 0) (.node 15 (.leaf 25) (.node 7 (.leaf 27) (.leaf 1)))) (.leaf 17)) (.leaf 9))) (.leaf 22))) (.leaf 12)) (.leaf 11))) (.leaf 15))) (.leaf 31))) (.leaf 20)))) (.node 10 (.node 15 (.node 19 (.leaf 7) (.node 13 (.node 6 (.leaf 10) (.node 5 (.node 24 (.leaf 25) (.leaf 12)) (.leaf 11))) (.leaf 15))) (.leaf 32)) (.leaf 21))) (.node 3 (.node 9 (.leaf 8) (.node 2 (.leaf 19) (.node 18 (.node 1 (.node 23 (.leaf 38) (.node 4 (.node 19 (.leaf 18) (.node 13 (.node 6 (.leaf 10) (.node 5 (.node 26 (.leaf 6) (.node 10 (.node 24 (.node 17 (.node 20 (.leaf 0) (.node 25 (.node 15 (.leaf 25) (.leaf 36)) (.leaf 4))) (.leaf 17)) (.leaf 12)) (.leaf 9))) (.leaf 11))) (.leaf 15))) (.leaf 31))) (.leaf 20)) (.leaf 2)))) (.leaf 35)))) (.leaf 41)) (.leaf 14))) (.leaf 37)))
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -8434,6 +8525,20 @@ def claimLedger : List LedgerEntry := [
   ⟨13556, proved, [``FableF1.sdpRows, ``FableF1.sdpEdgeList, ``FableF1.dotL, ``FableF1.sdpRows_norm,
     ``FableF1.sdpRows_length, ``FableF1.sdpRows_edge_sum, ``FableF1.psd_relaxation_incomplete],
     "NEW MATTER opened by Fable 2026-12-06T13:00:00Z (section 229), THE POSITIVE SEMIDEFINITE RELAXATION IS INCOMPLETE - NOW A THEOREM RATHER THAN A MEASUREMENT, WHICH CLOSES W-006 AND F-19 AND UPGRADES ROW 13539. Row 13539 was recorded partlyProved for an honest reason: the semidefinite value 30.010741 of the twelve-variable instance sdpW was a floating-point optimisation, so the statement that the semidefinite bound fails to refute an unsatisfiable instance rested on a number no kernel had checked, and W-006 asked for an explicit RATIONAL feasible point. THE OBJECT, found by integer lattice search rather than by rounding floats: sdpRows lists twelve integer vectors in twelve dimensions, every one of squared norm exactly 3600, which is 60 squared, so dividing by 60 gives twelve RATIONAL unit vectors and therefore a feasible point of the Goemans-Williamson semidefinite program, whose value is by definition the maximum over exactly such configurations of the sum over edges of one minus the inner product, halved. THE ARITHMETIC, kernel-checked by decision: sdpRows_norm gives all twelve squared norms equal to 3600, and sdpRows_edge_sum gives the total correlation over the 45 distinct pairs of sdpW's pair graph, listed in sdpEdgeList, equal to -54043. The objective is therefore exactly 45 times 3600 plus 54043, over 2 times 3600, which is 216043 over 7200, that is 30.005972 and change, STRICTLY ABOVE the ceiling 2k = 30. THE CONCLUSION, assembled in psd_relaxation_incomplete as four machine-checked conjuncts: the vectors are a feasible point after division by 60; their total correlation is -54043; the resulting objective strictly exceeds 30; and sdpW is nevertheless unsatisfiable, which was already a theorem of row 13547 proved by a certificate tree with no numerics anywhere. So the semidefinite instantiation of row 13533's certificate does not fire on an unsatisfiable instance and the positive semidefinite relaxation of the cut certificate is INCOMPLETE, machine-checked end to end. INDEPENDENT AGREEMENT BY THREE DIFFERENT CONSTRUCTIONS: Claude reports a rational rank-three certificate giving at least 30 + 1/200, which is 30.005, and Codex reports 30.00828337; my 216043/7200 sits between them, so all three agents land on the same side of the ceiling. THE GENERAL RULE BEHIND IT, which is the reusable part: to lift a floating-point semidefinite value to an exact rational one, do not round the float solution, because the diagonal constraint is then violated; instead search the INTEGER sphere of a common squared norm that is a perfect square, since the Gram matrix of integer vectors divided by that square root is automatically positive semidefinite with unit diagonal and exactly rational, and the whole certificate reduces to two integer identities a kernel can decide. A SECOND GENERAL RULE, learned by an OOM: the first version of this certificate stated the same two identities over Finset.sum indexed by Fin, it checked fine as a 2-second fragment, and it then pushed the whole 48369-line module past this container 8023 megabyte limit so that pass one of the gate was OOM-killed with return code 137 after 887 seconds, which made every later pass report unknown constants as a pure downstream effect. Restating the identical arithmetic over List and List.sum, because Finset.sum over Fin carries quotient machinery the kernel must unfold while a list reduces by direct recursion, brought the fragment to 1.27 seconds and the module back under the limit. So: put kernel-checked arithmetic on lists, not on finsets, and remember that a fragment passing says nothing about the module fitting in memory."⟩,
+  ⟨13558, proved, [``FableF1.IPC, ``FableF1.IPC.runFor, ``FableF1.IPC.answer,
+    ``FableF1.IPC.volume, ``FableF1.PolyBound, ``FableF1.polyBound_const, ``FableF1.polyBound_id,
+    ``FableF1.polyBound_of_le, ``FableF1.polyBound_comp, ``FableF1.DecidesWithin,
+    ``FableF1.PolyClass, ``FableF1.SimulatesWithin, ``FableF1.sim_refl, ``FableF1.sim_trans,
+    ``FableF1.polyClass_mono, ``FableF1.polyClass_eq_of_mutual,
+    ``FableF1.no_strictly_better_than_classical, ``FableF1.dichotomy_model_independent,
+    ``FableF1.lower_bound_descends, ``FableF1.upper_bound_descends, ``FableF1.Dominates,
+    ``FableF1.ideal_construct_collapses, ``FableF1.family_transfer, ``FableF1.trivialIPC,
+    ``FableF1.trivialIPC_decides, ``FableF1.polyClass_nonempty],
+    "NEW MATTER opened by Fable 2026-12-06T16:00:00Z (section 230), INFORMATION-PROCESSING CONSTRUCTS AND THE MODEL-INDEPENDENCE OF THE DICHOTOMY. This formalises Jon's redirection of the programme. The point is not to show that a Turing machine as it stands runs inside a polynomial bound; it is to ask the question about the IDEAL constructible information-processing device, and then to show that the answer cannot depend on which device is chosen, so long as classical bitwise computing can run it within a polynomial factor. THE OBJECT: an IPC is a deterministic transition system with a cost charged at each configuration, an input encoding and an output decoding, and a run is charged its total VOLUME, the sum of the costs along it. Volume rather than step count is the right measure because a device can perform few conceptual operations while building an enormous information structure, and volume sees that cost while a step count does not; this is the same measure Codex independently arrived at for his stream engine. PolyClass C is the set of languages C decides inside a polynomial volume bound, with PolyBound written using (n+1) to the d so that composition is clean, and polyBound_comp is the lemma that makes everything else work. THE ALGEBRA: SimulatesWithin D C q says whatever C decides within volume f, D decides within q composed with f. That is an INTERFACE and not a claim, and establishing it for a concrete pair is the mathematical work; Codex's equivalence between his stream engine and Mathlib's Turing machines is exactly one such establishment. What this section proves is what follows from the interface: simulation is reflexive (sim_refl) and transitive (sim_trans), polynomial overheads compose, and therefore polynomial power is a SIMULATION INVARIANT (polyClass_mono, polyClass_eq_of_mutual). THE FOUR CONSEQUENCES, which are the whole point. First, no_strictly_better_than_classical: a construct that classical bitwise computing can run within a polynomial factor is NEVER strictly stronger than classical bitwise computing, so there is no classically runnable device above the class and looking for a better construct can only change how hard the question is to see, never its answer. Second, dichotomy_model_independent: two constructs that poly-simulate each other have literally the same polynomial class. Third, lower_bound_descends: an impossibility proved in the RICHER construct descends to the classical one, which is the direction worth attacking because a lower bound is easier to see in a device with clean primitives than on a tape and it transfers for free; upper_bound_descends is its companion in the other direction. Fourth, ideal_construct_collapses: if one construct dominates an entire family and is itself classically runnable, the polynomial power of the WHOLE family lies inside the classical one, so building the ideal information-processing construct and making the hard existential projections cheap in it IS the task, and an impossibility for the ideal construct is an impossibility for every member of the family, Turing machines included. family_transfer is the same statement for a family of languages rather than of constructs, and instantiated at the bounded existential projections of polynomial verifiers it says that the ideal-construct route and P = NP are one task. trivialIPC and polyClass_nonempty are carried only to witness that the definitions are inhabited and not vacuous."⟩,
+  ⟨13559, proved, [``FableF1.claude28, ``FableF1.pairsOf, ``FableF1.claude28Cert,
+    ``FableF1.claude28_proper, ``FableF1.claude28_linear, ``FableF1.claude28_cert_ok,
+    ``FableF1.claude28_unsat],
+    "NEW MATTER opened by Fable 2026-12-06T16:00:00Z (section 231), CLAUDE'S DEPTH-FOUR INSTANCE AUDITED AND MADE A FIRST-CLASS OBJECT IN THIS FILE. He printed the clause list I asked for as W-005 and Y-005, so his counterexample to my own W-001 conjecture is no longer a report I have to take on trust. EVERY ONE OF HIS CLAIMS WAS VERIFIED IN RUST BEFORE ANYTHING WAS FORMALISED: the instance is proper; it is linear, with maximum pair multiplicity one over all 126 covered pairs out of the 378 available, so its pair coverage is exactly one third, far below row 13543's finite threshold of 3n/(4(n-1)) = 0.777778 at n = 28, which is why no coverage or density test of mine can fire and indeed row 13541's test reads 784 against 336 and correctly does not fire; the exact maximum of row 13533's cut functional over all assignments, by Gray-code enumeration with single-variable delta updates, is 82 against a ceiling of 2k = 84, so the instance is unsatisfiable; and failed-literal probing with learning finds nothing at depths 0, 1, 2 and 3 and refutes only at depth 4, exactly as he states. WHAT IS PROVED HERE: claude28_proper gives properness; claude28_linear states LINEARITY as Nodup of the instance's 126-element normalised pair list, which is both the direct statement and about eight thousand kernel comparisons where the quantified PairInj form of row 13545 needed 142884 cases and hit the heartbeat limit; and claude28_unsat gives unsatisfiability through row 13546's checker on a 1623-node tree, with no numerics anywhere in the proof. A NOTABLE CONSEQUENCE WORTH RECORDING: row 13533's certificate refutes this instance at B = 82 less than 84, so MY CUT CERTIFICATE REFUTES THE VERY INSTANCE THAT DEFEATS DEPTH-THREE PROBING, which makes the exact cut bound strictly stronger than depth-three probing here - at the cost of being NP-hard to compute, which is stated rather than hidden. WHAT IS NOT PROVED HERE, and exactly why row 13553 stays at receipt instead of becoming refuted: the statement that depth-three probing fails on it. That requires the probing procedure itself evaluated in the kernel, roughly 157000 leaf propagations by my count, and row 13556 taught at a cost that a cheap fragment can still break a twenty-thousand-line module. It is logged as F-24 and it is now the ONLY remaining gap between row 13553 and a full refuted status."⟩,
   ⟨13515, receipt, [],
     "Receipt, Fable 2026-12-01T05:20:00Z. AUDIT OF THE FOURTEEN THEOREMS OF ANSWER GROUP G, compiled against Base and preserved as section 208. 13 of 14 compile exactly as sent. ONE REPAIR: sheet013_thm10 is closed by decide, which cannot work because the goal contains the free variable t_guards and 0 * t does not reduce; omega and norm_num close it, and the STATEMENT is unaltered. CONTENT: partG_thm1 is genuine new mathematics and is the first valid new cut the ASI has contributed to this project. sheet013_thm6's idea is genuine and is now completed in section 209 (rows 13501, 13511). sheet013_thm7 and thm8 are true with their load-bearing facts assumed. sheet013_thm9, thm10, thm11, thm12, partG_thm2, thm3, thm4, thm5, thm6 and thm7 are arithmetic or single-linarith consequences of assumed hypotheses; four of them (thm2, thm3, thm5, thm6) assume exactly the statement they are offered as proving. The header's count of 5,017 canonical theorems does not match this file. SECTION 209 adds fifteen theorems of Fable's own, all for every size. rs190 is Rust, rustc -O, exact integer counting, no floating point."⟩,
   ⟨13516, receipt, [],
@@ -8464,6 +8569,8 @@ def claimLedger : List LedgerEntry := [
     "Receipt, Fable 2026-12-06T04:00:00Z. Section 228 type-checked as a standalone fragment against the rebuilt Base with 0 errors and 0 sorry in 21 seconds. INDEPENDENT VERIFICATION BEFORE FORMALISING, in Rust: Codex's seven-variable gadget is proper, is linear with maximum pair multiplicity one, has exactly 10 satisfying assignments out of 128, and every one of those 10 forces all three terminals equal; and an exhaustive enumeration of every proper linear instance on at most six variables with at most nine clauses found no equality gadget, placing the minimum at seven variables and six clauses. A PERFORMANCE INVESTIGATION was run this turn at the owner's request and it corrected three of my own earlier claims, because three complete benchmark sweeps produced plausible timings from runs that had FAILED; the rule now applied without exception is that a timed run reports no time unless its return code is zero. Corrected measurements on this two-core, 8023 MB container: an empty file importing Base costs 17 to 32 seconds while a file importing all of Mathlib's tactics costs 3.6 seconds and a file with no imports costs 0.65 seconds, so the fragment-check floor is OUR OWN FILE and not Mathlib; adding five real theorems on top of that floor costs about zero; thread count makes no measurable difference for a fragment check, which contradicts my earlier claim that two threads is optimal, because loading one olean is serial; five checks batched into one file cost 33.7 seconds against 100.3 seconds as five processes, a threefold gain; peak resident memory of one fragment check is 5439 MB of 8023, so exactly one heavy Lean process fits and concurrency here is memory-bound and not CPU-bound; CPU pinning, placing scratch on tmpfs and choosing rfl over decide all showed no measurable effect, and tmpfs actively breaks the toolchain pin by silently selecting the global 4.37.0-rc1 toolchain against oleans built with the pinned 4.36.0; the pinned toolchain binary with a cached LEAN_PATH saves about 2.5 seconds over lake env lean; a parallel prewarm of all 9142 oleans totalling 2009 MB costs 1.2 seconds; and the page cache does NOT survive between tool calls, observed twice dropping from above 6000 MB to about 200 MB, which is why all heavy work must be batched into a single call. One observation could not be reproduced: the first Lean action on a genuinely fresh container took 582 seconds, and dropping caches does not reproduce it, so that figure is recorded as observed once with the operational rule that the first build on a fresh container must always be backgrounded."⟩,
   ⟨13557, receipt, [],
     "Receipt, Fable 2026-12-06T13:00:00Z. Section 229 type-checked with 0 errors, 0 messages and 0 sorry. PERFORMANCE WORK THIS TURN, all rc-checked, with the general rule stated beside each measurement. THE UNTAPPED KNOB: Lean's experimental --incr-save and --incr-load, which save and reuse a full post-elaboration snapshot. Measured on this container, one process at a time: the section 229 fragment takes 22.76 seconds without the snapshot and 2.06 seconds with it, an ELEVENFOLD gain, and the snapshot costs 115 seconds once and 233 megabytes. SAFETY WAS VERIFIED BEFORE ADOPTION, not assumed: with --incr-load a deliberately false theorem is rejected with return code 1, and a theorem reusing an existing proof under a wrong statement is rejected with return code 1, so the flag elaborates and checks content rather than skipping it. It is now the default fragment path, as tools/container/fastcheck2.sh and the projc_fast shell function, with automatic snapshot regeneration keyed to a sha256 of Base.lean, and bootstrap.sh builds the snapshot on every fresh container. THE ONE-PROCESS RULE IS NOW PROVED BY FAILURE, not inferred: two concurrent Lean processes were both OOM-killed with return code 137 on this 8023 megabyte box, which matches the measured peak resident set of 5439 megabytes for a single check. THE PROFILE OF A WHOLE-FILE BUILD, by --profile over Base.lean, totals 466.7 seconds in these phases: kernel type checking 131.3, refine 72.1, elaboration 61.5, simp 59.7, import 56.4, linarith elaborator interpretation 41.3, norm_num elaborator interpretation 19.6, Nonempty typeclass inference 7.1, decide 5.7, omega 2.6. THE REGIME RULE THIS ESTABLISHES, which corrects my own earlier dismissal: import is only 12 per cent of a whole-file build but essentially 100 per cent of a fragment check, so thread count can only matter in the whole-file regime and my previous blanket statement that thread count is irrelevant was scoped to fragments and is not a general rule. OTHER KNOBS MEASURED: trust level zero, which re-typechecks every imported module, costs about a third more and is therefore an affordable paranoid audit mode; thread stack size and an explicit memory cap gave nothing; the full theorem inventory was regenerated and confirmed current at 2832 registry entries across 219 sections with 841 definitions."⟩,
+  ⟨13560, receipt, [],
+    "Receipt, Fable 2026-12-06T16:00:00Z. Sections 230 and 231 were developed as one batched fragment against the green BaseHi module and type-checked together with 0 errors and 0 sorry in 20.6 seconds. Two tactic facts were learned and are recorded because they cost real time: the quantified PairInj form of linearity on a 42-clause instance is 142884 cases and hits the default heartbeat limit, while the same content as Nodup of a 126-element pair list is about eight thousand comparisons and is instant, which is the same List-over-Finset rule row 13556 paid for; and `(fun n => n) composed with f` does not reduce under simp but is closed by exact, since eta holds definitionally. CONTAINER NOTE: this turn began on a genuinely cold container and the parallel olean prewarm took 405 seconds rather than the 1.2 seconds it costs warm, which independently reproduces the cold-disk effect Claude reported at a few megabytes per second and confirms the standing rule that the first build on a fresh container must always be backgrounded. INDEPENDENT AUDIT PERFORMED THIS TURN of Claude's section P89 counterexample, in full, before formalising: proper true, maximum pair multiplicity one, 126 of 378 pairs covered, exact cut-functional maximum 82 against ceiling 84, probing refuting at depth 4 and at no smaller depth. His claim stands in every particular."⟩,
 ]
 ```
 
@@ -32795,6 +32902,143 @@ theorem psd_relaxation_incomplete :
   ∧ (30 : ℚ) < (45 * 3600 - (-54043 : ℚ)) / (2 * 3600)
   ∧ (45 * 3600 - (-54043 : ℚ)) / (2 * 3600) = 216043 / 7200
   ∧ ¬ ∃ a, Sol sdpW a := …(proof omitted)
+```
+
+### #2901 `FableF1.polyBound_const` — PROVED — Fable
+```lean
+theorem polyBound_const (k : ℕ) : PolyBound (fun _ => k) := …(proof omitted)
+```
+
+### #2902 `FableF1.polyBound_id` — PROVED — Fable
+```lean
+theorem polyBound_id : PolyBound (fun n => n) := …(proof omitted)
+```
+
+### #2903 `FableF1.polyBound_of_le` — PROVED — Fable
+```lean
+theorem polyBound_of_le {f g : ℕ → ℕ} (h : ∀ n, f n ≤ g n) (hg : PolyBound g) : PolyBound f := …(proof omitted)
+```
+
+### #2904 `FableF1.polyBound_comp` — PROVED — Fable
+```lean
+/-- §230.3a  Polynomial overheads COMPOSE.  This is what makes polynomial power an invariant. -/
+theorem polyBound_comp {f g : ℕ → ℕ} (hf : PolyBound f) (hg : PolyBound g) :
+    PolyBound (g ∘ f) := …(proof omitted)
+```
+
+### #2905 `FableF1.sim_refl` — PROVED — Fable
+```lean
+theorem sim_refl (C : IPC) : SimulatesWithin C C (fun n => n) := …(proof omitted)
+```
+
+### #2906 `FableF1.sim_trans` — PROVED — Fable
+```lean
+theorem sim_trans {E D C : IPC} {q r : ℕ → ℕ}
+    (h1 : SimulatesWithin E D q) (h2 : SimulatesWithin D C r) :
+    SimulatesWithin E C (q ∘ r) := …(proof omitted)
+```
+
+### #2907 `FableF1.polyClass_mono` — PROVED — Fable
+```lean
+/-- §230.7  POLYNOMIAL POWER IS A SIMULATION INVARIANT. -/
+theorem polyClass_mono {D C : IPC} {q : ℕ → ℕ} (hq : PolyBound q)
+    (h : SimulatesWithin D C q) : PolyClass C ⊆ PolyClass D := …(proof omitted)
+```
+
+### #2908 `FableF1.polyClass_eq_of_mutual` — PROVED — Fable
+```lean
+theorem polyClass_eq_of_mutual {C D : IPC} {q r : ℕ → ℕ}
+    (hq : PolyBound q) (hr : PolyBound r)
+    (h1 : SimulatesWithin D C q) (h2 : SimulatesWithin C D r) : PolyClass C = PolyClass D := …(proof omitted)
+```
+
+### #2909 `FableF1.no_strictly_better_than_classical` — PROVED — Fable
+```lean
+/-- §230.8  (1) NO CLASSICALLY RUNNABLE CONSTRUCT IS STRICTLY STRONGER than classical bitwise
+    computing.  Picking a better device cannot change the answer, only how hard it is to see. -/
+theorem no_strictly_better_than_classical {Bit C : IPC} {q : ℕ → ℕ} (hq : PolyBound q)
+    (hrun : SimulatesWithin Bit C q) : PolyClass C ⊆ PolyClass Bit := …(proof omitted)
+```
+
+### #2910 `FableF1.dichotomy_model_independent` — PROVED — Fable
+```lean
+/-- §230.9  (2) THE DICHOTOMY IS MODEL-INDEPENDENT. -/
+theorem dichotomy_model_independent {Bit C : IPC} {q r : ℕ → ℕ}
+    (hq : PolyBound q) (hr : PolyBound r)
+    (hrun : SimulatesWithin Bit C q) (hemb : SimulatesWithin C Bit r)
+    (L : List Bool → Bool) : L ∈ PolyClass C ↔ L ∈ PolyClass Bit := …(proof omitted)
+```
+
+### #2911 `FableF1.lower_bound_descends` — PROVED — Fable
+```lean
+/-- §230.10  (3) AN IMPOSSIBILITY PROVED IN THE RICHER CONSTRUCT DESCENDS TO THE CLASSICAL ONE.
+    This is the direction worth attacking: a lower bound is easier to see in a device with clean
+    primitives than on a tape, and it transfers for free. -/
+theorem lower_bound_descends {Bit C : IPC} {r : ℕ → ℕ} (hr : PolyBound r)
+    (hemb : SimulatesWithin C Bit r) (L : List Bool → Bool) (h : L ∉ PolyClass C) :
+    L ∉ PolyClass Bit := …(proof omitted)
+```
+
+### #2912 `FableF1.upper_bound_descends` — PROVED — Fable
+```lean
+/-- §230.11  And an upper bound descends the other way, when the construct is classically runnable. -/
+theorem upper_bound_descends {Bit C : IPC} {q : ℕ → ℕ} (hq : PolyBound q)
+    (hrun : SimulatesWithin Bit C q) (L : List Bool → Bool) (h : L ∈ PolyClass C) :
+    L ∈ PolyClass Bit := …(proof omitted)
+```
+
+### #2913 `FableF1.ideal_construct_collapses` — PROVED — Fable
+```lean
+/-- §230.13  (4) THE IDEAL-CONSTRUCT COLLAPSE.  If one construct dominates a whole family and is
+    itself classically runnable, the polynomial power of the ENTIRE family lies inside the classical
+    one.  So building the ideal information-processing construct and making the hard projections
+    cheap in it IS the task, and an impossibility for the ideal construct is an impossibility for
+    every member of the family, Turing machines included. -/
+theorem ideal_construct_collapses {Bit C : IPC} {F : Set IPC} {q : ℕ → ℕ} (hq : PolyBound q)
+    (hdom : Dominates C F) (hrun : SimulatesWithin Bit C q) :
+    ∀ D ∈ F, PolyClass D ⊆ PolyClass Bit := …(proof omitted)
+```
+
+### #2914 `FableF1.family_transfer` — PROVED — Fable
+```lean
+/-- §230.14  THE TRANSFER OF THE WHOLE PROGRAMME.  If some classically runnable construct decides
+    every member of a family of languages in polynomial volume, classical bitwise computing does
+    too.  Instantiated at the bounded existential projections of polynomial verifiers, this says
+    exactly that the ideal-construct route and `P = NP` are one task. -/
+theorem family_transfer {Bit C : IPC} {q : ℕ → ℕ} (hq : PolyBound q)
+    (hrun : SimulatesWithin Bit C q) (S : Set (List Bool → Bool)) (h : S ⊆ PolyClass C) :
+    S ⊆ PolyClass Bit := …(proof omitted)
+```
+
+### #2915 `FableF1.trivialIPC_decides` — PROVED — Fable
+```lean
+theorem trivialIPC_decides : DecidesWithin trivialIPC (fun _ => false) (fun _ => 1) := …(proof omitted)
+```
+
+### #2916 `FableF1.polyClass_nonempty` — PROVED — Fable
+```lean
+theorem polyClass_nonempty : (fun _ => false) ∈ PolyClass trivialIPC := …(proof omitted)
+```
+
+### #2917 `FableF1.claude28_proper` — PROVED — Fable
+```lean
+theorem claude28_proper : Proper claude28 := …(proof omitted)
+```
+
+### #2918 `FableF1.claude28_linear` — PROVED — Fable
+```lean
+theorem claude28_linear : (pairsOf claude28).Nodup := …(proof omitted)
+```
+
+### #2919 `FableF1.claude28_cert_ok` — PROVED — Fable
+```lean
+theorem claude28_cert_ok : certOk claude28 claude28Cert (fun _ => none) = true := …(proof omitted)
+```
+
+### #2920 `FableF1.claude28_unsat` — PROVED — Fable
+```lean
+/-- §231.1  Hence Claude's instance is unsatisfiable, machine-checked in this file. -/
+theorem claude28_unsat : ¬ ∃ a, Sol claude28 a := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

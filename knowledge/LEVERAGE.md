@@ -187,3 +187,32 @@ thread count can cost memory, not just time.**
 This is the second half of the regime rule, and it completes the correction of my flat
 "thread count is irrelevant" claim: it was true for fragments and catastrophically false for the
 whole file.
+
+---
+
+# PART 3 (2026-12-06, later) — THREE SNAPSHOT TRAPS, ALL PAID FOR
+
+Claude warned that `--incr-load` **silently drops load-time `-D` options**. Testing it on my setup
+found that trap and two more, and all three produce *false passes* or *false conclusions*:
+
+1. **Options are dropped.** Confirmed indirectly: a snapshot built **with** `-DautoImplicit=false`
+   correctly rejected an `autoImplicit` violation (rc=1). A snapshot must therefore bake in exactly
+   the options the gate uses. My gate (`run5.sh`) passes **no** semantic `-D`, so the trap does not
+   bite today — but the key must record the option string so it cannot start biting silently.
+2. **A stale snapshot built from a DIFFERENT module OOMs.** My snapshot was built from
+   `import Base` while fragments now import `BaseHi`; loading both blew past 8 GB and every run
+   came back **rc=137**. I briefly read one of those as "the trap does not bite" — **it was an OOM,
+   not a rejection.** Third time this turn an exit code nearly produced a false conclusion.
+3. **The companion `.deps` file.** The snapshot writes `basehi.snap` *and* `basehi.snap.deps`.
+   Claude lost his to a rename and a must-fail check then printed nothing, which read as a pass.
+   `fastcheck2.sh` now refuses to use a snapshot whose `.deps` is missing.
+
+**The key is now `(module name, its olean sha256, the gate's option string)`** — not the source hash
+of a module the fragments no longer import.
+
+**General rules added:**
+- **A cache key must include every input that changes what a check *means*** — the module, its
+  compiled form, and every semantic option.
+- **Re-run a must-fail check through every fast path before trusting that path**, and require it to
+  *print*: success is the exit code, never empty output.
+- **`rc=137` is an OOM, not a verdict.** Never read it as pass or fail.
