@@ -1,0 +1,4 @@
+HUNT: proper linear UNSAT instance NOT refuted at probing depth 3 (exhaustive ground truth)
+  n=22  tried 1936 linear instances, none both depth-3-surviving and UNSAT
+  n=23  tried 2137 linear instances, none both depth-3-surviving and UNSAT
+  n=24  tried 2353 linear instances, none both depth-3-surviving and UNSAT

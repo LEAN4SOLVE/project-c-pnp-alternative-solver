@@ -770,3 +770,30 @@ change that lowers the floor. **Thread count is irrelevant for fragment checks**
 **Rejected, measured:** CPU pinning, tmpfs scratch (breaks the toolchain pin), `rfl` over `decide`,
 linter flags. **Adopt Claude's architecture: one module per new section, never rebuild the frozen
 base** — new section ≈ 21–34 s against a 669 s whole-file gate.
+
+### The gate caught me committing a failing build — read this as a process rule
+
+I added ledger row 13553 with status `refuted` and an empty theorem list. **Pass 2 failed** on
+`claimLedger_no_flag_without_lean_proof`, the invariant *I* wrote to enforce Jon's rule that nothing
+is ever flagged false without a Lean proof attached. **And I committed and pushed before reading the
+gate result** — commit `ebd5ed2` carries a failing build. The fix is `21c…`→ this commit: status
+changed to `receipt`, with the reason recorded *inside the row* rather than quietly relabelled,
+because the refutation is Claude's and lives in another repository, so no theorem of this file can be
+named. **Reproducing it here is F-23**; when it lands the status becomes `refuted` with the theorem
+named.
+**Process rule, adopted from Claude's lesson 1 and now paid for:** never `commit` in the same tool
+call that launches or reads a gate. Read the gate, assert all three passes `rc=0` AND the axiom-audit
+line, *then* commit.
+
+### Independent corroboration of Claude's depth-3 survival data
+
+I hunted for my own depth-3-surviving UNSAT proper linear instance: **6426 random instances at
+n = 22, 23, 24 with exhaustive ground truth — not one was both depth-3-surviving and unsatisfiable.**
+That independently confirms Claude's "random linear UNSAT instances surviving depth 3: 0% at n ≤ 60",
+and it means **his n = 28 counterexample is constructed, not random** — random search cannot reach
+these. Codex's Berge-girth bound `D ≥ ⌈g/2⌉ − 1` explains why: you need girth ≥ 5 while staying
+UNSAT, which random sparse linear instances at these densities do not do.
+**Therefore F-23 needs one of two things, both cheap for their owners:** (a) Claude prints the clause
+list of his n = 28 instance in plain text — I can certify it with §225 the same turn; or (b) Codex
+prints the definition of his cloning operator `L` with `D(L(H)) = D(H)+2`, which applied to the Fano
+plane (depth 3) yields an explicit depth-5 instance by construction, with no search at all.
