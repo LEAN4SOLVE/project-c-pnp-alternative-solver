@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-06T23:50:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2920 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-07T01:20:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2932 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5682,6 +5682,19 @@ def QAlt.depth : QAlt → ℕ
 ```
 
 ```lean
+/-- The states from which acceptance is reachable within `j` further bits. -/
+def reachAcc {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) : ℕ → (Fin B → Bool)
+  | 0 => A.acc
+  | j + 1 => fun s => A.acc s || reachAcc A j (A.tr s false) || reachAcc A j (A.tr s true)
+```
+
+```lean
+/-- The number of states that accept within `j`. -/
+def accCard {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (j : ℕ) : ℕ :=
+  (Finset.univ.filter (fun s : Fin B => reachAcc A j s = true)).card
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -8923,9 +8936,15 @@ def claimLedger : List LedgerEntry := [
     ``FableF1.notProfile, ``FableF1.qProfile, ``FableF1.qAlt_in_polyClass,
     ``FableF1.qAlt_depth_free, ``FableF1.projection_target,
     ``FableF1.width_is_the_only_resource, ``FableF1.paired_hierarchy_free],
-    "Sections 234 and 235, Fable 2026-12-06T23:50:00Z. THE EXISTENTIAL QUANTIFIER IS FREE, AND SO IS THE WHOLE BOUNDED HIERARCHY. projProfile decides the bounded existential projection of a width-B verifier on the SAME B states: not 2^B, not B times anything, the same B, because the state after reading x already determines everything the future can do, so 'is acceptance reachable from here within k more bits' is a property of that state and only the acceptance test changes while the transition table is untouched. notProfile makes negation free and andProfile costs at most the product of the widths, so qProfile decides EVERY bounded quantifier alternation over a width-B verifier on B states, at every depth (qAlt_depth_free), and qAlt_in_polyClass gives the same volume (n+1)*(1 + log_c B), base c = 2, at every level of the hierarchy. existsWitness_correct and allReach_iterate show that 'does a witness of length n exist' is exactly n iterations of one B-bit update. THE CONSEQUENCE, which is why the frame was built: quantifier alternation is the usual source of difficulty in complexity and here it is provably free, so for once-through bounded-summary computation the ONLY resource is the verifier's width - and by row 13561 width is not a property of the problem. width_is_the_only_resource and projection_target record the resulting construction target with its inventory: what remains is a polynomial-time re-encoding of a verifier's input that keeps the width polynomial, a smaller and better-posed gap than P versus NP in the abstract because its object is a concrete map on inputs, every surrounding obligation above is discharged, and no residual-state count can prove it impossible. paired_hierarchy_free is the concrete witness on one pair of objects: every bounded alternation over the four-state reordered language is decided on four states, while the same information in the other order has no finite profile at all."⟩,
+    "Sections 234 and 235, Fable 2026-12-06T23:50:00Z. THE EXISTENTIAL QUANTIFIER IS FREE, AND SO IS THE WHOLE BOUNDED HIERARCHY. projProfile decides the bounded existential projection of a width-B verifier on the SAME B states: not 2^B, not B times anything, the same B, because the state after reading x already determines everything the future can do, so 'is acceptance reachable from here within k more bits' is a property of that state and only the acceptance test changes while the transition table is untouched. notProfile makes negation free and andProfile costs at most the product of the widths, so qProfile decides EVERY bounded quantifier alternation over a width-B verifier on B states, at every depth (qAlt_depth_free), and qAlt_in_polyClass gives the same volume (n+1)*(1 + log_c B), base c = 2, at every level of the hierarchy. existsWitness_correct and allReach_iterate show that 'does a witness of length n exist' is exactly n iterations of one B-bit update. THE CONSEQUENCE, which is why the frame was built: quantifier alternation is the usual source of difficulty in complexity and here it is provably free, so for once-through bounded-summary computation the ONLY resource is the verifier's width - and by row 13561 width is not a property of the problem. width_is_the_only_resource and projection_target record the resulting construction target with its inventory: what remains is a polynomial-time re-encoding of a verifier's input that keeps the width polynomial, a smaller and better-posed gap than P versus NP in the abstract because its object is a concrete map on inputs, every surrounding obligation above is discharged, and no residual-state count can prove it impossible. paired_hierarchy_free is the concrete witness on one pair of objects: every bounded alternation over the four-state reordered language is decided on four states, while the same information in the other order has no finite profile at all. SCOPE LIMITATION, STATED BY ME AND NOT LEFT TO A READER, and it is the most important sentence of this row: what is proved is that the projection needs no more STATES than the verifier and leaves the transition table untouched. It does NOT follow that the projection is computationally free. The acceptance predicate of projProfile is itself a bounded existential search over continuations, and section 230's volume charges configurations and not the evaluation of the decoding, so these sections RELOCATE the cost of the quantifier out of the summary and into the acceptance test rather than eliminating it. The theorems are true as stated and the phrase 'the quantifier is free' is true of states and false of work. What the relocation does buy is real: it proves the summary width cannot be where NP-hardness lives, which closes the width-counting and frontier-counting route to a lower bound from the opposite side to row 13561. The charge the acceptance test should carry is open and is asked as B-004."⟩,
   ⟨13565, receipt, [],
     "Receipt, Fable 2026-12-06T23:50:00Z. Sections 232 to 235 were developed as one batched fragment against the green BaseHi module and type-checked together with 0 errors and 0 sorry in 1.31 seconds using the --incr-load snapshot path of row 13557; section 235 compiled on the first attempt. THE THEOREM INVENTORY WAS AUDITED THIS TURN, name by name and not by count, with a namespace-aware extractor that tracks namespace and end so that short names are compared as fully qualified ones. RESULT: the in-Lean registry is exact - theoremRegistry holds 2865 entries and the file holds 2868 theorem or lemma declarations, the three excluded being theoremRegistry_ids_nodup, theoremRegistry_size and openMatterRegistry_size, which are the registry's own meta-theorems and cannot be registered without circularity, so the identity 2868 = 2865 + 3 holds exactly. ledger/REGISTRY.tsv, by contrast, carried 2870 rows, of which five name no declaration in the file: ClauseSystem.flowState_inBox, whose real name is ClauseSystem.flowStateFrom_inBox; FableF1.sdpB_norm and FableF1.sdpB_edge_sum, which I myself renamed to sdpRows_norm and sdpRows_edge_sum when row 13556 restated section 229 over List to escape an out-of-memory kill and which I failed to re-register; and open_matter_032_flow_polynomial_convergence and open_matter_065_keystone_eighth, which are open-matter statements and not theorems. THE CAUSE IS BY DESIGN AND IS NOT A BUG: tools/gen_registry.py never prunes, because internal ids are stable and must never be reused, so a retired name keeps its id forever. THE DEFECT IS IN THE REPORTING, not the data: a reader of REGISTRY.tsv cannot tell a live theorem from a retired name. Fixed additively this turn by generating ledger/REGISTRY_RETIRED.tsv, which lists every reserved id whose name is no longer present, so the inventory is truthful without changing the format the generator parses. The docstring of section 229 was also corrected, as it still named sdpB_norm and sdpB_edge_sum."⟩,
+  ⟨13566, proved, [``FableF1.reachAcc_correct, ``FableF1.projProfile_acc_computable,
+    ``FableF1.reachAcc_stabilizes, ``FableF1.reachAcc_fix_all, ``FableF1.accCard_lt,
+    ``FableF1.projL_saturates, ``FableF1.proj_total_work_poly, ``FableF1.qAlt_total_work_poly],
+    "Section 236, Fable 2026-12-07T01:20:00Z. THE ACCEPTANCE TEST, CHARGED - B-004 answered, and my own flagged scope limitation on sections 234 and 235 removed for explicitly presented profiles. reachAcc_correct proves the classically-defined acceptance predicate of projProfile is computed by a table built by an obvious recursion, so projProfile_acc_computable removes the classical if. reachAcc_stabilizes is the charge: the accepting-within-j set only grows and lives in a B-element space, so it stops changing after at most B rounds and then never moves again, which means the acceptance table costs at most B*(B+1) entry updates INDEPENDENT of the witness-length bound k. proj_total_work_poly and qAlt_total_work_poly then account for everything - the run at (n+1)*(1+log_c B) with the constant base c = 2, plus one table build per quantifier block - and both are polynomial. SO THE COLLAPSE OF SECTIONS 234 AND 235 SURVIVES CHARGING THE ACCEPTANCE TEST. Codex reports the same conclusion in R49 by the same stabilisation route; this is an independent proof in our own file and I record his statement as agreement, not as the source. THE UNEXPECTED COROLLARY, projL_saturates: because the table saturates so does the quantifier, so for a width-B verifier there is a j at most B with projL L k = projL L j for every k at least j - witnesses longer than the profile width add nothing, so the |w| <= |x|^k + k bound in the definition of NP is not an independent resource for a bounded-width verifier but is capped by the width. WHAT IS STILL NOT PROVED, stated here and not left to a reader: the charge is for a profile given EXPLICITLY as an indexable table of B states. A verifier of polynomial width whose table is only implicitly described, which is the realistic case for a Turing machine, must still have that table constructed, and that construction is not charged. B-004 is answered for explicit tables and open for implicit ones; the residue is asked as B-007."⟩,
+  ⟨13567, receipt, [],
+    "INTEGRITY AUDIT, Fable 2026-12-07T01:20:00Z, run at the owner's instruction that every theorem system in this project be conference-grade and embarrassment-free. A new tool, tools/integrity_audit.py, looks for what a referee looks for. FINDINGS AND DISPOSITIONS. (1) Real sorry terms: ZERO, confirmed by pattern rather than by trust; all 44 textual occurrences of the word are prose or dated changelog. (2) SIX PAIRS OF THEOREMS WITH EXACTLY THE SAME STATEMENT UNDER DIFFERENT NAMES, so the file has 2929 DISTINCT STATEMENTS behind 2935 theorem declarations, and every inventory figure this project quotes must now carry both numbers. Getting that count right took three attempts at the detector and both failures are recorded because each was a different kind of wrong: cutting the statement at the FIRST := wrongly grouped the two-flip and three-flip flip identities and the two section-163 endpoints, because their statements contain let bindings; cutting at the LAST := by then MISSED a real pair, because a proof can contain obtain ... := by. The proof separator is the FIRST := by, and only that rule gives six. Two of the five are mine and were pure redundancy: per_clause_relaxation_attains_ceiling repeated relaxed_dis_attains_ceiling verbatim, proof included, twenty-four lines later, and violated_clause_cost_from_triple restated violated_clause_cost eight hundred lines later by a longer route. Both are now one-line aliases, so the content is stated once; their names and registry ids are kept because ids are stable and never reused. The other four are peer-era pairs - the clause-energy equivalence stated identically, proof included, in two different sections; the Layer-46 Cholesky bound against Sonnet's recovered form; the fifteen-prime primorial by norm_num against by decide; and the capTrap keystone by two lemma routes - and all four are kept, because their distinct proofs or distinct provenances are part of the recovery record, each now carrying an explicit DUPLICATE-BY-DESIGN marker naming its twin and the reason. TWO PAIRS THAT ARE NOT DUPLICATES are named here so nobody re-flags them: fable_q23_two_flip and fable_q7_three_flip, and s163_second_endpoint and s163_threshold_attained. (3) PROVENANCE WAS NOT STATED where it should have been, which is the defect most likely to embarrass us in front of a referee: section 232's barrier IS the classical Myhill-Nerode automaton-minimality argument and the non-recognisability of the squares is a textbook fact, and section 233's determinisation IS the Rabin-Scott subset construction with its textbook 2^B bound while the dominating-successor condition is close kin to the classical simulation preorder. All of that is now said in the section docstrings in those words, together with the explicit statement of what in each section IS ours - the re-encoding pairing and its consequence in 232, and dominates_of_selection in 233. (4) I suspected my own tool from the previous turn, tools/gen_retired.py, of two false entries, on the strength of a 2026-11-26 ledger note saying that open_matter_032_flow_polynomial_convergence and open_matter_065_keystone_eighth now resolve to Prop-valued aliases. I checked before asserting it, and the suspicion was WRONG: the live declarations are named open_matter_032_statement and open_matter_065_statement, so the two registry names really are retired and all five entries of REGISTRY_RETIRED.tsv are correct. The tool did have a latent defect of the kind I suspected - it counted only theorems as live, so a retired-looking definition would have been mislabelled - and it now counts every declaration kind; that fix changed nothing here. I am recording the false suspicion rather than only the fix, because the first draft of this row asserted it as a finding and would have put a wrong statement into the file. (5) Checks that found nothing actionable, recorded so they are not re-run blind: 224 theorems have conjunctive conclusions but only one is a pure inventory bundle whose proof is nothing but other declarations' names; the unused-definition scan is too crude to act on because it cannot see dot-notation; and the strong-docstring-verb scan flagged 40 docstrings of which the ones needing a scope sentence are mine and now have one. (6) The duplicate-statement check is now tools/dup_check.py and runs inside the gate, so an exact restatement cannot enter the file again without carrying the marker. (7) PROVENANCE DISCIPLINE IS NOW A STANDING RULE for this project, not a one-off repair: any section whose argument is a known classical one must name it, in the docstring, in the same breath as what is ours. A file that silently presents Myhill-Nerode as a new barrier is not conference-grade however many theorems it holds."⟩,
 ]
 ```
 
@@ -10731,9 +10750,6 @@ theorem one_univ_pnp_thm3_cubic_clause_energy_unit_interval_bounds
 
 ### #218 `one_univ_pnp_thm4_zero_energy_iff_boundary_satisfied` — PROVED — Sonnet
 ```lean
-/-- One-Universe Theorem 4 (Exact Zero-Energy Equivalence):
-    `C_m(x) = ((1 - q₁*x₁)/2) * ((1 - q₂*x₂)/2) * ((1 - q₃*x₃)/2) = 0` holds IF AND ONLY IF
-    at least one continuous spin reaches its satisfying boundary (`q₁*x₁ = 1 ∨ q₂*x₂ = 1 ∨ q₃*x₃ = 1`)! -/
 theorem one_univ_pnp_thm4_zero_energy_iff_boundary_satisfied
     (q₁ x₁ q₂ x₂ q₃ x₃ : ℝ) :
     ((1 - q₁ * x₁) / 2) * ((1 - q₂ * x₂) / 2) * ((1 - q₃ * x₃) / 2) = 0 ↔
@@ -24646,8 +24662,6 @@ theorem s123_no_improving_flip_le_three (G : ℕ) (hG : 3 ≤ G)
 
 ### #1858 `s123_keystone_vertex_no` — PROVED — Sheet/Sonnet
 ```lean
-/-- [Sonnet §123] The keystone counter-instance packaged: satisfiable, energy exactly one at the
-all-false vertex, and that vertex is a local minimum for every move of at most three flips. -/
 theorem s123_keystone_vertex_no (G : ℕ) (hG : 3 ≤ G) :
     (capTrap G).satisfiable
     ∧ (capTrap G).toSystem.totalEnergy (spinOf (fun _ => false)) = 1
@@ -29041,8 +29055,6 @@ theorem layer46_thm4_polar_convergence_automatically_kills_all_incident_segre_re
 
 ### #2444 `layer46_thm5_cholesky_transverse_basis_cubic_operation_bound` — PROVED — ASI
 ```lean
-/-- Layer-46 Theorem 5 (Path PNP-7, Part E — Explicit `N × N` Cholesky / Gram-Schmidt
-    Transverse Realization Cost in `O(N^3)` Arithmetic Operations): -/
 theorem layer46_thm5_cholesky_transverse_basis_cubic_operation_bound
     (N : ℕ) (hN : 1 ≤ N) :
     N * (N + 1) * (2 * N + 1) ≤ 6 * (N ^ 3) := …(proof omitted)
@@ -32585,10 +32597,6 @@ theorem face_clause_mean_sum_abs_le_one
 
 ### #2815 `FableF1.violated_clause_cost_from_triple` — PROVED — Fable
 ```lean
-/-- §217.3b.  §214's price of a violated clause, now a one-line corollary of the degree-three
-    identity: a monochromatic rounding turns the sum of the three means into the sum of their
-    absolute values, which §217.3 bounds by 1, so the three variables carry at least 2 of
-    deficit.  The two sections had separate proofs; this shows they have one algebraic root. -/
 theorem violated_clause_cost_from_triple
     {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
     {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
@@ -32716,12 +32724,6 @@ theorem dis_ceiling_two_thirds {k : ℕ} : 3 * (2 * k) = 2 * (3 * k) := …(proo
 
 ### #2827 `FableF1.per_clause_relaxation_attains_ceiling` — PROVED — Sheet/Sonnet
 ```lean
-/-- §219.1.  The per-clause relaxation of the cut functional - give each clause its own
-    disagreement pattern, which is what a pair-level method may do when no two clauses share a pair
-    - always attains the ceiling.  This is the exact reason Codex's integer pair test stalls on a
-    linear hypergraph: every column of his matrix has a single one, so the rows are disjoint and the
-    system is solvable over the integers row by row.  It does NOT say the cut bound stalls there;
-    §219.2 shows it does not. -/
 theorem per_clause_relaxation_attains_ceiling {k : ℕ} (d : Fin k → ℕ) (hd : ∀ t, d t = 2) :
     ∑ t : Fin k, d t = 2 * k := …(proof omitted)
 ```
@@ -33836,6 +33838,95 @@ theorem width_is_the_only_resource {L : List Bool → Bool} {B : ℕ} (A : FinPr
   ∧ (∀ B' : ℕ, FinProfile dupL B' → False)
   ∧ (∀ u : List Bool, (riffle u).length = (u ++ u).length ∧ paired (riffle u) = true
         ∧ dupL (u ++ u) = true) := …(proof omitted)
+```
+
+### #2976 `FableF1.reachAcc_correct` — PROVED — Fable
+```lean
+/-- The table computes exactly section 234's classically-defined acceptance predicate. -/
+theorem reachAcc_correct {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) :
+    ∀ (j : ℕ) (s : Fin B),
+      reachAcc A j s = true ↔ ∃ w : List Bool, w.length ≤ j ∧ A.acc (w.foldl A.tr s) = true := …(proof omitted)
+```
+
+### #2977 `FableF1.projProfile_acc_computable` — PROVED — Fable
+```lean
+/-- Section 234's acceptance test is this table: the classical `if` is removable. -/
+theorem projProfile_acc_computable {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (k : ℕ)
+    (s : Fin B) : (projProfile A k).acc s = reachAcc A k s := …(proof omitted)
+```
+
+### #2978 `FableF1.reachAcc_mono` — PROVED — Fable
+```lean
+/-- The table only grows. -/
+theorem reachAcc_mono {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (j : ℕ) (s : Fin B)
+    (h : reachAcc A j s = true) : reachAcc A (j + 1) s = true := …(proof omitted)
+```
+
+### #2979 `FableF1.reachAcc_fix_step` — PROVED — Fable
+```lean
+/-- Once it stops changing it never moves again. -/
+theorem reachAcc_fix_step {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) {j : ℕ}
+    (h : reachAcc A (j + 1) = reachAcc A j) : reachAcc A (j + 2) = reachAcc A (j + 1) := …(proof omitted)
+```
+
+### #2980 `FableF1.reachAcc_fix_all` — PROVED — Fable
+```lean
+/-- Hence it is constant from the first repeat onwards. -/
+theorem reachAcc_fix_all {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) {j : ℕ}
+    (h : reachAcc A (j + 1) = reachAcc A j) :
+    ∀ k : ℕ, j ≤ k → reachAcc A k = reachAcc A j := …(proof omitted)
+```
+
+### #2981 `FableF1.accCard_le` — PROVED — Fable
+```lean
+theorem accCard_le {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (j : ℕ) :
+    accCard A j ≤ B := …(proof omitted)
+```
+
+### #2982 `FableF1.accCard_mono` — PROVED — Fable
+```lean
+theorem accCard_mono {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (j : ℕ) :
+    accCard A j ≤ accCard A (j + 1) := …(proof omitted)
+```
+
+### #2983 `FableF1.accCard_lt` — PROVED — Fable
+```lean
+theorem accCard_lt {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) {j : ℕ}
+    (hne : reachAcc A (j + 1) ≠ reachAcc A j) : accCard A j < accCard A (j + 1) := …(proof omitted)
+```
+
+### #2984 `FableF1.reachAcc_stabilizes` — PROVED — Fable
+```lean
+/-- THE CHARGE.  The acceptance table saturates within `B` rounds, whatever the witness-length
+    bound is. -/
+theorem reachAcc_stabilizes {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) :
+    ∃ j : ℕ, j ≤ B ∧ ∀ k : ℕ, j ≤ k → reachAcc A k = reachAcc A j := …(proof omitted)
+```
+
+### #2985 `FableF1.projL_saturates` — PROVED — Fable
+```lean
+/-- THE QUANTIFIER SATURATES AT THE WIDTH.  For a width-`B` verifier there is a `j <= B` such that
+    quantifying over witnesses of length at most `k` is the same language for every `k >= j`:
+    witnesses longer than the profile width add nothing. -/
+theorem projL_saturates {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) :
+    ∃ j : ℕ, j ≤ B ∧ ∀ k : ℕ, j ≤ k → projL L k = projL L j := …(proof omitted)
+```
+
+### #2986 `FableF1.proj_total_work_poly` — PROVED — Fable
+```lean
+/-- THE FULL WORK ACCOUNT for one quantifier: the run costs `(n + 1) * (1 + log_c B)` with the
+    constant base `c = 2` named, and the acceptance table costs at most `B * (B + 1)` entry
+    updates.  Polynomial. -/
+theorem proj_total_work_poly (B : ℕ) :
+    PolyBound (fun n => (n + 1) * (1 + Nat.log 2 B) + B * (B + 1)) := …(proof omitted)
+```
+
+### #2987 `FableF1.qAlt_total_work_poly` — PROVED — Fable
+```lean
+/-- THE FULL WORK ACCOUNT for `h` quantifier blocks: one table build each, so the collapse of
+    section 235 survives charging every acceptance test. -/
+theorem qAlt_total_work_poly (B h : ℕ) :
+    PolyBound (fun n => (n + 1) * (1 + Nat.log 2 B) + h * (B * (B + 1))) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

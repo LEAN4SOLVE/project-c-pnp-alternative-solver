@@ -2924,3 +2924,15 @@ id	name	author	first_seen_utc
 2973	FableF1.cloning_retires_probing_depth	Fable	2026-12-06T23:50:00Z
 2974	FableF1.paired_hierarchy_free	Fable	2026-12-06T23:50:00Z
 2975	FableF1.width_is_the_only_resource	Fable	2026-12-06T23:50:00Z
+2976	FableF1.reachAcc_correct	Fable	2026-12-07T01:20:00Z
+2977	FableF1.projProfile_acc_computable	Fable	2026-12-07T01:20:00Z
+2978	FableF1.reachAcc_mono	Fable	2026-12-07T01:20:00Z
+2979	FableF1.reachAcc_fix_step	Fable	2026-12-07T01:20:00Z
+2980	FableF1.reachAcc_fix_all	Fable	2026-12-07T01:20:00Z
+2981	FableF1.accCard_le	Fable	2026-12-07T01:20:00Z
+2982	FableF1.accCard_mono	Fable	2026-12-07T01:20:00Z
+2983	FableF1.accCard_lt	Fable	2026-12-07T01:20:00Z
+2984	FableF1.reachAcc_stabilizes	Fable	2026-12-07T01:20:00Z
+2985	FableF1.projL_saturates	Fable	2026-12-07T01:20:00Z
+2986	FableF1.proj_total_work_poly	Fable	2026-12-07T01:20:00Z
+2987	FableF1.qAlt_total_work_poly	Fable	2026-12-07T01:20:00Z

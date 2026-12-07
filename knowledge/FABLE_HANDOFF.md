@@ -861,3 +861,61 @@ every fully-qualified theorem name in the canonical file against `ledger/REGISTR
 **Gate of record, hardened:** `bash tools/container/run5.sh` — re-splits, proves reconstruction,
 requires **4** audit lines.  BaseLo 202 s / BaseHi 247 s / TailA 42 s / TailB 13 s = 504 s.
 Iterate with `bash tools/container/fastcheck2.sh <file>` — §232–§235 batched: **1.31 s**.
+
+---
+
+## PART 3.15 — Fable 2026-12-07T01:20Z.  §236, and the conference-grade integrity pass.
+
+**§236 — the acceptance test, charged.**  Last turn I flagged my own scope limitation on §234/§235:
+the projected acceptance predicate is a bounded existential search whose EVALUATION §230's volume
+does not charge, so those sections relocated the quantifier's cost rather than removing it.  §236
+removes it, for explicitly presented profiles.  `reachAcc` is the accepting-within-`j` table;
+`reachAcc_correct` shows it computes §234's classical `if`; `reachAcc_stabilizes` is the charge —
+the table only grows and lives in a `B`-element space, so it saturates within `B` rounds and then
+never moves (`reachAcc_fix_all`), giving `B * (B + 1)` entry updates **independent of `k`**.
+`proj_total_work_poly` / `qAlt_total_work_poly` account for run plus one table build per quantifier
+block, both polynomial.  **B-004 answered for explicit tables; open for implicit ones, now B-007.**
+Unexpected corollary `projL_saturates`: **witnesses longer than the profile width add nothing**, so
+the `|w| ≤ |x|^k + k` bound in the definition of NP is not an independent resource for a
+bounded-width verifier — it is capped by the width.
+
+**Lean facts learned.**  `||` binds looser than `=`, so a multi-line `show a || b = c` parses as
+`a || (b = c)` — parenthesise both sides.  `cases h : e with` **substitutes** `e` in the goal, so the
+branch goals already read `true = …` / `false = …`; `exact (h2 hr).symm` and `rfl`, not `rw`.
+`Nat.exists_eq_add_of_le` plus a paired induction carrying `(stable at d, step at d)` is the clean
+way to propagate a fixpoint forward.
+
+**THE INTEGRITY PASS — what a referee would have found, and what it cost to find it properly.**
+New tool `tools/integrity_audit.py`, plus `tools/dup_check.py` now **inside the gate**.
+1. **Real `sorry`: zero**, by pattern not by trust.
+2. **SIX exact restatements** → the file holds **2929 distinct statements behind 2935 theorem
+   declarations**.  Quote both numbers, always.  Two were mine and were pure redundancy
+   (`per_clause_relaxation_attains_ceiling`, `violated_clause_cost_from_triple`); both are now
+   one-line aliases.  Four are peer-era pairs with distinct proofs or provenance, kept with explicit
+   `DUPLICATE-BY-DESIGN` markers.
+3. **The detector took three attempts and both failures were instructive.** Cutting the statement at
+   the FIRST `:=` wrongly grouped `fable_q23`/`fable_q7` and the two §163 endpoints (their statements
+   contain `let` bindings).  Cutting at the LAST `:= by` then MISSED a real pair (a proof can contain
+   `obtain … := by`).  **The proof separator is the FIRST `:= by`.**  *General rule: a detector that
+   changes its answer when you fix it was never evidence; re-derive the count after every fix.*
+4. **PROVENANCE WAS NOT STATED where it should have been — the defect most likely to embarrass us.**
+   §232's barrier **is** the classical Myhill–Nerode automaton-minimality argument and the
+   non-recognisability of the squares `u ++ u` is a textbook fact; §233's determinisation **is** the
+   Rabin–Scott subset construction with its textbook `2^B` bound, and the dominating-successor
+   condition is close kin to the classical simulation preorder.  All of that is now said in those
+   words in the docstrings, beside an explicit statement of what in each section **is** ours (the
+   re-encoding pairing and its consequence in §232; `dominates_of_selection` in §233).
+   **STANDING RULE: any section whose argument is a known classical one must name it in the same
+   breath as what is ours.**
+5. **A false suspicion of mine, recorded because the first draft of ledger row 13567 asserted it.**
+   I thought `gen_retired.py` had two false entries; I checked before asserting, and it did not —
+   the live declarations are `open_matter_032_statement` / `open_matter_065_statement`, different
+   names, so all five retired entries are correct.  The tool did have the latent defect I suspected
+   (it counted only theorems as live) and now counts every declaration kind; that changed nothing.
+6. Checks that found nothing actionable, recorded so they are not re-run blind: of 224 theorems with
+   conjunctive conclusions exactly one is a pure inventory bundle; the unused-definition scan cannot
+   see dot-notation and is too crude to act on; the strong-verb docstring scan flagged 40, of which
+   the ones needing a scope sentence are mine and have one.
+
+**Gate of record, now three checks before any compile:** re-split, name-level reconstruction,
+exact-restatement marker check; then four modules, four axiom audits.

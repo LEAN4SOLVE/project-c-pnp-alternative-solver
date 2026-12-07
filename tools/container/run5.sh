@@ -48,6 +48,7 @@ if miss or extra:
     sys.exit(1)
 print("[gate] split reconstructs the canonical file by name: OK")
 PYCHK
+python3 -I /home/claude/001/tools/dup_check.py "$CANON" || { echo "!!! exact restatement without a DUPLICATE-BY-DESIGN marker"; exit 1; }
 FAIL=0; AUDITS=0
 for m in BaseLo BaseHi TailA TailB; do
   echo "=== PASS $m  $(date -u +%H:%M:%S)"

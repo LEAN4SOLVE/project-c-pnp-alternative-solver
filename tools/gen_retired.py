@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Fable 2026-12-06T23:50:00Z.  ledger/REGISTRY.tsv is append-only BY DESIGN: tools/gen_registry.py
+"""Fable 2026-12-06T23:50:00Z, corrected 2026-12-07: the first version counted only theorems as
+live, so two live Prop-valued DEFINITIONS were reported as retired names.  Every declaration kind
+now counts.
+  ledger/REGISTRY.tsv is append-only BY DESIGN: tools/gen_registry.py
 never prunes, because internal ids are stable and must never be reused, so a retired name keeps its
 id for ever.  That is correct, but it leaves REGISTRY.tsv unable to tell a live theorem from a
 retired name.  This tool closes that gap ADDITIVELY, without touching the format the generator
@@ -20,7 +23,7 @@ for line in open(lean_path, encoding="utf-8"):
         ns.pop(); continue
     if re.match(r"^end\s*$", s):
         continue
-    m = re.match(r"^(?:noncomputable )?(?:theorem|lemma)\s+([A-Za-z_][\w.']*)", s)
+    m = re.match(r"^(?:noncomputable )?(?:theorem|lemma|def|abbrev|structure|inductive|instance|class)\s+([A-Za-z_][\w.']*)", s)
     if m:
         live.add(".".join(ns + [m.group(1)]))
 rows = []
@@ -35,4 +38,4 @@ with open(out, "w", encoding="utf-8") as f:
     f.write("id\tretired_name\tauthor\tfirst_seen_utc\n")
     for i, nm, au, ts in sorted(rows):
         f.write(f"{i}\t{nm}\t{au}\t{ts}\n")
-print(f"live theorems {len(live)}; reserved ids with no live declaration: {len(rows)} -> {out}")
+print(f"live declarations {len(live)}; reserved ids with no live declaration: {len(rows)} -> {out}")

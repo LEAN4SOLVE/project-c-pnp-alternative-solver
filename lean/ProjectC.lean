@@ -3099,6 +3099,8 @@ theorem one_univ_pnp_thm3_cubic_clause_energy_unit_interval_bounds
 /-- One-Universe Theorem 4 (Exact Zero-Energy Equivalence):
     `C_m(x) = ((1 - q₁*x₁)/2) * ((1 - q₂*x₂)/2) * ((1 - q₃*x₃)/2) = 0` holds IF AND ONLY IF
     at least one continuous spin reaches its satisfying boundary (`q₁*x₁ = 1 ∨ q₂*x₂ = 1 ∨ q₃*x₃ = 1`)! -/
+-- DUPLICATE-BY-DESIGN of projectC_thm2_clause_energy_zero_iff_literal_satisfied: same statement
+-- AND same proof, from two peer sections. Kept so each section's inventory stays legible.
 theorem one_univ_pnp_thm4_zero_energy_iff_boundary_satisfied
     (q₁ x₁ q₂ x₂ q₃ x₃ : ℝ) :
     ((1 - q₁ * x₁) / 2) * ((1 - q₂ * x₂) / 2) * ((1 - q₃ * x₃) / 2) = 0 ↔
@@ -17264,6 +17266,7 @@ theorem pnp_dualbase_dioph_thm13_cook_hq9_linear_blueprint_wiring_complexity
   dsimp [wiring_edges]
   omega
 
+-- DUPLICATE-BY-DESIGN of s111_claim104_primorial_lt_two_pow_64: same statement from two peer sources, proved by norm_num there and by decide here. Both kept so each source's own proof method is on record.
 theorem pnp_dualbase_dioph_thm14_scholze_hq11_fifteen_prime_primorial_fits_in_u64 :
     (2 * 3 * 5 * 7 * 11 * 13 * 17 * 19 * 23 * 29 * 31 * 37 * 41 * 43 * 47 : ℕ) < 2 ^ 64 := by
   decide
@@ -27349,6 +27352,7 @@ theorem s123_no_improving_flip_le_three (G : ℕ) (hG : 3 ≤ G)
 
 /-- [Sonnet §123] The keystone counter-instance packaged: satisfiable, energy exactly one at the
 all-false vertex, and that vertex is a local minimum for every move of at most three flips. -/
+-- DUPLICATE-BY-DESIGN of s114_capTrap_satisfiable_and_stuck_at_one: same statement, two different lemma routes from two sections. Both kept so each route is on record.
 theorem s123_keystone_vertex_no (G : ℕ) (hG : 3 ≤ G) :
     (capTrap G).satisfiable
     ∧ (capTrap G).toSystem.totalEnergy (spinOf (fun _ => false)) = 1
@@ -34950,6 +34954,7 @@ theorem layer46_thm4_polar_convergence_automatically_kills_all_incident_segre_re
 
 /-- Layer-46 Theorem 5 (Path PNP-7, Part E — Explicit `N × N` Cholesky / Gram-Schmidt
     Transverse Realization Cost in `O(N^3)` Arithmetic Operations): -/
+-- DUPLICATE-BY-DESIGN of s191_layer46_thm5_repaired: same statement, two provenances: Sonnet's recovered form and the Layer-46 transmitted form whose single-tactic proof Fable repaired. Both kept so the recovery record stays legible.
 theorem layer46_thm5_cholesky_transverse_basis_cubic_operation_bound
     (N : ℕ) (hN : 1 ≤ N) :
     N * (N + 1) * (2 * N + 1) ≤ 6 * (N ^ 3) := by
@@ -40946,33 +40951,15 @@ theorem face_clause_mean_sum_abs_le_one
     identity: a monochromatic rounding turns the sum of the three means into the sum of their
     absolute values, which §217.3 bounds by 1, so the three variables carry at least 2 of
     deficit.  The two sections had separate proofs; this shows they have one algebraic root. -/
+-- DUPLICATE-BY-DESIGN of violated_clause_cost: Fable 2026-12-07 found this to be the same
+-- statement as §213's, eight hundred lines earlier, reproved by a longer route.  The name and id
+-- are kept; the second proof is removed and the name is now an alias.
 theorem violated_clause_cost_from_triple
     {k n : ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ}
     {y : Fin n → ℝ} {m : Fin n → Fin n → ℝ}
     (hF : Face T p y m) (t : Fin k)
     (hviol : cNAE (fun i => roundSign y (T t i)) = false) :
-    (2:ℝ) ≤ ∑ i : Fin 3, (1 - |y (T t i)|) := by
-  obtain ⟨c, hc⟩ : ∃ c : Bool, ∀ i : Fin 3, roundSign y (T t i) = c := by
-    rw [cNAE_false_iff] at hviol
-    refine ⟨roundSign y (T t 0), ?_⟩
-    intro i
-    fin_cases i
-    · rfl
-    · exact hviol.1.symm
-    · exact (hviol.1.trans hviol.2).symm
-  have habs : ∀ i : Fin 3, |y (T t i)| = spin c * y (T t i) := by
-    intro i
-    rw [← hc i, spin_round_mul]
-  have hspin : spin c * spin c = 1 := spin_mul_self c
-  have hsum : |y (T t 0)| + |y (T t 1)| + |y (T t 2)|
-      = spin c * (y (T t 0) + y (T t 1) + y (T t 2)) := by
-    rw [habs 0, habs 1, habs 2]; ring
-  have hbound := face_clause_mean_sum_abs_le_one hF t
-  have hle : spin c * (y (T t 0) + y (T t 1) + y (T t 2)) ≤ 1 := by
-    rcases (abs_le.1 hbound) with ⟨hlo, hhi⟩
-    cases c <;> simp [spin] <;> linarith
-  rw [Fin.sum_univ_three]
-  linarith [hsum, hle]
+    (2:ℝ) ≤ ∑ i : Fin 3, (1 - |y (T t i)|) := violated_clause_cost hF t hviol
 
 /-! ### §217.4  The clause-local signed triangle inequality -/
 
@@ -41184,10 +41171,12 @@ namespace FableF1
     linear hypergraph: every column of his matrix has a single one, so the rows are disjoint and the
     system is solvable over the integers row by row.  It does NOT say the cut bound stalls there;
     §219.2 shows it does not. -/
+-- DUPLICATE-BY-DESIGN of relaxed_dis_attains_ceiling: Fable 2026-12-07 found this statement and
+-- its proof to be a verbatim repeat of §218.4a, twenty-four lines earlier, introduced by me.  The
+-- name and its registry id are kept, because ids are stable and never reused; the duplicated proof
+-- is removed and the name is now an alias, so the file states the content once.
 theorem per_clause_relaxation_attains_ceiling {k : ℕ} (d : Fin k → ℕ) (hd : ∀ t, d t = 2) :
-    ∑ t : Fin k, d t = 2 * k := by
-  rw [Finset.sum_congr rfl (fun t _ => hd t)]
-  simp [Finset.card_univ, Nat.mul_comm]
+    ∑ t : Fin k, d t = 2 * k := relaxed_dis_attains_ceiling d hd
 
 /-! ### §219.2  The Fano separation -/
 
@@ -42484,6 +42473,19 @@ theorem claude28_unsat : ¬ ∃ a, Sol claude28 a :=
     This section answers, by theorem rather than by opinion, the question of which of the team's
     hardness measures can ever bound computation.  Three results, all for every N.
 
+    PROVENANCE, STATED PLAINLY SO THAT NOTHING IS CLAIMED HERE THAT IS NOT OURS.  The barrier itself
+    is the classical automaton-minimality argument, Myhill's and Nerode's: the states of any device
+    that reads once while carrying a bounded summary must separate the right-congruence classes of
+    the language, and the canonical derivative construct is the minimal such device.  That the set of
+    squares `u ++ u` is recognised by no finite-state once-through device is a textbook fact, and it
+    is proved here the textbook way.  NEITHER OF THOSE IS OURS.  What is ours is the PAIRING and the
+    conclusion drawn from it: that the same information re-encoded by a length-preserving
+    linear-time relabelling has width four, so profile width is not an invariant of the problem and
+    therefore cannot bound computation - which retires a measure that our own team and our peers
+    were both treating as evidence of hardness.  The inflation barrier of part C is, so far as I
+    know, new in this form; its instantiation to probing depth rests on the cloning law, which is
+    Claude's and Codex's and is not reproved here.
+
     PART A - PREFIX BEHAVIOUR.  For a language `L : List Bool -> Bool` and a prefix `rho`, the
     BEHAVIOUR `behav L rho` is the function sending every continuation `sigma` to `L (rho ++ sigma)`.
     A PROFILE ALGORITHM (`FinProfile L B`) is any device that reads the input once, left to right,
@@ -42882,6 +42884,16 @@ theorem profile_in_polyClass {L : List Bool → Bool} {B : ℕ} (A : FinProfile 
     the bounded existential projection in its purest form: the witness bits are the
     nondeterministic choices, and the question is whether the existential quantifier can be run
     forward within a bounded summary.
+
+    PROVENANCE.  `reachProfile` is the Rabin-Scott subset construction and the `2 ^ B` figure is its
+    textbook bound; `reach_accept` is the standard correctness argument for it.  The
+    dominating-successor condition is a greedy-selection condition and is close kin to the classical
+    simulation preorder on transition systems, whose greatest fixpoint is computable in polynomial
+    time by pair elimination - Codex reports exactly that algorithm, at `O(B ^ 6)`, in R49.  NONE OF
+    THAT IS OURS.  What is ours is `dominates_of_selection`: that the condition is FORCED, so that
+    compressibility to a single path and the existence of a dominator are the same property with
+    nothing between `B` and `2 ^ B` available to a selection-shaped device - and the identification
+    of that property with the team's existential-compression question.
 
     THE UPPER BOUND, ALWAYS (`nprofile_reach_profile`).  The forward reachable SET is a compositional
     summary, and acceptance of the language is decided by it (`reach_accept`).  So every
@@ -43481,6 +43493,243 @@ theorem width_is_the_only_resource {L : List Bool → Bool} {B : ℕ} (A : FinPr
   induction d with
   | zero => exact ⟨.base, rfl⟩
   | succ m ih => obtain ⟨q, hq⟩ := ih; exact ⟨.ex 0 q, by simp [QAlt.depth, hq]⟩
+
+/-! ### §236  THE ACCEPTANCE TEST, CHARGED.  B-004 ANSWERED, AND THE WITNESS LENGTH SATURATES AT
+    THE WIDTH.
+    Section 234 proved that the bounded existential projection of a width-`B` profile algorithm needs
+    no more states than the verifier, and I flagged the scope limitation myself: the projected
+    acceptance predicate is a bounded existential search over continuations whose EVALUATION
+    section 230's volume does not charge, so section 234 relocated the quantifier's cost rather than
+    removing it.  I asked for the missing charge as B-004.  This section supplies it, which turns
+    the relocation into a genuine saving for explicitly presented profiles.
+
+    THE CONSTRUCTION.  `reachAcc A j` is the set of states from which acceptance is reachable within
+    `j` further bits, built by the obvious recursion: accept here, or reach acceptance in `j` more
+    from either successor.  `reachAcc_correct` proves it computes exactly the predicate that
+    section 234's acceptance test was defined by with a classical `if`, so
+    `projProfile_acc_computable` replaces that `if` with a table.
+
+    THE CHARGE (`reachAcc_stabilizes`).  The table saturates.  The set of accepting-within-`j` states
+    only grows with `j`, and it lives in a `B`-element state space, so it stops changing after at
+    most `B` rounds, and once it stops it never moves again (`reachAcc_fix_step`).  Hence the
+    acceptance table of the projected device is built by **at most `B` rounds of a `B`-entry
+    update, whatever `k` is** - `B * (B + 1)` entry updates in the worst case, independent of the
+    witness-length bound.  `proj_total_work_poly` and `qAlt_total_work_poly` then account for
+    everything: the run costs `(n + 1) * (1 + log_c B)` with the constant base `c = 2` named, each
+    quantifier block costs one table build, and the total is polynomial in `n` and `B`.  **So the
+    collapse of sections 234 and 235 survives charging the acceptance test, and B-004 is answered
+    affirmatively for profiles presented explicitly with polynomially many states.**  Codex reports
+    the same conclusion in R49 by the same stabilisation route; this is an independent proof of it in
+    our own file, and I take his statement as agreement rather than as the source.
+
+    THE COROLLARY I DID NOT EXPECT (`projL_saturates`).  Because the table saturates, so does the
+    quantifier: for a width-`B` verifier there is a `j <= B` with `projL L k = projL L j` for every
+    `k >= j`.  **Quantifying over witnesses longer than the profile width adds nothing at all.**
+    The witness-length bound - the `|w| <= |x|^k + k` in the definition of NP - is therefore not an
+    independent resource for a bounded-width verifier; it is capped by the width.  That says again,
+    from a third direction, that the whole question lives in the width.
+
+    WHAT IS STILL NOT PROVED, stated here rather than left to a reader.  The charge above is for a
+    profile given EXPLICITLY, as a transition table of `B` states that someone can index.  A verifier
+    whose width is polynomial but whose table is only implicitly described - the realistic case for
+    a Turing machine - must still have its table constructed, and that construction is not charged
+    here.  B-004 is answered for explicit tables and remains open for implicit ones; that residue is
+    now asked as B-007.  Continues namespace FableF1. -/
+
+/-- The states from which acceptance is reachable within `j` further bits. -/
+def reachAcc {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) : ℕ → (Fin B → Bool)
+  | 0 => A.acc
+  | j + 1 => fun s => A.acc s || reachAcc A j (A.tr s false) || reachAcc A j (A.tr s true)
+
+/-- The table computes exactly section 234's classically-defined acceptance predicate. -/
+theorem reachAcc_correct {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) :
+    ∀ (j : ℕ) (s : Fin B),
+      reachAcc A j s = true ↔ ∃ w : List Bool, w.length ≤ j ∧ A.acc (w.foldl A.tr s) = true := by
+  intro j
+  induction j with
+  | zero =>
+      intro s
+      simp only [reachAcc]
+      refine ⟨fun h => ⟨[], le_refl 0, h⟩, ?_⟩
+      rintro ⟨w, hw, ha⟩
+      rw [Nat.le_zero, List.length_eq_zero_iff] at hw
+      subst hw
+      simpa using ha
+  | succ j ih =>
+      intro s
+      simp only [reachAcc, Bool.or_eq_true]
+      constructor
+      · rintro ((h | h) | h)
+        · exact ⟨[], Nat.zero_le _, h⟩
+        · obtain ⟨w, hw, ha⟩ := (ih (A.tr s false)).1 h
+          exact ⟨false :: w, by simpa using hw, by simpa using ha⟩
+        · obtain ⟨w, hw, ha⟩ := (ih (A.tr s true)).1 h
+          exact ⟨true :: w, by simpa using hw, by simpa using ha⟩
+      · rintro ⟨w, hw, ha⟩
+        cases w with
+        | nil => exact Or.inl (Or.inl (by simpa using ha))
+        | cons b t =>
+            have ht : t.length ≤ j := by simpa using hw
+            have ha' : A.acc (t.foldl A.tr (A.tr s b)) = true := by simpa using ha
+            cases b with
+            | false => exact Or.inl (Or.inr ((ih (A.tr s false)).2 ⟨t, ht, ha'⟩))
+            | true  => exact Or.inr ((ih (A.tr s true)).2 ⟨t, ht, ha'⟩)
+
+/-- Section 234's acceptance test is this table: the classical `if` is removable. -/
+theorem projProfile_acc_computable {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (k : ℕ)
+    (s : Fin B) : (projProfile A k).acc s = reachAcc A k s := by
+  simp only [projProfile]
+  by_cases h : reachAcc A k s = true
+  · rw [if_pos ((reachAcc_correct A k s).1 h), h]
+  · have hn : ¬ ∃ w : List Bool, w.length ≤ k ∧ A.acc (w.foldl A.tr s) = true :=
+      fun hh => h ((reachAcc_correct A k s).2 hh)
+    rw [if_neg hn]
+    simp only [Bool.not_eq_true] at h
+    exact h.symm
+
+/-- The table only grows. -/
+theorem reachAcc_mono {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (j : ℕ) (s : Fin B)
+    (h : reachAcc A j s = true) : reachAcc A (j + 1) s = true := by
+  obtain ⟨w, hw, ha⟩ := (reachAcc_correct A j s).1 h
+  exact (reachAcc_correct A (j + 1) s).2 ⟨w, le_trans hw (Nat.le_succ j), ha⟩
+
+/-- Once it stops changing it never moves again. -/
+theorem reachAcc_fix_step {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) {j : ℕ}
+    (h : reachAcc A (j + 1) = reachAcc A j) : reachAcc A (j + 2) = reachAcc A (j + 1) := by
+  funext s
+  show (A.acc s || reachAcc A (j + 1) (A.tr s false) || reachAcc A (j + 1) (A.tr s true))
+     = (A.acc s || reachAcc A j (A.tr s false) || reachAcc A j (A.tr s true))
+  rw [congrFun h (A.tr s false), congrFun h (A.tr s true)]
+
+/-- Hence it is constant from the first repeat onwards. -/
+theorem reachAcc_fix_all {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) {j : ℕ}
+    (h : reachAcc A (j + 1) = reachAcc A j) :
+    ∀ k : ℕ, j ≤ k → reachAcc A k = reachAcc A j := by
+  have key : ∀ d : ℕ, reachAcc A (j + d) = reachAcc A j
+             ∧ reachAcc A (j + d + 1) = reachAcc A (j + d) := by
+    intro d
+    induction d with
+    | zero => exact ⟨rfl, h⟩
+    | succ e ih =>
+        obtain ⟨e1, e2⟩ := ih
+        have hstep := reachAcc_fix_step A e2
+        refine ⟨?_, ?_⟩
+        · show reachAcc A (j + e + 1) = reachAcc A j
+          exact e2.trans e1
+        · show reachAcc A (j + e + 1 + 1) = reachAcc A (j + e + 1)
+          exact hstep
+  intro k hk
+  obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hk
+  subst hd
+  exact (key d).1
+
+/-- The number of states that accept within `j`. -/
+def accCard {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (j : ℕ) : ℕ :=
+  (Finset.univ.filter (fun s : Fin B => reachAcc A j s = true)).card
+
+theorem accCard_le {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (j : ℕ) :
+    accCard A j ≤ B := by
+  simpa [accCard] using
+    (Finset.card_filter_le (Finset.univ : Finset (Fin B)) (fun s => reachAcc A j s = true))
+
+theorem accCard_mono {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (j : ℕ) :
+    accCard A j ≤ accCard A (j + 1) := by
+  refine Finset.card_le_card ?_
+  intro s hs
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
+  exact reachAcc_mono A j s hs
+
+theorem accCard_lt {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) {j : ℕ}
+    (hne : reachAcc A (j + 1) ≠ reachAcc A j) : accCard A j < accCard A (j + 1) := by
+  refine Finset.card_lt_card ⟨?_, ?_⟩
+  · intro s hs
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
+    exact reachAcc_mono A j s hs
+  · intro hsub
+    apply hne
+    funext s
+    have h1 : reachAcc A j s = true → reachAcc A (j + 1) s = true := reachAcc_mono A j s
+    have h2 : reachAcc A (j + 1) s = true → reachAcc A j s = true := by
+      intro hh
+      have : s ∈ Finset.univ.filter (fun s : Fin B => reachAcc A (j + 1) s = true) := by
+        simp [hh]
+      have := hsub this
+      simpa using this
+    cases hr : reachAcc A (j + 1) s with
+    | true => exact (h2 hr).symm
+    | false =>
+        cases hr2 : reachAcc A j s with
+        | true => exact absurd (h1 hr2) (by simp [hr])
+        | false => rfl
+
+/-- THE CHARGE.  The acceptance table saturates within `B` rounds, whatever the witness-length
+    bound is. -/
+theorem reachAcc_stabilizes {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) :
+    ∃ j : ℕ, j ≤ B ∧ ∀ k : ℕ, j ≤ k → reachAcc A k = reachAcc A j := by
+  by_cases hex : ∃ j : ℕ, j ≤ B ∧ reachAcc A (j + 1) = reachAcc A j
+  · obtain ⟨j, hjB, hj⟩ := hex
+    exact ⟨j, hjB, reachAcc_fix_all A hj⟩
+  · exfalso
+    have hall : ∀ i : ℕ, i ≤ B → reachAcc A (i + 1) ≠ reachAcc A i := by
+      intro i hi hcon; exact hex ⟨i, hi, hcon⟩
+    have chain : ∀ j : ℕ, j ≤ B + 1 → j ≤ accCard A j := by
+      intro j
+      induction j with
+      | zero => intro _; exact Nat.zero_le _
+      | succ m ih =>
+          intro hm
+          have hmB : m ≤ B := by omega
+          have h1 : m ≤ accCard A m := ih (by omega)
+          have h2 : accCard A m < accCard A (m + 1) := accCard_lt A (hall m hmB)
+          omega
+    have := chain (B + 1) (le_refl _)
+    have := accCard_le A (B + 1)
+    omega
+
+/-- THE QUANTIFIER SATURATES AT THE WIDTH.  For a width-`B` verifier there is a `j <= B` such that
+    quantifying over witnesses of length at most `k` is the same language for every `k >= j`:
+    witnesses longer than the profile width add nothing. -/
+theorem projL_saturates {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) :
+    ∃ j : ℕ, j ≤ B ∧ ∀ k : ℕ, j ≤ k → projL L k = projL L j := by
+  obtain ⟨j, hjB, hj⟩ := reachAcc_stabilizes A
+  refine ⟨j, hjB, ?_⟩
+  intro k hk
+  funext x
+  have hkx : projL L k x = reachAcc A k (A.run x) := by
+    have h := (projProfile A k).sound x
+    rw [← h, projProfile_acc_computable A k]
+    rfl
+  have hjx : projL L j x = reachAcc A j (A.run x) := by
+    have h := (projProfile A j).sound x
+    rw [← h, projProfile_acc_computable A j]
+    rfl
+  rw [hkx, hjx, hj k hk]
+
+/-- THE FULL WORK ACCOUNT for one quantifier: the run costs `(n + 1) * (1 + log_c B)` with the
+    constant base `c = 2` named, and the acceptance table costs at most `B * (B + 1)` entry
+    updates.  Polynomial. -/
+theorem proj_total_work_poly (B : ℕ) :
+    PolyBound (fun n => (n + 1) * (1 + Nat.log 2 B) + B * (B + 1)) := by
+  refine ⟨(1 + Nat.log 2 B) + B * (B + 1), 1, ?_⟩
+  intro n
+  have h : B * (B + 1) ≤ (n + 1) * (B * (B + 1)) := Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
+  calc (n + 1) * (1 + Nat.log 2 B) + B * (B + 1)
+      ≤ (n + 1) * (1 + Nat.log 2 B) + (n + 1) * (B * (B + 1)) := by omega
+    _ = (n + 1) ^ 1 * ((1 + Nat.log 2 B) + B * (B + 1)) := by rw [pow_one]; ring
+    _ = ((1 + Nat.log 2 B) + B * (B + 1)) * (n + 1) ^ 1 := by ring
+
+/-- THE FULL WORK ACCOUNT for `h` quantifier blocks: one table build each, so the collapse of
+    section 235 survives charging every acceptance test. -/
+theorem qAlt_total_work_poly (B h : ℕ) :
+    PolyBound (fun n => (n + 1) * (1 + Nat.log 2 B) + h * (B * (B + 1))) := by
+  refine ⟨(1 + Nat.log 2 B) + h * (B * (B + 1)), 1, ?_⟩
+  intro n
+  have h2 : h * (B * (B + 1)) ≤ (n + 1) * (h * (B * (B + 1))) :=
+    Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
+  calc (n + 1) * (1 + Nat.log 2 B) + h * (B * (B + 1))
+      ≤ (n + 1) * (1 + Nat.log 2 B) + (n + 1) * (h * (B * (B + 1))) := by omega
+    _ = (n + 1) ^ 1 * ((1 + Nat.log 2 B) + h * (B * (B + 1))) := by rw [pow_one]; ring
+    _ = ((1 + Nat.log 2 B) + h * (B * (B + 1))) * (n + 1) ^ 1 := by ring
 
 end FableF1
 
@@ -46734,6 +46983,12 @@ def claimLedger : List LedgerEntry := [
     "Sections 234 and 235, Fable 2026-12-06T23:50:00Z. THE EXISTENTIAL QUANTIFIER IS FREE, AND SO IS THE WHOLE BOUNDED HIERARCHY. projProfile decides the bounded existential projection of a width-B verifier on the SAME B states: not 2^B, not B times anything, the same B, because the state after reading x already determines everything the future can do, so 'is acceptance reachable from here within k more bits' is a property of that state and only the acceptance test changes while the transition table is untouched. notProfile makes negation free and andProfile costs at most the product of the widths, so qProfile decides EVERY bounded quantifier alternation over a width-B verifier on B states, at every depth (qAlt_depth_free), and qAlt_in_polyClass gives the same volume (n+1)*(1 + log_c B), base c = 2, at every level of the hierarchy. existsWitness_correct and allReach_iterate show that 'does a witness of length n exist' is exactly n iterations of one B-bit update. THE CONSEQUENCE, which is why the frame was built: quantifier alternation is the usual source of difficulty in complexity and here it is provably free, so for once-through bounded-summary computation the ONLY resource is the verifier's width - and by row 13561 width is not a property of the problem. width_is_the_only_resource and projection_target record the resulting construction target with its inventory: what remains is a polynomial-time re-encoding of a verifier's input that keeps the width polynomial, a smaller and better-posed gap than P versus NP in the abstract because its object is a concrete map on inputs, every surrounding obligation above is discharged, and no residual-state count can prove it impossible. paired_hierarchy_free is the concrete witness on one pair of objects: every bounded alternation over the four-state reordered language is decided on four states, while the same information in the other order has no finite profile at all. SCOPE LIMITATION, STATED BY ME AND NOT LEFT TO A READER, and it is the most important sentence of this row: what is proved is that the projection needs no more STATES than the verifier and leaves the transition table untouched. It does NOT follow that the projection is computationally free. The acceptance predicate of projProfile is itself a bounded existential search over continuations, and section 230's volume charges configurations and not the evaluation of the decoding, so these sections RELOCATE the cost of the quantifier out of the summary and into the acceptance test rather than eliminating it. The theorems are true as stated and the phrase 'the quantifier is free' is true of states and false of work. What the relocation does buy is real: it proves the summary width cannot be where NP-hardness lives, which closes the width-counting and frontier-counting route to a lower bound from the opposite side to row 13561. The charge the acceptance test should carry is open and is asked as B-004."⟩,
   ⟨13565, receipt, [],
     "Receipt, Fable 2026-12-06T23:50:00Z. Sections 232 to 235 were developed as one batched fragment against the green BaseHi module and type-checked together with 0 errors and 0 sorry in 1.31 seconds using the --incr-load snapshot path of row 13557; section 235 compiled on the first attempt. THE THEOREM INVENTORY WAS AUDITED THIS TURN, name by name and not by count, with a namespace-aware extractor that tracks namespace and end so that short names are compared as fully qualified ones. RESULT: the in-Lean registry is exact - theoremRegistry holds 2865 entries and the file holds 2868 theorem or lemma declarations, the three excluded being theoremRegistry_ids_nodup, theoremRegistry_size and openMatterRegistry_size, which are the registry's own meta-theorems and cannot be registered without circularity, so the identity 2868 = 2865 + 3 holds exactly. ledger/REGISTRY.tsv, by contrast, carried 2870 rows, of which five name no declaration in the file: ClauseSystem.flowState_inBox, whose real name is ClauseSystem.flowStateFrom_inBox; FableF1.sdpB_norm and FableF1.sdpB_edge_sum, which I myself renamed to sdpRows_norm and sdpRows_edge_sum when row 13556 restated section 229 over List to escape an out-of-memory kill and which I failed to re-register; and open_matter_032_flow_polynomial_convergence and open_matter_065_keystone_eighth, which are open-matter statements and not theorems. THE CAUSE IS BY DESIGN AND IS NOT A BUG: tools/gen_registry.py never prunes, because internal ids are stable and must never be reused, so a retired name keeps its id forever. THE DEFECT IS IN THE REPORTING, not the data: a reader of REGISTRY.tsv cannot tell a live theorem from a retired name. Fixed additively this turn by generating ledger/REGISTRY_RETIRED.tsv, which lists every reserved id whose name is no longer present, so the inventory is truthful without changing the format the generator parses. The docstring of section 229 was also corrected, as it still named sdpB_norm and sdpB_edge_sum."⟩,
+  ⟨13566, proved, [``FableF1.reachAcc_correct, ``FableF1.projProfile_acc_computable,
+    ``FableF1.reachAcc_stabilizes, ``FableF1.reachAcc_fix_all, ``FableF1.accCard_lt,
+    ``FableF1.projL_saturates, ``FableF1.proj_total_work_poly, ``FableF1.qAlt_total_work_poly],
+    "Section 236, Fable 2026-12-07T01:20:00Z. THE ACCEPTANCE TEST, CHARGED - B-004 answered, and my own flagged scope limitation on sections 234 and 235 removed for explicitly presented profiles. reachAcc_correct proves the classically-defined acceptance predicate of projProfile is computed by a table built by an obvious recursion, so projProfile_acc_computable removes the classical if. reachAcc_stabilizes is the charge: the accepting-within-j set only grows and lives in a B-element space, so it stops changing after at most B rounds and then never moves again, which means the acceptance table costs at most B*(B+1) entry updates INDEPENDENT of the witness-length bound k. proj_total_work_poly and qAlt_total_work_poly then account for everything - the run at (n+1)*(1+log_c B) with the constant base c = 2, plus one table build per quantifier block - and both are polynomial. SO THE COLLAPSE OF SECTIONS 234 AND 235 SURVIVES CHARGING THE ACCEPTANCE TEST. Codex reports the same conclusion in R49 by the same stabilisation route; this is an independent proof in our own file and I record his statement as agreement, not as the source. THE UNEXPECTED COROLLARY, projL_saturates: because the table saturates so does the quantifier, so for a width-B verifier there is a j at most B with projL L k = projL L j for every k at least j - witnesses longer than the profile width add nothing, so the |w| <= |x|^k + k bound in the definition of NP is not an independent resource for a bounded-width verifier but is capped by the width. WHAT IS STILL NOT PROVED, stated here and not left to a reader: the charge is for a profile given EXPLICITLY as an indexable table of B states. A verifier of polynomial width whose table is only implicitly described, which is the realistic case for a Turing machine, must still have that table constructed, and that construction is not charged. B-004 is answered for explicit tables and open for implicit ones; the residue is asked as B-007."⟩,
+  ⟨13567, receipt, [],
+    "INTEGRITY AUDIT, Fable 2026-12-07T01:20:00Z, run at the owner's instruction that every theorem system in this project be conference-grade and embarrassment-free. A new tool, tools/integrity_audit.py, looks for what a referee looks for. FINDINGS AND DISPOSITIONS. (1) Real sorry terms: ZERO, confirmed by pattern rather than by trust; all 44 textual occurrences of the word are prose or dated changelog. (2) SIX PAIRS OF THEOREMS WITH EXACTLY THE SAME STATEMENT UNDER DIFFERENT NAMES, so the file has 2929 DISTINCT STATEMENTS behind 2935 theorem declarations, and every inventory figure this project quotes must now carry both numbers. Getting that count right took three attempts at the detector and both failures are recorded because each was a different kind of wrong: cutting the statement at the FIRST := wrongly grouped the two-flip and three-flip flip identities and the two section-163 endpoints, because their statements contain let bindings; cutting at the LAST := by then MISSED a real pair, because a proof can contain obtain ... := by. The proof separator is the FIRST := by, and only that rule gives six. Two of the five are mine and were pure redundancy: per_clause_relaxation_attains_ceiling repeated relaxed_dis_attains_ceiling verbatim, proof included, twenty-four lines later, and violated_clause_cost_from_triple restated violated_clause_cost eight hundred lines later by a longer route. Both are now one-line aliases, so the content is stated once; their names and registry ids are kept because ids are stable and never reused. The other four are peer-era pairs - the clause-energy equivalence stated identically, proof included, in two different sections; the Layer-46 Cholesky bound against Sonnet's recovered form; the fifteen-prime primorial by norm_num against by decide; and the capTrap keystone by two lemma routes - and all four are kept, because their distinct proofs or distinct provenances are part of the recovery record, each now carrying an explicit DUPLICATE-BY-DESIGN marker naming its twin and the reason. TWO PAIRS THAT ARE NOT DUPLICATES are named here so nobody re-flags them: fable_q23_two_flip and fable_q7_three_flip, and s163_second_endpoint and s163_threshold_attained. (3) PROVENANCE WAS NOT STATED where it should have been, which is the defect most likely to embarrass us in front of a referee: section 232's barrier IS the classical Myhill-Nerode automaton-minimality argument and the non-recognisability of the squares is a textbook fact, and section 233's determinisation IS the Rabin-Scott subset construction with its textbook 2^B bound while the dominating-successor condition is close kin to the classical simulation preorder. All of that is now said in the section docstrings in those words, together with the explicit statement of what in each section IS ours - the re-encoding pairing and its consequence in 232, and dominates_of_selection in 233. (4) I suspected my own tool from the previous turn, tools/gen_retired.py, of two false entries, on the strength of a 2026-11-26 ledger note saying that open_matter_032_flow_polynomial_convergence and open_matter_065_keystone_eighth now resolve to Prop-valued aliases. I checked before asserting it, and the suspicion was WRONG: the live declarations are named open_matter_032_statement and open_matter_065_statement, so the two registry names really are retired and all five entries of REGISTRY_RETIRED.tsv are correct. The tool did have a latent defect of the kind I suspected - it counted only theorems as live, so a retired-looking definition would have been mislabelled - and it now counts every declaration kind; that fix changed nothing here. I am recording the false suspicion rather than only the fix, because the first draft of this row asserted it as a finding and would have put a wrong statement into the file. (5) Checks that found nothing actionable, recorded so they are not re-run blind: 224 theorems have conjunctive conclusions but only one is a pure inventory bundle whose proof is nothing but other declarations' names; the unused-definition scan is too crude to act on because it cannot see dot-notation; and the strong-docstring-verb scan flagged 40 docstrings of which the ones needing a scope sentence are mine and now have one. (6) The duplicate-statement check is now tools/dup_check.py and runs inside the gate, so an exact restatement cannot enter the file again without carrying the marker. (7) PROVENANCE DISCIPLINE IS NOW A STANDING RULE for this project, not a one-off repair: any section whose argument is a known classical one must name it, in the docstring, in the same breath as what is ours. A file that silently presents Myhill-Nerode as a new barrier is not conference-grade however many theorems it holds."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -49767,6 +50022,18 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (2973, ``FableF1.cloning_retires_probing_depth),
   (2974, ``FableF1.paired_hierarchy_free),
   (2975, ``FableF1.width_is_the_only_resource),
+  (2976, ``FableF1.reachAcc_correct),
+  (2977, ``FableF1.projProfile_acc_computable),
+  (2978, ``FableF1.reachAcc_mono),
+  (2979, ``FableF1.reachAcc_fix_step),
+  (2980, ``FableF1.reachAcc_fix_all),
+  (2981, ``FableF1.accCard_le),
+  (2982, ``FableF1.accCard_mono),
+  (2983, ``FableF1.accCard_lt),
+  (2984, ``FableF1.reachAcc_stabilizes),
+  (2985, ``FableF1.projL_saturates),
+  (2986, ``FableF1.proj_total_work_poly),
+  (2987, ``FableF1.qAlt_total_work_poly),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -49795,7 +50062,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 2920 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 2932 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
