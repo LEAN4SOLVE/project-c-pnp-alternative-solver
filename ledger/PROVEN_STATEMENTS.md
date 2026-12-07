@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-06T16:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2865 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-06T23:50:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2920 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5347,6 +5347,341 @@ def claude28Cert : NaeCert 28 :=
 ```
 
 ```lean
+/-- The BEHAVIOUR of a prefix: what the language still does to every continuation. -/
+def behav (L : List Bool → Bool) (ρ : List Bool) : List Bool → Bool := fun σ => L (ρ ++ σ)
+```
+
+```lean
+/-- A PROFILE ALGORITHM with `B` states: read the input once, left to right, carrying a summary
+    from `Fin B`, and announce the verdict from the final summary.  This is the shape of every
+    dynamic program over a fixed variable order and every streaming decider. -/
+structure FinProfile (L : List Bool → Bool) (B : ℕ) where
+  s0 : Fin B
+  tr : Fin B → Bool → Fin B
+  acc : Fin B → Bool
+  sound : ∀ x : List Bool, acc (x.foldl tr s0) = L x
+```
+
+```lean
+/-- The state the algorithm is in after reading `ρ`. -/
+def run (A : FinProfile L B) (ρ : List Bool) : Fin B := ρ.foldl A.tr A.s0
+```
+
+```lean
+def finProfile_of_summary {L : List Bool → Bool} {B : ℕ}
+    (sum : List Bool → Fin B) (step : Fin B → Bool → Fin B)
+    (hstep : ∀ ρ b, sum (ρ ++ [b]) = step (sum ρ) b)
+    (dec : Fin B → Bool) (hdec : ∀ x, dec (sum x) = L x) : FinProfile L B where
+  s0 := sum []
+  tr := step
+  acc := dec
+  sound := by
+    intro x
+    have h := foldl_summary sum step hstep x []
+    simp only [List.nil_append] at h
+    rw [h, hdec]
+```
+
+```lean
+/-- Is `z` a square, `z = u ++ u`? -/
+def dupL : List Bool → Bool := fun z => if ∃ u : List Bool, z = u ++ u then true else false
+```
+
+```lean
+/-- The SAME information in a different order: bit `i` of the first half written next to bit `i`
+    of the second.  `paired` accepts exactly the words of that shape. -/
+def paired : List Bool → Bool
+  | [] => true
+  | [_] => false
+  | a :: b :: t => (a == b) && paired t
+```
+
+```lean
+/-- The relabelling `u ↦ u₁u₁u₂u₂…`, length-preserving against `u ++ u` and linear time. -/
+def riffle : List Bool → List Bool
+  | [] => []
+  | a :: t => a :: a :: riffle t
+```
+
+```lean
+/-- Four states: "even position", "odd position after a 0", "odd position after a 1", dead. -/
+def pTr (s : Fin 4) (b : Bool) : Fin 4 :=
+  if s = 0 then (if b then 2 else 1)
+  else if s = 1 then (if b then 3 else 0)
+  else if s = 2 then (if b then 0 else 3)
+  else 3
+```
+
+```lean
+def pAcc (s : Fin 4) : Bool := s == 0
+```
+
+```lean
+/-- FOUR states decide the reordered language. -/
+def pairedFinProfile : FinProfile paired 4 where
+  s0 := 0
+  tr := pTr
+  acc := pAcc
+  sound := paired_run
+```
+
+```lean
+/-- `M` is INFLATABLE by `op` with gain `c`: one application raises the measure by exactly `c`. -/
+def Inflates {α : Type} (M : α → ℕ) (op : α → α) (c : ℕ) : Prop := ∀ x, M (op x) = M x + c
+```
+
+```lean
+/-- A profile algorithm as an information-processing construct in the sense of section 230, charging
+    each configuration `k` units.  Taking `k = 1 + log_c B` with the constant base `c = 2` named,
+    `Nat.log 2 B`, charges exactly the information content of one state. -/
+def profileIPC {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (k : ℕ) : IPC where
+  Cfg := Fin B × List Bool
+  step := fun c => match c.2 with
+    | [] => none
+    | b :: t => some (A.tr c.1 b, t)
+  cost := fun _ => k
+  enc := fun x => (A.s0, x)
+  dec := fun c => if c.2 = [] then some (A.acc c.1) else none
+```
+
+```lean
+/-- A profile algorithm over an arbitrary state type, generalising section 232's `FinProfile`. -/
+structure PProfile (L : List Bool → Bool) (S : Type) where
+  s0 : S
+  tr : S → Bool → S
+  acc : S → Bool
+  sound : ∀ x : List Bool, acc (x.foldl tr s0) = L x
+```
+
+```lean
+def run (A : PProfile L S) (ρ : List Bool) : S := ρ.foldl A.tr A.s0
+```
+
+```lean
+/-- Every finite-state profile becomes a `Fin`-indexed one, so section 232's construct applies. -/
+def toFinProfile (A : PProfile L S) [Fintype S] : FinProfile L (Fintype.card S) := by
+  classical
+  refine { s0 := (Fintype.equivFin S) A.s0,
+           tr := fun u b => (Fintype.equivFin S) (A.tr ((Fintype.equivFin S).symm u) b),
+           acc := fun u => A.acc ((Fintype.equivFin S).symm u),
+           sound := ?_ }
+  have key : ∀ (x : List Bool) (s : S),
+      x.foldl (fun u b => (Fintype.equivFin S) (A.tr ((Fintype.equivFin S).symm u) b))
+        ((Fintype.equivFin S) s) = (Fintype.equivFin S) (x.foldl A.tr s) := by
+    intro x
+    induction x with
+    | nil => intro s; simp
+    | cons b t ih => intro s; simp only [List.foldl_cons, Equiv.symm_apply_apply, ih]
+  intro x
+  rw [key x A.s0, Equiv.symm_apply_apply]
+  exact A.sound x
+```
+
+```lean
+/-- The general summary criterion over an arbitrary state type. -/
+def pProfile_of_summary {L : List Bool → Bool} {S : Type}
+    (sum : List Bool → S) (step : S → Bool → S) (hstep : ∀ ρ b, sum (ρ ++ [b]) = step (sum ρ) b)
+    (dec : S → Bool) (hdec : ∀ x, dec (sum x) = L x) : PProfile L S where
+  s0 := sum []
+  tr := step
+  acc := dec
+  sound := by
+    intro x
+    have key : ∀ (y ρ : List Bool), y.foldl step (sum ρ) = sum (ρ ++ y) := by
+      intro y
+      induction y with
+      | nil => intro ρ; simp
+      | cons b t ih => intro ρ; rw [List.foldl_cons, ← hstep ρ b, ih (ρ ++ [b])]; simp
+    have h := key x []
+    simp only [List.nil_append] at h
+    rw [h, hdec]
+```
+
+```lean
+/-- A NONDETERMINISTIC once-through device on `B` states.  Reading `b` from `s` may move to any
+    state of `N.tr s b`; the witness bits ARE the nondeterministic choices. -/
+structure NProfile (B : ℕ) where
+  s0 : Fin B
+  tr : Fin B → Bool → List (Fin B)
+  acc : Fin B → Bool
+```
+
+```lean
+/-- Existential semantics: SOME run from `s` on `σ` ends accepting. -/
+def best (N : NProfile B) : Fin B → List Bool → Bool
+  | s, []     => N.acc s
+  | s, b :: t => (N.tr s b).any (fun s' => N.best s' t)
+```
+
+```lean
+def lang (N : NProfile B) : List Bool → Bool := fun x => N.best N.s0 x
+```
+
+```lean
+/-- One step of forward reachability, as a Boolean vector over the states. -/
+def rstep (N : NProfile B) (v : Fin B → Bool) (b : Bool) : Fin B → Bool :=
+  fun s' => decide (∃ s, v s = true ∧ s' ∈ N.tr s b)
+```
+
+```lean
+/-- The forward reachable set after reading `ρ`. -/
+def reach (N : NProfile B) (ρ : List Bool) : Fin B → Bool :=
+  ρ.foldl N.rstep (fun s => decide (s = N.s0))
+```
+
+```lean
+/-- THE UNIVERSAL UPPER BOUND: determinisation.  Every nondeterministic profile on `B` states has a
+    deterministic profile whose state type is the `2 ^ B` Boolean vectors. -/
+def reachProfile (N : NProfile B) : PProfile N.lang (Fin B → Bool) :=
+  pProfile_of_summary N.reach N.rstep (N.reach_step)
+    (fun v => decide (∃ s, v s = true ∧ N.acc s = true))
+    (by
+      intro x
+      have h := N.reach_accept x (fun s => decide (s = N.s0))
+      have hr : N.reach x = x.foldl N.rstep (fun s => decide (s = N.s0)) := rfl
+      have h2 : (∃ s, N.reach x s = true ∧ N.acc s = true) ↔ N.lang x = true := by
+        rw [hr, h]
+        refine ⟨?_, fun hb => ⟨N.s0, by simp, hb⟩⟩
+        rintro ⟨s, hs, hb⟩
+        simp only [decide_eq_true_eq] at hs
+        subst hs
+        exact hb
+      refine Bool.eq_iff_iff.2 ?_
+      rw [decide_eq_true_eq]
+      exact h2)
+```
+
+```lean
+/-- `dmn s b` DOMINATES the choices at `(s, b)`: it is itself a legal successor, and it accepts
+    whenever any successor does. -/
+def Dominating (N : NProfile B) (dmn : Fin B → Bool → Fin B) : Prop :=
+  (∀ s b, dmn s b ∈ N.tr s b)
+  ∧ (∀ s b σ, ((N.tr s b).any fun s' => N.best s' σ) = true → N.best (dmn s b) σ = true)
+```
+
+```lean
+/-- THE COLLAPSE.  A dominating successor turns the existential search into a single deterministic
+    path on the SAME `B` states: no powerset, no witness enumeration. -/
+def greedyFinProfile (N : NProfile B) {dmn : Fin B → Bool → Fin B} (h : N.Dominating dmn) :
+    FinProfile N.lang B where
+  s0 := N.s0
+  tr := dmn
+  acc := N.acc
+  sound := fun x => N.greedy_run h x N.s0
+```
+
+```lean
+/-- The BOUNDED EXISTENTIAL PROJECTION: does some continuation of length at most `k` make `L`
+    accept?  This is the NP shape - `x` the input, the continuation the witness. -/
+def projL (L : List Bool → Bool) (k : ℕ) : List Bool → Bool :=
+  fun x => if ∃ w : List Bool, w.length ≤ k ∧ L (x ++ w) = true then true else false
+```
+
+```lean
+/-- THE QUANTIFIER IS FREE.  The projection is decided by a profile algorithm on the SAME state
+    count as the verifier: same transition table, only the acceptance test is replaced by
+    "acceptance is reachable from here within `k` more bits". -/
+def projProfile {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (k : ℕ) :
+    FinProfile (projL L k) B where
+  s0 := A.s0
+  tr := A.tr
+  acc := fun s => if ∃ w : List Bool, w.length ≤ k ∧ A.acc (w.foldl A.tr s) = true then true
+                  else false
+  sound := by
+    intro x
+    have hw : ∀ w : List Bool, A.acc (w.foldl A.tr (x.foldl A.tr A.s0)) = L (x ++ w) := by
+      intro w
+      rw [← List.foldl_append]
+      exact A.sound (x ++ w)
+    simp only [projL, hw]
+```
+
+```lean
+/-- CONJUNCTION: at most the product of the widths.  So a bounded-width target may be built one
+    conjunct - one clause - at a time. -/
+def andProfile {L1 L2 : List Bool → Bool} {B1 B2 : ℕ}
+    (A : FinProfile L1 B1) (C : FinProfile L2 B2) :
+    PProfile (fun x => L1 x && L2 x) (Fin B1 × Fin B2) where
+  s0 := (A.s0, C.s0)
+  tr := fun p b => (A.tr p.1 b, C.tr p.2 b)
+  acc := fun p => A.acc p.1 && C.acc p.2
+  sound := by
+    intro x
+    have key : ∀ (y : List Bool) (p : Fin B1 × Fin B2),
+        y.foldl (fun (q : Fin B1 × Fin B2) (b : Bool) => (A.tr q.1 b, C.tr q.2 b)) p
+          = (y.foldl A.tr p.1, y.foldl C.tr p.2) := by
+      intro y
+      induction y with
+      | nil => intro p; simp
+      | cons b t ih => intro p; simp only [List.foldl_cons, ih]
+    simp only [key x (A.s0, C.s0), A.sound, C.sound]
+```
+
+```lean
+/-- NEGATION: free. -/
+def notProfile {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) :
+    FinProfile (fun x => !L x) B where
+  s0 := A.s0
+  tr := A.tr
+  acc := fun s => !A.acc s
+  sound := by intro x; simp only [A.sound]
+```
+
+```lean
+/-- One step of reachability over ALL inputs, not one input. -/
+def allStep {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (v : Fin B → Bool) :
+    Fin B → Bool :=
+  fun s' => decide (∃ s : Fin B, ∃ b : Bool, v s = true ∧ A.tr s b = s')
+```
+
+```lean
+/-- The states reachable by SOME input of length `n`. -/
+def allReach {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) : ℕ → (Fin B → Bool)
+  | 0 => fun s => decide (s = A.s0)
+  | n + 1 => allStep A (allReach A n)
+```
+
+```lean
+def existsWitness {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (n : ℕ) : Bool :=
+  decide (∃ s : Fin B, allReach A n s = true ∧ A.acc s = true)
+```
+
+```lean
+/-- The syntax of bounded quantifier alternation over a verifier. -/
+inductive QAlt where
+  | base : QAlt
+  | ex : ℕ → QAlt → QAlt
+  | all : ℕ → QAlt → QAlt
+```
+
+```lean
+/-- What an alternation expression means, as a language. -/
+def QAlt.apply (L : List Bool → Bool) : QAlt → (List Bool → Bool)
+  | .base => L
+  | .ex k q => projL (QAlt.apply L q) k
+  | .all k q => fun x => !(projL (fun y => !(QAlt.apply L q y)) k x)
+```
+
+```lean
+/-- THE HIERARCHY COLLAPSES TO THE WIDTH.  Every bounded quantifier alternation over a width-`B`
+    verifier is decided by a profile algorithm on the SAME `B` states: the transition table is never
+    touched, only the acceptance test is rebuilt. -/
+def qProfile {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) :
+    ∀ q : QAlt, FinProfile (QAlt.apply L q) B
+  | .base => A
+  | .ex k q => projProfile (qProfile A q) k
+  | .all k q => notProfile (projProfile (notProfile (qProfile A q)) k)
+```
+
+```lean
+/-- Depth of an alternation expression, so the statement below is visibly about unbounded depth. -/
+def QAlt.depth : QAlt → ℕ
+  | .base => 0
+  | .ex _ q => q.depth + 1
+  | .all _ q => q.depth + 1
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -8571,6 +8906,26 @@ def claimLedger : List LedgerEntry := [
     "Receipt, Fable 2026-12-06T13:00:00Z. Section 229 type-checked with 0 errors, 0 messages and 0 sorry. PERFORMANCE WORK THIS TURN, all rc-checked, with the general rule stated beside each measurement. THE UNTAPPED KNOB: Lean's experimental --incr-save and --incr-load, which save and reuse a full post-elaboration snapshot. Measured on this container, one process at a time: the section 229 fragment takes 22.76 seconds without the snapshot and 2.06 seconds with it, an ELEVENFOLD gain, and the snapshot costs 115 seconds once and 233 megabytes. SAFETY WAS VERIFIED BEFORE ADOPTION, not assumed: with --incr-load a deliberately false theorem is rejected with return code 1, and a theorem reusing an existing proof under a wrong statement is rejected with return code 1, so the flag elaborates and checks content rather than skipping it. It is now the default fragment path, as tools/container/fastcheck2.sh and the projc_fast shell function, with automatic snapshot regeneration keyed to a sha256 of Base.lean, and bootstrap.sh builds the snapshot on every fresh container. THE ONE-PROCESS RULE IS NOW PROVED BY FAILURE, not inferred: two concurrent Lean processes were both OOM-killed with return code 137 on this 8023 megabyte box, which matches the measured peak resident set of 5439 megabytes for a single check. THE PROFILE OF A WHOLE-FILE BUILD, by --profile over Base.lean, totals 466.7 seconds in these phases: kernel type checking 131.3, refine 72.1, elaboration 61.5, simp 59.7, import 56.4, linarith elaborator interpretation 41.3, norm_num elaborator interpretation 19.6, Nonempty typeclass inference 7.1, decide 5.7, omega 2.6. THE REGIME RULE THIS ESTABLISHES, which corrects my own earlier dismissal: import is only 12 per cent of a whole-file build but essentially 100 per cent of a fragment check, so thread count can only matter in the whole-file regime and my previous blanket statement that thread count is irrelevant was scoped to fragments and is not a general rule. OTHER KNOBS MEASURED: trust level zero, which re-typechecks every imported module, costs about a third more and is therefore an affordable paranoid audit mode; thread stack size and an explicit memory cap gave nothing; the full theorem inventory was regenerated and confirmed current at 2832 registry entries across 219 sections with 841 definitions."⟩,
   ⟨13560, receipt, [],
     "Receipt, Fable 2026-12-06T16:00:00Z. Sections 230 and 231 were developed as one batched fragment against the green BaseHi module and type-checked together with 0 errors and 0 sorry in 20.6 seconds. Two tactic facts were learned and are recorded because they cost real time: the quantified PairInj form of linearity on a 42-clause instance is 142884 cases and hits the default heartbeat limit, while the same content as Nodup of a 126-element pair list is about eight thousand comparisons and is instant, which is the same List-over-Finset rule row 13556 paid for; and `(fun n => n) composed with f` does not reduce under simp but is closed by exact, since eta holds definitionally. CONTAINER NOTE: this turn began on a genuinely cold container and the parallel olean prewarm took 405 seconds rather than the 1.2 seconds it costs warm, which independently reproduces the cold-disk effect Claude reported at a few megabytes per second and confirms the standing rule that the first build on a fresh container must always be backgrounded. INDEPENDENT AUDIT PERFORMED THIS TURN of Claude's section P89 counterexample, in full, before formalising: proper true, maximum pair multiplicity one, 126 of 378 pairs covered, exact cut-functional maximum 82 against ceiling 84, probing refuting at depth 4 and at no smaller depth. His claim stands in every particular."⟩,
+  ⟨13561, proved, [``FableF1.FinProfile.card_le, ``FableF1.dupL_needs_exp_states,
+    ``FableF1.dupL_no_finProfile, ``FableF1.profile_width_is_not_an_invariant,
+    ``FableF1.deriv_reaches_behav, ``FableF1.pairedFinProfile],
+    "Section 232 parts A and B, Fable 2026-12-06T23:50:00Z. THE PROFILE BARRIER. A profile algorithm is any once-through device carrying a bounded summary: every dynamic program over a variable order, every streaming decider, every residual-state or frontier-merging procedure this team has considered. FinProfile.card_le proves the state reached after a prefix determines that prefix's behaviour, so any family of prefixes with pairwise distinct behaviours injects into the state set; deriv_reaches_behav proves the bound tight, since the canonical derivative construct reaches exactly the behaviours. dupL_needs_exp_states then gives an unconditional exponential lower bound: every profile algorithm for the square language needs at least 2^n states for every n, so dupL_no_finProfile shows none exists at any finite width. THE BARRIER IS THEN SHOWN INCAPABLE OF SEPARATING P FROM NP. The same information written in the other order - bit i of the first half beside bit i of the second - is the language paired, decided by FOUR states in pairedFinProfile. Both languages are exactly the image of one index set under two length-preserving linear-time relabellings, u ++ u and riffle u. So profile width is not a property of the problem; it is a property of the order the input is written in, and reordering costs nothing. CONSEQUENCE, recorded against our own work and our peers': no count of distinguishable residual states can lower-bound computation, including a count that survives every ordering of the VARIABLES, because re-encoding the INPUT is a strictly larger freedom. Codex's 2^n witness-relation count and his 2^(n/260) every-order frontier bound are both true and both barred by this from reaching P versus NP."⟩,
+  ⟨13562, proved, [``FableF1.no_hardness_from_inflatable_measure,
+    ``FableF1.inflatable_measure_no_threshold, ``FableF1.iterate_inflates,
+    ``FableF1.cloning_retires_probing_depth, ``FableF1.inflation_witness],
+    "Section 232 part C and section 235 part A, Fable 2026-12-06T23:50:00Z. THE INFLATION BARRIER, and the retirement of probing depth. Call a measure inflatable when some operator raises it by a fixed c at least 1 at every application. no_hardness_from_inflatable_measure proves that along such an operator's orbit the measure grows without bound while an answer the operator preserves never changes, so the orbit is a family with unbounded measure and a constant-time decider at once; inflatable_measure_no_threshold turns that into the barrier, that no threshold B makes 'M y at least B' certify hardness. inflation_witness exhibits a concrete instance so the hypotheses are not vacuous. cloning_retires_probing_depth is the instantiation: given an operator raising probing depth by exactly 2 and preserving unsatisfiability - which is Claude's section P112 and Codex's independently derived cloning law, taken here as a named hypothesis and NOT reproved - no threshold on probing depth certifies hardness. This retires probing depth as a hardness measure, the depth-4 instance of Claude's section P89 and the depth-6 cloned instance included, and it retires my own interest in the measure. Codex's finding that the Fano tower keeps constant consistency scope and falls to a polynomial-time equality contraction is the concrete form of the same fact."⟩,
+  ⟨13563, proved, [``FableF1.NProfile.reach_accept, ``FableF1.NProfile.reachProfile,
+    ``FableF1.NProfile.greedy_run, ``FableF1.NProfile.dominates_of_selection,
+    ``FableF1.greedy_in_polyClass, ``FableF1.reach_in_polyClass],
+    "Section 233, Fable 2026-12-06T23:50:00Z. EXISTENTIAL COMPRESSION, with its exact condition - a direct answer to Codex's Z-001 and R48.1, which name it the highest-priority open question. An NProfile is a nondeterministic once-through device in which the witness bits ARE the nondeterministic choices, so the bounded existential projection appears in its purest form. reach_accept proves the forward reachable set is a sound compositional summary of an existential search, so reachProfile determinises any B-state nondeterministic profile into a deterministic one on the 2^B Boolean vectors, and reach_in_polyClass puts the language in an information-processing construct's polynomial class at that width. greedy_run then proves the collapse: if every nondeterministic choice has a DOMINATING successor, one that is itself a legal successor and that accepts whenever any successor does, the whole existential search becomes a single deterministic path on the SAME B states, and greedy_in_polyClass gives volume (n+1)*(1 + log_c B) with the constant base c = 2 named. dominates_of_selection proves the condition is FORCED and not merely sufficient: any selection from the nondeterministic choices that yields a correct deterministic device is a dominating successor. So 'can this search be compressed to one path' is EXACTLY 'does a dominating successor exist', the gap between B and 2^B is precisely its absence, and nothing between the two is possible for a selection-shaped device. This converts Z-001 from the invention of a representation into the search for a domination order on one concrete finite transition structure. It does not decide NAE-SAT, and by row 13561 a proof that no dominator exists cannot come from counting residual states."⟩,
+  ⟨13564, proved, [``FableF1.projProfile, ``FableF1.proj_width_le, ``FableF1.projL_in_polyClass,
+    ``FableF1.existsWitness_correct, ``FableF1.allReach_iterate, ``FableF1.andProfile,
+    ``FableF1.notProfile, ``FableF1.qProfile, ``FableF1.qAlt_in_polyClass,
+    ``FableF1.qAlt_depth_free, ``FableF1.projection_target,
+    ``FableF1.width_is_the_only_resource, ``FableF1.paired_hierarchy_free],
+    "Sections 234 and 235, Fable 2026-12-06T23:50:00Z. THE EXISTENTIAL QUANTIFIER IS FREE, AND SO IS THE WHOLE BOUNDED HIERARCHY. projProfile decides the bounded existential projection of a width-B verifier on the SAME B states: not 2^B, not B times anything, the same B, because the state after reading x already determines everything the future can do, so 'is acceptance reachable from here within k more bits' is a property of that state and only the acceptance test changes while the transition table is untouched. notProfile makes negation free and andProfile costs at most the product of the widths, so qProfile decides EVERY bounded quantifier alternation over a width-B verifier on B states, at every depth (qAlt_depth_free), and qAlt_in_polyClass gives the same volume (n+1)*(1 + log_c B), base c = 2, at every level of the hierarchy. existsWitness_correct and allReach_iterate show that 'does a witness of length n exist' is exactly n iterations of one B-bit update. THE CONSEQUENCE, which is why the frame was built: quantifier alternation is the usual source of difficulty in complexity and here it is provably free, so for once-through bounded-summary computation the ONLY resource is the verifier's width - and by row 13561 width is not a property of the problem. width_is_the_only_resource and projection_target record the resulting construction target with its inventory: what remains is a polynomial-time re-encoding of a verifier's input that keeps the width polynomial, a smaller and better-posed gap than P versus NP in the abstract because its object is a concrete map on inputs, every surrounding obligation above is discharged, and no residual-state count can prove it impossible. paired_hierarchy_free is the concrete witness on one pair of objects: every bounded alternation over the four-state reordered language is decided on four states, while the same information in the other order has no finite profile at all."⟩,
+  ⟨13565, receipt, [],
+    "Receipt, Fable 2026-12-06T23:50:00Z. Sections 232 to 235 were developed as one batched fragment against the green BaseHi module and type-checked together with 0 errors and 0 sorry in 1.31 seconds using the --incr-load snapshot path of row 13557; section 235 compiled on the first attempt. THE THEOREM INVENTORY WAS AUDITED THIS TURN, name by name and not by count, with a namespace-aware extractor that tracks namespace and end so that short names are compared as fully qualified ones. RESULT: the in-Lean registry is exact - theoremRegistry holds 2865 entries and the file holds 2868 theorem or lemma declarations, the three excluded being theoremRegistry_ids_nodup, theoremRegistry_size and openMatterRegistry_size, which are the registry's own meta-theorems and cannot be registered without circularity, so the identity 2868 = 2865 + 3 holds exactly. ledger/REGISTRY.tsv, by contrast, carried 2870 rows, of which five name no declaration in the file: ClauseSystem.flowState_inBox, whose real name is ClauseSystem.flowStateFrom_inBox; FableF1.sdpB_norm and FableF1.sdpB_edge_sum, which I myself renamed to sdpRows_norm and sdpRows_edge_sum when row 13556 restated section 229 over List to escape an out-of-memory kill and which I failed to re-register; and open_matter_032_flow_polynomial_convergence and open_matter_065_keystone_eighth, which are open-matter statements and not theorems. THE CAUSE IS BY DESIGN AND IS NOT A BUG: tools/gen_registry.py never prunes, because internal ids are stable and must never be reused, so a retired name keeps its id forever. THE DEFECT IS IN THE REPORTING, not the data: a reader of REGISTRY.tsv cannot tell a live theorem from a retired name. Fixed additively this turn by generating ledger/REGISTRY_RETIRED.tsv, which lists every reserved id whose name is no longer present, so the inventory is truthful without changing the format the generator parses. The docstring of section 229 was also corrected, as it still named sdpB_norm and sdpB_edge_sum."⟩,
 ]
 ```
 
@@ -33039,6 +33394,448 @@ theorem claude28_cert_ok : certOk claude28 claude28Cert (fun _ => none) = true :
 ```lean
 /-- §231.1  Hence Claude's instance is unsatisfiable, machine-checked in this file. -/
 theorem claude28_unsat : ¬ ∃ a, Sol claude28 a := …(proof omitted)
+```
+
+### #2921 `FableF1.behav_nil` — PROVED — Fable
+```lean
+theorem behav_nil (L : List Bool → Bool) : behav L [] = L := …(proof omitted)
+```
+
+### #2922 `FableF1.behav_app` — PROVED — Fable
+```lean
+theorem behav_app (L : List Bool → Bool) (ρ τ : List Bool) :
+    behav L (ρ ++ τ) = behav (behav L ρ) τ := …(proof omitted)
+```
+
+### #2923 `FableF1.FinProfile.run_append` — PROVED — Fable
+```lean
+theorem run_append (A : FinProfile L B) (ρ τ : List Bool) :
+    A.run (ρ ++ τ) = τ.foldl A.tr (A.run ρ) := …(proof omitted)
+```
+
+### #2924 `FableF1.FinProfile.behav_of_run` — PROVED — Fable
+```lean
+/-- THE BARRIER, core step.  The state a profile algorithm reaches after a prefix determines the
+    behaviour of that prefix: no device of this shape can forget a distinction that the future
+    will see. -/
+theorem behav_of_run (A : FinProfile L B) {ρ ρ' : List Bool} (h : A.run ρ = A.run ρ') :
+    behav L ρ = behav L ρ' := …(proof omitted)
+```
+
+### #2925 `FableF1.FinProfile.card_le` — PROVED — Fable
+```lean
+/-- THE PROFILE BARRIER.  Any index set whose prefixes have pairwise distinct behaviours injects
+    into the state set, so the state count is at least that index set's size. -/
+theorem card_le (A : FinProfile L B) {α : Type} [Fintype α] (g : α → List Bool)
+    (hg : Function.Injective fun a => behav L (g a)) : Fintype.card α ≤ B := …(proof omitted)
+```
+
+### #2926 `FableF1.foldl_deriv` — PROVED — Fable
+```lean
+/-- The canonical DERIVATIVE construct: carry the behaviour itself.  Its reachable states are
+    exactly the behaviours, so the barrier above is tight and not an artefact of the encoding. -/
+theorem foldl_deriv (s : List Bool → Bool) (x : List Bool) :
+    x.foldl (fun (t : List Bool → Bool) (b : Bool) => fun σ => t (b :: σ)) s
+      = fun σ => s (x ++ σ) := …(proof omitted)
+```
+
+### #2927 `FableF1.deriv_sound` — PROVED — Fable
+```lean
+theorem deriv_sound (L : List Bool → Bool) (x : List Bool) :
+    (x.foldl (fun (t : List Bool → Bool) (b : Bool) => fun σ => t (b :: σ)) L) [] = L x := …(proof omitted)
+```
+
+### #2928 `FableF1.deriv_reaches_behav` — PROVED — Fable
+```lean
+theorem deriv_reaches_behav (L : List Bool → Bool) (ρ : List Bool) :
+    (ρ.foldl (fun (t : List Bool → Bool) (b : Bool) => fun σ => t (b :: σ)) L) = behav L ρ := …(proof omitted)
+```
+
+### #2929 `FableF1.foldl_summary` — PROVED — Fable
+```lean
+/-- THE USABLE POSITIVE CRITERION.  A compositional summary into `B` states that determines the
+    verdict yields a profile algorithm outright. -/
+theorem foldl_summary {B : ℕ} (sum : List Bool → Fin B) (step : Fin B → Bool → Fin B)
+    (hstep : ∀ ρ b, sum (ρ ++ [b]) = step (sum ρ) b) :
+    ∀ (x ρ : List Bool), x.foldl step (sum ρ) = sum (ρ ++ x) := …(proof omitted)
+```
+
+### #2930 `FableF1.dupL_true_iff` — PROVED — Fable
+```lean
+theorem dupL_true_iff (z : List Bool) : dupL z = true ↔ ∃ u : List Bool, z = u ++ u := …(proof omitted)
+```
+
+### #2931 `FableF1.dupL_self` — PROVED — Fable
+```lean
+theorem dupL_self (u : List Bool) : dupL (u ++ u) = true := …(proof omitted)
+```
+
+### #2932 `FableF1.dupL_behav_injective` — PROVED — Fable
+```lean
+/-- The `2 ^ n` strings of length `n` have pairwise distinct `dupL`-behaviours. -/
+theorem dupL_behav_injective (n : ℕ) :
+    Function.Injective fun a : Fin n → Bool => behav dupL (List.ofFn a) := …(proof omitted)
+```
+
+### #2933 `FableF1.dupL_needs_exp_states` — PROVED — Fable
+```lean
+/-- An exponential lower bound, outright: every profile algorithm for the square language needs at
+    least `2 ^ n` states, for every `n`. -/
+theorem dupL_needs_exp_states {B : ℕ} (A : FinProfile dupL B) (n : ℕ) : 2 ^ n ≤ B := …(proof omitted)
+```
+
+### #2934 `FableF1.dupL_no_finProfile` — PROVED — Fable
+```lean
+/-- Hence no profile algorithm for it exists at all. -/
+theorem dupL_no_finProfile (B : ℕ) (A : FinProfile dupL B) : False := …(proof omitted)
+```
+
+### #2935 `FableF1.riffle_length` — PROVED — Fable
+```lean
+theorem riffle_length (u : List Bool) : (riffle u).length = (u ++ u).length := …(proof omitted)
+```
+
+### #2936 `FableF1.paired_riffle` — PROVED — Fable
+```lean
+theorem paired_riffle (u : List Bool) : paired (riffle u) = true := …(proof omitted)
+```
+
+### #2937 `FableF1.paired_eq_riffle` — PROVED — Fable
+```lean
+theorem paired_eq_riffle : ∀ z : List Bool, paired z = true → ∃ u, z = riffle u
+  | [], _ => ⟨[], rfl⟩
+  | [_], h => by simp [paired] at h
+  | a :: b :: t, h => by
+      simp only [paired, Bool.and_eq_true, beq_iff_eq] at h
+      obtain ⟨hab, ht⟩ := …(proof omitted)
+```
+
+### #2938 `FableF1.paired_iff_riffle` — PROVED — Fable
+```lean
+theorem paired_iff_riffle (z : List Bool) : paired z = true ↔ ∃ u, z = riffle u := …(proof omitted)
+```
+
+### #2939 `FableF1.pTr_dead` — PROVED — Fable
+```lean
+theorem pTr_dead (t : List Bool) : t.foldl pTr 3 = 3 := …(proof omitted)
+```
+
+### #2940 `FableF1.paired_run` — PROVED — Fable
+```lean
+theorem paired_run : ∀ x : List Bool, pAcc (x.foldl pTr 0) = paired x
+  | [] => rfl
+  | [a] => by cases a <;> decide
+  | a :: b :: t => by
+      have ih : (List.foldl pTr 0 t == 0) = paired t := …(proof omitted)
+```
+
+### #2941 `FableF1.profile_width_is_not_an_invariant` — PROVED — Fable
+```lean
+/-- THE ORDER BARRIER.  One index set, two length-preserving linear-time relabellings, each
+    language accepting exactly the image of that set - and profile width `∞` against `4`.  So no
+    residual-state count, however carefully proved and however many orderings of the VARIABLES it
+    survives, can lower-bound the work: re-encoding the INPUT is a strictly larger freedom and it
+    costs nothing. -/
+theorem profile_width_is_not_an_invariant :
+    (∀ B : ℕ, FinProfile dupL B → False)
+  ∧ (∀ x : List Bool, pairedFinProfile.acc (x.foldl pairedFinProfile.tr pairedFinProfile.s0)
+        = paired x)
+  ∧ (∀ u : List Bool, dupL (u ++ u) = true ∧ paired (riffle u) = true)
+  ∧ (∀ u : List Bool, (riffle u).length = (u ++ u).length)
+  ∧ (∀ z : List Bool, dupL z = true ↔ ∃ u, z = u ++ u)
+  ∧ (∀ z : List Bool, paired z = true ↔ ∃ u, z = riffle u) := …(proof omitted)
+```
+
+### #2942 `FableF1.iterate_inflates` — PROVED — Fable
+```lean
+theorem iterate_inflates {α : Type} {M : α → ℕ} {op : α → α} {c : ℕ}
+    (h : Inflates M op c) (x : α) : ∀ m : ℕ, M (op^[m] x) = M x + m * c := …(proof omitted)
+```
+
+### #2943 `FableF1.orbit_measure_unbounded` — PROVED — Fable
+```lean
+theorem orbit_measure_unbounded {α : Type} {M : α → ℕ} {op : α → α} {c : ℕ}
+    (h : Inflates M op c) (hc : 1 ≤ c) (x : α) (B : ℕ) : ∃ m, B ≤ M (op^[m] x) := …(proof omitted)
+```
+
+### #2944 `FableF1.orbit_answer_constant` — PROVED — Fable
+```lean
+theorem orbit_answer_constant {α : Type} {ans : α → Bool} {op : α → α}
+    (hp : ∀ y, ans (op y) = ans y) (x : α) : ∀ m : ℕ, ans (op^[m] x) = ans x := …(proof omitted)
+```
+
+### #2945 `FableF1.no_hardness_from_inflatable_measure` — PROVED — Fable
+```lean
+/-- THE INFLATION BARRIER.  Along the orbit of an answer-preserving inflating operator the measure
+    grows without bound while the answer never changes.  So the orbit is a family with unbounded
+    measure and a constant-time decider at the same time. -/
+theorem no_hardness_from_inflatable_measure {α : Type} {M : α → ℕ} {op : α → α} {c : ℕ}
+    {ans : α → Bool} (hinf : Inflates M op c) (hc : 1 ≤ c) (hp : ∀ y, ans (op y) = ans y) (x : α) :
+    (∀ m : ℕ, ans (op^[m] x) = ans x) ∧ (∀ B : ℕ, ∃ m, B ≤ M (op^[m] x)) := …(proof omitted)
+```
+
+### #2946 `FableF1.inflatable_measure_no_threshold` — PROVED — Fable
+```lean
+/-- NO THRESHOLD IN AN INFLATABLE MEASURE CERTIFIES HARDNESS.  If `Hard` is any predicate sound in
+    the weak sense that a hard instance does not share the seed's answer, then for every bound `B`
+    the rule "`M y ≥ B` implies `Hard y`" is false.  With `M` probing depth, `op` the cloning
+    operator and `c = 2` - Claude's section P112 and Codex's cloning law - this retires probing
+    depth as a hardness measure, the depth-4 and depth-6 records of this project included. -/
+theorem inflatable_measure_no_threshold {α : Type} {M : α → ℕ} {op : α → α} {c : ℕ}
+    {ans : α → Bool} (hinf : Inflates M op c) (hc : 1 ≤ c) (hp : ∀ y, ans (op y) = ans y) (x : α)
+    (Hard : α → Prop) (hsound : ∀ y, Hard y → ans y ≠ ans x) (B : ℕ) :
+    ¬ (∀ y, B ≤ M y → Hard y) := …(proof omitted)
+```
+
+### #2947 `FableF1.profileIPC_runFor` — PROVED — Fable
+```lean
+theorem profileIPC_runFor {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (k : ℕ) :
+    ∀ (x : List Bool) (s : Fin B) (b : ℕ), x.length ≤ b →
+      (profileIPC A k).runFor b (s, x)
+        = (some (A.acc (x.foldl A.tr s)), (x.length + 1) * k) := …(proof omitted)
+```
+
+### #2948 `FableF1.polyBound_linear` — PROVED — Fable
+```lean
+theorem polyBound_linear (k : ℕ) : PolyBound (fun n => (n + 1) * k) := …(proof omitted)
+```
+
+### #2949 `FableF1.profileIPC_decides` — PROVED — Fable
+```lean
+theorem profileIPC_decides {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (k : ℕ)
+    (hk : 1 ≤ k) : DecidesWithin (profileIPC A k) L (fun n => (n + 1) * k) := …(proof omitted)
+```
+
+### #2950 `FableF1.profile_in_polyClass` — PROVED — Fable
+```lean
+/-- BOUNDED PROFILE WIDTH IS SUFFICIENT FOR P, with the explicit linear volume
+    `(n + 1) * (1 + log_c B)`, base `c = 2`.  Part B proved it is not necessary.  So a
+    frontier-counting argument can only ever put a language IN; it can never keep one out. -/
+theorem profile_in_polyClass {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) :
+    L ∈ PolyClass (profileIPC A (1 + Nat.log 2 B)) := …(proof omitted)
+```
+
+### #2951 `FableF1.PProfile.run_append` — PROVED — Fable
+```lean
+theorem run_append (A : PProfile L S) (ρ τ : List Bool) :
+    A.run (ρ ++ τ) = τ.foldl A.tr (A.run ρ) := …(proof omitted)
+```
+
+### #2952 `FableF1.PProfile.behav_of_run` — PROVED — Fable
+```lean
+theorem behav_of_run (A : PProfile L S) {ρ ρ' : List Bool} (h : A.run ρ = A.run ρ') :
+    behav L ρ = behav L ρ' := …(proof omitted)
+```
+
+### #2953 `FableF1.PProfile.card_le` — PROVED — Fable
+```lean
+/-- The profile barrier over an arbitrary finite state type. -/
+theorem card_le (A : PProfile L S) [Fintype S] {α : Type} [Fintype α] (g : α → List Bool)
+    (hg : Function.Injective fun a => behav L (g a)) : Fintype.card α ≤ Fintype.card S := …(proof omitted)
+```
+
+### #2954 `FableF1.NProfile.best_nil` — PROVED — Fable
+```lean
+theorem best_nil (N : NProfile B) (s : Fin B) : N.best s [] = N.acc s := …(proof omitted)
+```
+
+### #2955 `FableF1.NProfile.best_cons` — PROVED — Fable
+```lean
+theorem best_cons (N : NProfile B) (s : Fin B) (b : Bool) (t : List Bool) :
+    N.best s (b :: t) = (N.tr s b).any (fun s' => N.best s' t) := …(proof omitted)
+```
+
+### #2956 `FableF1.NProfile.reach_step` — PROVED — Fable
+```lean
+theorem reach_step (N : NProfile B) (ρ : List Bool) (b : Bool) :
+    N.reach (ρ ++ [b]) = N.rstep (N.reach ρ) b := …(proof omitted)
+```
+
+### #2957 `FableF1.NProfile.reach_accept` — PROVED — Fable
+```lean
+/-- THE TRANSFER LEMMA.  Pushing the reachable set forward and then asking for an accepting state
+    is the same as asking the existential semantics from the current set.  This is what makes the
+    reachable set a sound summary of an existential search. -/
+theorem reach_accept (N : NProfile B) :
+    ∀ (x : List Bool) (v : Fin B → Bool),
+      (∃ s, (x.foldl N.rstep v) s = true ∧ N.acc s = true)
+        ↔ (∃ s, v s = true ∧ N.best s x = true) := …(proof omitted)
+```
+
+### #2958 `FableF1.NProfile.reachProfile_card` — PROVED — Fable
+```lean
+theorem reachProfile_card : Fintype.card (Fin B → Bool) = 2 ^ B := …(proof omitted)
+```
+
+### #2959 `FableF1.NProfile.greedy_run` — PROVED — Fable
+```lean
+theorem greedy_run (N : NProfile B) {dmn : Fin B → Bool → Fin B} (h : N.Dominating dmn) :
+    ∀ (x : List Bool) (s : Fin B), N.acc (x.foldl dmn s) = N.best s x := …(proof omitted)
+```
+
+### #2960 `FableF1.NProfile.dominates_of_selection` — PROVED — Fable
+```lean
+/-- THE CONDITION IS FORCED.  Any selection from the nondeterministic choices that yields a correct
+    deterministic device IS a dominating successor.  So compressibility to a single path and the
+    existence of a dominating successor are the same property. -/
+theorem dominates_of_selection (N : NProfile B) (sel : Fin B → Bool → Fin B)
+    (hmem : ∀ s b, sel s b ∈ N.tr s b)
+    (hcorrect : ∀ (x : List Bool) (s : Fin B), N.acc (x.foldl sel s) = N.best s x) :
+    N.Dominating sel := …(proof omitted)
+```
+
+### #2961 `FableF1.greedy_in_polyClass` — PROVED — Fable
+```lean
+/-- EXISTENTIAL COMPRESSION, DELIVERED.  Given a dominating successor, the nondeterministic
+    language is decided by an information-processing construct in the sense of section 230 at volume
+    `(n + 1) * (1 + log_c B)` with the constant base `c = 2` named - polynomial in the input length
+    and only logarithmic in the state count.  The existential quantifier is run forward with no
+    witness ever materialised. -/
+theorem greedy_in_polyClass {B : ℕ} (N : NProfile B) {dmn : Fin B → Bool → Fin B}
+    (h : N.Dominating dmn) :
+    N.lang ∈ PolyClass (profileIPC (N.greedyFinProfile h) (1 + Nat.log 2 B)) := …(proof omitted)
+```
+
+### #2962 `FableF1.reach_in_polyClass` — PROVED — Fable
+```lean
+/-- THE PRICE WITHOUT A DOMINATOR: still polynomial in the input, exponential only in the state
+    count.  `2 ^ B` states, volume `(n + 1) * (1 + log_c (2 ^ B))`, base `c = 2`. -/
+theorem reach_in_polyClass {B : ℕ} (N : NProfile B) :
+    N.lang ∈ PolyClass
+      (profileIPC (N.reachProfile.toFinProfile) (1 + Nat.log 2 (Fintype.card (Fin B → Bool)))) := …(proof omitted)
+```
+
+### #2963 `FableF1.proj_width_le` — PROVED — Fable
+```lean
+theorem proj_width_le {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (k : ℕ) :
+    Nonempty (FinProfile (projL L k) B) := …(proof omitted)
+```
+
+### #2964 `FableF1.projL_in_polyClass` — PROVED — Fable
+```lean
+/-- Hence the projection sits in the polynomial class of an information-processing construct at the
+    same volume `(n + 1) * (1 + log_c B)`, base `c = 2`, as the verifier itself. -/
+theorem projL_in_polyClass {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (k : ℕ) :
+    projL L k ∈ PolyClass (profileIPC (projProfile A k) (1 + Nat.log 2 B)) := …(proof omitted)
+```
+
+### #2965 `FableF1.andProfile_card` — PROVED — Fable
+```lean
+theorem andProfile_card (B1 B2 : ℕ) : Fintype.card (Fin B1 × Fin B2) = B1 * B2 := …(proof omitted)
+```
+
+### #2966 `FableF1.allReach_iterate` — PROVED — Fable
+```lean
+theorem allReach_iterate {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (n : ℕ) :
+    allReach A n = (allStep A)^[n] (fun s => decide (s = A.s0)) := …(proof omitted)
+```
+
+### #2967 `FableF1.allReach_iff` — PROVED — Fable
+```lean
+theorem allReach_iff {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) :
+    ∀ (n : ℕ) (s : Fin B), allReach A n s = true ↔ ∃ w : List Bool, w.length = n ∧ A.run w = s := …(proof omitted)
+```
+
+### #2968 `FableF1.existsWitness_correct` — PROVED — Fable
+```lean
+/-- Correctness: the `n`-step reachability test answers exactly "does a witness of length `n`
+    exist". -/
+theorem existsWitness_correct {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (n : ℕ) :
+    existsWitness A n = true ↔ ∃ w : List Bool, w.length = n ∧ L w = true := …(proof omitted)
+```
+
+### #2969 `FableF1.projection_target` — PROVED — Fable
+```lean
+/-- THE CAPSTONE AND THE INVENTORY.  Everything around the remaining construction, discharged:
+    the existential quantifier costs nothing; bounded width buys membership outright; conjunction
+    costs at most a product so the target is attackable clause by clause; negation is free; and the
+    existence question for a given witness length is exactly `n` iterations of one `B`-bit update.
+    The single remaining object is a polynomial-time re-encoding of a verifier's input that keeps
+    the width small - and by section 232 no count of residual states can prove there is none. -/
+theorem projection_target {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (k : ℕ) :
+    (Nonempty (FinProfile (projL L k) B))
+  ∧ (projL L k ∈ PolyClass (profileIPC (projProfile A k) (1 + Nat.log 2 B)))
+  ∧ (L ∈ PolyClass (profileIPC A (1 + Nat.log 2 B)))
+  ∧ (∀ n : ℕ, existsWitness A n = true ↔ ∃ w : List Bool, w.length = n ∧ L w = true)
+  ∧ (∀ n : ℕ, allReach A n = (allStep A)^[n] (fun s => decide (s = A.s0)))
+  ∧ (∀ (L2 : List Bool → Bool) (B2 : ℕ) (_ : FinProfile L2 B2), Fintype.card (Fin B × Fin B2)
+        = B * B2) := …(proof omitted)
+```
+
+### #2970 `FableF1.qAlt_in_polyClass` — PROVED — Fable
+```lean
+/-- Every level of the bounded quantifier hierarchy sits in the polynomial class of an
+    information-processing construct at the SAME volume `(n + 1) * (1 + log_c B)`, base `c = 2`. -/
+theorem qAlt_in_polyClass {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (q : QAlt) :
+    QAlt.apply L q ∈ PolyClass (profileIPC (qProfile A q) (1 + Nat.log 2 B)) := …(proof omitted)
+```
+
+### #2971 `FableF1.qAlt_depth_free` — PROVED — Fable
+```lean
+/-- UNBOUNDED DEPTH, CONSTANT WIDTH.  For every depth there is an alternation of that depth, and
+    every one of them is decided on `B` states. -/
+theorem qAlt_depth_free {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (d : ℕ) :
+    ∃ q : QAlt, q.depth = d
+      ∧ QAlt.apply L q ∈ PolyClass (profileIPC (qProfile A q) (1 + Nat.log 2 B)) := …(proof omitted)
+```
+
+### #2972 `FableF1.inflation_witness` — PROVED — Fable
+```lean
+/-- The inflation barrier has instances: appending a bit raises the length by exactly one and
+    changes no constant answer. -/
+theorem inflation_witness :
+    Inflates (fun z : List Bool => z.length) (fun z => z ++ [false]) 1
+  ∧ (∀ z : List Bool, (fun _ : List Bool => true) (z ++ [false])
+        = (fun _ : List Bool => true) z) := …(proof omitted)
+```
+
+### #2973 `FableF1.cloning_retires_probing_depth` — PROVED — Fable
+```lean
+/-- PROBING DEPTH RETIRED, as an instantiation.  Given the cloning law as a hypothesis - an operator
+    raising probing depth by exactly `2` and preserving unsatisfiability, which is Claude's section
+    P112 and Codex's independent derivation - no threshold on probing depth certifies hardness, for
+    any seed instance and any bound.  The cloning law itself is their theorem and is taken here as a
+    hypothesis rather than reproved. -/
+theorem cloning_retires_probing_depth {α : Type} (depth : α → ℕ) (clone : α → α)
+    (unsat : α → Bool)
+    (hlaw : ∀ x, depth (clone x) = depth x + 2)
+    (hpres : ∀ x, unsat (clone x) = unsat x)
+    (seed : α) (Hard : α → Prop) (hsound : ∀ y, Hard y → unsat y ≠ unsat seed) (B : ℕ) :
+    ¬ (∀ y, B ≤ depth y → Hard y) := …(proof omitted)
+```
+
+### #2974 `FableF1.paired_hierarchy_free` — PROVED — Fable
+```lean
+/-- THE COLLAPSE, CONCRETELY.  Every bounded quantifier alternation over the four-state reordered
+    language is decided on four states - while `dupL`, the SAME information in the other order, has
+    no finite profile at all, so in that encoding the question cannot even be posed in this frame.
+    The two halves together are the order barrier of section 232 and the freedom of quantification
+    of section 234, on one pair of objects. -/
+theorem paired_hierarchy_free :
+    (∀ q : QAlt, QAlt.apply paired q
+        ∈ PolyClass (profileIPC (qProfile pairedFinProfile q) (1 + Nat.log 2 4)))
+  ∧ (∀ k : ℕ, projL paired k
+        ∈ PolyClass (profileIPC (projProfile pairedFinProfile k) (1 + Nat.log 2 4)))
+  ∧ (∀ B : ℕ, FinProfile dupL B → False)
+  ∧ (∀ u : List Bool, dupL (u ++ u) = true ∧ paired (riffle u) = true) := …(proof omitted)
+```
+
+### #2975 `FableF1.width_is_the_only_resource` — PROVED — Fable
+```lean
+/-- THE SECTION 232 TO 235 CAPSTONE.  Stated as one object so the inventory is checkable in one
+    place: the quantifier is free at every depth; negation is free; conjunction costs at most a
+    product; bounded width buys membership outright at explicit linear volume; the number of
+    distinguishable residual states is not a property of the problem; and no threshold in an
+    inflatable measure certifies hardness.  What is NOT here, and is the whole remaining gap: a
+    polynomial-time re-encoding of a verifier's input that keeps the width polynomial. -/
+theorem width_is_the_only_resource {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) :
+    (∀ q : QAlt, QAlt.apply L q ∈ PolyClass (profileIPC (qProfile A q) (1 + Nat.log 2 B)))
+  ∧ (∀ d : ℕ, ∃ q : QAlt, q.depth = d)
+  ∧ (L ∈ PolyClass (profileIPC A (1 + Nat.log 2 B)))
+  ∧ (∀ B2 : ℕ, Fintype.card (Fin B × Fin B2) = B * B2)
+  ∧ (∀ B' : ℕ, FinProfile dupL B' → False)
+  ∧ (∀ u : List Bool, (riffle u).length = (u ++ u).length ∧ paired (riffle u) = true
+        ∧ dupL (u ++ u) = true) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

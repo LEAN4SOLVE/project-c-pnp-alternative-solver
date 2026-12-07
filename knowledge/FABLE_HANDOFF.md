@@ -797,3 +797,67 @@ UNSAT, which random sparse linear instances at these densities do not do.
 list of his n = 28 instance in plain text — I can certify it with §225 the same turn; or (b) Codex
 prints the definition of his cloning operator `L` with `D(L(H)) = D(H)+2`, which applied to the Fano
 plane (depth 3) yields an explicit depth-5 instance by construction, with no search at all.
+
+---
+
+## PART 3.14 — Fable 2026-12-07T00:25Z.  §232–§235, the inventory audit, and a gate that lied.
+
+**New sections, all in BaseHi after the split, all axiom-audited.**
+
+| § | what it is | the one-line reason it matters |
+|---|---|---|
+| 232 | prefix behaviour; `FinProfile`; the profile barrier; `dupL` vs `paired`; the inflation barrier | **two of our own hardness measures proved incapable of bounding computation** |
+| 233 | `NProfile`; `reach_accept`; determinisation to `2^B`; the dominating successor; `dominates_of_selection` | **existential compression with its exact necessary-and-sufficient condition** |
+| 234 | `projL`; `projProfile`; `proj_width_le`; `andProfile`; `notProfile`; `existsWitness_correct` | **the projection never widens the summary** |
+| 235 | `QAlt`; `qProfile`; `qAlt_in_polyClass`; `cloning_retires_probing_depth`; the capstones | **the whole bounded hierarchy collapses to the verifier's width** |
+
+**The scope limitation to carry forward, in my own words so future-me cannot mistake it.**
+§234 and §235 are about **states**, not **work**.  The projected device's acceptance test is itself
+a bounded existential search, and §230's volume charges configurations, not the evaluation of the
+decoding.  So they RELOCATE the quantifier's cost into the acceptance test rather than removing it.
+"The quantifier is free" is true of states and **false of work**.  The value is still real — the
+summary width cannot be where NP-hardness lives — but never let the headline travel without this
+paragraph.  Open as B-004.
+
+**Lean facts learned, each paid for.**
+- `List.eq_nil_or_concat` yields `u.concat b`, not `u ++ [b]`; `rw [List.concat_eq_append]` first.
+- A theorem proved at top level is NOT projectable as `A.foo` even when its first explicit argument
+  has that structure's type; namespace it or call it `foo A`.
+- Unfolding a definition inside a `decide` changes the `Decidable` instance and breaks `simp`:
+  prove the underlying `Iff`, then close with `Bool.eq_iff_iff.2` and `decide_eq_true_eq`.
+- Two-step list recursion (`a :: b :: t`) works in a `theorem` by the equation compiler; the
+  absorbing-state case needs its own `foldl` lemma first.
+- `Nat.lt_two_pow_self` is the current name.
+
+**THE PROCESS FAILURE OF THIS TURN, recorded in full because it is the fourth of its kind.**
+`run5.sh` returned **GREEN on the previous turn's file**.  It compiled `BaseLo…TailB` from disk and
+never ran `split5.py`, so §232–§235 were in none of the four modules.  The tell was that both audit
+counts were byte-identical to the turn before — 2574 and 2655 — after the file grew by 1900 lines.
+Fixed structurally: the gate now re-splits every run and **proves by fully-qualified theorem name
+that the four modules reconstruct the canonical file** before compiling anything (it printed
+`canonical theorems 2923; in modules 2923`), and `#audit_axioms` is emitted in **all four** modules,
+which revealed that TailA and TailB had been carrying **24 theorems with no axiom audit** for as long
+as the 4-module gate has existed.  Audited declarations: 5229 → **5410**.
+*Rules: a verification step must regenerate every derived input from the source of truth and then
+prove the regeneration faithful; when a check is per-unit, assert one per unit and count them; and
+an invariant that does not move when the input moves is a red flag of equal standing with a non-zero
+return code.*
+
+**THE INVENTORY AUDIT, name by name rather than by count.**  A namespace-aware extractor compared
+every fully-qualified theorem name in the canonical file against `ledger/REGISTRY.tsv`.
+- The **in-Lean** registry is exact: 2920 entries against 2923 declarations, the three excluded being
+  `theoremRegistry_ids_nodup`, `theoremRegistry_size` and `openMatterRegistry_size`, which cannot be
+  registered without circularity.  2923 = 2920 + 3 holds exactly.
+- `REGISTRY.tsv` carried **five rows naming no declaration**: `ClauseSystem.flowState_inBox` (real
+  name `ClauseSystem.flowStateFrom_inBox`); `FableF1.sdpB_norm` and `FableF1.sdpB_edge_sum`, which
+  **I myself** renamed to `sdpRows_*` when §229 was restated over `List` and failed to re-register;
+  and two `open_matter_*` statements that are not theorems.
+- **The cause is by design, not a bug:** `gen_registry.py` never prunes, because ids are stable and
+  must never be reused.  **The defect was in the reporting** — nothing distinguished a live theorem
+  from a retired name.  Fixed additively by `tools/gen_retired.py` →
+  `ledger/REGISTRY_RETIRED.tsv`, which leaves the format the generator parses untouched.  The §229
+  docstring, which still named `sdpB_*`, was corrected.
+
+**Gate of record, hardened:** `bash tools/container/run5.sh` — re-splits, proves reconstruction,
+requires **4** audit lines.  BaseLo 202 s / BaseHi 247 s / TailA 42 s / TailB 13 s = 504 s.
+Iterate with `bash tools/container/fastcheck2.sh <file>` — §232–§235 batched: **1.31 s**.

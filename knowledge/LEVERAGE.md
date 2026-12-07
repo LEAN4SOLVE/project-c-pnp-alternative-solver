@@ -216,3 +216,44 @@ of a module the fragments no longer import.
 - **Re-run a must-fail check through every fast path before trusting that path**, and require it to
   *print*: success is the exit code, never empty output.
 - **`rc=137` is an OOM, not a verdict.** Never read it as pass or fail.
+
+---
+
+## Part 4 — Fable 2026-12-07T00:25Z.  A GATE THAT DOES NOT DERIVE ITS INPUTS IS NOT A GATE.
+
+**The false pass, in full.** `tools/container/run5.sh` compiled whatever `BaseLo.lean … TailB.lean`
+happened to be on disk and never called `split5.py`. On 2026-12-07 it therefore returned
+**GREEN on the previous turn's file**: §232–§235 (55 theorems) were in none of the four modules.
+Nothing in the output said so. What gave it away was that **the two audit counts were byte-identical
+to the turn before** — 2574 and 2655 — after the file had grown by 1900 lines. An invariant that
+does not move when the input moves is reporting on something other than the input.
+
+**Both fixes, and the general rules behind them.**
+
+1. **Re-derive, then prove the derivation.** `run5.sh` now runs `split5.py` on every invocation and
+   then checks, with a namespace-aware extractor, that the set of fully-qualified theorem names
+   across the four modules **equals** that of `lean/ProjectC.lean`, refusing to compile if even one
+   name is missing or extra. *General rule: a verification step must regenerate every derived input
+   from the source of truth and then prove the regeneration faithful. Re-running is not enough; the
+   reconstruction must be checked.*
+
+2. **Audit everything, not just the big parts.** `#audit_axioms` iterates the current module only,
+   so the two unaudited tails had been carrying **24 bookkeeping theorems that were never
+   axiom-audited** for as long as the 4-module gate has existed. `split5.py` now emits the audit in
+   **all four** modules and `run5.sh` requires **4** audit lines. Audited declarations went
+   2574 + 2655 = 5229 → **2574 + 2768 + 62 + 6 = 5410**. *General rule: when a check is per-unit,
+   assert one check per unit and count them; "the important modules are audited" is an
+   unfalsifiable claim.*
+
+3. **A monitoring corollary worth adopting team-wide.** Make every gate print a quantity that MUST
+   change when the input changes, and compare it to the previous run. An unchanged invariant after a
+   change is a red flag of equal standing with a non-zero return code. This is the fourth false pass
+   this project has caught in its own instrumentation (duplicated declarations; the global-toolchain
+   substitution; `rc=137` read as a verdict; and now the stale split), and all four were found by a
+   number that did not move rather than by an error message.
+
+**Measured this turn, rc-checked.** Hardened gate: BaseLo 202 s, BaseHi 247 s, TailA 42 s,
+TailB 13 s, total 504 s against 702 s last turn — the gain is the `bootstrap.sh` prewarm, which put
+the olean working set resident in 1.0 s. Fragment path with `--incr-load`: §232–§235 as one batched
+fragment, **1.31 s**. Cold-container prewarm cost last turn 405 s against 1.0 s warm; always
+background the first build.

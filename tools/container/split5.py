@@ -8,7 +8,8 @@ merely faster.
 
 THE AUDIT: `#audit_axioms` iterates `env.constants.map₂`, the CURRENT module's declarations only,
 so one audit at the end would silently skip the other module.  BaseLo defines the elaborator and
-audits itself; BaseHi imports BaseLo (elaborator already available) and audits itself.  BOTH lines
+audits itself; BaseHi imports BaseLo (elaborator already available) and audits itself; TailA and TailB audit themselves too, added 2026-12-07 after 24 bookkeeping theorems
+were found to be sitting in the unaudited tails.  ALL FOUR lines
 are required by run5.sh and their counts sum to the monolith's.
 
 THE CUT: structural depth tracking copied verbatim from fastcheck.sh, which gets three things right
@@ -60,8 +61,8 @@ hi_txt=("import BaseLo\nnoncomputable section\n"+"\n".join(pre)+"\n\n"
         +"\n".join(L[best:]).rstrip("\n")+"\n\n#audit_axioms\n\nend\n")
 open(D+"BaseLo.lean","w",encoding="utf-8").write(lo_txt)
 open(D+"BaseHi.lean","w",encoding="utf-8").write(hi_txt)
-open(D+"TailA.lean","w",encoding="utf-8").write("import BaseHi\n"+ledger.rstrip("\n")+"\n")
-open(D+"TailB.lean","w",encoding="utf-8").write("import TailA\n\n"+registry.lstrip("\n").rstrip("\n")+"\n")
+open(D+"TailA.lean","w",encoding="utf-8").write("import BaseHi\n"+ledger.rstrip("\n")+"\n\n#audit_axioms\n")
+open(D+"TailB.lean","w",encoding="utf-8").write("import TailA\n\n"+registry.lstrip("\n").rstrip("\n")+"\n\n#audit_axioms\n")
 for f in ("BaseLo","BaseHi","TailA","TailB"):
     print(f, sum(1 for _ in open(D+f+".lean",encoding="utf-8")), "lines")
 print(f"cut at prefix line {best+1} of {len(L)} ({100*best/len(L):.1f}%), {len(pre)} opens re-emitted")
