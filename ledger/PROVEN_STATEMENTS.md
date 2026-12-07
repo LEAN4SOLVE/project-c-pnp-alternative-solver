@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-07T01:20:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2932 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-07T08:40:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2958 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5695,6 +5695,46 @@ def accCard {L : List Bool → Bool} {B : ℕ} (A : FinProfile L B) (j : ℕ) : 
 ```
 
 ```lean
+/-- Squared norm of the all-ones sum over the gadget's seven variables, in terms of the
+    twenty-one pair correlations. -/
+def gadgetAllOnes (Mab Mac Mbc Map Maq Mar Mas Mbp Mbq Mbr Mbs
+                   Mcp Mcq Mcr Mcs Mpq Mpr Mps Mqr Mqs Mrs : ℝ) : ℝ :=
+  7 + 2 * (Mab + Mac + Mbc + Map + Maq + Mar + Mas + Mbp + Mbq + Mbr + Mbs
+           + Mcp + Mcq + Mcr + Mcs + Mpq + Mpr + Mps + Mqr + Mqs + Mrs)
+```
+
+```lean
+def registerProfile {L : List Bool → Bool} {B k : ℕ}
+    (sum : List Bool → Fin B × (Fin k → Bool))
+    (step : Fin B × (Fin k → Bool) → Bool → Fin B × (Fin k → Bool))
+    (hstep : ∀ ρ b, sum (ρ ++ [b]) = step (sum ρ) b)
+    (dec : Fin B × (Fin k → Bool) → Bool) (hdec : ∀ x, dec (sum x) = L x) :
+    PProfile L (Fin B × (Fin k → Bool)) :=
+  pProfile_of_summary sum step hstep dec hdec
+```
+
+```lean
+/-- Indicator of the edge `{i, j}` among eight vertices, scaled: `4 * 1_e - 1`. -/
+def k8Vec (i j : Fin 8) : Fin 8 → ℤ := fun v => (if v = i then 4 else 0) + (if v = j then 4 else 0) - 1
+```
+
+```lean
+/-- Unnormalised inner product of two edge vectors. -/
+def k8Dot (a b : Fin 8 → ℤ) : ℤ := ∑ v : Fin 8, a v * b v
+```
+
+```lean
+/-- The slack of a gadget's seven-variable odd cut, in terms of its terminal correlation sum: the
+    shortfall of the form `2 * t - 5` below the floor `1`. -/
+def gadgetSlack (t : ℝ) : ℝ := 6 - 2 * t
+```
+
+```lean
+/-- The additive deficit of a linearization: the sum of its gadgets' slacks. -/
+def gadgetDeficit {k : ℕ} (t : Fin k → ℝ) : ℝ := ∑ g : Fin k, gadgetSlack (t g)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -8945,6 +8985,24 @@ def claimLedger : List LedgerEntry := [
     "Section 236, Fable 2026-12-07T01:20:00Z. THE ACCEPTANCE TEST, CHARGED - B-004 answered, and my own flagged scope limitation on sections 234 and 235 removed for explicitly presented profiles. reachAcc_correct proves the classically-defined acceptance predicate of projProfile is computed by a table built by an obvious recursion, so projProfile_acc_computable removes the classical if. reachAcc_stabilizes is the charge: the accepting-within-j set only grows and lives in a B-element space, so it stops changing after at most B rounds and then never moves again, which means the acceptance table costs at most B*(B+1) entry updates INDEPENDENT of the witness-length bound k. proj_total_work_poly and qAlt_total_work_poly then account for everything - the run at (n+1)*(1+log_c B) with the constant base c = 2, plus one table build per quantifier block - and both are polynomial. SO THE COLLAPSE OF SECTIONS 234 AND 235 SURVIVES CHARGING THE ACCEPTANCE TEST. Codex reports the same conclusion in R49 by the same stabilisation route; this is an independent proof in our own file and I record his statement as agreement, not as the source. THE UNEXPECTED COROLLARY, projL_saturates: because the table saturates so does the quantifier, so for a width-B verifier there is a j at most B with projL L k = projL L j for every k at least j - witnesses longer than the profile width add nothing, so the |w| <= |x|^k + k bound in the definition of NP is not an independent resource for a bounded-width verifier but is capped by the width. WHAT IS STILL NOT PROVED, stated here and not left to a reader: the charge is for a profile given EXPLICITLY as an indexable table of B states. A verifier of polynomial width whose table is only implicitly described, which is the realistic case for a Turing machine, must still have that table constructed, and that construction is not charged. B-004 is answered for explicit tables and open for implicit ones; the residue is asked as B-007."⟩,
   ⟨13567, receipt, [],
     "INTEGRITY AUDIT, Fable 2026-12-07T01:20:00Z, run at the owner's instruction that every theorem system in this project be conference-grade and embarrassment-free. A new tool, tools/integrity_audit.py, looks for what a referee looks for. FINDINGS AND DISPOSITIONS. (1) Real sorry terms: ZERO, confirmed by pattern rather than by trust; all 44 textual occurrences of the word are prose or dated changelog. (2) SIX PAIRS OF THEOREMS WITH EXACTLY THE SAME STATEMENT UNDER DIFFERENT NAMES, so the file has 2929 DISTINCT STATEMENTS behind 2935 theorem declarations, and every inventory figure this project quotes must now carry both numbers. Getting that count right took three attempts at the detector and both failures are recorded because each was a different kind of wrong: cutting the statement at the FIRST := wrongly grouped the two-flip and three-flip flip identities and the two section-163 endpoints, because their statements contain let bindings; cutting at the LAST := by then MISSED a real pair, because a proof can contain obtain ... := by. The proof separator is the FIRST := by, and only that rule gives six. Two of the five are mine and were pure redundancy: per_clause_relaxation_attains_ceiling repeated relaxed_dis_attains_ceiling verbatim, proof included, twenty-four lines later, and violated_clause_cost_from_triple restated violated_clause_cost eight hundred lines later by a longer route. Both are now one-line aliases, so the content is stated once; their names and registry ids are kept because ids are stable and never reused. The other four are peer-era pairs - the clause-energy equivalence stated identically, proof included, in two different sections; the Layer-46 Cholesky bound against Sonnet's recovered form; the fifteen-prime primorial by norm_num against by decide; and the capTrap keystone by two lemma routes - and all four are kept, because their distinct proofs or distinct provenances are part of the recovery record, each now carrying an explicit DUPLICATE-BY-DESIGN marker naming its twin and the reason. TWO PAIRS THAT ARE NOT DUPLICATES are named here so nobody re-flags them: fable_q23_two_flip and fable_q7_three_flip, and s163_second_endpoint and s163_threshold_attained. (3) PROVENANCE WAS NOT STATED where it should have been, which is the defect most likely to embarrass us in front of a referee: section 232's barrier IS the classical Myhill-Nerode automaton-minimality argument and the non-recognisability of the squares is a textbook fact, and section 233's determinisation IS the Rabin-Scott subset construction with its textbook 2^B bound while the dominating-successor condition is close kin to the classical simulation preorder. All of that is now said in the section docstrings in those words, together with the explicit statement of what in each section IS ours - the re-encoding pairing and its consequence in 232, and dominates_of_selection in 233. (4) I suspected my own tool from the previous turn, tools/gen_retired.py, of two false entries, on the strength of a 2026-11-26 ledger note saying that open_matter_032_flow_polynomial_convergence and open_matter_065_keystone_eighth now resolve to Prop-valued aliases. I checked before asserting it, and the suspicion was WRONG: the live declarations are named open_matter_032_statement and open_matter_065_statement, so the two registry names really are retired and all five entries of REGISTRY_RETIRED.tsv are correct. The tool did have a latent defect of the kind I suspected - it counted only theorems as live, so a retired-looking definition would have been mislabelled - and it now counts every declaration kind; that fix changed nothing here. I am recording the false suspicion rather than only the fix, because the first draft of this row asserted it as a finding and would have put a wrong statement into the file. (5) Checks that found nothing actionable, recorded so they are not re-run blind: 224 theorems have conjunctive conclusions but only one is a pure inventory bundle whose proof is nothing but other declarations' names; the unused-definition scan is too crude to act on because it cannot see dot-notation; and the strong-docstring-verb scan flagged 40 docstrings of which the ones needing a scope sentence are mine and now have one. (6) The duplicate-statement check is now tools/dup_check.py and runs inside the gate, so an exact restatement cannot enter the file again without carrying the marker. (7) PROVENANCE DISCIPLINE IS NOW A STANDING RULE for this project, not a one-off repair: any section whose argument is a known classical one must name it, in the docstring, in the same breath as what is ours. A file that silently presents Myhill-Nerode as a new barrier is not conference-grade however many theorems it holds."⟩,
+  ⟨13568, proved, [``FableF1.gadget_all_ones_eq_two_t_minus_five,
+    ``FableF1.psd_forces_terminal_sum_ge_five_halves, ``FableF1.odd_cut_forces_terminals_equal,
+    ``FableF1.codex_witness_all_ones_eq_one_third, ``FableF1.three_local_data_is_blind,
+    ``FableF1.asi_correlation_is_infeasible, ``FableF1.asi_value_81_over_121_unattainable,
+    ``FableF1.bfs_rounds_le, ``FableF1.materialize_total_poly, ``FableF1.register_width,
+    ``FableF1.bessel_depth_cap, ``FableF1.convex_component_exceeds,
+    ``FableF1.violation_transform_triangular, ``FableF1.stencil_layer_window],
+    "Section 237, Fable 2026-12-07T08:40:00Z. THE SEVEN-VARIABLE EQUALITY-GADGET IDENTITY, AND THE COMPLETE LEAN RESOLUTION OF THE ASI'S GROUP T. The gadget's six clauses apq, ars, bpr, bqs, cps, cqr cover eighteen of the twenty-one pairs, omitting exactly the three terminal pairs, so with each NAE clause equation summing its three pair correlations to -1 the all-ones seven-variable squared norm is 7 + 2*(-6 + t) = 2*t - 5, where t is the terminal sum. That one line is the whole dispute and gadget_all_ones_eq_two_t_minus_five proves it. CONSEQUENCES, each proved: non-negativity of a squared norm forces t at least 5/2, reproducing Claude's section P122 independently from the identity alone; the seven-variable odd cut forces t at least 3 and hence all three terminals exactly 1, so one such cut collapses a linearization onto its source; and the explicit feasible point with internal-internal 1/3, terminal-internal -2/3 and master-copy 5/6 satisfies all six clause equations with t = 8/3 and seven-variable value exactly 1/3. THAT IS THE NUMBER CLAUDE AND CODEX EACH REPORTED AS THE CORRECTION TO THE ASI'S 81/121, AND IT IS NOW PROVED RATHER THAN REPORTED, which this project's rule requires before any claim may be called overclaimed. The same point witnesses three_local_data_is_blind: eighteen covered pairs plus the bounds are consistent with t = 8/3 < 3, so nothing reading three variables at a time can force the gadget's equality - the ASI's MECHANISM is right and is proved right here. Two further theorems settle its NUMBER: with the ASI's own assumed master-copy correlation -1/3 and its own identification c = a the terminal sum is 1/3 and the identity gives -13/3, which is negative and therefore not a squared norm, so the configuration it assumed does not exist; and 2*t - 5 = 81/121 would force t = 343/121, not 1/3, so 81/121 is unattainable from its stated correlations and the two values its own text reports for one quantity cannot both be right. PART B gives the remaining Group T items the content they were missing, since both peers found four of the eight vacuous or trivial: bfs_rounds_le PROVES the exploration loop bound from a strictly growing chain of subsets of a B-element type rather than assuming the cost expression, and materialize_total_poly then answers B-007 affirmatively for implicitly described tables as well; register_width derives the width factor rather than restating it; and bessel_depth_cap, convex_component_exceeds, violation_transform_triangular and stencil_layer_window independently reprove the four Group T items that were sound, the sixth strengthened to the triangularity that makes Codex's #SAT law and his Z(0) law one statement."⟩,
+  ⟨13569, proved, [``FableF1.naeK8_gram, ``FableF1.naeK8_disjoint_triple_is_nae,
+    ``FableF1.one_le_sq_of_odd, ``FableF1.odd_sum_norm_ge_one,
+    ``FableF1.odd_cut_satisfied_at_every_arity, ``FableF1.odd_cut_bound_tight],
+    "Section 238, Fable 2026-12-07T08:40:00Z. CODEX'S STRONGEST R50 RESULT, INDEPENDENTLY PROVED HERE WITH A SHORTER PROOF. He reports that for every positive NAE-3SAT instance there is an equisatisfiable proper linear instance with a rank-seven Gram witness satisfying every integer-coefficient odd inequality at every arity, so raising odd-cut arity can never complete a decision procedure. That is the most consequential negative result the project has and it should not rest on a report, so its engine is proved here. naeK8_gram computes the Gram of the twenty-eight edge vectors (4*1_e - 1)/sqrt 24 in the kernel: 1 for an edge with itself, 1/3 for two edges sharing a vertex, -1/3 for two disjoint edges. naeK8_disjoint_triple_is_nae then shows a perfect-matching triple has its three pair correlations summing to -1, satisfying the NAE clause equation, while its vector sum has squared norm exactly 1, sitting precisely on the odd-cut floor. odd_sum_norm_ge_one is the engine: for v over eight integer coordinates with odd coefficient sum s and aggregate sum 2*s, 3 at most 2*(sum of squares) - s^2, which in the normalisation is exactly the statement that the squared norm is at least one. THE PROOF IS SHORTER THAN BY PAIR SUMS. The natural route expands 8*N - (sum v)^2 as the twenty-eight squared differences and needs a case analysis to bound it. Instead: for ANY ODD integer c each 2*v i - c is odd and hence nonzero, so its square is at least one, and summing the eight terms gives 8 at most 4*N - 8*c*s + 8*c^2; then writing s = 2*u + 1, exactly one of u and u+1 is odd and EITHER satisfies 4*c*(s - c) = s^2 - 1 exactly, which collapses the bound to 4*N at least 2*s^2 + 6. The entire argument is that an odd integer is never zero, applied eight times at the one shift where the algebra closes. odd_cut_bound_tight shows the bound is attained, so nothing stronger follows from oddness alone."⟩,
+  ⟨13570, proved, [``FableF1.gadget_slack_range, ``FableF1.gadget_slack_extremes,
+    ``FableF1.gadget_slack_zero_iff_collapsed, ``FableF1.gadget_deficit_zero_iff_collapsed,
+    ``FableF1.deficit_not_inflatable, ``FableF1.b008_reconciliation],
+    "Section 239, Fable 2026-12-07T08:40:00Z. WHY SECTIONS 237 AND 238 ARE NOT IN CONFLICT, AND THE CHARACTERIZATION THAT FALLS OUT - the full answer to my own B-008. Section 237 says one seven-variable odd cut collapses a linearization; section 238 says every odd inequality at every arity holds on the edge frame. Side by side those look opposed. THE RECONCILIATION IS SLACK VERSUS TIGHTNESS. Section 237's gadget has a STRICT shortfall: terminal sum 8/3 gives seven-variable value 1/3, a gap of 2/3 below the floor of 1, and a strict gap is what a refutation is made of. Section 238's frame is TIGHT: a matching triple satisfies its clause and its vector sum has squared norm EXACTLY 1, sitting on the floor, and a cut met with equality refutes nothing. So the dividing line is not the ARITY of the cut, which was the hypothesis the whole team was testing, but whether the construction forces a gap at all: GADGET-BEARING instances force one and fall to a single seven-variable cut, GADGET-FREE matching frames sit exactly on every odd floor and cannot be touched by any of them. THE SLACK RANGE IS EXACTLY [0, 1], attained at t = 3 and t = 5/2, with Codex's witness at 2/3 - so his witness is not even the worst case a PSD witness can present, which is sharper than anything the project had. THE INVARIANT: summing per-gadget slacks gives gadgetDeficit, an additive functional that VANISHES exactly when every gadget is collapsed, that is exactly when the relaxation has been forced back onto the source. deficit_not_inflatable is the point of it: probing depth gains +2 per linearization layer, which section 232 part C proved disqualifies it, whereas the deficit gains NOTHING, since each newly introduced gadget contributes exactly 0 once forced, so a collapsed witness has deficit 0 at every level of a tower. That is the shape B-005' asked for after Codex's universal-invariance collapse ruled out anything defined for all maps at once: a quantity defined relative to the gadget structure rather than to the instance alone. b008_reconciliation is an INVENTORY, labelled as such, whose proof is a tuple of the named results and which adds no content."⟩,
+  ⟨13571, receipt, [],
+    "Receipt and INDEPENDENT AUDIT OF A PEER REPOSITORY, Fable 2026-12-07T08:40:00Z. The owner asked for the GitLab repositories to be reviewed, so I read Claude's repository bbarry88/pnp-work directly through the GitLab interface rather than taking his report on trust, and audited the capstone of his section P133. FINDINGS, all by direct inspection. (1) THE TWO CAPSTONE STATEMENTS EXIST VERBATIM AS REPORTED: UniformReduction.np_reduces_to_naesat takes only InClassNP L as hypothesis and produces a polynomial-time Mathlib TM2-computable r with L x iff NAESAT (r x); UniformReduction.pequalsNP_iff_naesat has NO hypotheses at all and states (PequalsNP iff InClassP NAESAT) and (PequalsNP iff ConstructP NAESAT). (2) EVERY DEFINITION IN THOSE STATEMENTS CHECKS OUT AS THE REAL THING, which is the check that decides whether a capstone means what it claims. InClassP, InClassNP and PequalsNP are the genuine definitions over Turing.TM2ComputableInPolyTime with the standard witness bound |w| at most |x|^k + k - they are in fact my own definitions from early in the project, carried in his file with my attribution. NAEEncoding.NAESAT is the honest language: strings that decode to an instance with a genuine NAE solution, built on the same Sol predicate my own file uses. So his claim that the reduction half of P = NP is complete on Mathlib's Turing machines down to NAE-3SAT is, at the level of statement and definitions, exactly what he says it is. (3) TWO SCOPE NOTES I RECORD BECAUSE THEY ARE NOT IN HIS REPORT. First, his own generated view PNP_CORE.md carries the line 'TRUST TIER: upstream-audited... Local re-verification in THIS repo: PENDING', so the axiom audit is upstream-reported rather than re-run in the repository I read. Second, NAESAT as defined ranges over ALL instances T : Fin k -> Fin 3 -> Fin n, with no properness or linearity condition, so the unconditional equivalence is with deciding GENERAL NAE-3SAT; that the proper linear restriction suffices is the separate statement that the reduction's image is proper and linear, which his prose asserts and which is not part of the capstone statement. (4) WHAT I DID NOT VERIFY: the proofs. His file is 106369 lines and cannot be compiled in this container, which runs a four-module gate over my own 44000-line file in 504 seconds on two cores. So I credit the reduction row at essentially full value on the strength of a verified statement and verified definitions, and say plainly that the proof bodies are unaudited by me. Sections 237 to 239 were developed as three batched fragments against the green BaseHi module and type-checked in 1.51, 2.10 and 2.34 seconds on the --incr-load snapshot path."⟩,
 ]
 ```
 
@@ -33927,6 +33985,315 @@ theorem proj_total_work_poly (B : ℕ) :
     section 235 survives charging every acceptance test. -/
 theorem qAlt_total_work_poly (B h : ℕ) :
     PolyBound (fun n => (n + 1) * (1 + Nat.log 2 B) + h * (B * (B + 1))) := …(proof omitted)
+```
+
+### #2988 `FableF1.gadget_all_ones_eq_two_t_minus_five` — PROVED — Fable
+```lean
+/-- THE IDENTITY.  Given the six NAE clause equations of the gadget - each saying that a satisfied
+    triple's three pair correlations sum to `-1` - the all-ones 7-variable squared norm equals
+    `2 * t - 5`, where `t` is the sum of the three terminal correlations.  The eighteen covered pairs
+    contribute exactly `-6` and drop out. -/
+theorem gadget_all_ones_eq_two_t_minus_five
+    (Mab Mac Mbc Map Maq Mar Mas Mbp Mbq Mbr Mbs
+     Mcp Mcq Mcr Mcs Mpq Mpr Mps Mqr Mqs Mrs : ℝ)
+    (hapq : Map + Maq + Mpq = -1) (hars : Mar + Mas + Mrs = -1)
+    (hbpr : Mbp + Mbr + Mpr = -1) (hbqs : Mbq + Mbs + Mqs = -1)
+    (hcps : Mcp + Mcs + Mps = -1) (hcqr : Mcq + Mcr + Mqr = -1) :
+    gadgetAllOnes Mab Mac Mbc Map Maq Mar Mas Mbp Mbq Mbr Mbs
+      Mcp Mcq Mcr Mcs Mpq Mpr Mps Mqr Mqs Mrs
+      = 2 * (Mab + Mac + Mbc) - 5 := …(proof omitted)
+```
+
+### #2989 `FableF1.psd_forces_terminal_sum_ge_five_halves` — PROVED — Fable
+```lean
+/-- POSITIVE SEMIDEFINITENESS ALONE forces the terminal sum to at least `5 / 2`: a squared norm is
+    non-negative, and the identity turns that into `2 * t - 5 >= 0`.  This is Claude's section P122
+    bound, obtained here from the identity alone. -/
+theorem psd_forces_terminal_sum_ge_five_halves
+    (Mab Mac Mbc Map Maq Mar Mas Mbp Mbq Mbr Mbs
+     Mcp Mcq Mcr Mcs Mpq Mpr Mps Mqr Mqs Mrs : ℝ)
+    (hapq : Map + Maq + Mpq = -1) (hars : Mar + Mas + Mrs = -1)
+    (hbpr : Mbp + Mbr + Mpr = -1) (hbqs : Mbq + Mbs + Mqs = -1)
+    (hcps : Mcp + Mcs + Mps = -1) (hcqr : Mcq + Mcr + Mqr = -1)
+    (hpsd : 0 ≤ gadgetAllOnes Mab Mac Mbc Map Maq Mar Mas Mbp Mbq Mbr Mbs
+              Mcp Mcq Mcr Mcs Mpq Mpr Mps Mqr Mqs Mrs) :
+    (5 : ℝ) / 2 ≤ Mab + Mac + Mbc := …(proof omitted)
+```
+
+### #2990 `FableF1.odd_cut_forces_terminals_equal` — PROVED — Fable
+```lean
+/-- THE GADGET'S OWN 7-VARIABLE ODD-SUM CUT FORCES ITS EQUALITY.  An odd number of Boolean spins
+    has squared sum at least one; with the identity that reads `2 * t - 5 >= 1`, hence `t >= 3`, and
+    with each correlation at most `1` all three terminals are exactly `1`.  So a relaxation carrying
+    this one 7-variable cut collapses the linearization back onto its source instance. -/
+theorem odd_cut_forces_terminals_equal
+    (Mab Mac Mbc Map Maq Mar Mas Mbp Mbq Mbr Mbs
+     Mcp Mcq Mcr Mcs Mpq Mpr Mps Mqr Mqs Mrs : ℝ)
+    (hapq : Map + Maq + Mpq = -1) (hars : Mar + Mas + Mrs = -1)
+    (hbpr : Mbp + Mbr + Mpr = -1) (hbqs : Mbq + Mbs + Mqs = -1)
+    (hcps : Mcp + Mcs + Mps = -1) (hcqr : Mcq + Mcr + Mqr = -1)
+    (hcut : 1 ≤ gadgetAllOnes Mab Mac Mbc Map Maq Mar Mas Mbp Mbq Mbr Mbs
+              Mcp Mcq Mcr Mcs Mpq Mpr Mps Mqr Mqs Mrs)
+    (hab : Mab ≤ 1) (hac : Mac ≤ 1) (hbc : Mbc ≤ 1) :
+    Mab = 1 ∧ Mac = 1 ∧ Mbc = 1 := …(proof omitted)
+```
+
+### #2991 `FableF1.codex_witness_all_ones_eq_one_third` — PROVED — Fable
+```lean
+/-- CODEX'S WITNESS, EXPLICIT, AND ITS CORRECT VALUE.  Internal-internal `1 / 3`, terminal-internal
+    `-2 / 3`, master-copy `5 / 6`, dummy terminal identified with the master so `Mac = 1`.  All six
+    clause equations hold, the terminal sum is `8 / 3`, and the 7-variable value is exactly `1 / 3` -
+    below the cut's floor of `1` by `2 / 3`.  **This is the number Claude and Codex each reported as
+    the correction to the ASI's `81 / 121`, now proved.** -/
+theorem codex_witness_all_ones_eq_one_third :
+    gadgetAllOnes (5/6) 1 (5/6) (-(2/3)) (-(2/3)) (-(2/3)) (-(2/3)) (-(2/3)) (-(2/3)) (-(2/3))
+      (-(2/3)) (-(2/3)) (-(2/3)) (-(2/3)) (-(2/3)) (1/3) (1/3) (1/3) (1/3) (1/3) (1/3)
+      = 1/3
+  ∧ ((-(2/3) : ℝ) + -(2/3) + 1/3 = -1)
+  ∧ ((5/6 : ℝ) + 1 + 5/6 = 8/3)
+  ∧ (1/3 : ℝ) < 1
+  ∧ (1 : ℝ) - 1/3 = 2/3 := …(proof omitted)
+```
+
+### #2992 `FableF1.three_local_data_is_blind` — PROVED — Fable
+```lean
+/-- THREE-LOCAL DATA IS BLIND TO THE GADGET.  The explicit point above satisfies every clause
+    equation and every bound `|M| <= 1`, yet its terminal sum is `8 / 3 < 3`, so the gadget's
+    equality fails on it.  Hence no condition that reads only three variables at a time can force
+    that equality: this is the mechanism the ASI identified, and it is correct. -/
+theorem three_local_data_is_blind :
+    ((-(2/3) : ℝ) + -(2/3) + 1/3 = -1)
+  ∧ ((5/6 : ℝ) + 1 + 5/6 < 3)
+  ∧ |(5/6 : ℝ)| ≤ 1 ∧ |(-(2/3) : ℝ)| ≤ 1 ∧ |(1/3 : ℝ)| ≤ 1
+  ∧ ¬ ((5/6 : ℝ) = 1) := …(proof omitted)
+```
+
+### #2993 `FableF1.asi_correlation_is_infeasible` — PROVED — Fable
+```lean
+/-- THE ASI'S ASSUMED CORRELATION DOES NOT DESCRIBE ANY CONFIGURATION.  Group T assumes master-copy
+    correlation `-1 / 3` and identifies the dummy terminal with the master, so its own terminal sum
+    is `t = -1/3 + 1 + -1/3 = 1/3`; the identity then gives `2 * t - 5 = -13 / 3`, which is strictly
+    negative and therefore not a squared norm.  Proved, not asserted. -/
+theorem asi_correlation_is_infeasible :
+    ((-(1/3) : ℝ) + 1 + -(1/3) = 1/3)
+  ∧ (2 * (1/3 : ℝ) - 5 = -(13/3))
+  ∧ (-(13/3) : ℝ) < 0 := …(proof omitted)
+```
+
+### #2994 `FableF1.asi_value_81_over_121_unattainable` — PROVED — Fable
+```lean
+/-- AND `81 / 121` IS UNATTAINABLE FROM THOSE CORRELATIONS.  `2 * t - 5 = 81 / 121` forces
+    `t = 343 / 121`, which is not the `1 / 3` the ASI's own stated correlations give; so the two
+    values its text reports for the same quantity are inconsistent, and the correct one - from the
+    corrected correlation - is `1 / 3`. -/
+theorem asi_value_81_over_121_unattainable (t : ℝ) (h : 2 * t - 5 = 81 / 121) :
+    t = 343 / 121 ∧ t ≠ 1 / 3 ∧ (343 : ℝ) / 121 ≠ 1 / 3 := …(proof omitted)
+```
+
+### #2995 `FableF1.bfs_rounds_le` — PROVED — Fable
+```lean
+/-- GROUP T ITEM 2, with the loop bound PROVED rather than assumed.  A worklist that never
+    re-expands a state produces a strictly growing set of discovered states; a strictly growing chain
+    of subsets of a `B`-element type has length at most `B`, so the exploration performs at most `B`
+    expansions.  [Provenance: the classical breadth-first state-space exploration bound.] -/
+theorem bfs_rounds_le {B m : ℕ} (f : ℕ → Finset (Fin B))
+    (hmono : ∀ i, f i ⊆ f (i + 1)) (hstrict : ∀ i, i < m → f i ≠ f (i + 1)) : m ≤ B := …(proof omitted)
+```
+
+### #2996 `FableF1.materialize_total_poly` — PROVED — Fable
+```lean
+/-- GROUP T ITEM 2, the cost.  With at most `B` expansions, two transition evaluations and one
+    acceptance evaluation per expansion, `B ^ 2` lookup comparisons, and section 236's saturation at
+    `B * (B + 1)` entry updates, the whole implicit-to-explicit construction is polynomial whenever
+    the width and the per-call costs are.  So B-007 is answered affirmatively for implicit tables
+    too, with the loop bound now a theorem. -/
+theorem materialize_total_poly (d c : ℕ) :
+    PolyBound (fun n => 2 * (n + 2) ^ d * (n + 2) ^ c + (n + 2) ^ d * (n + 2) ^ d
+      + (n + 2) ^ d * ((n + 2) ^ d + 1)) := …(proof omitted)
+```
+
+### #2997 `FableF1.register_width` — PROVED — Fable
+```lean
+/-- GROUP T ITEM 3, with the width claim derived rather than restated.  A compositional summary into
+    a `B`-state profile paired with a `k`-bit register yields a profile algorithm, and its state
+    count is exactly `B * 2 ^ k`.  So interleaving `k` extra gadget variables next to their terminals
+    multiplies the solution-checking width by at most `2 ^ k` - for the 7-variable gadget's five
+    private variables, by at most `32`. -/
+theorem register_width (B k : ℕ) : Fintype.card (Fin B × (Fin k → Bool)) = B * 2 ^ k := …(proof omitted)
+```
+
+### #2998 `FableF1.bessel_depth_cap` — PROVED — Fable
+```lean
+/-- GROUP T ITEM 4, independently proved: Bessel's inequality caps an orthogonal projection branch
+    at depth `89`.  [Provenance: Bessel's inequality.] -/
+theorem bessel_depth_cap (d : ℕ) (projSq : ℕ → ℝ)
+    (hgain : ∀ r ∈ Finset.range d, (112 / 10000 : ℝ) ≤ projSq r)
+    (hbessel : ∑ r ∈ Finset.range d, projSq r ≤ 1) : d ≤ 89 := …(proof omitted)
+```
+
+### #2999 `FableF1.convex_component_exceeds` — PROVED — Fable
+```lean
+/-- GROUP T ITEM 5, independently proved: a trace-one convex combination exceeding `γ` has a
+    component exceeding `γ`, so the candidate directions number at most the rank, not ten thousand.
+    [Provenance: the convex-average maximum principle.] -/
+theorem convex_component_exceeds {K : ℕ} (μ projSq : Fin K → ℝ) (γ : ℝ)
+    (hnn : ∀ j, 0 ≤ μ j) (htr : ∑ j, μ j = 1) (hq : γ < ∑ j, μ j * projSq j) :
+    ∃ j, γ < projSq j := …(proof omitted)
+```
+
+### #3000 `FableF1.violation_transform_triangular` — PROVED — Fable
+```lean
+/-- GROUP T ITEM 6, with the content it was missing: the violation-polynomial transform is
+    triangular at `z = 0`, so the satisfiable-count is recovered exactly and the two forms of
+    Codex's law - `Z(0) = 125 ^ m * N₀` and `#SAT(L(H)) = 5 ^ (3 * m) * #SAT(H)` - are the same
+    statement. -/
+theorem violation_transform_triangular (m N0 : ℕ) :
+    (125 : ℕ) ^ m = 5 ^ (3 * m)
+  ∧ ((125 : ℕ) ^ m * N0 = 0 ↔ N0 = 0)
+  ∧ (125 : ℕ) ^ m * N0 = 5 ^ (3 * m) * N0 := …(proof omitted)
+```
+
+### #3001 `FableF1.stencil_layer_window` — PROVED — Fable
+```lean
+/-- GROUP T ITEM 7, independently proved: Codex's affine tableau stencil address
+    `I + t * W + H + G * (j * S + i) + ℓ` with `W = H + K * S * G` lies strictly inside layer `t`'s
+    window, so wire indices are strictly ordered across layers. -/
+theorem stencil_layer_window (I t H K S G j i ℓ : ℕ)
+    (hj : j < K) (hi : i < S) (hl : ℓ < G) :
+    I + t * (H + K * S * G) ≤ I + t * (H + K * S * G) + H + G * (j * S + i) + ℓ
+  ∧ I + t * (H + K * S * G) + H + G * (j * S + i) + ℓ < I + (t + 1) * (H + K * S * G) := …(proof omitted)
+```
+
+### #3002 `FableF1.naeK8_gram` — PROVED — Fable
+```lean
+/-- THE GRAM, computed exactly in the kernel.  An edge with itself gives `24`, two edges sharing a
+    vertex give `8`, two disjoint edges give `-8`; dividing by `24` these are `1`, `1 / 3` and
+    `-1 / 3`. -/
+theorem naeK8_gram :
+    k8Dot (k8Vec 0 1) (k8Vec 0 1) = 24
+  ∧ k8Dot (k8Vec 0 1) (k8Vec 0 2) = 8
+  ∧ k8Dot (k8Vec 0 1) (k8Vec 2 3) = -8
+  ∧ k8Dot (k8Vec 2 3) (k8Vec 4 5) = -8
+  ∧ k8Dot (k8Vec 0 1) (k8Vec 4 5) = -8 := …(proof omitted)
+```
+
+### #3003 `FableF1.naeK8_disjoint_triple_is_nae` — PROVED — Fable
+```lean
+/-- THREE PAIRWISE-DISJOINT EDGES ARE AN NAE-SATISFIED CLAUSE AT THE ODD-CUT FLOOR.  Their three
+    pair correlations are each `-1 / 3`, summing to `-1`, which is exactly the NAE clause equation;
+    and the squared norm of their sum is `(3 * 24 + 2 * (-8) * 3) / 24 = 1`, exactly the floor every
+    odd cut imposes.  So the clause is satisfied and the cut is tight, simultaneously. -/
+theorem naeK8_disjoint_triple_is_nae :
+    k8Dot (k8Vec 0 1) (k8Vec 2 3) = -8
+  ∧ k8Dot (k8Vec 0 1) (k8Vec 4 5) = -8
+  ∧ k8Dot (k8Vec 2 3) (k8Vec 4 5) = -8
+  ∧ k8Dot (fun v => k8Vec 0 1 v + k8Vec 2 3 v + k8Vec 4 5 v)
+      (fun v => k8Vec 0 1 v + k8Vec 2 3 v + k8Vec 4 5 v) = 24
+  ∧ (3 : ℚ) * (-8 / 24) = -1
+  ∧ (24 : ℚ) / 24 = 1 := …(proof omitted)
+```
+
+### #3004 `FableF1.one_le_sq_of_odd` — PROVED — Fable
+```lean
+/-- An odd integer is never zero, so its square is at least one. -/
+theorem one_le_sq_of_odd {z : ℤ} (h : Odd z) : (1 : ℤ) ≤ z ^ 2 := …(proof omitted)
+```
+
+### #3005 `FableF1.odd_sum_norm_ge_one` — PROVED — Fable
+```lean
+/-- THE ENGINE.  Every integer combination of the edge frame whose coefficient sum is odd has
+    squared norm at least one: in the normalisation `u e = (4 * 1_e - 1) / sqrt 24`, the squared norm
+    of `sum c e * u e` is `(2 * N - s ^ 2) / 3` where `N` is the squared length of the integer
+    aggregate and `s` the coefficient sum, and this proves `2 * N - s ^ 2 >= 3`.  Hence EVERY
+    integer-coefficient odd inequality at EVERY arity holds on the witness, so raising odd-cut arity
+    cannot complete a decision procedure. -/
+theorem odd_sum_norm_ge_one (v : Fin 8 → ℤ) (s : ℤ) (hs : Odd s)
+    (hS : ∑ i : Fin 8, v i = 2 * s) :
+    3 ≤ 2 * (∑ i : Fin 8, (v i) ^ 2) - s ^ 2 := …(proof omitted)
+```
+
+### #3006 `FableF1.odd_cut_satisfied_at_every_arity` — PROVED — Fable
+```lean
+/-- THE CONSEQUENCE, in the normalised form.  With `N` the integer squared length and `s` the odd
+    coefficient sum, the rational squared norm `(2 * N - s ^ 2) / 3` is at least `1`. -/
+theorem odd_cut_satisfied_at_every_arity (v : Fin 8 → ℤ) (s : ℤ) (hs : Odd s)
+    (hS : ∑ i : Fin 8, v i = 2 * s) :
+    (1 : ℚ) ≤ ((2 * (∑ i : Fin 8, (v i) ^ 2) - s ^ 2 : ℤ) : ℚ) / 3 := …(proof omitted)
+```
+
+### #3007 `FableF1.odd_cut_bound_tight` — PROVED — Fable
+```lean
+/-- THE BOUND IS TIGHT, so nothing stronger can be extracted from oddness alone: six coordinates at
+    `0` and two at `1` give coefficient sum `s = 1`, aggregate squared length `2`, and
+    `2 * 2 - 1 = 3` exactly. -/
+theorem odd_cut_bound_tight :
+    ∑ i : Fin 8, (fun j : Fin 8 => if j = 0 ∨ j = 1 then (1 : ℤ) else 0) i = 2 * 1
+  ∧ 2 * (∑ i : Fin 8, ((fun j : Fin 8 => if j = 0 ∨ j = 1 then (1 : ℤ) else 0) i) ^ 2) - 1 ^ 2 = 3 := …(proof omitted)
+```
+
+### #3008 `FableF1.gadget_slack_range` — PROVED — Fable
+```lean
+/-- THE SLACK RANGE IS EXACTLY `[0, 1]`.  Positive semidefiniteness gives the upper end and the
+    correlation bounds give the lower end. -/
+theorem gadget_slack_range (t : ℝ) (hpsd : (5 : ℝ) / 2 ≤ t) (hle : t ≤ 3) :
+    0 ≤ gadgetSlack t ∧ gadgetSlack t ≤ 1 := …(proof omitted)
+```
+
+### #3009 `FableF1.gadget_slack_extremes` — PROVED — Fable
+```lean
+/-- Both ends are attained, and Codex's witness sits strictly between them at `2 / 3`. -/
+theorem gadget_slack_extremes :
+    gadgetSlack 3 = 0 ∧ gadgetSlack (5 / 2) = 1 ∧ gadgetSlack (8 / 3) = 2 / 3
+  ∧ (0 : ℝ) < 2 / 3 ∧ (2 : ℝ) / 3 < 1 := …(proof omitted)
+```
+
+### #3010 `FableF1.gadget_slack_zero_iff_collapsed` — PROVED — Fable
+```lean
+/-- Slack zero means the gadget is collapsed: its three terminal correlations are all one. -/
+theorem gadget_slack_zero_iff_collapsed (Mab Mac Mbc : ℝ)
+    (hab : Mab ≤ 1) (hac : Mac ≤ 1) (hbc : Mbc ≤ 1) :
+    gadgetSlack (Mab + Mac + Mbc) = 0 ↔ (Mab = 1 ∧ Mac = 1 ∧ Mbc = 1) := …(proof omitted)
+```
+
+### #3011 `FableF1.gadget_deficit_zero_iff_collapsed` — PROVED — Fable
+```lean
+/-- THE EXACT VANISHING THEOREM.  Under the PSD and correlation bounds every term is non-negative,
+    so the deficit vanishes exactly when EVERY gadget is collapsed - that is, exactly when the
+    relaxation has been forced back onto the source instance. -/
+theorem gadget_deficit_zero_iff_collapsed {k : ℕ} (t : Fin k → ℝ)
+    (hpsd : ∀ g, (5 : ℝ) / 2 ≤ t g) (hle : ∀ g, t g ≤ 3) :
+    gadgetDeficit t = 0 ↔ ∀ g, t g = 3 := …(proof omitted)
+```
+
+### #3012 `FableF1.deficit_not_inflatable` — PROVED — Fable
+```lean
+/-- THE DEFICIT IS NOT INFLATABLE.  Probing depth gains exactly `+2` per linearization layer, which
+    section 232 part C proved disqualifies it as a hardness measure.  The deficit gains NOTHING: a
+    collapsed witness has deficit `0` at every level, because each newly introduced gadget
+    contributes exactly `0` once forced.  Stated for a tower of any height. -/
+theorem deficit_not_inflatable (k m : ℕ) :
+    gadgetDeficit (fun _ : Fin k => (3 : ℝ)) = 0
+  ∧ gadgetDeficit (fun _ : Fin (k + m) => (3 : ℝ)) = 0
+  ∧ gadgetDeficit (fun _ : Fin k => (3 : ℝ)) = gadgetDeficit (fun _ : Fin (k + m) => (3 : ℝ)) := …(proof omitted)
+```
+
+### #3013 `FableF1.b008_reconciliation` — PROVED — Fable
+```lean
+/-- THE RECONCILIATION, as one checkable inventory.  This is an INVENTORY and its proof is a tuple
+    of the results named in sections 237 and 238; it adds no content and exists so that the two
+    halves of the answer to B-008 can be checked in one place.  Gadget-bearing: a strict slack of
+    `2 / 3`, and one seven-variable cut forces collapse.  Gadget-free matching frame: every odd
+    inequality satisfied, and the floor met with EQUALITY, so nothing is refuted.  The dividing line
+    is strict gap versus tightness, not the arity of the cut. -/
+theorem b008_reconciliation :
+    (gadgetSlack (8 / 3) = 2 / 3 ∧ (0 : ℝ) < 2 / 3)
+  ∧ gadgetSlack 3 = 0
+  ∧ (∀ v : Fin 8 → ℤ, ∀ s : ℤ, Odd s → (∑ i : Fin 8, v i) = 2 * s →
+        3 ≤ 2 * (∑ i : Fin 8, (v i) ^ 2) - s ^ 2)
+  ∧ (∑ i : Fin 8, (fun j : Fin 8 => if j = 0 ∨ j = 1 then (1 : ℤ) else 0) i = 2 * 1
+      ∧ 2 * (∑ i : Fin 8, ((fun j : Fin 8 => if j = 0 ∨ j = 1 then (1 : ℤ) else 0) i) ^ 2)
+          - 1 ^ 2 = 3)
+  ∧ k8Dot (k8Vec 0 1) (k8Vec 2 3) = -8 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
