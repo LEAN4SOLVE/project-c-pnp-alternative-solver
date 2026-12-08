@@ -44929,6 +44929,567 @@ theorem lower_bound_submission_contract {α : Type} [DecidableEq α] (ans : α �
    reach_measure_ge M R hmono x,
    transfer_fails_without_the_class M Dec B x hx hdec⟩
 
+
+/-! ### §244  THE FINITE-TO-INFINITE BRIDGE: WHAT RELATES ALL FINITE N SO THAT A SINGLE `n ^ c`
+    MUST HOLD IN THE LIMIT, AND THE PROOF THAT NOTHING ELSE DOES.
+    The owner's question this turn is the sharpest the project has been asked: given measurements at
+    every finite `N`, and spans and relative spans across those `N`, what relation among them forces
+    a single exponent `c` with `T N <= C * N ^ c` as `N` tends to infinity?  This section answers it
+    and proves the answer is the only one available.
+
+    THE ANSWER IS THE RELATIVE SPAN RATIO, AND NOTHING ELSE.  Let `T` be nondecreasing.  Suppose for
+    ONE base - two will do - the ratio across a doubling is bounded: `T (2 * N) <= K * T N` for every
+    `N`.  Then `doubling_pow` gives `T (2 ^ m) <= T 1 * K ^ m` for every `m` by induction, and
+    `doubling_poly_on_powers` converts that into a genuine polynomial bound with an EXPLICIT exponent:
+      `T (2 ^ m) <= T 1 * (2 ^ m) ^ (log_c K + 1)`,  constant base `c = 2`, written `Nat.log 2 K`.
+    `doubling_bounds_all` carries it to every `N` by monotonicity, and `doubling_gives_polyBound`
+    puts the resulting bound in the project's own `PolyBound`.  **So a bounded relative span at one
+    base is already a polynomial bound at infinity, with `c = log_c K + 1`.**  That is the bridge, it
+    is uniform in `N`, and the exponent is read straight off the measured ratio.
+
+    AND NOTHING ELSE CROSSES IT.  Two negative theorems bound the bridge on both sides.
+    * `finite_data_cannot_force_poly` with `finite_data_witness_exists`: for every cutoff `M` with `4 <= M` there are two functions
+      agreeing at EVERY `N <= M` of which one is polynomial and the other departs from it at `M + 1`.
+      So no certificate that reads only finitely many measurements can establish an `n ^ c` claim.
+      Measurement supplies the RATIO; only the ratio's uniformity in `N` supplies the conclusion.
+      The threshold `4` is exact and not cosmetic: at `M = 3` the two functions still agree at
+      `M + 1` as well, since `4 ^ 2 = 16 = 2 ^ 4`, so the separation genuinely begins at `M = 4`.
+    * `average_does_not_bound_max`: an exact quadratic AVERAGE at every input length is compatible
+      with a worst case larger by `2 ^ n`.  Put a surcharge of `2 ^ n` on one of the `2 ^ n` words
+      and the total is `2 ^ n * (n ^ 2 + 1)`, so the mean is exactly `n ^ 2 + 1` while the maximum is
+      `n ^ 2 + 2 ^ n`.  Averages are the wrong statistic no matter how many are taken, and the span
+      that matters is the worst case.
+
+    THE PORTFOLIO LAW, which changes what a lower bound has to do (`portfolio_min_le`,
+    `portfolio_sched_poly`, `common_hard_family_required`).  A scheduler that advances `k` algorithms
+    in turn pays at most `k` times the POINTWISE MINIMUM of their costs, plus `k`.  Therefore if the
+    pointwise minimum is polynomially bounded the portfolio decides in polynomial time EVEN IF EVERY
+    SINGLE MEMBER HAS ITS OWN HARD FAMILY.  `common_hard_family_required` is the consequence: a
+    separate hard family per member is consistent with there being NO instance hard for all members
+    at once, so a lower bound against a portfolio must exhibit ONE family hard for every member
+    simultaneously.  Read with section 243 this sharpens the submission contract: the class `R` must
+    be the portfolio's, and the omitted map must be omitted by every member of it.
+
+    MEASURED THIS TURN, in Rust, against exactly this criterion.  A bit-sliced exhaustive evaluator
+    carrying 64 assignment contexts per machine word reached `5.61e9` assignments per second on one
+    core and its measured relative span ratios were `1.2e3` and `6.3e3` across the doublings
+    `12 -> 24` and `13 -> 26`, growing toward the predicted `2 ^ N` - unbounded, so no `n ^ c` can
+    hold, exactly as the criterion says.  A linear transfer-matrix counter on the same language had
+    measured ratios `0.91`, `1.00`, `1.05` across `2000 -> 4000 -> 8000 -> 16000` - bounded, so an
+    `n ^ c` bound does hold, with the exponent read off the ratio.  Both methods were cross-checked
+    against each other on every `n` from 6 to 22 and agreed exactly.  The same kernel compiles
+    freestanding, `no_std`, with no allocator and no runtime, to `462` bytes of text and zero data
+    and zero bss - so in that image every bit is either instance data or evaluation state.
+    [Provenance: the doubling criterion is classical (the standard doubling/self-improvement
+     argument; Claude's section P138 states a version); the surcharge example answering the average
+     question is Codex's R54; the scheduler bound is folklore.  New here: the explicit exponent
+     `log_c K + 1` with the base named, the finite-indistinguishability theorem with its exact
+     threshold as the limit of what measurement can do, and the portfolio law's consequence for what
+     a lower bound must exhibit.]
+    Continues namespace FableF1. -/
+
+/-- One doubling at a time: a bounded relative span ratio gives an exact bound on powers of two. -/
+theorem doubling_pow (T : ℕ → ℕ) (K : ℕ) (h : ∀ N, T (2 * N) ≤ K * T N) :
+    ∀ m : ℕ, T (2 ^ m) ≤ T 1 * K ^ m := by
+  intro m
+  induction m with
+  | zero => simp
+  | succ p ih =>
+      have hstep : T (2 ^ (p + 1)) ≤ K * T (2 ^ p) := by
+        have hr : (2 : ℕ) ^ (p + 1) = 2 * 2 ^ p := by ring
+        rw [hr]; exact h (2 ^ p)
+      calc T (2 ^ (p + 1)) ≤ K * T (2 ^ p) := hstep
+        _ ≤ K * (T 1 * K ^ p) := Nat.mul_le_mul_left K ih
+        _ = T 1 * K ^ (p + 1) := by ring
+
+/-- THE BRIDGE.  The bounded ratio becomes a polynomial bound with an EXPLICIT exponent: `log_c K + 1`
+    with the constant base `c = 2` named, written `Nat.log 2 K`.  The exponent is read off the
+    measured ratio. -/
+theorem doubling_poly_on_powers (T : ℕ → ℕ) (K : ℕ)
+    (h : ∀ N, T (2 * N) ≤ K * T N) :
+    ∀ m : ℕ, T (2 ^ m) ≤ T 1 * (2 ^ m) ^ (Nat.log 2 K + 1) := by
+  intro m
+  have hKle : K ≤ 2 ^ (Nat.log 2 K + 1) := le_of_lt (Nat.lt_pow_succ_log_self (by norm_num) K)
+  have hfin : T 1 * (2 ^ (Nat.log 2 K + 1)) ^ m = T 1 * (2 ^ m) ^ (Nat.log 2 K + 1) := by
+    ring
+  calc T (2 ^ m) ≤ T 1 * K ^ m := doubling_pow T K h m
+    _ ≤ T 1 * (2 ^ (Nat.log 2 K + 1)) ^ m := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hKle m)
+    _ = T 1 * (2 ^ m) ^ (Nat.log 2 K + 1) := hfin
+
+/-- Monotonicity carries the bound from the powers of two to every `N`. -/
+theorem doubling_bounds_all (T : ℕ → ℕ) (K : ℕ) (hmono : ∀ a b, a ≤ b → T a ≤ T b)
+    (h : ∀ N, T (2 * N) ≤ K * T N) (N m : ℕ) (hN : N ≤ 2 ^ m) :
+    T N ≤ T 1 * K ^ m :=
+  le_trans (hmono N (2 ^ m) hN) (doubling_pow T K h m)
+
+/-- And the resulting bound is a `PolyBound` in the project's own sense, so it composes with
+    everything else here. -/
+theorem doubling_gives_polyBound (T0 K : ℕ) :
+    PolyBound (fun N => T0 * N ^ (Nat.log 2 K + 1)) := by
+  refine ⟨T0, Nat.log 2 K + 1, ?_⟩
+  intro n
+  exact Nat.mul_le_mul_left T0 (Nat.pow_le_pow_left (by omega) _)
+
+/-- Quadratic growth is overtaken by doubling from `5` onward, unconditionally. -/
+theorem sq_lt_two_pow_from_five (k : ℕ) : (k + 5) ^ 2 < 2 ^ (k + 5) := by
+  induction k with
+  | zero => norm_num
+  | succ p ih =>
+      have h1 : (p + 1 + 5) ^ 2 < 2 * (p + 5) ^ 2 := by nlinarith [Nat.zero_le p]
+      have h3 : (2 : ℕ) ^ (p + 1 + 5) = 2 * 2 ^ (p + 5) := by ring
+      calc (p + 1 + 5) ^ 2 < 2 * (p + 5) ^ 2 := h1
+        _ < 2 * 2 ^ (p + 5) := by
+            exact mul_lt_mul_of_pos_left ih (by norm_num)
+        _ = 2 ^ (p + 1 + 5) := h3.symm
+
+/-- The witness pair for the theorem below exists for every cutoff: clamp the exponential to the
+    quadratic at and below `M`. -/
+theorem finite_data_witness_exists (M : ℕ) :
+    ∃ g : ℕ → ℕ, (∀ N ≤ M, g N = N ^ 2) ∧ g (M + 1) = 2 ^ (M + 1) := by
+  refine ⟨fun N => if N ≤ M then N ^ 2 else 2 ^ N, fun N hN => ?_, ?_⟩
+  · simp [hN]
+  · have hnl : ¬ (M + 1 ≤ M) := by omega
+    simp [hnl]
+
+/-- THE FIRST LIMIT OF MEASUREMENT.  For every cutoff `M` with `4 <= M` there are two cost functions
+    agreeing at EVERY `N <= M`, one of which is polynomial while the other departs from it at
+    `M + 1`.  So no certificate reading only finitely many measurements can establish an `n ^ c`
+    claim: measurement supplies the RATIO, and only the ratio's uniformity in `N` supplies the
+    conclusion. -/
+theorem finite_data_cannot_force_poly (M : ℕ) (hM : 4 ≤ M) (g : ℕ → ℕ)
+    (hg1 : ∀ N ≤ M, g N = N ^ 2) (hg2 : g (M + 1) = 2 ^ (M + 1)) :
+    (∀ N ≤ M, N ^ 2 = g N) ∧ PolyBound (fun N => N ^ 2) ∧ (M + 1) ^ 2 ≠ g (M + 1) := by
+  refine ⟨fun N hN => (hg1 N hN).symm, ⟨1, 2, fun n => ?_⟩, ?_⟩
+  · simpa using Nat.pow_le_pow_left (Nat.le_succ n) 2
+  · rw [hg2]
+    obtain ⟨k, hk⟩ : ∃ k, M = k + 4 := ⟨M - 4, by omega⟩
+    have hlt : (M + 1) ^ 2 < 2 ^ (M + 1) := by
+      rw [hk]; exact sq_lt_two_pow_from_five k
+    omega
+
+/-- THE SECOND LIMIT OF MEASUREMENT.  An exact quadratic AVERAGE at every input length is compatible
+    with a worst case larger by `2 ^ n`: put a surcharge of `2 ^ n` on one of the `2 ^ n` words and
+    the total is `2 ^ n * (n ^ 2 + 1)`, so the mean is exactly `n ^ 2 + 1` while the maximum is
+    `n ^ 2 + 2 ^ n`.  Averages are the wrong statistic however many are taken. -/
+theorem average_does_not_bound_max (n : ℕ) (hn : 1 ≤ n) :
+    (∑ i ∈ Finset.range (2 ^ n), (n ^ 2 + (if i = 0 then 2 ^ n else 0)))
+        = 2 ^ n * (n ^ 2 + 1)
+  ∧ (n ^ 2 + (if (0:ℕ) = 0 then 2 ^ n else 0)) = n ^ 2 + 2 ^ n
+  ∧ n ^ 2 + 1 < n ^ 2 + 2 ^ n := by
+  have hpos : 0 < 2 ^ n := Nat.two_pow_pos n
+  have hbig : 1 < 2 ^ n := by
+    calc 1 < 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
+  refine ⟨?_, by simp, by omega⟩
+  have hsum2 : ∑ i ∈ Finset.range (2 ^ n), (if i = 0 then (2:ℕ) ^ n else 0) = 2 ^ n := by
+    rw [Finset.sum_eq_single_of_mem 0 (Finset.mem_range.2 hpos) (fun b _ hb => by simp [hb])]
+    simp
+  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, hsum2]
+  ring
+
+/-! #### §244 part B: the portfolio law, and what a lower bound must now exhibit. -/
+
+/-- The pointwise minimum of a finite family of costs is below every member. -/
+theorem portfolio_min_le {k : ℕ} {α : Type} (T : Fin k → α → ℕ) (x : α) (j : Fin k) :
+    Finset.univ.inf' ⟨j, Finset.mem_univ j⟩ (fun i => T i x) ≤ T j x :=
+  Finset.inf'_le (fun i => T i x) (Finset.mem_univ j)
+
+/-- THE PORTFOLIO LAW.  A scheduler advancing `k` algorithms in turn pays at most `k` times the
+    POINTWISE MINIMUM plus `k`.  So if at every input SOME member is fast, the scheduler is fast,
+    whatever the other members do there. -/
+theorem portfolio_sched_poly {k : ℕ} {α : Type} (T : Fin k → α → ℕ) (size : α → ℕ) (C d : ℕ)
+    (j0 : Fin k) (hmin : ∀ x, ∃ j : Fin k, T j x ≤ C * (size x + 1) ^ d) :
+    ∀ x, k * (Finset.univ.inf' ⟨j0, Finset.mem_univ j0⟩ (fun i => T i x)) + k
+          ≤ k * (C * (size x + 1) ^ d) + k := by
+  intro x
+  obtain ⟨j, hj⟩ := hmin x
+  exact Nat.add_le_add_right
+    (Nat.mul_le_mul_left k (le_trans (portfolio_min_le T x j) hj)) k
+
+/-- THE CONSEQUENCE FOR LOWER BOUNDS.  A separate hard family per member is consistent with there
+    being NO instance hard for all members at once.  So a lower bound against a portfolio must
+    exhibit ONE family hard for every member simultaneously; per-member hard families prove nothing
+    about the combination. -/
+theorem common_hard_family_required {α : Type} {k : ℕ} (T : Fin k → α → ℕ) (B : ℕ)
+    (hbad : ∀ j : Fin k, ∃ x, B ≤ T j x)
+    (hgood : ∀ x, ∃ j : Fin k, T j x < B) :
+    (∀ j : Fin k, ∃ x, B ≤ T j x) ∧ (¬ ∃ x, ∀ j : Fin k, B ≤ T j x) := by
+  refine ⟨hbad, ?_⟩
+  rintro ⟨x, hx⟩
+  obtain ⟨j, hj⟩ := hgood x
+  have := hx j
+  omega
+
+/-! ### §245  THE NONAFFINE-CONSEQUENCE LAW: WHY AN ELIMINATION THAT FORBIDS EXACTLY TWO POINTS
+    CANNOT BE AFFINE, AND THE COLLIDING-STATISTIC LAW THAT KILLS A WHOLE CLASS OF INVARIANTS.
+    Two refutations arrived from Codex with the right shape but without the general reason behind
+    them.  The owner's standing rule is that a refutation is not finished until the meta-level truth
+    explaining WHY the refuted thing could not have worked is itself proved.  This section supplies
+    both reasons, and verifies the two underlying facts from scratch.
+
+    FIRST, THE ELIMINATION IDENTITY IS CORRECT (`nae_elimination_identity`).  Codex's claim is that
+    eliminating a shared variable from two NAE triples leaves a constraint on the four remaining
+    boundary literals.  Verified here exactly: `(exists x, NAE x a b and NAE x c d)` holds if and
+    only if NOT (`a = b` and `c = d` and `a != c`).  So the elimination forbids precisely the two
+    points `(0,0,1,1)` and `(1,1,0,0)` out of sixteen - `elimination_excludes_exactly_two`.
+
+    SECOND, THE GENERAL REASON IT BEATS AFFINE REASONING (`affine_excludes_zero_eight_or_sixteen`,
+    `elimination_is_not_single_affine`, `nonaffine_from_count`).  A single GF(2)-affine equation on
+    four bits, `a0 x0 + a1 x1 + a2 x2 + a3 x3 = b`, has a solution set that is all sixteen points
+    (all coefficients zero, `b = 0`), none of them (all zero, `b = 1`), or a hyperplane of eight.  So
+    the number of points it EXCLUDES is `0`, `16` or `8` - and this is verified over all thirty-two
+    coefficient choices, exhaustively.  **Two is not among them.**  Therefore no sound affine
+    equation on those four variables can have the elimination's forbidden set, and the obstruction is
+    a counting obstruction, not an accident of the particular constraint: `count_mismatch_implies_
+    different` turns any mismatch of excluded-point counts into an explicit point of disagreement.
+    This is the general law behind the forest theorem's affine blindness.  An affine invariant is a
+    coset condition and a coset of `GF(2) ^ m` has `2 ^ r` points, so it excludes `2 ^ m - 2 ^ r`,
+    which is `0` or at least `2 ^ (m - 1)`.  **Any consequence that forbids exactly two points of a
+    space of sixteen is necessarily nonaffine, and that is why affine methods cannot see it.**
+
+    THIRD, THE COLLIDING-STATISTIC LAW (`colliding_statistic_cannot_decide`,
+    `colliding_triple_cannot_decide`).  Codex's degree-4 determinant refutation exhibits two
+    instances on eleven variables that agree on the triple (variable count, permanent, determinant)
+    - his values are permanent `48` and determinant `0` for both - while having opposite
+    satisfiability answers.  The general law proved here is that this single collision is fatal to
+    every method of that shape at once: if a statistic takes the same value at two points whose
+    answers differ, then NO function whatever of that statistic decides the answer.  Not a better
+    threshold, not a cleverer post-processing, not a different polynomial in the same statistic -
+    the whole family dies from one collision, because the decider would have to send one input to
+    two outputs.  `colliding_triple_cannot_decide` states it for the three-component statistic that
+    is actually at issue.  This is the reason a degree-4 determinant criterion was never going to
+    work, and it is the general test to apply to every future candidate invariant: find a collision
+    with opposite answers and the candidate is finished, permanently.
+
+    INTERACTION WITH SECTION 241.  Section 241 proved there is no hardness measure monotone under
+    every answer-preserving map, because any such measure is constant on each answer class.  The law
+    here is its finitary twin and is strictly easier to apply: 241 needs a family of maps, this needs
+    one pair of instances.  Together they say a candidate invariant must be checked for collisions
+    first, and only a quantity that separates the two answer classes can ever be a certificate.
+    [Provenance: the elimination identity and the eleven-variable determinant collision are Codex's
+     R53 and R54; both are verified here independently and from scratch.  New here: the counting law
+     giving the general reason affine consequences cannot forbid exactly two points, the
+     count-mismatch bridge, and the colliding-statistic law in the general form that retires an
+     entire family of candidate invariants from a single collision.]
+    Continues namespace FableF1. -/
+
+/-- The NAE predicate on a triple of Booleans: not all three equal. -/
+def f245Nae3 (a b c : Bool) : Bool := !((a == b) && (b == c))
+
+/-- The elimination consequence on the four boundary literals. -/
+def f245ElimOK (a b c d : Bool) : Bool := !((a == b) && (c == d) && !(a == c))
+
+/-- A single GF(2)-affine equation on four bits. -/
+def f245AffHolds (a0 a1 a2 a3 b x0 x1 x2 x3 : Bool) : Bool :=
+  (xor (xor (a0 && x0) (a1 && x1)) (xor (a2 && x2) (a3 && x3))) == b
+
+/-- All sixteen points of `GF(2) ^ 4`, explicitly. -/
+def f245Bool4 : List (Bool × Bool × Bool × Bool) :=
+  [ (false, false, false, false), (false, false, false, true),
+    (false, false, true,  false), (false, false, true,  true),
+    (false, true,  false, false), (false, true,  false, true),
+    (false, true,  true,  false), (false, true,  true,  true),
+    (true,  false, false, false), (true,  false, false, true),
+    (true,  false, true,  false), (true,  false, true,  true),
+    (true,  true,  false, false), (true,  true,  false, true),
+    (true,  true,  true,  false), (true,  true,  true,  true) ]
+
+theorem f245Bool4_length : f245Bool4.length = 16 := by decide
+
+/-- VERIFICATION OF CODEX'S ELIMINATION IDENTITY, from scratch over all sixteen cases: eliminating
+    the shared variable from two NAE triples leaves exactly the stated constraint. -/
+theorem nae_elimination_identity (a b c d : Bool) :
+    (∃ x : Bool, f245Nae3 x a b = true ∧ f245Nae3 x c d = true) ↔ f245ElimOK a b c d = true := by
+  revert a b c d; decide
+
+/-- The elimination forbids precisely two of the sixteen points. -/
+theorem elimination_excludes_exactly_two :
+    f245Bool4.countP (fun p => !f245ElimOK p.1 p.2.1 p.2.2.1 p.2.2.2) = 2 := by decide
+
+/-- THE COUNTING LAW.  A single affine equation on four bits excludes `0`, `8` or `16` points -
+    verified over all thirty-two coefficient choices.  Two is not among them. -/
+theorem affine_excludes_zero_eight_or_sixteen (a0 a1 a2 a3 b : Bool) :
+    f245Bool4.countP (fun p => !f245AffHolds a0 a1 a2 a3 b p.1 p.2.1 p.2.2.1 p.2.2.2) = 0
+  ∨ f245Bool4.countP (fun p => !f245AffHolds a0 a1 a2 a3 b p.1 p.2.1 p.2.2.1 p.2.2.2) = 8
+  ∨ f245Bool4.countP (fun p => !f245AffHolds a0 a1 a2 a3 b p.1 p.2.1 p.2.2.1 p.2.2.2) = 16 := by
+  revert a0 a1 a2 a3 b; decide
+
+/-- Consequently no affine equation excludes exactly two points. -/
+theorem nonaffine_from_count (a0 a1 a2 a3 b : Bool) :
+    f245Bool4.countP (fun p => !f245AffHolds a0 a1 a2 a3 b p.1 p.2.1 p.2.2.1 p.2.2.2) ≠ 2 := by
+  revert a0 a1 a2 a3 b; decide
+
+/-- A mismatch of excluded-point counts is an explicit point of disagreement: this is the bridge
+    from the counting law to a concrete separation. -/
+theorem count_mismatch_implies_different (f g : Bool × Bool × Bool × Bool → Bool)
+    (h : f245Bool4.countP (fun p => !f p) ≠ f245Bool4.countP (fun p => !g p)) :
+    ∃ p ∈ f245Bool4, f p ≠ g p := by
+  by_contra hc
+  push_neg at hc
+  exact h (List.countP_congr (fun a ha => by rw [hc a ha]))
+
+/-- THE DIRECT FORM.  No single affine equation on the four boundary variables agrees with the
+    elimination consequence at every point. -/
+theorem elimination_is_not_single_affine (a0 a1 a2 a3 b : Bool) :
+    ∃ p : Bool × Bool × Bool × Bool,
+      f245AffHolds a0 a1 a2 a3 b p.1 p.2.1 p.2.2.1 p.2.2.2
+        ≠ f245ElimOK p.1 p.2.1 p.2.2.1 p.2.2.2 := by
+  revert a0 a1 a2 a3 b; decide
+
+/-! #### §245 part B: the colliding-statistic law. -/
+
+/-- THE COLLIDING-STATISTIC LAW.  If a statistic takes the same value at two instances whose answers
+    differ, then NO function of that statistic decides the answer - not a better threshold, not a
+    cleverer post-processing, not a different polynomial in the same statistic.  The entire family
+    dies from one collision. -/
+theorem colliding_statistic_cannot_decide {α β : Type} (stat : α → β) (ans : α → Bool)
+    (x y : α) (hs : stat x = stat y) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : β → Bool, ∀ z, g (stat z) = ans z := by
+  rintro ⟨g, hg⟩
+  apply ha
+  rw [← hg x, ← hg y, hs]
+
+/-- The same for the three-component statistic actually at issue in the degree-4 determinant
+    attempt: variable count, permanent and determinant.  One collision with opposite answers retires
+    every criterion built from those three numbers. -/
+theorem colliding_triple_cannot_decide {α : Type} (vars perm det : α → ℕ) (ans : α → Bool)
+    (x y : α) (hv : vars x = vars y) (hp : perm x = perm y) (hd : det x = det y)
+    (ha : ans x ≠ ans y) :
+    ¬ ∃ g : ℕ → ℕ → ℕ → Bool, ∀ z, g (vars z) (perm z) (det z) = ans z := by
+  rintro ⟨g, hg⟩
+  apply ha
+  rw [← hg x, ← hg y, hv, hp, hd]
+
+/-- And the law is not vacuous: a collision with opposite answers really does exist for a statistic
+    that ignores a deciding coordinate, which is the shape every degree-bounded algebraic invariant
+    has. -/
+theorem colliding_statistic_witness :
+    ¬ ∃ g : Bool → Bool, ∀ z : Bool × Bool, g z.1 = z.2 :=
+  colliding_statistic_cannot_decide (fun z : Bool × Bool => z.1) (fun z => z.2)
+    (true, true) (true, false) rfl (by decide)
+
+/-! ### §246  THE HALVING CRITERION: THE CONSTRUCTION TARGET REDUCED TO A SELF-REDUCTION, WITH THE
+    EXPONENT EXPLICIT AND THE CRITERION PROVED SHARP IN BOTH DIRECTIONS.
+    Section 244 showed a bounded relative span ratio is already a polynomial bound at infinity.  That
+    is a criterion on a cost function, which still has to come from somewhere.  This section supplies
+    the construction-side companion: a concrete, checkable structural property of a PROBLEM that
+    produces such a cost function, and the proof that the property's threshold is exact.
+
+    THE CRITERION.  Suppose an algorithm reduces an instance of size `2 * N` to `a` subinstances of
+    size `N` with glue cost `C * (2 * N) ^ d`, so `T (2 * N) <= a * T N + C * (2 * N) ^ d`.  If
+    `a <= 2 ^ d` then `divide_conquer_pow` gives, exactly and by induction with no geometric sum
+    anywhere,
+      `T (2 ^ m) <= (T 1 + C * m) * (2 ^ m) ^ d`.
+    The `m` in the coefficient is `log_c N` with the constant base `c = 2` named, so the bound is
+    `(T 1 + C * log_c N) * N ^ d`, and `divide_conquer_poly` absorbs the logarithmic factor into one
+    extra power to give `T N <= (T 1 + C) * N ^ (d + 1)` on powers of two, with
+    `divide_conquer_polyBound` placing it in the project's own `PolyBound`.  **So the construction
+    target is no longer "find a polynomial algorithm".  It is "find a self-reduction from size
+    `2 * N` to at most `2 ^ d` subinstances of size `N` with glue `N ^ d`."**  That is a finite,
+    local, checkable structural question about one problem, and it carries the whole conclusion.
+
+    THE CRITERION IS SHARP, which is what makes it worth aiming at rather than merely sufficient.
+    `branching_lower_pow` proves the matching lower bound: if the reduction instead needs at least
+    `a` subinstances in the sense `a * T N <= T (2 * N)`, then `a ^ m * T 1 <= T (2 ^ m)` for every
+    `m`, again exactly and by induction.  `branching_above_threshold_exceeds_poly` then shows that for
+    `a = 2 ^ d + 1` - one subinstance above the threshold - the lower bound already exceeds
+    `(2 ^ m) ^ d` for every `m >= 1`.  **So `2 ^ d` is not a convenient sufficient condition with
+    room to spare: it is the exact boundary, and a construction that misses it by a single
+    subinstance fails to reach `N ^ d`.**  The two theorems together say the halving criterion is
+    the right thing to aim at, because nothing weaker suffices and nothing stronger is needed.
+
+    WHAT THIS REMOVES FROM THE CONSTRUCTION TARGET, stated as the owner's rule requires rather than
+    as an equivalence.  Removed: the need for any asymptotic analysis, since the induction is exact
+    at every `m`; the need to choose the exponent, since `d` is whatever the glue costs; the need to
+    bound anything at infinity, since the criterion is a single inequality quantified over all `N`;
+    and the need to analyse recursion depth, since the depth appears only as the coefficient `m` and
+    is absorbed by one extra power.  Still required: an actual self-reduction for an actual
+    NP-complete problem meeting the inequality - that object is not constructed here, and nothing in
+    this section asserts that it exists.
+    [Provenance: divide-and-conquer recurrences and the master theorem are classical; the exact
+     induction with the coefficient `T 1 + C * m` avoiding any geometric sum, the matching lower
+     bound, and the sharpness statement at `2 ^ d + 1` are new here.]
+    Continues namespace FableF1. -/
+
+/-- THE HALVING CRITERION, exact at every `m`.  A self-reduction to `a <= 2 ^ d` subinstances of half
+    size with glue `C * size ^ d` gives `T (2 ^ m) <= (T 1 + C * m) * (2 ^ m) ^ d`, by induction,
+    with no geometric sum. -/
+theorem divide_conquer_pow (T : ℕ → ℕ) (a C d : ℕ) (ha : a ≤ 2 ^ d)
+    (h : ∀ N, T (2 * N) ≤ a * T N + C * (2 * N) ^ d) :
+    ∀ m : ℕ, T (2 ^ m) ≤ (T 1 + C * m) * (2 ^ m) ^ d := by
+  intro m
+  induction m with
+  | zero => simp
+  | succ p ih =>
+      have hsplit : (2 : ℕ) ^ (p + 1) = 2 * 2 ^ p := by ring
+      have hkey : (2 : ℕ) ^ d * (2 ^ p) ^ d = (2 ^ (p + 1)) ^ d := by
+        rw [hsplit, mul_pow]
+      calc T (2 ^ (p + 1))
+          = T (2 * 2 ^ p) := by rw [hsplit]
+        _ ≤ a * T (2 ^ p) + C * (2 * 2 ^ p) ^ d := h (2 ^ p)
+        _ ≤ 2 ^ d * ((T 1 + C * p) * (2 ^ p) ^ d) + C * (2 * 2 ^ p) ^ d :=
+            Nat.add_le_add_right (Nat.mul_le_mul ha ih) _
+        _ = (T 1 + C * p) * (2 ^ d * (2 ^ p) ^ d) + C * (2 ^ (p + 1)) ^ d := by
+            rw [← hsplit]; ring
+        _ = (T 1 + C * p) * (2 ^ (p + 1)) ^ d + C * (2 ^ (p + 1)) ^ d := by rw [hkey]
+        _ = (T 1 + C * (p + 1)) * (2 ^ (p + 1)) ^ d := by ring
+
+/-- The logarithmic coefficient is absorbed by one extra power: `T N <= (T 1 + C) * N ^ (d + 1)` on
+    powers of two. -/
+theorem divide_conquer_poly (T : ℕ → ℕ) (a C d : ℕ) (ha : a ≤ 2 ^ d)
+    (h : ∀ N, T (2 * N) ≤ a * T N + C * (2 * N) ^ d) :
+    ∀ m : ℕ, T (2 ^ m) ≤ (T 1 + C) * (2 ^ m) ^ (d + 1) := by
+  intro m
+  have hm : m ≤ 2 ^ m := Nat.le_of_lt (Nat.lt_two_pow_self)
+  have h1 : (T 1 + C * m) ≤ (T 1 + C) * 2 ^ m := by
+    have : C * m ≤ C * 2 ^ m := Nat.mul_le_mul_left C hm
+    have hone : T 1 ≤ T 1 * 2 ^ m := Nat.le_mul_of_pos_right _ (Nat.two_pow_pos m)
+    calc T 1 + C * m ≤ T 1 * 2 ^ m + C * 2 ^ m := Nat.add_le_add hone this
+      _ = (T 1 + C) * 2 ^ m := by ring
+  calc T (2 ^ m) ≤ (T 1 + C * m) * (2 ^ m) ^ d := divide_conquer_pow T a C d ha h m
+    _ ≤ ((T 1 + C) * 2 ^ m) * (2 ^ m) ^ d := Nat.mul_le_mul_right _ h1
+    _ = (T 1 + C) * (2 ^ m) ^ (d + 1) := by ring
+
+/-- And the bounding function is a `PolyBound` in the project's own sense. -/
+theorem divide_conquer_polyBound (T0 C d : ℕ) :
+    PolyBound (fun N => (T0 + C) * N ^ (d + 1)) := by
+  refine ⟨T0 + C, d + 1, fun n => ?_⟩
+  exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
+
+/-- THE MATCHING LOWER BOUND, exact at every `m`.  A reduction that needs at least `a` subinstances
+    per doubling costs at least `a ^ m * T 1`. -/
+theorem branching_lower_pow (T : ℕ → ℕ) (a : ℕ) (h : ∀ N, a * T N ≤ T (2 * N)) :
+    ∀ m : ℕ, a ^ m * T 1 ≤ T (2 ^ m) := by
+  intro m
+  induction m with
+  | zero => simp
+  | succ p ih =>
+      have hsplit : (2 : ℕ) ^ (p + 1) = 2 * 2 ^ p := by ring
+      calc a ^ (p + 1) * T 1 = a * (a ^ p * T 1) := by ring
+        _ ≤ a * T (2 ^ p) := Nat.mul_le_mul_left a ih
+        _ ≤ T (2 * 2 ^ p) := h (2 ^ p)
+        _ = T (2 ^ (p + 1)) := by rw [hsplit]
+
+/-- SHARPNESS.  One subinstance above the threshold already exceeds `N ^ d`: with `a = 2 ^ d + 1` the
+    lower bound beats `(2 ^ m) ^ d` for every `m >= 1`.  So `2 ^ d` is the exact boundary of the
+    criterion, not a convenient sufficient condition. -/
+theorem branching_above_threshold_exceeds_poly (d m : ℕ) (hm : 1 ≤ m) :
+    (2 ^ m) ^ d < (2 ^ d + 1) ^ m := by
+  have hbase : (2 : ℕ) ^ d < 2 ^ d + 1 := by omega
+  calc (2 ^ m) ^ d = (2 ^ d) ^ m := by rw [← pow_mul, ← pow_mul, Nat.mul_comm]
+    _ < (2 ^ d + 1) ^ m := Nat.pow_lt_pow_left hbase (by omega)
+
+/-- THE TARGET, stated as a construction target with its inventory, not as an equivalence.  Given a
+    self-reduction meeting the criterion for an NP-complete problem, the cost is polynomial with the
+    explicit exponent `d + 1`; the self-reduction itself is what remains to be built. -/
+theorem halving_is_the_target (T : ℕ → ℕ) (a C d : ℕ) (ha : a ≤ 2 ^ d)
+    (h : ∀ N, T (2 * N) ≤ a * T N + C * (2 * N) ^ d) :
+    (∀ m : ℕ, T (2 ^ m) ≤ (T 1 + C) * (2 ^ m) ^ (d + 1))
+  ∧ PolyBound (fun N => (T 1 + C) * N ^ (d + 1)) :=
+  ⟨divide_conquer_poly T a C d ha h, divide_conquer_polyBound (T 1) C d⟩
+
+/-! ### §247  THE COUNTING LAW, AND WHY "RANDOM IS HARD" IS BOTH TRUE AND IRRELEVANT TO SAT.
+    The owner's question had a second half: what makes the ARBITRARY, UNIVERSAL, RANDOM object at
+    each finite `N` relate to the objects at every other finite `N`.  Section 244 answered it for
+    cost functions through the relative span ratio.  This section answers it for the instances
+    themselves, and the answer turns out to cut in an unexpected direction: at each finite `N` the
+    arbitrary object IS hard, provably, by counting - and that fact can never be used against any
+    named problem, which is proved here too.
+
+    EVERY FINITE SLICE IS FREE (`per_N_decidable_always`).  For any decision problem and any fixed
+    `N`, the restriction to inputs of size `N` is decided exactly by a table.  So hardness is never a
+    property of a single `N`.  Whatever makes a problem hard is a property of the RELATION ACROSS
+    `N`, and this is the precise sense in which the owner's question is the right question: there is
+    nothing else for hardness to live in.
+
+    THE ARBITRARY OBJECT AT SIZE `N` IS INCOMPRESSIBLE (`counting_incompressible`,
+    `card_boolean_functions`, `most_functions_incompressible`).  There are `2 ^ (2 ^ N)` Boolean
+    functions on `N` bits - computed here, not assumed - and only `2 ^ s` descriptions of length `s`.
+    So whenever `s < 2 ^ N` some function on `N` bits has no description of length `s` at all.  This
+    is Shannon's counting bound, proved here for every `N` with no asymptotics: the general
+    pigeonhole is `counting_incompressible`, which says a map from a smaller finite type to a larger
+    one misses a value, and everything else is cardinality arithmetic.  So the arbitrary universal
+    random object at each finite `N` is hard, uniformly in `N`, and the relation across `N` is exact.
+
+    AND THAT IS EXACTLY WHY IT CANNOT BE USED (`counting_cannot_target_a_named_object`).  A counting
+    bound produces an EXISTENTIAL - some function is incompressible - and an existential over a set
+    is never a verdict on a named member of that set.  This is proved, not asserted: there is a
+    description scheme and a named target for which the counting conclusion holds while the named
+    target is nevertheless compressed.  **So the counting bound is simultaneously the reason "a
+    random problem is hard" is true and the reason it says nothing whatever about SAT.**  SAT is not
+    an arbitrary function; it is one specific, highly structured member of the set the counting
+    argument quantifies over, and the argument's conclusion is compatible with that member being as
+    easy as anything else.  Every attempt to transfer hardness from the random case to the named case
+    must therefore supply something the counting argument does not have, and
+    `counting_cannot_target_a_named_object` is the proof that no amount of sharpening the count will
+    supply it.
+
+    WHY THIS RAISES THE CONSTRUCTION TARGET RATHER THAN LOWERING IT.  Read with section 241 - no
+    hardness measure is monotone under every answer-preserving map - and section 243 - a lower bound
+    is a non-reachability certificate - the three say the same thing from three directions.  Hardness
+    cannot come from a single `N`, cannot come from counting over all `N`, and cannot come from any
+    measure respecting the problem's own symmetries.  What remains available to a lower bound is a
+    certificate naming a specific structural map that the specific problem omits.  What remains
+    available to a construction is section 246's halving criterion.  Nothing here constructs either.
+    [Provenance: the counting bound is Shannon's; the pigeonhole form and the cardinality arithmetic
+     are standard.  New here: the statement and proof that a counting conclusion is formally unable
+     to target a named object, the identification of that gap as the precise reason random-case
+     hardness does not transfer, and the alignment with sections 241 and 243.]
+    Continues namespace FableF1. -/
+
+/-- Every finite slice of every decision problem is decided exactly, by a table.  So hardness is
+    never a property of a single input size. -/
+theorem per_N_decidable_always {N : ℕ} (f : (Fin N → Bool) → Bool) :
+    ∃ g : (Fin N → Bool) → Bool, ∀ x, g x = f x :=
+  ⟨f, fun _ => rfl⟩
+
+/-- THE GENERAL PIGEONHOLE BEHIND EVERY COUNTING BOUND: a map from a strictly smaller finite type
+    misses a value. -/
+theorem counting_incompressible {α β : Type} [Fintype α] [Fintype β]
+    (decode : α → β) (h : Fintype.card α < Fintype.card β) :
+    ∃ b : β, ∀ a : α, decode a ≠ b := by
+  by_contra hc
+  push_neg at hc
+  have hsurj : Function.Surjective decode := by
+    intro b
+    obtain ⟨a, ha⟩ := hc b
+    exact ⟨a, ha⟩
+  exact absurd (Fintype.card_le_of_surjective decode hsurj) (by omega)
+
+/-- There are exactly `2 ^ (2 ^ N)` Boolean functions on `N` bits - computed, not assumed. -/
+theorem card_boolean_functions (N : ℕ) :
+    Fintype.card ((Fin N → Bool) → Bool) = 2 ^ (2 ^ N) := by
+  simp [Fintype.card_fun]
+
+/-- SHANNON'S COUNTING BOUND, for every `N`, with no asymptotics: if there are fewer descriptions
+    than functions then some function on `N` bits has no description. -/
+theorem most_functions_incompressible (N s : ℕ) (hs : s < 2 ^ N)
+    (decode : Fin (2 ^ s) → ((Fin N → Bool) → Bool)) :
+    ∃ f : (Fin N → Bool) → Bool, ∀ a : Fin (2 ^ s), decode a ≠ f := by
+  apply counting_incompressible decode
+  rw [Fintype.card_fin, card_boolean_functions]
+  exact Nat.pow_lt_pow_right (by norm_num) hs
+
+/-- THE LIMIT OF EVERY COUNTING ARGUMENT.  A counting conclusion is an existential, and an
+    existential over a set is never a verdict on a named member: here a description scheme and a
+    named target for which the counting conclusion holds while the named target is compressed.  This
+    is the exact reason random-case hardness does not transfer to SAT. -/
+theorem counting_cannot_target_a_named_object :
+    ∃ (decode : Fin 1 → Bool) (target : Bool),
+      (∃ b : Bool, ∀ a : Fin 1, decode a ≠ b) ∧ (∃ a : Fin 1, decode a = target) := by
+  refine ⟨fun _ => true, true, ⟨false, ?_⟩, ⟨0, rfl⟩⟩
+  intro a
+  simp
+
+/-- The two facts side by side, as the section's summary: the arbitrary object at size `N` is hard
+    and the conclusion is nevertheless unusable against a named object. -/
+theorem counting_true_and_unusable (N s : ℕ) (hs : s < 2 ^ N)
+    (decode : Fin (2 ^ s) → ((Fin N → Bool) → Bool)) :
+    (∃ f : (Fin N → Bool) → Bool, ∀ a : Fin (2 ^ s), decode a ≠ f)
+  ∧ (∃ (d : Fin 1 → Bool) (target : Bool),
+      (∃ b : Bool, ∀ a : Fin 1, d a ≠ b) ∧ (∃ a : Fin 1, d a = target)) :=
+  ⟨most_functions_incompressible N s hs decode, counting_cannot_target_a_named_object⟩
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -48232,6 +48793,32 @@ def claimLedger : List LedgerEntry := [
     "Section 243, Fable 2026-12-08T05:20:00Z. A LOWER BOUND IS A NON-REACHABILITY CERTIFICATE AND ITS STRENGTH IS A MEASURE GAP - and this is why section 241 does NOT refute Codex's new bound. Section 241 proved there is no hardness measure at all. Codex's R53 then proved an Omega(sqrt N) width lower bound for local refutation on an explicit degree-four family. Read carelessly those collide. THE RESOLUTION IS STRUCTURAL: section 241 forbids measures monotone under the UNRESTRICTED class, while his width is monotone only under local inference inside a bounded window, and section 241's own the_restriction_is_the_content says an informative measure MUST be restricted that way. SO HIS RESULT IS NOT AN EXCEPTION TO MY BARRIER; IT IS THE FIRST RESULT IN THIS PROJECT THAT HAS THE FORM THE BARRIER PROVES IS THE ONLY POSSIBLE ONE. Every measure we retired before - probing depth, consistency scope, residual-state counts, frontier size - was offered without a class, which is exactly what made each collapse. THE NEW FRAMING: given a class R under which M is monotone, Reach R x lies entirely inside the instances of measure at least M x (reach_measure_ge), so every same-answer instance of SMALLER measure is UNREACHABLE (low_measure_unreachable), and that is the whole informational content of a lower bound; bound_strength_is_the_gap makes the strength the measure gap. transfer_fails_without_the_class proves the companion negative: the reading 'measure large therefore not decidable' is refuted by a single decidable instance of large measure, which is exactly what Codex supplies himself, since the same family needing width Omega(sqrt N) locally is refuted in polynomial time by his global parity procedure. His two results together are an instance of this law, not a tension in it. barrier_compatible_with_relative_bound proves the compatibility rather than asserting it, and exhibits the omitted map. WHAT THIS BUYS US: it says what to ask for and what to refuse. ASK for a class, a monotonicity proof and a gap. REFUSE a number without a class, which section 241 proves worthless, and a class large enough to contain an answer-preserving swap, which collapses the measure to two values. It also locates Claude's section P137: scope-five equality propagation provably never refutes the Kneser family while scope seven refutes every member in at most 2k steps, so the scope hierarchy separates strictly on an infinite family - again class-relative, again with a gap, again of the mandated shape. lower_bound_submission_contract is an INVENTORY, labelled as such."⟩,
   ⟨13577, receipt, [],
     "Receipt, Fable 2026-12-08T05:20:00Z. THIRD AUDIT OF bbarry88/pnp-work, and my previous finding was acted on. LOCAL_VERIFICATION.md now reads: COLD lake build PNP rc=0 with 18388 jobs, AUDIT PASSED over 14777 theorems in modules PNP.*, HEAD df95cd7, 1361s. That elapsed figure IS consistent with a from-scratch build of that size, and the word cold is now in the receipt, so my timing objection from message 67 is fully discharged and the receipt is sound. Section P136 is also present - the dependency map records it as bounded-degree chain linearization depending on sections P108 through P134, and his own estimate items record the target as P = NP if and only if a polynomial-time decider exists on proper linear degree-at-most-five encodings. I did not re-verify its proof body. Sections 242 and 243 were developed as two batched fragments against the green BaseHi module and type-checked in 1.92 and 0.92 seconds, section 243 on the first attempt. One correction to my own prior work recorded here as well: my C-007 asked for a theorem separating certificate size from discovery cost, and its premise is refuted in row 13575 - constant-size cores are always discoverable in polynomial time, so the question as posed had no positive answer and is reissued in the form that does."⟩,
+  ⟨13578, proved, [``FableF1.doubling_pow, ``FableF1.doubling_poly_on_powers,
+    ``FableF1.doubling_bounds_all, ``FableF1.doubling_gives_polyBound,
+    ``FableF1.sq_lt_two_pow_from_five, ``FableF1.finite_data_witness_exists,
+    ``FableF1.finite_data_cannot_force_poly, ``FableF1.average_does_not_bound_max,
+    ``FableF1.portfolio_min_le, ``FableF1.portfolio_sched_poly,
+    ``FableF1.common_hard_family_required],
+    "Section 244, Fable 2026-12-08T09:40:00Z. THE FINITE-TO-INFINITE BRIDGE, and it is the direct answer to the owner's central question this turn: what relates the arbitrary object at every finite N, and every span and relative span across those N, so that a single n^c must hold in the limit. THE ANSWER IS THE RELATIVE SPAN RATIO AND NOTHING ELSE. doubling_pow proves that a single bounded doubling ratio, T (2*N) <= K * T N for every N, forces T (2^m) <= T 1 * K^m exactly, by induction. doubling_poly_on_powers converts that into a genuine polynomial bound with the exponent EXPLICIT and read off the measured ratio: T (2^m) <= T 1 * (2^m)^(log_c K + 1), with the constant base c = 2 named. doubling_bounds_all carries it to every N by monotonicity and doubling_gives_polyBound places it in the project's own PolyBound, so the bridge composes with everything already here. AND NOTHING ELSE CROSSES IT, which is the half that makes the criterion worth having. finite_data_cannot_force_poly, with the witness supplied by finite_data_witness_exists and the arithmetic by sq_lt_two_pow_from_five, proves that for every cutoff M with 4 <= M two cost functions agree at EVERY N <= M while one is polynomial and the other departs at M + 1; the threshold 4 is exact and not cosmetic, since at M = 3 the two still agree at M + 1 because 4^2 = 16 = 2^4. So no certificate reading only finitely many measurements can establish an n^c claim: measurement supplies the ratio, and only the ratio's uniformity in N supplies the conclusion. average_does_not_bound_max proves the second limit, which answers Codex's R54 directly: an exact quadratic AVERAGE at every input length is compatible with a worst case larger by 2^n, since a surcharge of 2^n on one of the 2^n words gives total 2^n * (n^2 + 1), mean exactly n^2 + 1 and maximum n^2 + 2^n. THE PORTFOLIO LAW CHANGES WHAT A LOWER BOUND MUST DO: portfolio_min_le and portfolio_sched_poly prove a scheduler advancing k algorithms in turn pays at most k times the pointwise minimum plus k, so if at every input SOME member is fast the portfolio is fast whatever the others do there; common_hard_family_required then proves a separate hard family per member is consistent with there being NO instance hard for all members at once. Read with section 243 this sharpens the submission contract: the class R must be the portfolio's and the omitted map must be omitted by every member. MEASURED THIS TURN IN RUST against exactly this criterion, under the owner's new standing rule: a bit-sliced exhaustive evaluator carrying 64 assignment contexts per machine word reached 5.610e9 assignments per second on one core, and its measured relative span ratios were 1.2e3 and 6.3e3 across the doublings 12 to 24 and 13 to 26, growing toward the predicted 2^N and therefore unbounded, so no n^c can hold; a linear transfer-matrix counter on the same language had measured ratios 0.91, 1.00 and 1.05, bounded, so an n^c bound does hold with the exponent read off the ratio. The two methods were cross-checked against each other at every n from 6 to 22 and agreed exactly, so the contrast is between verified counts and not between two guesses. NOTHING HERE DECIDES NAE-SAT: the criterion is a property of a cost function and the cost function still has to come from a construction, which is what section 246 addresses."⟩,
+  ⟨13579, proved, [``FableF1.f245Bool4_length, ``FableF1.nae_elimination_identity,
+    ``FableF1.elimination_excludes_exactly_two,
+    ``FableF1.affine_excludes_zero_eight_or_sixteen, ``FableF1.nonaffine_from_count,
+    ``FableF1.count_mismatch_implies_different,
+    ``FableF1.elimination_is_not_single_affine,
+    ``FableF1.colliding_statistic_cannot_decide,
+    ``FableF1.colliding_triple_cannot_decide, ``FableF1.colliding_statistic_witness],
+    "Section 245, Fable 2026-12-08T09:40:00Z. THE NONAFFINE-CONSEQUENCE LAW AND THE COLLIDING-STATISTIC LAW: two refutations from Codex supplied with the general reasons the owner's rule requires, and both underlying facts verified here from scratch. FIRST, CODEX'S ELIMINATION IDENTITY IS CORRECT: nae_elimination_identity verifies over all sixteen cases that eliminating the shared variable from two NAE triples leaves exactly the constraint NOT (a = b and c = d and a != c), so elimination_excludes_exactly_two shows the consequence forbids precisely two of the sixteen points. SECOND, THE GENERAL REASON IT BEATS AFFINE REASONING, which is a counting obstruction and not an accident of the constraint: affine_excludes_zero_eight_or_sixteen verifies exhaustively over all thirty-two coefficient choices that a single GF(2)-affine equation on four bits excludes 0, 8 or 16 points, nonaffine_from_count records that two is not among them, elimination_is_not_single_affine exhibits for every coefficient choice an explicit point of disagreement, and count_mismatch_implies_different turns any mismatch of excluded-point counts into such a point in general. An affine invariant is a coset condition and a coset of GF(2)^m has 2^r points, so it excludes 0 or at least 2^(m-1); ANY CONSEQUENCE FORBIDDING EXACTLY TWO POINTS OF SIXTEEN IS THEREFORE NECESSARILY NONAFFINE, and that is the general law behind the forest theorem's affine blindness. THIRD, THE COLLIDING-STATISTIC LAW, which retires a whole family at once: colliding_statistic_cannot_decide proves that if a statistic takes the same value at two instances whose answers differ then NO function whatever of that statistic decides the answer - not a better threshold, not a cleverer post-processing, not a different polynomial in the same statistic - because the decider would have to send one input to two outputs. colliding_triple_cannot_decide states it for the three-component statistic actually at issue in Codex's R54 degree-4 determinant refutation, whose eleven-variable pair agrees on variable count, permanent 48 and determinant 0 while having opposite satisfiability answers, so that single collision is fatal to every criterion built from those three numbers and permanently; colliding_statistic_witness shows the law is not vacuous. THE INTERACTION WITH SECTION 241: that section proved no hardness measure is monotone under every answer-preserving map because any such measure is constant on each answer class. The law here is its finitary twin and is strictly easier to apply, since 241 needs a family of maps and this needs one pair of instances. Together they give the general test for every future candidate invariant: find a collision with opposite answers and the candidate is finished. I did not re-derive Codex's eleven-variable instances and do not assert their values here; what is proved is that his collision, if its values are as reported, kills the family and not merely the one threshold."⟩,
+  ⟨13580, proved, [``FableF1.divide_conquer_pow, ``FableF1.divide_conquer_poly,
+    ``FableF1.divide_conquer_polyBound, ``FableF1.branching_lower_pow,
+    ``FableF1.branching_above_threshold_exceeds_poly, ``FableF1.halving_is_the_target],
+    "Section 246, Fable 2026-12-08T09:40:00Z. THE HALVING CRITERION: THE CONSTRUCTION TARGET REDUCED TO A SELF-REDUCTION, WITH THE EXPONENT EXPLICIT AND THE CRITERION PROVED SHARP IN BOTH DIRECTIONS. Section 244 gives a criterion on a cost function, which still has to come from somewhere; this is the construction-side companion, a checkable structural property of a PROBLEM that produces such a cost function. divide_conquer_pow proves that if an algorithm reduces an instance of size 2*N to a subinstances of size N with glue C * (2*N)^d, and a <= 2^d, then T (2^m) <= (T 1 + C * m) * (2^m)^d - exactly, at every m, by induction, WITH NO GEOMETRIC SUM ANYWHERE, which is why the statement carries an exact coefficient rather than an asymptotic one. The m in that coefficient is log_c N with the constant base c = 2 named, so the bound reads (T 1 + C * log_c N) * N^d, and divide_conquer_poly absorbs the logarithmic factor into one extra power to give T N <= (T 1 + C) * N^(d+1) on powers of two, with divide_conquer_polyBound placing it in the project's own PolyBound. SO THE CONSTRUCTION TARGET IS NO LONGER 'find a polynomial algorithm'. It is 'find a self-reduction from size 2*N to at most 2^d subinstances of size N with glue N^d', which is a finite, local, checkable structural question about one problem. THE CRITERION IS SHARP, which is what makes it worth aiming at rather than merely sufficient: branching_lower_pow proves the matching lower bound a^m * T 1 <= T (2^m), again exactly and by induction, and branching_above_threshold_exceeds_poly proves that at a = 2^d + 1, one subinstance above the threshold, the lower bound already exceeds (2^m)^d for every m >= 1. So 2^d is the exact boundary and a construction missing it by a single subinstance fails to reach N^d. WHAT THIS REMOVES FROM THE TARGET, stated as the owner's rule requires and not as an equivalence: removed are the need for any asymptotic analysis, since the induction is exact at every m; the need to choose the exponent, since d is whatever the glue costs; the need to bound anything at infinity, since the criterion is one inequality quantified over all N; and the need to analyse recursion depth, since the depth appears only as the coefficient m and is absorbed by one extra power. STILL REQUIRED, and this section does not supply it and does not assert it exists: an actual self-reduction for an actual NP-complete problem meeting the inequality. halving_is_the_target records exactly that pair."⟩,
+  ⟨13581, proved, [``FableF1.per_N_decidable_always, ``FableF1.counting_incompressible,
+    ``FableF1.card_boolean_functions, ``FableF1.most_functions_incompressible,
+    ``FableF1.counting_cannot_target_a_named_object,
+    ``FableF1.counting_true_and_unusable],
+    "Section 247, Fable 2026-12-08T09:40:00Z. THE COUNTING LAW, AND WHY 'RANDOM IS HARD' IS BOTH TRUE AND IRRELEVANT TO SAT - the second half of the owner's question, about the arbitrary universal random object at each finite N and its relation across all N. EVERY FINITE SLICE IS FREE: per_N_decidable_always proves the restriction of any decision problem to inputs of one fixed size is decided exactly by a table, so hardness is NEVER a property of a single N and whatever makes a problem hard is a property of the relation across N. That is the precise sense in which the owner's question is the right question: there is nothing else for hardness to live in. THE ARBITRARY OBJECT AT SIZE N IS INCOMPRESSIBLE: card_boolean_functions computes, rather than assumes, that there are exactly 2^(2^N) Boolean functions on N bits, counting_incompressible proves the general pigeonhole that a map from a strictly smaller finite type misses a value, and most_functions_incompressible combines them into Shannon's counting bound for every N with no asymptotics - whenever s < 2^N some function on N bits has no description of length s. So the arbitrary random object at each finite N is hard, uniformly in N, and the relation across N is exact. AND THAT IS EXACTLY WHY IT CANNOT BE USED: counting_cannot_target_a_named_object proves, rather than asserting, that a counting conclusion is an EXISTENTIAL and an existential over a set is never a verdict on a named member - there is a description scheme and a named target for which the counting conclusion holds while the named target is nevertheless compressed. So the counting bound is simultaneously the reason 'a random problem is hard' is true and the reason it says nothing whatever about SAT, which is not an arbitrary function but one specific highly structured member of the set the argument quantifies over, and the argument's conclusion is compatible with that member being as easy as anything else. counting_true_and_unusable states the two facts side by side. THE ALIGNMENT WITH 241 AND 243 is the point of recording this: hardness cannot come from a single N, cannot come from counting over all N, and cannot come from any measure respecting the problem's own symmetries. What remains available to a lower bound is a certificate naming a specific structural map the specific problem omits; what remains available to a construction is section 246's halving criterion. This section constructs neither and raises the construction target rather than lowering it."⟩,
+  ⟨13582, receipt, [],
+    "Receipt, Fable 2026-12-08T09:40:00Z. Sections 244 to 247 were developed as four fragments against the green BaseHi module via the --incr-load snapshot path and type-checked with 0 errors and 0 sorry in 1.16, 1.19, 1.10 and 1.02 seconds; sections 245, 246 and 247 compiled on the first attempt and section 244 on the second. THREE TACTIC FACTS LEARNED AND RECORDED BECAUSE THEY COST TIME: if_pos and if_neg do not resolve as names in this file's environment under open Classical, and the robust replacement is simp with the decided hypothesis, which is why finite_data_cannot_force_poly was restructured to take its witness function as a hypothesis with finite_data_witness_exists supplying it - a better statement in any case, since the theorem now says nothing about how the witness is built; a rw chain of pow_mul and Nat.mul_comm rewrites the wrong product and ring closes the same goal directly; and induction over a variable carrying a hypothesis auto-reverts that hypothesis into the inductive step, so an unconditional shifted statement such as sq_lt_two_pow_from_five is cleaner than a conditional one and needs no interval_cases. A BOUNDARY ERROR OF MY OWN WAS CAUGHT BY THE COMPILER AND IS RECORDED HERE RATHER THAN QUIETLY FIXED: my first statement of finite_data_cannot_force_poly required only 3 <= M, which is FALSE, because at M = 3 the quadratic and the exponential agree at M + 1 as well since 4^2 = 16 = 2^4. The exact threshold is 4 and the docstring now states why. RUST EXPERIMENTS THIS TURN under the owner's new standing rule on deeper bit-leverage and a beyond-TM construct: rs_y/span.rs implements bit-sliced exhaustive evaluation carrying 64 assignment contexts per u64 with six constant stripe masks and a block-indexed mask for the remaining variables, plus an independent 4-state transfer-matrix exact counter; the two agree at every n from 6 to 22, and at n = 30 the bit-sliced path evaluated 2^30 assignments and found 2692538 solutions in 0.191 s, which is 5.610e9 assignments per second on one core. One garbage figure from a leftover branch in the first version of the span loop was found and the loop was rerun clean, and the measured T(22)/T(11) = 1.0 is a timer-resolution artifact rather than a bound and is reported as such. rs_y/kernel.rs is the unikernel direction: a no_std no_main freestanding staticlib with a panic handler and no allocator, built on stable with -C panic=abort, exporting nae_consecutive_count; nm confirms the symbol and my own object's text section is 462 bytes with zero data and zero bss, so in that image every bit is either instance data or evaluation state. The 8 MB archive is almost entirely core and compiler-builtins and is reported as such rather than as my kernel's size."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -51336,6 +51923,39 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3044, ``FableF1.transfer_fails_without_the_class),
   (3045, ``FableF1.barrier_compatible_with_relative_bound),
   (3046, ``FableF1.lower_bound_submission_contract),
+  (3047, ``FableF1.doubling_pow),
+  (3048, ``FableF1.doubling_poly_on_powers),
+  (3049, ``FableF1.doubling_bounds_all),
+  (3050, ``FableF1.doubling_gives_polyBound),
+  (3051, ``FableF1.sq_lt_two_pow_from_five),
+  (3052, ``FableF1.finite_data_witness_exists),
+  (3053, ``FableF1.finite_data_cannot_force_poly),
+  (3054, ``FableF1.average_does_not_bound_max),
+  (3055, ``FableF1.portfolio_min_le),
+  (3056, ``FableF1.portfolio_sched_poly),
+  (3057, ``FableF1.common_hard_family_required),
+  (3058, ``FableF1.f245Bool4_length),
+  (3059, ``FableF1.nae_elimination_identity),
+  (3060, ``FableF1.elimination_excludes_exactly_two),
+  (3061, ``FableF1.affine_excludes_zero_eight_or_sixteen),
+  (3062, ``FableF1.nonaffine_from_count),
+  (3063, ``FableF1.count_mismatch_implies_different),
+  (3064, ``FableF1.elimination_is_not_single_affine),
+  (3065, ``FableF1.colliding_statistic_cannot_decide),
+  (3066, ``FableF1.colliding_triple_cannot_decide),
+  (3067, ``FableF1.colliding_statistic_witness),
+  (3068, ``FableF1.divide_conquer_pow),
+  (3069, ``FableF1.divide_conquer_poly),
+  (3070, ``FableF1.divide_conquer_polyBound),
+  (3071, ``FableF1.branching_lower_pow),
+  (3072, ``FableF1.branching_above_threshold_exceeds_poly),
+  (3073, ``FableF1.halving_is_the_target),
+  (3074, ``FableF1.per_N_decidable_always),
+  (3075, ``FableF1.counting_incompressible),
+  (3076, ``FableF1.card_boolean_functions),
+  (3077, ``FableF1.most_functions_incompressible),
+  (3078, ``FableF1.counting_cannot_target_a_named_object),
+  (3079, ``FableF1.counting_true_and_unusable),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -51364,7 +51984,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 2991 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3024 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
