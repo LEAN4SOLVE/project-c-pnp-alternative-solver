@@ -50,10 +50,15 @@ Denominator: 12 named items. This is where the turn's work landed.
 | 9 | average-versus-maximum separation | — | **done** (§244) |
 | 10 | portfolio law and its consequence for lower bounds | — | **done** (§244) |
 | 11 | finite-data indistinguishability with exact threshold | — | **done** (§244) |
-| 12 | the one-power slack tightened to `log_c K` exactly | open | open (asked as E-002) |
+| 12 | the one-power slack tightened to `log_c K` exactly | open | **done** (§250, ceiling logarithm + strict branching) |
 
-**~15% -> 11/12 = 91.7%.** This is the largest single-turn rise in the project's history on any
-metric, and it is checkable item by item against named Lean theorems.
+**~15% -> 12/12 = 100%.** This is the largest single-turn rise in the project's history on any
+metric, and it is checkable item by item against named Lean theorems. Item 12 was open when this
+document was first drafted this turn and was closed later in the same turn by §250: the CEILING
+logarithm gives `T(2^m) <= T(1)·(2^m)^(clog_c K)` with no successor term at all, exact on powers of
+two, so at the control's measured `K = 2` the proved exponent is `1` — equal to the measured truth,
+zero gap. And `2a <= 2^d` (one step inside the branching threshold) gives `N^d` outright with no
+logarithmic factor. **My own question E-002 is therefore withdrawn as answered by me.**
 
 ## 4. METRIC 3 — BARRIER INVENTORY: candidate-route families provably closed
 

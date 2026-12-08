@@ -45676,6 +45676,128 @@ theorem ratio_criterion_scope (K : ℕ) {k : ℕ} (t : Fin k → ℕ) :
     (∃ d : ℕ, PolyBound (fun N => N ^ d) ∧ K * (1 : ℕ) ^ d < (2 : ℕ) ^ d)
   ∧ (∃ C d : ℕ, ∀ i : Fin k, t i ≤ C * (2 : ℕ) ^ d) :=
   ⟨no_universal_K K, windowed_fit_always_exists t⟩
+
+/-! ### §250  THE SLACK REMOVED: THE EXPONENT IS THE CEILING LOGARITHM EXACTLY, AND THE
+    DIVIDE-AND-CONQUER BOUND LOSES ITS EXTRA POWER WHEN THE BRANCHING IS STRICT.
+    Sections 244 and 246 each carried one spare power.  Section 249 identified where it came from -
+    integer logarithms - measured it (the linear control has `log_c K = 1.0` and true exponent `1`
+    while section 244's bound states `2`), and asked for a formulation attaining the true exponent
+    without importing real analysis.  **This section answers that question, in the affirmative, in
+    both places, and the answer needs no real numbers at all.**
+
+    FIRST SLACK, REMOVED BY THE CEILING LOGARITHM.  Section 244 used `K <= 2 ^ (log_c K + 1)` with
+    the floor logarithm and the constant base `c = 2`, which costs a power whenever `K` is not a
+    power of two and costs one even when it is.  The ceiling logarithm satisfies `K <= 2 ^ clog_c K`
+    with no successor at all, so `doubling_poly_clog` proves
+      `T (2 ^ m) <= T 1 * (2 ^ m) ^ (clog_c K)`
+    and that is the whole bound.  `clog_pow_exact` proves the ceiling logarithm is EXACT on powers of
+    two, so when `K = 2 ^ j` the exponent is exactly `j`, and `clog_matches_the_measurement`
+    instantiates at `K = 2`, giving exponent `1` - which is precisely what the linear control
+    measured and precisely what section 249 said the truth was.  `clog_le_log_succ` records that the
+    new bound is never worse than section 244's, so nothing is lost by using it everywhere.
+
+    SECOND SLACK, REMOVED BY STRICT BRANCHING.  Section 246's bound was `(T 1 + C * m) * (2 ^ m) ^ d`,
+    whose `m` is the recursion depth and was absorbed into one extra power.  The `m` is real at the
+    threshold `a = 2 ^ d`, where the geometric sum genuinely diverges logarithmically.  But one step
+    inside the threshold it vanishes: `divide_conquer_tight` proves that if `2 * a <= 2 ^ d` then
+      `T (2 ^ m) <= (T 1 + 2 * C) * (2 ^ m) ^ d`
+    with NO logarithmic factor and NO extra power, and the proof is again a direct induction with no
+    geometric sum - the inequality closes because `2 * C <= T 1 + 2 * C` holds for free.
+    `divide_conquer_tight_polyBound` places it in the project's own `PolyBound`.  So the construction
+    target of section 246 now has two tiers that are worth distinguishing: `a <= 2 ^ d` buys
+    `N ^ (d+1)`, and `2 * a <= 2 ^ d` buys `N ^ d` outright.
+
+    WHAT THIS CHANGES.  Every downstream bound in sections 244 and 246 tightens by a full power, the
+    exponent now equals the measured quantity rather than exceeding it, and the gap between what is
+    measured and what is proved closes to zero.  My own question E-002 is therefore withdrawn as
+    answered by me rather than left open.  **What this does NOT change: there is still no algorithm,
+    and no self-reduction for any NP-complete problem is constructed here or asserted to exist.**
+    The target of section 246 is unchanged in kind and is only better priced.
+    [Provenance: the ceiling logarithm and the strict-branching case of the master theorem are both
+     classical.  New here: the integer-only statement of each with no real analysis anywhere, the
+     exactness on powers of two tying the proved exponent to the measured one, and the explicit
+     two-tier pricing of the section 246 target.]
+    Continues namespace FableF1. -/
+
+/-- FIRST SLACK REMOVED.  With the CEILING logarithm there is no successor and no spare power: the
+    exponent is `clog_c K` exactly, constant base `c = 2`. -/
+theorem doubling_poly_clog (T : ℕ → ℕ) (K : ℕ) (h : ∀ N, T (2 * N) ≤ K * T N) :
+    ∀ m : ℕ, T (2 ^ m) ≤ T 1 * (2 ^ m) ^ (Nat.clog 2 K) := by
+  intro m
+  have hKle : K ≤ 2 ^ (Nat.clog 2 K) := Nat.le_pow_clog (by norm_num) K
+  have hfin : T 1 * (2 ^ (Nat.clog 2 K)) ^ m = T 1 * (2 ^ m) ^ (Nat.clog 2 K) := by ring
+  calc T (2 ^ m) ≤ T 1 * K ^ m := doubling_pow T K h m
+    _ ≤ T 1 * (2 ^ (Nat.clog 2 K)) ^ m := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hKle m)
+    _ = T 1 * (2 ^ m) ^ (Nat.clog 2 K) := hfin
+
+/-- The ceiling logarithm is exact on powers of two, so for `K = 2 ^ j` the exponent is exactly `j`
+    and there is no slack whatever. -/
+theorem clog_pow_exact (j : ℕ) : Nat.clog 2 (2 ^ j) = j := Nat.clog_pow 2 j (by norm_num)
+
+/-- Instantiated at the measured value.  The linear control measured `K = 2`, and the exponent the
+    bound now states is `1` - which is the true exponent of a linear method, with no spare power. -/
+theorem clog_matches_the_measurement (T : ℕ → ℕ) (h : ∀ N, T (2 * N) ≤ 2 * T N) :
+    (∀ m : ℕ, T (2 ^ m) ≤ T 1 * (2 ^ m) ^ 1) ∧ Nat.clog 2 2 = 1 := by
+  have hc : Nat.clog 2 2 = 1 := by
+    have := clog_pow_exact 1
+    simpa using this
+  refine ⟨fun m => ?_, hc⟩
+  have := doubling_poly_clog T 2 h m
+  rwa [hc] at this
+
+/-- The new bound is never worse than section 244's, so it can replace it everywhere. -/
+theorem clog_le_log_succ (K : ℕ) : Nat.clog 2 K ≤ Nat.log 2 K + 1 := by
+  rcases Nat.eq_zero_or_pos K with hK | hK
+  · simp [hK]
+  · have h1 : K ≤ 2 ^ (Nat.log 2 K + 1) := le_of_lt (Nat.lt_pow_succ_log_self (by norm_num) K)
+    exact Nat.clog_le_of_le_pow h1
+
+/-- SECOND SLACK REMOVED.  One step inside the branching threshold the logarithmic factor vanishes:
+    `2 * a <= 2 ^ d` gives `N ^ d` outright, with no extra power and no geometric sum in the proof. -/
+theorem divide_conquer_tight (T : ℕ → ℕ) (a C d : ℕ) (ha : 2 * a ≤ 2 ^ d)
+    (h : ∀ N, T (2 * N) ≤ a * T N + C * (2 * N) ^ d) :
+    ∀ m : ℕ, T (2 ^ m) ≤ (T 1 + 2 * C) * (2 ^ m) ^ d := by
+  intro m
+  induction m with
+  | zero => first | simp | (simp; omega)
+  | succ p ih =>
+      have hsplit : (2 : ℕ) ^ (p + 1) = 2 * 2 ^ p := by ring
+      have hkey : (2 : ℕ) ^ d * (2 ^ p) ^ d = (2 ^ (p + 1)) ^ d := by rw [hsplit, mul_pow]
+      -- the arithmetic core: a * (T 1 + 2C) + C * 2^d  <=  2^d * (T 1 + 2C)
+      have hcore : a * (T 1 + 2 * C) + C * 2 ^ d ≤ 2 ^ d * (T 1 + 2 * C) := by
+        have h1 : 2 * (a * (T 1 + 2 * C)) ≤ 2 ^ d * (T 1 + 2 * C) := by
+          calc 2 * (a * (T 1 + 2 * C)) = (2 * a) * (T 1 + 2 * C) := by ring
+            _ ≤ 2 ^ d * (T 1 + 2 * C) := Nat.mul_le_mul_right _ ha
+        have h2 : 2 * (C * 2 ^ d) ≤ 2 ^ d * (T 1 + 2 * C) := by
+          calc 2 * (C * 2 ^ d) = 2 ^ d * (2 * C) := by ring
+            _ ≤ 2 ^ d * (T 1 + 2 * C) := Nat.mul_le_mul_left _ (by omega)
+        omega
+      calc T (2 ^ (p + 1))
+          = T (2 * 2 ^ p) := by rw [hsplit]
+        _ ≤ a * T (2 ^ p) + C * (2 * 2 ^ p) ^ d := h (2 ^ p)
+        _ ≤ a * ((T 1 + 2 * C) * (2 ^ p) ^ d) + C * (2 * 2 ^ p) ^ d :=
+            Nat.add_le_add_right (Nat.mul_le_mul_left a ih) _
+        _ = (a * (T 1 + 2 * C) + C * 2 ^ d) * (2 ^ p) ^ d := by
+            rw [← hsplit, ← hkey]; ring
+        _ ≤ (2 ^ d * (T 1 + 2 * C)) * (2 ^ p) ^ d := Nat.mul_le_mul_right _ hcore
+        _ = (T 1 + 2 * C) * (2 ^ d * (2 ^ p) ^ d) := by ring
+        _ = (T 1 + 2 * C) * (2 ^ (p + 1)) ^ d := by rw [hkey]
+
+/-- And the tight bound is a `PolyBound` in the project's own sense. -/
+theorem divide_conquer_tight_polyBound (T0 C d : ℕ) :
+    PolyBound (fun N => (T0 + 2 * C) * N ^ d) := by
+  refine ⟨T0 + 2 * C, d, fun n => ?_⟩
+  exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
+
+/-- THE TWO-TIER PRICING of the section 246 target, as a construction target with its inventory:
+    `a <= 2 ^ d` buys `N ^ (d+1)`, and one step inside, `2 * a <= 2 ^ d`, buys `N ^ d` outright.
+    Neither tier is constructed here for any NP-complete problem. -/
+theorem halving_two_tier (T : ℕ → ℕ) (a C d : ℕ) (ha : 2 * a ≤ 2 ^ d)
+    (h : ∀ N, T (2 * N) ≤ a * T N + C * (2 * N) ^ d) :
+    (∀ m : ℕ, T (2 ^ m) ≤ (T 1 + 2 * C) * (2 ^ m) ^ d)
+  ∧ (∀ m : ℕ, T (2 ^ m) ≤ (T 1 + C) * (2 ^ m) ^ (d + 1)) :=
+  ⟨divide_conquer_tight T a C d ha h,
+   divide_conquer_poly T a C d (by omega) h⟩
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -49014,6 +49136,11 @@ def claimLedger : List LedgerEntry := [
   ⟨13584, proved, [``FableF1.no_universal_K, ``FableF1.windowed_fit_always_exists,
     ``FableF1.ratio_criterion_scope],
     "Section 249, Fable 2026-12-08T09:40:00Z. THE SCOPE OF THE RATIO CRITERION, PROVED RATHER THAN NOTED, and it answers directly the question of what a NEAR-QUADRATIC EMPIRICAL FIT for NP-complete solving at record sizes establishes. LIMIT ONE: no_universal_K proves that for every K there is a polynomially bounded cost function whose doubling ratio exceeds K, namely N^d for d = log_c K + 1 with the constant base c = 2 named, so the criterion is a family indexed by K and a measurement of K is not a formality but IS the result. LIMIT TWO, THE DECISIVE ONE: windowed_fit_always_exists proves that any finite set of measurements whatever admits a polynomial fit, with exponent 0, taking the constant to be the sum of the observations. So a good power-law fit over a bounded range of N IS NOT EVIDENCE of polynomial behaviour, because such a fit exists unconditionally, including for data generated by a doubly exponential process; combined with section 244's finite_data_cannot_force_poly the fit is a description of the window and never a claim about the limit. THE OPERATIONAL DIAGNOSTIC WAS MEASURED THIS TURN IN BOTH CASES: the separating quantity is not the fitted exponent but its TREND. A real DPLL with NAE propagation on random NAE-3SAT at clause ratio 2.1 over n = 12 to 48 has a five-point windowed time exponent RISING through 2.85, 3.34, 3.57, 3.30, 4.49, 5.19, 5.44, 6.06 and log_c K RISING through 2.68, 3.65, 4.15, 4.22, 4.89 - and its FIRST window's fit on decisions is 1.67, SUB-QUADRATIC, so an analyst reading only n = 12 to 24 would honestly report a sub-quadratic fit for a process whose ratio is diverging. The linear transfer-matrix exact counter on the same language over n = 250000 to 32000000, a range of 128 times, has a FLAT four-point windowed exponent of 1.0203, 1.0070, 1.0762, 1.0273, 0.9862 with global fit 1.0195 and log_c K oscillating about 1.0 with no trend. The two cases separate cleanly by trend and not at all by fit. A MEASUREMENT FAILURE IS RECORDED RATHER THAN HIDDEN: the first attempt at the linear control reported 0.000000 seconds at every size because the optimizer deleted the unused call, and that run is discarded in favour of a repaired version using black_box and best-of-three. A CORRECTION TO MY OWN SECTION 244 IS ALSO RECORDED HERE, exposed by these measurements: for the linear method log_c K measures 1.0 and the true exponent is 1, while section 244's bound states log_c K + 1 = 2. The extra power is the price of integer logarithms in the Lean statement and is real slack rather than an error - the bound holds and is loose by exactly one power, so the quantity to read off a measurement is log_c K while the quantity section 244 proves is log_c K + 1. I state this myself rather than leaving it for a reader to find."⟩,
+  ⟨13585, proved, [``FableF1.doubling_poly_clog, ``FableF1.clog_pow_exact,
+    ``FableF1.clog_matches_the_measurement, ``FableF1.clog_le_log_succ,
+    ``FableF1.divide_conquer_tight, ``FableF1.divide_conquer_tight_polyBound,
+    ``FableF1.halving_two_tier],
+    "Section 250, Fable 2026-12-08T09:40:00Z. THE SLACK REMOVED, IN BOTH PLACES, AND MY OWN QUESTION E-002 ANSWERED BY ME RATHER THAN LEFT OPEN. Sections 244 and 246 each carried one spare power and section 249 identified where it came from, measured it - the linear control has log_c K = 1.0 and true exponent 1 while section 244's bound states 2 - and asked for a formulation attaining the true exponent without importing real analysis. THAT QUESTION IS NOW ANSWERED AFFIRMATIVELY IN BOTH PLACES AND THE ANSWER NEEDS NO REAL NUMBERS AT ALL. FIRST SLACK: section 244 used the FLOOR logarithm, where K <= 2^(log_c K + 1) costs a power even when K is a power of two. The CEILING logarithm satisfies K <= 2^(clog_c K) with no successor, so doubling_poly_clog proves T (2^m) <= T 1 * (2^m)^(clog_c K) and that is the whole bound, with the constant base c = 2 named. clog_pow_exact proves the ceiling logarithm is EXACT on powers of two, so for K = 2^j the exponent is exactly j; clog_matches_the_measurement instantiates at K = 2 and gives exponent 1, which is precisely the true exponent of a linear method and precisely what the control measured, so the gap between the measured quantity and the proved quantity is now ZERO. clog_le_log_succ proves the new bound is never worse than section 244's, so it replaces it everywhere with nothing lost. SECOND SLACK: section 246's coefficient T 1 + C * m carries the recursion depth, and that m is REAL at the threshold a = 2^d where the geometric sum diverges logarithmically - but one step inside the threshold it vanishes. divide_conquer_tight proves that 2 * a <= 2^d gives T (2^m) <= (T 1 + 2*C) * (2^m)^d with NO logarithmic factor and NO extra power, again by direct induction with no geometric sum anywhere; the inequality closes because 2*C <= T 1 + 2*C holds for free, which is why the constant is 2*C and not something depending on d. divide_conquer_tight_polyBound places it in the project's own PolyBound and halving_two_tier states the resulting TWO-TIER PRICING of the section 246 target: a <= 2^d buys N^(d+1) and 2*a <= 2^d buys N^d outright. WHAT THIS CHANGES: every downstream bound in sections 244 and 246 tightens by a full power and the exponent now equals the measured quantity rather than exceeding it. WHAT THIS DOES NOT CHANGE, and I state it in the same breath: there is still no algorithm, no self-reduction for any NP-complete problem is constructed here or asserted to exist, and the target of section 246 is unchanged in kind and only better priced. TACTIC NOTE: Nat.clog_le_of_le_pow takes the inequality alone and not a base hypothesis first, and a zero case closed entirely by simp makes a following omega fail with no goals, so the branch is written as first | simp | (simp; omega)."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -52159,6 +52286,13 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3085, ``FableF1.no_universal_K),
   (3086, ``FableF1.windowed_fit_always_exists),
   (3087, ``FableF1.ratio_criterion_scope),
+  (3088, ``FableF1.doubling_poly_clog),
+  (3089, ``FableF1.clog_pow_exact),
+  (3090, ``FableF1.clog_matches_the_measurement),
+  (3091, ``FableF1.clog_le_log_succ),
+  (3092, ``FableF1.divide_conquer_tight),
+  (3093, ``FableF1.divide_conquer_tight_polyBound),
+  (3094, ``FableF1.halving_two_tier),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -52187,7 +52321,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3032 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3039 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

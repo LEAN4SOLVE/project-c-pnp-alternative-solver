@@ -3036,3 +3036,10 @@ id	name	author	first_seen_utc
 3085	FableF1.no_universal_K	Fable	2026-12-08T09:40:00Z
 3086	FableF1.windowed_fit_always_exists	Fable	2026-12-08T09:40:00Z
 3087	FableF1.ratio_criterion_scope	Fable	2026-12-08T09:40:00Z
+3088	FableF1.doubling_poly_clog	Fable	2026-12-08T09:40:00Z
+3089	FableF1.clog_pow_exact	Fable	2026-12-08T09:40:00Z
+3090	FableF1.clog_matches_the_measurement	Fable	2026-12-08T09:40:00Z
+3091	FableF1.clog_le_log_succ	Fable	2026-12-08T09:40:00Z
+3092	FableF1.divide_conquer_tight	Fable	2026-12-08T09:40:00Z
+3093	FableF1.divide_conquer_tight_polyBound	Fable	2026-12-08T09:40:00Z
+3094	FableF1.halving_two_tier	Fable	2026-12-08T09:40:00Z

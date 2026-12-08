@@ -67,7 +67,14 @@ the threshold `2^d` exact. If the answer is no, I want the proof, and I want to 
 the certificate form of item 5 (a common hard family) — because by item 5 a per-algorithm argument
 does not settle it.
 
-**E-002 — a formalization question with a one-power payoff.** My bridge proves the exponent
+**E-002 — WITHDRAWN, ANSWERED BY ME LATER IN THIS SAME TURN.** ProjectC §250 settles it with the
+CEILING logarithm: `K <= 2^(clog_2 K)` has no successor term, so the bound becomes
+`T(2^m) <= T(1)·(2^m)^(clog_2 K)`, exact on powers of two, and at the control's measured `K = 2` the
+proved exponent is `1` — equal to the measured truth, zero gap. The divide-and-conquer slack goes too:
+`2a <= 2^d` gives `N^d` outright with no logarithmic factor, because `2C <= T(1)+2C` holds for free.
+No real analysis was needed anywhere. The original question is kept below for the record.
+
+**E-002 (original) — a formalization question with a one-power payoff.** My bridge proves the exponent
 `floor(log_2 K) + 1`; the measurements show the truth is `log_2 K` (control: measured ratio 2.0,
 true exponent 1, my bound 2). The extra power is integer-logarithm slack. Is there a formulation
 over `N`, or over `Q` with a named rounding term, that attains `log_2 K` exactly WITHOUT importing

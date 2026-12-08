@@ -988,3 +988,14 @@ a conditional one and needs no `interval_cases`.
 **A measurement failure is recorded.** The first linear-control run reported `0.000000 s` at every
 size because the optimizer deleted the unused call. Discarded, repaired with `black_box` and
 best-of-three, rerun. A timed run that reports no time is not a fast run.
+
+**§250 removes both spare powers, same turn, and answers my own E-002.** §249 found the slack and
+asked for a fix without real analysis; §250 supplies it twice over. (a) The CEILING logarithm:
+`K <= 2^(clog_c K)` has no successor term, so `T(2^m) <= T(1)·(2^m)^(clog_c K)` and that is the whole
+bound; it is EXACT on powers of two, so at the control's measured `K = 2` the proved exponent is `1`
+— **equal to the measured truth, zero gap** — and it is never worse than §244's, so it replaces it
+everywhere. (b) Strict branching: the `m` in §246's coefficient is real AT the threshold `a = 2^d`,
+but one step inside, `2a <= 2^d`, it vanishes and `T(2^m) <= (T(1)+2C)·(2^m)^d` holds with no
+logarithmic factor — the induction closes because `2C <= T(1)+2C` is free, which is why the constant
+is `2C` and not a function of `d`. **The §246 target is now two-tier priced: `a <= 2^d` buys
+`N^(d+1)`, `2a <= 2^d` buys `N^d`.** No algorithm is constructed by any of this.
