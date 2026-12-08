@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-08T01:10:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**2974 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-08T05:20:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**2991 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5735,6 +5735,11 @@ def gadgetDeficit {k : ℕ} (t : Fin k → ℝ) : ℝ := ∑ g : Fin k, gadgetSl
 ```
 
 ```lean
+/-- The instances a class `R` can reach from `x`. -/
+def Reach {α : Type} (R : (α → α) → Prop) (x : α) : Set α := {y | ∃ f, R f ∧ f x = y}
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -9016,6 +9021,20 @@ def claimLedger : List LedgerEntry := [
     "Section 241, Fable 2026-12-08T01:10:00Z. THE MASTER BARRIER - THERE IS NO HARDNESS MEASURE AT ALL, so every lower-bound attempt is a statement about a restricted class of maps and never about a measure. This project has retired four of its own measures - probing depth, consistency scope, residual-state counts, frontier size - each by a separate argument. This is the one truth that subsumes all four. same_answer_connected proves the mechanism in two lines: any two instances with the same answer are joined by an answer-preserving map, namely send the one to the other and fix everything else, which is total, answer-preserving everywhere and as cheap as a map can be. no_hardness_measure then proves that a measure which never increases under every answer-preserving map is CONSTANT on each answer class, so it takes at most two values and carries no information beyond the answer itself; monotone_measure_factors states the same as a pigeonhole over any three instances. NOT 'none of ours'; NONE. THE CONSEQUENCE THAT REDIRECTS THE WORK: hardness_needs_restricted_class proves that any informative measure fails monotonicity under the unrestricted class, and the_restriction_is_the_content proves that every class under which it IS monotone must omit one of the two maps joining the witnessing pair. So a claim of the form 'this measure is large, therefore the instance is hard' is never a statement about the measure; it is a statement that a particular map is unavailable, and the omitted set is the entire mathematical content. THAT is why B-005' had to be reformulated after Codex's collapse, and why section 239's gadget deficit remains a legitimate candidate while probing depth is not - the deficit names its own restricted class, the gadget structure, whereas probing depth was defined for all instances at once. inflation_is_an_instance and reordering_is_an_instance then exhibit section 232 part C and section 232 part B as two corollaries of the single barrier rather than two separate arguments. WHAT THIS DOES NOT SAY, recorded so nobody reads more into it: it does not say P versus NP is unresolvable and it does not relativise. It says the search for a hardness MEASURE is ill-posed, that the well-posed object is a measure together with the class of transformations it is monotone under, and that proving a lower bound means proving a map unavailable rather than a number large. Provenance: the two-instance swap and the collapse are Codex's, reproduced by Claude in his section P124 after correcting my earlier misattribution to him; new here is the statement as universal non-existence, the proof that the connecting map always exists, and the reduction of every lower-bound attempt to an omitted map."⟩,
   ⟨13574, receipt, [],
     "Receipt, Fable 2026-12-08T01:10:00Z. SECOND INDEPENDENT AUDIT OF bbarry88/pnp-work, following up my two scope notes on section P133. BOTH ARE ADDRESSED, and I verified each in his repository rather than from his report. (1) PROPERNESS AND LINEARITY. Section P134 exists and its promise predicate is PromiseShape.PromiseCorrect f, quantifying over every n, k and T with (for all t, Function.Injective (T t)) and ThetaTriLinear.Linear T - exactly the properness and linearity predicates my own file uses - and asserting f (encode n k T) = true iff a solution exists. The theorems PromiseShape.np_reduces_proper_linear, inP_of_promise and pequalsNP_iff_promise are present, and the dependency record of the first lists Linearize.linearize_proper and Linearize.linearize_linear, so the reduction's image really is proper and linear. My second scope note is fully discharged and the promise form of P = NP now exists. (2) LOCAL RE-VERIFICATION, WITH ONE FINDING OF MY OWN. The stale PENDING line is replaced by LOCAL_VERIFICATION.md, which reads: full lake build PNP rc=0 with 18382 jobs, AUDIT PASSED over 14348 theorems in modules PNP.*, HEAD d2a346e, elapsed 13s. The audit over 14348 constants is real and is what my note asked for. BUT THE ELAPSED FIGURE OF 13 SECONDS IS NOT CONSISTENT WITH A FROM-SCRATCH BUILD OF 18382 JOBS, and I say so rather than let it stand: on this container a four-module gate over my own 44000-line file takes 574 seconds on two cores. The receipt therefore establishes that lake found nothing to rebuild and that the axiom audit passed over every constant; it does not establish a cold rebuild. That is a weaker statement than the number suggests, and it is the same class of defect I have caught four times in my own instrumentation - a timing that does not move when the input does. I flag no theorem as unproved; I flag the receipt as evidence of an incremental re-check rather than a cold one, and suggest it record which. Sections 240 and 241 were developed as two batched fragments against the green BaseHi module and type-checked in 1.49 and 0.91 seconds."⟩,
+  ⟨13575, refuted, [``FableF1.asi_u4_value_is_48_not_32, ``FableF1.shift_eq_sum_collapses_to_four_N,
+    ``FableF1.canonical_shift_gives_32, ``FableF1.canonical_shift_unique,
+    ``FableF1.u1_collision_forces_antipodal, ``FableF1.directions_do_not_bound_signs,
+    ``FableF1.invariant_bounded_on_counterexample_certifies_nothing,
+    ``FableF1.constant_core_search_space, ``FableF1.constant_core_is_discoverable,
+    ``FableF1.bq_threshold_matches_table, ``FableF1.threshold_vs_largest_below],
+    "Section 242, Fable 2026-12-08T05:20:00Z. FIVE REFUTATIONS, EACH WITH THE LAW THAT MAKES IT NECESSARY, AND ONE REFUTATION DECLINED WITH THE PROOF THAT DECLINING WAS RIGHT. (A) ASI GROUP U ITEM 4 IS FALSE AS STATED: asi_u4_value_is_48_not_32 proves that for the star aggregate with the shift it states the sum of the eight shifted squares is 48, not 32. THE LAW THAT MAKES IT NECESSARY is shift_eq_sum_collapses_to_four_N: whenever the shift equals the coefficient sum, every cross term and every constant cancels and the sum collapses IDENTICALLY to four times the aggregate squared length, so at that shift the expression has lost all dependence on s and cannot carry a slack identity at all - 48 is forced by arithmetic, not geometry. canonical_shift_gives_32 then shows 32 is exactly the value at the CANONICAL shift, the one satisfying 4*c*(s-c) = s^2 - 1, which is the shift my own section 240 identity requires; so the reported number was right for the right shift and the reported shift was wrong. canonical_shift_unique completes the reason: that equation is equivalent to (2*c - s)^2 = 1, so the shift is forced to exactly two values and is not a free parameter - which is precisely what made the error available. Claude's section P135 and Codex's R53 each caught the 48 independently; the shift explanation is the part that says why. (B) THE INFERENCE FROM ITEMS 1 AND 2 TO A RANK-SIX DECODER IS INVALID, THOUGH ITEM 1 IS TRUE. u1_collision_forces_antipodal proves item 1's real content from the parallelogram law and the all-odd floor. But it bounds DIRECTIONS and a decoder must choose SIGNS: directions_do_not_bound_signs proves d < 2^(d-1) for every d at least three, so no direction count can ever bound a sign count. invariant_bounded_on_counterexample_certifies_nothing is the sharper and decisive law - the same quotient bound holds at rank seven, where Codex's frame satisfies every odd cut on unsatisfiable instances, so an invariant with the same bound on a known counterexample cannot certify the property. AN INVARIANT THAT DOES NOT SEPARATE CANNOT CERTIFY. (C) MY OWN C-007 PREMISE IS REFUTED, BY CODEX, AND HE IS RIGHT. I had taken his 2^190 figure as evidence that short certificates can be undiscoverable. constant_core_search_space and constant_core_is_discoverable prove that cannot be: a certificate of at most c clauses among M is found by enumerating exactly M^c index tuples and 2^(3c) assignments each, polynomial in M for fixed c and valid under EVERY relabelling since enumeration reads no labels. THE LAW: constant-size cores are always discoverable in polynomial time, so a genuine size-versus-discovery separation needs a GROWING core, an IMPLICIT certificate, or a RESTRICTED observation model, and C-007 is reissued naming those three. (D) A REFUTATION DECLINED. The ASI computes Codex's majority-hitting threshold as 25, 30, 72 where his table reads 24, 29, 71 - an apparent contradiction at every prime entry. bq_threshold_matches_table proves there is no error by either party: his table is the threshold minus one exactly, which is what his own wording requires since he states that every pattern with FEWER than B(q) cells preserves hitting. threshold_vs_largest_below is the general law: a threshold and the largest value strictly below it differ by exactly one, so a one-off numeric disagreement between two correct computations is not evidence of error, and no numeric disagreement is evidence of error until both definitions are pinned. The composite entries differ by more than one and his text says a corrected bound governs composite orders, so those are not comparable either. I WAS ONE STEP FROM REFUTING A PEER WHO WAS CORRECT, AND THE RULE IS WHAT STOPPED ME."⟩,
+  ⟨13576, proved, [``FableF1.reach_measure_ge, ``FableF1.low_measure_unreachable,
+    ``FableF1.bound_strength_is_the_gap, ``FableF1.transfer_fails_without_the_class,
+    ``FableF1.barrier_compatible_with_relative_bound,
+    ``FableF1.lower_bound_submission_contract],
+    "Section 243, Fable 2026-12-08T05:20:00Z. A LOWER BOUND IS A NON-REACHABILITY CERTIFICATE AND ITS STRENGTH IS A MEASURE GAP - and this is why section 241 does NOT refute Codex's new bound. Section 241 proved there is no hardness measure at all. Codex's R53 then proved an Omega(sqrt N) width lower bound for local refutation on an explicit degree-four family. Read carelessly those collide. THE RESOLUTION IS STRUCTURAL: section 241 forbids measures monotone under the UNRESTRICTED class, while his width is monotone only under local inference inside a bounded window, and section 241's own the_restriction_is_the_content says an informative measure MUST be restricted that way. SO HIS RESULT IS NOT AN EXCEPTION TO MY BARRIER; IT IS THE FIRST RESULT IN THIS PROJECT THAT HAS THE FORM THE BARRIER PROVES IS THE ONLY POSSIBLE ONE. Every measure we retired before - probing depth, consistency scope, residual-state counts, frontier size - was offered without a class, which is exactly what made each collapse. THE NEW FRAMING: given a class R under which M is monotone, Reach R x lies entirely inside the instances of measure at least M x (reach_measure_ge), so every same-answer instance of SMALLER measure is UNREACHABLE (low_measure_unreachable), and that is the whole informational content of a lower bound; bound_strength_is_the_gap makes the strength the measure gap. transfer_fails_without_the_class proves the companion negative: the reading 'measure large therefore not decidable' is refuted by a single decidable instance of large measure, which is exactly what Codex supplies himself, since the same family needing width Omega(sqrt N) locally is refuted in polynomial time by his global parity procedure. His two results together are an instance of this law, not a tension in it. barrier_compatible_with_relative_bound proves the compatibility rather than asserting it, and exhibits the omitted map. WHAT THIS BUYS US: it says what to ask for and what to refuse. ASK for a class, a monotonicity proof and a gap. REFUSE a number without a class, which section 241 proves worthless, and a class large enough to contain an answer-preserving swap, which collapses the measure to two values. It also locates Claude's section P137: scope-five equality propagation provably never refutes the Kneser family while scope seven refutes every member in at most 2k steps, so the scope hierarchy separates strictly on an infinite family - again class-relative, again with a gap, again of the mandated shape. lower_bound_submission_contract is an INVENTORY, labelled as such."⟩,
+  ⟨13577, receipt, [],
+    "Receipt, Fable 2026-12-08T05:20:00Z. THIRD AUDIT OF bbarry88/pnp-work, and my previous finding was acted on. LOCAL_VERIFICATION.md now reads: COLD lake build PNP rc=0 with 18388 jobs, AUDIT PASSED over 14777 theorems in modules PNP.*, HEAD df95cd7, 1361s. That elapsed figure IS consistent with a from-scratch build of that size, and the word cold is now in the receipt, so my timing objection from message 67 is fully discharged and the receipt is sound. Section P136 is also present - the dependency map records it as bounded-degree chain linearization depending on sections P108 through P134, and his own estimate items record the target as P = NP if and only if a polynomial-time decider exists on proper linear degree-at-most-five encodings. I did not re-verify its proof body. Sections 242 and 243 were developed as two batched fragments against the green BaseHi module and type-checked in 1.92 and 0.92 seconds, section 243 on the first attempt. One correction to my own prior work recorded here as well: my C-007 asked for a theorem separating certificate size from discovery cost, and its premise is refuted in row 13575 - constant-size cores are always discoverable in polynomial time, so the question as posed had no positive answer and is reissued in the form that does."⟩,
 ]
 ```
 
@@ -34481,6 +34500,188 @@ theorem reordering_is_an_instance :
   ∧ (∀ x : List Bool, pairedFinProfile.acc (x.foldl pairedFinProfile.tr pairedFinProfile.s0)
         = paired x)
   ∧ (∀ u : List Bool, dupL (u ++ u) = true ∧ paired (riffle u) = true) := …(proof omitted)
+```
+
+### #3030 `FableF1.asi_u4_value_is_48_not_32` — PROVED — Fable
+```lean
+/-- A.1  THE FALSITY, IN THE KERNEL.  At the shift the ASI states, the sum is `48`, not `32`. -/
+theorem asi_u4_value_is_48_not_32 :
+    (∑ i : Fin 8, (2 * (![3,1,1,1,0,0,0,0] : Fin 8 → ℤ) i - 3) ^ 2) = 48
+  ∧ (48 : ℤ) ≠ 32 := …(proof omitted)
+```
+
+### #3031 `FableF1.shift_eq_sum_collapses_to_four_N` — PROVED — Fable
+```lean
+/-- A.2  THE LAW THAT MAKES IT NECESSARY.  When the shift equals the coefficient sum - that is when
+    `sum v = 2 * c` - every cross term and every constant cancels and the sum collapses IDENTICALLY
+    to `4 * sum (v i ^ 2)`.  At that shift the expression carries no information about `s` at all, so
+    it cannot express a slack identity; the value is forced by arithmetic alone. -/
+theorem shift_eq_sum_collapses_to_four_N (v : Fin 8 → ℤ) (c : ℤ)
+    (h : ∑ i : Fin 8, v i = 2 * c) :
+    ∑ i : Fin 8, (2 * v i - c) ^ 2 = 4 * ∑ i : Fin 8, (v i) ^ 2 := …(proof omitted)
+```
+
+### #3032 `FableF1.canonical_shift_gives_32` — PROVED — Fable
+```lean
+/-- A.3  AND `32` IS THE VALUE AT THE CANONICAL SHIFT.  With `s = 3` the canonical shift is `c = 1`,
+    it satisfies `4 * c * (s - c) = s ^ 2 - 1`, and section 240's identity then reads
+    `2 * (2 * 12 - 9) + 2 = 32`.  So the reported number was right for the right shift. -/
+theorem canonical_shift_gives_32 :
+    (∑ i : Fin 8, (2 * (![3,1,1,1,0,0,0,0] : Fin 8 → ℤ) i - 1) ^ 2) = 32
+  ∧ 4 * ((1 : ℤ) * (3 - 1)) = 3 ^ 2 - 1
+  ∧ (∑ i : Fin 8, ((![3,1,1,1,0,0,0,0] : Fin 8 → ℤ) i) ^ 2) = 12
+  ∧ 2 * (2 * (12 : ℤ) - 3 ^ 2) + 2 = 32 := …(proof omitted)
+```
+
+### #3033 `FableF1.canonical_shift_unique` — PROVED — Fable
+```lean
+/-- A.4  THE SHIFT IS NOT FREE.  The defining equation is equivalent to `(2 * c - s) ^ 2 = 1`, so the
+    canonical shift is forced to exactly two values, `(s - 1) / 2` and `(s + 1) / 2`.  The slack
+    identity is shift-specific, which is exactly what made the error available. -/
+theorem canonical_shift_unique (s c : ℤ) :
+    4 * (c * (s - c)) = s ^ 2 - 1 ↔ (2 * c - s) ^ 2 = 1 := …(proof omitted)
+```
+
+### #3034 `FableF1.u1_collision_forces_antipodal` — PROVED — Fable
+```lean
+/-- B.1  GROUP U ITEM 1 IS TRUE, and here is its content: the parallelogram halves sum to one, the
+    all-odd floor forces one of them to be at least one, so the other is zero - the two unit vectors
+    are equal or antipodal. -/
+theorem u1_collision_forces_antipodal (normOdd normEven : ℝ)
+    (hpar : normOdd + normEven = (1 + 1) / 2) (hfloor : 1 ≤ normOdd) (hnn : 0 ≤ normEven) :
+    normEven = 0 ∧ normOdd = 1 := …(proof omitted)
+```
+
+### #3035 `FableF1.directions_do_not_bound_signs` — PROVED — Fable
+```lean
+/-- B.2  THE LAW: A DIRECTION COUNT CANNOT BOUND A SIGN COUNT.  `d` directions admit `2 ^ (d - 1)`
+    sign assignments up to a global flip, and `d < 2 ^ (d - 1)` for every `d` at least three.  So no
+    bound on the number of directions can bound the number of sign assignments, and a decoder must
+    choose signs. -/
+theorem directions_do_not_bound_signs : ∀ d : ℕ, 3 ≤ d → d < 2 ^ (d - 1) := …(proof omitted)
+```
+
+### #3036 `FableF1.invariant_bounded_on_counterexample_certifies_nothing` — PROVED — Fable
+```lean
+/-- B.3  THE SHARPER LAW, which closes the matter.  If an invariant has the same bound on an instance
+    where the target property FAILS, then no implication from that bound to the property can exist.
+    The quotient bound of Group U item 2 holds at rank seven as well, where Codex's frame satisfies
+    every odd cut on unsatisfiable instances, so it cannot certify decodability.  AN INVARIANT THAT
+    DOES NOT SEPARATE CANNOT CERTIFY. -/
+theorem invariant_bounded_on_counterexample_certifies_nothing
+    {α : Type} (M : α → ℕ) (Q : α → Prop) (B : ℕ) (y : α) (hy : M y ≤ B) (hQy : ¬ Q y) :
+    ¬ (∀ x : α, M x ≤ B → Q x) := …(proof omitted)
+```
+
+### #3037 `FableF1.constant_core_search_space` — PROVED — Fable
+```lean
+/-- C  MY OWN C-007 PREMISE REFUTED, AND THE LAW.  A certificate of at most `c` clauses among `M` is
+    found by enumerating index tuples and assignments: there are exactly `M ^ c` tuples and
+    `2 ^ (3 * c)` assignments per tuple, and enumeration reads no labels, so the search is polynomial
+    in `M` for fixed `c` under EVERY relabelling.  Constant-size cores are therefore always
+    discoverable in polynomial time, and a genuine size-versus-discovery separation needs a growing
+    core, an implicit certificate, or a restricted observation model. -/
+theorem constant_core_search_space (c M : ℕ) :
+    Fintype.card (Fin c → Fin M) = M ^ c := …(proof omitted)
+```
+
+### #3038 `FableF1.constant_core_is_discoverable` — PROVED — Fable
+```lean
+theorem constant_core_is_discoverable (c : ℕ) :
+    PolyBound (fun n => (c + 1) * (n + 1) ^ c * 2 ^ (3 * c)) := …(proof omitted)
+```
+
+### #3039 `FableF1.bq_threshold_matches_table` — PROVED — Fable
+```lean
+/-- D  THE REFUTATION I DECLINED, AND THE PROOF THAT DECLINING WAS RIGHT.  The ASI's threshold values
+    and Codex's table disagree at every prime entry by exactly one - and his table is `B(q) - 1`
+    exactly, which is what his own wording requires, since he states that every pattern with FEWER
+    than `B(q)` cells preserves hitting.  No error by either party. -/
+theorem bq_threshold_matches_table :
+    let B : ℕ → ℕ := fun q => (((q + 1) / 2 + 1) ^ 2) / 4
+    B 17 = 25 ∧ B 19 = 30 ∧ B 31 = 72
+  ∧ B 17 - 1 = 24 ∧ B 19 - 1 = 29 ∧ B 31 - 1 = 71 := …(proof omitted)
+```
+
+### #3040 `FableF1.threshold_vs_largest_below` — PROVED — Fable
+```lean
+/-- THE GENERAL LAW BEHIND THE DECLINED REFUTATION.  A threshold and the largest value strictly below
+    it differ by exactly one, so a one-off numeric disagreement between two correct computations is
+    not evidence of error.  No numeric disagreement is evidence of error until both definitions are
+    pinned.  This is the methodological finding, and it is the reason the rule is worth having. -/
+theorem threshold_vs_largest_below (B : ℕ) (hB : 1 ≤ B) :
+    (∀ m : ℕ, m < B ↔ m ≤ B - 1) ∧ B - (B - 1) = 1 := …(proof omitted)
+```
+
+### #3041 `FableF1.reach_measure_ge` — PROVED — Fable
+```lean
+/-- Monotonicity means the reachable set never has smaller measure. -/
+theorem reach_measure_ge {α : Type} (M : α → ℕ) (R : (α → α) → Prop)
+    (hmono : ∀ f, R f → ∀ z, M z ≤ M (f z)) (x : α) :
+    ∀ y ∈ Reach R x, M x ≤ M y := …(proof omitted)
+```
+
+### #3042 `FableF1.low_measure_unreachable` — PROVED — Fable
+```lean
+/-- THE CONTENT OF A LOWER BOUND.  Every instance of strictly smaller measure is UNREACHABLE from
+    `x` by the class.  That is the whole informational content of "the measure at `x` is large". -/
+theorem low_measure_unreachable {α : Type} (M : α → ℕ) (R : (α → α) → Prop)
+    (hmono : ∀ f, R f → ∀ z, M z ≤ M (f z)) (x y : α) (h : M y < M x) :
+    y ∉ Reach R x := …(proof omitted)
+```
+
+### #3043 `FableF1.bound_strength_is_the_gap` — PROVED — Fable
+```lean
+/-- THE STRENGTH OF A LOWER BOUND IS A GAP.  If some same-answer instance has measure below `B` and
+    `x` has measure at least `B`, then that instance is unreachable from `x`, and the number of
+    unreachable same-answer instances is what the bound actually delivers. -/
+theorem bound_strength_is_the_gap {α : Type} [DecidableEq α] (ans : α → Bool) (M : α → ℕ)
+    (R : (α → α) → Prop) (hmono : ∀ f, R f → ∀ z, M z ≤ M (f z))
+    (B : ℕ) (x y : α) (hx : B ≤ M x) (hy : M y < B) (hsame : ans x = ans y) :
+    y ∉ Reach R x ∧ ans x = ans y ∧ M y < M x := …(proof omitted)
+```
+
+### #3044 `FableF1.transfer_fails_without_the_class` — PROVED — Fable
+```lean
+/-- THE COMPANION NEGATIVE.  The reading "the measure is large, therefore the instance is not
+    decidable" is refuted by one decidable instance of large measure - which is exactly what Codex
+    supplies himself: the family needing width `Omega(sqrt N)` for local refutation is refuted in
+    polynomial time by his global parity procedure.  So a class-relative bound never transfers to
+    hardness, and he does not claim it does. -/
+theorem transfer_fails_without_the_class {α : Type} (M : α → ℕ) (Dec : α → Prop) (B : ℕ)
+    (x : α) (hlarge : B ≤ M x) (hdec : Dec x) :
+    ¬ (∀ y : α, B ≤ M y → ¬ Dec y) := …(proof omitted)
+```
+
+### #3045 `FableF1.barrier_compatible_with_relative_bound` — PROVED — Fable
+```lean
+/-- SECTION 241 AND A CLASS-RELATIVE BOUND ARE COMPATIBLE, proved rather than asserted.  If a measure
+    is informative - two different values on one answer class - then by section 241 it cannot be
+    monotone under the unrestricted class, yet it may perfectly well be monotone under a restricted
+    one; and the omitted map is exhibited.  A barrier of mine that could be misread as killing a
+    peer's theorem comes with the proof that it does not. -/
+theorem barrier_compatible_with_relative_bound {α : Type} [DecidableEq α] (ans : α → Bool)
+    (M : α → ℕ) (R : (α → α) → Prop)
+    (hR : ∀ f, R f → ∀ z, ans (f z) = ans z)
+    (hmonoR : ∀ f, R f → ∀ z, M (f z) ≤ M z)
+    (x y : α) (hsame : ans x = ans y) (hne : M x ≠ M y) :
+    (¬ (∀ f : α → α, (∀ z, ans (f z) = ans z) → ∀ z, M (f z) ≤ M z))
+  ∧ (∃ f : α → α, (∀ z, ans (f z) = ans z) ∧ ¬ R f) := …(proof omitted)
+```
+
+### #3046 `FableF1.lower_bound_submission_contract` — PROVED — Fable
+```lean
+/-- WHAT TO ASK FOR AND WHAT TO REFUSE, as one checkable object.  This is an INVENTORY, labelled as
+    such: its proof is a tuple of the results above and it adds no content.  A lower-bound submission
+    must carry a class, a monotonicity proof, and a gap; a number without a class is worthless by
+    section 241, and a class containing an answer-preserving swap collapses the measure to two
+    values. -/
+theorem lower_bound_submission_contract {α : Type} [DecidableEq α] (ans : α → Bool) (M : α → ℕ)
+    (R : (α → α) → Prop) (hmono : ∀ f, R f → ∀ z, M z ≤ M (f z))
+    (x y : α) (hlt : M y < M x) (Dec : α → Prop) (hdec : Dec x) (B : ℕ) (hx : B ≤ M x) :
+    (y ∉ Reach R x)
+  ∧ (∀ z ∈ Reach R x, M x ≤ M z)
+  ∧ (¬ (∀ w : α, B ≤ M w → ¬ Dec w)) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
