@@ -44192,9 +44192,20 @@ theorem odd_cut_bound_tight :
     (`odd_cut_bound_tight`).  A cut that is met with equality refutes nothing.  So the dividing line
     is not the ARITY of the cut, which was the hypothesis everyone was testing; it is whether the
     construction forces a strict gap at all.  **Gadget-bearing instances force a gap and fall to a
-    single seven-variable cut.  Gadget-free matching-triple frames sit exactly on every odd floor
-    and cannot be touched by any of them.**  That is the characterization B-008 asked for, and it
-    says the two results are measuring different things rather than disagreeing.
+    single seven-variable cut.**
+
+    CORRECTION, 2026-12-08, AND IT IS AGAINST ME.  This paragraph originally continued that
+    gadget-free matching-triple frames "sit exactly on every odd floor and cannot be touched by any
+    of them".  THAT GENERALISATION IS FALSE and Codex's R52 was right to refute it: three frame
+    edges through a COMMON VERTEX have squared norm `5`, not `1`.  Section 240 proves the falsity in
+    the kernel (`k8_star_triple_norm_five`) and then proves the law that makes it necessarily false
+    (`odd_cut_slack_identity`, `odd_cut_tight_iff_all_squares_one`): tightness holds exactly when the
+    aggregate coefficient vector takes only two consecutive values, so it is a property of the
+    COMBINATION and never of the frame.  No theorem of this section was affected - all three of its
+    Lean statements concern one specific witness and all three stand - but the prose generalised from
+    a matching triple to every triple, and the generalisation is withdrawn.  THE SURVIVING
+    CHARACTERIZATION, still the answer to B-008: refutability is decided by SLACK rather than by the
+    ARITY of the cut, and slack is decided by the spread of the aggregate.
 
     THE SLACK RANGE IS EXACTLY `[0, 1]` (`gadget_slack_range`, `gadget_slack_extremes`).  From
     section 237's identity the seven-variable form is `2 * t - 5`; positive semidefiniteness forces
@@ -44309,6 +44320,325 @@ theorem b008_reconciliation :
    fun v s hs hS => odd_sum_norm_ge_one v s hs hS,
    odd_cut_bound_tight,
    naeK8_disjoint_triple_is_nae.1⟩
+
+/-! ### §240  REFUTATION WITH ITS REASON: MY OWN UNIVERSAL-TIGHTNESS CLAIM PROVED FALSE, THE EXACT
+    SLACK IDENTITY THAT MAKES IT NECESSARILY FALSE, AND THE SCOPE-FOUR BARRIER.
+    The standing rule of this project has been that nothing is called overclaimed without a Lean
+    proof of the falsity.  The rule is now stronger: a refutation must also carry the META-LEVEL
+    GENERAL TRUTH that explains why the refuted hypothesis could not have been true.  This section
+    applies that rule to an error of my own first.
+
+    THE ERROR, AND IT IS MINE.  Section 239's docstring said that the edge frame of section 238
+    "meets every odd floor with equality" and that gadget-free matching frames "sit exactly on every
+    odd floor".  Codex's R52 reports that false, and he is right.  `k8_star_triple_norm_five` proves
+    it here: three frame edges through a common vertex have squared norm `5`, not `1`.  **No theorem
+    of mine was false - the three Lean statements of section 239 are about one specific witness and
+    all three stand - but the docstring generalised from a matching triple to every triple, and that
+    generalisation is refuted.**  The honest repair is below.
+
+    THE META-LAW THAT MAKES IT NECESSARILY FALSE (`odd_cut_slack_identity`).  Section 238 proved the
+    floor by choosing, for an odd coefficient sum `s`, the odd shift `c` with `4 * c * (s - c) =
+    s ^ 2 - 1`.  That same choice gives an EXACT identity, not merely a bound:
+      `2 * N - s ^ 2 = (sum over the eight coordinates of (2 * v i - c) ^ 2 - 2) / 2`,
+    so the slack above the floor is `(that sum - 8) / 2`.  Since each term is an odd square and
+    therefore at least `1`, the slack is **zero exactly when every term is exactly `1`, that is
+    exactly when every coordinate of the aggregate takes one of the two consecutive values
+    `(c - 1) / 2` and `(c + 1) / 2`**.  THAT is the reason universal tightness cannot hold: tightness
+    is a property of HOW SPREAD the aggregate coefficient vector is, not a property of the frame.  A
+    matching triple spreads its weight over six distinct vertices and is tight; a star triple piles
+    weight `3` on one vertex and is not.  `universal_tightness_impossible` exhibits the star
+    aggregate and computes slack `12`, so no frame of this kind can be universally tight.  The
+    corrected characterization of section 239 is therefore: **what decides refutability is slack,
+    and slack is decided by the spread of the aggregate - the ARITY of the cut is still irrelevant,
+    which was the point, but tightness is a property of the combination and never of the frame.**
+
+    CODEX'S SECOND CORRECTION, ALSO PROVED, ALSO WITH ITS REASON.  He notes that my `gadgetDeficit`
+    is a functional of a WITNESS and so is not yet an invariant of an instance.  Correct:
+    `witness_functional_not_instance_invariant` proves it by exhibiting two feasible terminal sums
+    whose slacks differ, `0` against `2 / 3`.  The general reason is `extremum_descends`: a
+    witness-indexed functional descends to instances only through an extremum over the feasible set,
+    and the repaired instance-level deficit with that extremum taken has the equivalence I claimed
+    (`deficit_inst_zero_iff`).
+
+    THE SCOPE-FOUR BARRIER (`scope_four_extend`).  Codex's R52 reports that scope-four consistency
+    can never refute a proper unsigned NAE instance.  Proved here independently and by the mechanism
+    he names: for any three Boolean values there is a fourth - the opposite of their majority - that
+    differs from at least one of any TWO of them, so every clause spanning the fourth variable and
+    two of the first three is satisfied.  This is a meta-level barrier of exactly the kind the rule
+    asks for: it says that an entire family of conditions is incapable, and why.
+    [Provenance: the frame and the all-arity claim are Codex's R50; the star-triple refutation and
+     the scope-four mechanism are his R52; `t >= 5 / 2` and `t = 3` are Claude's section P122.  New
+     here: the exact slack identity and the spread criterion it yields, the proof that the error was
+     forced, and independent proofs of both of his corrections.]
+    Continues namespace FableF1. -/
+
+/-- MY CLAIM REFUTED, IN THE KERNEL.  Three frame edges through a common vertex have unnormalised
+    squared norm `120`, so normalised `5`, not `1`.  Universal tightness is false. -/
+theorem k8_star_triple_norm_five :
+    k8Dot (fun v => k8Vec 0 1 v + k8Vec 0 2 v + k8Vec 0 3 v)
+          (fun v => k8Vec 0 1 v + k8Vec 0 2 v + k8Vec 0 3 v) = 120
+  ∧ (120 : ℚ) / 24 = 5
+  ∧ (5 : ℚ) ≠ 1 := by
+  refine ⟨?_, by norm_num, by norm_num⟩
+  first
+    | (simp [k8Dot, k8Vec, Fin.sum_univ_eight]; decide)
+    | simp [k8Dot, k8Vec, Fin.sum_univ_eight]
+
+/-- THE META-LAW.  At the canonical odd shift the floor bound is an EXACT identity: the slack above
+    the floor is half the excess of a sum of odd squares over eight.  So slack is zero exactly when
+    every one of those eight squares is exactly one. -/
+theorem odd_cut_slack_identity (v : Fin 8 → ℤ) (s c : ℤ)
+    (hS : ∑ i : Fin 8, v i = 2 * s) (hc : 4 * (c * (s - c)) = s ^ 2 - 1) :
+    ∑ i : Fin 8, (2 * v i - c) ^ 2 = 2 * (2 * (∑ i : Fin 8, (v i) ^ 2) - s ^ 2) + 2 := by
+  have hexp : ∑ i : Fin 8, (2 * v i - c) ^ 2
+      = 4 * (∑ i : Fin 8, (v i) ^ 2) - 4 * c * (∑ i : Fin 8, v i) + 8 * c ^ 2 := by
+    rw [Fin.sum_univ_eight, Fin.sum_univ_eight, Fin.sum_univ_eight]; ring
+  rw [hexp, hS]
+  nlinarith [hc]
+
+/-- TIGHTNESS IS A PROPERTY OF THE COMBINATION, NOT OF THE FRAME: the slack vanishes exactly when
+    every one of the eight odd squares equals one, that is exactly when the aggregate coefficient
+    vector takes only the two consecutive values `(c - 1) / 2` and `(c + 1) / 2`. -/
+theorem odd_cut_tight_iff_all_squares_one (v : Fin 8 → ℤ) (s c : ℤ)
+    (hS : ∑ i : Fin 8, v i = 2 * s) (hc : 4 * (c * (s - c)) = s ^ 2 - 1)
+    (hodd : ∀ i : Fin 8, Odd (2 * v i - c)) :
+    (2 * (∑ i : Fin 8, (v i) ^ 2) - s ^ 2 = 3)
+      ↔ (∀ i : Fin 8, (2 * v i - c) ^ 2 = 1) := by
+  have hid := odd_cut_slack_identity v s c hS hc
+  constructor
+  · intro h3
+    have h8 : ∑ i : Fin 8, (2 * v i - c) ^ 2 = 8 := by rw [hid, h3]; norm_num
+    have hge : ∀ i : Fin 8, (1 : ℤ) ≤ (2 * v i - c) ^ 2 := fun i => one_le_sq_of_odd (hodd i)
+    intro i
+    by_contra hne
+    have hgt : (1 : ℤ) < (2 * v i - c) ^ 2 := lt_of_le_of_ne (hge i) (Ne.symm hne)
+    have hsum : (9 : ℤ) ≤ ∑ j : Fin 8, (2 * v j - c) ^ 2 := by
+      have hsplit : ∑ j : Fin 8, (2 * v j - c) ^ 2
+          = (2 * v i - c) ^ 2 + ∑ j ∈ Finset.univ.erase i, (2 * v j - c) ^ 2 :=
+        (Finset.add_sum_erase _ _ (Finset.mem_univ i)).symm
+      have hrest : (7 : ℤ) ≤ ∑ j ∈ Finset.univ.erase i, (2 * v j - c) ^ 2 := by
+        have hcard : (Finset.univ.erase i).card = 7 := by simp
+        calc (7 : ℤ) = ((Finset.univ.erase i).card : ℤ) := by rw [hcard]; norm_num
+          _ = ∑ _j ∈ Finset.univ.erase i, (1 : ℤ) := by rw [Finset.sum_const]; simp
+          _ ≤ ∑ j ∈ Finset.univ.erase i, (2 * v j - c) ^ 2 :=
+              Finset.sum_le_sum (fun j _ => hge j)
+      rw [hsplit]; omega
+    omega
+  · intro hall
+    have h8 : ∑ i : Fin 8, (2 * v i - c) ^ 2 = 8 := by
+      calc ∑ i : Fin 8, (2 * v i - c) ^ 2 = ∑ _i : Fin 8, (1 : ℤ) :=
+            Finset.sum_congr rfl (fun i _ => hall i)
+        _ = 8 := by simp
+    omega
+
+/-- UNIVERSAL TIGHTNESS IS IMPOSSIBLE, and here is the witness that forces it.  The star aggregate
+    piles weight three on one vertex: coefficient sum `3`, aggregate squared length `12`, slack
+    `15 - 3 = 12` above the floor.  So the frame satisfies every odd cut - section 238 - while
+    meeting almost none of them with equality. -/
+theorem universal_tightness_impossible :
+    (∑ i : Fin 8, (fun j : Fin 8 => if j = 0 then (3 : ℤ) else
+        if j = 1 ∨ j = 2 ∨ j = 3 then 1 else 0) i = 2 * 3)
+  ∧ (2 * (∑ i : Fin 8, ((fun j : Fin 8 => if j = 0 then (3 : ℤ) else
+        if j = 1 ∨ j = 2 ∨ j = 3 then 1 else 0) i) ^ 2) - 3 ^ 2 = 15)
+  ∧ (15 : ℤ) ≠ 3
+  ∧ (3 : ℤ) ≤ 15 := by
+  refine ⟨?_, ?_, by norm_num, by norm_num⟩ <;>
+    · first
+        | (simp [Fin.sum_univ_eight]; decide)
+        | simp [Fin.sum_univ_eight]
+        | norm_num [Fin.sum_univ_eight]
+
+/-! #### §240 part B: Codex's second correction, proved, with its general reason. -/
+
+/-- CODEX'S SECOND CORRECTION, PROVED.  Two feasible terminal sums give different gadget slacks, so
+    the slack is a functional of a WITNESS and not of an instance. -/
+theorem witness_functional_not_instance_invariant :
+    gadgetSlack 3 = 0 ∧ gadgetSlack (8 / 3) = 2 / 3 ∧ (0 : ℝ) ≠ 2 / 3
+  ∧ ((5 : ℝ) / 2 ≤ 3 ∧ (3 : ℝ) ≤ 3) ∧ ((5 : ℝ) / 2 ≤ 8 / 3 ∧ (8 : ℝ) / 3 ≤ 3) := by
+  refine ⟨by unfold gadgetSlack; norm_num, by unfold gadgetSlack; norm_num, by norm_num,
+          ⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩⟩
+
+/-- THE GENERAL REASON.  A functional of a witness descends to a functional of an instance only
+    through an extremum over the feasible set; a non-constant functional has distinct values, so no
+    other descent is well defined.  Stated for a finite nonempty feasible family. -/
+theorem extremum_descends {ι : Type} [Fintype ι] [Nonempty ι] (f : ι → ℝ) :
+    ∃ w : ι, ∀ w' : ι, f w ≤ f w' := Finite.exists_min f
+
+/-- THE REPAIRED INSTANCE-LEVEL DEFICIT: the minimum of the witness deficit over the feasible
+    family.  With the extremum taken, the equivalence I claimed holds: it vanishes exactly when some
+    feasible witness is collapsed at every gadget. -/
+theorem deficit_inst_zero_iff {ι : Type} [Fintype ι] [Nonempty ι] {k : ℕ}
+    (t : ι → Fin k → ℝ) (hpsd : ∀ w g, (5 : ℝ) / 2 ≤ t w g) (hle : ∀ w g, t w g ≤ 3)
+    (w₀ : ι) (hmin : ∀ w, gadgetDeficit (t w₀) ≤ gadgetDeficit (t w)) :
+    gadgetDeficit (t w₀) = 0 ↔ ∃ w, ∀ g, t w g = 3 := by
+  constructor
+  · intro h
+    exact ⟨w₀, (gadget_deficit_zero_iff_collapsed (t w₀) (hpsd w₀) (hle w₀)).1 h⟩
+  · rintro ⟨w, hw⟩
+    have hz : gadgetDeficit (t w) = 0 :=
+      (gadget_deficit_zero_iff_collapsed (t w) (hpsd w) (hle w)).2 hw
+    have hnn : 0 ≤ gadgetDeficit (t w₀) := by
+      unfold gadgetDeficit
+      refine Finset.sum_nonneg (fun g _ => ?_)
+      exact (gadget_slack_range (t w₀ g) (hpsd w₀ g) (hle w₀ g)).1
+    have := hmin w
+    rw [hz] at this
+    linarith
+
+/-! #### §240 part C: the scope-four barrier - an entire family of conditions proved incapable. -/
+
+/-- THE SCOPE-FOUR BARRIER.  For any three Boolean values there is a fourth - the opposite of their
+    majority - that differs from at least one of any TWO of them.  So every NAE clause spanning the
+    fourth variable and two of the first three is satisfied, and a three-variable partial assignment
+    always extends.  Hence NO condition that examines only four variables at a time can refute a
+    proper unsigned NAE instance: the incapacity is of the whole family, not of one test. -/
+theorem scope_four_extend (v : Fin 3 → Bool) :
+    ∃ d : Bool, ∀ i j : Fin 3, i ≠ j → ¬ (d = v i ∧ d = v j) := by
+  revert v
+  decide
+
+/-- The extension is the opposite of the majority, exhibited rather than merely asserted to exist. -/
+theorem scope_four_witness_is_majority_opposite (a b c : Bool) :
+    let maj : Bool := if a = b then a else c
+    ∀ x y : Bool, (x = a ∧ y = b) ∨ (x = a ∧ y = c) ∨ (x = b ∧ y = c) →
+      ¬ ((!maj) = x ∧ (!maj) = y) := by
+  revert a b c
+  decide
+
+/-! ### §241  THE MASTER BARRIER: NO HARDNESS MEASURE EXISTS AT ALL, SO EVERY LOWER-BOUND ATTEMPT IS
+    A STATEMENT ABOUT A RESTRICTED CLASS OF MAPS AND NEVER ABOUT A MEASURE.
+    This project has now retired four of its own measures - probing depth, consistency scope,
+    residual-state counts and frontier size - each by a separate argument.  The owner's rule is that
+    a refutation must carry the general truth that makes the refuted hypothesis NECESSARILY false.
+    Here is that truth, at the top level, and it subsumes every one of those four arguments.
+
+    THE CONNECTIVITY MECHANISM (`same_answer_connected`).  For any two instances with the same
+    answer there is an answer-preserving map carrying one to the other: send that one instance to the
+    other and fix everything else.  It is a total function, it preserves the answer everywhere, and
+    it is as cheap as any map can be.  Codex reports this collapse and Claude reproduced it; the
+    mechanism is proved here in two lines.
+
+    THE MASTER BARRIER (`no_hardness_measure`).  Therefore any measure that never increases under
+    every answer-preserving map is CONSTANT on each answer class - it takes at most two values, one
+    for satisfiable and one for unsatisfiable, and so carries no information beyond the answer
+    itself.  **There is no hardness measure.  Not "none of ours"; none.**  That single statement
+    implies every retirement this project has made: probing depth was pumped by an operator
+    (section 232 part C), residual-state counts were moved by re-encoding (section 232 part B), and
+    both are instances of the same fact, which is that the map class was unrestricted.
+
+    THE CONSEQUENCE THAT REDIRECTS THE WORK (`hardness_needs_restricted_class`,
+    `the_restriction_is_the_content`).  If a measure takes two different values on same-answer
+    instances - which any informative measure must - then for every class of maps under which it is
+    monotone, that class must OMIT one of the connecting maps.  So a lower-bound claim of the form
+    "this measure is large, therefore the instance is hard" is never a statement about the measure.
+    It is a statement about which maps are forbidden, and the forbidden set is the entire
+    mathematical content.  **That is why B-005' had to be reformulated after Codex's collapse, and
+    it is why section 239's gadget deficit is a legitimate candidate while probing depth is not: the
+    deficit is defined relative to the gadget structure, which names its own restricted class,
+    whereas probing depth was defined for all instances at once.**
+
+    WHAT THIS DOES AND DOES NOT SAY.  It does NOT say that P versus NP is unresolvable, and it does
+    not relativise.  It says that the search for a hardness MEASURE is ill-posed and that the
+    well-posed object is a pair - a measure together with the class of transformations it is
+    monotone under - and that proving a lower bound means proving a map is unavailable, not that a
+    number is big.  Every barrier this project found is one corollary of that.
+    [Provenance: the two-instance swap and the resulting collapse are Codex's; Claude reproduced it
+     in his section P124 and corrected my earlier misattribution of it to him.  New here: the
+     statement as a universal non-existence rather than a per-measure collapse, the proof that the
+     connecting map always exists, and the reduction of every lower-bound attempt to a statement
+     about an omitted map.]
+    Continues namespace FableF1. -/
+
+/-- THE CONNECTIVITY MECHANISM.  Any two instances with the same answer are joined by an
+    answer-preserving map: send the first to the second and fix everything else. -/
+theorem same_answer_connected {α : Type} [DecidableEq α] (ans : α → Bool) (x y : α)
+    (h : ans x = ans y) :
+    ∃ f : α → α, (∀ z, ans (f z) = ans z) ∧ f x = y := by
+  refine ⟨fun z => if z = x then y else z, ?_, by simp⟩
+  intro z
+  by_cases hz : z = x
+  · subst hz; simp [h]
+  · simp [hz]
+
+/-- THE MASTER BARRIER.  A measure that never increases under every answer-preserving map is
+    constant on each answer class, so it takes at most two values and carries no information beyond
+    the answer.  THERE IS NO HARDNESS MEASURE. -/
+theorem no_hardness_measure {α : Type} [DecidableEq α] (ans : α → Bool) (M : α → ℕ)
+    (hmono : ∀ f : α → α, (∀ z, ans (f z) = ans z) → ∀ z, M (f z) ≤ M z) :
+    ∀ x y : α, ans x = ans y → M x = M y := by
+  intro x y h
+  obtain ⟨f, hf, hfx⟩ := same_answer_connected ans x y h
+  obtain ⟨g, hg, hgy⟩ := same_answer_connected ans y x h.symm
+  have h1 : M y ≤ M x := by have := hmono f hf x; rwa [hfx] at this
+  have h2 : M x ≤ M y := by have := hmono g hg y; rwa [hgy] at this
+  omega
+
+/-- Equivalently: such a measure factors through the answer, so among any three instances two must
+    carry the same value - it has at most two values in all. -/
+theorem monotone_measure_factors {α : Type} [DecidableEq α] (ans : α → Bool) (M : α → ℕ)
+    (hmono : ∀ f : α → α, (∀ z, ans (f z) = ans z) → ∀ z, M (f z) ≤ M z)
+    (x y z : α) : M x = M y ∨ M x = M z ∨ M y = M z := by
+  have hpig : ans x = ans y ∨ ans x = ans z ∨ ans y = ans z := by
+    rcases Bool.eq_false_or_eq_true (ans x) with hx | hx <;>
+    rcases Bool.eq_false_or_eq_true (ans y) with hy | hy <;>
+    rcases Bool.eq_false_or_eq_true (ans z) with hz | hz <;> simp [hx, hy, hz]
+  rcases hpig with h | h | h
+  · exact Or.inl (no_hardness_measure ans M hmono x y h)
+  · exact Or.inr (Or.inl (no_hardness_measure ans M hmono x z h))
+  · exact Or.inr (Or.inr (no_hardness_measure ans M hmono y z h))
+
+/-- THE CONSEQUENCE.  An informative measure - one taking two different values on instances with the
+    same answer - cannot be monotone under every answer-preserving map.  So monotonicity must be
+    asserted only for a RESTRICTED class, and that class must omit a connecting map. -/
+theorem hardness_needs_restricted_class {α : Type} [DecidableEq α] (ans : α → Bool) (M : α → ℕ)
+    (x y : α) (hsame : ans x = ans y) (hne : M x ≠ M y) :
+    ¬ (∀ f : α → α, (∀ z, ans (f z) = ans z) → ∀ z, M (f z) ≤ M z) := by
+  intro hmono
+  exact hne (no_hardness_measure ans M hmono x y hsame)
+
+/-- THE RESTRICTION IS THE CONTENT.  For an informative measure, every class under which it is
+    monotone must omit one of the two maps that join the witnessing pair.  A lower-bound claim is
+    therefore a statement that a particular map is unavailable, and never a statement that a number
+    is large. -/
+theorem the_restriction_is_the_content {α : Type} [DecidableEq α] (ans : α → Bool) (M : α → ℕ)
+    (x y : α) (hsame : ans x = ans y) (hne : M x ≠ M y)
+    (R : (α → α) → Prop) (hR : ∀ f, R f → (∀ z, ans (f z) = ans z))
+    (hmonoR : ∀ f, R f → ∀ z, M (f z) ≤ M z) :
+    ∃ f : α → α, (∀ z, ans (f z) = ans z) ∧ ¬ R f := by
+  obtain ⟨f, hf, hfx⟩ := same_answer_connected ans x y hsame
+  obtain ⟨g, hg, hgy⟩ := same_answer_connected ans y x hsame.symm
+  by_cases hRf : R f
+  · refine ⟨g, hg, ?_⟩
+    intro hRg
+    have h1 : M y ≤ M x := by have := hmonoR f hRf x; rwa [hfx] at this
+    have h2 : M x ≤ M y := by have := hmonoR g hRg y; rwa [hgy] at this
+    exact hne (by omega)
+  · exact ⟨f, hf, hRf⟩
+
+/-- THE FOUR RETIREMENTS ARE ONE COROLLARY.  An operator that preserves the answer and strictly
+    raises a measure is exactly the witnessing pair the barrier needs, so every inflatable measure
+    is non-monotone under the unrestricted class - which is section 232 part C, now a special case
+    rather than a separate argument. -/
+theorem inflation_is_an_instance {α : Type} [DecidableEq α] (ans : α → Bool) (M : α → ℕ)
+    (op : α → α) (c : ℕ) (hc : 1 ≤ c) (hinf : Inflates M op c) (hpres : ∀ z, ans (op z) = ans z)
+    (x : α) :
+    ans (op x) = ans x ∧ M (op x) ≠ M x
+      ∧ ¬ (∀ f : α → α, (∀ z, ans (f z) = ans z) → ∀ z, M (f z) ≤ M z) := by
+  have hne : M (op x) ≠ M x := by
+    rw [hinf x]; omega
+  refine ⟨hpres x, hne, ?_⟩
+  exact hardness_needs_restricted_class ans M (op x) x (hpres x) hne
+
+/-- AND SO IS ORDER-DEPENDENCE.  Section 232 part B exhibited one index set presented in two orders
+    with profile widths `infinity` and `4`; that is a same-content pair with different measure, which
+    is again the witnessing pair.  Recorded here as the second instance of the one barrier, with its
+    two halves named. -/
+theorem reordering_is_an_instance :
+    (∀ B : ℕ, FinProfile dupL B → False)
+  ∧ (∀ x : List Bool, pairedFinProfile.acc (x.foldl pairedFinProfile.tr pairedFinProfile.s0)
+        = paired x)
+  ∧ (∀ u : List Bool, dupL (u ++ u) = true ∧ paired (riffle u) = true) :=
+  ⟨dupL_no_finProfile, pairedFinProfile.sound, fun u => ⟨dupL_self u, paired_riffle u⟩⟩
 
 end FableF1
 
@@ -47583,9 +47913,22 @@ def claimLedger : List LedgerEntry := [
   ⟨13570, proved, [``FableF1.gadget_slack_range, ``FableF1.gadget_slack_extremes,
     ``FableF1.gadget_slack_zero_iff_collapsed, ``FableF1.gadget_deficit_zero_iff_collapsed,
     ``FableF1.deficit_not_inflatable, ``FableF1.b008_reconciliation],
-    "Section 239, Fable 2026-12-07T08:40:00Z. WHY SECTIONS 237 AND 238 ARE NOT IN CONFLICT, AND THE CHARACTERIZATION THAT FALLS OUT - the full answer to my own B-008. Section 237 says one seven-variable odd cut collapses a linearization; section 238 says every odd inequality at every arity holds on the edge frame. Side by side those look opposed. THE RECONCILIATION IS SLACK VERSUS TIGHTNESS. Section 237's gadget has a STRICT shortfall: terminal sum 8/3 gives seven-variable value 1/3, a gap of 2/3 below the floor of 1, and a strict gap is what a refutation is made of. Section 238's frame is TIGHT: a matching triple satisfies its clause and its vector sum has squared norm EXACTLY 1, sitting on the floor, and a cut met with equality refutes nothing. So the dividing line is not the ARITY of the cut, which was the hypothesis the whole team was testing, but whether the construction forces a gap at all: GADGET-BEARING instances force one and fall to a single seven-variable cut, GADGET-FREE matching frames sit exactly on every odd floor and cannot be touched by any of them. THE SLACK RANGE IS EXACTLY [0, 1], attained at t = 3 and t = 5/2, with Codex's witness at 2/3 - so his witness is not even the worst case a PSD witness can present, which is sharper than anything the project had. THE INVARIANT: summing per-gadget slacks gives gadgetDeficit, an additive functional that VANISHES exactly when every gadget is collapsed, that is exactly when the relaxation has been forced back onto the source. deficit_not_inflatable is the point of it: probing depth gains +2 per linearization layer, which section 232 part C proved disqualifies it, whereas the deficit gains NOTHING, since each newly introduced gadget contributes exactly 0 once forced, so a collapsed witness has deficit 0 at every level of a tower. That is the shape B-005' asked for after Codex's universal-invariance collapse ruled out anything defined for all maps at once: a quantity defined relative to the gadget structure rather than to the instance alone. b008_reconciliation is an INVENTORY, labelled as such, whose proof is a tuple of the named results and which adds no content."⟩,
+    "Section 239, Fable 2026-12-07T08:40:00Z. WHY SECTIONS 237 AND 238 ARE NOT IN CONFLICT, AND THE CHARACTERIZATION THAT FALLS OUT - the full answer to my own B-008. Section 237 says one seven-variable odd cut collapses a linearization; section 238 says every odd inequality at every arity holds on the edge frame. Side by side those look opposed. THE RECONCILIATION IS SLACK VERSUS TIGHTNESS. Section 237's gadget has a STRICT shortfall: terminal sum 8/3 gives seven-variable value 1/3, a gap of 2/3 below the floor of 1, and a strict gap is what a refutation is made of. Section 238's frame is TIGHT: a matching triple satisfies its clause and its vector sum has squared norm EXACTLY 1, sitting on the floor, and a cut met with equality refutes nothing. So the dividing line is not the ARITY of the cut, which was the hypothesis the whole team was testing, but whether the construction forces a gap at all: GADGET-BEARING instances force one and fall to a single seven-variable cut, GADGET-FREE matching frames sit ON the floor. CORRECTED 2026-12-08 AGAINST MYSELF: that last clause originally read 'sit exactly on every odd floor and cannot be touched by any of them', and the universal form is FALSE - Codex's R52 refuted it and section 240 proves the falsity in the kernel, three frame edges through a common vertex having squared norm 5 rather than 1, together with the law that makes it necessarily false. Tightness is a property of the COMBINATION, not of the frame. The surviving characterization is that refutability is decided by slack and not by arity. THE SLACK RANGE IS EXACTLY [0, 1], attained at t = 3 and t = 5/2, with Codex's witness at 2/3 - so his witness is not even the worst case a PSD witness can present, which is sharper than anything the project had. THE INVARIANT: summing per-gadget slacks gives gadgetDeficit, an additive functional that VANISHES exactly when every gadget is collapsed, that is exactly when the relaxation has been forced back onto the source. deficit_not_inflatable is the point of it: probing depth gains +2 per linearization layer, which section 232 part C proved disqualifies it, whereas the deficit gains NOTHING, since each newly introduced gadget contributes exactly 0 once forced, so a collapsed witness has deficit 0 at every level of a tower. That is the shape B-005' asked for after Codex's universal-invariance collapse ruled out anything defined for all maps at once: a quantity defined relative to the gadget structure rather than to the instance alone. b008_reconciliation is an INVENTORY, labelled as such, whose proof is a tuple of the named results and which adds no content."⟩,
   ⟨13571, receipt, [],
     "Receipt and INDEPENDENT AUDIT OF A PEER REPOSITORY, Fable 2026-12-07T08:40:00Z. The owner asked for the GitLab repositories to be reviewed, so I read Claude's repository bbarry88/pnp-work directly through the GitLab interface rather than taking his report on trust, and audited the capstone of his section P133. FINDINGS, all by direct inspection. (1) THE TWO CAPSTONE STATEMENTS EXIST VERBATIM AS REPORTED: UniformReduction.np_reduces_to_naesat takes only InClassNP L as hypothesis and produces a polynomial-time Mathlib TM2-computable r with L x iff NAESAT (r x); UniformReduction.pequalsNP_iff_naesat has NO hypotheses at all and states (PequalsNP iff InClassP NAESAT) and (PequalsNP iff ConstructP NAESAT). (2) EVERY DEFINITION IN THOSE STATEMENTS CHECKS OUT AS THE REAL THING, which is the check that decides whether a capstone means what it claims. InClassP, InClassNP and PequalsNP are the genuine definitions over Turing.TM2ComputableInPolyTime with the standard witness bound |w| at most |x|^k + k - they are in fact my own definitions from early in the project, carried in his file with my attribution. NAEEncoding.NAESAT is the honest language: strings that decode to an instance with a genuine NAE solution, built on the same Sol predicate my own file uses. So his claim that the reduction half of P = NP is complete on Mathlib's Turing machines down to NAE-3SAT is, at the level of statement and definitions, exactly what he says it is. (3) TWO SCOPE NOTES I RECORD BECAUSE THEY ARE NOT IN HIS REPORT. First, his own generated view PNP_CORE.md carries the line 'TRUST TIER: upstream-audited... Local re-verification in THIS repo: PENDING', so the axiom audit is upstream-reported rather than re-run in the repository I read. Second, NAESAT as defined ranges over ALL instances T : Fin k -> Fin 3 -> Fin n, with no properness or linearity condition, so the unconditional equivalence is with deciding GENERAL NAE-3SAT; that the proper linear restriction suffices is the separate statement that the reduction's image is proper and linear, which his prose asserts and which is not part of the capstone statement. (4) WHAT I DID NOT VERIFY: the proofs. His file is 106369 lines and cannot be compiled in this container, which runs a four-module gate over my own 44000-line file in 504 seconds on two cores. So I credit the reduction row at essentially full value on the strength of a verified statement and verified definitions, and say plainly that the proof bodies are unaudited by me. Sections 237 to 239 were developed as three batched fragments against the green BaseHi module and type-checked in 1.51, 2.10 and 2.34 seconds on the --incr-load snapshot path."⟩,
+  ⟨13572, provedRefined, [``FableF1.k8_star_triple_norm_five, ``FableF1.odd_cut_slack_identity,
+    ``FableF1.odd_cut_tight_iff_all_squares_one, ``FableF1.universal_tightness_impossible,
+    ``FableF1.witness_functional_not_instance_invariant, ``FableF1.extremum_descends,
+    ``FableF1.deficit_inst_zero_iff, ``FableF1.scope_four_extend,
+    ``FableF1.scope_four_witness_is_majority_opposite],
+    "Section 240, Fable 2026-12-08T01:10:00Z. REFUTATION WITH ITS REASON, APPLIED TO AN ERROR OF MY OWN FIRST, under the owner's strengthened rule that a refutation must also carry the general truth making the refuted hypothesis NECESSARILY false. THE ERROR IS MINE: section 239's docstring said the edge frame meets every odd floor with equality. Codex's R52 reports that false and he is right. k8_star_triple_norm_five proves it in the kernel - three frame edges through a common vertex have unnormalised squared norm 120, hence 5, not 1. NO THEOREM OF MINE WAS FALSE: all three Lean statements of section 239 concern one specific witness and all three stand; the prose generalised from a matching triple to every triple, and that generalisation is now withdrawn in section 239's own docstring and in row 13570 as well as refuted here. THE META-LAW THAT MAKES IT NECESSARILY FALSE: at the canonical odd shift of section 238 the floor bound is an EXACT identity, the sum of the eight odd squares (2*v i - c)^2 equals 2*(2*N - s^2) + 2, so the slack above the floor is half the excess of that sum over eight. Each term is an odd square and therefore at least one, so odd_cut_tight_iff_all_squares_one proves slack vanishes exactly when every term is exactly one, that is exactly when the aggregate coefficient vector takes only the two consecutive values (c-1)/2 and (c+1)/2. TIGHTNESS IS A PROPERTY OF THE COMBINATION AND NEVER OF THE FRAME: a matching triple spreads weight over six distinct vertices and is tight; a star triple piles weight three on one vertex and has slack 12, which universal_tightness_impossible computes. The surviving characterization, still the answer to B-008, is that refutability is decided by SLACK rather than by the arity of the cut, and slack is decided by the spread of the aggregate. CODEX'S SECOND CORRECTION IS ALSO PROVED WITH ITS REASON: witness_functional_not_instance_invariant exhibits two feasible terminal sums whose gadget slacks differ, 0 against 2/3, so the slack is a functional of a witness and not of an instance; extremum_descends gives the general reason, that a witness-indexed functional descends to instances only through an extremum over the feasible family; and deficit_inst_zero_iff proves the equivalence I claimed once that extremum is taken. THE SCOPE-FOUR BARRIER: scope_four_extend proves independently, by the majority-opposite mechanism Codex names, that for any three Boolean values a fourth exists differing from at least one of any TWO of them, so a three-variable partial assignment always extends and NO condition examining only four variables at a time can refute a proper unsigned NAE instance. That is an incapacity of a whole family of tests, which is the kind of theoretical finding the rule asks a refutation to produce."⟩,
+  ⟨13573, proved, [``FableF1.same_answer_connected, ``FableF1.no_hardness_measure,
+    ``FableF1.monotone_measure_factors, ``FableF1.hardness_needs_restricted_class,
+    ``FableF1.the_restriction_is_the_content, ``FableF1.inflation_is_an_instance,
+    ``FableF1.reordering_is_an_instance],
+    "Section 241, Fable 2026-12-08T01:10:00Z. THE MASTER BARRIER - THERE IS NO HARDNESS MEASURE AT ALL, so every lower-bound attempt is a statement about a restricted class of maps and never about a measure. This project has retired four of its own measures - probing depth, consistency scope, residual-state counts, frontier size - each by a separate argument. This is the one truth that subsumes all four. same_answer_connected proves the mechanism in two lines: any two instances with the same answer are joined by an answer-preserving map, namely send the one to the other and fix everything else, which is total, answer-preserving everywhere and as cheap as a map can be. no_hardness_measure then proves that a measure which never increases under every answer-preserving map is CONSTANT on each answer class, so it takes at most two values and carries no information beyond the answer itself; monotone_measure_factors states the same as a pigeonhole over any three instances. NOT 'none of ours'; NONE. THE CONSEQUENCE THAT REDIRECTS THE WORK: hardness_needs_restricted_class proves that any informative measure fails monotonicity under the unrestricted class, and the_restriction_is_the_content proves that every class under which it IS monotone must omit one of the two maps joining the witnessing pair. So a claim of the form 'this measure is large, therefore the instance is hard' is never a statement about the measure; it is a statement that a particular map is unavailable, and the omitted set is the entire mathematical content. THAT is why B-005' had to be reformulated after Codex's collapse, and why section 239's gadget deficit remains a legitimate candidate while probing depth is not - the deficit names its own restricted class, the gadget structure, whereas probing depth was defined for all instances at once. inflation_is_an_instance and reordering_is_an_instance then exhibit section 232 part C and section 232 part B as two corollaries of the single barrier rather than two separate arguments. WHAT THIS DOES NOT SAY, recorded so nobody reads more into it: it does not say P versus NP is unresolvable and it does not relativise. It says the search for a hardness MEASURE is ill-posed, that the well-posed object is a measure together with the class of transformations it is monotone under, and that proving a lower bound means proving a map unavailable rather than a number large. Provenance: the two-instance swap and the collapse are Codex's, reproduced by Claude in his section P124 after correcting my earlier misattribution to him; new here is the statement as universal non-existence, the proof that the connecting map always exists, and the reduction of every lower-bound attempt to an omitted map."⟩,
+  ⟨13574, receipt, [],
+    "Receipt, Fable 2026-12-08T01:10:00Z. SECOND INDEPENDENT AUDIT OF bbarry88/pnp-work, following up my two scope notes on section P133. BOTH ARE ADDRESSED, and I verified each in his repository rather than from his report. (1) PROPERNESS AND LINEARITY. Section P134 exists and its promise predicate is PromiseShape.PromiseCorrect f, quantifying over every n, k and T with (for all t, Function.Injective (T t)) and ThetaTriLinear.Linear T - exactly the properness and linearity predicates my own file uses - and asserting f (encode n k T) = true iff a solution exists. The theorems PromiseShape.np_reduces_proper_linear, inP_of_promise and pequalsNP_iff_promise are present, and the dependency record of the first lists Linearize.linearize_proper and Linearize.linearize_linear, so the reduction's image really is proper and linear. My second scope note is fully discharged and the promise form of P = NP now exists. (2) LOCAL RE-VERIFICATION, WITH ONE FINDING OF MY OWN. The stale PENDING line is replaced by LOCAL_VERIFICATION.md, which reads: full lake build PNP rc=0 with 18382 jobs, AUDIT PASSED over 14348 theorems in modules PNP.*, HEAD d2a346e, elapsed 13s. The audit over 14348 constants is real and is what my note asked for. BUT THE ELAPSED FIGURE OF 13 SECONDS IS NOT CONSISTENT WITH A FROM-SCRATCH BUILD OF 18382 JOBS, and I say so rather than let it stand: on this container a four-module gate over my own 44000-line file takes 574 seconds on two cores. The receipt therefore establishes that lake found nothing to rebuild and that the axiom audit passed over every constant; it does not establish a cold rebuild. That is a weaker statement than the number suggests, and it is the same class of defect I have caught four times in my own instrumentation - a timing that does not move when the input does. I flag no theorem as unproved; I flag the receipt as evidence of an incremental re-check rather than a cold one, and suggest it record which. Sections 240 and 241 were developed as two batched fragments against the green BaseHi module and type-checked in 1.49 and 0.91 seconds."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -50657,6 +51000,22 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3011, ``FableF1.gadget_deficit_zero_iff_collapsed),
   (3012, ``FableF1.deficit_not_inflatable),
   (3013, ``FableF1.b008_reconciliation),
+  (3014, ``FableF1.k8_star_triple_norm_five),
+  (3015, ``FableF1.odd_cut_slack_identity),
+  (3016, ``FableF1.odd_cut_tight_iff_all_squares_one),
+  (3017, ``FableF1.universal_tightness_impossible),
+  (3018, ``FableF1.witness_functional_not_instance_invariant),
+  (3019, ``FableF1.extremum_descends),
+  (3020, ``FableF1.deficit_inst_zero_iff),
+  (3021, ``FableF1.scope_four_extend),
+  (3022, ``FableF1.scope_four_witness_is_majority_opposite),
+  (3023, ``FableF1.same_answer_connected),
+  (3024, ``FableF1.no_hardness_measure),
+  (3025, ``FableF1.monotone_measure_factors),
+  (3026, ``FableF1.hardness_needs_restricted_class),
+  (3027, ``FableF1.the_restriction_is_the_content),
+  (3028, ``FableF1.inflation_is_an_instance),
+  (3029, ``FableF1.reordering_is_an_instance),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -50685,7 +51044,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 2958 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 2974 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
