@@ -3028,3 +3028,11 @@ id	name	author	first_seen_utc
 3077	FableF1.most_functions_incompressible	Fable	2026-12-08T09:40:00Z
 3078	FableF1.counting_cannot_target_a_named_object	Fable	2026-12-08T09:40:00Z
 3079	FableF1.counting_true_and_unusable	Fable	2026-12-08T09:40:00Z
+3080	FableF1.constant_factor_preserves_ratio	Fable	2026-12-08T09:40:00Z
+3081	FableF1.speedup_cannot_change_exponent	Fable	2026-12-08T09:40:00Z
+3082	FableF1.constant_factor_preserves_polyBound	Fable	2026-12-08T09:40:00Z
+3083	FableF1.word_leverage_is_exactly_a_constant	Fable	2026-12-08T09:40:00Z
+3084	FableF1.engineering_is_outside_the_target	Fable	2026-12-08T09:40:00Z
+3085	FableF1.no_universal_K	Fable	2026-12-08T09:40:00Z
+3086	FableF1.windowed_fit_always_exists	Fable	2026-12-08T09:40:00Z
+3087	FableF1.ratio_criterion_scope	Fable	2026-12-08T09:40:00Z

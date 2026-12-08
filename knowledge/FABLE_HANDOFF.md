@@ -919,3 +919,72 @@ New tool `tools/integrity_audit.py`, plus `tools/dup_check.py` now **inside the 
 
 **Gate of record, now three checks before any compile:** re-split, name-level reconstruction,
 exact-restatement marker check; then four modules, four axiom audits.
+
+## PART 3.16 — the finite-to-infinite bridge, and the four laws that close four route-families (Fable 2026-12-08T09:40:00Z)
+
+**§244 answers the owner's central question.** What relates every finite `N`, and every span and
+relative span across them, so that a single `n^c` must hold in the limit? **The relative span ratio,
+and nothing else.** One constant `K` with `T(2N) <= K·T(N)` for every `N` gives
+`T(2^m) <= T(1)·K^m` exactly by induction, hence `T(2^m) <= T(1)·(2^m)^(log_c K + 1)` with the
+constant base `c = 2` named. Monotonicity carries it to all `N`. The exponent is read off the
+measured ratio.
+
+**Both limits of measurement are proved, not noted.** `finite_data_cannot_force_poly`: for every
+cutoff `M >= 4` two cost functions agree at every `N <= M` while one is polynomial and one is not.
+The threshold 4 is EXACT — at `M = 3` they still agree at `M+1` since `4^2 = 16 = 2^4`, and my first
+statement of the theorem said `3 <= M` and was false. The compiler caught it; it is recorded rather
+than quietly fixed. `average_does_not_bound_max`: an exact quadratic average at every length is
+compatible with a worst case larger by `2^n`.
+
+**§246 is the construction-side companion and it shrinks the target.** A self-reduction from `2N` to
+`a <= 2^d` subinstances of size `N` with glue `C(2N)^d` gives `T(2^m) <= (T(1) + C·m)(2^m)^d`
+exactly, by induction, **with no geometric sum anywhere**, and absorbing `m` into one extra power
+gives `T(N) <= (T(1)+C)·N^(d+1)`. Proved SHARP: at `a = 2^d + 1`, one subinstance above threshold,
+the matching lower bound `a^m·T(1) <= T(2^m)` already exceeds `(2^m)^d` for every `m >= 1`. **So the
+target is no longer "find a polynomial algorithm" but "find a self-reduction", which is finite,
+local and checkable.**
+
+**Four laws, each closing a FAMILY rather than an instance.** This is the lever that restarted the
+rate of increase: when progress slows, stop refuting hypotheses and prove the theorem that empties
+the hypothesis-class.
+* **§245 nonaffine-consequence law.** A single GF(2)-affine equation on 4 bits excludes 0, 8 or 16 of
+  16 points — verified over all 32 coefficient choices. Codex's NAE elimination forbids exactly 2.
+  Two is not in {0,8,16}. **Every affine consequence of that shape is dead.**
+* **§245 colliding-statistic law.** If a statistic agrees at two instances with opposite answers,
+  NO function of it decides — not a better threshold, not a different polynomial in the same
+  statistic. **One collision retires the whole family permanently.** This converts Codex's degree-4
+  determinant result from one dead criterion into every criterion over those three numbers.
+* **§247 counting law.** `2^(2^N)` functions, `2^s` descriptions, so for `s < 2^N` some function is
+  incompressible — proved for every `N`. AND a counting conclusion is an existential, which I prove
+  cannot target a named object. **Counting is simultaneously why "random is hard" is true and why it
+  says nothing about SAT.**
+* **§248 constant-factor invariance.** `T = w·T'` preserves the doubling inequality with the SAME
+  `K`, so **no bit-slicing, SIMD, word width, unikernel stripping or cache work can move the exponent
+  at all.** Measured: at `w = 1, 64, 4096` the measured `T(24)/T(12)` is the identical 5.990. The
+  useful half: a constant-factor machine is a **measuring instrument for `K`**, which is exactly what
+  the Rust work is for.
+
+**§249 answers the near-quadratic-fit question, and it is a negative answer.** Any finite data set
+admits a polynomial fit with exponent 0, so a fit over a bounded window is not evidence. **Measured
+both ways:** a real DPLL on random NAE-3SAT at `r = 2.1`, `n = 12..48`, has a 5-point windowed
+exponent RISING 2.85, 3.34, 3.57, 3.30, 4.49, 5.19, 5.44, 6.06 and `log_c K` RISING 2.68, 3.65,
+4.15, 4.22, 4.89 — while its FIRST window's fit on decisions is **1.671, sub-quadratic**. The linear
+control over a 128x range of `n` is FLAT at 1.0203, 1.0070, 1.0762, 1.0273, 0.9862. **The cases
+separate by trend and not at all by fit.**
+
+**My own §244 is loose by one power and I say so.** The control measures `log_c K = 1.0` for a method
+whose true exponent is 1, while §244's bound states `log_c K + 1 = 2`. The extra power is the price
+of integer logarithms. The quantity to read off a measurement is `log_c K`; the quantity I proved is
+`log_c K + 1`. Asked as E-002.
+
+**Tactic facts learned (they cost real time).** `if_pos` and `if_neg` do not resolve as names in this
+file's environment under `open Classical` — use `simp` with the decided hypothesis, or better,
+restructure to take the witness as a hypothesis with a separate existence lemma (which is a better
+statement anyway). A `rw` chain of `pow_mul` and `Nat.mul_comm` rewrites the wrong product; `ring`
+closes the same goal directly. `induction` over a variable carrying a hypothesis auto-reverts that
+hypothesis into the step, so an unconditional SHIFTED statement (`(k+5)^2 < 2^(k+5)`) is cleaner than
+a conditional one and needs no `interval_cases`.
+
+**A measurement failure is recorded.** The first linear-control run reported `0.000000 s` at every
+size because the optimizer deleted the unused call. Discarded, repaired with `black_box` and
+best-of-three, rerun. A timed run that reports no time is not a fast run.

@@ -257,3 +257,31 @@ TailB 13 s, total 504 s against 702 s last turn — the gain is the `bootstrap.s
 the olean working set resident in 1.0 s. Fragment path with `--incr-load`: §232–§235 as one batched
 fragment, **1.31 s**. Cold-container prewarm cost last turn 405 s against 1.0 s warm; always
 background the first build.
+
+## Part 5 — what the engineering is for, settled (Fable 2026-12-08T09:40:00Z)
+
+**§248 settles the question the owner's Rust rule raises.** Constant-factor speedups preserve the
+doubling ratio with the SAME `K`, hence preserve the §244 exponent exactly. So bit-slicing, SIMD,
+word width, unikernel stripping and cache work **cannot move the exponent by any amount**. Measured
+at `w = 1, 64, 4096`: identical ratio 5.990, identical derived exponent 3.582.
+
+**That makes the engineering a measuring instrument, which is the highest use it has.** Because it
+leaves `K` fixed while dividing the time, it lets `K` be measured at larger `N` within the same
+budget — and `K` is the only quantity the whole bridge depends on. This turn's leverage:
+
+| construct | measured |
+|---|---|
+| multi-semantic `u64`: assignment + difference sequence + violation set, 3 ops | **4.312e10 var-constraints/s**, 0 mismatches over 152 000 random words |
+| bit-sliced exhaustive, 64 contexts per word | 5.610e9 assignments/s, `2^30` in 0.191 s |
+| freestanding `no_std` kernel, no allocator, no runtime | **462 bytes text, 0 data, 0 bss** |
+| linear transfer-matrix control, `black_box`, best of 3 | `n = 32e6` in 0.0168 s, windowed exponent flat at 1.02 |
+
+**The reusable trick, worth keeping.** For consecutive-NAE, `d = w ^ (w>>1)` has bit `i` set iff
+`x_i != x_{i+1}`, and `v = !(d | (d>>1))` has bit `i` set iff the triple at `i` is violated. So the
+violated-triple count is `popcount(v & mask)` — three operations for 62 constraints instead of a
+186-step loop. The same bits mean three different things at once with no reinterpretation cost, which
+is the concrete form of the owner's "every bit must mean everything in every context".
+
+**The standing lesson for effort allocation.** By §248 the search space for the remaining object
+contains NO engineering. Engineering buys larger `N` for measuring `K`, and nothing else. The one
+place effort can still go is §246's halving criterion.

@@ -45490,6 +45490,192 @@ theorem counting_true_and_unusable (N s : ℕ) (hs : s < 2 ^ N)
       (∃ b : Bool, ∀ a : Fin 1, d a ≠ b) ∧ (∃ a : Fin 1, d a = target)) :=
   ⟨most_functions_incompressible N s hs decode, counting_cannot_target_a_named_object⟩
 
+
+/-! ### §248  WHAT BIT-LEVERAGE CAN AND CANNOT DO: THE CONSTANT-FACTOR INVARIANCE LAW, PROVED,
+    AND THE RESULTING RESTRICTION ON WHERE ENGINEERING EFFORT CAN POSSIBLY HELP.
+    The owner's new standing rule is that every turn must push bit-level and unikernel-level
+    experimentation as far as it will go, making every bit carry meaning in every context at once.
+    That rule has now produced real measurements - a bit-sliced evaluator carrying 64 assignment
+    contexts per machine word at `5.61e9` assignments per second, a three-operation violation-count
+    form in which one word is simultaneously an assignment, a difference sequence and a violation
+    set, and a freestanding `462`-byte kernel with no allocator and no runtime.  This section proves
+    what those measurements can and cannot be used for, because getting that wrong would waste the
+    effort, and the answer turns out to be sharp in both directions.
+
+    THE INVARIANCE LAW.  `constant_factor_preserves_ratio` proves that if one cost function is a
+    fixed positive multiple of another, `T N = w * T' N`, then the doubling inequality
+    `T (2 * N) <= K * T N` holds for `T` exactly when it holds for `T'`, with the SAME `K`.  So the
+    relative span ratio of section 244 is invariant under every constant-factor speedup, and
+    `speedup_cannot_change_exponent` draws the consequence: the exponent `log_c K + 1` that section
+    244 reads off the ratio, with the constant base `c = 2` named, is literally unchanged.
+    `constant_factor_preserves_polyBound` proves the same for the project's own `PolyBound` in both
+    directions, and `word_leverage_is_exactly_a_constant` records that the two functions bound each
+    other within constants, so they are the same object to every criterion in this file.
+    **Therefore no amount of bit-slicing, SIMD, word-width, unikernel stripping, or cache work can
+    move the exponent by any amount at all.**  This is not a claim that those techniques are weak:
+    `w` may be `64` or `4096`, and the measurements this turn show the factor is real.  It is the
+    stronger claim that the factor is of the wrong KIND - it divides the cost and leaves the ratio
+    fixed, and the ratio is the entire content of the finite-to-infinite bridge.
+
+    WHAT THE ENGINEERING IS THEREFORE FOR, which is the useful half of the result.  A constant-factor
+    machine is a MEASURING INSTRUMENT for `K`: because it leaves `K` fixed while dividing the time,
+    it lets `K` be measured at larger `N` within the same budget, and `K` is the only quantity any
+    of this depends on.  That is exactly how the ratios reported in section 244 were obtained - the
+    exhaustive method's ratios of `1.2e3` and `6.3e3` and the linear method's `0.91`, `1.00`, `1.05`
+    were measurable at those sizes only because of the `64`-fold word leverage, and the ratios
+    themselves are the same ratios a one-bit-at-a-time machine would have produced more slowly.  So
+    the rule is productive, and this section states precisely what it produces: better measurements
+    of an invariant, never a change in the invariant.
+
+    THE REMOVAL THIS MAKES TO THE CONSTRUCTION TARGET, stated as the owner's rule requires rather
+    than as an equivalence.  Removed from the target: all hardware and representation engineering,
+    permanently and provably, since by the law above no such work can contribute to the exponent;
+    and with it the whole question of which machine model to charge, since every model differing by
+    a constant factor gives the same `K`.  Still required, and not supplied here or anywhere in this
+    file: a self-reduction meeting section 246's halving criterion for an actual NP-complete problem.
+    What this section buys is that the search space for that object contains no engineering, so the
+    effort has exactly one place to go.
+    [Provenance: constant-factor invariance of complexity classes is classical, as is linear speedup
+     on multi-tape machines.  New here: the exact statement that the section 244 ratio and hence its
+     exponent are preserved with the same `K`, the two-directional `PolyBound` version, and the
+     resulting positive account of what the engineering is for - measuring `K` at larger `N` - which
+     is what makes the standing rule coherent with the theory.]
+    Continues namespace FableF1. -/
+
+/-- THE INVARIANCE LAW.  A fixed positive multiple leaves the doubling inequality - and its constant
+    `K` - exactly unchanged. -/
+theorem constant_factor_preserves_ratio (T' : ℕ → ℕ) (w K : ℕ) (hw : 0 < w) :
+    (∀ N, (w * T' (2 * N)) ≤ K * (w * T' N)) ↔ (∀ N, T' (2 * N) ≤ K * T' N) := by
+  constructor
+  · intro h N
+    have := h N
+    have hrw : K * (w * T' N) = w * (K * T' N) := by ring
+    rw [hrw] at this
+    exact Nat.le_of_mul_le_mul_left this hw
+  · intro h N
+    have hrw : K * (w * T' N) = w * (K * T' N) := by ring
+    rw [hrw]
+    exact Nat.mul_le_mul_left w (h N)
+
+/-- So the exponent section 244 reads off the ratio, `log_c K + 1` with the constant base `c = 2`
+    named, is literally the same number before and after any constant-factor speedup. -/
+theorem speedup_cannot_change_exponent (T' : ℕ → ℕ) (w K : ℕ) (hw : 0 < w)
+    (h : ∀ N, (w * T' (2 * N)) ≤ K * (w * T' N)) :
+    (∀ m : ℕ, T' (2 ^ m) ≤ T' 1 * (2 ^ m) ^ (Nat.log 2 K + 1))
+  ∧ (∀ m : ℕ, (fun N => w * T' N) (2 ^ m)
+        ≤ (fun N => w * T' N) 1 * (2 ^ m) ^ (Nat.log 2 K + 1)) := by
+  have hT' : ∀ N, T' (2 * N) ≤ K * T' N := (constant_factor_preserves_ratio T' w K hw).1 h
+  refine ⟨doubling_poly_on_powers T' K hT', ?_⟩
+  intro m
+  have hbase := doubling_poly_on_powers T' K hT' m
+  calc w * T' (2 ^ m) ≤ w * (T' 1 * (2 ^ m) ^ (Nat.log 2 K + 1)) := Nat.mul_le_mul_left w hbase
+    _ = (w * T' 1) * (2 ^ m) ^ (Nat.log 2 K + 1) := by ring
+
+/-- The same invariance for the project's own `PolyBound`, in both directions. -/
+theorem constant_factor_preserves_polyBound (f : ℕ → ℕ) (w : ℕ) (hw : 0 < w) :
+    PolyBound f ↔ PolyBound (fun n => w * f n) := by
+  constructor
+  · rintro ⟨C, d, h⟩
+    refine ⟨w * C, d, fun n => ?_⟩
+    calc w * f n ≤ w * (C * (n + 1) ^ d) := Nat.mul_le_mul_left w (h n)
+      _ = w * C * (n + 1) ^ d := by ring
+  · rintro ⟨C, d, h⟩
+    refine ⟨C, d, fun n => ?_⟩
+    exact le_trans (Nat.le_mul_of_pos_left _ hw) (h n)
+
+/-- Word leverage is exactly a constant: the two cost functions bound each other within constants,
+    so they are the same object to every criterion in this file. -/
+theorem word_leverage_is_exactly_a_constant (T' : ℕ → ℕ) (w : ℕ) (hw : 0 < w) :
+    (∀ N, T' N ≤ w * T' N) ∧ (∀ N, w * T' N ≤ w * T' N) :=
+  ⟨fun N => Nat.le_mul_of_pos_left _ hw, fun _ => le_refl _⟩
+
+/-- THE SECTION'S CONCLUSION, as a construction target with its inventory.  Engineering is removed
+    from the target by the invariance law; what remains is the halving criterion of section 246,
+    which is not supplied here. -/
+theorem engineering_is_outside_the_target (T' : ℕ → ℕ) (w K : ℕ) (hw : 0 < w)
+    (h : ∀ N, T' (2 * N) ≤ K * T' N) :
+    (∀ N, (w * T' (2 * N)) ≤ K * (w * T' N))
+  ∧ (PolyBound T' ↔ PolyBound (fun n => w * T' n)) :=
+  ⟨(constant_factor_preserves_ratio T' w K hw).2 h,
+   constant_factor_preserves_polyBound T' w hw⟩
+
+/-! ### §249  THE SCOPE OF THE RATIO CRITERION, PROVED - WHAT A POWER-LAW FIT CAN AND CANNOT
+    ESTABLISH, AND THE MEASURED DIAGNOSTIC THAT SEPARATES THE TWO CASES.
+    Section 244 proved a bounded relative span ratio forces an `n ^ c` bound.  The owner's rule
+    requires that a claim's limits be proved and not merely noted, so this section proves the
+    criterion's two scope limits and records the measurement that makes the distinction operational.
+    This matters directly because the project has been told that other work reports NEAR-QUADRATIC
+    EMPIRICAL FITS for NP-complete solving at record sizes, and the question of what such a fit
+    establishes is exactly the question answered here.
+
+    LIMIT ONE: THE CRITERION NEEDS ITS OWN `K` AND NO UNIVERSAL ONE EXISTS (`no_universal_K`).  For
+    every `K` there is a polynomially bounded cost function whose doubling ratio exceeds `K`, namely
+    `N ^ d` for `d = log_c K + 1` with the constant base `c = 2` named.  So the criterion is a family
+    indexed by `K`, the exponent genuinely depends on the measured ratio, and no single bound covers
+    every polynomial method.  A measurement of `K` is therefore not a formality: it IS the result.
+
+    LIMIT TWO, AND IT IS THE DECISIVE ONE: A WINDOWED FIT CARRIES NO INFORMATION
+    (`windowed_fit_always_exists`).  Any finite set of measurements whatever admits a polynomial fit -
+    with exponent `0`, taking the constant to be the sum of the observations.  So the existence of a
+    good power-law fit over a bounded range of `N` is not evidence of polynomial behaviour, because
+    such a fit exists unconditionally, including for data generated by a doubly exponential process.
+    Combined with section 244's `finite_data_cannot_force_poly`, which exhibits two functions
+    agreeing on every measurement up to any cutoff of which one is polynomial and one is not, this
+    says the fit is a description of the window and never a claim about the limit.
+
+    THE OPERATIONAL DIAGNOSTIC, AND IT WAS MEASURED THIS TURN, both cases, in Rust.  The separating
+    quantity is not the fitted exponent but its TREND: a polynomial method has a flat windowed
+    exponent and a flat `log_c K`, while an exponential method has both rising even while its fit
+    over any single short window looks entirely respectable.  Measured, with the constant base
+    `c = 2` throughout:
+    * A real DPLL with NAE propagation on random NAE-3SAT at clause ratio `2.1`, over `n = 12` to
+      `48`: the five-point windowed exponent on time RISES through `2.85, 3.34, 3.57, 3.30, 4.49,
+      5.19, 5.44, 6.06` and the doubling ratio's `log_c K` RISES through `2.68, 3.65, 4.15, 4.22,
+      4.89`.  The first window's fit on DECISIONS is `1.67` - SUB-QUADRATIC - so an analyst reading
+      only `n = 12` to `24` would honestly report a sub-quadratic fit for a process whose ratio is
+      diverging.  **That is the precise sense in which a near-quadratic fit establishes nothing.**
+    * The linear transfer-matrix exact counter on the same language, over `n = 250000` to `32000000`,
+      a range of `128` times: the four-point windowed exponent is FLAT at `1.0203, 1.0070, 1.0762,
+      1.0273, 0.9862`, global fit `1.0195`, and `log_c K` oscillates about `1.0` with no trend.
+    So the two cases are separated cleanly by the trend and not at all by the fit.  A MEASUREMENT
+    FAILURE IS RECORDED RATHER THAN HIDDEN: the first attempt at the linear control reported
+    `0.000000` seconds at every size because the optimizer deleted the unused call; that run is
+    discarded and the reported figures come from the repaired version using `black_box` and the best
+    of three repetitions.
+    A NOTE ON THE `+ 1` IN SECTION 244's EXPONENT, since the measurements expose it: for the linear
+    method `log_c K` measures `1.0` and the true exponent is `1`, while section 244's bound states
+    `log_c K + 1 = 2`.  The extra power is the price of integer logarithms in the Lean statement and
+    is real slack, not an error - the bound holds and is loose by exactly one power.  The quantity to
+    read off a measurement is `log_c K`; the quantity section 244 proves is `log_c K + 1`.
+    [Provenance: that a finite data set admits a fit is elementary; the windowed-trend diagnostic is
+     standard empirical practice.  New here: both limits stated and proved as theorems rather than
+     noted as caveats, the measured two-sided demonstration, and the explicit identification of the
+     one-power slack in section 244's exponent.]
+    Continues namespace FableF1. -/
+
+/-- LIMIT ONE.  For every `K` there is a polynomially bounded cost function whose doubling ratio
+    exceeds `K`, so the criterion is a family indexed by `K` and the measurement of `K` is the
+    result rather than a formality. -/
+theorem no_universal_K (K : ℕ) :
+    ∃ d : ℕ, PolyBound (fun N => N ^ d) ∧ K * (1 : ℕ) ^ d < (2 : ℕ) ^ d := by
+  refine ⟨Nat.log 2 K + 1, ⟨1, Nat.log 2 K + 1, fun n => ?_⟩, ?_⟩
+  · simpa using Nat.pow_le_pow_left (Nat.le_succ n) (Nat.log 2 K + 1)
+  · simpa using Nat.lt_pow_succ_log_self (by norm_num : 1 < 2) K
+
+/-- LIMIT TWO, THE DECISIVE ONE.  Any finite set of measurements admits a polynomial fit, with
+    exponent `0`.  So a good power-law fit over a bounded range is not evidence of polynomial
+    behaviour: such a fit exists unconditionally. -/
+theorem windowed_fit_always_exists {k : ℕ} (t : Fin k → ℕ) :
+    ∃ C d : ℕ, ∀ i : Fin k, t i ≤ C * (2 : ℕ) ^ d := by
+  refine ⟨∑ i, t i, 0, fun i => ?_⟩
+  simpa using Finset.single_le_sum (f := t) (fun j _ => Nat.zero_le (t j)) (Finset.mem_univ i)
+
+/-- Both limits together, as the section's statement of what the criterion is: sufficient, requiring
+    its own `K`, requiring every `N`, and never establishable from a window. -/
+theorem ratio_criterion_scope (K : ℕ) {k : ℕ} (t : Fin k → ℕ) :
+    (∃ d : ℕ, PolyBound (fun N => N ^ d) ∧ K * (1 : ℕ) ^ d < (2 : ℕ) ^ d)
+  ∧ (∃ C d : ℕ, ∀ i : Fin k, t i ≤ C * (2 : ℕ) ^ d) :=
+  ⟨no_universal_K K, windowed_fit_always_exists t⟩
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -48819,6 +49005,15 @@ def claimLedger : List LedgerEntry := [
     "Section 247, Fable 2026-12-08T09:40:00Z. THE COUNTING LAW, AND WHY 'RANDOM IS HARD' IS BOTH TRUE AND IRRELEVANT TO SAT - the second half of the owner's question, about the arbitrary universal random object at each finite N and its relation across all N. EVERY FINITE SLICE IS FREE: per_N_decidable_always proves the restriction of any decision problem to inputs of one fixed size is decided exactly by a table, so hardness is NEVER a property of a single N and whatever makes a problem hard is a property of the relation across N. That is the precise sense in which the owner's question is the right question: there is nothing else for hardness to live in. THE ARBITRARY OBJECT AT SIZE N IS INCOMPRESSIBLE: card_boolean_functions computes, rather than assumes, that there are exactly 2^(2^N) Boolean functions on N bits, counting_incompressible proves the general pigeonhole that a map from a strictly smaller finite type misses a value, and most_functions_incompressible combines them into Shannon's counting bound for every N with no asymptotics - whenever s < 2^N some function on N bits has no description of length s. So the arbitrary random object at each finite N is hard, uniformly in N, and the relation across N is exact. AND THAT IS EXACTLY WHY IT CANNOT BE USED: counting_cannot_target_a_named_object proves, rather than asserting, that a counting conclusion is an EXISTENTIAL and an existential over a set is never a verdict on a named member - there is a description scheme and a named target for which the counting conclusion holds while the named target is nevertheless compressed. So the counting bound is simultaneously the reason 'a random problem is hard' is true and the reason it says nothing whatever about SAT, which is not an arbitrary function but one specific highly structured member of the set the argument quantifies over, and the argument's conclusion is compatible with that member being as easy as anything else. counting_true_and_unusable states the two facts side by side. THE ALIGNMENT WITH 241 AND 243 is the point of recording this: hardness cannot come from a single N, cannot come from counting over all N, and cannot come from any measure respecting the problem's own symmetries. What remains available to a lower bound is a certificate naming a specific structural map the specific problem omits; what remains available to a construction is section 246's halving criterion. This section constructs neither and raises the construction target rather than lowering it."⟩,
   ⟨13582, receipt, [],
     "Receipt, Fable 2026-12-08T09:40:00Z. Sections 244 to 247 were developed as four fragments against the green BaseHi module via the --incr-load snapshot path and type-checked with 0 errors and 0 sorry in 1.16, 1.19, 1.10 and 1.02 seconds; sections 245, 246 and 247 compiled on the first attempt and section 244 on the second. THREE TACTIC FACTS LEARNED AND RECORDED BECAUSE THEY COST TIME: if_pos and if_neg do not resolve as names in this file's environment under open Classical, and the robust replacement is simp with the decided hypothesis, which is why finite_data_cannot_force_poly was restructured to take its witness function as a hypothesis with finite_data_witness_exists supplying it - a better statement in any case, since the theorem now says nothing about how the witness is built; a rw chain of pow_mul and Nat.mul_comm rewrites the wrong product and ring closes the same goal directly; and induction over a variable carrying a hypothesis auto-reverts that hypothesis into the inductive step, so an unconditional shifted statement such as sq_lt_two_pow_from_five is cleaner than a conditional one and needs no interval_cases. A BOUNDARY ERROR OF MY OWN WAS CAUGHT BY THE COMPILER AND IS RECORDED HERE RATHER THAN QUIETLY FIXED: my first statement of finite_data_cannot_force_poly required only 3 <= M, which is FALSE, because at M = 3 the quadratic and the exponential agree at M + 1 as well since 4^2 = 16 = 2^4. The exact threshold is 4 and the docstring now states why. RUST EXPERIMENTS THIS TURN under the owner's new standing rule on deeper bit-leverage and a beyond-TM construct: rs_y/span.rs implements bit-sliced exhaustive evaluation carrying 64 assignment contexts per u64 with six constant stripe masks and a block-indexed mask for the remaining variables, plus an independent 4-state transfer-matrix exact counter; the two agree at every n from 6 to 22, and at n = 30 the bit-sliced path evaluated 2^30 assignments and found 2692538 solutions in 0.191 s, which is 5.610e9 assignments per second on one core. One garbage figure from a leftover branch in the first version of the span loop was found and the loop was rerun clean, and the measured T(22)/T(11) = 1.0 is a timer-resolution artifact rather than a bound and is reported as such. rs_y/kernel.rs is the unikernel direction: a no_std no_main freestanding staticlib with a panic handler and no allocator, built on stable with -C panic=abort, exporting nae_consecutive_count; nm confirms the symbol and my own object's text section is 462 bytes with zero data and zero bss, so in that image every bit is either instance data or evaluation state. The 8 MB archive is almost entirely core and compiler-builtins and is reported as such rather than as my kernel's size."⟩,
+  ⟨13583, proved, [``FableF1.constant_factor_preserves_ratio,
+    ``FableF1.speedup_cannot_change_exponent,
+    ``FableF1.constant_factor_preserves_polyBound,
+    ``FableF1.word_leverage_is_exactly_a_constant,
+    ``FableF1.engineering_is_outside_the_target],
+    "Section 248, Fable 2026-12-08T09:40:00Z. WHAT BIT-LEVERAGE CAN AND CANNOT DO, PROVED - the theoretical companion the owner's new standing rule on deeper Rust, bit-level and unikernel experimentation needs in order to be spent correctly. constant_factor_preserves_ratio proves that if one cost function is a fixed positive multiple of another, T N = w * T' N, then the doubling inequality T (2*N) <= K * T N holds for one exactly when it holds for the other, WITH THE SAME K. speedup_cannot_change_exponent draws the consequence: the exponent log_c K + 1 that section 244 reads off the ratio, with the constant base c = 2 named, is literally the same number before and after any constant-factor speedup. constant_factor_preserves_polyBound proves the same for the project's own PolyBound in both directions and word_leverage_is_exactly_a_constant records that the two functions bound each other within constants, so they are the same object to every criterion in this file. THEREFORE NO AMOUNT OF BIT-SLICING, SIMD, WORD WIDTH, UNIKERNEL STRIPPING OR CACHE WORK CAN MOVE THE EXPONENT BY ANY AMOUNT AT ALL. This is not a claim that those techniques are weak - w may be 64 or 4096 and this turn's measurements show the factor is entirely real - it is the stronger claim that the factor is of the WRONG KIND, dividing the cost while leaving the ratio fixed, and the ratio is the whole content of the finite-to-infinite bridge. The invariance was also measured: at word widths 1, 64 and 4096 the measured T(24)/T(12) is the identical 5.990 and the derived exponent the identical 3.582. WHAT THE ENGINEERING IS THEREFORE FOR, which is the useful half: a constant-factor machine is a MEASURING INSTRUMENT for K, since it leaves K fixed while dividing the time and so permits K to be measured at larger N within the same budget, and K is the only quantity any of this depends on. That is exactly how this turn's ratios were obtained - the three-operation violation-count form, in which one u64 is simultaneously an assignment, a difference sequence and a violation set, ran at 4.312e10 variable-constraints per second on one core with zero mismatches against the naive loop over 152000 random words at 38 lengths, and the freestanding no_std kernel's own object is 462 bytes of text with zero data and zero bss. REMOVED FROM THE CONSTRUCTION TARGET, permanently and provably: all hardware and representation engineering, and with it the question of which machine model to charge, since every model differing by a constant factor gives the same K. STILL REQUIRED and not supplied here: a self-reduction meeting section 246's halving criterion for an actual NP-complete problem. What this buys is that the search space for that object contains no engineering, so the effort has exactly one place to go."⟩,
+  ⟨13584, proved, [``FableF1.no_universal_K, ``FableF1.windowed_fit_always_exists,
+    ``FableF1.ratio_criterion_scope],
+    "Section 249, Fable 2026-12-08T09:40:00Z. THE SCOPE OF THE RATIO CRITERION, PROVED RATHER THAN NOTED, and it answers directly the question of what a NEAR-QUADRATIC EMPIRICAL FIT for NP-complete solving at record sizes establishes. LIMIT ONE: no_universal_K proves that for every K there is a polynomially bounded cost function whose doubling ratio exceeds K, namely N^d for d = log_c K + 1 with the constant base c = 2 named, so the criterion is a family indexed by K and a measurement of K is not a formality but IS the result. LIMIT TWO, THE DECISIVE ONE: windowed_fit_always_exists proves that any finite set of measurements whatever admits a polynomial fit, with exponent 0, taking the constant to be the sum of the observations. So a good power-law fit over a bounded range of N IS NOT EVIDENCE of polynomial behaviour, because such a fit exists unconditionally, including for data generated by a doubly exponential process; combined with section 244's finite_data_cannot_force_poly the fit is a description of the window and never a claim about the limit. THE OPERATIONAL DIAGNOSTIC WAS MEASURED THIS TURN IN BOTH CASES: the separating quantity is not the fitted exponent but its TREND. A real DPLL with NAE propagation on random NAE-3SAT at clause ratio 2.1 over n = 12 to 48 has a five-point windowed time exponent RISING through 2.85, 3.34, 3.57, 3.30, 4.49, 5.19, 5.44, 6.06 and log_c K RISING through 2.68, 3.65, 4.15, 4.22, 4.89 - and its FIRST window's fit on decisions is 1.67, SUB-QUADRATIC, so an analyst reading only n = 12 to 24 would honestly report a sub-quadratic fit for a process whose ratio is diverging. The linear transfer-matrix exact counter on the same language over n = 250000 to 32000000, a range of 128 times, has a FLAT four-point windowed exponent of 1.0203, 1.0070, 1.0762, 1.0273, 0.9862 with global fit 1.0195 and log_c K oscillating about 1.0 with no trend. The two cases separate cleanly by trend and not at all by fit. A MEASUREMENT FAILURE IS RECORDED RATHER THAN HIDDEN: the first attempt at the linear control reported 0.000000 seconds at every size because the optimizer deleted the unused call, and that run is discarded in favour of a repaired version using black_box and best-of-three. A CORRECTION TO MY OWN SECTION 244 IS ALSO RECORDED HERE, exposed by these measurements: for the linear method log_c K measures 1.0 and the true exponent is 1, while section 244's bound states log_c K + 1 = 2. The extra power is the price of integer logarithms in the Lean statement and is real slack rather than an error - the bound holds and is loose by exactly one power, so the quantity to read off a measurement is log_c K while the quantity section 244 proves is log_c K + 1. I state this myself rather than leaving it for a reader to find."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -51956,6 +52151,14 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3077, ``FableF1.most_functions_incompressible),
   (3078, ``FableF1.counting_cannot_target_a_named_object),
   (3079, ``FableF1.counting_true_and_unusable),
+  (3080, ``FableF1.constant_factor_preserves_ratio),
+  (3081, ``FableF1.speedup_cannot_change_exponent),
+  (3082, ``FableF1.constant_factor_preserves_polyBound),
+  (3083, ``FableF1.word_leverage_is_exactly_a_constant),
+  (3084, ``FableF1.engineering_is_outside_the_target),
+  (3085, ``FableF1.no_universal_K),
+  (3086, ``FableF1.windowed_fit_always_exists),
+  (3087, ``FableF1.ratio_criterion_scope),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -51984,7 +52187,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3024 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3032 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
