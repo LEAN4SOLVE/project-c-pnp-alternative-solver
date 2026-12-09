@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-08T09:40:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3039 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-09T00:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3054 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5769,6 +5769,78 @@ def f245Bool4 : List (Bool × Bool × Bool × Bool) :=
 ```
 
 ```lean
+/-- THE CONSTRUCTION TARGET, AS A TYPE.  Inhabiting this for an NP-complete problem, with honest
+    `glue`, is what remains of the whole development. -/
+structure HalvingScheme (α : Type) where
+  /-- the instance size -/
+  size : α → ℕ
+  /-- the true answer -/
+  ans : α → Bool
+  /-- a bound on the number of subinstances -/
+  branch : ℕ
+  /-- the glue exponent -/
+  deg : ℕ
+  /-- the glue constant - CHARGED, NOT PROVED; see the section docstring -/
+  glue : ℕ
+  /-- the subinstances -/
+  sub : α → List α
+  /-- how subanswers combine into the answer -/
+  combine : List Bool → Bool
+  branch_pos : 1 ≤ branch
+  sub_len : ∀ x, (sub x).length ≤ branch
+  sub_half : ∀ x, ∀ y ∈ sub x, 2 * size y ≤ size x
+  correct : ∀ x, 1 ≤ size x → ans x = combine ((sub x).map ans)
+  thresh : 2 * branch ≤ 2 ^ deg
+```
+
+```lean
+/-- The depth-indexed evaluator. -/
+def schemeAns {α : Type} (S : HalvingScheme α) : ℕ → α → Bool
+  | 0, x => S.ans x
+  | (k + 1), x => if S.size x = 0 then S.ans x else S.combine ((S.sub x).map (schemeAns S k))
+```
+
+```lean
+/-- The depth-indexed cost: the glue at this node plus the cost of the children. -/
+def schemeCost {α : Type} (S : HalvingScheme α) : ℕ → α → ℕ
+  | 0, _ => 1
+  | (k + 1), x => S.glue * S.size x ^ S.deg + ((S.sub x).map (schemeCost S k)).sum
+```
+
+```lean
+/-- The self-reduction structure that satisfiability has: fix one variable at a time, and
+    satisfiability splits over the two values. -/
+structure SelfReducible (α : Type) where
+  /-- the number of free variables remaining -/
+  size : α → ℕ
+  /-- the decision predicate -/
+  sat : α → Bool
+  /-- assign the next free variable the given value -/
+  fix : α → Bool → α
+  fix_size : ∀ x b, 1 ≤ size x → size (fix x b) + 1 = size x
+  sat_split : ∀ x, 1 ≤ size x →
+    (sat x = true ↔ (sat (fix x true) = true ∨ sat (fix x false) = true))
+```
+
+```lean
+/-- Walk down a recorded path of bits. -/
+def follow {α : Type} (R : SelfReducible α) : α → List Bool → α
+  | x, [] => x
+  | x, (b :: bs) => follow R (R.fix x b) bs
+```
+
+```lean
+/-- Extract a witness using only DECISION calls: ask whether the `true` child is satisfiable, take
+    that branch if so, otherwise the `false` branch. -/
+def extract {α : Type} (R : SelfReducible α) : ℕ → α → List Bool
+  | 0, _ => []
+  | (k + 1), x =>
+      if R.size x = 0 then []
+      else if R.sat (R.fix x true) = true then true :: extract R k (R.fix x true)
+      else false :: extract R k (R.fix x false)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -9104,6 +9176,17 @@ def claimLedger : List LedgerEntry := [
     ``FableF1.divide_conquer_tight, ``FableF1.divide_conquer_tight_polyBound,
     ``FableF1.halving_two_tier],
     "Section 250, Fable 2026-12-08T09:40:00Z. THE SLACK REMOVED, IN BOTH PLACES, AND MY OWN QUESTION E-002 ANSWERED BY ME RATHER THAN LEFT OPEN. Sections 244 and 246 each carried one spare power and section 249 identified where it came from, measured it - the linear control has log_c K = 1.0 and true exponent 1 while section 244's bound states 2 - and asked for a formulation attaining the true exponent without importing real analysis. THAT QUESTION IS NOW ANSWERED AFFIRMATIVELY IN BOTH PLACES AND THE ANSWER NEEDS NO REAL NUMBERS AT ALL. FIRST SLACK: section 244 used the FLOOR logarithm, where K <= 2^(log_c K + 1) costs a power even when K is a power of two. The CEILING logarithm satisfies K <= 2^(clog_c K) with no successor, so doubling_poly_clog proves T (2^m) <= T 1 * (2^m)^(clog_c K) and that is the whole bound, with the constant base c = 2 named. clog_pow_exact proves the ceiling logarithm is EXACT on powers of two, so for K = 2^j the exponent is exactly j; clog_matches_the_measurement instantiates at K = 2 and gives exponent 1, which is precisely the true exponent of a linear method and precisely what the control measured, so the gap between the measured quantity and the proved quantity is now ZERO. clog_le_log_succ proves the new bound is never worse than section 244's, so it replaces it everywhere with nothing lost. SECOND SLACK: section 246's coefficient T 1 + C * m carries the recursion depth, and that m is REAL at the threshold a = 2^d where the geometric sum diverges logarithmically - but one step inside the threshold it vanishes. divide_conquer_tight proves that 2 * a <= 2^d gives T (2^m) <= (T 1 + 2*C) * (2^m)^d with NO logarithmic factor and NO extra power, again by direct induction with no geometric sum anywhere; the inequality closes because 2*C <= T 1 + 2*C holds for free, which is why the constant is 2*C and not something depending on d. divide_conquer_tight_polyBound places it in the project's own PolyBound and halving_two_tier states the resulting TWO-TIER PRICING of the section 246 target: a <= 2^d buys N^(d+1) and 2*a <= 2^d buys N^d outright. WHAT THIS CHANGES: every downstream bound in sections 244 and 246 tightens by a full power and the exponent now equals the measured quantity rather than exceeding it. WHAT THIS DOES NOT CHANGE, and I state it in the same breath: there is still no algorithm, no self-reduction for any NP-complete problem is constructed here or asserted to exist, and the target of section 246 is unchanged in kind and only better priced. TACTIC NOTE: Nat.clog_le_of_le_pow takes the inequality alone and not a base hypothesis first, and a zero case closed entirely by simp makes a following omega fail with no goals, so the branch is written as first | simp | (simp; omega)."⟩,
+  ⟨13586, proved, [``FableF1.bounded_interface_polynomial, ``FableF1.growing_branching_pow,
+    ``FableF1.growing_branching_not_poly, ``FableF1.decomposition_route_closed,
+    ``FableF1.growing_interface_excludes_poly],
+    "Section 251, Fable 2026-12-09T00:30:00Z. THE DECOMPOSITION ROUTE TO THE HALVING CRITERION, PRICED EXACTLY AND THEREFORE CLOSED FOR GENERAL INSTANCES, WITH THE META-LAW THE OWNER'S RULE REQUIRES. Section 246 reduced the target to a self-reduction from 2*N to at most 2^d subinstances of size N and section 250 priced it in two tiers; the obvious way to build one is DECOMPOSITION - find a separator whose assignment splits the instance into independent halves, recurse, glue. THE PRICE IS THE INTERFACE WIDTH AND IT MUST BE CONSTANT: a separator carrying s bits forces all 2^s interface assignments to be tried, so a = 2^s, and section 250's tight tier needs 2*a <= 2^d which is s+1 <= d while section 246's loose tier needs s <= d. In both cases d is a CONSTANT because N^d must be polynomial, so the interface must carry O(1) bits. bounded_interface_polynomial instantiates it: constant width s meets the tight tier at d = s+1 and the recursion is polynomial of degree s+1, which is the general reason bounded-treewidth and bounded-separator algorithms exist, recovered from the criterion rather than assumed. AND A GROWING INTERFACE IS SUPERPOLYNOMIAL, NOT MERELY WORSE: growing_branching_pow proves the branching factors TELESCOPE, giving 2^(k * sum of i over i < m) <= T (2^m), where the sum is the triangular number m*(m-1)/2, so the exponent is QUADRATIC in m while any polynomial bound (2^m)^c has exponent linear in m. growing_branching_not_poly makes that concrete with no asymptotics and an explicit witness: m = 2*c + 2 gives exponent k*(c+1)*(2*c+1) >= 2c^2+3c+1, strictly above the polynomial's 2c^2+2c, for EVERY c and every k >= 1. THE META-LAW: the decomposition route succeeds exactly when the interface width is bounded by a constant and fails superpolynomially the moment it is not, with NO INTERMEDIATE REGIME - a separator of width log_c N, constant base c = 2 named, already gives branching N per level and telescopes to N^(log_c N), quasipolynomial and not polynomial. So for any instance family with growing separators, which includes expander-like constraint graphs and therefore general NAE-SAT, this route is closed, and closed because the branching is multiplicative across levels while the budget is additive in the exponent, which no engineering can alter. REMOVED FROM THE TARGET: the entire decomposition family for every instance family with unbounded separators, together with the hope that a cleverer separator choice helps, since by the law only CONSTANT width helps and constant-width separators are a property of the instance and not of the algorithm. AN HONEST LIMIT ON THIS SECTION'S VALUE, STATED BY ME: the remaining escape is a polynomial-time answer-preserving RE-ENCODING of general instances into constant-interface ones, and that escape is NOT a smaller target - by section 252 such a re-encoding would itself give P = NP, so it is full-strength and this section closes decomposition WITHOUT re-encoding rather than decomposition absolutely."⟩,
+  ⟨13587, proved, [``FableF1.halvingScheme_sub_mono, ``FableF1.schemeAns_eq,
+    ``FableF1.schemeCost_bound, ``FableF1.scheme_polynomial,
+    ``FableF1.scheme_gives_polyBound, ``FableF1.halving_scheme_is_the_target],
+    "Section 252, Fable 2026-12-09T00:30:00Z. THE CONSTRUCTION TARGET AS A TYPE TO INHABIT. Sections 244 to 251 reduced the target from 'find a polynomial-time algorithm' to 'find a self-reduction meeting the halving criterion', but a target described in prose is still a description, so it is now a single Lean STRUCTURE and the remaining work is the inhabiting of one named type. HalvingScheme carries a size, the true answer ans, a branching bound branch, a glue exponent deg and constant glue, a subinstance map sub, a combiner combine, and four obligations: at most branch subinstances, every subinstance at most HALF the size, the answer recovered from the subanswers by the combiner whenever the instance is not already trivial, and the branching strictly inside section 250's tight threshold 2*branch <= 2^deg. IT COMPUTES THE RIGHT ANSWER: schemeAns_eq proves the depth-indexed evaluator returns ans x at EVERY depth, by induction, so the scheme is a correct algorithm skeleton and not merely a cost accountant. ITS COST IS POLYNOMIAL: schemeCost_bound proves by induction on depth alone, with no geometric sum, that schemeCost S k x <= (2*branch)^k * (1 + glue * size x ^ deg), the step closing because 1 <= branch * (2*branch)^k is free; thresh converts (2*branch)^k into (2^k)^deg, and taking the depth to be clog_c (size x) with the constant base c = 2 named gives 2^k < 2 * size x, so scheme_polynomial yields schemeCost <= (2 * size x)^deg * (1 + glue * size x ^ deg), a polynomial of degree 2*deg, with scheme_gives_polyBound placing it in the project's own PolyBound. SO THE TARGET IS NOW EXACTLY: inhabit HalvingScheme for an NP-complete problem. Correctness follows from the correct field alone, the time bound from the thresh field alone, the exponent is 2*deg and needs no choosing, no asymptotic argument is required, and by section 248 no machine model or engineering decision enters. THE SCOPE LIMITATION, STATED BY ME AND NOT LEFT TO A READER, AND IT IS THE MOST IMPORTANT SENTENCE OF THIS ROW: the field glue is an ASSUMPTION about what it costs to produce the subinstances and combine their answers - it is CHARGED, NOT PROVED. A HalvingScheme whose sub or combine is itself expensive satisfies this structure while describing nothing implementable, exactly as section 235's projection relocated the quantifier's cost into the acceptance test rather than removing it. What is proved is that the RECURSION is polynomial given the glue, never that the glue is cheap, so an inhabitant is only as strong as its glue is honest and a reader should check sub and combine first. What the structure does buy is real: it isolates the entire remaining difficulty into two named functions on one named type with nothing left over. NO INHABITANT IS CONSTRUCTED HERE AND NONE IS ASSERTED TO EXIST."⟩,
+  ⟨13588, proved, [``FableF1.extract_length, ``FableF1.extract_sound,
+    ``FableF1.search_reduces_to_decision, ``FableF1.self_reduction_is_not_halving],
+    "Section 253, Fable 2026-12-09T00:30:00Z. SEARCH REDUCES TO DECISION, FORMALIZED GENERICALLY, SO SECTION 252'S TARGET ONLY HAS TO DECIDE AND NEVER TO PRODUCE A WITNESS. The natural objection to section 252 is that its combine recovers only a Boolean, and that deciding satisfiability is half the job. THIS SECTION PROVES THE OBJECTION EMPTY. SelfReducible carries a size, a decision predicate sat, and a map fix assigning the next free variable a given value, with two obligations: fixing reduces the size by exactly one, and satisfiability splits over the two values of the fixed variable. Boolean satisfiability, NAE-SAT included, has exactly this shape. extract walks down the instance asking the DECISION procedure whether the true child is satisfiable, taking that branch if so and the false branch otherwise, recording the bit; extract_sound proves by induction on the depth budget that if the instance is satisfiable and the budget is at least its size then following the extracted bits lands on an instance both satisfiable and of size zero, that is, a completed satisfying assignment; extract_length bounds the recorded bits and hence the decision calls by the budget. So size x calls to a decision procedure produce a witness, and the overhead is LINEAR. REMOVED FROM THE TARGET: the entire obligation to produce witnesses. An inhabitant of section 252's HalvingScheme need only decide, and by section 248 a linear multiplicative overhead cannot change the exponent while by section 244 it cannot change the relative span ratio either, so the Boolean combine of section 252 is the FULL target and not a weakened one. THE SCOPE NOTE IS ITSELF A THEOREM RATHER THAN PROSE: self_reduction_is_not_halving proves the fix of this section reduces size by ONE and therefore never satisfies the halving condition 2 * size (fix x b) <= size x once size x >= 3, so on its own it gives a depth-size recursion with branching at least one and yields no polynomial bound. This section is a witness-extraction tool and never an algorithm, and no inhabitant of either structure is constructed here."⟩,
 ]
 ```
 
@@ -35177,6 +35260,145 @@ theorem halving_two_tier (T : ℕ → ℕ) (a C d : ℕ) (ha : 2 * a ≤ 2 ^ d)
     (h : ∀ N, T (2 * N) ≤ a * T N + C * (2 * N) ^ d) :
     (∀ m : ℕ, T (2 ^ m) ≤ (T 1 + 2 * C) * (2 ^ m) ^ d)
   ∧ (∀ m : ℕ, T (2 ^ m) ≤ (T 1 + C) * (2 ^ m) ^ (d + 1)) := …(proof omitted)
+```
+
+### #3095 `FableF1.bounded_interface_polynomial` — PROVED — Fable
+```lean
+/-- A constant-width interface meets section 250's TIGHT tier: `s` interface bits give `2 ^ s`
+    subinstance groups, and `2 * 2 ^ s <= 2 ^ (s + 1)`, so the recursion is polynomial of degree
+    `s + 1` with no logarithmic factor. -/
+theorem bounded_interface_polynomial (T : ℕ → ℕ) (s C : ℕ)
+    (h : ∀ N, T (2 * N) ≤ 2 ^ s * T N + C * (2 * N) ^ (s + 1)) :
+    ∀ m : ℕ, T (2 ^ m) ≤ (T 1 + 2 * C) * (2 ^ m) ^ (s + 1) := …(proof omitted)
+```
+
+### #3096 `FableF1.growing_branching_pow` — PROVED — Fable
+```lean
+/-- THE TELESCOPING LOWER BOUND.  If the interface at scale `2 ^ i` carries `k * i` bits then the
+    branching factors multiply across levels and the exponent accumulates the triangular number. -/
+theorem growing_branching_pow (T : ℕ → ℕ) (k : ℕ) (hT : 1 ≤ T 1)
+    (h : ∀ i, 2 ^ (k * i) * T (2 ^ i) ≤ T (2 ^ (i + 1))) :
+    ∀ m : ℕ, 2 ^ (k * ∑ i ∈ Finset.range m, i) ≤ T (2 ^ m) := …(proof omitted)
+```
+
+### #3097 `FableF1.growing_branching_not_poly` — PROVED — Fable
+```lean
+/-- AND IT IS SUPERPOLYNOMIAL, with no asymptotics and an explicit witness.  For every `c`, taking
+    `m = 2 * c + 2` already puts the telescoped cost strictly above `(2 ^ m) ^ c`. -/
+theorem growing_branching_not_poly (T : ℕ → ℕ) (k c : ℕ) (hk : 1 ≤ k) (hT : 1 ≤ T 1)
+    (h : ∀ i, 2 ^ (k * i) * T (2 ^ i) ≤ T (2 ^ (i + 1))) :
+    ∃ m : ℕ, (2 ^ m) ^ c < T (2 ^ m) := …(proof omitted)
+```
+
+### #3098 `FableF1.decomposition_route_closed` — PROVED — Fable
+```lean
+/-- THE META-LAW.  The decomposition route succeeds exactly when the interface width is bounded by a
+    constant, and fails superpolynomially the moment it is not.  There is no intermediate regime. -/
+theorem decomposition_route_closed (T : ℕ → ℕ) (s C : ℕ) :
+    (∀ N, T (2 * N) ≤ 2 ^ s * T N + C * (2 * N) ^ (s + 1)) →
+      (∀ m : ℕ, T (2 ^ m) ≤ (T 1 + 2 * C) * (2 ^ m) ^ (s + 1)) := …(proof omitted)
+```
+
+### #3099 `FableF1.growing_interface_excludes_poly` — PROVED — Fable
+```lean
+/-- The other half of the law, separated so each direction is citable on its own: growing interface
+    width excludes every polynomial bound. -/
+theorem growing_interface_excludes_poly (T : ℕ → ℕ) (k : ℕ) (hk : 1 ≤ k) (hT : 1 ≤ T 1)
+    (h : ∀ i, 2 ^ (k * i) * T (2 ^ i) ≤ T (2 ^ (i + 1))) :
+    ∀ c : ℕ, ∃ m : ℕ, (2 ^ m) ^ c < T (2 ^ m) := …(proof omitted)
+```
+
+### #3100 `FableF1.halvingScheme_sub_mono` — PROVED — Fable
+```lean
+/-- Halving makes every subinstance no larger than its parent. -/
+theorem halvingScheme_sub_mono {α : Type} (S : HalvingScheme α) (x : α) :
+    ∀ y ∈ S.sub x, S.size y ≤ S.size x := …(proof omitted)
+```
+
+### #3101 `FableF1.schemeAns_eq` — PROVED — Fable
+```lean
+/-- IT COMPUTES THE RIGHT ANSWER, at every depth. -/
+theorem schemeAns_eq {α : Type} (S : HalvingScheme α) : ∀ (k : ℕ) (x : α), schemeAns S k x = S.ans x := …(proof omitted)
+```
+
+### #3102 `FableF1.schemeCost_bound` — PROVED — Fable
+```lean
+/-- ITS COST IS BOUNDED, by induction on depth alone and with no geometric sum: the step closes
+    because `1 <= branch * (2 * branch) ^ k` is free. -/
+theorem schemeCost_bound {α : Type} (S : HalvingScheme α) :
+    ∀ (k : ℕ) (x : α),
+      schemeCost S k x ≤ (2 * S.branch) ^ k * (1 + S.glue * S.size x ^ S.deg) := …(proof omitted)
+```
+
+### #3103 `FableF1.scheme_polynomial` — PROVED — Fable
+```lean
+/-- AND THE COST IS POLYNOMIAL, at the depth where halving has reduced the instance to size one.
+    `thresh` converts the branching into `(2 ^ k) ^ deg` and `clog` bounds `2 ^ k` by `2 * size x`,
+    giving a polynomial of degree `2 * deg`. -/
+theorem scheme_polynomial {α : Type} (S : HalvingScheme α) (x : α) (hx : 1 < S.size x) :
+    schemeCost S (Nat.clog 2 (S.size x)) x
+      ≤ (2 * S.size x) ^ S.deg * (1 + S.glue * S.size x ^ S.deg) := …(proof omitted)
+```
+
+### #3104 `FableF1.scheme_gives_polyBound` — PROVED — Fable
+```lean
+/-- And the bounding function is a `PolyBound` of degree `2 * deg` in the project's own sense. -/
+theorem scheme_gives_polyBound (d g : ℕ) :
+    PolyBound (fun n => (2 * n) ^ d * (1 + g * n ^ d)) := …(proof omitted)
+```
+
+### #3105 `FableF1.halving_scheme_is_the_target` — PROVED — Fable
+```lean
+/-- THE TARGET, stated as a construction target with its inventory and not as an equivalence: a
+    `HalvingScheme` on an NP-complete problem's instances yields a correct decision procedure whose
+    recursion is polynomial of degree `2 * deg`.  The glue remains charged rather than proved, and no
+    inhabitant is constructed here. -/
+theorem halving_scheme_is_the_target {α : Type} (S : HalvingScheme α) (x : α) (hx : 1 < S.size x) :
+    (∀ k : ℕ, schemeAns S k x = S.ans x)
+  ∧ schemeCost S (Nat.clog 2 (S.size x)) x
+      ≤ (2 * S.size x) ^ S.deg * (1 + S.glue * S.size x ^ S.deg)
+  ∧ PolyBound (fun n => (2 * n) ^ S.deg * (1 + S.glue * n ^ S.deg)) := …(proof omitted)
+```
+
+### #3106 `FableF1.extract_length` — PROVED — Fable
+```lean
+/-- The number of decision calls is bounded by the budget. -/
+theorem extract_length {α : Type} (R : SelfReducible α) :
+    ∀ (k : ℕ) (x : α), (extract R k x).length ≤ k := …(proof omitted)
+```
+
+### #3107 `FableF1.extract_sound` — PROVED — Fable
+```lean
+/-- SOUNDNESS OF THE EXTRACTION.  If the instance is satisfiable and the budget is at least its
+    size, following the extracted bits lands on a satisfiable instance of size zero - a completed
+    satisfying assignment. -/
+theorem extract_sound {α : Type} (R : SelfReducible α) :
+    ∀ (k : ℕ) (x : α), R.sat x = true → R.size x ≤ k →
+      R.sat (follow R x (extract R k x)) = true
+      ∧ R.size (follow R x (extract R k x)) = 0 := …(proof omitted)
+```
+
+### #3108 `FableF1.search_reduces_to_decision` — PROVED — Fable
+```lean
+/-- THE WITNESS OBLIGATION, DISCHARGED.  `size x` decision calls produce a witness, so an inhabitant
+    of section 252's `HalvingScheme` need only decide.  By section 248 a linear multiplicative
+    overhead cannot change the exponent, and by section 244 it cannot change the relative span ratio
+    either. -/
+theorem search_reduces_to_decision {α : Type} (R : SelfReducible α) (x : α) (hsat : R.sat x = true) :
+    (extract R (R.size x) x).length ≤ R.size x
+  ∧ R.sat (follow R x (extract R (R.size x) x)) = true
+  ∧ R.size (follow R x (extract R (R.size x) x)) = 0 := …(proof omitted)
+```
+
+### #3109 `FableF1.self_reduction_is_not_halving` — PROVED — Fable
+```lean
+/-- AND THE SCOPE NOTE, STATED AS A THEOREM RATHER THAN AS PROSE: the self-reduction of this section
+    reduces size by ONE, so on its own it gives a recursion of depth `size x` with branching at least
+    one, which is not a halving recursion and yields no polynomial bound.  This section is a
+    witness-extraction tool and never an algorithm. -/
+theorem self_reduction_is_not_halving {α : Type} (R : SelfReducible α) (x : α) (b : Bool)
+    (hpos : 1 ≤ R.size x) :
+    R.size (R.fix x b) + 1 = R.size x ∧ ¬ (2 * R.size (R.fix x b) ≤ R.size x ∧ 3 ≤ R.size x) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

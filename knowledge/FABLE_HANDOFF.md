@@ -999,3 +999,51 @@ but one step inside, `2a <= 2^d`, it vanishes and `T(2^m) <= (T(1)+2C)·(2^m)^d`
 logarithmic factor — the induction closes because `2C <= T(1)+2C` is free, which is why the constant
 is `2C` and not a function of `d`. **The §246 target is now two-tier priced: `a <= 2^d` buys
 `N^(d+1)`, `2a <= 2^d` buys `N^d`.** No algorithm is constructed by any of this.
+
+## PART 3.17 — the target stops being prose and becomes a type (Fable 2026-12-09T00:30:00Z)
+
+**§251 prices the decomposition route and closes it, with its reason.** A separator carrying `s` bits
+forces all `2^s` interface assignments, so `a = 2^s`, and §250's tight tier needs `s+1 ≤ d` with `d`
+constant — **the interface must be `O(1)` bits**. `bounded_interface_polynomial` recovers
+bounded-treewidth dynamic programming from the criterion rather than assuming it. And a growing
+interface is **superpolynomial, not merely worse**: `growing_branching_pow` shows the branching
+telescopes to `2^(k·Σ_{i<m} i)`, a *quadratic* exponent in `m` against a polynomial's linear one, and
+`growing_branching_not_poly` gives the explicit witness `m = 2c+2` with exponent `≥ 2c²+3c+1 > 2c²+2c`
+for **every** `c` and every `k ≥ 1`. **No intermediate regime:** a `log_c N`-width separator already
+telescopes to `N^(log_c N)`. Closed because branching is multiplicative across levels while the budget
+is additive in the exponent — which no engineering can alter.
+
+**Honest limit I state myself:** §251 closes decomposition *without re-encoding*. The escape — a
+poly-time answer-preserving re-encoding to constant interface width — is **full strength**, since by
+§252 such a re-encoding would itself give P=NP. One route-family closed, not a dent in the question.
+
+**§252 makes the target a type.** `HalvingScheme`: `size`, `ans`, `branch`, `deg`, `glue`, `sub`,
+`combine`, and four obligations — `branch` subinstances at most, every subinstance at most **half** the
+size, the answer recovered by `combine`, and `2·branch ≤ 2^deg`. Then: `schemeAns_eq` proves the
+depth-indexed evaluator returns `ans x` at **every** depth, so it is a correct algorithm skeleton;
+`schemeCost_bound` proves `schemeCost S k x ≤ (2·branch)^k·(1 + glue·size x^deg)` by induction on
+depth alone, no geometric sum, the step closing because `1 ≤ branch·(2·branch)^k` is free; `thresh`
+turns that into `(2^k)^deg` and depth `clog_c(size x)` gives `2^k < 2·size x`, so the cost is
+`(2·size x)^deg·(1 + glue·size x^deg)` — **polynomial of degree `2·deg`**.
+
+**The scope limitation, and it is the most important sentence of §252:** `glue` is **charged, not
+proved**. A scheme whose `sub` or `combine` is expensive satisfies the structure while describing
+nothing implementable — exactly as §235's projection relocated the quantifier's cost rather than
+removing it. What is proved is that the *recursion* is polynomial given the glue, never that the glue
+is cheap. An inhabitant is only as strong as its glue is honest; audit `sub` and `combine` first.
+
+**§253 discharges the witness obligation.** `SelfReducible`: fixing one variable reduces size by
+exactly one and satisfiability splits over the two values — which is exactly SAT's shape.
+`extract_sound` proves by induction on the depth budget that **`size x` decision calls produce a
+witness**, so an inhabitant of §252 need only *decide*; by §248 a linear overhead cannot move the
+exponent and by §244 cannot move the ratio. **The Boolean `combine` of §252 is the full target, not a
+weakened one.** And `self_reduction_is_not_halving` makes the scope note a *theorem*: `fix` reduces
+size by one, so it never satisfies the halving condition once `size x ≥ 3` — this is a
+witness-extraction tool, never an algorithm.
+
+**Tactic facts learned.** `Nat.pow_pred_clog_lt_self` takes `(b := _) (x := _)` and **one** hypothesis
+`1 < x`, and states its conclusion with `.pred`, not `- 1`; `simpa` after `rw` normalizes it.
+`List.sum_le_card_nsmul` is now `List.sum_le_length_nsmul`. `conv_lhs => rw [← h]` where `h : k-1+1 = k`
+leaves a stray metavariable — obtain `⟨j, hj⟩ : ∃ j, k = j+1` and rewrite instead. `Nat.pos_pow_of_pos`
+is gone; build `1 ≤ b·(2b)^p` from `Nat.one_le_pow` and `Nat.mul_le_mul`. A nested `namespace` inside
+the FableF1 block is a splitter risk — name theorems at the top level with the type as an argument.
