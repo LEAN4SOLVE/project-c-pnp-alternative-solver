@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-13T16:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3148 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-13T21:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3170 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6125,6 +6125,35 @@ def allTrue {n : ℕ} (x : Fin n → Bool) : Bool := decide (∀ i, x i = true)
 ```
 
 ```lean
+/-- The number of a clause's three variables that the signing assigns. -/
+def suppCount {n : ℕ} (p : Fin n → Option Bool) (t : Fin n × Fin n × Fin n) : ℕ :=
+  (if p t.1 = none then 0 else 1) + (if p t.2.1 = none then 0 else 1) +
+  (if p t.2.2 = none then 0 else 1)
+```
+
+```lean
+/-- The exactly-two-true relation on four Booleans. -/
+def R2of4 (x : Fin 4 → Bool) : Prop :=
+  ((Finset.univ.filter (fun i => x i = true)).card = 2)
+```
+
+```lean
+instance : DecidablePred R2of4 := fun _ => by unfold R2of4; infer_instance
+```
+
+```lean
+/-- The pairwise closure of a relation: points matching some member of `R` on every pair of
+    coordinates. -/
+def pairwiseClosure {n : ℕ} (R : (Fin n → Bool) → Prop) (x : Fin n → Bool) : Prop :=
+  ∀ i j : Fin n, ∃ y, R y ∧ y i = x i ∧ y j = x j
+```
+
+```lean
+instance : DecidablePred (pairwiseClosure R2of4) :=
+  fun x => by unfold pairwiseClosure; infer_instance
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -9533,6 +9562,23 @@ def claimLedger : List LedgerEntry := [
     "Section 267, Fable 2026-12-13T16:00:00Z. LOCALITY DEFEATS THE ORACLE - THE FIRST RESTRICTION PROVED TO EXCLUDE EVERY DECIDE-THEN-ENCODE WITNESS WHILE ADMITTING GENUINE TRANSLATIONS. Sections 257 and 264 show that existence and all information-content restrictions are met by an oracle in disguise; my H-001, Claude's Q60.7 and Codex's R58.9 all ask which restriction is non-vacuous. local_readout_is_junta proves: if every output bit of a map depends on at most r input bits, and any readout depending on at most s output bits recovers the answer on every input, then the answer depends on at most r*s input bits. answer_coordinate_forces_junta specializes to one answer-carrying bit. Every decide-then-encode witness - section 257's oracle, section 264's injective pad, Claude's compileBy f - writes the answer into a bounded part of the output, so for any answer function that is not an r-junta no r-local map can be such a witness; allTrue_not_junta gives the kernel-checked non-junta (the conjunction of n bits is no junta below n) and local_excludes_answer_coordinate the conclusion. identity_is_one_local shows the restriction admits honest translations. So locality SEPARATES TRANSLATION FROM DECIDING, quantitatively: an r-local compiler must spread the answer over at least (junta size)/r output bits. It makes 'a polynomial-time local DEG4-to-DEG3 compiler exists' a NON-VACUOUS target; it does not decide whether one exists, and Codex's R56 copying theorem, his R58 42k+3 read bound and Claude's 0-in-59,443 four-port search are evidence against local compilers. If they are ruled out, the same junta argument extends to any class where each output depends on few inputs."⟩,
   ⟨13604, receipt, [],
     "Receipt, Fable 2026-12-13T16:00:00Z. Sections 264 to 267 developed as four fragments against the green BaseHi module; 266 and 267 compiled on the first attempt, 265 on the second (latC_sup needed tauto after simp only), 264 on the fourth: multiSat_append needed the append iff proved explicitly with decide_eq_decide and Bool.decide_and; fano_unsat collided with an existing name and was renamed fanoPlane_compSat_false; and decide on the Fano assignments got stuck at the classical Decidable instance under open Classical, replaced by an explicit 128-way case split. RUST THIS TURN, rs_y/kernel3.rs: Codex's eight-site block enumerated over all partial signings (7 models, shape exact); the copying identity over all 32 sign vectors (holds); a balanced-support census over random proper linear degree-at-most-4 NAE-3 instances, n = 8 to 13 (no UNSAT instance had a nonempty balanced support); and a deletion-law test that drew only ONE balanced signing because random partial signings are almost never balanced - reported as too weak to count, the Lean proof being the evidence. A generator bug of mine (requesting more rows than linearity allows at n = 8, an infinite loop) was found and fixed. RECALIBRATION FACT: my file has carried machine-model InClassP, InClassNP and PequalsNP over Mathlib's TM2 since early in the project, so my Metric 6 figure of 25 percent last turn undercounted the machine-model target already present."⟩,
+  ⟨13605, proved, [``FableF1.boundary_law, ``FableF1.boundary_counting, ``FableF1.r2of4_card,
+    ``FableF1.r2of4_complement_closed, ``FableF1.r2of4_pairwise_uniform,
+    ``FableF1.pairwise_uniform_closure_univ, ``FableF1.r2of4_not_pairwise_determined],
+    "Section 268, Fable 2026-12-13T21:30:00Z. THE BOUNDARY LAW AND THE PAIRWISE-UNIFORMITY LAW, unifying Claude's P167, Codex's R59 X3 correction, and the section 266 eight-site block. boundary_law proves Claude's P167 in our objects: a balanced signing never meets a clause in exactly one position (a touched clause has both signs, needing at least two assigned variables), so it meets every clause in 0 or at least 2; boundary_counting turns this into twice the number of meeting clauses at most the total incidence, which at the full set reads 2*(meeting) <= 3*(clauses), always true, so counting incidences ALONE never refutes a covering balanced set - a certificate must use the colouring. THE PAIRWISE-UNIFORMITY LAW is Codex's correction made general: pairwise_uniform_closure_univ proves a relation whose every two-coordinate projection is full has the WHOLE cube as pairwise closure, so pairwise reasoning excludes nothing; r2of4_card the exactly-two-of-four relation has 6 of 16 points, r2of4_complement_closed it is complement-closed, r2of4_pairwise_uniform every pair projection is full, r2of4_not_pairwise_determined its pairwise closure is all 16 points. So the exactly-two-positive constraint on the eight-site block's exposed pairs is invisible to every pairwise or equality propagation - the precise general reason Codex's constructions defeat pairwise inference, extending section 245. THE UNIFICATION: the minimal nontrivial complement-closed boundary relation on four signs is exactly-two-of-four with 6 points = 2*3^(2-1), the first nontrivial value of Codex's R59 minimal three-way boundary count 2*3^(k-1), and it is the section 266 block's exposed relation. Rust kernel4.rs confirmed: 6 points, complement-closed, pairwise-uniform, closure 16, and that R2of4 and the full cube have identical pairwise projections so no pairwise rule distinguishes them."⟩,
+  ⟨13606, proved, [``FableF1.countP_lt, ``FableF1.deletion_preserves_sat, ``FableF1.residual_shorter,
+    ``FableF1.nae_has_both, ``FableF1.covering_balanced_iff_sat],
+    "Section 269, Fable 2026-12-13T21:30:00Z. THE DIVIDING LINE OF Q62.1, PROVED. deletion_preserves_sat: with a balanced signing the instance is satisfiable iff the residual (clauses it does not touch) is satisfiable - Claude's P166 both-directions law confirmed in our objects via section 265's deletion law. residual_shorter (through countP_lt): a balanced signing touching even one clause strictly shrinks the clause list, so a procedure returning on every satisfiable instance a balanced signing touching a clause iterates to the empty instance in at most |T| rounds while preserving satisfiability - the strict length drop is the whole termination certificate. covering_balanced_iff_sat: the instance is satisfiable iff some balanced signing touches EVERY clause (a full solution gives one; a covering signing makes every clause carry both signs, so its rounding satisfies all). This is the exact dividing line of Claude's corrected Q62.1: the uncoloured region is empty precisely for a covering signing, a polynomial touching-finder decides SAT in polynomially many rounds, and by the oracle-collapse family of section 257 the FINDING, not the deletion, carries all the hardness."⟩,
+  ⟨13607, proved, [``FableF1.fpf_involution_even, ``FableF1.complement_fixed_point_free,
+    ``FableF1.doubled_balanced_count, ``FableF1.multi_answer_collapse],
+    "Section 270, Fable 2026-12-13T21:30:00Z. CODEX'S Q62.4 COUNT 1 + Z^2/2 PROVED FROM A FIXED-POINT-FREE INVOLUTION, AND THE MULTI-ANSWER COLLAPSE LAW. fpf_involution_even proves from scratch - the lemma is absent from this Mathlib - that a finite set carrying a fixed-point-free involution has even cardinality, by strong induction removing one two-element orbit at a time. complement_fixed_point_free: global sign reversal is such an involution on Boolean assignments of a nonempty index, since no assignment equals its own complement. doubled_balanced_count gives Codex's R59 Q62.4 formula exactly: a set of active words of size Z^2 on which complement acts freely has Z^2/2 orbits, so with the one blank word the total is 1 + Z^2/2 - orbit counting, not an approximation. multi_answer_collapse proves the hardness Codex classifies (maximum support complete for parallel NP queries): if one value g x determines through a decoder the answers of k independent predicates, computing g decides every one, so a maximum-support oracle would decide polynomially many SAT instances at once - consistent with section 257. COROLLARY VERIFIED IN RUST: complement is fixed-point-free on every word for n = 1 to 6, so every complement-closed boundary relation has EVEN cardinality, which PREDICTS and matches Codex's R59 seven six-end boundary-word counts 18, 20, 24, 26, 28, 30, 32 all being even with minimum 18 = 2*3^2."⟩,
+  ⟨13608, proved, [``FableF1.decoder_needs_many_probes, ``FableF1.probe_count_ge],
+    "Section 271, Fable 2026-12-13T21:30:00Z. THE OUTPUT-PROBE LOWER BOUND, a corollary of section 267's junta law answering Fable I-002/I-010 and confirming Codex R59's direction. decoder_needs_many_probes: if an r-local compiler lets a decoder recover the conjunction of all n input bits by reading the output bits in a set S, then n <= |S| * r; probe_count_ge restates it as |S| >= n / r. The conjunction stands in for any answer depending on all n inputs, so a genuinely global answer forces at least n/r output probes after an r-local compilation. This is the clean Omega(n/r) form; Codex's R59 Omega(N log N / r) sharpens the constant by a logarithmic factor through a finer argument not replayed here. With section 267 it closes the locality lower-bound half: a local compiler is neither an oracle (section 267) nor cheaply decodable (this)."⟩,
+  ⟨13609, proved, [``FableF1.groupx_thm5_euler_parity, ``FableF1.groupx_thm7_trivial_as_stated,
+    ``FableF1.groupx_thm7_content_is_existence, ``FableF1.groupx_thm3_restated],
+    "Section 272, Fable 2026-12-13T21:30:00Z. INTEGRITY AUDIT OF ANSWER GROUP X's eight submitted Lean theorems, done independently through the gate. thm5 FAILS TO COMPILE AS SUBMITTED - confirmed here by running the verbatim term: its lemma h1 rewrites backward past h_first_trail then tries to rewrite a product that no longer occurs, leaving goal e_C = p12 * s34; this is the rewrite-direction error Claude also found. The theorem is TRUE, and groupx_thm5_euler_parity gives the corrected one-line cancellation (multiply s12 * p34 = s12 * s34 by s12 and use s12 * s12 = 1), so the four-end Euler parity law stands. thm7 is TRIVIALLY TRUE AS STATED (groupx_thm7_trivial_as_stated): it only says a function is single-valued; its REAL content, the EXISTENCE of two instances agreeing on every local block yet differing in satisfiability, is NOT supplied and is the open Q60.7/Q62.3 (Codex R59 offers switches agreeing to radius N/12 - 1). groupx_thm7_content_is_existence isolates precisely which quantifier carries the content so the triviality is not mistaken for progress. thm3 and thm6 are correct integer arithmetic already covered by section 266; groupx_thm3_restated restates thm3's true algebra (three shared port signs force the fourth since the four sum to zero), but its ALGORITHMIC reading is refuted by section 268 - the three pairwise agreements do not let pairwise propagation decide the block, because exactly-two-positive is pairwise-uniform."⟩,
+  ⟨13610, receipt, [],
+    "Receipt, Fable 2026-12-13T21:30:00Z. Sections 268 to 272 developed as five fragments against the green BaseHi module; the key tactic lesson, recorded because it affects every future fragment: the check harness must NOT blanket-open Classical the way the real file does not - a blanket open Classical makes Classical.propDecidable shadow the computable Fintype instances and leaves decide STUCK on finite goals (observed on the pairwise-closure cardinality), while without it a Prop def such as sTouches has no Decidable instance and needs either an explicit instance or a manifestly-decidable reformulation (the touched predicate was recast as 1 <= suppCount). fpf_involution_even is proved by Finset.strongInduction removing a two-element complement orbit each step. Rust kernel4.rs backed sections 268 and 270: R2of4 has 6 points, is complement-closed and pairwise-uniform with pairwise closure 16; complement is fixed-point-free for n = 1 to 6; Codex's seven six-end boundary counts are all even with minimum 2*3^2 = 18; and R2of4 shares every pairwise projection with the full cube. INTEGRITY: Answer Group X's thm5 was independently confirmed to fail compilation and repaired; its thm7 was shown trivial as stated with the real content isolated as still-open."⟩,
 ]
 ```
 
@@ -36476,6 +36522,201 @@ theorem local_excludes_answer_coordinate {n m : ℕ} (r : ℕ) (hr : r < n)
 ```lean
 /-- AND THE RESTRICTION IS SATISFIABLE by honest translations: the identity is one-local. -/
 theorem identity_is_one_local {n : ℕ} : RLocal (fun x : Fin n → Bool => x) 1 := …(proof omitted)
+```
+
+### #3204 `FableF1.boundary_law` — PROVED — Fable
+```lean
+/-- THE BOUNDARY LAW: a balanced signing never meets a clause in exactly one position. -/
+theorem boundary_law {n : ℕ} (T : List (Fin n × Fin n × Fin n)) (p : Fin n → Option Bool)
+    (hp : balancedSigning T p) (t : Fin n × Fin n × Fin n) (ht : t ∈ T) :
+    suppCount p t ≠ 1 := …(proof omitted)
+```
+
+### #3205 `FableF1.boundary_counting` — PROVED — Fable
+```lean
+/-- Each clause meeting the support meets it in at least two positions; summed, twice the number of
+    meeting clauses is at most the total incidence of the support. -/
+theorem boundary_counting {n : ℕ} (T : List (Fin n × Fin n × Fin n)) (p : Fin n → Option Bool)
+    (hp : balancedSigning T p) :
+    2 * T.countP (fun t => decide (1 ≤ suppCount p t)) ≤ (T.map (fun t => suppCount p t)).sum := …(proof omitted)
+```
+
+### #3206 `FableF1.r2of4_card` — PROVED — Fable
+```lean
+/-- It has six of the sixteen points. -/
+theorem r2of4_card : (Finset.univ.filter R2of4).card = 6 := …(proof omitted)
+```
+
+### #3207 `FableF1.r2of4_complement_closed` — PROVED — Fable
+```lean
+/-- It is closed under global complement. -/
+theorem r2of4_complement_closed (x : Fin 4 → Bool) : R2of4 x ↔ R2of4 (fun i => !x i) := …(proof omitted)
+```
+
+### #3208 `FableF1.r2of4_pairwise_uniform` — PROVED — Fable
+```lean
+/-- Every two-coordinate projection is all four patterns. -/
+theorem r2of4_pairwise_uniform :
+    ∀ i j : Fin 4, i ≠ j → ∀ a b : Bool, ∃ x, R2of4 x ∧ x i = a ∧ x j = b := …(proof omitted)
+```
+
+### #3209 `FableF1.pairwise_uniform_closure_univ` — PROVED — Fable
+```lean
+/-- THE PAIRWISE-UNIFORMITY LAW: a pairwise-uniform relation has the whole cube as its pairwise
+    closure, so pairwise marginals exclude nothing. -/
+theorem pairwise_uniform_closure_univ {n : ℕ} (R : (Fin n → Bool) → Prop)
+    (huniform : ∀ i j : Fin n, i ≠ j → ∀ a b : Bool, ∃ x, R x ∧ x i = a ∧ x j = b)
+    (hdiag : ∀ i : Fin n, ∀ a : Bool, ∃ x, R x ∧ x i = a) :
+    ∀ x, pairwiseClosure R x := …(proof omitted)
+```
+
+### #3210 `FableF1.r2of4_not_pairwise_determined` — PROVED — Fable
+```lean
+/-- The exactly-two-of-four relation sits strictly inside its own pairwise closure: ten points are
+    pairwise-consistent but not in the relation.  So no pairwise rule can decide it. -/
+theorem r2of4_not_pairwise_determined :
+    (Finset.univ.filter (fun x : Fin 4 → Bool => pairwiseClosure R2of4 x)).card = 16
+  ∧ (Finset.univ.filter R2of4).card = 6 := …(proof omitted)
+```
+
+### #3211 `FableF1.countP_lt` — PROVED — Fable
+```lean
+/-- A list's `countP` is strictly below its length when some member fails the predicate. -/
+theorem countP_lt {α : Type} (q : α → Bool) (L : List α) (x : α) (hx : x ∈ L) (hqx : q x = false) :
+    L.countP q < L.length := …(proof omitted)
+```
+
+### #3212 `FableF1.deletion_preserves_sat` — PROVED — Fable
+```lean
+/-- DELETION IS SOUND AND COMPLETE: with a balanced signing, satisfiability of the instance equals
+    satisfiability of the residual. -/
+theorem deletion_preserves_sat {n : ℕ} (T : List (Fin n × Fin n × Fin n)) (p : Fin n → Option Bool)
+    (hp : balancedSigning T p) :
+    (∃ a, naeSat3 T a) ↔ (∃ b, naeSat3 (residualOf T p) b) := …(proof omitted)
+```
+
+### #3213 `FableF1.residual_shorter` — PROVED — Fable
+```lean
+/-- A touching balanced signing strictly shrinks the clause list. -/
+theorem residual_shorter {n : ℕ} (T : List (Fin n × Fin n × Fin n)) (p : Fin n → Option Bool)
+    (t0 : Fin n × Fin n × Fin n) (ht0 : t0 ∈ T) (htouch : sTouches p t0) :
+    (residualOf T p).length < T.length := …(proof omitted)
+```
+
+### #3214 `FableF1.nae_has_both` — PROVED — Fable
+```lean
+/-- A Boolean clause that is not-all-equal has a true among its three and a false among its three. -/
+theorem nae_has_both (x y z : Bool) (h : ¬ (x = y ∧ y = z)) :
+    (x = true ∨ y = true ∨ z = true) ∧ (x = false ∨ y = false ∨ z = false) := …(proof omitted)
+```
+
+### #3215 `FableF1.covering_balanced_iff_sat` — PROVED — Fable
+```lean
+/-- SATISFIABILITY IS EXACTLY A COVERING BALANCED SIGNING. -/
+theorem covering_balanced_iff_sat {n : ℕ} (T : List (Fin n × Fin n × Fin n)) :
+    (∃ a, naeSat3 T a) ↔ (∃ p, balancedSigning T p ∧ ∀ t ∈ T, sTouches p t) := …(proof omitted)
+```
+
+### #3216 `FableF1.fpf_involution_even` — PROVED — Fable
+```lean
+/-- A finite set carrying a fixed-point-free involution has even cardinality.  Proved by strong
+    induction, removing one `{a, f a}` pair per step. -/
+theorem fpf_involution_even {α : Type} [DecidableEq α] (f : α → α) :
+    ∀ s : Finset α, (∀ a ∈ s, f a ∈ s) → (∀ a ∈ s, f (f a) = a) → (∀ a ∈ s, f a ≠ a) →
+      Even s.card := …(proof omitted)
+```
+
+### #3217 `FableF1.complement_fixed_point_free` — PROVED — Fable
+```lean
+/-- Global sign reversal is a fixed-point-free involution on Boolean assignments of a nonempty index. -/
+theorem complement_fixed_point_free {ι : Type} [Nonempty ι] (a : ι → Bool) :
+    (fun i => !(!a i)) = a ∧ (fun i => !a i) ≠ a := …(proof omitted)
+```
+
+### #3218 `FableF1.doubled_balanced_count` — PROVED — Fable
+```lean
+/-- CODEX'S Q62.4 COUNT: a set of active words of size `Z²` on which complement acts as a
+    fixed-point-free involution has `Z²/2` orbits, so with the blank word the total is `1 + Z²/2`. -/
+theorem doubled_balanced_count {α : Type} [DecidableEq α] (active : Finset α) (f : α → α) (Z : ℕ)
+    (hcard : active.card = Z * Z)
+    (h1 : ∀ a ∈ active, f a ∈ active) (h2 : ∀ a ∈ active, f (f a) = a) (h3 : ∀ a ∈ active, f a ≠ a) :
+    ∃ orbits : ℕ, 2 * orbits = Z * Z ∧ (1 + orbits = 1 + (Z * Z) / 2) := …(proof omitted)
+```
+
+### #3219 `FableF1.multi_answer_collapse` — PROVED — Fable
+```lean
+/-- THE MULTI-ANSWER COLLAPSE LAW: if one value `g x` determines, through a decoder, the answers of `k`
+    independent predicates, then a decider for any one of them is obtained from `g` and the decoder.
+    So computing `g` is at least as hard as deciding every predicate at once. -/
+theorem multi_answer_collapse {α β : Type} {k : ℕ} (g : α → β) (ans : Fin k → α → Bool)
+    (decode : β → Fin k → Bool) (h : ∀ x i, decode (g x) i = ans i x) :
+    ∀ i : Fin k, ∀ x, (fun y => decode (g y) i) x = ans i x := …(proof omitted)
+```
+
+### #3220 `FableF1.decoder_needs_many_probes` — PROVED — Fable
+```lean
+/-- THE OUTPUT-PROBE LOWER BOUND.  An `r`-local compiler whose output a decoder reads on a set `S` to
+    recover the conjunction of all `n` inputs forces `n <= |S| * r`. -/
+theorem decoder_needs_many_probes {n m : ℕ} (hn : 0 < n)
+    (f : (Fin n → Bool) → (Fin m → Bool)) (r : ℕ) (hf : RLocal f r)
+    (S : Finset (Fin m)) (g : (Fin m → Bool) → Bool)
+    (hg : ∀ u v : Fin m → Bool, (∀ j ∈ S, u j = v j) → g u = g v)
+    (hdec : ∀ x, g (f x) = allTrue x) :
+    n ≤ S.card * r := …(proof omitted)
+```
+
+### #3221 `FableF1.probe_count_ge` — PROVED — Fable
+```lean
+/-- Restated as the probe count: at least `n / r` output bits must be read (ceiling form via the
+    product bound). -/
+theorem probe_count_ge {n m : ℕ} (hn : 0 < n)
+    (f : (Fin n → Bool) → (Fin m → Bool)) (r : ℕ) (hr : 0 < r) (hf : RLocal f r)
+    (S : Finset (Fin m)) (g : (Fin m → Bool) → Bool)
+    (hg : ∀ u v : Fin m → Bool, (∀ j ∈ S, u j = v j) → g u = g v)
+    (hdec : ∀ x, g (f x) = allTrue x) :
+    n / r ≤ S.card := …(proof omitted)
+```
+
+### #3222 `FableF1.groupx_thm5_euler_parity` — PROVED — Fable
+```lean
+/-- thm5 REPAIRED: the four-end Euler parity law, with a correct cancellation. -/
+theorem groupx_thm5_euler_parity (p₁₂ p₃₄ σ₁₂ σ₃₄ ε_C : ℤ)
+    (h_unit : σ₁₂ * σ₁₂ = 1) (h_comp : p₁₂ * p₃₄ = ε_C)
+    (h_trail : σ₁₂ * σ₃₄ = ε_C) (h_first : p₁₂ = σ₁₂) :
+    p₃₄ = σ₃₄ := …(proof omitted)
+```
+
+### #3223 `FableF1.groupx_thm7_trivial_as_stated` — PROVED — Fable
+```lean
+/-- thm7 AS STATED: trivially true, a function is single-valued. -/
+theorem groupx_thm7_trivial_as_stated {Inst Block : Type} (compile_block : Inst → Block)
+    (isSat : Inst → Bool) (H_sat H_unsat : Inst)
+    (h_local_agree : compile_block H_sat = compile_block H_unsat)
+    (h_sat : isSat H_sat = true) (h_unsat : isSat H_unsat = false) :
+    ¬ (∃ decode : Block → Bool,
+        decode (compile_block H_sat) = isSat H_sat ∧
+        decode (compile_block H_unsat) = isSat H_unsat) := …(proof omitted)
+```
+
+### #3224 `FableF1.groupx_thm7_content_is_existence` — PROVED — Fable
+```lean
+/-- thm7's REAL content is the EXISTENCE of a local-agreeing, answer-differing pair - which thm7 does
+    not supply and which is the open Q60.7/Q62.3.  Here it is shown that whenever such a pair exists,
+    the triviality above applies, so the whole weight is on the existence. -/
+theorem groupx_thm7_content_is_existence {Inst Block : Type} (compile_block : Inst → Block)
+    (isSat : Inst → Bool) :
+    (∃ H1 H2 : Inst, compile_block H1 = compile_block H2 ∧ isSat H1 = true ∧ isSat H2 = false) →
+    ¬ ∃ decode : Block → Bool, ∀ H, decode (compile_block H) = isSat H := …(proof omitted)
+```
+
+### #3225 `FableF1.groupx_thm3_restated` — PROVED — Fable
+```lean
+/-- thm3 RESTATED: three shared port signs force the fourth, because the four exposed-pair signs sum
+    to zero.  (True; its algorithmic reading is refuted by §268.) -/
+theorem groupx_thm3_restated (s₁ s₂ s₃ s₄ s₁' s₂' s₃' s₄' : ℤ)
+    (hb : s₁ + s₂ + s₃ + s₄ = 0) (hb' : s₁' + s₂' + s₃' + s₄' = 0)
+    (h1 : s₁ = s₁') (h2 : s₂ = s₂') (h3 : s₃ = s₃') :
+    s₄ = s₄' := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
