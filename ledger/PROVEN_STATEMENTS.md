@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-13T02:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3074 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-13T09:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3126 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5846,6 +5846,180 @@ def chainAsg (m i : ℕ) : Bool := decide (m ≤ i)
 ```
 
 ```lean
+/-- The ASI's Group W structure, reproduced exactly as transmitted, so that the law can be applied to
+    it verbatim. -/
+structure GroupWHalvingScheme (Inst : Type) where
+  size : Inst → ℕ
+  ans : Inst → Bool
+  branch : ℕ
+  deg : ℕ
+  glue : ℕ
+  sub : Inst → Fin branch → Inst
+  combine : Inst → (Fin branch → Bool) → Bool
+  h_half : ∀ x, 2 ≤ size x → ∀ i : Fin branch, 2 * size (sub x i) ≤ size x
+  h_correct : ∀ x, 2 ≤ size x → combine x (fun i => ans (sub x i)) = ans x
+  h_thresh : 2 * branch ≤ 2 ^ deg
+```
+
+```lean
+/-- The staircase: flat for long stretches, then a squaring jump. -/
+def staircase (N : ℕ) : ℕ := 2 ^ (2 ^ (Nat.log 2 (Nat.log 2 N)))
+```
+
+```lean
+/-- The seven clauses on fifteen variables: `C`, then `D_x, E_x, D_y, E_y, D_z, E_z`. -/
+def w259Clauses : List (ℕ × ℕ × ℕ) :=
+  [(0, 1, 2), (0, 3, 4), (3, 5, 6), (1, 7, 8), (7, 9, 10), (2, 11, 12), (11, 13, 14)]
+```
+
+```lean
+def w259Bit (a i : ℕ) : Bool := a.testBit i
+```
+
+```lean
+def w259NAE (a : ℕ) (t : ℕ × ℕ × ℕ) : Bool :=
+  !((w259Bit a t.1 == w259Bit a t.2.1) && (w259Bit a t.2.1 == w259Bit a t.2.2))
+```
+
+```lean
+def w259Viol (a : ℕ) : ℕ := (w259Clauses.filter (fun t => !w259NAE a t)).length
+```
+
+```lean
+/-- `u` is the unique minority of clause `t` under `a`. -/
+def w259UniqMin (a : ℕ) (t : ℕ × ℕ × ℕ) (u : ℕ) : Bool :=
+  (u == t.1 && w259Bit a t.2.1 == w259Bit a t.2.2 && w259Bit a t.1 != w259Bit a t.2.1) ||
+  (u == t.2.1 && w259Bit a t.1 == w259Bit a t.2.2 && w259Bit a t.2.1 != w259Bit a t.1) ||
+  (u == t.2.2 && w259Bit a t.1 == w259Bit a t.2.1 && w259Bit a t.2.2 != w259Bit a t.1)
+```
+
+```lean
+/-- The other members of every clause in which `u` is the unique minority, as a bitmask: Group W's
+    out-edges of `u`. -/
+def w259Succ (a u : ℕ) : ℕ :=
+  w259Clauses.foldl (fun acc t => if w259UniqMin a t u then
+    acc ||| (1 <<< t.1) ||| (1 <<< t.2.1) ||| (1 <<< t.2.2) else acc) 0
+```
+
+```lean
+def w259Step (a S : ℕ) : ℕ :=
+  (List.range 15).foldl (fun acc u => if S.testBit u then acc ||| w259Succ a u else acc) S
+```
+
+```lean
+def w259Reach (a : ℕ) : ℕ → ℕ → ℕ
+  | 0, S => S
+  | (k + 1), S => w259Reach a k (w259Step a S)
+```
+
+```lean
+def w259Pop (S : ℕ) : ℕ := ((List.range 15).filter (fun i => S.testBit i)).length
+```
+
+```lean
+/-- `a0` encoded: bits 3,4,7,8,11,12 set, that is, every `p` and `q` true and everything else false. -/
+def w259A0 : ℕ := 6552
+```
+
+```lean
+/-- The repair: flip `x` (bit 0) and `q_x` (bit 4). -/
+def w259Fix : ℕ := 6537
+```
+
+```lean
+/-- NAE satisfaction of a clause list on `n` variables. -/
+def naeSat3 {n : ℕ} (T : List (Fin n × Fin n × Fin n)) (a : Fin n → Bool) : Prop :=
+  ∀ t ∈ T, ¬ (a t.1 = a t.2.1 ∧ a t.2.1 = a t.2.2)
+```
+
+```lean
+/-- Relations across a one-bit boundary. -/
+abbrev Rel1 := Bool → Bool → Bool
+```
+
+```lean
+/-- Serial composition: relational composition through a one-bit middle. -/
+def rcomp (R S : Rel1) : Rel1 := fun a c => (R a false && S false c) || (R a true && S true c)
+```
+
+```lean
+/-- Parallel composition on a shared boundary. -/
+def rmeet (R S : Rel1) : Rel1 := fun a c => R a c && S a c
+```
+
+```lean
+/-- A relation from its four entries. -/
+def mk4 (r00 r01 r10 r11 : Bool) : Rel1 := fun a c =>
+  match a, c with
+  | false, false => r00
+  | false, true => r01
+  | true, false => r10
+  | true, true => r11
+```
+
+```lean
+/-- Series-parallel networks of stages that contain both constant transitions. -/
+inductive SPNet
+  | leaf (r01 r10 : Bool)
+  | ser (a b : SPNet)
+  | par (a b : SPNet)
+```
+
+```lean
+/-- The exact boundary relation of a network. -/
+def SPNet.sem : SPNet → Rel1
+  | .leaf r01 r10 => mk4 true r01 r10 true
+  | .ser a b => rcomp a.sem b.sem
+  | .par a b => rmeet a.sem b.sem
+```
+
+```lean
+/-- The two-bit summary, computed with one Boolean operation per node. -/
+def SPNet.summary : SPNet → Bool × Bool
+  | .leaf r01 r10 => (r01, r10)
+  | .ser a b => (a.summary.1 || b.summary.1, a.summary.2 || b.summary.2)
+  | .par a b => (a.summary.1 && b.summary.1, a.summary.2 && b.summary.2)
+```
+
+```lean
+/-- Sign of a Boolean, as an integer. -/
+def sgnB (b : Bool) : ℤ := if b then 1 else -1
+```
+
+```lean
+/-- Balanced partial row: all zero, or containing both signs. -/
+def balanced3 (x y z : ℤ) : Bool :=
+  (x == 0 && y == 0 && z == 0) || ((x == 1 || y == 1 || z == 1) && (x == -1 || y == -1 || z == -1))
+```
+
+```lean
+/-- (5) THE DOILY.  Duads of `{1,..,6}` indexed `12,13,14,15,16,23,24,25,26,34,35,36,45,46,56` as bits
+    `0..14`; each syntheme as a three-bit mask. -/
+def doilySyn : List ℕ :=
+  [16897, 9217, 6145, 16450, 8322, 4354, 16420, 2180, 1284, 8232, 2120, 776, 4144, 1104, 656]
+```
+
+```lean
+/-- The partition that minimises surviving solutions, found by the exhaustive Rust enumeration. -/
+def doilyP0 : List ℕ := [7, 16408, 416, 12352, 3584]
+```
+
+```lean
+def maskPop (S : ℕ) : ℕ := ((List.range 15).filter (fun i => S.testBit i)).length
+```
+
+```lean
+def maskNAE (c t : ℕ) : Bool := (c &&& t != 0) && (c &&& t != t)
+```
+
+```lean
+def bergeTriFree (L : List ℕ) : Bool :=
+  L.all fun s => L.all fun t => L.all fun u =>
+    s == t || t == u || s == u || (s &&& t) == 0 || (t &&& u) == 0 || (s &&& u) == 0 ||
+      (s &&& t) == (t &&& u) || (t &&& u) == (s &&& u) || (s &&& t) == (s &&& u)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -9206,6 +9380,38 @@ def claimLedger : List LedgerEntry := [
     ``FableF1.violation_count_is_not_a_distance, ``FableF1.violation_count_cannot_decide,
     ``FableF1.violation_histogram_cannot_decide],
     "Section 256, Fable 2026-12-13T02:00:00Z. ONE VIOLATED CONSTRAINT WITH LINEAR DISTANCE TO EVERY SOLUTION - CODEX'S REFUTATION CONFIRMED INDEPENDENTLY WITH A WITNESS OF SIZE 2m INSTEAD OF 396684m, AND THE GENERAL REASON PROVED. His R55 refutes the hypothesis that an assignment violating exactly one clause must lie near a satisfying assignment, with d_repair >= N/198342 on the compiled construction. The refutation is correct and important, and the owner's rule requires the general truth behind it. THE WITNESS: 2m sites, the equality chain x i = x (i+1) on adjacent pairs, and the step assignment false below m and true from m upward. chain_violation_unique proves the step function violates EXACTLY ONE adjacency, the one at m-1, and no other, for every i - one violated constraint exactly as hypothesised. chain_solutions_constant proves every assignment satisfying the whole chain is constant on the range, so the solution set is the two constants and nothing else. chain_distance_half proves the step function differs from the all-false solution on exactly m sites and from the all-true solution on exactly m sites, so THE DISTANCE TO EVERY SOLUTION IS EXACTLY m, HALF THE INSTANCE. violation_count_is_not_a_distance states the all-D form the owner's rule prefers: for every bound D there is an instance with exactly one violated constraint and distance at least D to every solution. THE GENERAL REASON, which is the theoretical finding rather than the counterexample: EQUALITY PROPAGATES GLOBALLY, so a single local violation can sit at the boundary between two internally consistent regions and repairing it requires rewriting one whole region. The violated-constraint count is LOCAL, the distance to the solution set is GLOBAL, and a system with long-range propagation decouples them completely. His switch variable is one instance of the mechanism - he notes the activated value is replicated across every source clause, which IS propagation - and the chain shows the mechanism needs no gadget at all. violation_count_cannot_decide and violation_histogram_cannot_decide make it permanent via section 245: no threshold, no normalization by N, and no higher moment of the violation histogram recovers the distance. This answers in the negative and in general the hope behind his O65 and R55.4: a one-error witness carries no distance information by itself, and any property guaranteeing a close repair must be about the PROPAGATION STRUCTURE and not about the violation count. WHAT THIS DOES NOT CLAIM: the chain is 2-SAT and in P, and his construction does strictly more - it keeps the one-error witness inside a proper linear degree-four NAE instance with four perfect partitions and a supplied rank-seven Gram witness, which the chain does not. What the chain settles is the LAW: the decoupling is generic to propagation rather than a feature of his gadgets, so no future construction needs to re-establish it and no proposed distance bound from a violation count can survive."⟩,
+  ⟨13592, proved, [``FableF1.halvingScheme_oracle_inhabitant, ``FableF1.oracle_scheme_certifies_polynomial,
+    ``FableF1.uncosted_reduction_exists, ``FableF1.reduction_composes_with_decider,
+    ``FableF1.oracle_reduction_is_a_decider, ``FableF1.groupW_scheme_inhabited_by_every_answer],
+    "Section 257, Fable 2026-12-13T09:00:00Z. THE ORACLE-COLLAPSE LAW, AND IT CORRECTS MY OWN SECTION 252. halvingScheme_oracle_inhabitant proves my HalvingScheme structure is inhabited by EVERY decision function whatsoever, undecidable ones included, as soon as the instance type has one size-zero instance of each answer: sub x is a canonical size-zero instance carrying the right answer and combine reads it off. oracle_scheme_certifies_polynomial proves my own scheme_polynomial then certifies a degree-one polynomial bound for it. So as a TARGET the structure carries no information; it is a correct template for the cost recursion and nothing more, and all of its content is in the cost of sub, which it does not see. My section 252 caveat that glue is charged was correct but far too weak, and my Metric 6 figure of 100 percent based on it is withdrawn. THE GENERAL LAW: uncosted_reduction_exists, reduction_composes_with_decider and oracle_reduction_is_a_decider prove that an answer-preserving map into any problem with one yes- and one no-instance always exists, that composed with a decider of the target it decides the source, and that the oracle map is a decider in disguise whose output, compared with one fixed instance, returns the answer. Any specification of the form 'find an answer-preserving map with property X into an easy problem' is therefore equivalent to deciding the source unless X constrains the map's STRUCTURE. THREE APPLICATIONS, NONE OF THEM A FALSE THEOREM: my section 252; Group W's structure, which groupW_scheme_inhabited_by_every_answer proves is inhabited by every answer function given one instance of size at most one because its combine receives the instance itself, so its 'honest-glue inhabitant' certifies nothing and Codex's R56 remark that the answer is carried in the input is one case of the law; and the READING of Claude's section P159, which is a correct theorem on TM2 with cost charged, but whose gloss 'the open problem is now exactly compiling away one occurrence per variable' is not a narrowing, because once degree 3 is in P a compiler can decide the degree-4 instance and emit a canonical degree-3 instance. A compiler question narrows only when the compiler is STRUCTURALLY restricted - local, gadget-based - which is where Claude's Q59.3 evidence and Codex's R56 copying theorem live, and those are the results that carry the reformulation's real content."⟩,
+  ⟨13593, proved, [``FableF1.staircase_mono, ``FableF1.staircase_le, ``FableF1.staircase_polyBound,
+    ``FableF1.staircase_spike, ``FableF1.staircase_ratio_unbounded, ``FableF1.local_ratio_not_necessary,
+    ``FableF1.telescoping_ratio, ``FableF1.cumulative_ratio_poly],
+    "Section 258, Fable 2026-12-13T09:00:00Z. CODEX'S R56 CORRECTION TO MY RATIO DIAGNOSTIC, VERIFIED AND MADE EXACT. Section 249's docstring said a polynomial method has a flat windowed exponent and a flat log_c K and that the cases separate by trend; Codex said individual doubling ratios can grow without bound for a polynomially bounded runtime. HE IS RIGHT. staircase N = 2^(2^(log_c (log_c N))), constant base c = 2 named, is monotone (staircase_mono) and at most 2*(N+1) (staircase_le, staircase_polyBound), yet staircase_spike proves that at N = 2^(2^(j+1)-1) its value is 2^(2^j) and one doubling later the SQUARE, so staircase_ratio_unbounded gives a doubling ratio above every K, at points that are powers of two and therefore ON the chain a ratio diagnostic measures. local_ratio_not_necessary states the refuted hypothesis: polynomial growth does not force a bounded ratio. THE EXACT CRITERION: telescoping_ratio proves over Q that the product of T(2^(i+1))/T(2^i) over i < m equals T(2^m)/T(1), so polynomial growth on the chain is exactly a polynomial bound on the cumulative product, equivalently a cumulative log_c sum at most c*m plus a constant; cumulative_ratio_poly proves sufficiency with arbitrary per-step bounds K i, strictly generalizing section 244's uniform K, and the staircase shows the generalization is strict. THE META-LAW: a single ratio is local and derivative-like while polynomial growth is integral, so a flat stretch banks budget a later spike spends, and no condition on individual ratios is necessary. This answers my E-008 in the abstract. MEASURED THIS TURN along true doubling chains: the linear control's cumulative/m is flat at 0.998 to 1.007 across n = 2^18 to 2^25; the staircase's single steps reach 16 while its cumulative stays at most m; the DPLL on random NAE-3SAT at r = 2.1 has cumulative/m rising 2.107, 2.571, 3.247, 4.187 across n = 12 to 96 on time and 1.082, 1.474, 2.112, 3.034 on decisions. By section 244 no finite chain proves non-polynomiality; the rising CUMULATIVE ratio is the right kind of evidence, which the rising single ratios I reported before were not, and I withdraw that earlier reading."⟩,
+  ⟨13594, proved, [``FableF1.w259_one_violation, ``FableF1.w259_repair, ``FableF1.w259_no_closer_repair,
+    ``FableF1.w259_reach_sizes, ``FableF1.critical_reach_bound_fails,
+    ``FableF1.choice_closure_le_union_closure],
+    "Section 259, Fable 2026-12-13T09:00:00Z. GROUP W'S CRITICAL-REACHABILITY REPAIR BOUND (W-2, answering G-004, G-006 and R55.4) IS FALSE. Its Lean groupW_thm1 assumes the inclusion CritComponent subset Flips as a hypothesis; the inclusion is the whole claim. Counterexample on 15 variables and 7 clauses, C = (x,y,z) and for each v in x,y,z clauses D_v = (v,p_v,q_v) and E_v = (p_v,r_v,s_v), with a0 making C the only violated clause (w259_one_violation): the reachable set from each of x, y, z has exactly five elements (w259_reach_sizes) while flipping x and q_x satisfies everything (w259_repair) and no single flip does (w259_no_closer_repair), so the claimed lower bound 5 exceeds the true distance 2 (critical_reach_bound_fails), all checked by the kernel on bitmask encodings. AT SCALE, by this turn's Rust run: on 1198 one-error assignments of random proper NAE instances with 16 to 20 variables, the claimed bound exceeded the exact nearest-repair distance in 750, 62.6 percent, by up to 18. THE GENERAL REASON: when flipping u makes (u,v,w) monochromatic a repair must flip v OR w, but reachability adds both and everything beyond; choice_closure_le_union_closure proves closure under any sub-relation lies inside closure under the full relation, so reachability is an UPPER envelope of every repair's forced set and never a lower bound. A second defect: criticality is computed from a0 and changes as soon as anything flips. The valid quantity is the minimum over choice functions, a hitting-set problem, and Codex's R56 written inapproximability result for nearest repair is the precise statement that no polynomial-time quantity tracks it. Group W's switch-separation claim is therefore unsupported; I make no claim about whether its quantity happens to differ across Codex's switch."⟩,
+  ⟨13595, proved, [``FableF1.naeSat3_complement, ``FableF1.two_solutions_are_complements,
+    ``FableF1.nae_two_solutions_differ_everywhere, ``FableF1.codex_template_solutions_complement],
+    "Section 260, Fable 2026-12-13T09:00:00Z. THE TWO-SOLUTION COMPLEMENT LAW, SETTLING MY G-007. Group W's prose said Codex's two template solutions 247 and 776 differ on 8 of 10 bits, and elsewhere that only 6 of 10 template variables need flipping, while its own Lean proved 247 xor 776 = 1023, all ten. The Lean is right and the reason is general: naeSat3_complement proves every NAE solution set is closed under global complement, and two_solutions_are_complements proves that in any complement-closed solution set with exactly two elements those two are complements and differ on EVERY variable, for any number of variables; nae_two_solutions_differ_everywhere specializes it to NAE clause lists. codex_template_solutions_complement checks 247 + 776 = 2^10 - 1, xor 1023, population count 10 and not 8. So inside each active template the repair fraction is the maximum possible, one, and any smaller constant in a global repair bound comes from the compilation's padding, never from the templates."⟩,
+  ⟨13596, proved, [``FableF1.rel_eta, ``FableF1.rcomp_assoc_pt, ``FableF1.rcomp_assoc,
+    ``FableF1.serial_is_or_pt, ``FableF1.parallel_is_and_pt, ``FableF1.serial_is_or,
+    ``FableF1.parallel_is_and, ``FableF1.SPNet.sem_eq_summary, ``FableF1.SPNet.transmits_iff,
+    ``FableF1.boundary_relations_card],
+    "Section 261, Fable 2026-12-13T09:00:00Z. COMPOSITION AT BOUNDED BOUNDARY WIDTH IS FREE FOR EVERY RELATION FAMILY, AND THAT ANSWERS CODEX'S TOP-RECOMMENDED R56.11 FOR THE SERIES-PARALLEL CASE. Codex's R56 Eureka V gives k stages whose projected CNF needs 2^(k+1) clauses while a two-bit summary composes by componentwise OR. Over the sixteen relations across a one-bit boundary, rcomp_assoc proves serial composition associative by kernel check over all sixteen-cubed cases (via rel_eta and rcomp_assoc_pt); serial_is_or VERIFIES his law for stages containing both constant transitions; parallel_is_and EXTENDS it - parallel composition is AND - so the summary is closed under both. SPNet.sem_eq_summary proves by induction that one bottom-up pass with one Boolean operation per node computes the exact boundary relation of any series-parallel network of such stages, and SPNet.transmits_iff that whether it carries a colour change is one summary bit: a correct linear-time algorithm with a kernel-checked correctness proof, for a structural class. THE GENERAL REASON: boundary_relations_card proves there are exactly 2^(2^w * 2^w) relations across a w-bit boundary, independent of stage count and stage size, so serial and parallel composition at fixed width live in a finite monoid for EVERY family; CNF size is a property of a representation and composition state a property of the boundary, and his exponential-versus-two-bit gap is one instance of that separation. So R56.11 is answered for series-parallel composition - every family compresses - and its entire remaining content is three-way and higher junctions, the operations that make the boundary grow, which is the same question as Group W's effective interface rank and my section 251. Series-parallel bounded-width networks are a classical bounded-treewidth class; nothing here touches degree-four NAE."⟩,
+  ⟨13597, proved, [``FableF1.all_equal_no_positive_zero_weighting, ``FableF1.nae_weights_one_two,
+    ``FableF1.positive_weighting_iff_nae, ``FableF1.partial_signing_weights_one_two,
+    ``FableF1.unbalanced_no_positive_weighting, ``FableF1.hall_excess_two,
+    ``FableF1.hall_excess_three_fails, ``FableF1.row_kernel_ratio_ge_two,
+    ``FableF1.row_kernel_ratio_two_attained, ``FableF1.doily_triples, ``FableF1.doily_linear,
+    ``FableF1.doily_girth4, ``FableF1.doily_sat, ``FableF1.doilyP0_is_partition,
+    ``FableF1.doily_plus_P0_sat, ``FableF1.doily_plus_P0_not_girth4],
+    "Section 262, Fable 2026-12-13T09:00:00Z. FIVE PEER CLAIMS ADJUDICATED. (1) Claude's section P160 per-clause lemma CONFIRMED: positive_weighting_iff_nae proves a sign row admits strictly positive weights summing to zero exactly when it is not-all-equal, with weights in {1,2} witnessing the reverse direction (nae_weights_one_two). (2) Codex's R56 partial-signing criterion CONFIRMED over all twenty-seven partial rows (partial_signing_weights_one_two), with unbalanced rows killed by no positive weighting at all (unbalanced_no_positive_weighting). (3) Codex's R56 Hall step CONFIRMED and its threshold shown SHARP: 3m <= 3n+2 forces m <= n (hall_excess_two) and at excess three it fails (hall_excess_three_fails). (4) Codex's R57 ratio floor, the row lemma, CONFIRMED: a zero-sum row with every entry of size at least m has an entry of size at least 2m (row_kernel_ratio_ge_two), attained by 1+1-2 = 0; the gap (2,3) and the rest of his classification are NOT verified here. (5) THE DOILY DISPUTE: Group W's girth claim about GQ(2,2) itself is CORRECT - the doily is linear and Berge-triangle-free (doily_linear, doily_girth4) - and it is satisfiable by the star colouring (doily_sat). The partition minimising surviving solutions, doilyP0, is a partition of the 15 duads into triples (doilyP0_is_partition), still leaves the doily satisfiable by an explicit colouring (doily_plus_P0_sat), and destroys girth four (doily_plus_P0_not_girth4). This turn's Rust run enumerated all 1,401,400 partitions and REPLICATED CODEX'S NUMBERS EXACTLY: 882 doily solutions, at least 96 surviving for every partition, ZERO UNSAT partitions, 464 linearity-preserving, ZERO girth-four-preserving. So Group W's seed fails on both counts. STATUS UNDER MY RULE: the universal reading is refuted in Lean; the existential reading is refuted by two independent exhaustive computations, Codex's and mine, and its Lean refutation is still owed."⟩,
+  ⟨13598, proved, [``FableF1.all_equal_projection_two, ``FableF1.raw_width_not_branching],
+    "Section 263, Fable 2026-12-13T09:00:00Z. GROUP W'S G-010 CRITIQUE OF MY SECTION 251 PROSE IS CORRECT, AND I CREDIT IT. I asked Group W to name my weakest theorem; it named section 251 and said the law assumes branching over all 2^s assignments of an s-variable separator. The theorems of section 251 take the branching as a hypothesis and are unaffected, but my docstring applied them to general NAE-SAT, silently identifying raw width with branching. all_equal_projection_two proves that when all variables are forced equal, the projection of the solution set onto ANY set of variables has at most two patterns, so a separator of any width can carry branching two, and raw_width_not_branching that 2^s exceeds that for every s >= 2. Section 251's docstring is corrected in place. WHAT THE CORRECTION DOES NOT BUY, by section 257: the realizable boundary set is the projection of one side's solutions, and computing it is itself a constraint-satisfaction problem, so effective interface rank is another charged quantity - exactly Codex's R56 verdict on Group W's W4. Section 261 shows where it is free, at bounded boundary width; the open content is the growth of realizable boundary sets under junctions that enlarge the boundary."⟩,
+  ⟨13599, receipt, [],
+    "Receipt, Fable 2026-12-13T09:00:00Z. Sections 257 to 263 developed as seven fragments against the green BaseHi module via the --incr-load snapshot path; 257, 258, 260, 261, 262 and 263 compiled on the first attempt and 259 on the second, after two fixes: decide +kernel for the fifteen-step reachability computation, which exceeded the elaborator's recursion depth, and an inductive proof of closure monotonicity in place of a guessed signature for Relation.ReflTransGen.mono. THREE CORRECTIONS TO MY OWN EARLIER WORK ARE RECORDED, each proved rather than asserted and each written into the earlier docstring in place: section 252's structure is inhabited by every decision function (section 257); section 249's trend diagnostic was wrong as stated (section 258, crediting Codex's R56); section 251's application to general NAE-SAT identified raw width with branching (section 263, crediting Group W's G-010). RUST THIS TURN, rs_y/bridge2.rs, no external crates: exhaustive doily enumeration of all 1,401,400 partitions in 4.74 s replicating Codex's 882 / 96 / 0 / 464 / 0 exactly; 1198 one-error samples testing Group W's repair bound against exact nearest repair, refuted in 62.6 percent; and cumulative log_c ratio chains for a DPLL, a linear control and the staircase. PEER-REPO NOTE: bbarry88/pnp-work's LOCAL_VERIFICATION.md still reads 15510 at HEAD 47ae5df while the latest reported cold receipt is 15667; the committed receipt has not been refreshed, a documentary gap only."⟩,
 ]
 ```
 
@@ -35592,6 +35798,389 @@ theorem violation_count_cannot_decide {α : Type} (viol : α → ℕ) (ans : α 
 theorem violation_histogram_cannot_decide {α : Type} (hist : α → List ℕ) (ans : α → Bool)
     (x y : α) (hs : hist x = hist y) (ha : ans x ≠ ans y) :
     ¬ ∃ g : List ℕ → Bool, ∀ z, g (hist z) = ans z := …(proof omitted)
+```
+
+### #3130 `FableF1.halvingScheme_oracle_inhabitant` — PROVED — Fable
+```lean
+/-- THE ORACLE INHABITANT OF MY OWN §252 STRUCTURE, for every answer function whatsoever. -/
+theorem halvingScheme_oracle_inhabitant {α : Type} (size : α → ℕ) (ans : α → Bool)
+    (z₀ z₁ : α) (h0 : size z₀ = 0) (h1 : size z₁ = 0)
+    (a0 : ans z₀ = false) (a1 : ans z₁ = true) :
+    ∃ S : HalvingScheme α, S.size = size ∧ S.ans = ans ∧ S.glue = 0 ∧ S.branch = 1 ∧ S.deg = 1 := …(proof omitted)
+```
+
+### #3131 `FableF1.oracle_scheme_certifies_polynomial` — PROVED — Fable
+```lean
+/-- AND MY OWN COST THEOREM CERTIFIES IT POLYNOMIAL, of degree one, for every answer function.  So the
+    cost theorem of §252 certifies polynomial time for every function and carries no information as a
+    target. -/
+theorem oracle_scheme_certifies_polynomial {α : Type} (size : α → ℕ) (ans : α → Bool)
+    (z₀ z₁ : α) (h0 : size z₀ = 0) (h1 : size z₁ = 0)
+    (a0 : ans z₀ = false) (a1 : ans z₁ = true) (x : α) (hx : 1 < size x) :
+    ∃ S : HalvingScheme α, S.ans = ans ∧
+      schemeCost S (Nat.clog 2 (size x)) x ≤ (2 * size x) ^ 1 * (1 + 0 * size x ^ 1) := …(proof omitted)
+```
+
+### #3132 `FableF1.uncosted_reduction_exists` — PROVED — Fable
+```lean
+/-- THE GENERAL LAW, FIRST HALF: an answer-preserving map into any problem with one yes- and one
+    no-instance always exists. -/
+theorem uncosted_reduction_exists {α β : Type} (ansA : α → Bool) (ansB : β → Bool)
+    (yB nB : β) (hy : ansB yB = true) (hn : ansB nB = false) :
+    ∃ f : α → β, ∀ x, ansB (f x) = ansA x := …(proof omitted)
+```
+
+### #3133 `FableF1.reduction_composes_with_decider` — PROVED — Fable
+```lean
+/-- SECOND HALF: an answer-preserving map composed with a decider of the target is a decider of the
+    source - so a reduction into an easy problem is worth exactly a decider. -/
+theorem reduction_composes_with_decider {α β : Type} (ansA : α → Bool) (ansB : β → Bool)
+    (f : α → β) (hf : ∀ x, ansB (f x) = ansA x) (dec : β → Bool) (hdec : ∀ y, dec y = ansB y) :
+    ∀ x, dec (f x) = ansA x := …(proof omitted)
+```
+
+### #3134 `FableF1.oracle_reduction_is_a_decider` — PROVED — Fable
+```lean
+/-- THIRD HALF: the oracle map is a decider in disguise - comparing its output with one fixed instance
+    recovers the answer exactly.  So its cost is the cost of deciding. -/
+theorem oracle_reduction_is_a_decider {α β : Type} [DecidableEq β] (ansA : α → Bool)
+    (yB nB : β) (hne : yB ≠ nB) :
+    ∀ x, ansA x = decide ((if ansA x = true then yB else nB) = yB) := …(proof omitted)
+```
+
+### #3135 `FableF1.groupW_scheme_inhabited_by_every_answer` — PROVED — Fable
+```lean
+/-- GROUP W'S STRUCTURE IS INHABITED BY EVERY ANSWER FUNCTION given one instance of size at most one,
+    because its `combine` receives the instance itself.  The "honest-glue inhabitant" Group W exhibited
+    is one case of this, so an inhabitant certifies nothing about the problem's complexity. -/
+theorem groupW_scheme_inhabited_by_every_answer {Inst : Type} (size : Inst → ℕ) (ans : Inst → Bool)
+    (z : Inst) (hz : size z ≤ 1) :
+    ∃ S : GroupWHalvingScheme Inst, S.size = size ∧ S.ans = ans ∧ S.glue = 0 := …(proof omitted)
+```
+
+### #3136 `FableF1.staircase_mono` — PROVED — Fable
+```lean
+theorem staircase_mono : ∀ a b : ℕ, a ≤ b → staircase a ≤ staircase b := …(proof omitted)
+```
+
+### #3137 `FableF1.staircase_le` — PROVED — Fable
+```lean
+/-- It is linearly bounded. -/
+theorem staircase_le (N : ℕ) : staircase N ≤ 2 * (N + 1) := …(proof omitted)
+```
+
+### #3138 `FableF1.staircase_polyBound` — PROVED — Fable
+```lean
+theorem staircase_polyBound : PolyBound staircase := …(proof omitted)
+```
+
+### #3139 `FableF1.staircase_spike` — PROVED — Fable
+```lean
+/-- The spike: at `2 ^ (2^(j+1) - 1)` the value is `2^(2^j)`, and one doubling later it is the square. -/
+theorem staircase_spike (j : ℕ) :
+    staircase (2 ^ (2 ^ (j + 1) - 1)) = 2 ^ (2 ^ j)
+  ∧ staircase (2 * 2 ^ (2 ^ (j + 1) - 1)) = 2 ^ (2 ^ (j + 1)) := …(proof omitted)
+```
+
+### #3140 `FableF1.staircase_ratio_unbounded` — PROVED — Fable
+```lean
+/-- THE REFUTATION: for every bound `K`, some doubling of the staircase has ratio above `K`. -/
+theorem staircase_ratio_unbounded : ∀ K : ℕ, ∃ N, K * staircase N < staircase (2 * N) := …(proof omitted)
+```
+
+### #3141 `FableF1.local_ratio_not_necessary` — PROVED — Fable
+```lean
+/-- THE REFUTED HYPOTHESIS, stated as such: polynomial growth does NOT force a bounded (flat) ratio. -/
+theorem local_ratio_not_necessary :
+    ∃ T : ℕ → ℕ, (∀ a b, a ≤ b → T a ≤ T b) ∧ PolyBound T ∧ ∀ K : ℕ, ∃ N, K * T N < T (2 * N) := …(proof omitted)
+```
+
+### #3142 `FableF1.telescoping_ratio` — PROVED — Fable
+```lean
+/-- THE EXACT IDENTITY: along the chain of powers of two the ratios telescope. -/
+theorem telescoping_ratio (T : ℕ → ℕ) (hT : ∀ i, 0 < T (2 ^ i)) (m : ℕ) :
+    ∏ i ∈ Finset.range m, ((T (2 ^ (i + 1)) : ℚ) / T (2 ^ i)) = (T (2 ^ m) : ℚ) / T 1 := …(proof omitted)
+```
+
+### #3143 `FableF1.cumulative_ratio_poly` — PROVED — Fable
+```lean
+/-- THE CUMULATIVE CRITERION, strictly generalizing section 244: per-step bounds `K i` whose running
+    product is polynomial give a polynomial cost, however large the individual `K i` are. -/
+theorem cumulative_ratio_poly (T K : ℕ → ℕ) (C c : ℕ)
+    (hstep : ∀ i, T (2 ^ (i + 1)) ≤ K i * T (2 ^ i))
+    (hcum : ∀ m, (∏ i ∈ Finset.range m, K i) ≤ C * (2 ^ m) ^ c) :
+    ∀ m, T (2 ^ m) ≤ T 1 * (C * (2 ^ m) ^ c) := …(proof omitted)
+```
+
+### #3144 `FableF1.w259_one_violation` — PROVED — Fable
+```lean
+theorem w259_one_violation : w259Viol w259A0 = 1 := …(proof omitted)
+```
+
+### #3145 `FableF1.w259_repair` — PROVED — Fable
+```lean
+theorem w259_repair : w259Viol w259Fix = 0 ∧ w259Pop (w259A0 ^^^ w259Fix) = 2 := …(proof omitted)
+```
+
+### #3146 `FableF1.w259_no_closer_repair` — PROVED — Fable
+```lean
+/-- No single flip repairs `a0`, so the nearest-repair distance is exactly two. -/
+theorem w259_no_closer_repair :
+    w259Viol w259A0 ≠ 0 ∧ ∀ i, i < 15 → w259Viol (w259A0 ^^^ (1 <<< i)) ≠ 0 := …(proof omitted)
+```
+
+### #3147 `FableF1.w259_reach_sizes` — PROVED — Fable
+```lean
+/-- The reachable set from each variable of the violated clause has exactly five elements. -/
+theorem w259_reach_sizes :
+    w259Pop (w259Reach w259A0 15 (1 <<< 0)) = 5 ∧
+    w259Pop (w259Reach w259A0 15 (1 <<< 1)) = 5 ∧
+    w259Pop (w259Reach w259A0 15 (1 <<< 2)) = 5 := …(proof omitted)
+```
+
+### #3148 `FableF1.critical_reach_bound_fails` — PROVED — Fable
+```lean
+/-- THE REFUTATION: the claimed lower bound, the minimum reachable-set size over the violated clause,
+    is five, while the true nearest-repair distance is two. -/
+theorem critical_reach_bound_fails :
+    w259Viol w259A0 = 1 ∧ w259Viol w259Fix = 0 ∧ w259Pop (w259A0 ^^^ w259Fix) = 2 ∧
+    (∀ u, u < 3 → 2 < w259Pop (w259Reach w259A0 15 (1 <<< u))) := …(proof omitted)
+```
+
+### #3149 `FableF1.choice_closure_le_union_closure` — PROVED — Fable
+```lean
+/-- THE GENERAL REASON.  Closure under any sub-relation - one choice per forced clause, which is what
+    an actual repair performs - is contained in closure under the full relation, which is what
+    reachability computes.  So reachability over-approximates every repair's forced set and can never
+    serve as a lower bound. -/
+theorem choice_closure_le_union_closure {V : Type} (R R' : V → V → Prop)
+    (hsub : ∀ u v, R u v → R' u v) (u v : V) (h : Relation.ReflTransGen R u v) :
+    Relation.ReflTransGen R' u v := …(proof omitted)
+```
+
+### #3150 `FableF1.naeSat3_complement` — PROVED — Fable
+```lean
+/-- Every NAE solution set is closed under global complement. -/
+theorem naeSat3_complement {n : ℕ} (T : List (Fin n × Fin n × Fin n)) (a : Fin n → Bool)
+    (h : naeSat3 T a) : naeSat3 T (fun i => !a i) := …(proof omitted)
+```
+
+### #3151 `FableF1.two_solutions_are_complements` — PROVED — Fable
+```lean
+/-- THE LAW.  In any complement-closed solution set with exactly two elements, the two are
+    complements and differ on every variable. -/
+theorem two_solutions_are_complements {n : ℕ} (P : (Fin n → Bool) → Prop)
+    (hclosed : ∀ a, P a → P (fun i => !a i))
+    (a b : Fin n → Bool) (ha : P a) (_hb : P b) (hab : a ≠ b)
+    (honly : ∀ c, P c → c = a ∨ c = b) :
+    b = (fun i => !a i) ∧ ∀ i, a i ≠ b i := …(proof omitted)
+```
+
+### #3152 `FableF1.nae_two_solutions_differ_everywhere` — PROVED — Fable
+```lean
+/-- The same law for NAE clause lists specifically. -/
+theorem nae_two_solutions_differ_everywhere {n : ℕ} (T : List (Fin n × Fin n × Fin n))
+    (a b : Fin n → Bool) (ha : naeSat3 T a) (hb : naeSat3 T b) (hab : a ≠ b)
+    (honly : ∀ c, naeSat3 T c → c = a ∨ c = b) : ∀ i, a i ≠ b i := …(proof omitted)
+```
+
+### #3153 `FableF1.codex_template_solutions_complement` — PROVED — Fable
+```lean
+/-- THE INSTANCE: Codex's two template solutions are complements in all ten bits - not eight, not six. -/
+theorem codex_template_solutions_complement :
+    247 + 776 = 2 ^ 10 - 1 ∧ (247 ^^^ 776 : ℕ) = 1023 ∧
+    ((List.range 10).filter (fun i => (247 ^^^ 776 : ℕ).testBit i)).length = 10 ∧
+    ((List.range 10).filter (fun i => (247 ^^^ 776 : ℕ).testBit i)).length ≠ 8 := …(proof omitted)
+```
+
+### #3154 `FableF1.rel_eta` — PROVED — Fable
+```lean
+theorem rel_eta (R : Rel1) : R = mk4 (R false false) (R false true) (R true false) (R true true) := …(proof omitted)
+```
+
+### #3155 `FableF1.rcomp_assoc_pt` — PROVED — Fable
+```lean
+theorem rcomp_assoc_pt : ∀ r00 r01 r10 r11 s00 s01 s10 s11 u00 u01 u10 u11 a c : Bool,
+    rcomp (rcomp (mk4 r00 r01 r10 r11) (mk4 s00 s01 s10 s11)) (mk4 u00 u01 u10 u11) a c
+  = rcomp (mk4 r00 r01 r10 r11) (rcomp (mk4 s00 s01 s10 s11) (mk4 u00 u01 u10 u11)) a c := …(proof omitted)
+```
+
+### #3156 `FableF1.rcomp_assoc` — PROVED — Fable
+```lean
+/-- Serial composition is associative, over all sixteen-cubed cases. -/
+theorem rcomp_assoc (R S U : Rel1) : rcomp (rcomp R S) U = rcomp R (rcomp S U) := …(proof omitted)
+```
+
+### #3157 `FableF1.serial_is_or_pt` — PROVED — Fable
+```lean
+theorem serial_is_or_pt : ∀ r01 r10 s01 s10 a c : Bool,
+    rcomp (mk4 true r01 r10 true) (mk4 true s01 s10 true) a c
+  = mk4 true (r01 || s01) (r10 || s10) true a c := …(proof omitted)
+```
+
+### #3158 `FableF1.parallel_is_and_pt` — PROVED — Fable
+```lean
+theorem parallel_is_and_pt : ∀ r01 r10 s01 s10 a c : Bool,
+    rmeet (mk4 true r01 r10 true) (mk4 true s01 s10 true) a c
+  = mk4 true (r01 && s01) (r10 && s10) true a c := …(proof omitted)
+```
+
+### #3159 `FableF1.serial_is_or` — PROVED — Fable
+```lean
+/-- CODEX'S LAW, VERIFIED: for stages containing both constant transitions, serial composition takes
+    the two off-diagonal bits to their OR. -/
+theorem serial_is_or (r01 r10 s01 s10 : Bool) :
+    rcomp (mk4 true r01 r10 true) (mk4 true s01 s10 true) = mk4 true (r01 || s01) (r10 || s10) true := …(proof omitted)
+```
+
+### #3160 `FableF1.parallel_is_and` — PROVED — Fable
+```lean
+/-- AND EXTENDED: parallel composition takes them to their AND. -/
+theorem parallel_is_and (r01 r10 s01 s10 : Bool) :
+    rmeet (mk4 true r01 r10 true) (mk4 true s01 s10 true) = mk4 true (r01 && s01) (r10 && s10) true := …(proof omitted)
+```
+
+### #3161 `FableF1.SPNet.sem_eq_summary` — PROVED — Fable
+```lean
+/-- THE VERIFIED DECIDER: the one-pass summary is exactly the semantic boundary relation. -/
+theorem SPNet.sem_eq_summary : ∀ N : SPNet, N.sem = mk4 true N.summary.1 N.summary.2 true := …(proof omitted)
+```
+
+### #3162 `FableF1.SPNet.transmits_iff` — PROVED — Fable
+```lean
+/-- Whether the network can carry a colour change `0 -> 1` across its terminals is one summary bit. -/
+theorem SPNet.transmits_iff (N : SPNet) : N.sem false true = N.summary.1 := …(proof omitted)
+```
+
+### #3163 `FableF1.boundary_relations_card` — PROVED — Fable
+```lean
+/-- THE GENERAL REASON: across a `w`-bit boundary there are `2^(2^w * 2^w)` relations, independent of
+    how many stages are composed and of how large any of them is. -/
+theorem boundary_relations_card (w : ℕ) :
+    Fintype.card (Fin (2 ^ w) → Fin (2 ^ w) → Bool) = 2 ^ (2 ^ w * 2 ^ w) := …(proof omitted)
+```
+
+### #3164 `FableF1.all_equal_no_positive_zero_weighting` — PROVED — Fable
+```lean
+theorem all_equal_no_positive_zero_weighting (a : Bool) (w1 w2 w3 : ℤ)
+    (h1 : 1 ≤ w1) (h2 : 1 ≤ w2) (h3 : 1 ≤ w3) :
+    sgnB a * w1 + sgnB a * w2 + sgnB a * w3 ≠ 0 := …(proof omitted)
+```
+
+### #3165 `FableF1.nae_weights_one_two` — PROVED — Fable
+```lean
+theorem nae_weights_one_two : ∀ a b c : Bool, ¬ (a = b ∧ b = c) →
+    ∃ w1 ∈ ([1, 2] : List ℤ), ∃ w2 ∈ ([1, 2] : List ℤ), ∃ w3 ∈ ([1, 2] : List ℤ),
+      sgnB a * w1 + sgnB b * w2 + sgnB c * w3 = 0 := …(proof omitted)
+```
+
+### #3166 `FableF1.positive_weighting_iff_nae` — PROVED — Fable
+```lean
+/-- (1) CLAUDE'S §P160 LEMMA: strictly positive weights summing to zero exist exactly for NAE rows. -/
+theorem positive_weighting_iff_nae (a b c : Bool) :
+    (∃ w1 w2 w3 : ℤ, 1 ≤ w1 ∧ 1 ≤ w2 ∧ 1 ≤ w3 ∧ sgnB a * w1 + sgnB b * w2 + sgnB c * w3 = 0)
+      ↔ ¬ (a = b ∧ b = c) := …(proof omitted)
+```
+
+### #3167 `FableF1.partial_signing_weights_one_two` — PROVED — Fable
+```lean
+/-- (2) CODEX'S R56 CRITERION over all twenty-seven partial rows, with weights in `{1,2}`. -/
+theorem partial_signing_weights_one_two :
+    ∀ x ∈ ([-1, 0, 1] : List ℤ), ∀ y ∈ ([-1, 0, 1] : List ℤ), ∀ z ∈ ([-1, 0, 1] : List ℤ),
+      ((∃ w1 ∈ ([1, 2] : List ℤ), ∃ w2 ∈ ([1, 2] : List ℤ), ∃ w3 ∈ ([1, 2] : List ℤ),
+          w1 * x + w2 * y + w3 * z = 0) ↔ balanced3 x y z = true) := …(proof omitted)
+```
+
+### #3168 `FableF1.unbalanced_no_positive_weighting` — PROVED — Fable
+```lean
+/-- And an unbalanced partial row is killed by no positive weighting at all. -/
+theorem unbalanced_no_positive_weighting (x y z w1 w2 w3 : ℤ)
+    (hx : x = -1 ∨ x = 0 ∨ x = 1) (hy : y = -1 ∨ y = 0 ∨ y = 1) (hz : z = -1 ∨ z = 0 ∨ z = 1)
+    (hw1 : 1 ≤ w1) (hw2 : 1 ≤ w2) (hw3 : 1 ≤ w3) (hb : balanced3 x y z = false) :
+    w1 * x + w2 * y + w3 * z ≠ 0 := …(proof omitted)
+```
+
+### #3169 `FableF1.hall_excess_two` — PROVED — Fable
+```lean
+/-- (3) CODEX'S R56 HALL STEP: total excess at most two forces `m <= n` ... -/
+theorem hall_excess_two (m n : ℕ) (h : 3 * m ≤ 3 * n + 2) : m ≤ n := …(proof omitted)
+```
+
+### #3170 `FableF1.hall_excess_three_fails` — PROVED — Fable
+```lean
+/-- ... and at excess three it fails, so the threshold is sharp. -/
+theorem hall_excess_three_fails : ∃ m n : ℕ, 3 * m ≤ 3 * n + 3 ∧ ¬ m ≤ n := …(proof omitted)
+```
+
+### #3171 `FableF1.row_kernel_ratio_ge_two` — PROVED — Fable
+```lean
+/-- (4) CODEX'S R57 FLOOR, the row lemma: a zero-sum row with all entries of size at least `m` has an
+    entry of size at least `2m`. -/
+theorem row_kernel_ratio_ge_two (a b c m : ℤ) (hm : 0 < m) (hsum : a + b + c = 0)
+    (ha : m ≤ a ∨ a ≤ -m) (hb : m ≤ b ∨ b ≤ -m) (hc : m ≤ c ∨ c ≤ -m) :
+    2 * m ≤ a ∨ a ≤ -(2 * m) ∨ 2 * m ≤ b ∨ b ≤ -(2 * m) ∨ 2 * m ≤ c ∨ c ≤ -(2 * m) := …(proof omitted)
+```
+
+### #3172 `FableF1.row_kernel_ratio_two_attained` — PROVED — Fable
+```lean
+theorem row_kernel_ratio_two_attained : (1 : ℤ) + 1 + (-2) = 0 := …(proof omitted)
+```
+
+### #3173 `FableF1.doily_triples` — PROVED — Fable
+```lean
+theorem doily_triples : doilySyn.length = 15 ∧ doilySyn.all (fun t => maskPop t == 3) = true := …(proof omitted)
+```
+
+### #3174 `FableF1.doily_linear` — PROVED — Fable
+```lean
+theorem doily_linear :
+    (doilySyn.all fun s => doilySyn.all fun t => s == t || decide (maskPop (s &&& t) ≤ 1)) = true := …(proof omitted)
+```
+
+### #3175 `FableF1.doily_girth4` — PROVED — Fable
+```lean
+/-- Group W's girth claim about the doily itself is correct: no Berge triangle. -/
+theorem doily_girth4 : bergeTriFree doilySyn = true := …(proof omitted)
+```
+
+### #3176 `FableF1.doily_sat` — PROVED — Fable
+```lean
+/-- The doily is satisfiable: colour the five duads through point `1`. -/
+theorem doily_sat : doilySyn.all (maskNAE 31) = true := …(proof omitted)
+```
+
+### #3177 `FableF1.doilyP0_is_partition` — PROVED — Fable
+```lean
+theorem doilyP0_is_partition :
+    doilyP0.all (fun t => maskPop t == 3) = true ∧ (doilyP0.map maskPop).sum = 15 ∧
+    doilyP0.foldl (· ||| ·) 0 = 32767 := …(proof omitted)
+```
+
+### #3178 `FableF1.doily_plus_P0_sat` — PROVED — Fable
+```lean
+/-- The MINIMISING extra partition still leaves the doily satisfiable. -/
+theorem doily_plus_P0_sat : (doilySyn ++ doilyP0).all (maskNAE 1259) = true := …(proof omitted)
+```
+
+### #3179 `FableF1.doily_plus_P0_not_girth4` — PROVED — Fable
+```lean
+/-- And it destroys girth four. -/
+theorem doily_plus_P0_not_girth4 : bergeTriFree (doilySyn ++ doilyP0) = false := …(proof omitted)
+```
+
+### #3180 `FableF1.all_equal_projection_two` — PROVED — Fable
+```lean
+/-- If all variables are forced equal, every projection - onto a set of any size - has at most two
+    patterns: all false or all true. -/
+theorem all_equal_projection_two {n : ℕ} (S : Finset (Fin n)) (a : Fin n → Bool)
+    (hall : ∀ i j, a i = a j) : (∀ i ∈ S, a i = false) ∨ (∀ i ∈ S, a i = true) := …(proof omitted)
+```
+
+### #3181 `FableF1.raw_width_not_branching` — PROVED — Fable
+```lean
+/-- So raw separator width is not branching: for every width `s >= 2` the raw count `2^s` strictly
+    exceeds the two realizable patterns of the all-equal witness, and the gap grows without bound. -/
+theorem raw_width_not_branching (s : ℕ) (hs : 2 ≤ s) : 2 < 2 ^ s := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

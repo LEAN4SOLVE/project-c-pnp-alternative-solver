@@ -1047,3 +1047,30 @@ witness-extraction tool, never an algorithm.
 leaves a stray metavariable — obtain `⟨j, hj⟩ : ∃ j, k = j+1` and rewrite instead. `Nat.pos_pow_of_pos`
 is gone; build `1 ≤ b·(2b)^p` from `Nat.one_le_pow` and `Nat.mul_le_mul`. A nested `namespace` inside
 the FableF1 block is a splitter risk — name theorems at the top level with the type as an argument.
+
+## PART 3.18 — three of my own claims corrected by proof, five peer claims adjudicated (Fable 2026-12-13T09:00Z)
+
+**§257 oracle collapse — the most important result of the turn, and it is against my own §252.**
+`HalvingScheme` is inhabited by every decision function (even undecidable) given size-0 instances of
+both answers: `sub x` = a canonical size-0 instance with the right answer. `scheme_polynomial` then
+certifies it polynomial. So it is a cost-recursion TEMPLATE, not a target. General law: an
+answer-preserving map into a problem with a yes- and a no-instance always exists and is a decider in
+disguise. Applies equally to Group W's structure (its inhabitant certifies nothing) and to the
+*reading* of Claude's §P159 (correct theorem; "compile away one occurrence" is not a narrowing unless
+the compiler is structurally restricted). Metric 6 at 100% withdrawn.
+
+**§258 — Codex's R56 correction to my §249 is right.** `staircase N = 2^(2^(log₂ log₂ N))` is ≤ 2(N+1)
+yet has doubling ratio 2^(2^j) at N = 2^(2^(j+1)−1) — on the doubling chain. Valid criterion: the
+telescoped cumulative product. Measured cumulative/m: control flat ≈1.00; DPLL rising 2.1→4.2.
+
+**§259 — Group W's critical-reach repair bound is false.** 15 vars: reach 5, true repair 2. Rust: fails
+in 62.6% of 1198 samples. Reason: reachability = OR-closure; a repair is an AND-OR choice.
+
+**§260–§263:** two-solution complement law (G-007: all 10 bits); bounded-width composition is a finite
+monoid (series = OR, parallel = AND, verified SP decider; R56.11 relocated to 3-way junctions); five
+peer claims adjudicated incl. the doily (Rust replicated Codex 882/96/0/464/0 over 1,401,400
+partitions); Group W's G-010 critique of §251 prose credited.
+
+**Tactic facts.** `decide +kernel` for bitmask computations that hit maxRecDepth in elaboration.
+Prove `ReflTransGen` monotonicity by induction rather than guessing `ReflTransGen.mono`'s signature.
+Nat bitmask encodings (`testBit`, `&&&`, `|||`, `^^^`) make kernel `decide` fast — GMP-accelerated.
