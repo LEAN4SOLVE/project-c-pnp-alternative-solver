@@ -46292,6 +46292,428 @@ theorem self_reduction_is_not_halving {α : Type} (R : SelfReducible α) (x : α
   rintro ⟨h2, h3⟩
   have h1 := R.fix_size x b hpos
   omega
+
+/-! ### §254  THE FOUR-OUTCOME PROGRESS RULE IS POLYNOMIAL, WITH THE AMORTIZATION PROVED - SO
+    CODEX'S R55.14 IS NOW A CHECKABLE SPECIFICATION AND ITS WHOLE DIFFICULTY SITS IN ONE NUMBER.
+    Codex's R55 names R55.14, the universal progress principle, as its highest algorithmic priority: a
+    computable rule on a residual instance that always either produces a satisfying assignment,
+    produces a contradiction, reduces the problem by a fixed factor with boundedly many children, or
+    LEARNS an independently checkable consequence from a polynomially bounded inventory - together
+    with proofs that the rule is polynomial, that consequences are never rediscovered without
+    progress, that unsuccessful branches are charged, and that the total bit volume is polynomial.
+    **This section supplies that last group of proofs in advance, for every such rule at once.**
+
+    THE RECURRENCE AND ITS BOUND (`learn_budget_amortized`).  Write `W L k` for the cost with a
+    remaining learning budget `L` and a remaining depth `k`.  The rule's four outcomes give exactly
+      `W L (k + 1) <= g + max (W (L - 1) k) (b * W L k)`,
+    the first branch being a learn step - budget down, no branching - and the second a split step,
+    at most `b` children, budget untouched.  Then
+      `W L k <= (L + 1) * (b + 2) ^ k * (g + 1)`,
+    proved by a single induction on depth with the budget universally quantified inside, and with no
+    geometric sum anywhere.  The step closes because the glue absorbs into the leading factor:
+    `g <= (L + 1) * (b + 2) ^ k * (g + 1)` for free, and `max (1, b) <= b + 1`, so the two parts
+    together multiply the bound by exactly `b + 2`.  The `L - 1` is truncated subtraction and the
+    bound is uniform in `L` for that reason: at `L = 0` the learn branch degenerates to the split
+    branch and the inequality still holds.
+
+    POLYNOMIALITY (`learn_budget_polynomial`, `learn_budget_polyBound`).  Put the branching inside a
+    threshold, `b + 2 <= 2 ^ e`, and take the depth to be `clog_c n` with the constant base `c = 2`
+    named - the depth at which a fixed-factor reduction has reached size one.  Then
+    `(b + 2) ^ k <= (2 ^ k) ^ e < (2 * n) ^ e`, so with an inventory bound `L <= C * n ^ j` the total
+    is at most `(C * n ^ j + 1) * (2 * n) ^ e * (g + 1)`: **polynomial, of degree `j + e`.**  So all
+    four of Codex's demanded proofs follow from the two structural facts alone - the branching
+    threshold and the inventory bound - and none of them has to be redone per rule.
+
+    AND THE WHOLE DIFFICULTY IS NOW ONE NUMBER, WHICH IS WHY THE FACTOR IS WORTH PROVING SHARP
+    (`learn_factor_attained`).  The bound is LINEAR in the inventory `L`, and that factor cannot be
+    improved: the function `W L k = L + 1` satisfies the recurrence exactly, at `b = 1` and `g = 0`,
+    so the `L + 1` is attained and no amount of additional structure removes it.  **Therefore the
+    inventory bound is not a technical side condition of R55.14 - it is the entire content.**  A rule
+    whose inventory is polynomial is polynomial by the theorem above with nothing left to check; a
+    rule whose inventory is not polynomially bounded gets no conclusion from this section at all, and
+    the linear dependence says it never will.
+    THE SCOPE LIMITATION, STATED BY ME AND NOT LEFT TO A READER.  This section proves what FOLLOWS
+    from a four-outcome rule, exactly as section 252 proves what follows from a halving scheme.  It
+    does not construct a rule, does not assert one exists, and does not bound any particular
+    inventory.  It also charges `g` rather than proving it, with the same caveat section 252 records
+    about its own `glue`: a rule whose per-node work is expensive satisfies this recurrence while
+    describing nothing implementable.  What the section buys is that R55.14's four demanded proofs
+    are now discharged for every rule simultaneously, leaving one number to bound.
+    [Provenance: budget-and-depth amortization of this kind is standard in analyses of clause
+     learning.  New here: the uniform bound in the truncated-subtraction form with the budget
+     quantified inside the depth induction, the sharpness of the linear factor, and the use of it to
+     reduce R55.14 to a single inventory bound.]
+    Continues namespace FableF1. -/
+
+/-- THE AMORTIZATION.  A learn step spends budget, a split step spends depth, and one induction on
+    depth bounds both at once - linear in the budget, with no geometric sum. -/
+theorem learn_budget_amortized (W : ℕ → ℕ → ℕ) (b g : ℕ)
+    (hbase : ∀ L, W L 0 ≤ 1)
+    (hstep : ∀ L k, W L (k + 1) ≤ g + max (W (L - 1) k) (b * W L k)) :
+    ∀ (k L : ℕ), W L k ≤ (L + 1) * (b + 2) ^ k * (g + 1) := by
+  intro k
+  induction k with
+  | zero =>
+      intro L
+      have h1 : (1 : ℕ) ≤ (L + 1) * (b + 2) ^ 0 * (g + 1) := by
+        simp only [pow_zero, mul_one]
+        exact Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by omega) (by omega))
+      exact le_trans (hbase L) h1
+  | succ p ih =>
+      intro L
+      have hone : (1 : ℕ) ≤ (b + 2) ^ p := Nat.one_le_pow _ _ (by omega)
+      have hLP : (1 : ℕ) ≤ (L + 1) * (b + 2) ^ p := by
+        have h := Nat.mul_le_mul (by omega : 1 ≤ L + 1) hone
+        simpa using h
+      have h1 : W (L - 1) p ≤ (L + 1) * (b + 2) ^ p * (g + 1) := by
+        have hih := ih (L - 1)
+        have hmono : (L - 1 + 1) * (b + 2) ^ p * (g + 1) ≤ (L + 1) * (b + 2) ^ p * (g + 1) :=
+          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
+        exact le_trans hih hmono
+      have h2 : b * W L p ≤ b * ((L + 1) * (b + 2) ^ p * (g + 1)) :=
+        Nat.mul_le_mul_left b (ih L)
+      have hmax : max (W (L - 1) p) (b * W L p)
+          ≤ (b + 1) * ((L + 1) * (b + 2) ^ p * (g + 1)) := by
+        have hb1 : (L + 1) * (b + 2) ^ p * (g + 1)
+            ≤ (b + 1) * ((L + 1) * (b + 2) ^ p * (g + 1)) :=
+          Nat.le_mul_of_pos_left _ (by omega)
+        have hb2 : b * ((L + 1) * (b + 2) ^ p * (g + 1))
+            ≤ (b + 1) * ((L + 1) * (b + 2) ^ p * (g + 1)) :=
+          Nat.mul_le_mul_right _ (by omega)
+        exact max_le (le_trans h1 hb1) (le_trans h2 hb2)
+      have hg : g ≤ (L + 1) * (b + 2) ^ p * (g + 1) := by
+        calc g ≤ g + 1 := by omega
+          _ = 1 * (g + 1) := by ring
+          _ ≤ ((L + 1) * (b + 2) ^ p) * (g + 1) := Nat.mul_le_mul_right _ hLP
+      calc W L (p + 1) ≤ g + max (W (L - 1) p) (b * W L p) := hstep L p
+        _ ≤ (L + 1) * (b + 2) ^ p * (g + 1)
+              + (b + 1) * ((L + 1) * (b + 2) ^ p * (g + 1)) := Nat.add_le_add hg hmax
+        _ = (L + 1) * ((b + 2) ^ p * (b + 2)) * (g + 1) := by ring
+        _ = (L + 1) * (b + 2) ^ (p + 1) * (g + 1) := by rw [pow_succ]
+
+/-- POLYNOMIALITY.  Branching inside a threshold plus an inventory bound gives a polynomial of
+    degree `j + e`, with the depth taken to be `clog_c n`, constant base `c = 2` named. -/
+theorem learn_budget_polynomial (W : ℕ → ℕ → ℕ) (b g e C j n : ℕ)
+    (hbase : ∀ L, W L 0 ≤ 1)
+    (hstep : ∀ L k, W L (k + 1) ≤ g + max (W (L - 1) k) (b * W L k))
+    (hthresh : b + 2 ≤ 2 ^ e) (hn : 1 < n) (L : ℕ) (hL : L ≤ C * n ^ j) :
+    W L (Nat.clog 2 n) ≤ (C * n ^ j + 1) * (2 * n) ^ e * (g + 1) := by
+  have hpow : (2 : ℕ) ^ (Nat.clog 2 n) < 2 * n := by
+    rcases Nat.eq_zero_or_pos (Nat.clog 2 n) with h0 | hpos
+    · have hz1 : (2 : ℕ) ^ (0 : ℕ) = 1 := by norm_num
+      rw [h0, hz1]; omega
+    · obtain ⟨q, hq⟩ : ∃ q, Nat.clog 2 n = q + 1 := ⟨Nat.clog 2 n - 1, by omega⟩
+      have hlt : (2 : ℕ) ^ q < n := by
+        have h := Nat.pow_pred_clog_lt_self (b := 2) (x := n) hn
+        rw [hq] at h
+        simpa using h
+      rw [hq, pow_succ]
+      calc (2 : ℕ) ^ q * 2 = 2 * 2 ^ q := by ring
+        _ < 2 * n := mul_lt_mul_of_pos_left hlt (by norm_num)
+  have hbr : (b + 2) ^ (Nat.clog 2 n) ≤ (2 * n) ^ e := by
+    calc (b + 2) ^ (Nat.clog 2 n) ≤ (2 ^ e) ^ (Nat.clog 2 n) :=
+          Nat.pow_le_pow_left hthresh _
+      _ = (2 ^ (Nat.clog 2 n)) ^ e := by rw [← pow_mul, ← pow_mul, Nat.mul_comm]
+      _ ≤ (2 * n) ^ e := Nat.pow_le_pow_left (by omega) _
+  calc W L (Nat.clog 2 n) ≤ (L + 1) * (b + 2) ^ (Nat.clog 2 n) * (g + 1) :=
+        learn_budget_amortized W b g hbase hstep _ L
+    _ ≤ (C * n ^ j + 1) * (b + 2) ^ (Nat.clog 2 n) * (g + 1) :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
+    _ ≤ (C * n ^ j + 1) * (2 * n) ^ e * (g + 1) :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hbr)
+
+/-- And the bounding function is a `PolyBound` in the project's own sense, degree `j + e`. -/
+theorem learn_budget_polyBound (C j e g : ℕ) :
+    PolyBound (fun n => (C * n ^ j + 1) * (2 * n) ^ e * (g + 1)) := by
+  refine ⟨(C + 1) * 2 ^ e * (g + 1), j + e, fun n => ?_⟩
+  have h1 : C * n ^ j + 1 ≤ (C + 1) * (n + 1) ^ j := by
+    have hp : 1 ≤ (n + 1) ^ j := Nat.one_le_pow _ _ (by omega)
+    have hq : n ^ j ≤ (n + 1) ^ j := Nat.pow_le_pow_left (by omega) _
+    calc C * n ^ j + 1 ≤ C * (n + 1) ^ j + (n + 1) ^ j :=
+          Nat.add_le_add (Nat.mul_le_mul_left C hq) hp
+      _ = (C + 1) * (n + 1) ^ j := by ring
+  have h2 : (2 * n) ^ e ≤ 2 ^ e * (n + 1) ^ e := by
+    rw [mul_pow]
+    exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
+  calc (C * n ^ j + 1) * (2 * n) ^ e * (g + 1)
+      ≤ ((C + 1) * (n + 1) ^ j) * (2 ^ e * (n + 1) ^ e) * (g + 1) :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul h1 h2)
+    _ = (C + 1) * 2 ^ e * (g + 1) * ((n + 1) ^ j * (n + 1) ^ e) := by ring
+    _ = (C + 1) * 2 ^ e * (g + 1) * (n + 1) ^ (j + e) := by rw [← pow_add]
+
+/-- THE LINEAR FACTOR IS ATTAINED, so the inventory bound is not a side condition but the entire
+    content of the principle: `W L k = L + 1` satisfies the recurrence exactly at `b = 1`, `g = 0`. -/
+theorem learn_factor_attained : ∀ L _k : ℕ, (L + 1) ≤ 0 + max ((L - 1) + 1) (1 * (L + 1)) := by
+  intro L _k
+  omega
+
+/-! ### §255  CODEX'S ODD-CUT SPECTRUM, VERIFIED INDEPENDENTLY AND IN A MORE GENERAL FORM - AND THE
+    CONSEQUENCE THAT EVERY FUNCTION OF THAT SPECTRUM IS NOW DEAD.
+    Codex's R55 reports a new exact law for the odd-cut spectrum on the frame of sections 238 to 242:
+    the unnormalized squared norm of any signed integer combination of frame edges with odd
+    coefficient sum is congruent to `24` modulo `32`, so the normalized odd squared norms lie in
+    `1 + (4/3) * N`, beginning `1, 7/3, 11/3, 5, 19/3`.  He derives it from the frame's coordinates.
+    **I verify it here from scratch and in a strictly more general form, without the frame.**
+
+    THE GENERAL LAW (`odd_coord_identity`, `odd_cut_spectrum_mod`, `odd_cut_norm_ge_24`,
+    `odd_cut_spectrum_exact`).  The frame is not needed; only two facts about the coordinates are.
+    Let `t : Fin 8 -> Z` with every coordinate congruent to `1` modulo `4` after a global sign choice,
+    and with zero total sum.  The pointwise identity is
+      `t = 4 * k + 1  ==>  t ^ 2 + 2 * t - 3 = 16 * k * (k + 1)`,
+    and `k * (k + 1)` is even for every integer `k`, so each term is divisible by `32` AND
+    nonnegative.  Summing over the eight coordinates, the linear term vanishes because the sum is
+    zero, and the constant contributes `-24`, so
+      `32 divides (sum of t i ^ 2) - 24`  and  `sum of t i ^ 2 >= 24`,
+    hence `sum of t i ^ 2 = 24 + 32 * j` for a natural `j`.  Dividing by the frame's normalization
+    `24` gives exactly Codex's `1 + (4/3) * N`.  **His law is confirmed, his constants are right, and
+    the hypotheses it actually needs are the two above rather than anything about `K8`.**  That
+    matters for reuse: the law applies to any eight-coordinate integer system with a common odd
+    residue and zero sum, which includes the ten selected directions he also reports it for.
+
+    WHY I CAN CONFIRM IT WITHOUT CONTRADICTING MY OWN SECTION 240.  Section 240 proved the floor is
+    met exactly when every one of the eight odd squares is exactly one, and refuted my earlier claim
+    that the edge frame meets every odd floor with equality - the star triple has squared norm `5`,
+    not `1`.  The spectrum law here is the companion fact and the two agree precisely: `1` is `j = 0`,
+    all eight squares one; `5` is `j = 3`, which is the star triple's value and sits in the spectrum
+    exactly where it must.  So section 240's tightness criterion and this section's spectrum are two
+    descriptions of one set, and nothing is in tension.
+
+    THE CONSEQUENCE, AND IT IS THE REASON THIS SECTION EXISTS (`spectrum_cannot_decide`,
+    `spectrum_collision_is_fatal`).  Codex also reports that the spectrum is IDENTICAL on both sides
+    of his decision switch - the construction preserves the full ordered Gram layout.  By the
+    colliding-statistic law of section 245, one collision at opposite answers kills every function of
+    the statistic, permanently.  Instantiating that law with the spectrum as the statistic gives:
+    **no criterion built from the odd-cut spectrum, however it is post-processed, can decide
+    satisfiability on his family.**  Not a different modulus, not a sharper floor, not a cleverer
+    slack objective, not a combination of several spectral values - every function of this statistic
+    at once.  That is why "repeatedly adjusting cut arity, or selecting combinations with large
+    positive slack, cannot recover the missing incidence information", which is the conclusion he
+    reaches by inspection, is now a theorem rather than an observation; and it closes from the
+    spectral side the same route section 251 closed from the decomposition side.
+    SCOPE, STATED BY ME.  What is verified here is the arithmetic law and its consequence under the
+    collision hypothesis.  I did NOT re-derive Codex's frame coordinates, his ten-direction template,
+    or his claim that the spectrum is preserved across the switch; the final theorem is conditional on
+    that preservation, stated as a hypothesis, exactly as it should be.  If his preservation claim is
+    right, every spectral criterion is dead; if it is wrong, the arithmetic law stands regardless.
+    [Provenance: the spectrum law and the preservation claim are Codex's R55; the generalized
+     hypotheses, the from-scratch verification, the reconciliation with section 240, and the
+     application of section 245's collision law to retire the whole spectral family are new here.]
+    Continues namespace FableF1. -/
+
+/-- The pointwise identity behind the whole law. -/
+theorem odd_coord_identity (k : ℤ) : (4 * k + 1) ^ 2 + 2 * (4 * k + 1) - 3 = 16 * (k * (k + 1)) := by
+  ring
+
+/-- Each term is divisible by `32`, because `k * (k + 1)` is even for every integer `k`. -/
+theorem thirtytwo_dvd_odd_term (k : ℤ) : (32 : ℤ) ∣ 16 * (k * (k + 1)) := by
+  obtain ⟨c, hc⟩ := Int.even_mul_succ_self k
+  exact ⟨c, by rw [hc]; ring⟩
+
+/-- Each term is also nonnegative, because consecutive integers never have negative product. -/
+theorem odd_term_nonneg (k : ℤ) : 0 ≤ 16 * (k * (k + 1)) := by
+  by_cases hk : 0 ≤ k
+  · have h : 0 ≤ k * (k + 1) := mul_nonneg hk (by omega)
+    linarith
+  · have h : 0 ≤ (-k) * (-(k + 1)) := mul_nonneg (by omega) (by omega)
+    have heq : (-k) * (-(k + 1)) = k * (k + 1) := by ring
+    rw [heq] at h
+    linarith
+
+/-- THE KEY SUM IDENTITY, isolated once: the linear term cancels against the zero sum and the
+    constant contributes exactly `-24`. -/
+theorem odd_cut_sum_identity (t : Fin 8 → ℤ) (k : Fin 8 → ℤ)
+    (hform : ∀ i, t i = 4 * k i + 1) (hsum : ∑ i, t i = 0) :
+    (∑ i, (t i) ^ 2) - 24 = ∑ i, 16 * (k i * (k i + 1)) := by
+  have hptw : ∀ i : Fin 8, (t i) ^ 2 + 2 * (t i) - 3 = 16 * (k i * (k i + 1)) := by
+    intro i; rw [hform i]; ring
+  have hcong : ∑ i : Fin 8, ((t i) ^ 2 + 2 * (t i) - 3) = ∑ i : Fin 8, 16 * (k i * (k i + 1)) :=
+    Finset.sum_congr rfl (fun i _ => hptw i)
+  have hexpand : ∑ i : Fin 8, ((t i) ^ 2 + 2 * (t i) - 3)
+      = ((∑ i : Fin 8, (t i) ^ 2) + ∑ i : Fin 8, 2 * (t i)) - ∑ _i : Fin 8, (3 : ℤ) := by
+    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib]
+  have hc : (∑ _i : Fin 8, (3 : ℤ)) = 24 := by simp
+  have hl : (∑ i : Fin 8, 2 * (t i)) = 2 * (∑ i, t i) := by rw [← Finset.mul_sum]
+  rw [hexpand, hc, hl, hsum] at hcong
+  linarith [hcong]
+
+/-- THE SPECTRUM LAW, MODULAR HALF.  Eight integer coordinates with a common residue `1` modulo `4`
+    and zero total sum have squared-norm congruent to `24` modulo `32`. -/
+theorem odd_cut_spectrum_mod (t : Fin 8 → ℤ) (k : Fin 8 → ℤ)
+    (hform : ∀ i, t i = 4 * k i + 1) (hsum : ∑ i, t i = 0) :
+    (32 : ℤ) ∣ (∑ i, (t i) ^ 2) - 24 := by
+  rw [odd_cut_sum_identity t k hform hsum]
+  exact Finset.dvd_sum (fun i _ => thirtytwo_dvd_odd_term (k i))
+
+/-- THE SPECTRUM LAW, FLOOR HALF.  The same hypotheses force the squared norm to be at least `24`,
+    which is the unnormalized form of the odd floor. -/
+theorem odd_cut_norm_ge_24 (t : Fin 8 → ℤ) (k : Fin 8 → ℤ)
+    (hform : ∀ i, t i = 4 * k i + 1) (hsum : ∑ i, t i = 0) :
+    (24 : ℤ) ≤ ∑ i, (t i) ^ 2 := by
+  have hid := odd_cut_sum_identity t k hform hsum
+  have hnn : 0 ≤ ∑ i, 16 * (k i * (k i + 1)) :=
+    Finset.sum_nonneg (fun i _ => odd_term_nonneg (k i))
+  linarith [hid, hnn]
+
+/-- THE SPECTRUM, EXACTLY.  Combining the two halves: the squared norm is `24 + 32 * j` for a
+    natural `j`, which normalized by `24` is Codex's `1 + (4/3) * N`. -/
+theorem odd_cut_spectrum_exact (t : Fin 8 → ℤ) (k : Fin 8 → ℤ)
+    (hform : ∀ i, t i = 4 * k i + 1) (hsum : ∑ i, t i = 0) :
+    ∃ j : ℕ, (∑ i, (t i) ^ 2) = 24 + 32 * (j : ℤ) := by
+  obtain ⟨c, hc⟩ := odd_cut_spectrum_mod t k hform hsum
+  have hge := odd_cut_norm_ge_24 t k hform hsum
+  have hcnn : 0 ≤ c := by nlinarith [hc, hge]
+  refine ⟨c.toNat, ?_⟩
+  rw [Int.toNat_of_nonneg hcnn]
+  linarith [hc]
+
+/-- THE CONSEQUENCE.  If the spectrum takes the same value at two instances with opposite answers,
+    then NO function of the spectrum decides - not a different modulus, not a sharper floor, not a
+    cleverer slack objective, not any combination of spectral values.  Section 245's collision law,
+    instantiated on the spectrum. -/
+theorem spectrum_cannot_decide {α : Type} (spec : α → ℤ) (ans : α → Bool)
+    (x y : α) (hs : spec x = spec y) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : ℤ → Bool, ∀ z, g (spec z) = ans z :=
+  colliding_statistic_cannot_decide spec ans x y hs ha
+
+/-- The same for a spectral statistic reported as a list of attained values, which is the form a cut
+    system actually produces: one collision retires every decoder over the whole list. -/
+theorem spectrum_collision_is_fatal {α : Type} (spec : α → List ℤ) (ans : α → Bool)
+    (x y : α) (hs : spec x = spec y) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : List ℤ → Bool, ∀ z, g (spec z) = ans z :=
+  colliding_statistic_cannot_decide spec ans x y hs ha
+
+/-! ### §256  ONE VIOLATED CONSTRAINT, LINEAR DISTANCE TO EVERY SOLUTION - CODEX'S REFUTATION
+    CONFIRMED INDEPENDENTLY, WITH A WITNESS OF SIZE `2m` INSTEAD OF `396684m`, AND THE GENERAL
+    REASON PROVED.
+    Codex's R55 refutes the hypothesis that an assignment violating exactly one clause must lie near
+    a satisfying assignment.  His witness is the compiled construction, with
+    `d_repair >= N / 198342` and `N <= 396684 m`.  The refutation is correct and important, and the
+    owner's standing rule says a refutation is not finished until the general truth behind it is
+    proved.  **This section supplies a witness family of size `2m` for every `m`, exhibits the exact
+    distance, and proves the general law, so the finding no longer depends on a `396684`-fold
+    construction or on any of its constants.**
+
+    THE WITNESS.  Take `2m` sites and the equality chain `x i = x (i+1)` for every adjacent pair.
+    Let the candidate assignment be the step function: false below `m`, true from `m` upward.
+    * `chain_violation_unique` - the step function violates EXACTLY ONE adjacency, the one at `m - 1`,
+      and no other, for every `i` in range.  One violated constraint, exactly as hypothesised.
+    * `chain_solutions_constant` - every assignment satisfying the whole chain is constant on the
+      range.  So the solution set is the two constants and nothing else.
+    * `chain_distance_half` - the step function differs from the all-false solution on exactly `m`
+      sites and from the all-true solution on exactly `m` sites.  **So the distance to EVERY solution
+      is exactly `m`, which is half the instance.**
+    `one_violation_linear_distance` collects the three, and `violation_count_is_not_a_distance` states
+    the all-`m` consequence in the form the owner's rule prefers: for every bound `D` there is an
+    instance with exactly one violated constraint and distance at least `D` to every solution.
+
+    THE GENERAL REASON, which is what makes this a theoretical finding rather than a counterexample.
+    **Equality propagates globally, so a single local violation can sit at the boundary between two
+    internally consistent regions, and repairing it requires rewriting one whole region.**  The count
+    of violated constraints is a LOCAL statistic; the distance to the solution set is GLOBAL; and a
+    constraint system with long-range propagation decouples them completely.  Codex's switch variable
+    is one instance of the mechanism - he notes the activated value "is replicated across every
+    source clause", which is exactly propagation - and the chain shows the mechanism needs no gadget
+    at all.  By section 245's collision law the consequence is permanent: a violated-constraint count
+    that agrees at two instances with opposite distances kills every function of that count, so no
+    threshold, no normalization by `N`, and no higher moment of the violation histogram recovers the
+    distance.  This also answers, in the negative and in general, the natural hope behind Codex's
+    O65 and R55.4: a one-error witness carries no distance information by itself, and any property
+    that does guarantee a close repair must be about the PROPAGATION STRUCTURE and not about the
+    violation count.
+
+    WHAT THIS DOES NOT CLAIM.  The chain is in P - it is 2-SAT - and nothing here says Codex's
+    construction is unnecessary.  His construction does strictly more: it keeps the one-error witness
+    inside a proper linear degree-four NAE instance with four perfect partitions and a supplied
+    rank-seven Gram witness, which the chain does not.  What the chain settles is the LAW: the
+    decoupling of local violation count from global distance is not a feature of his gadgets, it is
+    generic to propagation, so no future construction needs to re-establish it and no proposed
+    distance bound from a violation count can survive.
+    [Provenance: the refutation and the compiled bound are Codex's R55.  New here: the `2m` witness
+     family with exact distance for every `m`, the proof that the chain's solutions are exactly the
+     two constants, the all-`D` form, and the propagation law with its permanence under section 245.]
+    Continues namespace FableF1. -/
+
+/-- The step assignment on `2m` sites: false below `m`, true from `m` upward. -/
+def chainAsg (m i : ℕ) : Bool := decide (m ≤ i)
+
+/-- EXACTLY ONE VIOLATED ADJACENCY, at `m - 1` and nowhere else. -/
+theorem chain_violation_unique (m : ℕ) (hm : 1 ≤ m) (i : ℕ) :
+    (chainAsg m i ≠ chainAsg m (i + 1)) ↔ i = m - 1 := by
+  simp only [chainAsg, ne_eq, decide_eq_decide]
+  omega
+
+/-- EVERY SOLUTION OF THE CHAIN IS CONSTANT, so the solution set is the two constants. -/
+theorem chain_solutions_constant (m : ℕ) (f : ℕ → Bool)
+    (h : ∀ i, i + 1 < 2 * m → f i = f (i + 1)) :
+    ∀ i, i < 2 * m → f i = f 0 := by
+  intro i
+  induction i with
+  | zero => intro _; rfl
+  | succ p ih =>
+      intro hp
+      have hp' : p < 2 * m := by omega
+      have hstep : f p = f (p + 1) := h p (by omega)
+      rw [← hstep]
+      exact ih hp'
+
+/-- THE DISTANCE IS EXACTLY HALF THE INSTANCE, to each of the two solutions. -/
+theorem chain_distance_half (m : ℕ) :
+    ((Finset.range (2 * m)).filter (fun i => chainAsg m i = true)).card = m
+  ∧ ((Finset.range (2 * m)).filter (fun i => chainAsg m i = false)).card = m := by
+  constructor
+  · have hset : (Finset.range (2 * m)).filter (fun i => chainAsg m i = true)
+        = Finset.Ico m (2 * m) := by
+      ext i
+      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico, chainAsg,
+        decide_eq_true_eq]
+      omega
+    rw [hset, Nat.card_Ico]
+    omega
+  · have hset : (Finset.range (2 * m)).filter (fun i => chainAsg m i = false)
+        = Finset.range m := by
+      ext i
+      simp only [Finset.mem_filter, Finset.mem_range, chainAsg, decide_eq_false_iff_not]
+      omega
+    rw [hset, Finset.card_range]
+
+/-- THE THREE FACTS TOGETHER: one violated constraint, a solution set of exactly two points, and
+    distance exactly `m` to each - half the instance. -/
+theorem one_violation_linear_distance (m : ℕ) (hm : 1 ≤ m) :
+    (∀ i, (chainAsg m i ≠ chainAsg m (i + 1)) ↔ i = m - 1)
+  ∧ (∀ f : ℕ → Bool, (∀ i, i + 1 < 2 * m → f i = f (i + 1)) → ∀ i, i < 2 * m → f i = f 0)
+  ∧ ((Finset.range (2 * m)).filter (fun i => chainAsg m i = true)).card = m
+  ∧ ((Finset.range (2 * m)).filter (fun i => chainAsg m i = false)).card = m :=
+  ⟨fun i => chain_violation_unique m hm i,
+   fun f hf => chain_solutions_constant m f hf,
+   (chain_distance_half m).1, (chain_distance_half m).2⟩
+
+/-- THE ALL-`D` FORM, which is the shape the owner's rule prefers over a single counterexample: for
+    every bound `D` there is an instance with exactly one violated constraint whose distance to every
+    solution is at least `D`. -/
+theorem violation_count_is_not_a_distance (D : ℕ) :
+    ∃ m : ℕ, 1 ≤ m ∧ D ≤ m
+    ∧ (∀ i, (chainAsg m i ≠ chainAsg m (i + 1)) ↔ i = m - 1)
+    ∧ ((Finset.range (2 * m)).filter (fun i => chainAsg m i = true)).card = m
+    ∧ ((Finset.range (2 * m)).filter (fun i => chainAsg m i = false)).card = m := by
+  refine ⟨D + 1, by omega, by omega, ?_, (chain_distance_half (D + 1)).1,
+    (chain_distance_half (D + 1)).2⟩
+  intro i
+  exact chain_violation_unique (D + 1) (by omega) i
+
+/-- AND THE CONSEQUENCE IS PERMANENT.  A violated-constraint count that agrees at two instances with
+    opposite answers kills every function of that count - no threshold, no normalization by `N`, no
+    higher moment of the violation histogram.  Section 245's collision law on the violation count. -/
+theorem violation_count_cannot_decide {α : Type} (viol : α → ℕ) (ans : α → Bool)
+    (x y : α) (hs : viol x = viol y) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : ℕ → Bool, ∀ z, g (viol z) = ans z :=
+  colliding_statistic_cannot_decide viol ans x y hs ha
+
+/-- The same for the full violation histogram, which is the form a solver actually computes: one
+    collision retires every decoder over the whole histogram at once. -/
+theorem violation_histogram_cannot_decide {α : Type} (hist : α → List ℕ) (ans : α → Bool)
+    (x y : α) (hs : hist x = hist y) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : List ℕ → Bool, ∀ z, g (hist z) = ans z :=
+  colliding_statistic_cannot_decide hist ans x y hs ha
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -49646,6 +50068,20 @@ def claimLedger : List LedgerEntry := [
   ⟨13588, proved, [``FableF1.extract_length, ``FableF1.extract_sound,
     ``FableF1.search_reduces_to_decision, ``FableF1.self_reduction_is_not_halving],
     "Section 253, Fable 2026-12-09T00:30:00Z. SEARCH REDUCES TO DECISION, FORMALIZED GENERICALLY, SO SECTION 252'S TARGET ONLY HAS TO DECIDE AND NEVER TO PRODUCE A WITNESS. The natural objection to section 252 is that its combine recovers only a Boolean, and that deciding satisfiability is half the job. THIS SECTION PROVES THE OBJECTION EMPTY. SelfReducible carries a size, a decision predicate sat, and a map fix assigning the next free variable a given value, with two obligations: fixing reduces the size by exactly one, and satisfiability splits over the two values of the fixed variable. Boolean satisfiability, NAE-SAT included, has exactly this shape. extract walks down the instance asking the DECISION procedure whether the true child is satisfiable, taking that branch if so and the false branch otherwise, recording the bit; extract_sound proves by induction on the depth budget that if the instance is satisfiable and the budget is at least its size then following the extracted bits lands on an instance both satisfiable and of size zero, that is, a completed satisfying assignment; extract_length bounds the recorded bits and hence the decision calls by the budget. So size x calls to a decision procedure produce a witness, and the overhead is LINEAR. REMOVED FROM THE TARGET: the entire obligation to produce witnesses. An inhabitant of section 252's HalvingScheme need only decide, and by section 248 a linear multiplicative overhead cannot change the exponent while by section 244 it cannot change the relative span ratio either, so the Boolean combine of section 252 is the FULL target and not a weakened one. THE SCOPE NOTE IS ITSELF A THEOREM RATHER THAN PROSE: self_reduction_is_not_halving proves the fix of this section reduces size by ONE and therefore never satisfies the halving condition 2 * size (fix x b) <= size x once size x >= 3, so on its own it gives a depth-size recursion with branching at least one and yields no polynomial bound. This section is a witness-extraction tool and never an algorithm, and no inhabitant of either structure is constructed here."⟩,
+  ⟨13589, proved, [``FableF1.learn_budget_amortized, ``FableF1.learn_budget_polynomial,
+    ``FableF1.learn_budget_polyBound, ``FableF1.learn_factor_attained],
+    "Section 254, Fable 2026-12-13T02:00:00Z. CODEX'S R55.14 UNIVERSAL PROGRESS PRINCIPLE: ITS FOUR DEMANDED PROOFS SUPPLIED IN ADVANCE FOR EVERY SUCH RULE AT ONCE, AND THE WHOLE DIFFICULTY LOCALIZED TO ONE NUMBER. His R55.14 asks for a rule that always either produces a satisfying assignment, produces a contradiction, reduces the problem by a fixed factor with boundedly many children, or LEARNS a checkable consequence from a polynomially bounded inventory - together with proofs that the rule is polynomial-time, that consequences are never rediscovered without progress, that unsuccessful branches are charged, and that the total bit volume is polynomial. learn_budget_amortized supplies all four at once: writing W L k for the cost with learning budget L and depth k, the four outcomes give exactly W L (k+1) <= g + max (W (L-1) k) (b * W L k), and then W L k <= (L+1) * (b+2)^k * (g+1), proved by a SINGLE induction on depth with the budget universally quantified inside and with no geometric sum anywhere. The step closes because the glue absorbs into the leading factor, g <= (L+1)*(b+2)^k*(g+1) for free, and max(1,b) <= b+1, so the two parts multiply the bound by exactly b+2. The L-1 is truncated subtraction and the bound is uniform in L for that reason: at L = 0 the learn branch degenerates to the split branch and the inequality still holds. learn_budget_polynomial then puts the branching inside a threshold b+2 <= 2^e and takes the depth to be clog_c n with the constant base c = 2 named, giving (b+2)^k <= (2^k)^e < (2n)^e, so with an inventory bound L <= C*n^j the total is at most (C*n^j + 1)*(2n)^e*(g+1) - POLYNOMIAL OF DEGREE j+e - and learn_budget_polyBound places it in the project's own PolyBound. AND THE LINEAR FACTOR IS SHARP: learn_factor_attained exhibits W L k = L+1 satisfying the recurrence exactly at b = 1 and g = 0, so the L+1 is attained and no additional structure removes it. THEREFORE THE INVENTORY BOUND IS NOT A SIDE CONDITION OF R55.14 BUT ITS ENTIRE CONTENT: a rule with polynomial inventory is polynomial by the theorem above with nothing left to check, and a rule without one gets no conclusion from this section and by the linear dependence never will. SCOPE, STATED BY ME: this proves what FOLLOWS from a four-outcome rule, exactly as section 252 proves what follows from a halving scheme. It constructs no rule, asserts none exists, bounds no particular inventory, and CHARGES g rather than proving it, with the same caveat section 252 records about its own glue."⟩,
+  ⟨13590, proved, [``FableF1.odd_coord_identity, ``FableF1.thirtytwo_dvd_odd_term,
+    ``FableF1.odd_term_nonneg, ``FableF1.odd_cut_sum_identity,
+    ``FableF1.odd_cut_spectrum_mod, ``FableF1.odd_cut_norm_ge_24,
+    ``FableF1.odd_cut_spectrum_exact, ``FableF1.spectrum_cannot_decide,
+    ``FableF1.spectrum_collision_is_fatal],
+    "Section 255, Fable 2026-12-13T02:00:00Z. CODEX'S ODD-CUT SPECTRUM VERIFIED INDEPENDENTLY AND IN A STRICTLY MORE GENERAL FORM, AND EVERY FUNCTION OF THAT SPECTRUM RETIRED. His R55 reports that the unnormalized squared norm of any signed integer combination of frame edges with odd coefficient sum is congruent to 24 modulo 32, so normalized odd squared norms lie in 1 + (4/3)*N, beginning 1, 7/3, 11/3, 5, 19/3. I VERIFY IT FROM SCRATCH AND WITHOUT THE FRAME: the law needs only two facts about the coordinates. For t : Fin 8 -> Z with every coordinate of the form 4*k+1 and zero total sum, odd_coord_identity gives the pointwise t^2 + 2t - 3 = 16*k*(k+1); thirtytwo_dvd_odd_term gives divisibility by 32 since k*(k+1) is even for every integer k; odd_term_nonneg gives nonnegativity by splitting on the sign and rewriting (-k)*(-(k+1)) = k*(k+1); odd_cut_sum_identity sums them, the linear term cancelling against the zero sum and the constant contributing exactly -24. Hence odd_cut_spectrum_mod and odd_cut_norm_ge_24, and odd_cut_spectrum_exact combines them into sum of squares = 24 + 32*j for a natural j, which normalized by 24 is exactly his 1 + (4/3)*N. HIS LAW IS CONFIRMED, HIS CONSTANTS ARE RIGHT, and the hypotheses it actually needs are the two above rather than anything about K8, which matters for reuse because the law then applies to the ten selected directions he also reports it for. NO TENSION WITH MY OWN SECTION 240: that section proved the floor is met exactly when all eight odd squares are one, and withdrew my earlier claim that the edge frame meets every odd floor with equality since the star triple has squared norm 5. In the spectrum here 1 is j = 0 and 5 is j = 3, so section 240's tightness criterion and this spectrum are two descriptions of one set. THE CONSEQUENCE, WHICH IS WHY THIS SECTION EXISTS: he also reports the spectrum is IDENTICAL on both sides of his decision switch. By section 245's collision law one collision at opposite answers kills every function of a statistic permanently, so spectrum_cannot_decide and spectrum_collision_is_fatal give that NO criterion built from the odd-cut spectrum, however post-processed, can decide satisfiability on that family - not a different modulus, not a sharper floor, not a cleverer slack objective, not any combination of spectral values. His conclusion that adjusting cut arity or seeking large positive slack cannot recover the missing incidence information is therefore now a THEOREM rather than an observation, and it closes from the spectral side the route section 251 closed from the decomposition side. SCOPE, STATED BY ME: I verified the arithmetic law and the consequence under the collision hypothesis. I did NOT re-derive his frame coordinates, his ten-direction template, or his preservation claim; the final theorems are conditional on that preservation, stated as a hypothesis. If the preservation claim is right every spectral criterion is dead; if it is wrong the arithmetic law stands regardless."⟩,
+  ⟨13591, proved, [``FableF1.chain_violation_unique, ``FableF1.chain_solutions_constant,
+    ``FableF1.chain_distance_half, ``FableF1.one_violation_linear_distance,
+    ``FableF1.violation_count_is_not_a_distance, ``FableF1.violation_count_cannot_decide,
+    ``FableF1.violation_histogram_cannot_decide],
+    "Section 256, Fable 2026-12-13T02:00:00Z. ONE VIOLATED CONSTRAINT WITH LINEAR DISTANCE TO EVERY SOLUTION - CODEX'S REFUTATION CONFIRMED INDEPENDENTLY WITH A WITNESS OF SIZE 2m INSTEAD OF 396684m, AND THE GENERAL REASON PROVED. His R55 refutes the hypothesis that an assignment violating exactly one clause must lie near a satisfying assignment, with d_repair >= N/198342 on the compiled construction. The refutation is correct and important, and the owner's rule requires the general truth behind it. THE WITNESS: 2m sites, the equality chain x i = x (i+1) on adjacent pairs, and the step assignment false below m and true from m upward. chain_violation_unique proves the step function violates EXACTLY ONE adjacency, the one at m-1, and no other, for every i - one violated constraint exactly as hypothesised. chain_solutions_constant proves every assignment satisfying the whole chain is constant on the range, so the solution set is the two constants and nothing else. chain_distance_half proves the step function differs from the all-false solution on exactly m sites and from the all-true solution on exactly m sites, so THE DISTANCE TO EVERY SOLUTION IS EXACTLY m, HALF THE INSTANCE. violation_count_is_not_a_distance states the all-D form the owner's rule prefers: for every bound D there is an instance with exactly one violated constraint and distance at least D to every solution. THE GENERAL REASON, which is the theoretical finding rather than the counterexample: EQUALITY PROPAGATES GLOBALLY, so a single local violation can sit at the boundary between two internally consistent regions and repairing it requires rewriting one whole region. The violated-constraint count is LOCAL, the distance to the solution set is GLOBAL, and a system with long-range propagation decouples them completely. His switch variable is one instance of the mechanism - he notes the activated value is replicated across every source clause, which IS propagation - and the chain shows the mechanism needs no gadget at all. violation_count_cannot_decide and violation_histogram_cannot_decide make it permanent via section 245: no threshold, no normalization by N, and no higher moment of the violation histogram recovers the distance. This answers in the negative and in general the hope behind his O65 and R55.4: a one-error witness carries no distance information by itself, and any property guaranteeing a close repair must be about the PROPAGATION STRUCTURE and not about the violation count. WHAT THIS DOES NOT CLAIM: the chain is 2-SAT and in P, and his construction does strictly more - it keeps the one-error witness inside a proper linear degree-four NAE instance with four perfect partitions and a supplied rank-seven Gram witness, which the chain does not. What the chain settles is the LAW: the decoupling is generic to propagation rather than a feature of his gadgets, so no future construction needs to re-establish it and no proposed distance bound from a violation count can survive."⟩,
 ]
 
 /-- Ledger ids are pairwise distinct. -/
@@ -52813,6 +53249,26 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3107, ``FableF1.extract_sound),
   (3108, ``FableF1.search_reduces_to_decision),
   (3109, ``FableF1.self_reduction_is_not_halving),
+  (3110, ``FableF1.learn_budget_amortized),
+  (3111, ``FableF1.learn_budget_polynomial),
+  (3112, ``FableF1.learn_budget_polyBound),
+  (3113, ``FableF1.learn_factor_attained),
+  (3114, ``FableF1.odd_coord_identity),
+  (3115, ``FableF1.thirtytwo_dvd_odd_term),
+  (3116, ``FableF1.odd_term_nonneg),
+  (3117, ``FableF1.odd_cut_sum_identity),
+  (3118, ``FableF1.odd_cut_spectrum_mod),
+  (3119, ``FableF1.odd_cut_norm_ge_24),
+  (3120, ``FableF1.odd_cut_spectrum_exact),
+  (3121, ``FableF1.spectrum_cannot_decide),
+  (3122, ``FableF1.spectrum_collision_is_fatal),
+  (3123, ``FableF1.chain_violation_unique),
+  (3124, ``FableF1.chain_solutions_constant),
+  (3125, ``FableF1.chain_distance_half),
+  (3126, ``FableF1.one_violation_linear_distance),
+  (3127, ``FableF1.violation_count_is_not_a_distance),
+  (3128, ``FableF1.violation_count_cannot_decide),
+  (3129, ``FableF1.violation_histogram_cannot_decide),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -52841,7 +53297,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3054 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3074 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

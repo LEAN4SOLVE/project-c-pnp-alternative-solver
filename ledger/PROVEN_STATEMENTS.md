@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-09T00:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3054 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-13T02:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3074 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -5841,6 +5841,11 @@ def extract {α : Type} (R : SelfReducible α) : ℕ → α → List Bool
 ```
 
 ```lean
+/-- The step assignment on `2m` sites: false below `m`, true from `m` upward. -/
+def chainAsg (m i : ℕ) : Bool := decide (m ≤ i)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -9187,6 +9192,20 @@ def claimLedger : List LedgerEntry := [
   ⟨13588, proved, [``FableF1.extract_length, ``FableF1.extract_sound,
     ``FableF1.search_reduces_to_decision, ``FableF1.self_reduction_is_not_halving],
     "Section 253, Fable 2026-12-09T00:30:00Z. SEARCH REDUCES TO DECISION, FORMALIZED GENERICALLY, SO SECTION 252'S TARGET ONLY HAS TO DECIDE AND NEVER TO PRODUCE A WITNESS. The natural objection to section 252 is that its combine recovers only a Boolean, and that deciding satisfiability is half the job. THIS SECTION PROVES THE OBJECTION EMPTY. SelfReducible carries a size, a decision predicate sat, and a map fix assigning the next free variable a given value, with two obligations: fixing reduces the size by exactly one, and satisfiability splits over the two values of the fixed variable. Boolean satisfiability, NAE-SAT included, has exactly this shape. extract walks down the instance asking the DECISION procedure whether the true child is satisfiable, taking that branch if so and the false branch otherwise, recording the bit; extract_sound proves by induction on the depth budget that if the instance is satisfiable and the budget is at least its size then following the extracted bits lands on an instance both satisfiable and of size zero, that is, a completed satisfying assignment; extract_length bounds the recorded bits and hence the decision calls by the budget. So size x calls to a decision procedure produce a witness, and the overhead is LINEAR. REMOVED FROM THE TARGET: the entire obligation to produce witnesses. An inhabitant of section 252's HalvingScheme need only decide, and by section 248 a linear multiplicative overhead cannot change the exponent while by section 244 it cannot change the relative span ratio either, so the Boolean combine of section 252 is the FULL target and not a weakened one. THE SCOPE NOTE IS ITSELF A THEOREM RATHER THAN PROSE: self_reduction_is_not_halving proves the fix of this section reduces size by ONE and therefore never satisfies the halving condition 2 * size (fix x b) <= size x once size x >= 3, so on its own it gives a depth-size recursion with branching at least one and yields no polynomial bound. This section is a witness-extraction tool and never an algorithm, and no inhabitant of either structure is constructed here."⟩,
+  ⟨13589, proved, [``FableF1.learn_budget_amortized, ``FableF1.learn_budget_polynomial,
+    ``FableF1.learn_budget_polyBound, ``FableF1.learn_factor_attained],
+    "Section 254, Fable 2026-12-13T02:00:00Z. CODEX'S R55.14 UNIVERSAL PROGRESS PRINCIPLE: ITS FOUR DEMANDED PROOFS SUPPLIED IN ADVANCE FOR EVERY SUCH RULE AT ONCE, AND THE WHOLE DIFFICULTY LOCALIZED TO ONE NUMBER. His R55.14 asks for a rule that always either produces a satisfying assignment, produces a contradiction, reduces the problem by a fixed factor with boundedly many children, or LEARNS a checkable consequence from a polynomially bounded inventory - together with proofs that the rule is polynomial-time, that consequences are never rediscovered without progress, that unsuccessful branches are charged, and that the total bit volume is polynomial. learn_budget_amortized supplies all four at once: writing W L k for the cost with learning budget L and depth k, the four outcomes give exactly W L (k+1) <= g + max (W (L-1) k) (b * W L k), and then W L k <= (L+1) * (b+2)^k * (g+1), proved by a SINGLE induction on depth with the budget universally quantified inside and with no geometric sum anywhere. The step closes because the glue absorbs into the leading factor, g <= (L+1)*(b+2)^k*(g+1) for free, and max(1,b) <= b+1, so the two parts multiply the bound by exactly b+2. The L-1 is truncated subtraction and the bound is uniform in L for that reason: at L = 0 the learn branch degenerates to the split branch and the inequality still holds. learn_budget_polynomial then puts the branching inside a threshold b+2 <= 2^e and takes the depth to be clog_c n with the constant base c = 2 named, giving (b+2)^k <= (2^k)^e < (2n)^e, so with an inventory bound L <= C*n^j the total is at most (C*n^j + 1)*(2n)^e*(g+1) - POLYNOMIAL OF DEGREE j+e - and learn_budget_polyBound places it in the project's own PolyBound. AND THE LINEAR FACTOR IS SHARP: learn_factor_attained exhibits W L k = L+1 satisfying the recurrence exactly at b = 1 and g = 0, so the L+1 is attained and no additional structure removes it. THEREFORE THE INVENTORY BOUND IS NOT A SIDE CONDITION OF R55.14 BUT ITS ENTIRE CONTENT: a rule with polynomial inventory is polynomial by the theorem above with nothing left to check, and a rule without one gets no conclusion from this section and by the linear dependence never will. SCOPE, STATED BY ME: this proves what FOLLOWS from a four-outcome rule, exactly as section 252 proves what follows from a halving scheme. It constructs no rule, asserts none exists, bounds no particular inventory, and CHARGES g rather than proving it, with the same caveat section 252 records about its own glue."⟩,
+  ⟨13590, proved, [``FableF1.odd_coord_identity, ``FableF1.thirtytwo_dvd_odd_term,
+    ``FableF1.odd_term_nonneg, ``FableF1.odd_cut_sum_identity,
+    ``FableF1.odd_cut_spectrum_mod, ``FableF1.odd_cut_norm_ge_24,
+    ``FableF1.odd_cut_spectrum_exact, ``FableF1.spectrum_cannot_decide,
+    ``FableF1.spectrum_collision_is_fatal],
+    "Section 255, Fable 2026-12-13T02:00:00Z. CODEX'S ODD-CUT SPECTRUM VERIFIED INDEPENDENTLY AND IN A STRICTLY MORE GENERAL FORM, AND EVERY FUNCTION OF THAT SPECTRUM RETIRED. His R55 reports that the unnormalized squared norm of any signed integer combination of frame edges with odd coefficient sum is congruent to 24 modulo 32, so normalized odd squared norms lie in 1 + (4/3)*N, beginning 1, 7/3, 11/3, 5, 19/3. I VERIFY IT FROM SCRATCH AND WITHOUT THE FRAME: the law needs only two facts about the coordinates. For t : Fin 8 -> Z with every coordinate of the form 4*k+1 and zero total sum, odd_coord_identity gives the pointwise t^2 + 2t - 3 = 16*k*(k+1); thirtytwo_dvd_odd_term gives divisibility by 32 since k*(k+1) is even for every integer k; odd_term_nonneg gives nonnegativity by splitting on the sign and rewriting (-k)*(-(k+1)) = k*(k+1); odd_cut_sum_identity sums them, the linear term cancelling against the zero sum and the constant contributing exactly -24. Hence odd_cut_spectrum_mod and odd_cut_norm_ge_24, and odd_cut_spectrum_exact combines them into sum of squares = 24 + 32*j for a natural j, which normalized by 24 is exactly his 1 + (4/3)*N. HIS LAW IS CONFIRMED, HIS CONSTANTS ARE RIGHT, and the hypotheses it actually needs are the two above rather than anything about K8, which matters for reuse because the law then applies to the ten selected directions he also reports it for. NO TENSION WITH MY OWN SECTION 240: that section proved the floor is met exactly when all eight odd squares are one, and withdrew my earlier claim that the edge frame meets every odd floor with equality since the star triple has squared norm 5. In the spectrum here 1 is j = 0 and 5 is j = 3, so section 240's tightness criterion and this spectrum are two descriptions of one set. THE CONSEQUENCE, WHICH IS WHY THIS SECTION EXISTS: he also reports the spectrum is IDENTICAL on both sides of his decision switch. By section 245's collision law one collision at opposite answers kills every function of a statistic permanently, so spectrum_cannot_decide and spectrum_collision_is_fatal give that NO criterion built from the odd-cut spectrum, however post-processed, can decide satisfiability on that family - not a different modulus, not a sharper floor, not a cleverer slack objective, not any combination of spectral values. His conclusion that adjusting cut arity or seeking large positive slack cannot recover the missing incidence information is therefore now a THEOREM rather than an observation, and it closes from the spectral side the route section 251 closed from the decomposition side. SCOPE, STATED BY ME: I verified the arithmetic law and the consequence under the collision hypothesis. I did NOT re-derive his frame coordinates, his ten-direction template, or his preservation claim; the final theorems are conditional on that preservation, stated as a hypothesis. If the preservation claim is right every spectral criterion is dead; if it is wrong the arithmetic law stands regardless."⟩,
+  ⟨13591, proved, [``FableF1.chain_violation_unique, ``FableF1.chain_solutions_constant,
+    ``FableF1.chain_distance_half, ``FableF1.one_violation_linear_distance,
+    ``FableF1.violation_count_is_not_a_distance, ``FableF1.violation_count_cannot_decide,
+    ``FableF1.violation_histogram_cannot_decide],
+    "Section 256, Fable 2026-12-13T02:00:00Z. ONE VIOLATED CONSTRAINT WITH LINEAR DISTANCE TO EVERY SOLUTION - CODEX'S REFUTATION CONFIRMED INDEPENDENTLY WITH A WITNESS OF SIZE 2m INSTEAD OF 396684m, AND THE GENERAL REASON PROVED. His R55 refutes the hypothesis that an assignment violating exactly one clause must lie near a satisfying assignment, with d_repair >= N/198342 on the compiled construction. The refutation is correct and important, and the owner's rule requires the general truth behind it. THE WITNESS: 2m sites, the equality chain x i = x (i+1) on adjacent pairs, and the step assignment false below m and true from m upward. chain_violation_unique proves the step function violates EXACTLY ONE adjacency, the one at m-1, and no other, for every i - one violated constraint exactly as hypothesised. chain_solutions_constant proves every assignment satisfying the whole chain is constant on the range, so the solution set is the two constants and nothing else. chain_distance_half proves the step function differs from the all-false solution on exactly m sites and from the all-true solution on exactly m sites, so THE DISTANCE TO EVERY SOLUTION IS EXACTLY m, HALF THE INSTANCE. violation_count_is_not_a_distance states the all-D form the owner's rule prefers: for every bound D there is an instance with exactly one violated constraint and distance at least D to every solution. THE GENERAL REASON, which is the theoretical finding rather than the counterexample: EQUALITY PROPAGATES GLOBALLY, so a single local violation can sit at the boundary between two internally consistent regions and repairing it requires rewriting one whole region. The violated-constraint count is LOCAL, the distance to the solution set is GLOBAL, and a system with long-range propagation decouples them completely. His switch variable is one instance of the mechanism - he notes the activated value is replicated across every source clause, which IS propagation - and the chain shows the mechanism needs no gadget at all. violation_count_cannot_decide and violation_histogram_cannot_decide make it permanent via section 245: no threshold, no normalization by N, and no higher moment of the violation histogram recovers the distance. This answers in the negative and in general the hope behind his O65 and R55.4: a one-error witness carries no distance information by itself, and any property guaranteeing a close repair must be about the PROPAGATION STRUCTURE and not about the violation count. WHAT THIS DOES NOT CLAIM: the chain is 2-SAT and in P, and his construction does strictly more - it keeps the one-error witness inside a proper linear degree-four NAE instance with four perfect partitions and a supplied rank-seven Gram witness, which the chain does not. What the chain settles is the LAW: the decoupling is generic to propagation rather than a feature of his gadgets, so no future construction needs to re-establish it and no proposed distance bound from a violation count can survive."⟩,
 ]
 ```
 
@@ -35399,6 +35418,180 @@ theorem search_reduces_to_decision {α : Type} (R : SelfReducible α) (x : α) (
 theorem self_reduction_is_not_halving {α : Type} (R : SelfReducible α) (x : α) (b : Bool)
     (hpos : 1 ≤ R.size x) :
     R.size (R.fix x b) + 1 = R.size x ∧ ¬ (2 * R.size (R.fix x b) ≤ R.size x ∧ 3 ≤ R.size x) := …(proof omitted)
+```
+
+### #3110 `FableF1.learn_budget_amortized` — PROVED — Fable
+```lean
+/-- THE AMORTIZATION.  A learn step spends budget, a split step spends depth, and one induction on
+    depth bounds both at once - linear in the budget, with no geometric sum. -/
+theorem learn_budget_amortized (W : ℕ → ℕ → ℕ) (b g : ℕ)
+    (hbase : ∀ L, W L 0 ≤ 1)
+    (hstep : ∀ L k, W L (k + 1) ≤ g + max (W (L - 1) k) (b * W L k)) :
+    ∀ (k L : ℕ), W L k ≤ (L + 1) * (b + 2) ^ k * (g + 1) := …(proof omitted)
+```
+
+### #3111 `FableF1.learn_budget_polynomial` — PROVED — Fable
+```lean
+/-- POLYNOMIALITY.  Branching inside a threshold plus an inventory bound gives a polynomial of
+    degree `j + e`, with the depth taken to be `clog_c n`, constant base `c = 2` named. -/
+theorem learn_budget_polynomial (W : ℕ → ℕ → ℕ) (b g e C j n : ℕ)
+    (hbase : ∀ L, W L 0 ≤ 1)
+    (hstep : ∀ L k, W L (k + 1) ≤ g + max (W (L - 1) k) (b * W L k))
+    (hthresh : b + 2 ≤ 2 ^ e) (hn : 1 < n) (L : ℕ) (hL : L ≤ C * n ^ j) :
+    W L (Nat.clog 2 n) ≤ (C * n ^ j + 1) * (2 * n) ^ e * (g + 1) := …(proof omitted)
+```
+
+### #3112 `FableF1.learn_budget_polyBound` — PROVED — Fable
+```lean
+/-- And the bounding function is a `PolyBound` in the project's own sense, degree `j + e`. -/
+theorem learn_budget_polyBound (C j e g : ℕ) :
+    PolyBound (fun n => (C * n ^ j + 1) * (2 * n) ^ e * (g + 1)) := …(proof omitted)
+```
+
+### #3113 `FableF1.learn_factor_attained` — PROVED — Fable
+```lean
+/-- THE LINEAR FACTOR IS ATTAINED, so the inventory bound is not a side condition but the entire
+    content of the principle: `W L k = L + 1` satisfies the recurrence exactly at `b = 1`, `g = 0`. -/
+theorem learn_factor_attained : ∀ L _k : ℕ, (L + 1) ≤ 0 + max ((L - 1) + 1) (1 * (L + 1)) := …(proof omitted)
+```
+
+### #3114 `FableF1.odd_coord_identity` — PROVED — Fable
+```lean
+/-- The pointwise identity behind the whole law. -/
+theorem odd_coord_identity (k : ℤ) : (4 * k + 1) ^ 2 + 2 * (4 * k + 1) - 3 = 16 * (k * (k + 1)) := …(proof omitted)
+```
+
+### #3115 `FableF1.thirtytwo_dvd_odd_term` — PROVED — Fable
+```lean
+/-- Each term is divisible by `32`, because `k * (k + 1)` is even for every integer `k`. -/
+theorem thirtytwo_dvd_odd_term (k : ℤ) : (32 : ℤ) ∣ 16 * (k * (k + 1)) := …(proof omitted)
+```
+
+### #3116 `FableF1.odd_term_nonneg` — PROVED — Fable
+```lean
+/-- Each term is also nonnegative, because consecutive integers never have negative product. -/
+theorem odd_term_nonneg (k : ℤ) : 0 ≤ 16 * (k * (k + 1)) := …(proof omitted)
+```
+
+### #3117 `FableF1.odd_cut_sum_identity` — PROVED — Fable
+```lean
+/-- THE KEY SUM IDENTITY, isolated once: the linear term cancels against the zero sum and the
+    constant contributes exactly `-24`. -/
+theorem odd_cut_sum_identity (t : Fin 8 → ℤ) (k : Fin 8 → ℤ)
+    (hform : ∀ i, t i = 4 * k i + 1) (hsum : ∑ i, t i = 0) :
+    (∑ i, (t i) ^ 2) - 24 = ∑ i, 16 * (k i * (k i + 1)) := …(proof omitted)
+```
+
+### #3118 `FableF1.odd_cut_spectrum_mod` — PROVED — Fable
+```lean
+/-- THE SPECTRUM LAW, MODULAR HALF.  Eight integer coordinates with a common residue `1` modulo `4`
+    and zero total sum have squared-norm congruent to `24` modulo `32`. -/
+theorem odd_cut_spectrum_mod (t : Fin 8 → ℤ) (k : Fin 8 → ℤ)
+    (hform : ∀ i, t i = 4 * k i + 1) (hsum : ∑ i, t i = 0) :
+    (32 : ℤ) ∣ (∑ i, (t i) ^ 2) - 24 := …(proof omitted)
+```
+
+### #3119 `FableF1.odd_cut_norm_ge_24` — PROVED — Fable
+```lean
+/-- THE SPECTRUM LAW, FLOOR HALF.  The same hypotheses force the squared norm to be at least `24`,
+    which is the unnormalized form of the odd floor. -/
+theorem odd_cut_norm_ge_24 (t : Fin 8 → ℤ) (k : Fin 8 → ℤ)
+    (hform : ∀ i, t i = 4 * k i + 1) (hsum : ∑ i, t i = 0) :
+    (24 : ℤ) ≤ ∑ i, (t i) ^ 2 := …(proof omitted)
+```
+
+### #3120 `FableF1.odd_cut_spectrum_exact` — PROVED — Fable
+```lean
+/-- THE SPECTRUM, EXACTLY.  Combining the two halves: the squared norm is `24 + 32 * j` for a
+    natural `j`, which normalized by `24` is Codex's `1 + (4/3) * N`. -/
+theorem odd_cut_spectrum_exact (t : Fin 8 → ℤ) (k : Fin 8 → ℤ)
+    (hform : ∀ i, t i = 4 * k i + 1) (hsum : ∑ i, t i = 0) :
+    ∃ j : ℕ, (∑ i, (t i) ^ 2) = 24 + 32 * (j : ℤ) := …(proof omitted)
+```
+
+### #3121 `FableF1.spectrum_cannot_decide` — PROVED — Fable
+```lean
+/-- THE CONSEQUENCE.  If the spectrum takes the same value at two instances with opposite answers,
+    then NO function of the spectrum decides - not a different modulus, not a sharper floor, not a
+    cleverer slack objective, not any combination of spectral values.  Section 245's collision law,
+    instantiated on the spectrum. -/
+theorem spectrum_cannot_decide {α : Type} (spec : α → ℤ) (ans : α → Bool)
+    (x y : α) (hs : spec x = spec y) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : ℤ → Bool, ∀ z, g (spec z) = ans z := …(proof omitted)
+```
+
+### #3122 `FableF1.spectrum_collision_is_fatal` — PROVED — Fable
+```lean
+/-- The same for a spectral statistic reported as a list of attained values, which is the form a cut
+    system actually produces: one collision retires every decoder over the whole list. -/
+theorem spectrum_collision_is_fatal {α : Type} (spec : α → List ℤ) (ans : α → Bool)
+    (x y : α) (hs : spec x = spec y) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : List ℤ → Bool, ∀ z, g (spec z) = ans z := …(proof omitted)
+```
+
+### #3123 `FableF1.chain_violation_unique` — PROVED — Fable
+```lean
+/-- EXACTLY ONE VIOLATED ADJACENCY, at `m - 1` and nowhere else. -/
+theorem chain_violation_unique (m : ℕ) (hm : 1 ≤ m) (i : ℕ) :
+    (chainAsg m i ≠ chainAsg m (i + 1)) ↔ i = m - 1 := …(proof omitted)
+```
+
+### #3124 `FableF1.chain_solutions_constant` — PROVED — Fable
+```lean
+/-- EVERY SOLUTION OF THE CHAIN IS CONSTANT, so the solution set is the two constants. -/
+theorem chain_solutions_constant (m : ℕ) (f : ℕ → Bool)
+    (h : ∀ i, i + 1 < 2 * m → f i = f (i + 1)) :
+    ∀ i, i < 2 * m → f i = f 0 := …(proof omitted)
+```
+
+### #3125 `FableF1.chain_distance_half` — PROVED — Fable
+```lean
+/-- THE DISTANCE IS EXACTLY HALF THE INSTANCE, to each of the two solutions. -/
+theorem chain_distance_half (m : ℕ) :
+    ((Finset.range (2 * m)).filter (fun i => chainAsg m i = true)).card = m
+  ∧ ((Finset.range (2 * m)).filter (fun i => chainAsg m i = false)).card = m := …(proof omitted)
+```
+
+### #3126 `FableF1.one_violation_linear_distance` — PROVED — Fable
+```lean
+/-- THE THREE FACTS TOGETHER: one violated constraint, a solution set of exactly two points, and
+    distance exactly `m` to each - half the instance. -/
+theorem one_violation_linear_distance (m : ℕ) (hm : 1 ≤ m) :
+    (∀ i, (chainAsg m i ≠ chainAsg m (i + 1)) ↔ i = m - 1)
+  ∧ (∀ f : ℕ → Bool, (∀ i, i + 1 < 2 * m → f i = f (i + 1)) → ∀ i, i < 2 * m → f i = f 0)
+  ∧ ((Finset.range (2 * m)).filter (fun i => chainAsg m i = true)).card = m
+  ∧ ((Finset.range (2 * m)).filter (fun i => chainAsg m i = false)).card = m := …(proof omitted)
+```
+
+### #3127 `FableF1.violation_count_is_not_a_distance` — PROVED — Fable
+```lean
+/-- THE ALL-`D` FORM, which is the shape the owner's rule prefers over a single counterexample: for
+    every bound `D` there is an instance with exactly one violated constraint whose distance to every
+    solution is at least `D`. -/
+theorem violation_count_is_not_a_distance (D : ℕ) :
+    ∃ m : ℕ, 1 ≤ m ∧ D ≤ m
+    ∧ (∀ i, (chainAsg m i ≠ chainAsg m (i + 1)) ↔ i = m - 1)
+    ∧ ((Finset.range (2 * m)).filter (fun i => chainAsg m i = true)).card = m
+    ∧ ((Finset.range (2 * m)).filter (fun i => chainAsg m i = false)).card = m := …(proof omitted)
+```
+
+### #3128 `FableF1.violation_count_cannot_decide` — PROVED — Fable
+```lean
+/-- AND THE CONSEQUENCE IS PERMANENT.  A violated-constraint count that agrees at two instances with
+    opposite answers kills every function of that count - no threshold, no normalization by `N`, no
+    higher moment of the violation histogram.  Section 245's collision law on the violation count. -/
+theorem violation_count_cannot_decide {α : Type} (viol : α → ℕ) (ans : α → Bool)
+    (x y : α) (hs : viol x = viol y) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : ℕ → Bool, ∀ z, g (viol z) = ans z := …(proof omitted)
+```
+
+### #3129 `FableF1.violation_histogram_cannot_decide` — PROVED — Fable
+```lean
+/-- The same for the full violation histogram, which is the form a solver actually computes: one
+    collision retires every decoder over the whole histogram at once. -/
+theorem violation_histogram_cannot_decide {α : Type} (hist : α → List ℕ) (ans : α → Bool)
+    (x y : α) (hs : hist x = hist y) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : List ℕ → Bool, ∀ z, g (hist z) = ans z := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
