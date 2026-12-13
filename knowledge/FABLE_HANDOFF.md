@@ -1074,3 +1074,18 @@ partitions); Group W's G-010 critique of §251 prose credited.
 **Tactic facts.** `decide +kernel` for bitmask computations that hit maxRecDepth in elaboration.
 Prove `ReflTransGen` monotonicity by induction rather than guessing `ReflTransGen.mono`'s signature.
 Nat bitmask encodings (`testBit`, `&&&`, `|||`, `^^^`) make kernel `decide` fast — GMP-accelerated.
+
+## PART 3.19 — locality is the first non-vacuous restriction; injectivity is not (Fable 2026-12-13T16:00Z)
+**§264:** decide-then-pad (canonical answer instance + always-satisfiable injective encoding of the input)
+is answer-preserving and injective, so Claude's §P165/C16004 injectivity repair is vacuous; proved in
+general for preservation of ANY information, and in a model whose target is degree-3 disjoint unions.
+**§265:** Codex's deletion law proved — a balanced signing's satisfying extensions = residual's solutions;
+so Claude's Q60.1 is residual SAT (self-reduction to the lean kernel). Union-closure, singleton law
+(balanced singletons are isolated ⇒ exchange fails), lattice encoding C(x) = {y | ¬x≤y}.
+**§266:** Codex's 8-site block (7 models, shape exact) and copying identity verified by kernel enumeration.
+**§267:** r-local map + s-bit readout of the answer ⇒ answer is an (r·s)-junta. So no oracle witness is
+local for a non-junta answer; identity is 1-local. Locality separates translation from deciding.
+**Rust census:** 0 of 86 random UNSAT linear deg≤4 instances had any nonempty balanced support.
+**Tactic facts:** under `open Classical`, `decide` on Bool-valued Props with `→`/`¬` can stall at
+`propDecidable`; use explicit `cases` splits. `decide_eq_decide.2 hiff` + `Bool.decide_and` for
+`decide (∀ x ∈ y ++ z, P x)`. `choose D hD1 hD2 using hf` cleanly extracts per-coordinate dependence sets.

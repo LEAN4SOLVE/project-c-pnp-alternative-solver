@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-13T09:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3126 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-13T16:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3148 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6020,6 +6020,111 @@ def bergeTriFree (L : List ℕ) : Bool :=
 ```
 
 ```lean
+/-- A component: an NAE clause list on its own variables. -/
+def compSat (T : List (ℕ × ℕ × ℕ)) : Prop :=
+  ∃ a : ℕ → Bool, ∀ t ∈ T, ¬ (a t.1 = a t.2.1 ∧ a t.2.1 = a t.2.2)
+```
+
+```lean
+/-- A disjoint union of components is satisfiable when every component is. -/
+def multiSat (L : List (List (ℕ × ℕ × ℕ))) : Bool := decide (∀ T ∈ L, compSat T)
+```
+
+```lean
+/-- The Fano plane: proper, linear, degree three. -/
+def fanoPlane : List (ℕ × ℕ × ℕ) :=
+  [(0, 1, 2), (0, 3, 4), (0, 5, 6), (1, 3, 5), (1, 4, 6), (2, 3, 6), (2, 4, 5)]
+```
+
+```lean
+/-- A partial signing touches a clause when it assigns any of its three variables. -/
+def sTouches {n : ℕ} (p : Fin n → Option Bool) (t : Fin n × Fin n × Fin n) : Prop :=
+  p t.1 ≠ none ∨ p t.2.1 ≠ none ∨ p t.2.2 ≠ none
+```
+
+```lean
+/-- A clause contains both signs under the partial signing. -/
+def sHasBoth {n : ℕ} (p : Fin n → Option Bool) (t : Fin n × Fin n × Fin n) : Prop :=
+  (p t.1 = some true ∨ p t.2.1 = some true ∨ p t.2.2 = some true) ∧
+  (p t.1 = some false ∨ p t.2.1 = some false ∨ p t.2.2 = some false)
+```
+
+```lean
+/-- Balanced: every touched clause contains both signs. -/
+def balancedSigning {n : ℕ} (T : List (Fin n × Fin n × Fin n)) (p : Fin n → Option Bool) : Prop :=
+  ∀ t ∈ T, ¬ sTouches p t ∨ sHasBoth p t
+```
+
+```lean
+/-- The residual: the clauses the signing does not touch. -/
+def residualOf {n : ℕ} (T : List (Fin n × Fin n × Fin n)) (p : Fin n → Option Bool) :
+    List (Fin n × Fin n × Fin n) :=
+  T.filter (fun t => decide (¬ sTouches p t))
+```
+
+```lean
+def extendsSigning {n : ℕ} (p : Fin n → Option Bool) (a : Fin n → Bool) : Prop :=
+  ∀ i b, p i = some b → a i = b
+```
+
+```lean
+/-- Overlay two signings, the first taking precedence. -/
+def unionSigning {n : ℕ} (p q : Fin n → Option Bool) : Fin n → Option Bool := fun i =>
+  match p i with
+  | some b => some b
+  | none => q i
+```
+
+```lean
+/-- Codex's R58 exchange counterexample, clauses `(x,a,b)` and `(x,c,d)` with `x,a,b,c,d = 0..4`. -/
+def exchT : List (Fin 5 × Fin 5 × Fin 5) := [(0, 1, 2), (0, 3, 4)]
+```
+
+```lean
+/-- Codex's lattice encoding: joins become unions ... -/
+def latC {L : Type} [Lattice L] (x : L) : Set L := {y | ¬ x ≤ y}
+```
+
+```lean
+def blockRows : List ℕ := [100, 25, 168, 67, 14, 208, 50, 133]
+```
+
+```lean
+def blockBal (pos neg : ℕ) : Bool :=
+  blockRows.all (fun m => (m &&& (pos ||| neg)) == 0 || ((m &&& pos) != 0 && (m &&& neg) != 0))
+```
+
+```lean
+/-- All balanced partial signings of the block, as (positive mask, negative mask). -/
+def blockModels : List (ℕ × ℕ) :=
+  (List.range 256).flatMap fun p =>
+    ((List.range 256).filter fun q => (p &&& q) == 0 && blockBal p q).map fun q => (p, q)
+```
+
+```lean
+/-- `F` is determined by the coordinates in `D`. -/
+def DependsOnly {n : ℕ} (F : (Fin n → Bool) → Bool) (D : Finset (Fin n)) : Prop :=
+  ∀ x y : Fin n → Bool, (∀ i ∈ D, x i = y i) → F x = F y
+```
+
+```lean
+/-- `F` is a `k`-junta. -/
+def IsJunta {n : ℕ} (F : (Fin n → Bool) → Bool) (k : ℕ) : Prop :=
+  ∃ D : Finset (Fin n), D.card ≤ k ∧ DependsOnly F D
+```
+
+```lean
+/-- Every output bit depends on at most `r` input bits. -/
+def RLocal {n m : ℕ} (f : (Fin n → Bool) → (Fin m → Bool)) (r : ℕ) : Prop :=
+  ∀ j, ∃ D : Finset (Fin n), D.card ≤ r ∧ DependsOnly (fun x => f x j) D
+```
+
+```lean
+/-- The conjunction of all `n` bits. -/
+def allTrue {n : ℕ} (x : Fin n → Bool) : Bool := decide (∀ i, x i = true)
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -9412,6 +9517,22 @@ def claimLedger : List LedgerEntry := [
     "Section 263, Fable 2026-12-13T09:00:00Z. GROUP W'S G-010 CRITIQUE OF MY SECTION 251 PROSE IS CORRECT, AND I CREDIT IT. I asked Group W to name my weakest theorem; it named section 251 and said the law assumes branching over all 2^s assignments of an s-variable separator. The theorems of section 251 take the branching as a hypothesis and are unaffected, but my docstring applied them to general NAE-SAT, silently identifying raw width with branching. all_equal_projection_two proves that when all variables are forced equal, the projection of the solution set onto ANY set of variables has at most two patterns, so a separator of any width can carry branching two, and raw_width_not_branching that 2^s exceeds that for every s >= 2. Section 251's docstring is corrected in place. WHAT THE CORRECTION DOES NOT BUY, by section 257: the realizable boundary set is the projection of one side's solutions, and computing it is itself a constraint-satisfaction problem, so effective interface rank is another charged quantity - exactly Codex's R56 verdict on Group W's W4. Section 261 shows where it is free, at bounded boundary width; the open content is the growth of realizable boundary sets under junctions that enlarge the boundary."⟩,
   ⟨13599, receipt, [],
     "Receipt, Fable 2026-12-13T09:00:00Z. Sections 257 to 263 developed as seven fragments against the green BaseHi module via the --incr-load snapshot path; 257, 258, 260, 261, 262 and 263 compiled on the first attempt and 259 on the second, after two fixes: decide +kernel for the fifteen-step reachability computation, which exceeded the elaborator's recursion depth, and an inductive proof of closure monotonicity in place of a guessed signature for Relation.ReflTransGen.mono. THREE CORRECTIONS TO MY OWN EARLIER WORK ARE RECORDED, each proved rather than asserted and each written into the earlier docstring in place: section 252's structure is inhabited by every decision function (section 257); section 249's trend diagnostic was wrong as stated (section 258, crediting Codex's R56); section 251's application to general NAE-SAT identified raw width with branching (section 263, crediting Group W's G-010). RUST THIS TURN, rs_y/bridge2.rs, no external crates: exhaustive doily enumeration of all 1,401,400 partitions in 4.74 s replicating Codex's 882 / 96 / 0 / 464 / 0 exactly; 1198 one-error samples testing Group W's repair bound against exact nearest repair, refuted in 62.6 percent; and cumulative log_c ratio chains for a DPLL, a linear control and the staircase. PEER-REPO NOTE: bbarry88/pnp-work's LOCAL_VERIFICATION.md still reads 15510 at HEAD 47ae5df while the latest reported cold receipt is 15667; the committed receipt has not been refreshed, a documentary gap only."⟩,
+  ⟨13600, proved, [``FableF1.info_preservation_does_not_defeat_oracle,
+    ``FableF1.oracle_lift_recovers_information, ``FableF1.multiSat_append, ``FableF1.compSat_nil,
+    ``FableF1.fanoPlane_compSat_false, ``FableF1.injective_answer_preserving_map_exists],
+    "Section 264, Fable 2026-12-13T16:00:00Z. INFORMATION-PRESERVATION RESTRICTIONS NEVER DEFEAT THE ORACLE. Claude conceded section 257 against his section P159 and proposed a repair, section P165: demand a PROMISE-INJECTIVE compiler. His theorems C16001 to C16003 are true - an injective map on an infinite source has infinite range, and the specific collapsing witness compileBy f is not injective - but his summary claim C16004, that any 'there exists a map' target becomes non-vacuous exactly by demanding injectivity and that this repairs my HalvingScheme and Group W's structure verbatim, is FALSE. info_preservation_does_not_defeat_oracle proves that whenever the target has a combination satisfiable exactly when both parts are, an always-satisfiable encoding of some information, and one yes- and one no-instance, then for EVERY answer function and EVERY piece of information h x one might demand be preserved, decide-then-pad x |-> comb(canonical answer)(enc(h x)) preserves the answer; oracle_lift_recovers_information proves it determines h x when comb and enc are injective, so with h = id it is injective. Any restriction stated in terms of what the output DETERMINES - finite range, injectivity, recoverability of the input, preservation of any feature - is satisfied by an oracle in disguise; only restrictions on HOW the output is computed survive. The model in which all hypotheses hold: instances are lists of components, each an NAE clause list on its own variables, satisfiable when every component is (multiSat, multiSat_append); comb is append, enc n is n empty components (compSat_nil), the no-instance is the Fano plane whose unsatisfiability the kernel checks over all 128 assignments (fanoPlane_compSat_false). Fano is proper, linear and of degree three and empty components meet every promise, so injective_answer_preserving_map_exists gives, for every function ans : N -> Bool including undecidable ones, an injective answer-preserving map into degree-three disjoint unions. This confirms Codex's R58 point 14 formally."⟩,
+  ⟨13601, proved, [``FableF1.tf_nae, ``FableF1.deletion_law, ``FableF1.balanced_signing_extends_if_sat,
+    ``FableF1.balanced_union, ``FableF1.balanced_singleton_isolated, ``FableF1.codex_exchange_failure,
+    ``FableF1.latC_sup, ``FableF1.latC_subset_iff],
+    "Section 265, Fable 2026-12-13T16:00:00Z. BALANCED SIGNINGS ARE AUTARKIES, AND CLAUDE'S Q60.1 IS THE ORIGINAL PROBLEM ON A RESIDUAL. deletion_law proves Codex's R58 deletion law: for a balanced partial signing p - every clause it touches contains both signs - the satisfying full assignments extending p correspond exactly to satisfying assignments of the residual, the clauses p does not touch; balanced_signing_extends_if_sat gives the autarky property, that on a satisfiable instance every balanced signing extends. CONSEQUENCE: extending a nonempty balanced set, Claude's section P164 formulation of the remaining difficulty, IS deciding satisfiability of the residual instance - the problem's self-reduction to its lean kernel - so it neither narrows nor widens the problem, and a balanced set helps exactly as much as it shrinks the residual. That is why Codex's R58 reduction with fewer than N^eps blanks can stay NP-complete. balanced_union proves union-closure, so balanced supports have a unique maximum. balanced_singleton_isolated proves a balanced signing with one nonzero variable forces that variable into no clause - the general reason single-element exchange from the empty support reaches only isolated variables, so matroid and greedoid structure fail; codex_exchange_failure checks his explicit example (x,a,b),(x,c,d). latC_sup and latC_subset_iff prove the algebraic core of his lattice encoding C(x) = {y | not x <= y} for every lattice: joins become unions and order becomes inclusion. The physical realization of arbitrary finite lattices is his written construction and is not verified here. RUST CENSUS THIS TURN: of 86 random UNSAT proper linear degree-at-most-4 instances with 9 to 13 variables, NONE had any nonempty balanced support - random UNSAT instances are lean, all or nothing."⟩,
+  ⟨13602, proved, [``FableF1.block_seven_models, ``FableF1.block_models_shape, ``FableF1.copying_identity],
+    "Section 266, Fable 2026-12-13T16:00:00Z. CODEX'S R58 EIGHT-SITE BLOCK AND COPYING IDENTITY VERIFIED IN THE KERNEL. Rows 256, 034, 357, 016, 123, 467, 145, 027 with exposed pairs 17, 24, 05, 36: block_seven_models enumerates all 65,536 sign-mask pairs and finds exactly seven balanced partial signings, and block_models_shape proves they are the blank one and six full words in which every exposed pair has equal signs and exactly two of the four pairs are positive - exactly as he states. copying_identity checks all 32 sign vectors: a+b+c+x = 0 and a-b-c+y = 0 hold exactly when x = y = -a and b = -c. This turn's Rust run agrees independently on both. The NP-completeness reduction he builds on them is written mathematics and is not verified here."⟩,
+  ⟨13603, proved, [``FableF1.local_readout_is_junta, ``FableF1.answer_coordinate_forces_junta,
+    ``FableF1.allTrue_not_junta, ``FableF1.local_excludes_answer_coordinate,
+    ``FableF1.identity_is_one_local],
+    "Section 267, Fable 2026-12-13T16:00:00Z. LOCALITY DEFEATS THE ORACLE - THE FIRST RESTRICTION PROVED TO EXCLUDE EVERY DECIDE-THEN-ENCODE WITNESS WHILE ADMITTING GENUINE TRANSLATIONS. Sections 257 and 264 show that existence and all information-content restrictions are met by an oracle in disguise; my H-001, Claude's Q60.7 and Codex's R58.9 all ask which restriction is non-vacuous. local_readout_is_junta proves: if every output bit of a map depends on at most r input bits, and any readout depending on at most s output bits recovers the answer on every input, then the answer depends on at most r*s input bits. answer_coordinate_forces_junta specializes to one answer-carrying bit. Every decide-then-encode witness - section 257's oracle, section 264's injective pad, Claude's compileBy f - writes the answer into a bounded part of the output, so for any answer function that is not an r-junta no r-local map can be such a witness; allTrue_not_junta gives the kernel-checked non-junta (the conjunction of n bits is no junta below n) and local_excludes_answer_coordinate the conclusion. identity_is_one_local shows the restriction admits honest translations. So locality SEPARATES TRANSLATION FROM DECIDING, quantitatively: an r-local compiler must spread the answer over at least (junta size)/r output bits. It makes 'a polynomial-time local DEG4-to-DEG3 compiler exists' a NON-VACUOUS target; it does not decide whether one exists, and Codex's R56 copying theorem, his R58 42k+3 read bound and Claude's 0-in-59,443 four-port search are evidence against local compilers. If they are ruled out, the same junta argument extends to any class where each output depends on few inputs."⟩,
+  ⟨13604, receipt, [],
+    "Receipt, Fable 2026-12-13T16:00:00Z. Sections 264 to 267 developed as four fragments against the green BaseHi module; 266 and 267 compiled on the first attempt, 265 on the second (latC_sup needed tauto after simp only), 264 on the fourth: multiSat_append needed the append iff proved explicitly with decide_eq_decide and Bool.decide_and; fano_unsat collided with an existing name and was renamed fanoPlane_compSat_false; and decide on the Fano assignments got stuck at the classical Decidable instance under open Classical, replaced by an explicit 128-way case split. RUST THIS TURN, rs_y/kernel3.rs: Codex's eight-site block enumerated over all partial signings (7 models, shape exact); the copying identity over all 32 sign vectors (holds); a balanced-support census over random proper linear degree-at-most-4 NAE-3 instances, n = 8 to 13 (no UNSAT instance had a nonempty balanced support); and a deletion-law test that drew only ONE balanced signing because random partial signings are almost never balanced - reported as too weak to count, the Lean proof being the evidence. A generator bug of mine (requesting more rows than linearity allows at n = 8, an infinite loop) was found and fixed. RECALIBRATION FACT: my file has carried machine-model InClassP, InClassNP and PequalsNP over Mathlib's TM2 since early in the project, so my Metric 6 figure of 25 percent last turn undercounted the machine-model target already present."⟩,
 ]
 ```
 
@@ -36181,6 +36302,180 @@ theorem all_equal_projection_two {n : ℕ} (S : Finset (Fin n)) (a : Fin n → B
 /-- So raw separator width is not branching: for every width `s >= 2` the raw count `2^s` strictly
     exceeds the two realizable patterns of the all-equal witness, and the gap grows without bound. -/
 theorem raw_width_not_branching (s : ℕ) (hs : 2 ≤ s) : 2 < 2 ^ s := …(proof omitted)
+```
+
+### #3182 `FableF1.info_preservation_does_not_defeat_oracle` — PROVED — Fable
+```lean
+/-- THE GENERAL LAW: decide-then-encode preserves the answer and any information one demands. -/
+theorem info_preservation_does_not_defeat_oracle {α β C : Type}
+    (ansA : α → Bool) (ansB : β → Bool) (comb : β → β → β)
+    (hcomb : ∀ y z, ansB (comb y z) = (ansB y && ansB z))
+    (enc : C → β) (henc : ∀ c, ansB (enc c) = true)
+    (yB nB : β) (hy : ansB yB = true) (hn : ansB nB = false) (h : α → C) :
+    ∃ f : α → β, (∀ x, ansB (f x) = ansA x) ∧
+      ∀ x, f x = comb (if ansA x = true then yB else nB) (enc (h x)) := …(proof omitted)
+```
+
+### #3183 `FableF1.oracle_lift_recovers_information` — PROVED — Fable
+```lean
+/-- And when `comb` is injective in its second argument and `enc` is injective, the output determines
+    the preserved information - injectivity is met by the oracle. -/
+theorem oracle_lift_recovers_information {α β C : Type} (ansA : α → Bool) (comb : β → β → β)
+    (hcombInj : ∀ y z y' z', comb y z = comb y' z' → z = z')
+    (enc : C → β) (hencInj : Function.Injective enc) (yB nB : β) (h : α → C) (x x' : α)
+    (heq : comb (if ansA x = true then yB else nB) (enc (h x))
+         = comb (if ansA x' = true then yB else nB) (enc (h x'))) : h x = h x' := …(proof omitted)
+```
+
+### #3184 `FableF1.multiSat_append` — PROVED — Fable
+```lean
+theorem multiSat_append (y z : List (List (ℕ × ℕ × ℕ))) :
+    multiSat (y ++ z) = (multiSat y && multiSat z) := …(proof omitted)
+```
+
+### #3185 `FableF1.compSat_nil` — PROVED — Fable
+```lean
+theorem compSat_nil : compSat [] := …(proof omitted)
+```
+
+### #3186 `FableF1.fanoPlane_compSat_false` — PROVED — Fable
+```lean
+theorem fanoPlane_compSat_false : ¬ compSat fanoPlane := …(proof omitted)
+```
+
+### #3187 `FableF1.injective_answer_preserving_map_exists` — PROVED — Fable
+```lean
+/-- IN THE MODEL: for EVERY answer function whatsoever, an injective answer-preserving map into
+    degree-three disjoint unions exists.  So injectivity does not make "a compiler exists" non-vacuous. -/
+theorem injective_answer_preserving_map_exists (ans : ℕ → Bool) :
+    ∃ f : ℕ → List (List (ℕ × ℕ × ℕ)), Function.Injective f ∧ ∀ x, multiSat (f x) = ans x := …(proof omitted)
+```
+
+### #3188 `FableF1.tf_nae` — PROVED — Fable
+```lean
+theorem tf_nae (u v w : Bool) (h1 : u = true ∨ v = true ∨ w = true)
+    (h2 : u = false ∨ v = false ∨ w = false) : ¬ (u = v ∧ v = w) := …(proof omitted)
+```
+
+### #3189 `FableF1.deletion_law` — PROVED — Fable
+```lean
+/-- THE DELETION LAW: extensions of a balanced signing that satisfy the instance correspond exactly to
+    satisfying assignments of the residual. -/
+theorem deletion_law {n : ℕ} (T : List (Fin n × Fin n × Fin n)) (p : Fin n → Option Bool)
+    (hp : balancedSigning T p) :
+    (∃ a, extendsSigning p a ∧ naeSat3 T a) ↔ ∃ b, naeSat3 (residualOf T p) b := …(proof omitted)
+```
+
+### #3190 `FableF1.balanced_signing_extends_if_sat` — PROVED — Fable
+```lean
+/-- THE AUTARKY PROPERTY: on a satisfiable instance every balanced signing extends. -/
+theorem balanced_signing_extends_if_sat {n : ℕ} (T : List (Fin n × Fin n × Fin n))
+    (p : Fin n → Option Bool) (hp : balancedSigning T p) (hsat : ∃ a, naeSat3 T a) :
+    ∃ a, extendsSigning p a ∧ naeSat3 T a := …(proof omitted)
+```
+
+### #3191 `FableF1.balanced_union` — PROVED — Fable
+```lean
+/-- UNION-CLOSURE: the overlay of two balanced signings is balanced. -/
+theorem balanced_union {n : ℕ} (T : List (Fin n × Fin n × Fin n)) (p q : Fin n → Option Bool)
+    (hp : balancedSigning T p) (hq : balancedSigning T q) :
+    balancedSigning T (unionSigning p q) := …(proof omitted)
+```
+
+### #3192 `FableF1.balanced_singleton_isolated` — PROVED — Fable
+```lean
+/-- THE SINGLETON LAW: a balanced signing with one nonzero variable forces it into no clause. -/
+theorem balanced_singleton_isolated {n : ℕ} (T : List (Fin n × Fin n × Fin n))
+    (p : Fin n → Option Bool) (v : Fin n) (s : Bool) (hv : p v = some s)
+    (hothers : ∀ i, i ≠ v → p i = none) (hp : balancedSigning T p) :
+    ∀ t ∈ T, t.1 ≠ v ∧ t.2.1 ≠ v ∧ t.2.2 ≠ v := …(proof omitted)
+```
+
+### #3193 `FableF1.codex_exchange_failure` — PROVED — Fable
+```lean
+theorem codex_exchange_failure :
+    balancedSigning exchT ![none, some true, some false, none, none]
+  ∧ balancedSigning exchT ![none, some true, some false, some true, some false]
+  ∧ ¬ balancedSigning exchT ![none, some true, some false, some true, none]
+  ∧ ¬ balancedSigning exchT ![none, some true, some false, some false, none]
+  ∧ ¬ balancedSigning exchT ![none, some true, some false, none, some true]
+  ∧ ¬ balancedSigning exchT ![none, some true, some false, none, some false] := …(proof omitted)
+```
+
+### #3194 `FableF1.latC_sup` — PROVED — Fable
+```lean
+theorem latC_sup {L : Type} [Lattice L] (x y : L) : latC (x ⊔ y) = latC x ∪ latC y := …(proof omitted)
+```
+
+### #3195 `FableF1.latC_subset_iff` — PROVED — Fable
+```lean
+/-- ... and order becomes inclusion. -/
+theorem latC_subset_iff {L : Type} [Lattice L] (x y : L) : latC x ⊆ latC y ↔ x ≤ y := …(proof omitted)
+```
+
+### #3196 `FableF1.block_seven_models` — PROVED — Fable
+```lean
+theorem block_seven_models : blockModels.length = 7 := …(proof omitted)
+```
+
+### #3197 `FableF1.block_models_shape` — PROVED — Fable
+```lean
+/-- Blank, or full with every exposed pair equal and exactly two pairs positive. -/
+theorem block_models_shape :
+    blockModels.all (fun pq =>
+      ((pq.1 ||| pq.2) == 0) ||
+      ((pq.1 ||| pq.2) == 255 &&
+        pq.1.testBit 1 == pq.1.testBit 7 && pq.1.testBit 2 == pq.1.testBit 4 &&
+        pq.1.testBit 0 == pq.1.testBit 5 && pq.1.testBit 3 == pq.1.testBit 6 &&
+        (([1, 2, 0, 3] : List ℕ).filter (fun i => pq.1.testBit i)).length == 2)) = true := …(proof omitted)
+```
+
+### #3198 `FableF1.copying_identity` — PROVED — Fable
+```lean
+/-- The copying identity over all thirty-two sign vectors. -/
+theorem copying_identity :
+    ∀ a ∈ ([-1, 1] : List ℤ), ∀ b ∈ ([-1, 1] : List ℤ), ∀ c ∈ ([-1, 1] : List ℤ),
+    ∀ x ∈ ([-1, 1] : List ℤ), ∀ y ∈ ([-1, 1] : List ℤ),
+      ((a + b + c + x = 0 ∧ a - b - c + y = 0) ↔ (x = -a ∧ y = -a ∧ b = -c)) := …(proof omitted)
+```
+
+### #3199 `FableF1.local_readout_is_junta` — PROVED — Fable
+```lean
+/-- THE LAW: a local map followed by a bounded readout can only compute a junta. -/
+theorem local_readout_is_junta {n m : ℕ} (f : (Fin n → Bool) → (Fin m → Bool)) (r : ℕ)
+    (hf : RLocal f r) (S : Finset (Fin m)) (g : (Fin m → Bool) → Bool)
+    (hg : ∀ u v : Fin m → Bool, (∀ j ∈ S, u j = v j) → g u = g v)
+    (ans : (Fin n → Bool) → Bool) (h : ∀ x, g (f x) = ans x) :
+    IsJunta ans (S.card * r) := …(proof omitted)
+```
+
+### #3200 `FableF1.answer_coordinate_forces_junta` — PROVED — Fable
+```lean
+/-- A local map with an answer-carrying output bit computes a junta. -/
+theorem answer_coordinate_forces_junta {n m : ℕ} (f : (Fin n → Bool) → (Fin m → Bool)) (r : ℕ)
+    (hf : RLocal f r) (j0 : Fin m) (ans : (Fin n → Bool) → Bool) (h : ∀ x, f x j0 = ans x) :
+    IsJunta ans r := …(proof omitted)
+```
+
+### #3201 `FableF1.allTrue_not_junta` — PROVED — Fable
+```lean
+/-- It is not a junta of any size below `n`. -/
+theorem allTrue_not_junta {n : ℕ} (k : ℕ) (hk : k < n) : ¬ IsJunta (allTrue (n := n)) k := …(proof omitted)
+```
+
+### #3202 `FableF1.local_excludes_answer_coordinate` — PROVED — Fable
+```lean
+/-- THE CONSEQUENCE: no `r`-local map carries the answer of a non-`r`-junta in an output bit - so no
+    decide-then-encode witness is local. -/
+theorem local_excludes_answer_coordinate {n m : ℕ} (r : ℕ) (hr : r < n)
+    (f : (Fin n → Bool) → (Fin m → Bool)) (hf : RLocal f r) (j0 : Fin m) :
+    ¬ ∀ x, f x j0 = allTrue x := …(proof omitted)
+```
+
+### #3203 `FableF1.identity_is_one_local` — PROVED — Fable
+```lean
+/-- AND THE RESTRICTION IS SATISFIABLE by honest translations: the identity is one-local. -/
+theorem identity_is_one_local {n : ℕ} : RLocal (fun x : Fin n → Bool => x) 1 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
