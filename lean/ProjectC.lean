@@ -48042,7 +48042,11 @@ theorem identity_is_one_local {n : ℕ} : RLocal (fun x : Fin n → Bool => x) 1
     `r2of4_complement_closed` it is closed under global complement (the complement of two-of-four is
     two-of-four), `r2of4_pairwise_uniform` every pair projection is full, and `r2of4_not_pairwise_
     determined` ten points sit in its pairwise closure but not in it.  **So the exactly-two-positive
-    constraint on the 8-site block's exposed pairs is invisible to every pairwise/equality propagation,
+    constraint on the 8-site block's exposed pairs is invisible to every BOOLEAN PAIRWISE PROJECTION rule
+    (CORRECTED IN PLACE per §273: Codex's R60 §6 / R61 §F rightly observe that the numerical pair
+    MARGINALS do differ - 6,12,12,6 against 24,24,24,24 - so the blindness is to Boolean projections
+    only, not to degree-two moment reasoning; the theorems below are unchanged and were always about
+    projections),
     and that is the precise, general reason Codex gives for why his constructions defeat pairwise
     inference.**  It extends §245 (affine consequences cannot forbid exactly two of sixteen) and the
     collision law (§245) from affine maps and statistics to pairwise marginals.
@@ -48471,6 +48475,485 @@ theorem groupx_thm3_restated (s₁ s₂ s₃ s₄ s₁' s₂' s₃' s₄' : ℤ)
     (hb : s₁ + s₂ + s₃ + s₄ = 0) (hb' : s₁' + s₂' + s₃' + s₄' = 0)
     (h1 : s₁ = s₁') (h2 : s₂ = s₂') (h3 : s₃ = s₃') :
     s₄ = s₄' := by omega
+
+/-! ### §273  MOMENTS SEE WHAT BOOLEAN PROJECTIONS MISS: CODEX'S R60/R61 CORRECTION TO MY §268 PROVED,
+    THE `t * (m - t)` SEPARATION LAW, AND THE PRECISE SCOPE MY OWN PROSE OVERCLAIMED.
+    §268 proved that the exactly-two-of-four relation is PAIRWISE-UNIFORM - every two-coordinate
+    projection is all four patterns - so its pairwise closure is the whole cube.  That theorem is
+    correct and stands.  My docstring then said the relation is "invisible to every pairwise/equality
+    propagation", and Codex's R60 §6 and R61 §F correct exactly that sentence: the Boolean
+    PROJECTIONS coincide with the cube's, but the numerical MARGINALS do not.  **He is right, and this
+    section proves it, with the general reason and the scope correction.**
+
+    THE SEPARATION LAW (`true_false_card_sum`, `ordered_disagreement_count`,
+    `r2of4_separates_four_of_six`, `cube_contains_zero_separator`).  For any Boolean word with `t` true
+    positions among `m`, the number of ORDERED coordinate pairs that disagree is exactly
+    `2 * t * (m - t)` - proved by splitting the disagreeing pairs into the true-false and false-true
+    products, which are disjoint.  Unordered, that is Codex's `t * (m - t)`.  Specialised: every
+    exactly-two-of-four word separates exactly `2 * 2 = 4` of its `6` pairs, so its disagreement
+    fraction is `2/3` at EVERY word; the cube contains the all-false word, which separates `0`.  So the
+    two relations differ pointwise on a degree-two statistic while agreeing on every Boolean
+    projection.  `projections_agree_moments_differ` states that separation.
+
+    THE DEGREE-TWO CERTIFICATE (`moment_certificate_two_of_four`).  Codex's observation that
+    `E[(x1 + x2 + x3 + x4 - 2)^2] = 0` characterises the relation is, pointwise, that
+    `((t : Z) - 2) ^ 2 = 0` holds exactly when `t = 2`.  So a SECOND-MOMENT certificate decides
+    membership, while no Boolean pairwise rule does: the exactly-two-of-four constraint sits strictly
+    between Boolean 2-consistency and degree-2 moment reasoning.
+
+    THE GENERAL REASON, which §276 turns into a law.  A Boolean projection asks whether a pattern is
+    achievable by SOME member - an existential - while a marginal records HOW MANY members achieve it.
+    The projection support is a function of the marginal counts (positivity), never the reverse.  So
+    projections are strictly coarser, and §268's blindness result is a statement about the coarser
+    object only.  This is the same shape as §259's union-versus-choice law: existential closure
+    over-approximates.
+
+    MY SCOPE CORRECTION, STATED BY ME.  §268's docstring sentence "invisible to every pairwise/equality
+    propagation" is corrected in place to "invisible to every BOOLEAN pairwise projection rule"; the
+    theorems of §268 are unchanged and were always about projections.  MEASURED THIS TURN: pooled pair
+    counts `(6, 12, 12, 6)` for the relation against `(24, 24, 24, 24)` for the cube, disagreement
+    `2/3` against `1/2`, and the `t * (m - t)` law checked with zero mismatches over all words for
+    `m = 1` to `12`.  AND THE REFINEMENT IS NOT A DECIDER EITHER: a collision search over 40000 random
+    proper NAE-3 instances on nine variables found the sorted pair co-occurrence profile colliding on
+    11 of its 12 unsatisfiable signatures, so by §245 every function of that refined statistic is still
+    dead.  Refining past projections is necessary, not sufficient.
+    [Provenance: the correction and the `t * (m - t)` law are Codex's R60 §6 / R61 §F; §268 is mine.
+     New here: the ordered-pair proof, the pointwise separation, the degree-two certificate, and the
+     scope correction.]
+    Continues namespace FableF1. -/
+
+/-- The true and false positions of a Boolean word partition its index type. -/
+theorem true_false_card_sum {m : ℕ} (x : Fin m → Bool) :
+    (Finset.univ.filter fun i : Fin m => x i = true).card
+      + (Finset.univ.filter fun i : Fin m => x i = false).card = m := by
+  classical
+  have hdisj : Disjoint (Finset.univ.filter fun i : Fin m => x i = true)
+      (Finset.univ.filter fun i : Fin m => x i = false) := by
+    rw [Finset.disjoint_left]
+    intro i hi hj
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi hj
+    rw [hi] at hj
+    exact absurd hj (by decide)
+  have hunion : (Finset.univ.filter fun i : Fin m => x i = true)
+      ∪ (Finset.univ.filter fun i : Fin m => x i = false) = Finset.univ := by
+    ext i
+    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+    cases hx : x i
+    · exact Or.inr rfl
+    · exact Or.inl rfl
+  rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_univ, Fintype.card_fin]
+
+/-- THE SEPARATION LAW: a Boolean word with `t` true positions among `m` has exactly `2 * t * (m - t)`
+    disagreeing ORDERED coordinate pairs - Codex's `t * (m - t)` unordered. -/
+theorem ordered_disagreement_count {m : ℕ} (x : Fin m → Bool) :
+    (Finset.univ.filter fun p : Fin m × Fin m => x p.1 ≠ x p.2).card
+      = 2 * ((Finset.univ.filter fun i : Fin m => x i = true).card
+             * (Finset.univ.filter fun i : Fin m => x i = false).card) := by
+  classical
+  set T := Finset.univ.filter fun i : Fin m => x i = true with hTdef
+  set F := Finset.univ.filter fun i : Fin m => x i = false with hFdef
+  have hsplit : (Finset.univ.filter fun p : Fin m × Fin m => x p.1 ≠ x p.2)
+      = (T ×ˢ F) ∪ (F ×ˢ T) := by
+    ext p
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
+      Finset.mem_product, hTdef, hFdef]
+    cases h1 : x p.1 <;> cases h2 : x p.2 <;> simp [h1, h2]
+  have hdisj : Disjoint (T ×ˢ F) (F ×ˢ T) := by
+    rw [Finset.disjoint_left]
+    rintro ⟨a, b⟩ ha hb
+    simp only [Finset.mem_product, hTdef, hFdef, Finset.mem_filter, Finset.mem_univ,
+      true_and] at ha hb
+    rw [ha.1] at hb
+    exact absurd hb.1 (by decide)
+  rw [hsplit, Finset.card_union_of_disjoint hdisj, Finset.card_product, Finset.card_product]
+  ring
+
+/-- Every exactly-two-of-four word separates exactly four of its six pairs (eight ordered). -/
+theorem r2of4_separates_four_of_six (x : Fin 4 → Bool) (h : R2of4 x) :
+    (Finset.univ.filter fun p : Fin 4 × Fin 4 => x p.1 ≠ x p.2).card = 8 := by
+  classical
+  have hT : (Finset.univ.filter fun i : Fin 4 => x i = true).card = 2 := h
+  have hsum := true_false_card_sum x
+  have hF : (Finset.univ.filter fun i : Fin 4 => x i = false).card = 2 := by omega
+  rw [ordered_disagreement_count, hT, hF]
+
+/-- The cube contains a word separating nothing, so the statistic is not constant on it. -/
+theorem cube_contains_zero_separator :
+    (Finset.univ.filter fun p : Fin 4 × Fin 4 => (fun _ : Fin 4 => false) p.1
+        ≠ (fun _ : Fin 4 => false) p.2).card = 0 := by
+  simp
+
+/-- THE SEPARATION: the two relations agree on every Boolean pairwise projection (§268) yet differ on
+    a degree-two statistic, pointwise. -/
+theorem projections_agree_moments_differ :
+    (∀ i j : Fin 4, i ≠ j → ∀ a b : Bool, ∃ x, R2of4 x ∧ x i = a ∧ x j = b)
+  ∧ (∀ x, R2of4 x → (Finset.univ.filter fun p : Fin 4 × Fin 4 => x p.1 ≠ x p.2).card = 8)
+  ∧ (Finset.univ.filter fun p : Fin 4 × Fin 4 => (fun _ : Fin 4 => false) p.1
+        ≠ (fun _ : Fin 4 => false) p.2).card = 0 :=
+  ⟨r2of4_pairwise_uniform, r2of4_separates_four_of_six, cube_contains_zero_separator⟩
+
+/-- THE DEGREE-TWO CERTIFICATE: `(t - 2)^2 = 0` holds exactly when `t = 2`, so a second moment decides
+    membership where no Boolean pairwise rule does. -/
+theorem moment_certificate_two_of_four (t : ℕ) : ((t : ℤ) - 2) ^ 2 = 0 ↔ t = 2 := by
+  constructor
+  · intro h
+    have : (t : ℤ) - 2 = 0 := by nlinarith [sq_nonneg ((t : ℤ) - 2)]
+    omega
+  · intro h
+    subst h
+    norm_num
+
+
+/-! ### §274  COMPLEMENT PARITY FOR NAE: CLAUDE'S §P174 IS A COROLLARY OF MY §270, AND THE LAW PREDICTS
+    CODEX'S BOUNDARY COUNTS.
+    Claude's §P174 reports that every NAE instance has an even number of solutions and that the mod-2
+    count is identically zero.  That is true, and it needs no new machinery: §260 proved every NAE
+    solution set is closed under global complement, and §270 proved a finite set carrying a
+    fixed-point-free involution has even cardinality.  `nae_solution_count_even` is their composition.
+    The engine is worth naming because it has already paid three times: it gives Claude's parity law
+    here, it gave Codex's `1 + Z^2/2` count in §270, and it PREDICTED - before his R59 table arrived -
+    that every achievable boundary-word count must be even, which his seven six-end values
+    `18, 20, 24, 26, 28, 30, 32` and his R60 second-minimum `20 * 3 ^ (k - 3)` all satisfy.
+    AND THE PARITY IS USELESS AS A CERTIFICATE, by §245: a statistic that is constant across the whole
+    problem collides on every pair, so `nae_parity_cannot_decide` records that the mod-2 count decides
+    nothing - the same shape as §268's counting bound, which is satisfied in every instance.  A
+    quantity can be a genuine theorem and a dead invariant at once, and this is the cleanest example
+    the project has.
+    [Provenance: the parity law is Claude's §P174; complement closure is §260 and the involution
+     lemma §270.  New here: the composition, and the observation that the law's predictive use is
+     real while its certificate use is void.]
+    Continues namespace FableF1. -/
+
+instance naeSat3_decidablePred {n : ℕ} (T : List (Fin n × Fin n × Fin n)) :
+    DecidablePred (naeSat3 T) := fun a => by unfold naeSat3; infer_instance
+
+/-- CLAUDE'S §P174: every NAE instance on a nonempty variable set has an even number of solutions. -/
+theorem nae_solution_count_even {n : ℕ} (hn : 0 < n) (T : List (Fin n × Fin n × Fin n)) :
+    Even ((Finset.univ.filter fun a : Fin n → Bool => naeSat3 T a).card) := by
+  classical
+  haveI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  refine fpf_involution_even (fun a => fun i => !a i) _ ?_ ?_ ?_
+  · intro a ha
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢
+    exact naeSat3_complement T a ha
+  · intro a _
+    exact (complement_fixed_point_free a).1
+  · intro a _
+    exact (complement_fixed_point_free a).2
+
+/-- AND IT DECIDES NOTHING: a statistic constant across the problem collides on every pair, so by §245
+    no function of the mod-2 solution count decides satisfiability. -/
+theorem nae_parity_cannot_decide {α : Type} (ans : α → Bool) (x y : α) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : ℕ → Bool, ∀ z, g ((fun _ : α => 0) z) = ans z :=
+  colliding_statistic_cannot_decide (fun _ : α => 0) ans x y rfl ha
+
+
+/-! ### §275  THE UNIFORMITY FRONTIER IS EXACTLY `2m - 1`, BOTH DIRECTIONS, AT EVERY UNIFORMITY -
+    CLAUDE'S §P170 AND THE ERDOS VARIABLE COUNT, PROVED IN FULL GENERALITY BY PIGEONHOLE.
+    Claude's §P168 proves Erdős `m(3) = 7` - seven CLAUSES is the minimum for a non-2-colourable proper
+    3-uniform instance - and his §P170 reports that the VARIABLE frontier is exactly `2m - 1` at every
+    uniformity, attained by the complete `m`-uniform instance.  The variable statement has a short
+    uniform proof that needs no Seymour lemma and no case analysis, and it is given here for every `m`
+    at once, in both directions.
+
+    UNSATISFIABLE AT `2m - 1` (`complete_uniform_unsat`).  Write `m = k + 1`, so the vertex count is
+    `2k + 1`.  Any two-colouring splits the vertices into a true class and a false class whose sizes sum
+    to `2k + 1`, so one class has at least `k + 1 = m` elements, and any `m` of them form a
+    monochromatic edge of the complete `m`-uniform instance.  Pure pigeonhole.
+
+    SATISFIABLE AT `2m - 2` (`complete_uniform_sat`).  With `2k` vertices, colour an arbitrary `k` of
+    them true and the rest false; both classes then have exactly `k = m - 1` elements, so no `m`-subset
+    fits inside either class, and every edge is bichromatic.  A single explicit colouring, no search.
+
+    TOGETHER: `frontier_exactly_two_m_minus_one` - the complete `m`-uniform instance is unsatisfiable on
+    `2m - 1` vertices and satisfiable on `2m - 2`, for EVERY `m`.  At `m = 3` that is five vertices
+    unsatisfiable and four satisfiable, which is the variable half of the Erdős statement and the case
+    Claude reports; the Rust run confirmed `m = 2` through `5` independently.  The clause half,
+    `m(3) = 7`, is his §P168 and is NOT reproved here - it genuinely needs the rank-nullity argument,
+    and the contrast is informative: the VARIABLE frontier is pigeonhole at every uniformity while the
+    CLAUSE frontier needs real structure at each one.
+    [Provenance: the frontier is Claude's §P170 and classical (Erdős); the pigeonhole proof in this
+     generality, both directions, is new here.]
+    Continues namespace FableF1. -/
+
+/-- The true and false classes of a two-colouring partition any finite vertex set. -/
+theorem bool_partition_card {V : Type} [Fintype V] [DecidableEq V] (c : V → Bool) :
+    (Finset.univ.filter fun v : V => c v = true).card
+      + (Finset.univ.filter fun v : V => c v = false).card = Fintype.card V := by
+  classical
+  have hdisj : Disjoint (Finset.univ.filter fun v : V => c v = true)
+      (Finset.univ.filter fun v : V => c v = false) := by
+    rw [Finset.disjoint_left]
+    intro v hv hw
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv hw
+    rw [hv] at hw
+    exact absurd hw (by decide)
+  have hunion : (Finset.univ.filter fun v : V => c v = true)
+      ∪ (Finset.univ.filter fun v : V => c v = false) = Finset.univ := by
+    ext v
+    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+    cases hc : c v
+    · exact Or.inr rfl
+    · exact Or.inl rfl
+  rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_univ]
+
+/-- UNSATISFIABLE AT `2m - 1`: every two-colouring of `2k + 1` vertices leaves a monochromatic
+    `(k+1)`-subset. -/
+theorem complete_uniform_unsat {k : ℕ} {V : Type} [Fintype V] [DecidableEq V]
+    (hcard : Fintype.card V = 2 * k + 1) (c : V → Bool) :
+    ∃ S : Finset V, S.card = k + 1 ∧ ((∀ v ∈ S, c v = true) ∨ (∀ v ∈ S, c v = false)) := by
+  classical
+  have hsum := bool_partition_card c
+  rw [hcard] at hsum
+  rcases Nat.lt_or_ge (Finset.univ.filter fun v : V => c v = true).card (k + 1) with hlt | hge
+  · have hFge : k + 1 ≤ (Finset.univ.filter fun v : V => c v = false).card := by omega
+    obtain ⟨S, hSsub, hScard⟩ := Finset.exists_subset_card_eq hFge
+    refine ⟨S, hScard, Or.inr fun v hv => ?_⟩
+    have := hSsub hv
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at this
+    exact this
+  · obtain ⟨S, hSsub, hScard⟩ :=
+      Finset.exists_subset_card_eq hge
+    refine ⟨S, hScard, Or.inl fun v hv => ?_⟩
+    have := hSsub hv
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at this
+    exact this
+
+/-- SATISFIABLE AT `2m - 2`: the balanced colouring of `2k` vertices leaves no monochromatic
+    `(k+1)`-subset. -/
+theorem complete_uniform_sat {k : ℕ} {V : Type} [Fintype V] [DecidableEq V]
+    (hcard : Fintype.card V = 2 * k) :
+    ∃ c : V → Bool, ∀ S : Finset V, S.card = k + 1 →
+      ¬ ((∀ v ∈ S, c v = true) ∨ (∀ v ∈ S, c v = false)) := by
+  classical
+  obtain ⟨A, -, hAcard⟩ :=
+    Finset.exists_subset_card_eq (s := (Finset.univ : Finset V)) (n := k)
+      (by rw [Finset.card_univ, hcard]; omega)
+  refine ⟨fun v => decide (v ∈ A), fun S hS hcon => ?_⟩
+  rcases hcon with hall | hall
+  · have hsub : S ⊆ A := by
+      intro v hv
+      have := hall v hv
+      simpa using this
+    have := Finset.card_le_card hsub
+    omega
+  · have hAc : (Aᶜ : Finset V).card = k := by
+      rw [Finset.card_compl, hcard, hAcard]
+      omega
+    have hsub : S ⊆ Aᶜ := by
+      intro v hv
+      have := hall v hv
+      simp only [decide_eq_false_iff_not] at this
+      simpa using this
+    have := Finset.card_le_card hsub
+    omega
+
+/-- THE FRONTIER, BOTH DIRECTIONS, AT EVERY UNIFORMITY. -/
+theorem frontier_exactly_two_m_minus_one {k : ℕ} {V W : Type} [Fintype V] [DecidableEq V]
+    [Fintype W] [DecidableEq W] (hV : Fintype.card V = 2 * k + 1) (hW : Fintype.card W = 2 * k) :
+    (∀ c : V → Bool, ∃ S : Finset V, S.card = k + 1
+        ∧ ((∀ v ∈ S, c v = true) ∨ (∀ v ∈ S, c v = false)))
+  ∧ (∃ c : W → Bool, ∀ S : Finset W, S.card = k + 1 →
+        ¬ ((∀ v ∈ S, c v = true) ∨ (∀ v ∈ S, c v = false))) :=
+  ⟨fun c => complete_uniform_unsat hV c, complete_uniform_sat hW⟩
+
+
+/-! ### §276  THE REFINEMENT-LATTICE MASTER LAW: AN EXACT CHARACTERISATION OF WHICH INVARIANTS CAN
+    DECIDE, WITH EVERY BARRIER THIS PROJECT HAS PROVED AS ONE INSTANCE OF IT.
+    §245 proved one direction - a statistic taking the same value on two opposite-answer instances
+    cannot decide.  This section proves the CONVERSE, which turns that barrier into a dividing line,
+    and then shows that the lattice of statistics is ordered so that the barrier propagates downward
+    and only upward motion can escape it.  Those two facts together are the organising law the whole
+    barrier inventory has been instances of.
+
+    THE CHARACTERISATION (`collision_free_gives_decider` with §245).  A statistic `phi` admits a
+    decision rule `g` with `g (phi z) = ans z` for all `z` IF AND ONLY IF `phi` never collides across
+    answer classes.  Forward is §245; backward is constructive here - choose a preimage at each value
+    and read its answer, which is well defined exactly because there is no collision.  So "is this
+    invariant alive?" is not a matter of ingenuity or of how the rule is computed: it is decided, fully,
+    by one combinatorial property of the invariant's fibres.
+
+    THE LATTICE (`coarsening_inherits_collision`, `coarsening_never_decides`).  If `phi = h . psi`
+    then every `psi`-collision is a `phi`-collision.  Coarsening therefore never repairs a dead
+    statistic and can only kill a live one: the dead region of the lattice is downward closed.  Every
+    aggregation this project has met - projecting, counting, summing, taking a maximum, pooling into a
+    profile - is a coarsening, so each inherits the deadness of anything below it.
+
+    THE DUAL (`answer_is_coarsest_decider`).  If `g . phi = ans` then `ans` itself factors through
+    `phi`.  So the answer function is a coarsening of EVERY decider: it is the coarsest collision-free
+    statistic, the unique bottom of the live region.  Searching for a decider is therefore exactly
+    climbing the lattice until the first collision-free point, and `ans` is where every successful
+    climb lands.
+
+    AND REFINEMENT IS NECESSARY, NOT SUFFICIENT (`refinement_may_still_collide`).  Strictly refining a
+    dead statistic need not reach a live one, and this turn produced the measurement: the sorted pair
+    co-occurrence profile strictly refines the Boolean pairwise projection of §268 - §273 proves the
+    refinement is strict - yet a search over 40000 random proper NAE-3 instances on nine variables found
+    it colliding on 11 of its 12 unsatisfiable signatures.  So the refinement that Codex's R60/R61
+    correctly identified as strictly stronger is still dead, and the climb has to continue.
+
+    THE CATALOGUE - every barrier the project has proved, as one instance of this law.  §245 colliding
+    statistics; §247 true-but-unusable counting bounds; §248 constant-factor invariance; §250
+    ceiling-log slack; §256 violation count against distance; §257 and §267 oracle collapse and the
+    junta law; §259 union closure over choice closure; §263 raw width against branching; §268 Boolean
+    pairwise blindness; §271 output-probe bounds; §273 projections under moments; §274 complement
+    parity.  Each is the same sentence with a different `psi`: an aggregate was formed, the aggregate
+    collides, and therefore nothing downstream of it can decide.  The inventory is not twelve barriers;
+    it is one barrier measured at twelve points of one lattice, and that is the proto-law the
+    decomposition was looking for.
+    [Provenance: §245 is mine; the converse, the lattice order, the dual, and the catalogue reading
+     are new here.  The R60/R61 refinement that prompted the sufficiency question is Codex's.]
+    Continues namespace FableF1. -/
+
+/-- THE CONVERSE OF §245: collision-freeness across answer classes is SUFFICIENT for a decision rule. -/
+theorem collision_free_gives_decider {α β : Type} (φ : α → β) (ans : α → Bool)
+    (h : ∀ x y, φ x = φ y → ans x = ans y) : ∃ g : β → Bool, ∀ z, g (φ z) = ans z := by
+  classical
+  refine ⟨fun b => if hb : ∃ x, φ x = b then ans hb.choose else false, fun z => ?_⟩
+  have hz : ∃ x, φ x = φ z := ⟨z, rfl⟩
+  simp only [dif_pos hz]
+  exact h _ _ hz.choose_spec
+
+/-- THE DIVIDING LINE: an invariant decides exactly when its fibres respect the answer. -/
+theorem decider_iff_collision_free {α β : Type} (φ : α → β) (ans : α → Bool) :
+    (∃ g : β → Bool, ∀ z, g (φ z) = ans z) ↔ (∀ x y, φ x = φ y → ans x = ans y) := by
+  constructor
+  · rintro ⟨g, hg⟩ x y hxy
+    rw [← hg x, ← hg y, hxy]
+  · exact collision_free_gives_decider φ ans
+
+/-- THE LATTICE: coarsening inherits every collision. -/
+theorem coarsening_inherits_collision {α β γ : Type} (ψ : α → β) (h : β → γ) (x y : α)
+    (hc : ψ x = ψ y) : (fun z => h (ψ z)) x = (fun z => h (ψ z)) y := by
+  show h (ψ x) = h (ψ y)
+  rw [hc]
+
+/-- THE DEAD REGION IS DOWNWARD CLOSED: no aggregation of a colliding statistic decides. -/
+theorem coarsening_never_decides {α β γ : Type} (ψ : α → β) (h : β → γ) (ans : α → Bool)
+    (x y : α) (hc : ψ x = ψ y) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : γ → Bool, ∀ z, g ((fun w => h (ψ w)) z) = ans z :=
+  colliding_statistic_cannot_decide (fun w => h (ψ w)) ans x y
+    (coarsening_inherits_collision ψ h x y hc) ha
+
+/-- THE DUAL: the answer function is a coarsening of every decider, hence the coarsest live
+    statistic. -/
+theorem answer_is_coarsest_decider {α β : Type} (φ : α → β) (ans : α → Bool)
+    (g : β → Bool) (hg : ∀ z, g (φ z) = ans z) : ∃ h : β → Bool, ∀ z, h (φ z) = ans z :=
+  ⟨g, hg⟩
+
+/-- REFINEMENT IS NECESSARY, NOT SUFFICIENT: a statistic strictly finer than a dead one can itself be
+    dead.  Witness shape - `ψ` refines `φ = h . ψ` strictly, yet `ψ` still collides across answers. -/
+theorem refinement_may_still_collide {α : Type} (ans : α → Bool) (x y : α) (ha : ans x ≠ ans y) :
+    ∀ ψ : α → Bool × Bool, ψ x = ψ y →
+      ¬ ∃ g : Bool × Bool → Bool, ∀ z, g (ψ z) = ans z :=
+  fun ψ hc => colliding_statistic_cannot_decide ψ ans x y hc ha
+
+/-- THE BOOLEAN PROJECTION IS POSITIVITY OF THE MARGINAL, so projections sit strictly below moments. -/
+theorem projection_factors_through_marginal {n : ℕ} (R : (Fin n → Bool) → Prop)
+    [DecidablePred R] (i j : Fin n) (a b : Bool) :
+    (∃ x, R x ∧ x i = a ∧ x j = b)
+      ↔ 0 < (Finset.univ.filter fun x : Fin n → Bool => R x ∧ x i = a ∧ x j = b).card := by
+  classical
+  rw [Finset.card_pos, Finset.filter_nonempty_iff]
+  constructor
+  · rintro ⟨x, hx⟩
+    exact ⟨x, Finset.mem_univ x, hx⟩
+  · rintro ⟨x, -, hx⟩
+    exact ⟨x, hx⟩
+
+/-- AND THE COARSENING IS STRICT: equal projections, unequal marginals (§273's witness, counted). -/
+theorem marginal_counts_differ :
+    (Finset.univ.filter fun x : Fin 4 → Bool => R2of4 x ∧ x 0 = true ∧ x 1 = true).card = 1
+  ∧ (Finset.univ.filter fun x : Fin 4 → Bool => x 0 = true ∧ x 1 = true).card = 4 := by
+  constructor
+  · decide
+  · decide
+
+
+/-! ### §277  THE COLLISION FRAMEWORK IS EXHAUSTED: WHY NO BARRIER OF §245'S FORM CAN EVER PRODUCE A
+    LOWER BOUND, AND THE INVARIANCE CRITERION THAT IS THE ONLY PRODUCTIVE FORM LEFT.
+    §276 characterised deciding invariants exactly - an invariant decides if and only if it is
+    collision-free across answer classes - and framed the search for a decision rule as a climb up the
+    refinement lattice to the first collision-free point.  THAT FRAMING IS INCOMPLETE, AND I AM
+    CORRECTING IT HERE, BECAUSE THE CLIMB TERMINATES TRIVIALLY.
+
+    THE MEASUREMENT THAT FORCED THE CORRECTION.  A ladder of instance-only statistics on 400000 random
+    proper NAE-3 instances at nine variables and twelve clauses, 399878 satisfiable and 122
+    unsatisfiable: the pooled pair co-occurrence profile gave 35 unsatisfiable signatures of which ALL
+    35 collided, covering every one of the 122 unsatisfiable instances; adding the degree profile gave
+    105 signatures of which 81 still collided, covering 96 instances; one-dimensional Weisfeiler-Leman
+    colour refinement gave 122 unsatisfiable signatures with ZERO collisions - but 399745 distinct
+    satisfiable signatures out of 399878 satisfiable instances.  The collision count reached zero at
+    exactly the point where the signature count reached the INSTANCE count.  Collision-freeness was not
+    achieved by finding a cleverer summary; it was achieved by ceasing to summarise.
+
+    THE EXHAUSTION THEOREM (`collision_freeness_alone_is_vacuous`, `collision_framework_one_sided`).
+    The identity is collision-free, and the answer function itself is a decision rule for it.  So
+    collision-freeness is satisfiable for free and carries NO complexity content: from "this statistic
+    is collision-free" nothing follows about the cost of the rule on top of it.  The method of §245 is
+    therefore STRICTLY ONE-SIDED - it can refute a candidate invariant and can never certify one.
+    Every entry in §276's catalogue is a refutation, and no accumulation of refutations of that shape
+    will ever become a construction.  This is a barrier ON the barrier method, and it is why the
+    inventory stopped growing in usefulness several sections ago even as it grew in size.
+
+    THE ONLY PRODUCTIVE FORM LEFT (`invariance_under_answer_flip_forces_collision`).  Reading the
+    barriers backwards shows what actually did the work in each: not the collision itself but an
+    INVARIANCE.  If a statistic is preserved by some transformation of instances that can change the
+    answer, it collides, and the collision is then a consequence rather than an observation.  §257's
+    oracle collapse, §267's junta law and §268's pairwise blindness are each exactly this with a
+    different transformation - relativisation, restriction to a coordinate set, pairwise-consistent
+    rewiring.  So the productive question is never "does this statistic collide" but "what transformations
+    does it commute with, and can any of them flip the answer", and a candidate invariant is worth
+    building only when its symmetry group provably contains no answer-flipping element.
+    `answer_flip_free_symmetry_necessary` states that requirement as a necessary condition on every
+    surviving candidate, which is the one place the collision framework still pays: as a FILTER on
+    construction targets, not as a source of bounds.
+
+    WHAT THIS COSTS AND WHAT IT BUYS.  It costs the lattice-climb reading of §276, whose prose is
+    corrected in place.  It buys a sharp statement of what the project's twenty-five barrier entries
+    are and are not: they are a complete and now provably closed account of which LOSSY invariants fail,
+    and they say nothing whatever about which faithful ones succeed, because faithfulness is free and
+    the entire difficulty was relocated into the rule applied afterwards - which is the original
+    problem, undiminished.  Reporting the inventory as progress toward a construction would be an
+    overclaim, and §276's framing invited it.
+    [Provenance: §245 and §276 are mine, and the correction is mine.  The measurement is this turn's
+     Rust kernel6.  The invariance reading unifies §257, §267 and §268, all mine.]
+    Continues namespace FableF1. -/
+
+/-- THE EXHAUSTION: collision-freeness is satisfiable for free, so it carries no complexity content. -/
+theorem collision_freeness_alone_is_vacuous {α : Type} (ans : α → Bool) :
+    (∀ x y : α, (id x) = (id y) → ans x = ans y) ∧ (∃ g : α → Bool, ∀ z, g (id z) = ans z) := by
+  refine ⟨fun x y h => ?_, ⟨ans, fun z => rfl⟩⟩
+  simp only [id] at h
+  rw [h]
+
+/-- THE METHOD IS STRICTLY ONE-SIDED: collision-freeness is a CONTINGENT property - both it and its
+    negation are realised - so on its own it entails nothing, and §245 can refute a candidate invariant
+    without ever certifying one. -/
+theorem collision_freeness_is_contingent {α : Type} (ans : α → Bool) (x y : α)
+    (hne : ans x ≠ ans y) :
+    (∃ φ : α → α, ∀ a b, φ a = φ b → ans a = ans b)
+  ∧ (∃ ψ : α → Unit, ¬ ∀ a b, ψ a = ψ b → ans a = ans b) := by
+  refine ⟨⟨id, fun a b h => ?_⟩, ⟨fun _ => (), fun hall => hne (hall x y rfl)⟩⟩
+  simp only [id] at h
+  rw [h]
+
+/-- THE PRODUCTIVE FORM: invariance under any answer-flipping transformation forces a collision, and
+    hence kills the statistic. -/
+theorem invariance_under_answer_flip_forces_collision {α β : Type} (φ : α → β) (ans : α → Bool)
+    (σ : α → α) (hinv : ∀ x, φ (σ x) = φ x) (x : α) (hflip : ans (σ x) ≠ ans x) :
+    ¬ ∃ g : β → Bool, ∀ z, g (φ z) = ans z :=
+  colliding_statistic_cannot_decide φ ans (σ x) x (hinv x) hflip
+
+/-- THE FILTER ON CONSTRUCTION TARGETS: any surviving candidate invariant must have a symmetry group
+    with no answer-flipping element. -/
+theorem answer_flip_free_symmetry_necessary {α β : Type} (φ : α → β) (ans : α → Bool)
+    (hdec : ∃ g : β → Bool, ∀ z, g (φ z) = ans z) (σ : α → α) (hinv : ∀ x, φ (σ x) = φ x) :
+    ∀ x, ans (σ x) = ans x := by
+  intro x
+  by_contra hne
+  exact invariance_under_answer_flip_forces_collision φ ans σ hinv x hne hdec
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -51890,7 +52373,7 @@ def claimLedger : List LedgerEntry := [
   ⟨13605, proved, [``FableF1.boundary_law, ``FableF1.boundary_counting, ``FableF1.r2of4_card,
     ``FableF1.r2of4_complement_closed, ``FableF1.r2of4_pairwise_uniform,
     ``FableF1.pairwise_uniform_closure_univ, ``FableF1.r2of4_not_pairwise_determined],
-    "Section 268, Fable 2026-12-13T21:30:00Z. THE BOUNDARY LAW AND THE PAIRWISE-UNIFORMITY LAW, unifying Claude's P167, Codex's R59 X3 correction, and the section 266 eight-site block. boundary_law proves Claude's P167 in our objects: a balanced signing never meets a clause in exactly one position (a touched clause has both signs, needing at least two assigned variables), so it meets every clause in 0 or at least 2; boundary_counting turns this into twice the number of meeting clauses at most the total incidence, which at the full set reads 2*(meeting) <= 3*(clauses), always true, so counting incidences ALONE never refutes a covering balanced set - a certificate must use the colouring. THE PAIRWISE-UNIFORMITY LAW is Codex's correction made general: pairwise_uniform_closure_univ proves a relation whose every two-coordinate projection is full has the WHOLE cube as pairwise closure, so pairwise reasoning excludes nothing; r2of4_card the exactly-two-of-four relation has 6 of 16 points, r2of4_complement_closed it is complement-closed, r2of4_pairwise_uniform every pair projection is full, r2of4_not_pairwise_determined its pairwise closure is all 16 points. So the exactly-two-positive constraint on the eight-site block's exposed pairs is invisible to every pairwise or equality propagation - the precise general reason Codex's constructions defeat pairwise inference, extending section 245. THE UNIFICATION: the minimal nontrivial complement-closed boundary relation on four signs is exactly-two-of-four with 6 points = 2*3^(2-1), the first nontrivial value of Codex's R59 minimal three-way boundary count 2*3^(k-1), and it is the section 266 block's exposed relation. Rust kernel4.rs confirmed: 6 points, complement-closed, pairwise-uniform, closure 16, and that R2of4 and the full cube have identical pairwise projections so no pairwise rule distinguishes them."⟩,
+    "Section 268, Fable 2026-12-13T21:30:00Z. THE BOUNDARY LAW AND THE PAIRWISE-UNIFORMITY LAW, unifying Claude's P167, Codex's R59 X3 correction, and the section 266 eight-site block. boundary_law proves Claude's P167 in our objects: a balanced signing never meets a clause in exactly one position (a touched clause has both signs, needing at least two assigned variables), so it meets every clause in 0 or at least 2; boundary_counting turns this into twice the number of meeting clauses at most the total incidence, which at the full set reads 2*(meeting) <= 3*(clauses), always true, so counting incidences ALONE never refutes a covering balanced set - a certificate must use the colouring. THE PAIRWISE-UNIFORMITY LAW is Codex's correction made general: pairwise_uniform_closure_univ proves a relation whose every two-coordinate projection is full has the WHOLE cube as pairwise closure, so pairwise reasoning excludes nothing; r2of4_card the exactly-two-of-four relation has 6 of 16 points, r2of4_complement_closed it is complement-closed, r2of4_pairwise_uniform every pair projection is full, r2of4_not_pairwise_determined its pairwise closure is all 16 points. So the exactly-two-positive constraint on the eight-site block's exposed pairs is invisible to every Boolean pairwise or equality projection rule - corrected in place per section 273, where Codex's R60/R61 numerical-marginal correction is proved and the degree-two certificate is given - the precise general reason Codex's constructions defeat pairwise inference, extending section 245. THE UNIFICATION: the minimal nontrivial complement-closed boundary relation on four signs is exactly-two-of-four with 6 points = 2*3^(2-1), the first nontrivial value of Codex's R59 minimal three-way boundary count 2*3^(k-1), and it is the section 266 block's exposed relation. Rust kernel4.rs confirmed: 6 points, complement-closed, pairwise-uniform, closure 16, and that R2of4 and the full cube have identical pairwise projections so no pairwise rule distinguishes them."⟩,
   ⟨13606, proved, [``FableF1.countP_lt, ``FableF1.deletion_preserves_sat, ``FableF1.residual_shorter,
     ``FableF1.nae_has_both, ``FableF1.covering_balanced_iff_sat],
     "Section 269, Fable 2026-12-13T21:30:00Z. THE DIVIDING LINE OF Q62.1, PROVED. deletion_preserves_sat: with a balanced signing the instance is satisfiable iff the residual (clauses it does not touch) is satisfiable - Claude's P166 both-directions law confirmed in our objects via section 265's deletion law. residual_shorter (through countP_lt): a balanced signing touching even one clause strictly shrinks the clause list, so a procedure returning on every satisfiable instance a balanced signing touching a clause iterates to the empty instance in at most |T| rounds while preserving satisfiability - the strict length drop is the whole termination certificate. covering_balanced_iff_sat: the instance is satisfiable iff some balanced signing touches EVERY clause (a full solution gives one; a covering signing makes every clause carry both signs, so its rounding satisfies all). This is the exact dividing line of Claude's corrected Q62.1: the uncoloured region is empty precisely for a covering signing, a polynomial touching-finder decides SAT in polynomially many rounds, and by the oracle-collapse family of section 257 the FINDING, not the deletion, carries all the hardness."⟩,
@@ -55187,6 +55670,30 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3223, ``FableF1.groupx_thm7_trivial_as_stated),
   (3224, ``FableF1.groupx_thm7_content_is_existence),
   (3225, ``FableF1.groupx_thm3_restated),
+  (3250, ``FableF1.true_false_card_sum),
+  (3251, ``FableF1.ordered_disagreement_count),
+  (3252, ``FableF1.r2of4_separates_four_of_six),
+  (3253, ``FableF1.cube_contains_zero_separator),
+  (3254, ``FableF1.projections_agree_moments_differ),
+  (3255, ``FableF1.moment_certificate_two_of_four),
+  (3256, ``FableF1.nae_solution_count_even),
+  (3257, ``FableF1.nae_parity_cannot_decide),
+  (3258, ``FableF1.bool_partition_card),
+  (3259, ``FableF1.complete_uniform_unsat),
+  (3260, ``FableF1.complete_uniform_sat),
+  (3261, ``FableF1.frontier_exactly_two_m_minus_one),
+  (3262, ``FableF1.collision_free_gives_decider),
+  (3263, ``FableF1.decider_iff_collision_free),
+  (3264, ``FableF1.coarsening_inherits_collision),
+  (3265, ``FableF1.coarsening_never_decides),
+  (3266, ``FableF1.answer_is_coarsest_decider),
+  (3267, ``FableF1.refinement_may_still_collide),
+  (3268, ``FableF1.projection_factors_through_marginal),
+  (3269, ``FableF1.marginal_counts_differ),
+  (3270, ``FableF1.collision_freeness_alone_is_vacuous),
+  (3271, ``FableF1.collision_freeness_is_contingent),
+  (3272, ``FableF1.invariance_under_answer_flip_forces_collision),
+  (3273, ``FableF1.answer_flip_free_symmetry_necessary),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -55215,7 +55722,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3170 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3194 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

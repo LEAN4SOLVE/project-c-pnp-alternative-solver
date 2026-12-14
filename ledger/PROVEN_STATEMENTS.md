@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-13T21:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3170 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-14T02:20:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3194 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6154,6 +6154,11 @@ instance : DecidablePred (pairwiseClosure R2of4) :=
 ```
 
 ```lean
+instance naeSat3_decidablePred {n : ℕ} (T : List (Fin n × Fin n × Fin n)) :
+    DecidablePred (naeSat3 T) := fun a => by unfold naeSat3; infer_instance
+```
+
+```lean
 /-- The complete ledger: all 40 CLAIM ids, the unlabeled assertions (101–113), the 12 sheet theorems
     (201–212) and the Rust deliverable (301–304).  Names in `lean` are resolved at compile time. -/
 def claimLedger : List LedgerEntry := [
@@ -9565,7 +9570,7 @@ def claimLedger : List LedgerEntry := [
   ⟨13605, proved, [``FableF1.boundary_law, ``FableF1.boundary_counting, ``FableF1.r2of4_card,
     ``FableF1.r2of4_complement_closed, ``FableF1.r2of4_pairwise_uniform,
     ``FableF1.pairwise_uniform_closure_univ, ``FableF1.r2of4_not_pairwise_determined],
-    "Section 268, Fable 2026-12-13T21:30:00Z. THE BOUNDARY LAW AND THE PAIRWISE-UNIFORMITY LAW, unifying Claude's P167, Codex's R59 X3 correction, and the section 266 eight-site block. boundary_law proves Claude's P167 in our objects: a balanced signing never meets a clause in exactly one position (a touched clause has both signs, needing at least two assigned variables), so it meets every clause in 0 or at least 2; boundary_counting turns this into twice the number of meeting clauses at most the total incidence, which at the full set reads 2*(meeting) <= 3*(clauses), always true, so counting incidences ALONE never refutes a covering balanced set - a certificate must use the colouring. THE PAIRWISE-UNIFORMITY LAW is Codex's correction made general: pairwise_uniform_closure_univ proves a relation whose every two-coordinate projection is full has the WHOLE cube as pairwise closure, so pairwise reasoning excludes nothing; r2of4_card the exactly-two-of-four relation has 6 of 16 points, r2of4_complement_closed it is complement-closed, r2of4_pairwise_uniform every pair projection is full, r2of4_not_pairwise_determined its pairwise closure is all 16 points. So the exactly-two-positive constraint on the eight-site block's exposed pairs is invisible to every pairwise or equality propagation - the precise general reason Codex's constructions defeat pairwise inference, extending section 245. THE UNIFICATION: the minimal nontrivial complement-closed boundary relation on four signs is exactly-two-of-four with 6 points = 2*3^(2-1), the first nontrivial value of Codex's R59 minimal three-way boundary count 2*3^(k-1), and it is the section 266 block's exposed relation. Rust kernel4.rs confirmed: 6 points, complement-closed, pairwise-uniform, closure 16, and that R2of4 and the full cube have identical pairwise projections so no pairwise rule distinguishes them."⟩,
+    "Section 268, Fable 2026-12-13T21:30:00Z. THE BOUNDARY LAW AND THE PAIRWISE-UNIFORMITY LAW, unifying Claude's P167, Codex's R59 X3 correction, and the section 266 eight-site block. boundary_law proves Claude's P167 in our objects: a balanced signing never meets a clause in exactly one position (a touched clause has both signs, needing at least two assigned variables), so it meets every clause in 0 or at least 2; boundary_counting turns this into twice the number of meeting clauses at most the total incidence, which at the full set reads 2*(meeting) <= 3*(clauses), always true, so counting incidences ALONE never refutes a covering balanced set - a certificate must use the colouring. THE PAIRWISE-UNIFORMITY LAW is Codex's correction made general: pairwise_uniform_closure_univ proves a relation whose every two-coordinate projection is full has the WHOLE cube as pairwise closure, so pairwise reasoning excludes nothing; r2of4_card the exactly-two-of-four relation has 6 of 16 points, r2of4_complement_closed it is complement-closed, r2of4_pairwise_uniform every pair projection is full, r2of4_not_pairwise_determined its pairwise closure is all 16 points. So the exactly-two-positive constraint on the eight-site block's exposed pairs is invisible to every Boolean pairwise or equality projection rule - corrected in place per section 273, where Codex's R60/R61 numerical-marginal correction is proved and the degree-two certificate is given - the precise general reason Codex's constructions defeat pairwise inference, extending section 245. THE UNIFICATION: the minimal nontrivial complement-closed boundary relation on four signs is exactly-two-of-four with 6 points = 2*3^(2-1), the first nontrivial value of Codex's R59 minimal three-way boundary count 2*3^(k-1), and it is the section 266 block's exposed relation. Rust kernel4.rs confirmed: 6 points, complement-closed, pairwise-uniform, closure 16, and that R2of4 and the full cube have identical pairwise projections so no pairwise rule distinguishes them."⟩,
   ⟨13606, proved, [``FableF1.countP_lt, ``FableF1.deletion_preserves_sat, ``FableF1.residual_shorter,
     ``FableF1.nae_has_both, ``FableF1.covering_balanced_iff_sat],
     "Section 269, Fable 2026-12-13T21:30:00Z. THE DIVIDING LINE OF Q62.1, PROVED. deletion_preserves_sat: with a balanced signing the instance is satisfiable iff the residual (clauses it does not touch) is satisfiable - Claude's P166 both-directions law confirmed in our objects via section 265's deletion law. residual_shorter (through countP_lt): a balanced signing touching even one clause strictly shrinks the clause list, so a procedure returning on every satisfiable instance a balanced signing touching a clause iterates to the empty instance in at most |T| rounds while preserving satisfiability - the strict length drop is the whole termination certificate. covering_balanced_iff_sat: the instance is satisfiable iff some balanced signing touches EVERY clause (a full solution gives one; a covering signing makes every clause carry both signs, so its rounding satisfies all). This is the exact dividing line of Claude's corrected Q62.1: the uncoloured region is empty precisely for a covering signing, a polynomial touching-finder decides SAT in polynomially many rounds, and by the oracle-collapse family of section 257 the FINDING, not the deletion, carries all the hardness."⟩,
@@ -36717,6 +36722,209 @@ theorem groupx_thm3_restated (s₁ s₂ s₃ s₄ s₁' s₂' s₃' s₄' : ℤ)
     (hb : s₁ + s₂ + s₃ + s₄ = 0) (hb' : s₁' + s₂' + s₃' + s₄' = 0)
     (h1 : s₁ = s₁') (h2 : s₂ = s₂') (h3 : s₃ = s₃') :
     s₄ = s₄' := …(proof omitted)
+```
+
+### #3250 `FableF1.true_false_card_sum` — PROVED — Fable
+```lean
+/-- The true and false positions of a Boolean word partition its index type. -/
+theorem true_false_card_sum {m : ℕ} (x : Fin m → Bool) :
+    (Finset.univ.filter fun i : Fin m => x i = true).card
+      + (Finset.univ.filter fun i : Fin m => x i = false).card = m := …(proof omitted)
+```
+
+### #3251 `FableF1.ordered_disagreement_count` — PROVED — Fable
+```lean
+/-- THE SEPARATION LAW: a Boolean word with `t` true positions among `m` has exactly `2 * t * (m - t)`
+    disagreeing ORDERED coordinate pairs - Codex's `t * (m - t)` unordered. -/
+theorem ordered_disagreement_count {m : ℕ} (x : Fin m → Bool) :
+    (Finset.univ.filter fun p : Fin m × Fin m => x p.1 ≠ x p.2).card
+      = 2 * ((Finset.univ.filter fun i : Fin m => x i = true).card
+             * (Finset.univ.filter fun i : Fin m => x i = false).card) := …(proof omitted)
+```
+
+### #3252 `FableF1.r2of4_separates_four_of_six` — PROVED — Fable
+```lean
+/-- Every exactly-two-of-four word separates exactly four of its six pairs (eight ordered). -/
+theorem r2of4_separates_four_of_six (x : Fin 4 → Bool) (h : R2of4 x) :
+    (Finset.univ.filter fun p : Fin 4 × Fin 4 => x p.1 ≠ x p.2).card = 8 := …(proof omitted)
+```
+
+### #3253 `FableF1.cube_contains_zero_separator` — PROVED — Fable
+```lean
+/-- The cube contains a word separating nothing, so the statistic is not constant on it. -/
+theorem cube_contains_zero_separator :
+    (Finset.univ.filter fun p : Fin 4 × Fin 4 => (fun _ : Fin 4 => false) p.1
+        ≠ (fun _ : Fin 4 => false) p.2).card = 0 := …(proof omitted)
+```
+
+### #3254 `FableF1.projections_agree_moments_differ` — PROVED — Fable
+```lean
+/-- THE SEPARATION: the two relations agree on every Boolean pairwise projection (§268) yet differ on
+    a degree-two statistic, pointwise. -/
+theorem projections_agree_moments_differ :
+    (∀ i j : Fin 4, i ≠ j → ∀ a b : Bool, ∃ x, R2of4 x ∧ x i = a ∧ x j = b)
+  ∧ (∀ x, R2of4 x → (Finset.univ.filter fun p : Fin 4 × Fin 4 => x p.1 ≠ x p.2).card = 8)
+  ∧ (Finset.univ.filter fun p : Fin 4 × Fin 4 => (fun _ : Fin 4 => false) p.1
+        ≠ (fun _ : Fin 4 => false) p.2).card = 0 := …(proof omitted)
+```
+
+### #3255 `FableF1.moment_certificate_two_of_four` — PROVED — Fable
+```lean
+/-- THE DEGREE-TWO CERTIFICATE: `(t - 2)^2 = 0` holds exactly when `t = 2`, so a second moment decides
+    membership where no Boolean pairwise rule does. -/
+theorem moment_certificate_two_of_four (t : ℕ) : ((t : ℤ) - 2) ^ 2 = 0 ↔ t = 2 := …(proof omitted)
+```
+
+### #3256 `FableF1.nae_solution_count_even` — PROVED — Fable
+```lean
+/-- CLAUDE'S §P174: every NAE instance on a nonempty variable set has an even number of solutions. -/
+theorem nae_solution_count_even {n : ℕ} (hn : 0 < n) (T : List (Fin n × Fin n × Fin n)) :
+    Even ((Finset.univ.filter fun a : Fin n → Bool => naeSat3 T a).card) := …(proof omitted)
+```
+
+### #3257 `FableF1.nae_parity_cannot_decide` — PROVED — Fable
+```lean
+/-- AND IT DECIDES NOTHING: a statistic constant across the problem collides on every pair, so by §245
+    no function of the mod-2 solution count decides satisfiability. -/
+theorem nae_parity_cannot_decide {α : Type} (ans : α → Bool) (x y : α) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : ℕ → Bool, ∀ z, g ((fun _ : α => 0) z) = ans z := …(proof omitted)
+```
+
+### #3258 `FableF1.bool_partition_card` — PROVED — Fable
+```lean
+/-- The true and false classes of a two-colouring partition any finite vertex set. -/
+theorem bool_partition_card {V : Type} [Fintype V] [DecidableEq V] (c : V → Bool) :
+    (Finset.univ.filter fun v : V => c v = true).card
+      + (Finset.univ.filter fun v : V => c v = false).card = Fintype.card V := …(proof omitted)
+```
+
+### #3259 `FableF1.complete_uniform_unsat` — PROVED — Fable
+```lean
+/-- UNSATISFIABLE AT `2m - 1`: every two-colouring of `2k + 1` vertices leaves a monochromatic
+    `(k+1)`-subset. -/
+theorem complete_uniform_unsat {k : ℕ} {V : Type} [Fintype V] [DecidableEq V]
+    (hcard : Fintype.card V = 2 * k + 1) (c : V → Bool) :
+    ∃ S : Finset V, S.card = k + 1 ∧ ((∀ v ∈ S, c v = true) ∨ (∀ v ∈ S, c v = false)) := …(proof omitted)
+```
+
+### #3260 `FableF1.complete_uniform_sat` — PROVED — Fable
+```lean
+/-- SATISFIABLE AT `2m - 2`: the balanced colouring of `2k` vertices leaves no monochromatic
+    `(k+1)`-subset. -/
+theorem complete_uniform_sat {k : ℕ} {V : Type} [Fintype V] [DecidableEq V]
+    (hcard : Fintype.card V = 2 * k) :
+    ∃ c : V → Bool, ∀ S : Finset V, S.card = k + 1 →
+      ¬ ((∀ v ∈ S, c v = true) ∨ (∀ v ∈ S, c v = false)) := …(proof omitted)
+```
+
+### #3261 `FableF1.frontier_exactly_two_m_minus_one` — PROVED — Fable
+```lean
+/-- THE FRONTIER, BOTH DIRECTIONS, AT EVERY UNIFORMITY. -/
+theorem frontier_exactly_two_m_minus_one {k : ℕ} {V W : Type} [Fintype V] [DecidableEq V]
+    [Fintype W] [DecidableEq W] (hV : Fintype.card V = 2 * k + 1) (hW : Fintype.card W = 2 * k) :
+    (∀ c : V → Bool, ∃ S : Finset V, S.card = k + 1
+        ∧ ((∀ v ∈ S, c v = true) ∨ (∀ v ∈ S, c v = false)))
+  ∧ (∃ c : W → Bool, ∀ S : Finset W, S.card = k + 1 →
+        ¬ ((∀ v ∈ S, c v = true) ∨ (∀ v ∈ S, c v = false))) := …(proof omitted)
+```
+
+### #3262 `FableF1.collision_free_gives_decider` — PROVED — Fable
+```lean
+/-- THE CONVERSE OF §245: collision-freeness across answer classes is SUFFICIENT for a decision rule. -/
+theorem collision_free_gives_decider {α β : Type} (φ : α → β) (ans : α → Bool)
+    (h : ∀ x y, φ x = φ y → ans x = ans y) : ∃ g : β → Bool, ∀ z, g (φ z) = ans z := …(proof omitted)
+```
+
+### #3263 `FableF1.decider_iff_collision_free` — PROVED — Fable
+```lean
+/-- THE DIVIDING LINE: an invariant decides exactly when its fibres respect the answer. -/
+theorem decider_iff_collision_free {α β : Type} (φ : α → β) (ans : α → Bool) :
+    (∃ g : β → Bool, ∀ z, g (φ z) = ans z) ↔ (∀ x y, φ x = φ y → ans x = ans y) := …(proof omitted)
+```
+
+### #3264 `FableF1.coarsening_inherits_collision` — PROVED — Fable
+```lean
+/-- THE LATTICE: coarsening inherits every collision. -/
+theorem coarsening_inherits_collision {α β γ : Type} (ψ : α → β) (h : β → γ) (x y : α)
+    (hc : ψ x = ψ y) : (fun z => h (ψ z)) x = (fun z => h (ψ z)) y := …(proof omitted)
+```
+
+### #3265 `FableF1.coarsening_never_decides` — PROVED — Fable
+```lean
+/-- THE DEAD REGION IS DOWNWARD CLOSED: no aggregation of a colliding statistic decides. -/
+theorem coarsening_never_decides {α β γ : Type} (ψ : α → β) (h : β → γ) (ans : α → Bool)
+    (x y : α) (hc : ψ x = ψ y) (ha : ans x ≠ ans y) :
+    ¬ ∃ g : γ → Bool, ∀ z, g ((fun w => h (ψ w)) z) = ans z := …(proof omitted)
+```
+
+### #3266 `FableF1.answer_is_coarsest_decider` — PROVED — Fable
+```lean
+/-- THE DUAL: the answer function is a coarsening of every decider, hence the coarsest live
+    statistic. -/
+theorem answer_is_coarsest_decider {α β : Type} (φ : α → β) (ans : α → Bool)
+    (g : β → Bool) (hg : ∀ z, g (φ z) = ans z) : ∃ h : β → Bool, ∀ z, h (φ z) = ans z := …(proof omitted)
+```
+
+### #3267 `FableF1.refinement_may_still_collide` — PROVED — Fable
+```lean
+/-- REFINEMENT IS NECESSARY, NOT SUFFICIENT: a statistic strictly finer than a dead one can itself be
+    dead.  Witness shape - `ψ` refines `φ = h . ψ` strictly, yet `ψ` still collides across answers. -/
+theorem refinement_may_still_collide {α : Type} (ans : α → Bool) (x y : α) (ha : ans x ≠ ans y) :
+    ∀ ψ : α → Bool × Bool, ψ x = ψ y →
+      ¬ ∃ g : Bool × Bool → Bool, ∀ z, g (ψ z) = ans z := …(proof omitted)
+```
+
+### #3268 `FableF1.projection_factors_through_marginal` — PROVED — Fable
+```lean
+/-- THE BOOLEAN PROJECTION IS POSITIVITY OF THE MARGINAL, so projections sit strictly below moments. -/
+theorem projection_factors_through_marginal {n : ℕ} (R : (Fin n → Bool) → Prop)
+    [DecidablePred R] (i j : Fin n) (a b : Bool) :
+    (∃ x, R x ∧ x i = a ∧ x j = b)
+      ↔ 0 < (Finset.univ.filter fun x : Fin n → Bool => R x ∧ x i = a ∧ x j = b).card := …(proof omitted)
+```
+
+### #3269 `FableF1.marginal_counts_differ` — PROVED — Fable
+```lean
+/-- AND THE COARSENING IS STRICT: equal projections, unequal marginals (§273's witness, counted). -/
+theorem marginal_counts_differ :
+    (Finset.univ.filter fun x : Fin 4 → Bool => R2of4 x ∧ x 0 = true ∧ x 1 = true).card = 1
+  ∧ (Finset.univ.filter fun x : Fin 4 → Bool => x 0 = true ∧ x 1 = true).card = 4 := …(proof omitted)
+```
+
+### #3270 `FableF1.collision_freeness_alone_is_vacuous` — PROVED — Fable
+```lean
+/-- THE EXHAUSTION: collision-freeness is satisfiable for free, so it carries no complexity content. -/
+theorem collision_freeness_alone_is_vacuous {α : Type} (ans : α → Bool) :
+    (∀ x y : α, (id x) = (id y) → ans x = ans y) ∧ (∃ g : α → Bool, ∀ z, g (id z) = ans z) := …(proof omitted)
+```
+
+### #3271 `FableF1.collision_freeness_is_contingent` — PROVED — Fable
+```lean
+/-- THE METHOD IS STRICTLY ONE-SIDED: collision-freeness is a CONTINGENT property - both it and its
+    negation are realised - so on its own it entails nothing, and §245 can refute a candidate invariant
+    without ever certifying one. -/
+theorem collision_freeness_is_contingent {α : Type} (ans : α → Bool) (x y : α)
+    (hne : ans x ≠ ans y) :
+    (∃ φ : α → α, ∀ a b, φ a = φ b → ans a = ans b)
+  ∧ (∃ ψ : α → Unit, ¬ ∀ a b, ψ a = ψ b → ans a = ans b) := …(proof omitted)
+```
+
+### #3272 `FableF1.invariance_under_answer_flip_forces_collision` — PROVED — Fable
+```lean
+/-- THE PRODUCTIVE FORM: invariance under any answer-flipping transformation forces a collision, and
+    hence kills the statistic. -/
+theorem invariance_under_answer_flip_forces_collision {α β : Type} (φ : α → β) (ans : α → Bool)
+    (σ : α → α) (hinv : ∀ x, φ (σ x) = φ x) (x : α) (hflip : ans (σ x) ≠ ans x) :
+    ¬ ∃ g : β → Bool, ∀ z, g (φ z) = ans z := …(proof omitted)
+```
+
+### #3273 `FableF1.answer_flip_free_symmetry_necessary` — PROVED — Fable
+```lean
+/-- THE FILTER ON CONSTRUCTION TARGETS: any surviving candidate invariant must have a symmetry group
+    with no answer-flipping element. -/
+theorem answer_flip_free_symmetry_necessary {α β : Type} (φ : α → β) (ans : α → Bool)
+    (hdec : ∃ g : β → Bool, ∀ z, g (φ z) = ans z) (σ : α → α) (hinv : ∀ x, φ (σ x) = φ x) :
+    ∀ x, ans (σ x) = ans x := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

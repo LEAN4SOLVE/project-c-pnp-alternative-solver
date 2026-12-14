@@ -1,0 +1,5 @@
+kernel6  n=9 m=12 samples=400000  SAT=399878 UNSAT=122
+  L1 pair co-occurrence profile  distinct SAT     814  UNSAT    35  COLLIDING UNSAT sigs    35  (unsat instances in a collision: 122)
+  L2 L1 + degree profile        distinct SAT   42381  UNSAT   105  COLLIDING UNSAT sigs    81  (unsat instances in a collision: 96)
+  L3 1-WL colour histogram      distinct SAT  399745  UNSAT   122  COLLIDING UNSAT sigs     0  (unsat instances in a collision: 0)
+  L4 L3 + colour-pair histogram  distinct SAT  399878  UNSAT   122  COLLIDING UNSAT sigs     0  (unsat instances in a collision: 0)
