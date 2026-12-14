@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-14T07:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3237 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-14T11:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3255 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6247,6 +6247,106 @@ def linRowK {n : ℕ} (k : ℕ) (c : Finset (Fin n)) (z : Finset (Fin n) → ZMo
 ```lean
 /-- The complete 4-uniform instance on seven points. -/
 def k74 : Finset (Finset (Fin 7)) := Finset.powersetCard 4 Finset.univ
+```
+
+```lean
+/-- Parity of all coordinates. -/
+def parityAll {n : ℕ} (x : Fin n → Bool) : Bool :=
+  decide ((Finset.univ.filter fun i => x i = true).card % 2 = 1)
+```
+
+```lean
+/-- A multilinear polynomial over GF(2), as its coefficient function on monomials. -/
+abbrev PCPoly (n : ℕ) := Finset (Fin n) → ZMod 2
+```
+
+```lean
+/-- Multiplication by the variable `x_v`, multilinear. -/
+def pmulv {n : ℕ} (v : Fin n) (p : PCPoly n) : PCPoly n :=
+  fun m => if v ∈ m then p m + p (m.erase v) else 0
+```
+
+```lean
+/-- Every monomial with nonzero coefficient has degree at most `D`. -/
+def PCDeg {n : ℕ} (D : ℕ) (p : PCPoly n) : Prop := ∀ m, p m ≠ 0 → m.card ≤ D
+```
+
+```lean
+instance {n : ℕ} (D : ℕ) (p : PCPoly n) : Decidable (PCDeg D p) := by
+  unfold PCDeg; infer_instance
+```
+
+```lean
+/-- Dynamic polynomial-calculus derivations of degree at most `D` from the axioms `Ax`. -/
+inductive PCDerives {n : ℕ} (D : ℕ) (Ax : List (PCPoly n)) : PCPoly n → Prop
+  | ax (p : PCPoly n) : p ∈ Ax → PCDerives D Ax p
+  | add (p q : PCPoly n) : PCDerives D Ax p → PCDerives D Ax q → PCDerives D Ax (p + q)
+  | mul (v : Fin n) (p : PCPoly n) : PCDerives D Ax p → PCDeg D (pmulv v p) →
+      PCDerives D Ax (pmulv v p)
+```
+
+```lean
+/-- The bit value of a Boolean in GF(2). -/
+def gbit (b : Bool) : ZMod 2 := if b then 1 else 0
+```
+
+```lean
+/-- Evaluation of a multilinear polynomial at an assignment. -/
+def peval {n : ℕ} (p : PCPoly n) (a : Fin n → Bool) : ZMod 2 :=
+  ∑ m : Finset (Fin n), p m * ∏ v ∈ m, gbit (a v)
+```
+
+```lean
+/-- The NAE-3 clause polynomial `1 + e1 + e2` on three named variables. -/
+def naePoly {n : ℕ} (a b c : Fin n) : PCPoly n :=
+  fun m => if m = ∅ ∨ m = {a} ∨ m = {b} ∨ m = {c} ∨ m = {a, b} ∨ m = {b, c} ∨ m = {a, c}
+    then 1 else 0
+```
+
+```lean
+/-- The ten clause polynomials of `K5(3)`. -/
+def k53 : List (PCPoly 5) :=
+  [naePoly 0 1 2, naePoly 0 1 3, naePoly 0 1 4, naePoly 0 2 3, naePoly 0 2 4,
+   naePoly 0 3 4, naePoly 1 2 3, naePoly 1 2 4, naePoly 1 3 4, naePoly 2 3 4]
+```
+
+```lean
+/-- The constant polynomial `1`. -/
+def pcOne {n : ℕ} : PCPoly n := fun m => if m = ∅ then 1 else 0
+```
+
+```lean
+/-- `K5(3)` in the clause-list format of §283. -/
+def k53T : Fin 10 → Fin 3 → Fin 5 :=
+  ![![0,1,2], ![0,1,3], ![0,1,4], ![0,2,3], ![0,2,4], ![0,3,4], ![1,2,3], ![1,2,4], ![1,3,4], ![2,3,4]]
+```
+
+```lean
+def twoFanoId : Fin 14 → Fin 3 → Fin 14 :=
+  ![![0,1,2], ![0,3,4], ![0,5,6], ![1,3,5], ![1,4,6], ![2,3,6], ![2,4,5],
+    ![7,8,9], ![7,10,11], ![7,12,13], ![8,10,12], ![8,11,13], ![9,10,13], ![9,11,12]]
+```
+
+```lean
+def twoFanoTw : Fin 14 → Fin 3 → Fin 14 :=
+  ![![0,1,9], ![0,3,4], ![0,5,6], ![1,3,5], ![1,4,6], ![2,3,6], ![2,4,5],
+    ![7,8,2], ![7,10,11], ![7,12,13], ![8,10,12], ![8,11,13], ![9,10,13], ![9,11,12]]
+```
+
+```lean
+/-- No pair of variables lies in two clauses, or twice in one. -/
+def PairLinear {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Prop :=
+  ∀ t t' : Fin k, ∀ p p' : Fin 3, posKey T t p = posKey T t' p' → t = t' ∧ p = p'
+```
+
+```lean
+instance {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Decidable (PairLinear T) := by
+  unfold PairLinear; infer_instance
+```
+
+```lean
+/-- Not-all-equal on a list of values. -/
+def naeL (l : List Bool) : Prop := ∃ b ∈ l, ∃ c ∈ l, b ≠ c
 ```
 
 ```lean
@@ -37077,8 +37177,9 @@ theorem nonconstant_observable_always_exists {α : Type} (ans : α → Bool) (x 
 
 ### #3281 `FableF1.clean_negative_requires_cost_model` — PROVED — Fable
 ```lean
-/-- SO THE HOPED-FOR CLEAN NEGATIVE IS FALSE AS STATED: there is no problem for which every quantity is
-    constant across the split, so "no separating quantity exists" can never be proved. -/
+/-- No problem has every quantity constant across the split, so "no separating quantity exists, AT ANY
+    COST" can never be proved.  [Scope corrected per §286: this says nothing against "no CHEAP separating
+    quantity exists", which can be true and provable.] -/
 theorem clean_negative_requires_cost_model {α : Type} (ans : α → Bool) (x y : α)
     (hne : ans x ≠ ans y) : ¬ (∀ φ : α → Bool, φ x = φ y) := …(proof omitted)
 ```
@@ -37334,6 +37435,119 @@ theorem k74_linearization_refuted :
     monochromatic four-set, which is a clause of `k74`. -/
 theorem k74_unsat (col : Fin 7 → Bool) :
     ∃ S : Finset (Fin 7), S ∈ k74 ∧ ((∀ v ∈ S, col v = true) ∨ (∀ v ∈ S, col v = false)) := …(proof omitted)
+```
+
+### #3317 `FableF1.parity_not_small_junta` — PROVED — Fable
+```lean
+/-- No function reading fewer than `n` coordinates computes parity. -/
+theorem parity_not_small_junta {n : ℕ} (D : Finset (Fin n)) (hD : D.card < n) :
+    ¬ DependsOnly (parityAll (n := n)) D := …(proof omitted)
+```
+
+### #3318 `FableF1.cheap_separator_can_fail_to_exist` — PROVED — Fable
+```lean
+/-- THE CORRECTED META-LAW: a separator exists, yet no `(n-1)`-junta separates.  "No cheap separator"
+    can be true. -/
+theorem cheap_separator_can_fail_to_exist {n : ℕ} (hn : 1 ≤ n) :
+    (∃ φ : (Fin n → Bool) → Bool, ∀ x, φ x = parityAll x)
+  ∧ ¬ ∃ φ : (Fin n → Bool) → Bool, IsJunta φ (n - 1) ∧ ∀ x, φ x = parityAll x := …(proof omitted)
+```
+
+### #3319 `FableF1.peval_add` — PROVED — Fable
+```lean
+theorem peval_add {n : ℕ} (p q : PCPoly n) (a : Fin n → Bool) :
+    peval (p + q) a = peval p a + peval q a := …(proof omitted)
+```
+
+### #3320 `FableF1.gbit_mul_self` — PROVED — Fable
+```lean
+theorem gbit_mul_self (b : Bool) : gbit b * gbit b = gbit b := …(proof omitted)
+```
+
+### #3321 `FableF1.peval_pmulv` — PROVED — Fable
+```lean
+theorem peval_pmulv {n : ℕ} (v : Fin n) (p : PCPoly n) (a : Fin n → Bool) :
+    peval (pmulv v p) a = gbit (a v) * peval p a := …(proof omitted)
+```
+
+### #3322 `FableF1.pc_sound` — PROVED — Fable
+```lean
+/-- SOUNDNESS: every derived polynomial vanishes wherever all axioms vanish. -/
+theorem pc_sound {n : ℕ} (D : ℕ) (Ax : List (PCPoly n)) (a : Fin n → Bool)
+    (hax : ∀ p ∈ Ax, peval p a = 0) {p : PCPoly n} (hp : PCDerives D Ax p) : peval p a = 0 := …(proof omitted)
+```
+
+### #3323 `FableF1.k53_refutation` — PROVED — Fable
+```lean
+/-- THE CERTIFICATE: a dynamic degree-2 refutation of `K5(3)`. -/
+theorem k53_refutation : PCDerives 2 k53 pcOne := …(proof omitted)
+```
+
+### #3324 `FableF1.naePoly_eval_zero` — PROVED — Fable
+```lean
+/-- The clause polynomial vanishes exactly on not-all-equal triples. -/
+theorem naePoly_eval_zero (a : Fin 5 → Bool) (i j k : Fin 5) (hij : i ≠ j) (hjk : j ≠ k)
+    (hik : i ≠ k) (h : ¬ (a i = a j ∧ a j = a k)) : peval (naePoly i j k) a = 0 := …(proof omitted)
+```
+
+### #3325 `FableF1.k53_unsat_by_pc` — PROVED — Fable
+```lean
+/-- UNSATISFIABILITY THROUGH SOUNDNESS: no 2-colouring of five points is not-all-equal on all ten
+    triples. -/
+theorem k53_unsat_by_pc (a : Fin 5 → Bool) :
+    ¬ ∀ i j k : Fin 5, i < j → j < k → ¬ (a i = a j ∧ a j = a k) := …(proof omitted)
+```
+
+### #3326 `FableF1.static_dynamic_separation_at_two` — PROVED — Fable
+```lean
+/-- THE SEPARATION AT DEGREE TWO: static linearization is consistent, dynamic calculus refutes. -/
+theorem static_dynamic_separation_at_two : LinConsistent k53T ∧ PCDerives 2 k53 pcOne := …(proof omitted)
+```
+
+### #3327 `FableF1.twoFanoId_restricts` — PROVED — Fable
+```lean
+theorem twoFanoId_restricts : ∀ t : Fin 7, ∀ i : Fin 3,
+    twoFanoId (Fin.castLE (by norm_num) t) i = Fin.castLE (by norm_num) (fano t i) := …(proof omitted)
+```
+
+### #3328 `FableF1.twoFanoId_unsat` — PROVED — Fable
+```lean
+theorem twoFanoId_unsat : ¬ ∃ a, Sol twoFanoId a := …(proof omitted)
+```
+
+### #3329 `FableF1.twoFanoTw_sat` — PROVED — Fable
+```lean
+theorem twoFanoTw_sat : ∃ a, Sol twoFanoTw a := …(proof omitted)
+```
+
+### #3330 `FableF1.twoFano_both_linear` — PROVED — Fable
+```lean
+theorem twoFano_both_linear : PairLinear twoFanoId ∧ PairLinear twoFanoTw := …(proof omitted)
+```
+
+### #3331 `FableF1.twoFano_both_regular` — PROVED — Fable
+```lean
+theorem twoFano_both_regular : (∀ v, occDeg twoFanoId v = 3) ∧ (∀ v, occDeg twoFanoTw v = 3) := …(proof omitted)
+```
+
+### #3332 `FableF1.twoFano_collision` — PROVED — Fable
+```lean
+/-- THE COLLISION: linear, 3-regular, opposite answers. -/
+theorem twoFano_collision :
+    (¬ ∃ a, Sol twoFanoId a) ∧ (∃ a, Sol twoFanoTw a) ∧ PairLinear twoFanoId ∧ PairLinear twoFanoTw
+      ∧ ∀ v, occDeg twoFanoId v = occDeg twoFanoTw v := …(proof omitted)
+```
+
+### #3333 `FableF1.naeL_cons_iff` — PROVED — Fable
+```lean
+theorem naeL_cons_iff (x : Bool) (l : List Bool) : naeL (x :: l) ↔ ∃ b ∈ l, b ≠ x := …(proof omitted)
+```
+
+### #3334 `FableF1.nae_elimination_law` — PROVED — Fable
+```lean
+/-- THE ELIMINATION LAW, every degree `d`, every clause length. -/
+theorem nae_elimination_law {d : ℕ} (A : Fin d → List Bool) (hne : ∀ i, A i ≠ []) :
+    (∃ x : Bool, ∀ i, naeL (x :: A i)) ↔ ∀ i j, i ≠ j → naeL (A i ++ (A j).map not) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

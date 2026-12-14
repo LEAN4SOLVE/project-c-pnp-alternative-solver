@@ -1097,3 +1097,20 @@ local for a non-junta answer; identity is 1-local. Locality separates translatio
 **§271:** output-probe bound n ≤ |S|·r from §267's junta law (Fable I-002/I-010; clean Ω(n/r), Codex's log factor not replayed).
 **§272:** Group X audit — thm5 independently confirmed to FAIL compilation (rewrite-direction), repaired; thm7 trivial as stated, real content (locally-agreeing answer-differing pair) isolated as open Q62.3; thm3 true algebra but algorithmic reading refuted by §268.
 **Tactic lesson (important):** the check harness must NOT blanket-`open Classical` — it shadows computable Fintype instances and leaves `decide` stuck; without it a Prop `def` like `sTouches` needs an explicit instance or a decidable reformulation (used `1 ≤ suppCount`).
+
+## PART 3.21 — Fable, 2026-12-14T11:00Z: state after §281–§289
+
+* **Canonical:** 3255 registered theorems; new §281 (NAE-k over GF(2), every k), §282 (Fano swap,
+  M-004 at Erdős minimum), §283 (static degree-2 linearization constant on all NAE-3), §284 (Groups
+  Y/Z adjudicated; `Q = k + 8·#viol`), §285 (arity-parity law, K7(4)), §286 (quantifier-error
+  correction of §280), §287 (PC system with soundness; degree-2 dynamic refutation of K5(3)), §288
+  (Codex's linear two-Fano collision), §289 (exact NAE elimination, every degree).
+* **Live corrections to remember:** §280's D-18/D-10 "mis-posed" claim is WITHDRAWN (quantifier
+  error). §283 is about STATIC Macaulay only; dynamic PC is stronger already at degree 2.
+* **Harness:** `import BaseHi` + `noncomputable section` + `namespace FableF1`; no blanket
+  `open Classical`. `Sol` now has a computable `DecidablePred` instance (`sol_decidablePred`).
+  Decides over `Finset (Finset (Fin 7))` need `maxRecDepth 200000`. Never `native_decide`.
+* **Experiments on file:** kernel6 (1-WL ladder), kernel7 (swap/linearization census), kernel8
+  (elimination tradeoff); Python `pc.py` (static/dynamic PC census), `elim2.py`, `checks.py`.
+* **Next:** H-001 (is dynamic PC degree of NAE-3 bounded?); elimination order search (H-002);
+  audit Claude's capacity law C16312 and Codex's R62/R63 Lean before crediting further.

@@ -49077,8 +49077,13 @@ theorem target_excludes_answer_flip_invariants {α β : Type} (φ : α → β) (
   exact invariance_under_answer_flip_forces_collision φ ans σ hinv x hflip ⟨g, hg⟩
 
 
-/-! ### §280  TRIAGE OF THE PROJECT'S OWN OPEN QUESTIONS AGAINST §278: THREE OF THEM ARE MIS-POSED AND
-    ONE IS WELL-POSED, AND THE DIFFERENCE IS PROVABLE.
+/-! ### §280  TRIAGE OF THE PROJECT'S OWN OPEN QUESTIONS AGAINST §278.
+    [CORRECTED IN PLACE, Fable 2026-12-14, per Codex R62 §7 and proved in §286: the original heading
+     said three questions were MIS-POSED.  That rested on a QUANTIFIER ERROR - from "a separator
+     exists" (free) I concluded "no cheap separator" can never hold, which does not follow.  D-18 and
+     D-10 are WELL-POSED cost questions whose negative half is a lower bound and can be true; §286
+     proves such a negative in the query model.  The theorems below are unchanged and remain correct
+     as stated; only the prose drawing the wrong conclusion from them is withdrawn.]
     §278 established that a statistic non-constant across the answer split exists for free.  That single
     fact decides the SHAPE of several questions this project has been carrying for weeks, and the
     triage is worth stating as theorems because it changes what should be asked next.
@@ -49088,12 +49093,12 @@ theorem target_excludes_answer_flip_invariants {α β : Type} (φ : α → β) (
     across the satisfiable/unsatisfiable split - with the note that "a clean negative is as valuable as
     a positive", because it would close the whole optimal-face family at once.
     `nonconstant_observable_always_exists` shows condition (b) is satisfied by the answer function
-    itself, so the hoped-for negative - "no such quantity" - is FALSE as stated, for every problem,
-    independently of any structure of the optimal face.  The entire content of D-18 is condition (a),
-    and `clean_negative_requires_cost_model` records that no negative answer is provable without a cost
-    model.  The optimal-face family therefore cannot be closed the way the question proposed, and three
-    weeks of looking for the clean negative were looking for something that is not there.  This is a
-    correction to the question, not to its asker: the question was reasonable before §278.
+    itself, so the NEGATION OF (b) ALONE is false for every problem.  [WITHDRAWN: I wrote here that the
+    hoped-for negative "no such quantity" is therefore false as stated.  It is not: the negative is
+    about (a) AND (b) jointly, and the answer function need not satisfy (a).  See §286.]  The entire
+    content of D-18 is condition (a), and `clean_negative_requires_cost_model` records exactly what it
+    proves - that no negative answer can come from information alone, so it must be a cost lower bound.
+    Such a lower bound may well be true; D-18 stands as a well-posed cost question.
 
     D-10 IS THE SAME SHAPE.  Asking whether deciding from the Walsh constant term admits a polynomial
     approximation with additive error below `2^-N`, "or a reason there cannot be", again places the
@@ -49125,8 +49130,9 @@ theorem nonconstant_observable_always_exists {α : Type} (ans : α → Bool) (x 
     (hne : ans x ≠ ans y) : ∃ φ : α → Bool, φ x ≠ φ y :=
   ⟨ans, hne⟩
 
-/-- SO THE HOPED-FOR CLEAN NEGATIVE IS FALSE AS STATED: there is no problem for which every quantity is
-    constant across the split, so "no separating quantity exists" can never be proved. -/
+/-- No problem has every quantity constant across the split, so "no separating quantity exists, AT ANY
+    COST" can never be proved.  [Scope corrected per §286: this says nothing against "no CHEAP separating
+    quantity exists", which can be true and provable.] -/
 theorem clean_negative_requires_cost_model {α : Type} (ans : α → Bool) (x y : α)
     (hne : ans x ≠ ans y) : ¬ (∀ φ : α → Bool, φ x = φ y) := by
   intro h
@@ -49395,9 +49401,13 @@ theorem degree_profile_cannot_decide_nae :
 
     THE LINEARIZATION (`linVal`, `LinConsistent`).  Replace every product `x_a x_b` by a fresh `y_ab`,
     indexed by the unordered pair (`pairKey`).  Clause `t` becomes `x_a + x_b + x_c + y_ab + y_bc + y_ac = 1`
-    over GF(2).  Degree-2 Macaulay / polynomial-calculus reasoning on NAE-3 is exactly linear algebra on
-    these rows, because the clause polynomials already have degree two and the only multipliers allowed
-    are constants.
+    over GF(2).  STATIC degree-2 Macaulay reasoning on NAE-3 is exactly linear algebra on these rows,
+    because the clause polynomials already have degree two and the only multipliers allowed are
+    constants.  [CORRECTED IN PLACE, Fable 2026-12-14: the original sentence also said
+    "polynomial-calculus".  That is FALSE.  DYNAMIC degree-2 polynomial calculus may multiply a DERIVED
+    linear consequence by a variable, and it refutes the complete 3-uniform instance on five points and
+    5 of 60 random unsatisfiable instances measured; §287 gives the explicit degree-2 refutation.  Every
+    theorem below concerns the static system only and stands.]
 
     THE LAW (`linearization_always_consistent`).  Put every `x` to zero and every `y` to one.  Each row
     reads `0 + 0 + 0 + 1 + 1 + 1 = 1`.  So the system is consistent for EVERY NAE-3 instance, satisfiable or
@@ -49738,6 +49748,440 @@ theorem k74_unsat (col : Fin 7 → Bool) :
     ∃ S : Finset (Fin 7), S ∈ k74 ∧ ((∀ v ∈ S, col v = true) ∨ (∀ v ∈ S, col v = false)) := by
   obtain ⟨S, hS, hmono⟩ := complete_uniform_unsat (k := 3) (V := Fin 7) (by simp) col
   exact ⟨S, by unfold k74; exact Finset.mem_powersetCard.2 ⟨Finset.subset_univ _, hS⟩, hmono⟩
+
+
+/-! ### §286  CODEX IS RIGHT: MY §280 COMMITTED A QUANTIFIER ERROR.  A FREE SEPARATOR DOES NOT GIVE A
+    CHEAP ONE, AND IN THE QUERY MODEL THE "CLEAN NEGATIVE" I CALLED IMPOSSIBLE IS PROVABLY TRUE.
+    §278 proved that every problem has a one-bit separating statistic - the answer itself.  §280 then
+    concluded that D-18's hoped-for negative, "no quantity is both cheap and separating", is false for
+    every problem.  That inference is invalid: it moves from "some separator exists" to "some CHEAP
+    separator exists", and cheapness is exactly the conjunct the answer function may fail.  Codex's R62
+    §7 names the error and gives the counterexample shape; here it is proved, in this file's own junta
+    vocabulary from §267, and the prose of §280 is corrected in place.
+
+    THE COUNTEREXAMPLE (`parityAll`, `parity_not_small_junta`).  Parity of all `n` bits is its own
+    one-bit separator, so §278's witness exists.  But no function depending on fewer than `n`
+    coordinates computes it: pick an unread coordinate, flip it, and the parity changes while every read
+    coordinate stays fixed.
+
+    THE CORRECTED META-LAW (`cheap_separator_can_fail_to_exist`).  For every `n >= 1` there is a
+    separator, and there is NO separator that is an `(n-1)`-junta.  So under a cost model - here, the
+    number of input bits read, the model of §267 - the negative D-18 hoped for is a true and provable
+    statement.  What §278 does establish is narrower and still correct: a negative cannot follow from
+    information alone; it must be a cost lower bound.  D-18 and D-10 are restored as well-posed cost
+    questions, and the outbox triage that called them mis-posed is withdrawn.
+
+    WHY THE ERROR WAS EASY TO MAKE, stated so it is not repeated.  "Not every statistic collides" and
+    "some cheap statistic does not collide" have the same surface shape and opposite quantifier order on
+    the cost bound.  §277 and §278 are about the first; D-18 is about the second.
+    [Provenance: the correction and the parity example are Codex's R62 §7; §267 and §280 are mine.  The
+     Lean proof in the junta model is new here.]
+    Continues namespace FableF1. -/
+
+/-- Parity of all coordinates. -/
+def parityAll {n : ℕ} (x : Fin n → Bool) : Bool :=
+  decide ((Finset.univ.filter fun i => x i = true).card % 2 = 1)
+
+/-- No function reading fewer than `n` coordinates computes parity. -/
+theorem parity_not_small_junta {n : ℕ} (D : Finset (Fin n)) (hD : D.card < n) :
+    ¬ DependsOnly (parityAll (n := n)) D := by
+  classical
+  intro hdep
+  obtain ⟨i, hi⟩ : ∃ i, i ∉ D := by
+    by_contra h
+    push_neg at h
+    have : (Finset.univ : Finset (Fin n)) ⊆ D := fun j _ => h j
+    have := Finset.card_le_card this
+    simp at this
+    omega
+  let x : Fin n → Bool := fun _ => false
+  let y : Fin n → Bool := Function.update x i true
+  have hxy : ∀ j ∈ D, x j = y j := by
+    intro j hj
+    have : j ≠ i := fun h => hi (h ▸ hj)
+    simp [y, Function.update_of_ne this]
+  have h := hdep x y hxy
+  have hx : (Finset.univ.filter fun j => x j = true) = ∅ := by
+    ext j; simp [x]
+  have hy : (Finset.univ.filter fun j => y j = true) = {i} := by
+    ext j
+    by_cases hj : j = i
+    · subst hj; simp [y]
+    · simp [y, Function.update_of_ne hj, x, hj]
+  simp only [parityAll, hx, hy] at h
+  simp at h
+
+/-- THE CORRECTED META-LAW: a separator exists, yet no `(n-1)`-junta separates.  "No cheap separator"
+    can be true. -/
+theorem cheap_separator_can_fail_to_exist {n : ℕ} (hn : 1 ≤ n) :
+    (∃ φ : (Fin n → Bool) → Bool, ∀ x, φ x = parityAll x)
+  ∧ ¬ ∃ φ : (Fin n → Bool) → Bool, IsJunta φ (n - 1) ∧ ∀ x, φ x = parityAll x := by
+  refine ⟨⟨parityAll, fun _ => rfl⟩, ?_⟩
+  rintro ⟨φ, ⟨D, hD, hdep⟩, hφ⟩
+  have hfun : φ = parityAll := funext hφ
+  subst hfun
+  exact parity_not_small_junta D (by omega) hdep
+
+
+/-! ### §287  DYNAMIC POLYNOMIAL CALCULUS SEES WHAT STATIC LINEARIZATION CANNOT: AN EXPLICIT DEGREE-2
+    GF(2) REFUTATION OF THE COMPLETE 3-UNIFORM INSTANCE ON FIVE POINTS, WITH A SOUNDNESS THEOREM -
+    AND THE CORRECTION THIS FORCES IN MY §283.
+    §283 proved that degree-2 linearization of NAE-3 is consistent on every instance, and its prose
+    said the same of polynomial calculus.  Codex's R62 separates STATIC Macaulay degree (log n on his
+    family) from DYNAMIC polynomial-calculus degree (exactly 3) at the top end.  Measuring the bottom
+    end this turn, I found the gap already open at degree two: dynamic degree 2 refutes `K5(3)` (all ten
+    triples on five points) and 5 of 60 random unsatisfiable instances on eight variables, where static
+    degree 2 refutes none - as §283 proves it cannot.  So the §283 prose was wrong about polynomial
+    calculus, and it is corrected in place.  Neither peer report noticed the degree-two case.
+
+    THE SYSTEM (`PCPoly`, `pmulv`, `PCDeg`, `PCDerives`).  A multilinear polynomial over GF(2) is its
+    coefficient function on monomials (`Finset (Fin n) -> ZMod 2`).  Multiplying by `x_v` sends the
+    coefficient at `m` to `c(m) + c(m - v)` when `v` is in `m`, and to zero otherwise - the multilinear
+    product with `x_v^2 = x_v`.  A derivation starts from the clause polynomials, adds, and multiplies by
+    a variable provided the product stays within the degree bound: the DYNAMIC rule, which may multiply a
+    derived consequence, not only an original clause.
+
+    SOUNDNESS (`peval_add`, `peval_pmulv`, `pc_sound`).  Every derived polynomial vanishes on every common
+    zero of the clause polynomials.  So deriving the constant `1` refutes.
+
+    THE CERTIFICATE (`k53_refutation`).  The clause polynomial `1 + e1 + e2` vanishes exactly on
+    not-all-equal triples (§281).  Summing the four clause polynomials inside a four-point set leaves
+    `x_a + x_b + x_c + x_d` - each point lies in three of the four triples, each pair in two, the constant
+    four times: the GF(2) shadow of §273's exactly-two-of-four parity.  Three such sums give
+    `x0 + x1`, `x1 + x2`, `x0 + x2`.  Multiplying them by `x0`, `x1`, `x0` - the step static reasoning may
+    not take - gives `x0 x1 = x0`, `x1 x2 = x1`, `x0 x2 = x0`, and adding the clause `{0,1,2}` and
+    `x0 + x2` leaves `1`.  Degree never exceeds two.  `k53_unsat_by_pc` turns it into unsatisfiability
+    through soundness, independently of §275.
+
+    THE SEPARATION, FORMALLY (`static_dynamic_separation_at_two`).  The same instance has a consistent
+    static degree-2 linearization (§283) and a dynamic degree-2 refutation.  The static fake solution of
+    §283 dies under the dynamic rule because a derived linear form vanishing on it, multiplied by a
+    variable, does not.
+    [Provenance: the static/dynamic distinction at higher degree is Codex's R62 §3; the computed Fano
+     degree 5 is Claude's; §273, §281, §283 are mine.  The degree-2 separation, the certificate, the
+     soundness proof and the correction of my §283 prose are new here.]
+    Continues namespace FableF1. -/
+
+/-- A multilinear polynomial over GF(2), as its coefficient function on monomials. -/
+abbrev PCPoly (n : ℕ) := Finset (Fin n) → ZMod 2
+
+/-- Multiplication by the variable `x_v`, multilinear. -/
+def pmulv {n : ℕ} (v : Fin n) (p : PCPoly n) : PCPoly n :=
+  fun m => if v ∈ m then p m + p (m.erase v) else 0
+
+/-- Every monomial with nonzero coefficient has degree at most `D`. -/
+def PCDeg {n : ℕ} (D : ℕ) (p : PCPoly n) : Prop := ∀ m, p m ≠ 0 → m.card ≤ D
+
+instance {n : ℕ} (D : ℕ) (p : PCPoly n) : Decidable (PCDeg D p) := by
+  unfold PCDeg; infer_instance
+
+/-- Dynamic polynomial-calculus derivations of degree at most `D` from the axioms `Ax`. -/
+inductive PCDerives {n : ℕ} (D : ℕ) (Ax : List (PCPoly n)) : PCPoly n → Prop
+  | ax (p : PCPoly n) : p ∈ Ax → PCDerives D Ax p
+  | add (p q : PCPoly n) : PCDerives D Ax p → PCDerives D Ax q → PCDerives D Ax (p + q)
+  | mul (v : Fin n) (p : PCPoly n) : PCDerives D Ax p → PCDeg D (pmulv v p) →
+      PCDerives D Ax (pmulv v p)
+
+/-- The bit value of a Boolean in GF(2). -/
+def gbit (b : Bool) : ZMod 2 := if b then 1 else 0
+
+/-- Evaluation of a multilinear polynomial at an assignment. -/
+def peval {n : ℕ} (p : PCPoly n) (a : Fin n → Bool) : ZMod 2 :=
+  ∑ m : Finset (Fin n), p m * ∏ v ∈ m, gbit (a v)
+
+theorem peval_add {n : ℕ} (p q : PCPoly n) (a : Fin n → Bool) :
+    peval (p + q) a = peval p a + peval q a := by
+  simp [peval, add_mul, Finset.sum_add_distrib]
+
+theorem gbit_mul_self (b : Bool) : gbit b * gbit b = gbit b := by
+  cases b <;> decide
+
+theorem peval_pmulv {n : ℕ} (v : Fin n) (p : PCPoly n) (a : Fin n → Bool) :
+    peval (pmulv v p) a = gbit (a v) * peval p a := by
+  classical
+  unfold peval pmulv
+  rw [Finset.mul_sum]
+  -- split the right-hand sum by whether `v ∈ m`
+  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun m : Finset (Fin n) => v ∈ m)]
+  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun m : Finset (Fin n) => v ∈ m)
+    (fun m => gbit (a v) * (p m * ∏ w ∈ m, gbit (a w)))]
+  have hin : ∀ m ∈ Finset.univ.filter (fun m : Finset (Fin n) => v ∈ m),
+      (if v ∈ m then p m + p (m.erase v) else 0) * ∏ w ∈ m, gbit (a w)
+        = p m * ∏ w ∈ m, gbit (a w) + p (m.erase v) * ∏ w ∈ m, gbit (a w) := by
+    intro m hm
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm
+    rw [if_pos hm, add_mul]
+  have hout : ∀ m ∈ Finset.univ.filter (fun m : Finset (Fin n) => ¬ v ∈ m),
+      (if v ∈ m then p m + p (m.erase v) else 0) * ∏ w ∈ m, gbit (a w) = 0 := by
+    intro m hm
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm
+    rw [if_neg hm, zero_mul]
+  rw [Finset.sum_congr rfl hin, Finset.sum_congr rfl hout, Finset.sum_const_zero, add_zero,
+    Finset.sum_add_distrib]
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro m hm
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm
+    rw [← Finset.mul_prod_erase m _ hm]
+    calc p m * (gbit (a v) * ∏ w ∈ m.erase v, gbit (a w))
+        = p m * (gbit (a v) * gbit (a v) * ∏ w ∈ m.erase v, gbit (a w)) := by rw [gbit_mul_self]
+      _ = gbit (a v) * (p m * (gbit (a v) * ∏ w ∈ m.erase v, gbit (a w))) := by ring
+  · apply Finset.sum_nbij' (fun m => m.erase v) (fun m => insert v m)
+    · intro m hm; simp
+    · intro m hm; simp
+    · intro m hm
+      try simp only [Finset.coe_filter, Finset.mem_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq] at hm
+      exact Finset.insert_erase hm
+    · intro m hm
+      try simp only [Finset.coe_filter, Finset.mem_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq] at hm
+      exact Finset.erase_insert hm
+    · intro m hm
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm
+      rw [← Finset.mul_prod_erase m _ hm]
+      ring
+
+/-- SOUNDNESS: every derived polynomial vanishes wherever all axioms vanish. -/
+theorem pc_sound {n : ℕ} (D : ℕ) (Ax : List (PCPoly n)) (a : Fin n → Bool)
+    (hax : ∀ p ∈ Ax, peval p a = 0) {p : PCPoly n} (hp : PCDerives D Ax p) : peval p a = 0 := by
+  induction hp with
+  | ax p h => exact hax p h
+  | add p q _ _ ihp ihq => rw [peval_add, ihp, ihq, add_zero]
+  | mul v p _ _ ih => rw [peval_pmulv, ih, mul_zero]
+
+/-- The NAE-3 clause polynomial `1 + e1 + e2` on three named variables. -/
+def naePoly {n : ℕ} (a b c : Fin n) : PCPoly n :=
+  fun m => if m = ∅ ∨ m = {a} ∨ m = {b} ∨ m = {c} ∨ m = {a, b} ∨ m = {b, c} ∨ m = {a, c}
+    then 1 else 0
+
+/-- The ten clause polynomials of `K5(3)`. -/
+def k53 : List (PCPoly 5) :=
+  [naePoly 0 1 2, naePoly 0 1 3, naePoly 0 1 4, naePoly 0 2 3, naePoly 0 2 4,
+   naePoly 0 3 4, naePoly 1 2 3, naePoly 1 2 4, naePoly 1 3 4, naePoly 2 3 4]
+
+/-- The constant polynomial `1`. -/
+def pcOne {n : ℕ} : PCPoly n := fun m => if m = ∅ then 1 else 0
+
+set_option maxRecDepth 100000 in
+/-- THE CERTIFICATE: a dynamic degree-2 refutation of `K5(3)`. -/
+theorem k53_refutation : PCDerives 2 k53 pcOne := by
+  have A : ∀ a b c : Fin 5, naePoly a b c ∈ k53 → PCDerives 2 k53 (naePoly a b c) :=
+    fun a b c h => PCDerives.ax _ h
+  -- four-point sums: L_{0234}, L_{1234}, L_{0134}
+  have L0234 := PCDerives.add _ _ (PCDerives.add _ _ (A 0 2 3 (by decide)) (A 0 2 4 (by decide)))
+    (PCDerives.add _ _ (A 0 3 4 (by decide)) (A 2 3 4 (by decide)))
+  have L1234 := PCDerives.add _ _ (PCDerives.add _ _ (A 1 2 3 (by decide)) (A 1 2 4 (by decide)))
+    (PCDerives.add _ _ (A 1 3 4 (by decide)) (A 2 3 4 (by decide)))
+  have L0134 := PCDerives.add _ _ (PCDerives.add _ _ (A 0 1 3 (by decide)) (A 0 1 4 (by decide)))
+    (PCDerives.add _ _ (A 0 3 4 (by decide)) (A 1 3 4 (by decide)))
+  have l01 := PCDerives.add _ _ L0234 L1234
+  have l12 := PCDerives.add _ _ L0134 L0234
+  have l02 := PCDerives.add _ _ L0134 L1234
+  have m01 := PCDerives.mul 0 _ l01 (by decide)
+  have m12 := PCDerives.mul 1 _ l12 (by decide)
+  have m02 := PCDerives.mul 0 _ l02 (by decide)
+  have fin := PCDerives.add _ _ (PCDerives.add _ _ (PCDerives.add _ _
+    (PCDerives.add _ _ (A 0 1 2 (by decide)) m01) m12) m02) l02
+  have heq : (naePoly 0 1 2 + pmulv 0 (naePoly 0 2 3 + naePoly 0 2 4 + (naePoly 0 3 4 + naePoly 2 3 4)
+      + (naePoly 1 2 3 + naePoly 1 2 4 + (naePoly 1 3 4 + naePoly 2 3 4)))
+      + pmulv 1 (naePoly 0 1 3 + naePoly 0 1 4 + (naePoly 0 3 4 + naePoly 1 3 4)
+      + (naePoly 0 2 3 + naePoly 0 2 4 + (naePoly 0 3 4 + naePoly 2 3 4)))
+      + pmulv 0 (naePoly 0 1 3 + naePoly 0 1 4 + (naePoly 0 3 4 + naePoly 1 3 4)
+      + (naePoly 1 2 3 + naePoly 1 2 4 + (naePoly 1 3 4 + naePoly 2 3 4)))
+      + (naePoly 0 1 3 + naePoly 0 1 4 + (naePoly 0 3 4 + naePoly 1 3 4)
+      + (naePoly 1 2 3 + naePoly 1 2 4 + (naePoly 1 3 4 + naePoly 2 3 4))) : PCPoly 5) = pcOne := by
+    funext m; revert m; decide
+  rw [← heq]
+  exact fin
+
+/-- The clause polynomial vanishes exactly on not-all-equal triples. -/
+theorem naePoly_eval_zero (a : Fin 5 → Bool) (i j k : Fin 5) (hij : i ≠ j) (hjk : j ≠ k)
+    (hik : i ≠ k) (h : ¬ (a i = a j ∧ a j = a k)) : peval (naePoly i j k) a = 0 := by
+  revert i j k
+  revert a
+  decide
+
+/-- UNSATISFIABILITY THROUGH SOUNDNESS: no 2-colouring of five points is not-all-equal on all ten
+    triples. -/
+theorem k53_unsat_by_pc (a : Fin 5 → Bool) :
+    ¬ ∀ i j k : Fin 5, i < j → j < k → ¬ (a i = a j ∧ a j = a k) := by
+  intro h
+  have hax : ∀ p ∈ k53, peval p a = 0 := by
+    intro p hp
+    simp only [k53, List.mem_cons, List.mem_nil_iff, or_false] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      exact naePoly_eval_zero a _ _ _ (by decide) (by decide) (by decide) (h _ _ _ (by decide) (by decide))
+  have := pc_sound 2 k53 a hax k53_refutation
+  have h1 : peval (pcOne : PCPoly 5) a = 1 := by
+    unfold peval pcOne
+    rw [Finset.sum_eq_single ∅]
+    · simp
+    · intro m _ hm; simp [hm]
+    · intro h; exact absurd (Finset.mem_univ _) h
+  rw [h1] at this
+  exact absurd this (by decide)
+
+/-- `K5(3)` in the clause-list format of §283. -/
+def k53T : Fin 10 → Fin 3 → Fin 5 :=
+  ![![0,1,2], ![0,1,3], ![0,1,4], ![0,2,3], ![0,2,4], ![0,3,4], ![1,2,3], ![1,2,4], ![1,3,4], ![2,3,4]]
+
+/-- THE SEPARATION AT DEGREE TWO: static linearization is consistent, dynamic calculus refutes. -/
+theorem static_dynamic_separation_at_two : LinConsistent k53T ∧ PCDerives 2 k53 pcOne :=
+  ⟨linearization_always_consistent k53T, k53_refutation⟩
+
+
+/-! ### §288  CODEX'S LINEAR CUBIC M-004 COLLISION, CERTIFIED - STRICTLY STRONGER THAN MY §282 SWAP.
+    My §282 answered M-004 with one endpoint swap of the Fano plane: same degree profile, opposite
+    answers.  That swap repeats a pair, so the satisfiable side is NOT linear, and a statistic that reads
+    linearity would separate the two.  Codex's R62 construction closes that loophole: take two Fano
+    planes, delete one line from each, and restore the two lines with their third points exchanged.
+    Both systems are proper, LINEAR and 3-regular; the untwisted one is two Fano planes, the twisted
+    one has exactly 50 solutions.
+
+    CERTIFIED (`twoFanoId`, `twoFanoTw`, `twoFanoId_unsat`, `twoFanoTw_sat`, `twoFano_both_linear`,
+    `twoFano_both_regular`, `twoFano_collision`).  Unsatisfiability of the untwisted system is §219.2b
+    transported along the inclusion of the first seven points; the twisted witness is explicit; linearity
+    is checked on all pair monomials (`PairLinear`); regularity on all fourteen points.  Hence no function
+    of (degree profile, linearity) decides NAE-3 on linear cubic instances.  And because every point and
+    every clause has degree three, colour refinement on the incidence graph never splits anything: the
+    same pair is a one-dimensional Weisfeiler-Leman collision (standard, not re-proved).  Combined with
+    this file's kernel6 measurement, where 1-WL was near-injective on random instances, the picture is
+    exact: 1-WL looks faithful on random inputs and is blind on regular linear ones, which is where the
+    project's hard promise class lives.
+
+    MEASURED: Codex's permutation-wiring law (solutions `0` if the wiring has an odd cycle, else
+    `2^c * 5^r`) agreed on all five wirings I tested, including a fixed point and a 3-cycle giving `0`.
+    [Provenance: the construction and the counting law are Codex's R62 §7; §282 and §219.2b are mine.
+     The Lean certification is new here.]
+    Continues namespace FableF1. -/
+
+def twoFanoId : Fin 14 → Fin 3 → Fin 14 :=
+  ![![0,1,2], ![0,3,4], ![0,5,6], ![1,3,5], ![1,4,6], ![2,3,6], ![2,4,5],
+    ![7,8,9], ![7,10,11], ![7,12,13], ![8,10,12], ![8,11,13], ![9,10,13], ![9,11,12]]
+
+def twoFanoTw : Fin 14 → Fin 3 → Fin 14 :=
+  ![![0,1,9], ![0,3,4], ![0,5,6], ![1,3,5], ![1,4,6], ![2,3,6], ![2,4,5],
+    ![7,8,2], ![7,10,11], ![7,12,13], ![8,10,12], ![8,11,13], ![9,10,13], ![9,11,12]]
+
+theorem twoFanoId_restricts : ∀ t : Fin 7, ∀ i : Fin 3,
+    twoFanoId (Fin.castLE (by norm_num) t) i = Fin.castLE (by norm_num) (fano t i) := by
+  decide
+
+theorem twoFanoId_unsat : ¬ ∃ a, Sol twoFanoId a := by
+  rintro ⟨a, ha⟩
+  apply fano_unsat
+  refine ⟨fun v => a (Fin.castLE (by norm_num) v), fun t => ?_⟩
+  have h := ha (Fin.castLE (by norm_num) t)
+  simp only [twoFanoId_restricts] at h
+  exact h
+
+theorem twoFanoTw_sat : ∃ a, Sol twoFanoTw a :=
+  ⟨![false, false, false, true, true, true, false, true, true, true, false, false, false, false],
+    by decide⟩
+
+/-- No pair of variables lies in two clauses, or twice in one. -/
+def PairLinear {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Prop :=
+  ∀ t t' : Fin k, ∀ p p' : Fin 3, posKey T t p = posKey T t' p' → t = t' ∧ p = p'
+
+instance {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Decidable (PairLinear T) := by
+  unfold PairLinear; infer_instance
+
+set_option maxRecDepth 100000 in
+theorem twoFano_both_linear : PairLinear twoFanoId ∧ PairLinear twoFanoTw := by
+  decide
+
+theorem twoFano_both_regular : (∀ v, occDeg twoFanoId v = 3) ∧ (∀ v, occDeg twoFanoTw v = 3) := by
+  decide
+
+/-- THE COLLISION: linear, 3-regular, opposite answers. -/
+theorem twoFano_collision :
+    (¬ ∃ a, Sol twoFanoId a) ∧ (∃ a, Sol twoFanoTw a) ∧ PairLinear twoFanoId ∧ PairLinear twoFanoTw
+      ∧ ∀ v, occDeg twoFanoId v = occDeg twoFanoTw v :=
+  ⟨twoFanoId_unsat, twoFanoTw_sat, twoFano_both_linear.1, twoFano_both_linear.2,
+    fun v => by rw [twoFano_both_regular.1 v, twoFano_both_regular.2 v]⟩
+
+
+/-! ### §289  EXACT VARIABLE ELIMINATION INSIDE NAE, AT EVERY DEGREE: ELIMINATING `x` FROM `d` CLAUSES
+    LEAVES EXACTLY THE `C(d,2)` CLAUSES `NAE(A_i, not A_j)` - DAVIS-PUTNAM FOR NOT-ALL-EQUAL.
+    The ASI and Codex used the degree-2 identity `(exists x)[NAE(x,A) and NAE(x,B)] iff NAE(A, not B)`.
+    I conjectured this turn that it breaks at degree three - that eliminating a variable of degree three
+    leaves the quantifier-free NAE language - and computed the closure to test it.  The conjecture was
+    FALSE: the degree-3 projection is exactly NAE-expressible.  Reading the computation backwards gives
+    the general law, proved here for every degree and every clause length.
+
+    THE LAW (`naeL_cons_iff`, `nae_elimination_law`).  With each clause containing `x` written as
+    `x :: A_i` (literal values, `x` normalised positive), and every `A_i` nonempty:
+        `(exists x) (forall i) NAE(x :: A_i)   iff   (forall i /= j) NAE(A_i ++ not A_j)`.
+    Proof: `x` works unless some `A_i` is constantly `x`'s value's opposite... precisely, both values of
+    `x` fail exactly when one `A_i` is all-false and another `A_j` is all-true, which is exactly when
+    `A_i ++ not A_j` is all-equal.  So NAE is CLOSED under elimination with no auxiliary variables: degree
+    `d` costs `C(d,2)` clauses of length `|A_i| + |A_j|` - for NAE-3 inputs, arity four, EVEN.
+
+    THE CONNECTION, MEASURED.  §285 showed even arity is visible to GF(2) linearization; last turn's
+    experiment eliminated only degree-2 variables and found no transfer (0 of 16).  This turn, eliminating
+    the two highest-degree variables of random unsatisfiable instances (n = 8) and then linearizing
+    statically refuted 8 of 49, against 0 of 49 before elimination and 0 of 49 after a single elimination.
+    So the prediction I recorded as failed is partly rescued: the transfer exists, but needs the even
+    clauses created by elimination to interact.  It is a refutation method of its own - elimination
+    followed by static linearization - and its cost is the elimination blow-up, which is where any
+    hardness must hide.
+    [Provenance: the degree-2 case is Codex's R54 / ASI Group V; the failed degree-3 conjecture, the
+     general law, its proof and the rescued transfer measurement are mine, this turn.]
+    Continues namespace FableF1. -/
+
+/-- Not-all-equal on a list of values. -/
+def naeL (l : List Bool) : Prop := ∃ b ∈ l, ∃ c ∈ l, b ≠ c
+
+theorem naeL_cons_iff (x : Bool) (l : List Bool) : naeL (x :: l) ↔ ∃ b ∈ l, b ≠ x := by
+  constructor
+  · rintro ⟨b, hb, c, hc, hbc⟩
+    rcases List.mem_cons.1 hb with rfl | hb'
+    · rcases List.mem_cons.1 hc with rfl | hc'
+      · exact absurd rfl hbc
+      · exact ⟨c, hc', fun h => hbc h.symm⟩
+    · by_cases hbx : b = x
+      · subst hbx
+        rcases List.mem_cons.1 hc with rfl | hc'
+        · exact absurd rfl hbc
+        · exact ⟨c, hc', fun h => hbc h.symm⟩
+      · exact ⟨b, hb', hbx⟩
+  · rintro ⟨b, hb, hbx⟩
+    exact ⟨b, List.mem_cons_of_mem _ hb, x, List.mem_cons_self .., hbx⟩
+
+/-- THE ELIMINATION LAW, every degree `d`, every clause length. -/
+theorem nae_elimination_law {d : ℕ} (A : Fin d → List Bool) (hne : ∀ i, A i ≠ []) :
+    (∃ x : Bool, ∀ i, naeL (x :: A i)) ↔ ∀ i j, i ≠ j → naeL (A i ++ (A j).map not) := by
+  constructor
+  · rintro ⟨x, hx⟩ i j _
+    obtain ⟨b, hb, hbx⟩ := (naeL_cons_iff x _).1 (hx i)
+    obtain ⟨c, hc, hcx⟩ := (naeL_cons_iff x _).1 (hx j)
+    refine ⟨b, List.mem_append_left _ hb, !c, List.mem_append_right _ (List.mem_map_of_mem hc), ?_⟩
+    cases b <;> cases c <;> cases x <;> simp_all
+  · intro h
+    by_contra hno
+    push_neg at hno
+    obtain ⟨i0, hi0⟩ := hno true
+    obtain ⟨i1, hi1⟩ := hno false
+    have all0 : ∀ b ∈ A i0, b = true := by
+      intro b hb; by_contra hb'
+      exact hi0 ((naeL_cons_iff true _).2 ⟨b, hb, hb'⟩)
+    have all1 : ∀ b ∈ A i1, b = false := by
+      intro b hb; by_contra hb'
+      exact hi1 ((naeL_cons_iff false _).2 ⟨b, hb, hb'⟩)
+    have hij : i0 ≠ i1 := by
+      intro heq
+      obtain ⟨b, hb⟩ := List.exists_mem_of_ne_nil _ (hne i0)
+      have h1 := all0 b hb
+      rw [heq] at hb
+      have h2 := all1 b hb
+      rw [h1] at h2; exact absurd h2 (by decide)
+    obtain ⟨b, hb, c, hc, hbc⟩ := h i0 i1 hij
+    have hall : ∀ e ∈ A i0 ++ (A i1).map not, e = true := by
+      intro e he
+      rcases List.mem_append.1 he with he | he
+      · exact all0 e he
+      · obtain ⟨f, hf, rfl⟩ := List.mem_map.1 he
+        rw [all1 f hf]; rfl
+    exact hbc ((hall b hb).trans (hall c hc).symm)
 
 end FableF1
 
@@ -56522,6 +56966,24 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3314, ``FableF1.k74_even_cover),
   (3315, ``FableF1.k74_linearization_refuted),
   (3316, ``FableF1.k74_unsat),
+  (3317, ``FableF1.parity_not_small_junta),
+  (3318, ``FableF1.cheap_separator_can_fail_to_exist),
+  (3319, ``FableF1.peval_add),
+  (3320, ``FableF1.gbit_mul_self),
+  (3321, ``FableF1.peval_pmulv),
+  (3322, ``FableF1.pc_sound),
+  (3323, ``FableF1.k53_refutation),
+  (3324, ``FableF1.naePoly_eval_zero),
+  (3325, ``FableF1.k53_unsat_by_pc),
+  (3326, ``FableF1.static_dynamic_separation_at_two),
+  (3327, ``FableF1.twoFanoId_restricts),
+  (3328, ``FableF1.twoFanoId_unsat),
+  (3329, ``FableF1.twoFanoTw_sat),
+  (3330, ``FableF1.twoFano_both_linear),
+  (3331, ``FableF1.twoFano_both_regular),
+  (3332, ``FableF1.twoFano_collision),
+  (3333, ``FableF1.naeL_cons_iff),
+  (3334, ``FableF1.nae_elimination_law),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -56550,7 +57012,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3237 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3255 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
