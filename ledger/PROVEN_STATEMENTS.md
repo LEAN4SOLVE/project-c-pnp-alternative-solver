@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-14T03:20:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3203 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-14T07:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3237 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6162,6 +6162,91 @@ instance naeSat3_decidablePred {n : ℕ} (T : List (Fin n × Fin n × Fin n)) :
 /-- THE TARGET, as a pair. -/
 def DecidingPair {α β : Type} (φ : α → β) (g : β → Bool) (ans : α → Bool) : Prop :=
   ∀ z, g (φ z) = ans z
+```
+
+```lean
+/-- `e_j(x)`: the number of `j`-sets of true coordinates. -/
+def elemSym {k : ℕ} (j : ℕ) (x : Fin k → Bool) : ℕ :=
+  ((Finset.univ.filter fun i => x i = true).powersetCard j).card
+```
+
+```lean
+/-- NAE on `k` coordinates: some two coordinates disagree. -/
+def naeK {k : ℕ} (x : Fin k → Bool) : Prop := ∃ i j, x i ≠ x j
+```
+
+```lean
+instance naeK_decidablePred {k : ℕ} : DecidablePred (@naeK k) := fun x => by
+  unfold naeK; infer_instance
+```
+
+```lean
+instance sol_decidablePred {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : DecidablePred (Sol T) :=
+  fun a => by unfold Sol; infer_instance
+```
+
+```lean
+/-- The Fano plane with one endpoint swapped between its first two lines. -/
+def fanoSwap : Fin 7 → Fin 3 → Fin 7 :=
+  ![![0,2,3], ![0,1,4], ![0,5,6], ![1,3,5], ![1,4,6], ![2,3,6], ![2,4,5]]
+```
+
+```lean
+/-- Occurrence degree of a variable. -/
+def occDeg {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (v : Fin n) : ℕ :=
+  (Finset.univ.filter fun p : Fin k × Fin 3 => T p.1 p.2 = v).card
+```
+
+```lean
+/-- The unordered-pair key of two variables. -/
+def pairKey {n : ℕ} (a b : Fin n) : Fin n × Fin n := (min a b, max a b)
+```
+
+```lean
+/-- The three pair monomials of clause `t`. -/
+def posKey {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (t : Fin k) : Fin 3 → Fin n × Fin n :=
+  ![pairKey (T t 0) (T t 1), pairKey (T t 1) (T t 2), pairKey (T t 0) (T t 2)]
+```
+
+```lean
+/-- The linearized clause value `x_a + x_b + x_c + y_ab + y_bc + y_ac` over GF(2). -/
+def linVal {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (z : Fin n ⊕ (Fin n × Fin n) → ZMod 2)
+    (t : Fin k) : ZMod 2 :=
+  z (.inl (T t 0)) + z (.inl (T t 1)) + z (.inl (T t 2))
+    + z (.inr (posKey T t 0)) + z (.inr (posKey T t 1)) + z (.inr (posKey T t 2))
+```
+
+```lean
+/-- The degree-2 linearization is consistent. -/
+def LinConsistent {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Prop :=
+  ∃ z : Fin n ⊕ (Fin n × Fin n) → ZMod 2, ∀ t, linVal T z t = 1
+```
+
+```lean
+/-- The ASI's Group Y cost structure, field for field. -/
+structure ASICostedStatistic (Inst Obs : Type) where
+  φ : Inst → Obs
+  size : Inst → ℕ
+  cost_φ : Inst → ℕ
+  C : ℕ
+  c : ℕ
+  h_poly_cost : ∀ x : Inst, cost_φ x ≤ C * ((size x + 2) ^ c)
+```
+
+```lean
+/-- Integer spin. -/
+def spinZ (b : Bool) : ℤ := if b then 1 else -1
+```
+
+```lean
+/-- The full GF(2) linearization of an NAE-k clause `c`, as a function of the monomial unknowns. -/
+def linRowK {n : ℕ} (k : ℕ) (c : Finset (Fin n)) (z : Finset (Fin n) → ZMod 2) : ZMod 2 :=
+  ∑ m ∈ c.powerset.filter (fun m => 1 ≤ m.card ∧ m.card + 1 ≤ k), z m
+```
+
+```lean
+/-- The complete 4-uniform instance on seven points. -/
+def k74 : Finset (Finset (Fin 7)) := Finset.powersetCard 4 Finset.univ
 ```
 
 ```lean
@@ -37005,6 +37090,250 @@ theorem clean_negative_requires_cost_model {α : Type} (ans : α → Bool) (x y 
 theorem d7_is_the_surviving_form {α β : Type} (φ : α → β) (ans : α → Bool) (σ : α → α)
     (hinv : ∀ x, φ (σ x) = φ x) :
     (∃ g : β → Bool, ∀ z, g (φ z) = ans z) → ∀ x, ans (σ x) = ans x := …(proof omitted)
+```
+
+### #3283 `FableF1.cnae_f2_quadratic` — PROVED — Fable
+```lean
+/-- Group Y thm1 in this file's vocabulary: NAE-3 is the GF(2) quadratic `x0+x1+x2+x0x1+x1x2+x0x2`. -/
+theorem cnae_f2_quadratic : ∀ b : Fin 3 → Bool,
+    cNAE b = (b 0 ^^ b 1 ^^ b 2 ^^ (b 0 && b 1) ^^ (b 1 && b 2) ^^ (b 0 && b 2)) := …(proof omitted)
+```
+
+### #3284 `FableF1.cnae_violation_factors` — PROVED — Fable
+```lean
+/-- Group Z thm1: the violation indicator factors into two affine GF(2) forms. -/
+theorem cnae_violation_factors : ∀ b : Fin 3 → Bool,
+    (!cNAE b) = ((!(b 0 ^^ b 1)) && (!(b 1 ^^ b 2))) := …(proof omitted)
+```
+
+### #3285 `FableF1.cnae_any_two_hyperplanes` — PROVED — Fable
+```lean
+/-- Each NAE-3 solution set is the union of ANY two of its three disagreement hyperplanes. -/
+theorem cnae_any_two_hyperplanes : ∀ b : Fin 3 → Bool,
+    cNAE b = ((b 0 ^^ b 1) || (b 1 ^^ b 2)) ∧ cNAE b = ((b 0 ^^ b 1) || (b 0 ^^ b 2))
+      ∧ cNAE b = ((b 1 ^^ b 2) || (b 0 ^^ b 2)) := …(proof omitted)
+```
+
+### #3286 `FableF1.elemSym_eq_choose` — PROVED — Fable
+```lean
+theorem elemSym_eq_choose {k : ℕ} (j : ℕ) (x : Fin k → Bool) :
+    elemSym j x = (Finset.univ.filter fun i => x i = true).card.choose j := …(proof omitted)
+```
+
+### #3287 `FableF1.nae_parity_core` — PROVED — Fable
+```lean
+/-- THE ARITHMETIC CORE, for every arity: `sum_{j=1}^{k-1} C(w, j)` is odd exactly when `0 < w < k`. -/
+theorem nae_parity_core (k w : ℕ) (hw : w ≤ k) :
+    (∑ j ∈ Finset.Ico 1 k, w.choose j) % 2 = if 0 < w ∧ w < k then 1 else 0 := …(proof omitted)
+```
+
+### #3288 `FableF1.naeK_iff_weight` — PROVED — Fable
+```lean
+/-- NAE holds exactly when the weight is strictly between `0` and `k`. -/
+theorem naeK_iff_weight {k : ℕ} (x : Fin k → Bool) :
+    naeK x ↔ 0 < (Finset.univ.filter fun i => x i = true).card
+      ∧ (Finset.univ.filter fun i => x i = true).card < k := …(proof omitted)
+```
+
+### #3289 `FableF1.naeK_iff_elemSym_parity` — PROVED — Fable
+```lean
+/-- THE ALL-k GF(2) LAW: NAE-k holds exactly when `e_1 + ... + e_(k-1)` is odd. -/
+theorem naeK_iff_elemSym_parity {k : ℕ} (x : Fin k → Bool) :
+    naeK x ↔ (∑ j ∈ Finset.Ico 1 k, elemSym j x) % 2 = 1 := …(proof omitted)
+```
+
+### #3290 `FableF1.complement_closed_even_count` — PROVED — Fable
+```lean
+/-- THE REASON: a complement-closed predicate on `k >= 1` coordinates has an even number of true points
+    (§270's fixed-point-free involution), so its top GF(2) coefficient vanishes. -/
+theorem complement_closed_even_count {k : ℕ} (hk : 0 < k) (P : (Fin k → Bool) → Prop)
+    [DecidablePred P] (hP : ∀ x, P x → P (fun i => !x i)) :
+    Even (Finset.univ.filter P).card := …(proof omitted)
+```
+
+### #3291 `FableF1.naeK_count_even` — PROVED — Fable
+```lean
+/-- NAE-k is complement-invariant, so it has an even number of true points and no top term. -/
+theorem naeK_count_even {k : ℕ} (hk : 0 < k) :
+    Even (Finset.univ.filter fun x : Fin k → Bool => naeK x).card := …(proof omitted)
+```
+
+### #3292 `FableF1.fanoSwap_sat` — PROVED — Fable
+```lean
+theorem fanoSwap_sat : ∃ a, Sol fanoSwap a := …(proof omitted)
+```
+
+### #3293 `FableF1.fano_regular` — PROVED — Fable
+```lean
+theorem fano_regular : (∀ v, occDeg fano v = 3) ∧ (∀ v, occDeg fanoSwap v = 3) := …(proof omitted)
+```
+
+### #3294 `FableF1.fano_fanoSwap_same_degree` — PROVED — Fable
+```lean
+theorem fano_fanoSwap_same_degree : ∀ v, occDeg fano v = occDeg fanoSwap v := …(proof omitted)
+```
+
+### #3295 `FableF1.fanoSwap_repeats_pair` — PROVED — Fable
+```lean
+/-- The meta-reason the swap leaves the Fano class: it repeats the pair `{2, 3}`. -/
+theorem fanoSwap_repeats_pair :
+    fanoSwap 0 1 = 2 ∧ fanoSwap 0 2 = 3 ∧ fanoSwap 5 0 = 2 ∧ fanoSwap 5 1 = 3 := …(proof omitted)
+```
+
+### #3296 `FableF1.fano_swap_answer_flip` — PROVED — Fable
+```lean
+/-- THE ANSWER FLIP: same degree profile, opposite answers. -/
+theorem fano_swap_answer_flip :
+    (¬ ∃ a, Sol fano a) ∧ (∃ a, Sol fanoSwap a) ∧ (∀ v, occDeg fano v = occDeg fanoSwap v) := …(proof omitted)
+```
+
+### #3297 `FableF1.degree_profile_cannot_decide_nae` — PROVED — Fable
+```lean
+/-- THE CONSEQUENCE: no function of the degree profile decides NAE-3 at seven clauses. -/
+theorem degree_profile_cannot_decide_nae :
+    ¬ ∃ g : (Fin 7 → ℕ) → Bool, ∀ T : Fin 7 → Fin 3 → Fin 7,
+      g (occDeg T) = decide (∃ a, Sol T a) := …(proof omitted)
+```
+
+### #3298 `FableF1.linearization_always_consistent` — PROVED — Fable
+```lean
+/-- THE LAW: `x = 0`, every `y = 1` satisfies every linearized NAE-3 clause, for every instance. -/
+theorem linearization_always_consistent {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : LinConsistent T := …(proof omitted)
+```
+
+### #3299 `FableF1.fake_solution_parity` — PROVED — Fable
+```lean
+/-- THE ODD-ARITY EXTENSION: `sum_{j=2}^{k-1} C(k, j)` has the parity of `k`, for every `k >= 2`. -/
+theorem fake_solution_parity (k : ℕ) (hk : 2 ≤ k) :
+    (∑ j ∈ Finset.Ico 2 k, k.choose j) % 2 = k % 2 := …(proof omitted)
+```
+
+### #3300 `FableF1.pairKey_bit_prod` — PROVED — Fable
+```lean
+/-- The product of bit values is symmetric under the pair key. -/
+theorem pairKey_bit_prod {n : ℕ} (f : Fin n → ZMod 2) (u v : Fin n) :
+    f (pairKey u v).1 * f (pairKey u v).2 = f u * f v := …(proof omitted)
+```
+
+### #3301 `FableF1.linConsistent_of_sol` — PROVED — Fable
+```lean
+/-- Every real solution lifts to the linearization by `y_ab = x_a x_b`. -/
+theorem linConsistent_of_sol {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (ha : Sol T a) : LinConsistent T := …(proof omitted)
+```
+
+### #3302 `FableF1.degree_two_linearization_blind_on_fano` — PROVED — Fable
+```lean
+/-- BLINDNESS CERTIFIED: the linearization of the unsatisfiable Fano plane is consistent. -/
+theorem degree_two_linearization_blind_on_fano : LinConsistent fano ∧ ¬ ∃ a, Sol fano a := …(proof omitted)
+```
+
+### #3303 `FableF1.linearization_consistency_cannot_decide` — PROVED — Fable
+```lean
+/-- AND NOTHING COMPUTED FROM IT DECIDES: it agrees on the Fano plane and on its satisfiable swap. -/
+theorem linearization_consistency_cannot_decide :
+    ¬ ∃ g : Prop → Bool, ∀ T : Fin 7 → Fin 3 → Fin 7,
+      g (LinConsistent T) = decide (∃ a, Sol T a) := …(proof omitted)
+```
+
+### #3304 `FableF1.asi_costed_statistic_admits_every_map` — PROVED — Fable
+```lean
+/-- Every map whatever is a costed statistic of cost zero under that structure. -/
+theorem asi_costed_statistic_admits_every_map {Inst Obs : Type} (φ : Inst → Obs) :
+    ∃ S : ASICostedStatistic Inst Obs, S.φ = φ ∧ ∀ x, S.cost_φ x = 0 := …(proof omitted)
+```
+
+### #3305 `FableF1.asi_cost_model_keeps_one_bit_witness` — PROVED — Fable
+```lean
+/-- So the one-bit witness of §278 survives the proposed cost model unchanged. -/
+theorem asi_cost_model_keeps_one_bit_witness {Inst : Type} (ans : Inst → Bool) :
+    ∃ S : ASICostedStatistic Inst Bool, (∀ x, S.cost_φ x = 0)
+      ∧ ∃ g : Bool → Bool, ∀ x, g (S.φ x) = ans x := …(proof omitted)
+```
+
+### #3306 `FableF1.asi_m003_hypothesis_holds_at_zero` — PROVED — Fable
+```lean
+/-- Group Y thm4's hypothesis holds at `min_complexity := 0` for every pair, so it carries no bound. -/
+theorem asi_m003_hypothesis_holds_at_zero {Inst Obs : Type} (S : ASICostedStatistic Inst Obs)
+    (cost_g : Obs → ℕ) : ∀ x, (fun _ : Inst => (0 : ℕ)) x ≤ S.cost_φ x + cost_g (S.φ x) := …(proof omitted)
+```
+
+### #3307 `FableF1.solcount_invariant_constant_on_unsat` — PROVED — Fable
+```lean
+/-- F-005 was mis-posed: every function of the solution count is constant on unsatisfiable instances. -/
+theorem solcount_invariant_constant_on_unsat {k n : ℕ} {β : Type} (f : ℕ → β)
+    (T T' : Fin k → Fin 3 → Fin n) (h : ¬ ∃ a, Sol T a) (h' : ¬ ∃ a, Sol T' a) :
+    f (Finset.univ.filter (Sol T)).card = f (Finset.univ.filter (Sol T')).card := …(proof omitted)
+```
+
+### #3308 `FableF1.clause_spin_identity` — PROVED — Fable
+```lean
+/-- The ASI's per-clause identity: `(s1 + s2 + s3)^2 = 1 + 8 [violated]`. -/
+theorem clause_spin_identity : ∀ b : Fin 3 → Bool,
+    (spinZ (b 0) + spinZ (b 1) + spinZ (b 2)) ^ 2 = 1 + 8 * (if cNAE b = false then 1 else 0) := …(proof omitted)
+```
+
+### #3309 `FableF1.violation_count_quadratic_form` — PROVED — Fable
+```lean
+/-- THE INTEGRAL QUADRATIC FORM: `Q(a) = k + 8 * (number of violated clauses)`, exactly. -/
+theorem violation_count_quadratic_form {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    ∑ t, (spinZ (a (T t 0)) + spinZ (a (T t 1)) + spinZ (a (T t 2))) ^ 2
+      = k + 8 * ((Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card : ℤ) := …(proof omitted)
+```
+
+### #3310 `FableF1.sol_iff_form_floor` — PROVED — Fable
+```lean
+/-- NAE-3SAT is exactly the question whether `Q` attains its floor `k` on the cube. -/
+theorem sol_iff_form_floor {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    Sol T a ↔ ∑ t, (spinZ (a (T t 0)) + spinZ (a (T t 1)) + spinZ (a (T t 2))) ^ 2 = k := …(proof omitted)
+```
+
+### #3311 `FableF1.form_congruent_mod_eight` — PROVED — Fable
+```lean
+/-- THE GAP LAW: `Q(a) - k` is always a multiple of eight. -/
+theorem form_congruent_mod_eight {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    (8 : ℤ) ∣ (∑ t, (spinZ (a (T t 0)) + spinZ (a (T t 1)) + spinZ (a (T t 2))) ^ 2) - k := …(proof omitted)
+```
+
+### #3312 `FableF1.form_above_floor_jumps_eight` — PROVED — Fable
+```lean
+/-- So any value above the floor is at least eight above it. -/
+theorem form_above_floor_jumps_eight {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (h : (k : ℤ) < ∑ t, (spinZ (a (T t 0)) + spinZ (a (T t 1)) + spinZ (a (T t 2))) ^ 2) :
+    (k : ℤ) + 8 ≤ ∑ t, (spinZ (a (T t 0)) + spinZ (a (T t 1)) + spinZ (a (T t 2))) ^ 2 := …(proof omitted)
+```
+
+### #3313 `FableF1.linearization_refuted_by_even_cover` — PROVED — Fable
+```lean
+/-- THE EVEN-COVER CERTIFICATE: an odd family covering every low monomial evenly refutes the
+    linearization. -/
+theorem linearization_refuted_by_even_cover {n k : ℕ} (C : Finset (Finset (Fin n)))
+    (hodd : C.card % 2 = 1)
+    (heven : ∀ m : Finset (Fin n), 1 ≤ m.card → m.card + 1 ≤ k →
+      (C.filter (fun c => m ⊆ c)).card % 2 = 0) :
+    ¬ ∃ z : Finset (Fin n) → ZMod 2, ∀ c ∈ C, linRowK k c z = 1 := …(proof omitted)
+```
+
+### #3314 `FableF1.k74_even_cover` — PROVED — Fable
+```lean
+/-- Its even-cover data: 35 clauses, every 1-, 2-, 3-set in an even number of them. -/
+theorem k74_even_cover : k74.card % 2 = 1 ∧ ∀ m : Finset (Fin 7), 1 ≤ m.card → m.card + 1 ≤ 4 →
+    (k74.filter (fun c => m ⊆ c)).card % 2 = 0 := …(proof omitted)
+```
+
+### #3315 `FableF1.k74_linearization_refuted` — PROVED — Fable
+```lean
+/-- REFUTED at the full degree three. -/
+theorem k74_linearization_refuted :
+    ¬ ∃ z : Finset (Fin 7) → ZMod 2, ∀ c ∈ k74, linRowK 4 c z = 1 := …(proof omitted)
+```
+
+### #3316 `FableF1.k74_unsat` — PROVED — Fable
+```lean
+/-- And genuinely unsatisfiable, by §275's frontier law: every 2-colouring of seven points leaves a
+    monochromatic four-set, which is a clause of `k74`. -/
+theorem k74_unsat (col : Fin 7 → Bool) :
+    ∃ S : Finset (Fin 7), S ∈ k74 ∧ ((∀ v ∈ S, col v = true) ∨ (∀ v ∈ S, col v = false)) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

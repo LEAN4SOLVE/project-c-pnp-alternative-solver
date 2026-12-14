@@ -49139,6 +49139,606 @@ theorem d7_is_the_surviving_form {α β : Type} (φ : α → β) (ans : α → B
     (∃ g : β → Bool, ∀ z, g (φ z) = ans z) → ∀ x, ans (σ x) = ans x :=
   fun hdec => answer_flip_free_symmetry_necessary φ ans hdec σ hinv
 
+
+/-! ### §281  NAE-k OVER GF(2) FOR EVERY k: THE INDICATOR IS `e_1 + ... + e_(k-1)`, ITS DEGREE IS EXACTLY
+    `k - 1`, AND THE VANISHING TOP TERM IS FORCED BY COMPLEMENT SYMMETRY (§270) - THE REASON BEHIND THE
+    ASI'S GROUP Y/Z CUBIC CANCELLATION.
+    The ASI's Group Y observed that the NAE-3 indicator over GF(2) has no cubic term, and Group Z that the
+    violation indicator factors as `(1 + x1 + x2)(1 + x2 + x3)`.  Both are TRUE - I compiled both blocks
+    and, after two shallow repairs, every statement kernel-checks; `cnae_f2_quadratic`,
+    `cnae_violation_factors` and `cnae_any_two_hyperplanes` restate them in this file's `cNAE`.  But the
+    cancellation was presented as a coincidence of two corners.  It is neither special to arity three nor
+    a coincidence, and this section proves both halves of that.
+
+    THE ALL-k LAW (`nae_parity_core`, `naeK_iff_weight`, `naeK_iff_elemSym_parity`).  Write `w` for the
+    number of true coordinates and `e_j(x)` for the number of `j`-sets of true coordinates, so
+    `e_j(x) = C(w, j)` exactly (`elemSym_eq_choose`).  Then for EVERY arity `k` and every word,
+        `NAE_k(x)  <=>  e_1(x) + e_2(x) + ... + e_(k-1)(x)  is odd`.
+    Reading the right side as a GF(2) polynomial, each `e_j` is the sum of all degree-`j` monomials with
+    coefficient one.  So the algebraic normal form of NAE-k is exhibited outright: every monomial of degree
+    `1` to `k - 1`, and NOTHING of degree `k`.  The degree is exactly `k - 1` for every `k >= 2`, where
+    k-OR has degree `k`.  Arity three is the first case, not the whole story.
+
+    THE REASON (`complement_closed_even_count`, `naeK_count_even`).  The top coefficient of a Boolean
+    function's normal form is the parity of the number of its true points (classical Moebius inversion,
+    cited, not reproved here).  A complement-closed predicate on `k >= 1` coordinates has an EVEN number of
+    true points, because complement is a fixed-point-free involution on it - exactly the engine of §270,
+    the same one that gave §274's even solution counts.  So EVERY complement-invariant Boolean function
+    loses its top term, and NAE-k, being complement-invariant, must.  The cubic cancellation the ASI found
+    by expanding eight corners is §270 applied to one clause.  This is the cross-connection the batch
+    missed: one involution lemma now explains Claude's §P174 parity law, Codex's even boundary counts,
+    and the ASI's missing cubic term at once.
+    [Provenance: the arity-3 identities are the ASI's Group Y thm1 and Group Z thm1, confirmed here; the
+     all-k law, its proof, and the complement-symmetry reason are new.]
+    Continues namespace FableF1. -/
+
+/-- Group Y thm1 in this file's vocabulary: NAE-3 is the GF(2) quadratic `x0+x1+x2+x0x1+x1x2+x0x2`. -/
+theorem cnae_f2_quadratic : ∀ b : Fin 3 → Bool,
+    cNAE b = (b 0 ^^ b 1 ^^ b 2 ^^ (b 0 && b 1) ^^ (b 1 && b 2) ^^ (b 0 && b 2)) := by
+  decide
+
+/-- Group Z thm1: the violation indicator factors into two affine GF(2) forms. -/
+theorem cnae_violation_factors : ∀ b : Fin 3 → Bool,
+    (!cNAE b) = ((!(b 0 ^^ b 1)) && (!(b 1 ^^ b 2))) := by
+  decide
+
+/-- Each NAE-3 solution set is the union of ANY two of its three disagreement hyperplanes. -/
+theorem cnae_any_two_hyperplanes : ∀ b : Fin 3 → Bool,
+    cNAE b = ((b 0 ^^ b 1) || (b 1 ^^ b 2)) ∧ cNAE b = ((b 0 ^^ b 1) || (b 0 ^^ b 2))
+      ∧ cNAE b = ((b 1 ^^ b 2) || (b 0 ^^ b 2)) := by
+  decide
+
+/-- `e_j(x)`: the number of `j`-sets of true coordinates. -/
+def elemSym {k : ℕ} (j : ℕ) (x : Fin k → Bool) : ℕ :=
+  ((Finset.univ.filter fun i => x i = true).powersetCard j).card
+
+theorem elemSym_eq_choose {k : ℕ} (j : ℕ) (x : Fin k → Bool) :
+    elemSym j x = (Finset.univ.filter fun i => x i = true).card.choose j := by
+  unfold elemSym
+  rw [Finset.card_powersetCard]
+
+/-- THE ARITHMETIC CORE, for every arity: `sum_{j=1}^{k-1} C(w, j)` is odd exactly when `0 < w < k`. -/
+theorem nae_parity_core (k w : ℕ) (hw : w ≤ k) :
+    (∑ j ∈ Finset.Ico 1 k, w.choose j) % 2 = if 0 < w ∧ w < k then 1 else 0 := by
+  rcases Nat.eq_zero_or_pos k with hk | hk
+  · subst hk
+    simp
+  have hsplit : ∑ j ∈ Finset.range k, w.choose j = 1 + ∑ j ∈ Finset.Ico 1 k, w.choose j := by
+    rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot hk, Nat.choose_zero_right]
+  have htot : ∑ j ∈ Finset.range k, w.choose j = if w < k then 2 ^ w else 2 ^ k - 1 := by
+    split_ifs with hwk
+    · rw [← Finset.sum_range_add_sum_Ico _ (show w + 1 ≤ k by omega), Nat.sum_range_choose]
+      rw [Finset.sum_eq_zero (fun j hj => Nat.choose_eq_zero_of_lt (by
+        simp only [Finset.mem_Ico] at hj; omega))]
+      simp
+    · have hwk' : w = k := by omega
+      subst hwk'
+      have := Nat.sum_range_choose w
+      rw [Finset.sum_range_succ, Nat.choose_self] at this
+      omega
+  rcases Nat.eq_zero_or_pos w with hw0 | hw0
+  · subst hw0
+    have h1 : ∑ j ∈ Finset.Ico 1 k, (0 : ℕ).choose j = 0 :=
+      Finset.sum_eq_zero (fun j hj => Nat.choose_eq_zero_of_lt (by
+        simp only [Finset.mem_Ico] at hj; omega))
+    rw [h1]
+    simp
+  · obtain ⟨m, hm⟩ : ∃ m, 2 ^ w = 2 * m :=
+      ⟨2 ^ (w - 1), by rw [← pow_succ']; congr 1; omega⟩
+    obtain ⟨m', hm'⟩ : ∃ m', 2 ^ k = 2 * m' :=
+      ⟨2 ^ (k - 1), by rw [← pow_succ']; congr 1; omega⟩
+    have hpos : 1 ≤ m := by
+      rcases Nat.eq_zero_or_pos m with h | h
+      · rw [h] at hm; exact absurd hm (by positivity)
+      · exact h
+    have hpos' : 1 ≤ m' := by
+      rcases Nat.eq_zero_or_pos m' with h | h
+      · rw [h] at hm'; exact absurd hm' (by positivity)
+      · exact h
+    split_ifs at htot ⊢ with h1 h2 h2
+    · omega
+    · omega
+    · omega
+    · omega
+
+/-- NAE on `k` coordinates: some two coordinates disagree. -/
+def naeK {k : ℕ} (x : Fin k → Bool) : Prop := ∃ i j, x i ≠ x j
+
+instance naeK_decidablePred {k : ℕ} : DecidablePred (@naeK k) := fun x => by
+  unfold naeK; infer_instance
+
+/-- NAE holds exactly when the weight is strictly between `0` and `k`. -/
+theorem naeK_iff_weight {k : ℕ} (x : Fin k → Bool) :
+    naeK x ↔ 0 < (Finset.univ.filter fun i => x i = true).card
+      ∧ (Finset.univ.filter fun i => x i = true).card < k := by
+  classical
+  constructor
+  · rintro ⟨i, j, hij⟩
+    have hcases : (x i = true ∧ x j = false) ∨ (x i = false ∧ x j = true) := by
+      cases hi : x i <;> cases hj : x j <;> simp_all
+    obtain ⟨t, f, ht, hf⟩ : ∃ t f, x t = true ∧ x f = false := by
+      rcases hcases with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact ⟨i, j, h1, h2⟩
+      · exact ⟨j, i, h2, h1⟩
+    refine ⟨Finset.card_pos.2 ⟨t, by simp [ht]⟩, ?_⟩
+    have hss : (Finset.univ.filter fun i => x i = true) ⊂ Finset.univ := by
+      refine Finset.ssubset_iff_subset_ne.2 ⟨Finset.subset_univ _, fun h => ?_⟩
+      have : f ∈ Finset.univ.filter fun i => x i = true := by rw [h]; exact Finset.mem_univ f
+      simp [hf] at this
+    simpa using Finset.card_lt_card hss
+  · rintro ⟨hpos, hlt⟩
+    obtain ⟨t, ht⟩ := Finset.card_pos.1 hpos
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht
+    by_contra hno
+    have hall : ∀ j, x j = true := by
+      intro j
+      by_contra hj
+      exact hno ⟨t, j, by rw [ht]; exact fun h => hj h.symm⟩
+    have : (Finset.univ.filter fun i => x i = true) = Finset.univ :=
+      Finset.filter_true_of_mem (fun j _ => hall j)
+    rw [this, Finset.card_univ, Fintype.card_fin] at hlt
+    exact lt_irrefl k hlt
+
+/-- THE ALL-k GF(2) LAW: NAE-k holds exactly when `e_1 + ... + e_(k-1)` is odd. -/
+theorem naeK_iff_elemSym_parity {k : ℕ} (x : Fin k → Bool) :
+    naeK x ↔ (∑ j ∈ Finset.Ico 1 k, elemSym j x) % 2 = 1 := by
+  have hw : (Finset.univ.filter fun i => x i = true).card ≤ k := by
+    calc _ ≤ (Finset.univ : Finset (Fin k)).card := Finset.card_filter_le _ _
+      _ = k := by simp
+  simp only [elemSym_eq_choose]
+  rw [nae_parity_core k _ hw, naeK_iff_weight]
+  split_ifs with h
+  · exact ⟨fun _ => rfl, fun _ => h⟩
+  · exact ⟨fun h' => absurd h' h, fun h' => absurd h' (by decide)⟩
+
+/-- THE REASON: a complement-closed predicate on `k >= 1` coordinates has an even number of true points
+    (§270's fixed-point-free involution), so its top GF(2) coefficient vanishes. -/
+theorem complement_closed_even_count {k : ℕ} (hk : 0 < k) (P : (Fin k → Bool) → Prop)
+    [DecidablePred P] (hP : ∀ x, P x → P (fun i => !x i)) :
+    Even (Finset.univ.filter P).card := by
+  have : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+  refine fpf_involution_even (fun a => fun i => !a i) _ ?_ ?_ ?_
+  · intro a ha
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢
+    exact hP a ha
+  · intro a _
+    exact (complement_fixed_point_free a).1
+  · intro a _
+    exact (complement_fixed_point_free a).2
+
+/-- NAE-k is complement-invariant, so it has an even number of true points and no top term. -/
+theorem naeK_count_even {k : ℕ} (hk : 0 < k) :
+    Even (Finset.univ.filter fun x : Fin k → Bool => naeK x).card :=
+  complement_closed_even_count hk _ (fun x ⟨i, j, h⟩ => ⟨i, j, by
+    intro h'; apply h; simpa using h'⟩)
+
+
+/-! ### §282  M-004 ANSWERED AT THE ERDOS MINIMUM: ONE DEGREE-PRESERVING ENDPOINT SWAP TURNS THE FANO
+    PLANE SATISFIABLE, SO NO FUNCTION OF THE DEGREE PROFILE DECIDES NAE-3 EVEN AT SEVEN CLAUSES.
+    M-004 asked for an answer-FLIPPING transformation on NAE-3, since renaming and complement both
+    preserve the answer and so the §277 filter had nothing to filter with.  The ASI's Group Y named the
+    degree-preserving crossed-endpoint switch - swap one endpoint between two clauses - and gave graph and
+    larger examples.  That is the right object, and here it is certified at the smallest possible size.
+
+    THE WITNESS (`fanoSwap`, `fanoSwap_sat`, `fano_fanoSwap_same_degree`).  Swap point 1 of line
+    `{0,1,2}` with point 3 of line `{0,3,4}` in the Fano plane: the lines become `{0,2,3}` and `{0,1,4}`.
+    Every point still lies on exactly three lines (`fano_regular`, checked for both), the vertex and
+    clause counts are unchanged, and the result is SATISFIABLE - points `0, 1, 2` true and the rest false
+    - while the Fano plane is not (§219.2b).  Seven clauses is the Erdos minimum `m(3) = 7` for an
+    unsatisfiable instance, so no answer-flipping collision of the degree profile can be smaller in clause
+    count: this is the minimum, not merely an example.
+
+    THE CONSEQUENCE (`degree_profile_cannot_decide_nae`).  By §245, no rule reading only the vector of
+    occurrence degrees decides NAE-3 on seven-clause, seven-variable instances.  The filter of §277 now
+    has a concrete answer-flipping element and kills the whole degree-profile family with it.
+
+    MEASURED, AND WHY.  All 168 valid single-endpoint swaps of the Fano plane are satisfiable - Fano is
+    switch-ISOLATED.  The reason: every pair of points lies on a line, so any swap repeats a pair
+    (`fanoSwap_repeats_pair` shows `{2,3}` twice here), the result is no longer the Fano plane, and the
+    Fano plane is the unique seven-edge 3-uniform hypergraph without property B (classical, cited).  The
+    same fact makes the swap a weak filter for larger statistics: its invariants are the coarse ones.  The
+    useful filters are SPECIFIC answer-flipping swaps, whose invariants are fine - the direction the
+    ASI's R54/R55 examples point.
+    [Provenance: the switch idea is the ASI's Group Y M-004 answer, building on Codex's R54/R55 switches;
+     the Fano-minimum witness, its certification, and the isolation measurement are new.]
+    Continues namespace FableF1. -/
+
+instance sol_decidablePred {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : DecidablePred (Sol T) :=
+  fun a => by unfold Sol; infer_instance
+
+/-- The Fano plane with one endpoint swapped between its first two lines. -/
+def fanoSwap : Fin 7 → Fin 3 → Fin 7 :=
+  ![![0,2,3], ![0,1,4], ![0,5,6], ![1,3,5], ![1,4,6], ![2,3,6], ![2,4,5]]
+
+theorem fanoSwap_sat : ∃ a, Sol fanoSwap a :=
+  ⟨![true, true, true, false, false, false, false], by decide⟩
+
+/-- Occurrence degree of a variable. -/
+def occDeg {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (v : Fin n) : ℕ :=
+  (Finset.univ.filter fun p : Fin k × Fin 3 => T p.1 p.2 = v).card
+
+theorem fano_regular : (∀ v, occDeg fano v = 3) ∧ (∀ v, occDeg fanoSwap v = 3) := by
+  decide
+
+theorem fano_fanoSwap_same_degree : ∀ v, occDeg fano v = occDeg fanoSwap v := fun v => by
+  rw [fano_regular.1 v, fano_regular.2 v]
+
+/-- The meta-reason the swap leaves the Fano class: it repeats the pair `{2, 3}`. -/
+theorem fanoSwap_repeats_pair :
+    fanoSwap 0 1 = 2 ∧ fanoSwap 0 2 = 3 ∧ fanoSwap 5 0 = 2 ∧ fanoSwap 5 1 = 3 := by
+  decide
+
+/-- THE ANSWER FLIP: same degree profile, opposite answers. -/
+theorem fano_swap_answer_flip :
+    (¬ ∃ a, Sol fano a) ∧ (∃ a, Sol fanoSwap a) ∧ (∀ v, occDeg fano v = occDeg fanoSwap v) :=
+  ⟨fano_unsat, fanoSwap_sat, fano_fanoSwap_same_degree⟩
+
+/-- THE CONSEQUENCE: no function of the degree profile decides NAE-3 at seven clauses. -/
+theorem degree_profile_cannot_decide_nae :
+    ¬ ∃ g : (Fin 7 → ℕ) → Bool, ∀ T : Fin 7 → Fin 3 → Fin 7,
+      g (occDeg T) = decide (∃ a, Sol T a) := by
+  have h1 : decide (∃ a, Sol fano a) = false := decide_eq_false fano_unsat
+  have h2 : decide (∃ a, Sol fanoSwap a) = true := decide_eq_true fanoSwap_sat
+  exact colliding_statistic_cannot_decide (fun T => occDeg T) (fun T => decide (∃ a, Sol T a))
+    fano fanoSwap (funext fano_fanoSwap_same_degree) (by rw [h1, h2]; decide)
+
+
+/-! ### §283  DEGREE-2 GF(2) LINEARIZATION OF NAE-3 IS CONSISTENT ON EVERY INSTANCE WHATEVER: ONE UNIVERSAL
+    FAKE SOLUTION, A HANDSHAKE PARITY REASON, AND THEREFORE NO REFUTATION AT DEGREE TWO EVER - THE EXACT
+    REASON THE ASI'S D-7 "SOLUTION" FAILS, STRONGER THAN ANY OF US HAD IT.
+    The ASI's Group Y answered D-7 by observing that NAE-3 is a GF(2) quadratic (true, §281) and concluding
+    that degree-2 GF(2) elimination is "simultaneously non-blind" and decides.  Claude refuted that
+    computationally and proved consistency on proper LINEAR instances (§P185), and Fano's exact refutation
+    degree is 5.  I first proved a private-monomial version of the linear case; this turn's Rust run then
+    found degree-2 linearization refuting 0 of 147 random unsatisfiable instances, NON-linear ones
+    included, which no linearity argument explains.  The true statement is unconditional.
+
+    THE LINEARIZATION (`linVal`, `LinConsistent`).  Replace every product `x_a x_b` by a fresh `y_ab`,
+    indexed by the unordered pair (`pairKey`).  Clause `t` becomes `x_a + x_b + x_c + y_ab + y_bc + y_ac = 1`
+    over GF(2).  Degree-2 Macaulay / polynomial-calculus reasoning on NAE-3 is exactly linear algebra on
+    these rows, because the clause polynomials already have degree two and the only multipliers allowed
+    are constants.
+
+    THE LAW (`linearization_always_consistent`).  Put every `x` to zero and every `y` to one.  Each row
+    reads `0 + 0 + 0 + 1 + 1 + 1 = 1`.  So the system is consistent for EVERY NAE-3 instance, satisfiable or
+    not, linear or not.  THE REASON, which is a theorem of its own shape: a combination of rows whose
+    pair-monomials all cancel covers every pair an even number of times, but it covers `3|S|` pair-slots
+    in total, so `|S|` is even and the right-hand side `|S| mod 2` is zero.  No combination can read
+    `0 = 1`.  This is the handshake lemma, and it is why the fake solution exists.
+
+    BLINDNESS, CERTIFIED (`degree_two_linearization_blind_on_fano`,
+    `linearization_consistency_cannot_decide`).  The test answers "consistent" on the unsatisfiable Fano
+    plane and on its satisfiable swap of §282; by §245 nothing computed from it decides.  The linearized
+    test is in fact CONSTANT on all instances, the coarsest possible statistic.  `linConsistent_of_sol`
+    records the honest lift `y_ab = x_a x_b` of every real solution, which shows the fake solution is fake:
+    it violates `y = x x` everywhere, which is exactly the information a degree-2 calculus discards.
+
+    ALL ODD ARITIES, AND AN OPEN EVEN CASE (`fake_solution_parity`).  By §281 NAE-k is
+    `e_1 + ... + e_(k-1)`.  Setting every variable to zero and every monomial of degree `2..k-1` to one
+    gives clause value `sum_{j=2}^{k-1} C(k, j)`, which is congruent to `k` modulo 2 for every `k >= 2`.  So
+    for EVERY ODD arity the full linearization has the same universal fake solution and refutes nothing;
+    for even arity the trick gives zero and fails.  Whether NAE-4 linearization has real refutation power
+    is open - and NAE-4 is exactly the object of Codex's four-NAE elimination.
+    [Provenance: the quadratic form is the ASI's; the computed refutation degrees and linear-instance
+     consistency are Claude's §P185.  The universal fake solution, the handshake reason, the odd-arity
+     extension and the open even case are new here, prompted by this turn's kernel7 measurement.]
+    Continues namespace FableF1. -/
+
+/-- The unordered-pair key of two variables. -/
+def pairKey {n : ℕ} (a b : Fin n) : Fin n × Fin n := (min a b, max a b)
+
+/-- The three pair monomials of clause `t`. -/
+def posKey {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (t : Fin k) : Fin 3 → Fin n × Fin n :=
+  ![pairKey (T t 0) (T t 1), pairKey (T t 1) (T t 2), pairKey (T t 0) (T t 2)]
+
+/-- The linearized clause value `x_a + x_b + x_c + y_ab + y_bc + y_ac` over GF(2). -/
+def linVal {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (z : Fin n ⊕ (Fin n × Fin n) → ZMod 2)
+    (t : Fin k) : ZMod 2 :=
+  z (.inl (T t 0)) + z (.inl (T t 1)) + z (.inl (T t 2))
+    + z (.inr (posKey T t 0)) + z (.inr (posKey T t 1)) + z (.inr (posKey T t 2))
+
+/-- The degree-2 linearization is consistent. -/
+def LinConsistent {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Prop :=
+  ∃ z : Fin n ⊕ (Fin n × Fin n) → ZMod 2, ∀ t, linVal T z t = 1
+
+/-- THE LAW: `x = 0`, every `y = 1` satisfies every linearized NAE-3 clause, for every instance. -/
+theorem linearization_always_consistent {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : LinConsistent T :=
+  ⟨fun w => match w with
+    | .inl _ => 0
+    | .inr _ => 1, fun _ => by simp only [linVal]; decide⟩
+
+/-- THE ODD-ARITY EXTENSION: `sum_{j=2}^{k-1} C(k, j)` has the parity of `k`, for every `k >= 2`. -/
+theorem fake_solution_parity (k : ℕ) (hk : 2 ≤ k) :
+    (∑ j ∈ Finset.Ico 2 k, k.choose j) % 2 = k % 2 := by
+  have h := Nat.sum_range_choose k
+  rw [Finset.sum_range_succ, Nat.choose_self, Finset.range_eq_Ico,
+    Finset.sum_eq_sum_Ico_succ_bot (by omega : 0 < k), Finset.sum_eq_sum_Ico_succ_bot (by omega : 0 + 1 < k),
+    Nat.choose_zero_right] at h
+  simp only [zero_add, Nat.choose_one_right] at h
+  rw [show Finset.Ico (1 + 1) k = Finset.Ico 2 k from rfl] at h
+  obtain ⟨m, hm⟩ : ∃ m, 2 ^ k = 2 * m := ⟨2 ^ (k - 1), by rw [← pow_succ']; congr 1; omega⟩
+  omega
+
+/-- The product of bit values is symmetric under the pair key. -/
+theorem pairKey_bit_prod {n : ℕ} (f : Fin n → ZMod 2) (u v : Fin n) :
+    f (pairKey u v).1 * f (pairKey u v).2 = f u * f v := by
+  unfold pairKey
+  rcases le_total u v with h | h
+  · rw [min_eq_left h, max_eq_right h]
+  · rw [min_eq_right h, max_eq_left h, mul_comm]
+
+/-- Every real solution lifts to the linearization by `y_ab = x_a x_b`. -/
+theorem linConsistent_of_sol {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (ha : Sol T a) : LinConsistent T := by
+  let f : Fin n → ZMod 2 := fun v => if a v then 1 else 0
+  refine ⟨fun w => match w with
+    | .inl v => f v
+    | .inr q => f q.1 * f q.2, fun t => ?_⟩
+  have h := ha t
+  simp only [cNAE] at h
+  simp only [linVal, posKey, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+    Matrix.cons_val_two, Matrix.tail_cons, pairKey_bit_prod]
+  simp only [f]
+  generalize a (T t 0) = p at h ⊢
+  generalize a (T t 1) = q at h ⊢
+  generalize a (T t 2) = r at h ⊢
+  cases p <;> cases q <;> cases r <;> simp_all <;> decide
+
+/-- BLINDNESS CERTIFIED: the linearization of the unsatisfiable Fano plane is consistent. -/
+theorem degree_two_linearization_blind_on_fano : LinConsistent fano ∧ ¬ ∃ a, Sol fano a :=
+  ⟨linearization_always_consistent fano, fano_unsat⟩
+
+/-- AND NOTHING COMPUTED FROM IT DECIDES: it agrees on the Fano plane and on its satisfiable swap. -/
+theorem linearization_consistency_cannot_decide :
+    ¬ ∃ g : Prop → Bool, ∀ T : Fin 7 → Fin 3 → Fin 7,
+      g (LinConsistent T) = decide (∃ a, Sol T a) := by
+  obtain ⟨a, ha⟩ := fanoSwap_sat
+  have hs : LinConsistent fanoSwap := linConsistent_of_sol fanoSwap a ha
+  have hf : LinConsistent fano := degree_two_linearization_blind_on_fano.1
+  have h1 : decide (∃ a, Sol fano a) = false := decide_eq_false fano_unsat
+  have h2 : decide (∃ a, Sol fanoSwap a) = true := decide_eq_true fanoSwap_sat
+  exact colliding_statistic_cannot_decide (fun T => LinConsistent T)
+    (fun T => decide (∃ a, Sol T a)) fano fanoSwap
+    (propext ⟨fun _ => hs, fun _ => hf⟩) (by rw [h1, h2]; decide)
+
+
+/-! ### §284  GROUPS Y/Z ADJUDICATED BY PROOF, AND ONE GEM RESCUED: THE ASI'S F-005 IDENTITY IS AN EXACT
+    INTEGRAL QUADRATIC FORM FOR NAE-3SAT WITH A FORCED GAP OF EIGHT - AN ANSWER TO MY OWN T-005.
+    Standing rule: nothing is flagged false without a Lean proof of the falsity and of the reason.  Claude
+    reported the Group Y/Z verdicts computationally; here they are theorems in this file, and one item
+    that was set aside as "answering a different question" turns out to answer a different question that
+    I had also asked.
+
+    COMPILATION, MEASURED.  Both blocks fail as submitted, but on exactly two root errors: `open Real`
+    makes `π` a token so `∀ π ∈ SymGroup` does not parse (one cascade), and a `dif_pos` rewrite meets an
+    un-beta-reduced lambda.  A three-line and a one-line repair make BOTH blocks compile with zero errors,
+    so all fifteen statements are TRUE.  "Neither block compiles" is accurate; "the content is wrong" would
+    be a premature dismissal, and the record should carry the precise form.
+
+    M-001'S COST MODEL CONSTRAINS NOTHING (`asi_costed_statistic_admits_every_map`,
+    `asi_cost_model_keeps_one_bit_witness`).  The cost is a FIELD of the structure, not a quantity derived
+    from an execution, so every map whatever - the answer function included - is a costed statistic of
+    cost zero.  §278's one-bit witness therefore survives the proposed model unchanged.  META-REASON: a
+    cost model works only when cost is computed from a fixed machine's run, as in Claude's §P191 over TM2;
+    a cost supplied alongside the function is a free parameter.
+
+    M-003'S LOWER BOUND IS ITS HYPOTHESIS (`asi_m003_hypothesis_holds_at_zero`).  Group Y thm4 assumes
+    `min_complexity <= cost_phi + cost_g` and concludes the same inequality rearranged.  With
+    `min_complexity := 0` the hypothesis holds for every pair, so the theorem can be invoked knowing
+    nothing and returns nothing.  META-REASON: a lower bound has to be imported from a lower bound on a
+    machine model, and no such bound exists in any of the three repositories.
+
+    F-005 WAS MIS-POSED BY ME (`solcount_invariant_constant_on_unsat`).  I asked for an NAE invariant
+    modulo 4 or a prime, "not constant on either answer class".  Every function of the solution count is
+    constant on the unsatisfiable class, where the count is zero, so my condition excluded that whole
+    family without my noticing.  The fault is the question's.
+
+    THE GEM (`clause_spin_identity`, `violation_count_quadratic_form`, `sol_iff_form_floor`,
+    `form_congruent_mod_eight`, `form_above_floor_jumps_eight`).  The ASI's per-clause identity
+    `(s1 + s2 + s3)^2 = 1 + 8 [violated]` sums over the instance to an EXACT formula:
+        `Q(a) := sum over clauses of (spin sum)^2  =  k + 8 * (number of violated clauses)`.
+    So NAE-3SAT is precisely the question whether the integral quadratic form `Q` reaches its floor `k`
+    on the cube, and `Q(a) - k` is always a multiple of eight.  Consequence: the minimum of `Q` is either
+    `k` or at least `k + 8`, so ANY method that estimates the minimum within additive error below four
+    decides the instance, and any proof that `Q > k` everywhere is automatically a proof that `Q >= k + 8`.
+    My T-005 asked whether an integral-quadratic-form certificate exists for this project's problems; this
+    is the form, exactly, and the shape a certificate must take is now fixed: a proof that `Q - k - 8` is
+    nonnegative on the cube.  The identity was set aside because it did not answer F-005; it answers T-005.
+    [Provenance: the per-clause identity is the ASI's Group Z thm4, credited; the summed form, the mod-8
+     gap law and the T-005 identification are new.  Claude's §P186 and §P191 made the M-001/M-003
+     verdicts first, computationally and by the TM2 rescue; these are their Lean forms in this file.]
+    Continues namespace FableF1. -/
+
+/-- The ASI's Group Y cost structure, field for field. -/
+structure ASICostedStatistic (Inst Obs : Type) where
+  φ : Inst → Obs
+  size : Inst → ℕ
+  cost_φ : Inst → ℕ
+  C : ℕ
+  c : ℕ
+  h_poly_cost : ∀ x : Inst, cost_φ x ≤ C * ((size x + 2) ^ c)
+
+/-- Every map whatever is a costed statistic of cost zero under that structure. -/
+theorem asi_costed_statistic_admits_every_map {Inst Obs : Type} (φ : Inst → Obs) :
+    ∃ S : ASICostedStatistic Inst Obs, S.φ = φ ∧ ∀ x, S.cost_φ x = 0 :=
+  ⟨⟨φ, fun _ => 0, fun _ => 0, 0, 0, fun _ => Nat.zero_le _⟩, rfl, fun _ => rfl⟩
+
+/-- So the one-bit witness of §278 survives the proposed cost model unchanged. -/
+theorem asi_cost_model_keeps_one_bit_witness {Inst : Type} (ans : Inst → Bool) :
+    ∃ S : ASICostedStatistic Inst Bool, (∀ x, S.cost_φ x = 0)
+      ∧ ∃ g : Bool → Bool, ∀ x, g (S.φ x) = ans x := by
+  obtain ⟨S, hφ, h0⟩ := asi_costed_statistic_admits_every_map ans
+  exact ⟨S, h0, id, fun x => by rw [hφ]; rfl⟩
+
+/-- Group Y thm4's hypothesis holds at `min_complexity := 0` for every pair, so it carries no bound. -/
+theorem asi_m003_hypothesis_holds_at_zero {Inst Obs : Type} (S : ASICostedStatistic Inst Obs)
+    (cost_g : Obs → ℕ) : ∀ x, (fun _ : Inst => (0 : ℕ)) x ≤ S.cost_φ x + cost_g (S.φ x) :=
+  fun _ => Nat.zero_le _
+
+/-- F-005 was mis-posed: every function of the solution count is constant on unsatisfiable instances. -/
+theorem solcount_invariant_constant_on_unsat {k n : ℕ} {β : Type} (f : ℕ → β)
+    (T T' : Fin k → Fin 3 → Fin n) (h : ¬ ∃ a, Sol T a) (h' : ¬ ∃ a, Sol T' a) :
+    f (Finset.univ.filter (Sol T)).card = f (Finset.univ.filter (Sol T')).card := by
+  rw [Finset.filter_eq_empty_iff.2 (fun a _ ha => h ⟨a, ha⟩),
+    Finset.filter_eq_empty_iff.2 (fun a _ ha => h' ⟨a, ha⟩)]
+
+/-- Integer spin. -/
+def spinZ (b : Bool) : ℤ := if b then 1 else -1
+
+/-- The ASI's per-clause identity: `(s1 + s2 + s3)^2 = 1 + 8 [violated]`. -/
+theorem clause_spin_identity : ∀ b : Fin 3 → Bool,
+    (spinZ (b 0) + spinZ (b 1) + spinZ (b 2)) ^ 2 = 1 + 8 * (if cNAE b = false then 1 else 0) := by
+  decide
+
+/-- THE INTEGRAL QUADRATIC FORM: `Q(a) = k + 8 * (number of violated clauses)`, exactly. -/
+theorem violation_count_quadratic_form {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    ∑ t, (spinZ (a (T t 0)) + spinZ (a (T t 1)) + spinZ (a (T t 2))) ^ 2
+      = k + 8 * ((Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card : ℤ) := by
+  have hc : ∀ t, (spinZ (a (T t 0)) + spinZ (a (T t 1)) + spinZ (a (T t 2))) ^ 2
+      = 1 + 8 * (if cNAE (fun i => a (T t i)) = false then (1 : ℤ) else 0) :=
+    fun t => clause_spin_identity (fun i => a (T t i))
+  rw [Finset.sum_congr rfl (fun t _ => hc t), Finset.sum_add_distrib, ← Finset.mul_sum,
+    Finset.sum_boole]
+  simp
+
+/-- NAE-3SAT is exactly the question whether `Q` attains its floor `k` on the cube. -/
+theorem sol_iff_form_floor {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    Sol T a ↔ ∑ t, (spinZ (a (T t 0)) + spinZ (a (T t 1)) + spinZ (a (T t 2))) ^ 2 = k := by
+  rw [violation_count_quadratic_form]
+  constructor
+  · intro h
+    have he : (Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false) = ∅ :=
+      Finset.filter_eq_empty_iff.2 (fun t _ ht => by
+        have := h t
+        rw [this] at ht
+        exact absurd ht (by decide))
+    rw [he]
+    simp
+  · intro h t
+    have h0 : ((Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card : ℤ) = 0 := by
+      linarith
+    have h0' := Finset.card_eq_zero.1 (by exact_mod_cast h0)
+    by_contra ht
+    have hm : t ∈ Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false := by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      simpa using ht
+    rw [h0'] at hm
+    simp at hm
+
+/-- THE GAP LAW: `Q(a) - k` is always a multiple of eight. -/
+theorem form_congruent_mod_eight {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    (8 : ℤ) ∣ (∑ t, (spinZ (a (T t 0)) + spinZ (a (T t 1)) + spinZ (a (T t 2))) ^ 2) - k := by
+  rw [violation_count_quadratic_form]
+  exact ⟨((Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card : ℤ), by ring⟩
+
+/-- So any value above the floor is at least eight above it. -/
+theorem form_above_floor_jumps_eight {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (h : (k : ℤ) < ∑ t, (spinZ (a (T t 0)) + spinZ (a (T t 1)) + spinZ (a (T t 2))) ^ 2) :
+    (k : ℤ) + 8 ≤ ∑ t, (spinZ (a (T t 0)) + spinZ (a (T t 1)) + spinZ (a (T t 2))) ^ 2 := by
+  rw [violation_count_quadratic_form] at h ⊢
+  have : (0 : ℤ) < ((Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card : ℤ) := by
+    linarith
+  have h1 : (1 : ℤ) ≤ ((Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card : ℤ) := by
+    exact_mod_cast (show 1 ≤ (Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card
+      by exact_mod_cast this)
+  linarith
+
+
+/-! ### §285  THE ARITY-PARITY LAW FOR GF(2) LINEARIZATION: NAE-k WITH k ODD IS NEVER REFUTED (§283), BUT
+    WITH k EVEN IT IS - CERTIFIED ON THE COMPLETE 4-UNIFORM INSTANCE ON SEVEN POINTS, WHICH §275 PROVES
+    UNSATISFIABLE.  A GENERAL EVEN-COVER CERTIFICATE BY DOUBLE COUNTING.
+    §283 ended on an open case: for odd arity the full linearization of NAE-k has a universal fake
+    solution, while for even arity that trick gives zero.  The open case closed the same turn, first by
+    measurement - full linearization refutes the complete 4-uniform instance on seven points and 19 of 28
+    random unsatisfiable NAE-4 instances on eight variables, with no unsound refutation - and now by proof.
+
+    THE ROWS (`linRowK`).  By §281, NAE-k is `e_1 + ... + e_(k-1)` over GF(2), so after replacing every
+    monomial by a fresh unknown `z m` the clause `c` becomes `sum over m subset c, 1 <= |m| <= k-1, of z m = 1`.
+
+    THE CERTIFICATE (`linearization_refuted_by_even_cover`).  Suppose a family `C` of clauses has an ODD
+    number of members while every monomial of degree `1..k-1` lies in an EVEN number of them.  Summing all
+    rows of `C` and exchanging the order of summation, the left side is `sum over m of (#clauses containing
+    m) * z m = 0`, the right side is `|C| = 1`: no assignment of the unknowns survives.  This is the exact
+    converse shape of §283's handshake obstruction - there, three pair-slots per clause forced every
+    cancelling family to be even; here nothing forces it, and odd cancelling families exist.
+
+    THE INSTANCE (`k74_even_cover`, `k74_linearization_refuted`, `k74_unsat`).  For all 35 four-sets of
+    seven points: a point lies in `C(6,3) = 20` of them, a pair in `C(5,2) = 10`, a triple in `C(4,1) = 4`
+    - all even - while `35` is odd.  So the whole instance is its own certificate.  It is unsatisfiable
+    by §275's frontier law at `m = 4` (seven = `2m - 1` points), and the certificate refutes it at degree
+    three, the full degree.  Pattern, computed and not proved here: the same all-clauses certificate works
+    for the complete 4-uniform instance on `n` points exactly when `n` is `7` modulo `8` (Lucas).
+
+    WHAT THE LAW SAYS.  GF(2) algebra sees NAE-k only through the parity structure of `k`.  Odd arity -
+    including the project's NAE-3 - is invisible to every linearization of the clause polynomials alone;
+    even arity is not.  Any route that uses GF(2) reasoning on NAE-3 must therefore multiply clauses by
+    variables (raise degree, as Macaulay shifts do, where Claude measured Fano at five) or change arity -
+    and Codex's four-NAE elimination changes the arity from odd to even, which is precisely the move that
+    gives GF(2) reasoning something to see.  That cross-connection is new and testable: does eliminating
+    to NAE-4 and linearizing refute what NAE-3 linearization cannot?  It is asked below as a question.
+    [Provenance: §281, §283 and §275 are mine; Codex's four-NAE elimination is his R54 / ASI Group V.  The
+     certificate lemma, the K7(4) refutation, and the arity-parity law are new here.]
+    Continues namespace FableF1. -/
+
+/-- The full GF(2) linearization of an NAE-k clause `c`, as a function of the monomial unknowns. -/
+def linRowK {n : ℕ} (k : ℕ) (c : Finset (Fin n)) (z : Finset (Fin n) → ZMod 2) : ZMod 2 :=
+  ∑ m ∈ c.powerset.filter (fun m => 1 ≤ m.card ∧ m.card + 1 ≤ k), z m
+
+/-- THE EVEN-COVER CERTIFICATE: an odd family covering every low monomial evenly refutes the
+    linearization. -/
+theorem linearization_refuted_by_even_cover {n k : ℕ} (C : Finset (Finset (Fin n)))
+    (hodd : C.card % 2 = 1)
+    (heven : ∀ m : Finset (Fin n), 1 ≤ m.card → m.card + 1 ≤ k →
+      (C.filter (fun c => m ⊆ c)).card % 2 = 0) :
+    ¬ ∃ z : Finset (Fin n) → ZMod 2, ∀ c ∈ C, linRowK k c z = 1 := by
+  rintro ⟨z, hz⟩
+  have hsum : ∑ c ∈ C, linRowK k c z = ∑ c ∈ C, (1 : ZMod 2) := Finset.sum_congr rfl hz
+  have hdc : ∑ c ∈ C, linRowK k c z
+      = ∑ m ∈ (Finset.univ.filter fun m : Finset (Fin n) => 1 ≤ m.card ∧ m.card + 1 ≤ k),
+          ∑ c ∈ C.filter (fun c => m ⊆ c), z m := by
+    unfold linRowK
+    apply Finset.sum_comm'
+    intro c m
+    simp only [Finset.mem_filter, Finset.mem_powerset, Finset.mem_univ, true_and]
+    tauto
+  have hzero : ∀ m ∈ (Finset.univ.filter fun m : Finset (Fin n) => 1 ≤ m.card ∧ m.card + 1 ≤ k),
+      ∑ c ∈ C.filter (fun c => m ⊆ c), z m = 0 := by
+    intro m hm
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm
+    rw [Finset.sum_const, nsmul_eq_mul]
+    have h2 : ((C.filter (fun c => m ⊆ c)).card : ZMod 2) = 0 := by
+      rw [← ZMod.natCast_mod, heven m hm.1 hm.2]
+      rfl
+    rw [h2, zero_mul]
+  rw [hdc, Finset.sum_eq_zero hzero, Finset.sum_const, nsmul_eq_mul, mul_one] at hsum
+  have h1 : (C.card : ZMod 2) = 1 := by
+    rw [← ZMod.natCast_mod, hodd]
+    rfl
+  rw [h1] at hsum
+  exact absurd hsum (by decide)
+
+/-- The complete 4-uniform instance on seven points. -/
+def k74 : Finset (Finset (Fin 7)) := Finset.powersetCard 4 Finset.univ
+
+set_option maxRecDepth 200000 in
+/-- Its even-cover data: 35 clauses, every 1-, 2-, 3-set in an even number of them. -/
+theorem k74_even_cover : k74.card % 2 = 1 ∧ ∀ m : Finset (Fin 7), 1 ≤ m.card → m.card + 1 ≤ 4 →
+    (k74.filter (fun c => m ⊆ c)).card % 2 = 0 := by
+  unfold k74
+  decide
+
+/-- REFUTED at the full degree three. -/
+theorem k74_linearization_refuted :
+    ¬ ∃ z : Finset (Fin 7) → ZMod 2, ∀ c ∈ k74, linRowK 4 c z = 1 :=
+  linearization_refuted_by_even_cover k74 k74_even_cover.1 k74_even_cover.2
+
+/-- And genuinely unsatisfiable, by §275's frontier law: every 2-colouring of seven points leaves a
+    monochromatic four-set, which is a clause of `k74`. -/
+theorem k74_unsat (col : Fin 7 → Bool) :
+    ∃ S : Finset (Fin 7), S ∈ k74 ∧ ((∀ v ∈ S, col v = true) ∨ (∀ v ∈ S, col v = false)) := by
+  obtain ⟨S, hS, hmono⟩ := complete_uniform_unsat (k := 3) (V := Fin 7) (by simp) col
+  exact ⟨S, by unfold k74; exact Finset.mem_powersetCard.2 ⟨Finset.subset_univ _, hS⟩, hmono⟩
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -55888,6 +56488,40 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3280, ``FableF1.nonconstant_observable_always_exists),
   (3281, ``FableF1.clean_negative_requires_cost_model),
   (3282, ``FableF1.d7_is_the_surviving_form),
+  (3283, ``FableF1.cnae_f2_quadratic),
+  (3284, ``FableF1.cnae_violation_factors),
+  (3285, ``FableF1.cnae_any_two_hyperplanes),
+  (3286, ``FableF1.elemSym_eq_choose),
+  (3287, ``FableF1.nae_parity_core),
+  (3288, ``FableF1.naeK_iff_weight),
+  (3289, ``FableF1.naeK_iff_elemSym_parity),
+  (3290, ``FableF1.complement_closed_even_count),
+  (3291, ``FableF1.naeK_count_even),
+  (3292, ``FableF1.fanoSwap_sat),
+  (3293, ``FableF1.fano_regular),
+  (3294, ``FableF1.fano_fanoSwap_same_degree),
+  (3295, ``FableF1.fanoSwap_repeats_pair),
+  (3296, ``FableF1.fano_swap_answer_flip),
+  (3297, ``FableF1.degree_profile_cannot_decide_nae),
+  (3298, ``FableF1.linearization_always_consistent),
+  (3299, ``FableF1.fake_solution_parity),
+  (3300, ``FableF1.pairKey_bit_prod),
+  (3301, ``FableF1.linConsistent_of_sol),
+  (3302, ``FableF1.degree_two_linearization_blind_on_fano),
+  (3303, ``FableF1.linearization_consistency_cannot_decide),
+  (3304, ``FableF1.asi_costed_statistic_admits_every_map),
+  (3305, ``FableF1.asi_cost_model_keeps_one_bit_witness),
+  (3306, ``FableF1.asi_m003_hypothesis_holds_at_zero),
+  (3307, ``FableF1.solcount_invariant_constant_on_unsat),
+  (3308, ``FableF1.clause_spin_identity),
+  (3309, ``FableF1.violation_count_quadratic_form),
+  (3310, ``FableF1.sol_iff_form_floor),
+  (3311, ``FableF1.form_congruent_mod_eight),
+  (3312, ``FableF1.form_above_floor_jumps_eight),
+  (3313, ``FableF1.linearization_refuted_by_even_cover),
+  (3314, ``FableF1.k74_even_cover),
+  (3315, ``FableF1.k74_linearization_refuted),
+  (3316, ``FableF1.k74_unsat),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -55916,7 +56550,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3203 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3237 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

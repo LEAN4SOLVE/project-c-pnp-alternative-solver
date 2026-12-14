@@ -1,0 +1,4 @@
+n=8 m=10  SAT 4000 UNSAT    0 | swap flips: from UNSAT 0.000 (0/0)  from SAT 0.0001 | switch-isolated UNSAT 0 | deg-2 linearization refutes 0/0 UNSAT (false refutations on SAT: 0)
+n=8 m=12  SAT 3994 UNSAT    6 | swap flips: from UNSAT 0.826 (2604/3154)  from SAT 0.0009 | switch-isolated UNSAT 0 | deg-2 linearization refutes 0/6 UNSAT (false refutations on SAT: 0)
+n=8 m=14  SAT 3972 UNSAT   28 | swap flips: from UNSAT 0.703 (14436/20532)  from SAT 0.0051 | switch-isolated UNSAT 0 | deg-2 linearization refutes 0/28 UNSAT (false refutations on SAT: 0)
+n=8 m=16  SAT 3887 UNSAT  113 | swap flips: from UNSAT 0.554 (60372/108954)  from SAT 0.0166 | switch-isolated UNSAT 0 | deg-2 linearization refutes 0/113 UNSAT (false refutations on SAT: 0)

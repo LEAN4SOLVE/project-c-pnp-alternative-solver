@@ -1,0 +1,20 @@
+/home/claude/asi_yz/GroupZ.lean:56:8: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/home/claude/asi_yz/GroupZ.lean:56:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  dite (∃ x', φ x' = φ x) ?m.57 ?m.58
+in the target expression
+  (fun o => if h : ∃ x, φ x = o then ans (Classical.choose h) else false) (φ x) = ans x
+
+case mpr
+Inst : Type u_1
+Obs : Type u_2
+inst✝ : DecidableEq Obs
+ans : Inst → Bool
+φ : Inst → Obs
+h_noncolliding : ∀ (x y : Inst), φ x = φ y → ans x = ans y
+x : Inst
+h_ex : ∃ x', φ x' = φ x
+⊢ (fun o => if h : ∃ x, φ x = o then ans (Classical.choose h) else false) (φ x) = ans x
+GroupZ rc=1
