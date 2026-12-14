@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-14T02:20:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3194 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-14T03:20:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3203 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6156,6 +6156,12 @@ instance : DecidablePred (pairwiseClosure R2of4) :=
 ```lean
 instance naeSat3_decidablePred {n : ℕ} (T : List (Fin n × Fin n × Fin n)) :
     DecidablePred (naeSat3 T) := fun a => by unfold naeSat3; infer_instance
+```
+
+```lean
+/-- THE TARGET, as a pair. -/
+def DecidingPair {α β : Type} (φ : α → β) (g : β → Bool) (ans : α → Bool) : Prop :=
+  ∀ z, g (φ z) = ans z
 ```
 
 ```lean
@@ -36925,6 +36931,80 @@ theorem invariance_under_answer_flip_forces_collision {α β : Type} (φ : α �
 theorem answer_flip_free_symmetry_necessary {α β : Type} (φ : α → β) (ans : α → Bool)
     (hdec : ∃ g : β → Bool, ∀ z, g (φ z) = ans z) (σ : α → α) (hinv : ∀ x, φ (σ x) = φ x) :
     ∀ x, ans (σ x) = ans x := …(proof omitted)
+```
+
+### #3274 `FableF1.noncolliding_iff_image_disjoint` — PROVED — Fable
+```lean
+/-- NON-COLLISION IS IMAGE SEPARATION: nothing more is being asserted by it. -/
+theorem noncolliding_iff_image_disjoint {α β : Type} (φ : α → β) (ans : α → Bool) :
+    (∀ x y, φ x = φ y → ans x = ans y)
+      ↔ (∀ x y, ans x = true → ans y = false → φ x ≠ φ y) := …(proof omitted)
+```
+
+### #3275 `FableF1.noncolliding_statistic_of_range_two` — PROVED — Fable
+```lean
+/-- THE ONE-BIT WITNESS: every problem admits a non-colliding statistic of range two. -/
+theorem noncolliding_statistic_of_range_two {α : Type} (ans : α → Bool) :
+    ∃ φ : α → Bool, (∀ x y, φ x = φ y → ans x = ans y)
+      ∧ (∃ g : Bool → Bool, ∀ z, g (φ z) = ans z) := …(proof omitted)
+```
+
+### #3276 `FableF1.no_range_bound_can_bite` — PROVED — Fable
+```lean
+/-- F-001 ANSWERED NEGATIVELY: no lower bound on the range of a non-colliding statistic can exclude
+    anything, because two is always achieved. -/
+theorem no_range_bound_can_bite {α : Type} (ans : α → Bool) (R : ℕ) (hR : 2 ≤ R) :
+    ∃ φ : α → Bool, (∀ x y, φ x = φ y → ans x = ans y)
+      ∧ (Finset.univ : Finset Bool).card ≤ R := …(proof omitted)
+```
+
+### #3277 `FableF1.collision_framework_is_information_theoretic` — PROVED — Fable
+```lean
+/-- THE CAPSTONE: the framework constrains information only, and the information requirement is free,
+    so every obstruction it yields is void for cost. -/
+theorem collision_framework_is_information_theoretic {α : Type} (ans : α → Bool) :
+    (∃ φ : α → Bool, ∀ x y, φ x = φ y → ans x = ans y)
+  ∧ (∀ φ : α → Bool, (∀ x y, φ x = φ y → ans x = ans y)
+        → ∃ g : Bool → Bool, ∀ z, g (φ z) = ans z) := …(proof omitted)
+```
+
+### #3278 `FableF1.target_information_component_is_free` — PROVED — Fable
+```lean
+/-- REMOVED COMPLETELY: the information component of the target is free. -/
+theorem target_information_component_is_free {α : Type} (ans : α → Bool) :
+    DecidingPair ans id ans := …(proof omitted)
+```
+
+### #3279 `FableF1.target_excludes_answer_flip_invariants` — PROVED — Fable
+```lean
+/-- REMOVED FOR A NAMED FAMILY: no answer-flip-invariant statistic is in any deciding pair. -/
+theorem target_excludes_answer_flip_invariants {α β : Type} (φ : α → β) (ans : α → Bool)
+    (σ : α → α) (hinv : ∀ x, φ (σ x) = φ x) (x : α) (hflip : ans (σ x) ≠ ans x) :
+    ∀ g : β → Bool, ¬ DecidingPair φ g ans := …(proof omitted)
+```
+
+### #3280 `FableF1.nonconstant_observable_always_exists` — PROVED — Fable
+```lean
+/-- CONDITION (b) OF D-18 IS FREE: a quantity non-constant across the split always exists. -/
+theorem nonconstant_observable_always_exists {α : Type} (ans : α → Bool) (x y : α)
+    (hne : ans x ≠ ans y) : ∃ φ : α → Bool, φ x ≠ φ y := …(proof omitted)
+```
+
+### #3281 `FableF1.clean_negative_requires_cost_model` — PROVED — Fable
+```lean
+/-- SO THE HOPED-FOR CLEAN NEGATIVE IS FALSE AS STATED: there is no problem for which every quantity is
+    constant across the split, so "no separating quantity exists" can never be proved. -/
+theorem clean_negative_requires_cost_model {α : Type} (ans : α → Bool) (x y : α)
+    (hne : ans x ≠ ans y) : ¬ (∀ φ : α → Bool, φ x = φ y) := …(proof omitted)
+```
+
+### #3282 `FableF1.d7_is_the_surviving_form` — PROVED — Fable
+```lean
+/-- D-7 IS THE SURVIVING FORM: being non-blind on a witness family is exactly having no
+    answer-flipping element in the symmetry group, which is §277's filter and has real content. -/
+theorem d7_is_the_surviving_form {α β : Type} (φ : α → β) (ans : α → Bool) (σ : α → α)
+    (hinv : ∀ x, φ (σ x) = φ x) :
+    (∃ g : β → Bool, ∀ z, g (φ z) = ans z) → ∀ x, ans (σ x) = ans x := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

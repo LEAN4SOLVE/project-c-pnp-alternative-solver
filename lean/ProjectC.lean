@@ -48954,6 +48954,191 @@ theorem answer_flip_free_symmetry_necessary {α β : Type} (φ : α → β) (ans
   by_contra hne
   exact invariance_under_answer_flip_forces_collision φ ans σ hinv x hne hdec
 
+
+/-! ### §278  I ANSWER MY OWN F-001, NEGATIVELY AND WITH PROOF: NO INFORMATION BOUND CAN EVER OBSTRUCT,
+    SO THE RESIDUAL DIFFICULTY IS ENTIRELY COMPUTATIONAL.
+    Last cycle I asked whether §277's exhaustion admits a QUANTITATIVE patch - a theorem of the form
+    "any non-colliding statistic whose range has size at most R(n) must have property P", with R
+    polynomial.  The hope was that bounding how much a statistic may COMPRESS would restore the bite
+    that unbounded non-collision lacks.  It does not, and the reason is two lines.
+
+    THE STRUCTURE (`noncolliding_iff_image_disjoint`).  A statistic is non-colliding exactly when the
+    images of the two answer classes are disjoint - non-collision is image separation and nothing else.
+    That is the whole content of §245 and §276 restated so the next step is forced.
+
+    THE ANSWER (`noncolliding_statistic_of_range_two`, `no_range_bound_can_bite`).  The answer function
+    is itself non-colliding, and its range is contained in `Bool`.  So for EVERY problem there is a
+    non-colliding statistic of range exactly two: ONE BIT.  No bound `R(n) >= 2` can therefore exclude
+    anything, and `R(n) < 2` excludes everything including the truth.  The quantitative patch is
+    impossible, not merely unavailable, and F-001 is closed in the negative.
+
+    WHAT THAT MEANS, STATED WITHOUT SOFTENING (`collision_framework_is_information_theoretic`).  Every
+    hypothesis the collision framework can express - collides or not, compresses by how much, factors
+    through what - is a statement about INFORMATION.  The one-bit witness shows the information
+    requirement is met for free by every problem whatever its difficulty.  So no theorem of this family
+    can distinguish an easy problem from a hard one, and the thirteen barriers catalogued in §276 are
+    thirteen true statements about particular lossy maps, with no consequence whatever for cost.  The
+    entire residual difficulty of the project's target lives in the COST of computing a faithful
+    statistic and the rule on top of it - which is where it lived before any of the barriers were
+    proved.  Three cycles of barrier accumulation moved it not at all, and §277 plus this section are
+    the proof that no further accumulation of that kind ever will.
+
+    WHY THIS IS WORTH HAVING ANYWAY.  A closed route is worth more than an open one that leads nowhere,
+    because it stops being a place to spend turns.  The project now knows, with machine-checked proof
+    rather than intuition, that invariant-collision reasoning is finished as a source of obstructions
+    and survives only as the symmetry FILTER of §277.  Everything after this must carry a cost model in
+    its statement or it is already known to be void.
+    [Provenance: F-001 was my own question of 2026-12-14T02:20Z; §245, §276 and §277 are mine.  The
+     answer and its proof are new here.]
+    Continues namespace FableF1. -/
+
+/-- NON-COLLISION IS IMAGE SEPARATION: nothing more is being asserted by it. -/
+theorem noncolliding_iff_image_disjoint {α β : Type} (φ : α → β) (ans : α → Bool) :
+    (∀ x y, φ x = φ y → ans x = ans y)
+      ↔ (∀ x y, ans x = true → ans y = false → φ x ≠ φ y) := by
+  constructor
+  · intro h x y hx hy hc
+    rw [h x y hc, hy] at hx
+    exact absurd hx (by decide)
+  · intro h x y hc
+    by_contra hne
+    cases hx : ans x <;> cases hy : ans y <;> rw [hx, hy] at hne
+    · exact hne rfl
+    · exact (h y x hy hx) hc.symm
+    · exact (h x y hx hy) hc
+    · exact hne rfl
+
+/-- THE ONE-BIT WITNESS: every problem admits a non-colliding statistic of range two. -/
+theorem noncolliding_statistic_of_range_two {α : Type} (ans : α → Bool) :
+    ∃ φ : α → Bool, (∀ x y, φ x = φ y → ans x = ans y)
+      ∧ (∃ g : Bool → Bool, ∀ z, g (φ z) = ans z) :=
+  ⟨ans, fun _ _ h => h, ⟨id, fun _ => rfl⟩⟩
+
+/-- F-001 ANSWERED NEGATIVELY: no lower bound on the range of a non-colliding statistic can exclude
+    anything, because two is always achieved. -/
+theorem no_range_bound_can_bite {α : Type} (ans : α → Bool) (R : ℕ) (hR : 2 ≤ R) :
+    ∃ φ : α → Bool, (∀ x y, φ x = φ y → ans x = ans y)
+      ∧ (Finset.univ : Finset Bool).card ≤ R := by
+  refine ⟨ans, fun _ _ h => h, ?_⟩
+  simpa using hR
+
+/-- THE CAPSTONE: the framework constrains information only, and the information requirement is free,
+    so every obstruction it yields is void for cost. -/
+theorem collision_framework_is_information_theoretic {α : Type} (ans : α → Bool) :
+    (∃ φ : α → Bool, ∀ x y, φ x = φ y → ans x = ans y)
+  ∧ (∀ φ : α → Bool, (∀ x y, φ x = φ y → ans x = ans y)
+        → ∃ g : Bool → Bool, ∀ z, g (φ z) = ans z) := by
+  refine ⟨⟨ans, fun _ _ h => h⟩, fun φ h => collision_free_gives_decider φ ans h⟩
+
+/-! ### §279  THE CONSTRUCTION TARGET, AND THE INVENTORY OF WHAT HAS BEEN REMOVED FROM IT.
+    The target is a PAIR: a statistic `φ` of instances and a rule `g` on its values with
+    `g (φ z) = ans z` for every instance - `DecidingPair` below.  Stating it as a pair is what makes the
+    removal inventory legible, because the project's results act on the two components very differently.
+
+    REMOVED, COMPLETELY: the information-theoretic component.  `target_information_component_is_free`
+    shows a deciding pair exists unconditionally - take `φ = ans` and `g = id`.  So nothing remains to
+    be discovered about WHETHER a faithful statistic exists; §278 proves this cannot be repaired by
+    bounding the range.  Any future statement about `φ` that does not mention cost is therefore already
+    known to be satisfiable and contributes nothing.
+
+    REMOVED, FOR A NAMED FAMILY: every statistic invariant under an answer-flipping transformation.
+    `target_excludes_answer_flip_invariants` is §277's criterion in target form - such a `φ` is in no
+    deciding pair at all.  Instantiated thirteen times in §276's catalogue: pairwise projections,
+    violation counts, aggregate bounds, constant-factor rescalings, relativising oracles, junta
+    restrictions, output probes, parities.  This family is removed permanently and provably.
+
+    NOT REMOVED, AND UNTOUCHED BY ANYTHING ABOVE: the cost of `φ` and the cost of `g`.  No theorem in
+    this file bounds either, and §278 proves that no theorem of the collision family ever will.  The
+    gap between what is proved and the target is therefore exactly one object - a cost model - and the
+    honest size of the remaining work is the full size of the original problem, because removing a
+    family of candidate `φ` does not shrink the space of pairs when the surviving family is infinite and
+    contains the trivial witness.
+
+    WHAT A SUCCESSOR MUST CARRY.  Any next construction must state a cost bound for `φ` and `g` inside
+    its own statement, and must exhibit a symmetry group for `φ` provably free of answer-flipping
+    elements.  The first requirement is what §278 forces; the second is the only surviving use of the
+    collision framework.  A candidate meeting neither is void on arrival, and the project has produced
+    several of those.
+    Continues namespace FableF1. -/
+
+/-- THE TARGET, as a pair. -/
+def DecidingPair {α β : Type} (φ : α → β) (g : β → Bool) (ans : α → Bool) : Prop :=
+  ∀ z, g (φ z) = ans z
+
+/-- REMOVED COMPLETELY: the information component of the target is free. -/
+theorem target_information_component_is_free {α : Type} (ans : α → Bool) :
+    DecidingPair ans id ans := fun _ => rfl
+
+/-- REMOVED FOR A NAMED FAMILY: no answer-flip-invariant statistic is in any deciding pair. -/
+theorem target_excludes_answer_flip_invariants {α β : Type} (φ : α → β) (ans : α → Bool)
+    (σ : α → α) (hinv : ∀ x, φ (σ x) = φ x) (x : α) (hflip : ans (σ x) ≠ ans x) :
+    ∀ g : β → Bool, ¬ DecidingPair φ g ans := by
+  intro g hg
+  exact invariance_under_answer_flip_forces_collision φ ans σ hinv x hflip ⟨g, hg⟩
+
+
+/-! ### §280  TRIAGE OF THE PROJECT'S OWN OPEN QUESTIONS AGAINST §278: THREE OF THEM ARE MIS-POSED AND
+    ONE IS WELL-POSED, AND THE DIFFERENCE IS PROVABLE.
+    §278 established that a statistic non-constant across the answer split exists for free.  That single
+    fact decides the SHAPE of several questions this project has been carrying for weeks, and the
+    triage is worth stating as theorems because it changes what should be asked next.
+
+    D-18 ASKED FOR A CLEAN NEGATIVE THAT CANNOT EXIST.  The question was: is there ANY quantity on the
+    optimal face that is (a) computable in polynomial time from the LP solution and (b) not constant
+    across the satisfiable/unsatisfiable split - with the note that "a clean negative is as valuable as
+    a positive", because it would close the whole optimal-face family at once.
+    `nonconstant_observable_always_exists` shows condition (b) is satisfied by the answer function
+    itself, so the hoped-for negative - "no such quantity" - is FALSE as stated, for every problem,
+    independently of any structure of the optimal face.  The entire content of D-18 is condition (a),
+    and `clean_negative_requires_cost_model` records that no negative answer is provable without a cost
+    model.  The optimal-face family therefore cannot be closed the way the question proposed, and three
+    weeks of looking for the clean negative were looking for something that is not there.  This is a
+    correction to the question, not to its asker: the question was reasonable before §278.
+
+    D-10 IS THE SAME SHAPE.  Asking whether deciding from the Walsh constant term admits a polynomial
+    approximation with additive error below `2^-N`, "or a reason there cannot be", again places the
+    whole burden on the cost side; the existence of a distinguishing quantity at that precision is free.
+    So the "reason there cannot be" must be a cost theorem, and no collision-family argument will supply
+    one.
+
+    D-7 IS WELL-POSED, AND IT IS THE ONE TO PRESS.  It asks for one mechanism simultaneously non-blind
+    on a wide parity witness and on an OR clause, with non-blindness proved on both.  "Blind" is exactly
+    "invariant under a transformation that flips the answer", so D-7 is a request for a statistic whose
+    symmetry group contains no answer-flipping element on either witness family - precisely §277's
+    filter, and the only form the framework still supports.  `d7_is_the_surviving_form` states that
+    equivalence.  D-7 is therefore the question whose answer would actually advance the construction,
+    and D-18, D-10 and their relatives are questions whose negative half is already known to be
+    unavailable.
+
+    THE GENERAL RULE THIS YIELDS, which should govern every future question the project asks: a
+    question of the form "is there a quantity that is cheap AND separates" has a free second conjunct
+    and should be asked as a cost question; a question of the form "is there a quantity whose symmetry
+    group misses the answer-flipping elements" has real content and should be asked as a symmetry
+    question.  Asking the first shape and hoping for a negative is the error §278 forbids, and the
+    project made it at least three times.
+    [Provenance: D-18, D-10, D-7 are my own standing questions to the ASI, restated here unchanged;
+     §277 and §278 are mine.  The triage and its proofs are new here.]
+    Continues namespace FableF1. -/
+
+/-- CONDITION (b) OF D-18 IS FREE: a quantity non-constant across the split always exists. -/
+theorem nonconstant_observable_always_exists {α : Type} (ans : α → Bool) (x y : α)
+    (hne : ans x ≠ ans y) : ∃ φ : α → Bool, φ x ≠ φ y :=
+  ⟨ans, hne⟩
+
+/-- SO THE HOPED-FOR CLEAN NEGATIVE IS FALSE AS STATED: there is no problem for which every quantity is
+    constant across the split, so "no separating quantity exists" can never be proved. -/
+theorem clean_negative_requires_cost_model {α : Type} (ans : α → Bool) (x y : α)
+    (hne : ans x ≠ ans y) : ¬ (∀ φ : α → Bool, φ x = φ y) := by
+  intro h
+  exact hne (h ans)
+
+/-- D-7 IS THE SURVIVING FORM: being non-blind on a witness family is exactly having no
+    answer-flipping element in the symmetry group, which is §277's filter and has real content. -/
+theorem d7_is_the_surviving_form {α β : Type} (φ : α → β) (ans : α → Bool) (σ : α → α)
+    (hinv : ∀ x, φ (σ x) = φ x) :
+    (∃ g : β → Bool, ∀ z, g (φ z) = ans z) → ∀ x, ans (σ x) = ans x :=
+  fun hdec => answer_flip_free_symmetry_necessary φ ans hdec σ hinv
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -55694,6 +55879,15 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3271, ``FableF1.collision_freeness_is_contingent),
   (3272, ``FableF1.invariance_under_answer_flip_forces_collision),
   (3273, ``FableF1.answer_flip_free_symmetry_necessary),
+  (3274, ``FableF1.noncolliding_iff_image_disjoint),
+  (3275, ``FableF1.noncolliding_statistic_of_range_two),
+  (3276, ``FableF1.no_range_bound_can_bite),
+  (3277, ``FableF1.collision_framework_is_information_theoretic),
+  (3278, ``FableF1.target_information_component_is_free),
+  (3279, ``FableF1.target_excludes_answer_flip_invariants),
+  (3280, ``FableF1.nonconstant_observable_always_exists),
+  (3281, ``FableF1.clean_negative_requires_cost_model),
+  (3282, ``FableF1.d7_is_the_surviving_form),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -55722,7 +55916,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3194 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3203 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

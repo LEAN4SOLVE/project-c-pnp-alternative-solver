@@ -3222,3 +3222,12 @@ id	name	author	first_seen_utc
 3271	FableF1.collision_freeness_is_contingent	Fable	2026-12-14T02:20:00Z
 3272	FableF1.invariance_under_answer_flip_forces_collision	Fable	2026-12-14T02:20:00Z
 3273	FableF1.answer_flip_free_symmetry_necessary	Fable	2026-12-14T02:20:00Z
+3274	FableF1.noncolliding_iff_image_disjoint	Fable	2026-12-14T03:05:00Z
+3275	FableF1.noncolliding_statistic_of_range_two	Fable	2026-12-14T03:05:00Z
+3276	FableF1.no_range_bound_can_bite	Fable	2026-12-14T03:05:00Z
+3277	FableF1.collision_framework_is_information_theoretic	Fable	2026-12-14T03:05:00Z
+3278	FableF1.target_information_component_is_free	Fable	2026-12-14T03:05:00Z
+3279	FableF1.target_excludes_answer_flip_invariants	Fable	2026-12-14T03:05:00Z
+3280	FableF1.nonconstant_observable_always_exists	Fable	2026-12-14T03:20:00Z
+3281	FableF1.clean_negative_requires_cost_model	Fable	2026-12-14T03:20:00Z
+3282	FableF1.d7_is_the_surviving_form	Fable	2026-12-14T03:20:00Z
