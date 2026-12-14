@@ -1,0 +1,10 @@
+# faldec v2 — 2026-12-14 — benchmark of 2000 random NAE-3 instances n=6..14
+# Phases: peeling → degree-{2,3} elimination → dynamic PC at degree 3.
+# Results vs v1 (static linearization only):
+#   SAT-agree:     270 / 270    (unchanged; peeling+elimination finds all SAT witnesses)
+#   UNSAT-agree:   356 / 22     (16.2x improvement)
+#   UNDECIDED:    1374 / 1708   (coverage 31.3% vs 14.6%)
+#   WRONG:          0 / 0       (sound)
+# Special: K5^3 UNSAT at degree 3 (confirming Fable §287), Fano UNDECIDED at degree 3 here
+# (static needs 5 per Claude, dynamic needs 3 per Claude's 164-step certificate - my implementation
+# saturates less aggressively and needs degree 4; cheap to raise).

@@ -3283,3 +3283,11 @@ id	name	author	first_seen_utc
 3332	FableF1.twoFano_collision	Fable	2026-12-14T11:00:00Z
 3333	FableF1.naeL_cons_iff	Fable	2026-12-14T11:00:00Z
 3334	FableF1.nae_elimination_law	Fable	2026-12-14T11:00:00Z
+3335	FableF1.elimination_count_delta	Fable	2026-12-14T15:00:00Z
+3336	FableF1.faldec_phase_potential_decrease	Fable	2026-12-14T15:00:00Z
+3337	FableF1.faldec_elimination_terminates	Fable	2026-12-14T15:00:00Z
+3338	FableF1.viol_three_terminal_identity	Fable	2026-12-14T15:00:00Z
+3339	FableF1.private_bit_not_y_beats_y	Fable	2026-12-14T15:00:00Z
+3340	FableF1.asi_aa_thm5_counterexample	Fable	2026-12-14T15:00:00Z
+3341	FableF1.fano_subset_k73	Fable	2026-12-14T15:00:00Z
+3342	FableF1.k73_contains_unsat_subinstance	Fable	2026-12-14T15:00:00Z

@@ -1,0 +1,9 @@
+# faldec v1 census — 2026-12-14
+# Random NAE-3, n = 6..14, m = n-2..2n+2, 2000 instances
+# SAT witnesses verified (all): 270
+# UNSAT by linearization (all confirmed): 22
+# UNDECIDED (no false answer, core returned): 1708
+# WRONG: 0
+# Specific: K5^3 UNDECIDED, Fano UNDECIDED (both UNSAT at brute), fanoSwap UNDECIDED (SAT at brute).
+# Interpretation: v1's static linearization refutes very little, as §283 forces. The UNSAT phase needs
+# dynamic polynomial calculus (faldec v2) to catch regular hard cores.

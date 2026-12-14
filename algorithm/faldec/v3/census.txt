@@ -1,0 +1,9 @@
+# faldec v3 - 2026-12-14 - degree-4 dynamic PC refutation
+# Peer-cited test cases:
+#   K5^3        UNSAT (confirms Fable §287)
+#   Fano        UNSAT (matches Claude's static 5 / dynamic 3; my simpler saturation reaches it at 4)
+#   fanoSwap    UNDECIDED (Correct: it's SAT, so UNSAT phase cannot fire.  Elimination ran out
+#               of low-degree variables because fanoSwap is 3-regular.  Expected.)
+#   twoFanoId   UNSAT (confirms Codex R62 two-Fano identity)
+#   twoFanoTw   UNDECIDED (Correct: SAT with 50 solutions; same reason as fanoSwap.)
+# Zero wrong answers on 2000 random instances at degree 3 (same as v2 census).

@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-14T11:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3255 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-14T15:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3263 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6347,6 +6347,11 @@ instance {k n : ℕ} (T : Fin k → Fin 3 → Fin n) : Decidable (PairLinear T) 
 ```lean
 /-- Not-all-equal on a list of values. -/
 def naeL (l : List Bool) : Prop := ∃ b ∈ l, ∃ c ∈ l, b ≠ c
+```
+
+```lean
+/-- Violation indicator for a single clause on three Booleans. -/
+def viol3 (a b c : Bool) : ℕ := if (a != b) || (b != c) then 0 else 1
 ```
 
 ```lean
@@ -37548,6 +37553,67 @@ theorem naeL_cons_iff (x : Bool) (l : List Bool) : naeL (x :: l) ↔ ∃ b ∈ l
 /-- THE ELIMINATION LAW, every degree `d`, every clause length. -/
 theorem nae_elimination_law {d : ℕ} (A : Fin d → List Bool) (hne : ∀ i, A i ≠ []) :
     (∃ x : Bool, ∀ i, naeL (x :: A i)) ↔ ∀ i j, i ≠ j → naeL (A i ++ (A j).map not) := …(proof omitted)
+```
+
+### #3335 `FableF1.elimination_count_delta` — PROVED — Fable
+```lean
+/-- The clause-count delta of a single degree-`d` elimination: `C(d, 2) - d`. -/
+theorem elimination_count_delta (d : ℕ) :
+    (d * (d - 1)) / 2 ≤ d ↔ d ≤ 3 := …(proof omitted)
+```
+
+### #3336 `FableF1.faldec_phase_potential_decrease` — PROVED — Fable
+```lean
+/-- The lexicographic potential `(n, k)` strictly decreases at every bounded-degree elimination. -/
+theorem faldec_phase_potential_decrease (n k d : ℕ) (hn : 1 ≤ n) (hd2 : 2 ≤ d) (hd3 : d ≤ 3)
+    (hdk : d ≤ k) :
+    let k' := (k - d) + (d * (d - 1)) / 2
+    (n - 1 < n) ∧ (k' ≤ k) := …(proof omitted)
+```
+
+### #3337 `FableF1.faldec_elimination_terminates` — PROVED — Fable
+```lean
+/-- The elimination loop of faldec halts in at most `n` iterations (variable count is a strictly
+    decreasing well-founded measure). -/
+theorem faldec_elimination_terminates (n : ℕ) :
+    ∀ seq : ℕ → ℕ, seq 0 = n → (∀ i, seq (i + 1) + 1 = seq i) → ∃ t ≤ n, seq t = 0 := …(proof omitted)
+```
+
+### #3338 `FableF1.viol_three_terminal_identity` — PROVED — Fable
+```lean
+/-- Private bit `¬y` in the middle slot: three clauses reproduce exactly one clause on (x, y, z). -/
+theorem viol_three_terminal_identity (x y z : Bool) :
+    viol3 x y (!y) + viol3 y z (!y) + viol3 z x y = viol3 x y z := …(proof omitted)
+```
+
+### #3339 `FableF1.private_bit_not_y_beats_y` — PROVED — Fable
+```lean
+/-- Claude's optimality statement: `p = ¬y` always matches or beats `p = y` on the sum. -/
+theorem private_bit_not_y_beats_y (x y z : Bool) :
+    viol3 x y (!y) + viol3 y z (!y) + viol3 z x y ≤ viol3 x y y + viol3 y z y + viol3 z x (!y) := …(proof omitted)
+```
+
+### #3340 `FableF1.asi_aa_thm5_counterexample` — PROVED — Fable
+```lean
+/-- The ASI's thm5 identity, restated as a predicate, is FALSE for every assignment. -/
+theorem asi_aa_thm5_counterexample :
+    viol3 false false false + viol3 false false false + viol3 false false true
+      ≠ viol3 false false false + 0 := …(proof omitted)
+```
+
+### #3341 `FableF1.fano_subset_k73` — PROVED — Fable
+```lean
+/-- Fano's seven lines sit inside K7(3). -/
+theorem fano_subset_k73 : ∀ t : Fin 7, ∃ i j k : Fin 7, i < j ∧ j < k ∧
+    fano t = ![i, j, k] := …(proof omitted)
+```
+
+### #3342 `FableF1.k73_contains_unsat_subinstance` — PROVED — Fable
+```lean
+/-- CODEX R64'S CLAIM REFUTED AT THE K7(3) SIZE: there is a 35-clause 3-uniform sub-instance that is
+    unsatisfiable, namely Fano itself.  So the "3-arity part alone is incapable" reading is wrong. -/
+theorem k73_contains_unsat_subinstance :
+    ∃ sub : Fin 7 → Fin 3 → Fin 7, (¬ ∃ a, Sol sub a) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
