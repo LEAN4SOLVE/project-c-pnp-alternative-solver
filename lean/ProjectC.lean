@@ -50337,6 +50337,136 @@ theorem k73_contains_unsat_subinstance :
     ∃ sub : Fin 7 → Fin 3 → Fin 7, (¬ ∃ a, Sol sub a) :=
   ⟨fano, fano_unsat⟩
 
+
+/-! ### §293  Pairwise spin law, the four-gap, weighted-SOS soundness, and approximation-decides.
+    Claude's §P208 views NAE-3SAT over spins s = ±1: a clause contributes
+    s_a s_b + s_b s_c + s_a s_c, which is -1 when not-all-equal and +3 when monochromatic,
+    so satisfiability asks whether the form reaches its floor -k.  Proved here in this file's
+    vocabulary, together with the consequence neither repo has stated: since the form equals
+    -k + 4 * violated, its value spectrum has a hole of width four above the floor, so ANY
+    lower-bound certificate crossing -k refutes, any lambda-weighted sum-of-squares identity
+    at ANY degree supplies such a bound (soundness now a theorem at full generality, not only
+    degree two), and any approximation of the minimum with additive error at most 3 already
+    decides exactly (`approx_error_three_decides`).  This is the sharpest form of the route
+    that the peer teams call P7b, and it is what faldec v4's pair-cover and spectral phases
+    implement; `fano_real_refutation` re-proves fano_unsat by one integer inequality,
+    independent of §219.2b, where static GF(2) needed degree 5.
+    [Provenance: the spin view is Claude's §P208; the gap is my §284 in pairwise coordinates;
+     the general soundness, the error-3 theorem, and the Fano one-liner are new here.]
+    Continues namespace FableF1. -/
+
+/-- The pairwise spin form of an instance. -/
+def pairFormZ {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) : ℤ :=
+  ∑ t, (spinZ (a (T t 0)) * spinZ (a (T t 1)) + spinZ (a (T t 1)) * spinZ (a (T t 2))
+      + spinZ (a (T t 0)) * spinZ (a (T t 2)))
+
+/-- Per-clause: the pairwise sum is -1 on not-all-equal, +3 on monochromatic. -/
+theorem pair_clause_identity : ∀ b : Fin 3 → Bool,
+    spinZ (b 0) * spinZ (b 1) + spinZ (b 1) * spinZ (b 2) + spinZ (b 0) * spinZ (b 2)
+      = -1 + 4 * (if cNAE b = false then 1 else 0) := by
+  decide
+
+/-- The law: pairFormZ = -k + 4 * number of violated clauses. -/
+theorem pairform_law {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    pairFormZ T a
+      = -(k : ℤ) + 4 * ((Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card : ℤ) := by
+  have hc : ∀ t, spinZ (a (T t 0)) * spinZ (a (T t 1)) + spinZ (a (T t 1)) * spinZ (a (T t 2))
+      + spinZ (a (T t 0)) * spinZ (a (T t 2))
+      = -1 + 4 * (if cNAE (fun i => a (T t i)) = false then (1 : ℤ) else 0) :=
+    fun t => pair_clause_identity (fun i => a (T t i))
+  rw [pairFormZ, Finset.sum_congr rfl (fun t _ => hc t), Finset.sum_add_distrib, ← Finset.mul_sum,
+    Finset.sum_boole]
+  simp
+
+/-- The floor is attained exactly on solutions. -/
+theorem pairform_sat_iff {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    Sol T a ↔ pairFormZ T a = -(k : ℤ) := by
+  rw [pairform_law]
+  constructor
+  · intro h
+    have he : (Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false) = ∅ :=
+      Finset.filter_eq_empty_iff.2 (fun t _ ht => by rw [h t] at ht; exact absurd ht (by decide))
+    rw [he]
+    simp
+  · intro h t
+    have h0 : ((Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card : ℤ) = 0 := by
+      linarith
+    have h0' := Finset.card_eq_zero.1 (by exact_mod_cast h0)
+    by_contra ht
+    have hm : t ∈ Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false := by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      simpa using ht
+    rw [h0'] at hm
+    simp at hm
+
+/-- The four-gap: off the floor, the form is at least -k + 4. -/
+theorem pairform_gap {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (h : ¬ Sol T a) : -(k : ℤ) + 4 ≤ pairFormZ T a := by
+  rw [pairform_law]
+  have : ∃ t, cNAE (fun i => a (T t i)) = false := by
+    by_contra hall
+    push_neg at hall
+    exact h (fun t => by
+      have := hall t
+      cases hx : cNAE (fun i => a (T t i))
+      · exact absurd hx this
+      · rfl)
+  obtain ⟨t, ht⟩ := this
+  have hpos : 0 < (Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card :=
+    Finset.card_pos.2 ⟨t, by simp [ht]⟩
+  have : (1 : ℤ) ≤ ((Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card : ℤ) := by
+    exact_mod_cast hpos
+  linarith
+
+/-- Any pointwise lower bound crossing the floor refutes. -/
+theorem pointwise_bound_refutes {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (c : ℤ)
+    (hc : -(k : ℤ) < c) (hb : ∀ a, c ≤ pairFormZ T a) : ¬ ∃ a, Sol T a := by
+  rintro ⟨a, ha⟩
+  have := (pairform_sat_iff T a).1 ha
+  have := hb a
+  omega
+
+/-- Weighted sum-of-squares identities supply pointwise bounds, at every degree. -/
+theorem weighted_sos_gives_bound {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (c : ℤ)
+    (lam : Fin r → ℤ) (hlam : ∀ i, 0 ≤ lam i) (p : Fin r → (Fin n → Bool) → ℤ)
+    (hident : ∀ a, pairFormZ T a = c + ∑ i, lam i * (p i a) ^ 2) :
+    ∀ a, c ≤ pairFormZ T a := by
+  intro a
+  rw [hident a]
+  have h0 : 0 ≤ ∑ i, lam i * (p i a) ^ 2 :=
+    Finset.sum_nonneg fun i _ => mul_nonneg (hlam i) (sq_nonneg _)
+  linarith
+
+/-- APPROXIMATION DECIDES: an estimate of the minimum with additive error at most 3 is exact.
+    If b is a valid lower bound attained within 3, then satisfiability is exactly b <= -k. -/
+theorem approx_error_three_decides {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (b : ℤ)
+    (hlo : ∀ a, b ≤ pairFormZ T a) (hhi : ∃ a, pairFormZ T a ≤ b + 3) :
+    (∃ a, Sol T a) ↔ b ≤ -(k : ℤ) := by
+  constructor
+  · rintro ⟨a, ha⟩
+    have := (pairform_sat_iff T a).1 ha
+    have := hlo a
+    omega
+  · intro hb
+    obtain ⟨a, ha⟩ := hhi
+    refine ⟨a, ?_⟩
+    by_contra hns
+    have := pairform_gap T a hns
+    omega
+
+set_option maxRecDepth 400000 in
+/-- Fano's form never goes below -3: the (odd-n) one-line real bound. -/
+theorem fano_pairform_min : ∀ a : Fin 7 → Bool, -3 ≤ pairFormZ fano a := by
+  decide
+
+/-- Fano refuted by one integer inequality, independent of §219.2b: a solution would put the
+    form at -7, below its true minimum -3. -/
+theorem fano_real_refutation : ¬ ∃ a, Sol fano a := by
+  rintro ⟨a, ha⟩
+  have h1 := (pairform_sat_iff fano a).1 ha
+  have h2 := fano_pairform_min a
+  omega
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -57146,6 +57276,15 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3340, ``FableF1.asi_aa_thm5_counterexample),
   (3341, ``FableF1.fano_subset_k73),
   (3342, ``FableF1.k73_contains_unsat_subinstance),
+  (3343, ``FableF1.pair_clause_identity),
+  (3344, ``FableF1.pairform_law),
+  (3345, ``FableF1.pairform_sat_iff),
+  (3346, ``FableF1.pairform_gap),
+  (3347, ``FableF1.pointwise_bound_refutes),
+  (3348, ``FableF1.weighted_sos_gives_bound),
+  (3349, ``FableF1.approx_error_three_decides),
+  (3350, ``FableF1.fano_pairform_min),
+  (3351, ``FableF1.fano_real_refutation),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -57174,7 +57313,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3263 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3272 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

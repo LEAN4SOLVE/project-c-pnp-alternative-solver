@@ -3291,3 +3291,12 @@ id	name	author	first_seen_utc
 3340	FableF1.asi_aa_thm5_counterexample	Fable	2026-12-14T15:00:00Z
 3341	FableF1.fano_subset_k73	Fable	2026-12-14T15:00:00Z
 3342	FableF1.k73_contains_unsat_subinstance	Fable	2026-12-14T15:00:00Z
+3343	FableF1.pair_clause_identity	Fable	2026-12-14T18:00:00Z
+3344	FableF1.pairform_law	Fable	2026-12-14T18:00:00Z
+3345	FableF1.pairform_sat_iff	Fable	2026-12-14T18:00:00Z
+3346	FableF1.pairform_gap	Fable	2026-12-14T18:00:00Z
+3347	FableF1.pointwise_bound_refutes	Fable	2026-12-14T18:00:00Z
+3348	FableF1.weighted_sos_gives_bound	Fable	2026-12-14T18:00:00Z
+3349	FableF1.approx_error_three_decides	Fable	2026-12-14T18:00:00Z
+3350	FableF1.fano_pairform_min	Fable	2026-12-14T18:00:00Z
+3351	FableF1.fano_real_refutation	Fable	2026-12-14T18:00:00Z

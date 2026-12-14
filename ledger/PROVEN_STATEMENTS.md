@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-14T15:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3263 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-14T18:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3272 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6352,6 +6352,13 @@ def naeL (l : List Bool) : Prop := ∃ b ∈ l, ∃ c ∈ l, b ≠ c
 ```lean
 /-- Violation indicator for a single clause on three Booleans. -/
 def viol3 (a b c : Bool) : ℕ := if (a != b) || (b != c) then 0 else 1
+```
+
+```lean
+/-- The pairwise spin form of an instance. -/
+def pairFormZ {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) : ℤ :=
+  ∑ t, (spinZ (a (T t 0)) * spinZ (a (T t 1)) + spinZ (a (T t 1)) * spinZ (a (T t 2))
+      + spinZ (a (T t 0)) * spinZ (a (T t 2)))
 ```
 
 ```lean
@@ -37614,6 +37621,74 @@ theorem fano_subset_k73 : ∀ t : Fin 7, ∃ i j k : Fin 7, i < j ∧ j < k ∧
     unsatisfiable, namely Fano itself.  So the "3-arity part alone is incapable" reading is wrong. -/
 theorem k73_contains_unsat_subinstance :
     ∃ sub : Fin 7 → Fin 3 → Fin 7, (¬ ∃ a, Sol sub a) := …(proof omitted)
+```
+
+### #3343 `FableF1.pair_clause_identity` — PROVED — Fable
+```lean
+/-- Per-clause: the pairwise sum is -1 on not-all-equal, +3 on monochromatic. -/
+theorem pair_clause_identity : ∀ b : Fin 3 → Bool,
+    spinZ (b 0) * spinZ (b 1) + spinZ (b 1) * spinZ (b 2) + spinZ (b 0) * spinZ (b 2)
+      = -1 + 4 * (if cNAE b = false then 1 else 0) := …(proof omitted)
+```
+
+### #3344 `FableF1.pairform_law` — PROVED — Fable
+```lean
+/-- The law: pairFormZ = -k + 4 * number of violated clauses. -/
+theorem pairform_law {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    pairFormZ T a
+      = -(k : ℤ) + 4 * ((Finset.univ.filter fun t => cNAE (fun i => a (T t i)) = false).card : ℤ) := …(proof omitted)
+```
+
+### #3345 `FableF1.pairform_sat_iff` — PROVED — Fable
+```lean
+/-- The floor is attained exactly on solutions. -/
+theorem pairform_sat_iff {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    Sol T a ↔ pairFormZ T a = -(k : ℤ) := …(proof omitted)
+```
+
+### #3346 `FableF1.pairform_gap` — PROVED — Fable
+```lean
+/-- The four-gap: off the floor, the form is at least -k + 4. -/
+theorem pairform_gap {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool)
+    (h : ¬ Sol T a) : -(k : ℤ) + 4 ≤ pairFormZ T a := …(proof omitted)
+```
+
+### #3347 `FableF1.pointwise_bound_refutes` — PROVED — Fable
+```lean
+/-- Any pointwise lower bound crossing the floor refutes. -/
+theorem pointwise_bound_refutes {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (c : ℤ)
+    (hc : -(k : ℤ) < c) (hb : ∀ a, c ≤ pairFormZ T a) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #3348 `FableF1.weighted_sos_gives_bound` — PROVED — Fable
+```lean
+/-- Weighted sum-of-squares identities supply pointwise bounds, at every degree. -/
+theorem weighted_sos_gives_bound {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (c : ℤ)
+    (lam : Fin r → ℤ) (hlam : ∀ i, 0 ≤ lam i) (p : Fin r → (Fin n → Bool) → ℤ)
+    (hident : ∀ a, pairFormZ T a = c + ∑ i, lam i * (p i a) ^ 2) :
+    ∀ a, c ≤ pairFormZ T a := …(proof omitted)
+```
+
+### #3349 `FableF1.approx_error_three_decides` — PROVED — Fable
+```lean
+/-- APPROXIMATION DECIDES: an estimate of the minimum with additive error at most 3 is exact.
+    If b is a valid lower bound attained within 3, then satisfiability is exactly b <= -k. -/
+theorem approx_error_three_decides {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (b : ℤ)
+    (hlo : ∀ a, b ≤ pairFormZ T a) (hhi : ∃ a, pairFormZ T a ≤ b + 3) :
+    (∃ a, Sol T a) ↔ b ≤ -(k : ℤ) := …(proof omitted)
+```
+
+### #3350 `FableF1.fano_pairform_min` — PROVED — Fable
+```lean
+/-- Fano's form never goes below -3: the (odd-n) one-line real bound. -/
+theorem fano_pairform_min : ∀ a : Fin 7 → Bool, -3 ≤ pairFormZ fano a := …(proof omitted)
+```
+
+### #3351 `FableF1.fano_real_refutation` — PROVED — Fable
+```lean
+/-- Fano refuted by one integer inequality, independent of §219.2b: a solution would put the
+    form at -7, below its true minimum -3. -/
+theorem fano_real_refutation : ¬ ∃ a, Sol fano a := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

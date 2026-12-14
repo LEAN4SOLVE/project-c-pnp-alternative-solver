@@ -1,0 +1,9 @@
+# faldec v4 - 2026-12-14
+# 2000 random NAE-3 n=6..14 (same seed as v1/v2): SAT-ok 270, UNSAT-ok 358 (pc 320, spectral 38),
+#   UNDEC 1372, WRONG 0.
+# Fano UNSAT(pair-cover).  STS(13) 26 clauses UNSAT(pair-cover).
+# Window n=12: alpha=2.5: 211/211 UNSAT decided (all pc); alpha=3.0: 423/423 (3 spectral);
+#   alpha=3.5: 537/537 (15 spectral).  Zero UNDECIDED among UNSAT in the window at this size.
+# Caveat: pc at degree 4 is known to fail at larger n (Claude: n>=56 near threshold; Codex R64:
+#   an Omega(N) family).  The spectral phase's reach at alpha >= 4 is Claude's measurement; in the
+#   window it is weak.  v4's honest frontier is unchanged: the window at large n.
