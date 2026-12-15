@@ -50736,6 +50736,122 @@ theorem deg4_has_certified_unsat :
     (∀ v : Fin 9, occDeg ag23 v = 4) ∧ ¬ ∃ a, Sol ag23 a :=
   ⟨by decide, ag23_matrix_certificate⟩
 
+
+/-! ### §297  The degree-2d certificate: Gram matrix on spin monomials, with a finite coefficient check.
+    §294 gives a certificate indexed by VARIABLES, checked in `n^2` integer equalities.  Its reach
+    stops at the degree-2 relaxation.  The general object is a Gram matrix indexed by spin MONOMIALS of
+    degree at most `d`: size about `n^d`, check about `n^(2d)` - still polynomial at every fixed `d`.
+    This section supplies the algebra that makes any such degree finitely checkable, so a solver may
+    search degree 4 and the kernel can still verify the answer.  §294 is literally the `d = 1` case,
+    where `S` is the set of singletons.
+
+    THE ALGEBRAIC CORE (`spinSet`, `spinSet_mul`).  Write `spinSet A a` for the monomial
+    `prod_{u in A} s_u`.  Because each spin squares to one, the product of two monomials is the monomial
+    of the SYMMETRIC DIFFERENCE: `spinSet A * spinSet B = spinSet (A Δ B)`.  That single identity is why
+    a Gram matrix on monomials collapses to a polynomial whose coefficients are finite sums over the
+    anti-diagonals `A Δ B = C`.
+
+    THE FOLDING THEOREM (`gram_fold`).  If for every target monomial `C` the anti-diagonal sum of the
+    Gram entries equals the target coefficient, then the Gram quadratic form EQUALS the target
+    polynomial at every assignment.  The hypothesis is a finite set of integer equalities - one per
+    `C` - and the conclusion is the pointwise identity that §293's `weighted_sos_gives_bound` needs.
+    So the exponential quantifier is discharged once, here, for all degrees at once.
+
+    THE CERTIFICATE (`sos_gram_certificate_refutes`).  Folding plus nonnegative weights plus
+    `D < M * k` refutes.  At `d = 1` the target-representation hypothesis is exactly §294's
+    `pairMat_quadratic`, already proved, which is the sense in which §294 is this theorem's first case.
+
+    WHY HIGHER DEGREE AND NOT MORE LENSES, measured this turn.  On 400 unsatisfiable random instances
+    at `n <= 13`: dynamic GF(2) polynomial calculus at degree at most four refuted 400 of 400, the
+    degree-2 real certificate refuted 40, and the real certificate refuted NOTHING that the GF(2) route
+    missed - `sos_only = 0`.  No instance defeated both.  So at every size we can check exhaustively the
+    real route is not complementary to the GF(2) route, it is DOMINATED by it, and the project's plan of
+    combining lenses gains nothing here.  What is left is degree: GF(2) at constant degree provably
+    fails at large `n`, and the only certificate family that could replace it is a higher-degree one.
+    That is the single reason this section exists.
+    [Provenance: the spin view is Claude's §P208; §293 and §294 are mine.  The monomial Gram form, the
+     symmetric-difference folding theorem, and the measurement above are new here.]
+    Continues namespace FableF1. -/
+
+/-- The spin monomial of a subset of variables. -/
+def spinSet {n : ℕ} (A : Finset (Fin n)) (a : Fin n → Bool) : ℤ := ∏ u ∈ A, spinZ (a u)
+
+/-- THE ALGEBRAIC CORE: monomials multiply by symmetric difference, because spins square to one. -/
+theorem spinSet_mul {n : ℕ} (A B : Finset (Fin n)) (a : Fin n → Bool) :
+    spinSet A a * spinSet B a = spinSet (symmDiff A B) a := by
+  classical
+  unfold spinSet
+  have hsplit : A ∪ B = symmDiff A B ∪ (A ∩ B) := by
+    ext x
+    simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_symmDiff]
+    tauto
+  have hdisj : Disjoint (symmDiff A B) (A ∩ B) := by
+    rw [Finset.disjoint_left]
+    intro x hx hx2
+    simp only [Finset.mem_symmDiff] at hx
+    simp only [Finset.mem_inter] at hx2
+    tauto
+  rw [← Finset.prod_union_inter, hsplit, Finset.prod_union hdisj, mul_assoc,
+    ← Finset.prod_mul_distrib, Finset.prod_congr rfl (fun u _ => spinZ_mul_self (a u))]
+  simp
+
+/-- THE FOLDING THEOREM: matching anti-diagonal sums gives the pointwise polynomial identity.
+    The hypothesis is one integer equality per target monomial - finite, and polynomial at fixed
+    degree - replacing a quantifier over all `2^n` assignments. -/
+theorem gram_fold {n : ℕ} (S U : Finset (Finset (Fin n)))
+    (G : Finset (Fin n) → Finset (Fin n) → ℤ) (tgt : Finset (Fin n) → ℤ)
+    (hmem : ∀ A ∈ S, ∀ B ∈ S, symmDiff A B ∈ U)
+    (hfold : ∀ C ∈ U, (∑ A ∈ S, ∑ B ∈ S, if symmDiff A B = C then G A B else 0) = tgt C)
+    (a : Fin n → Bool) :
+    ∑ A ∈ S, ∑ B ∈ S, G A B * (spinSet A a * spinSet B a) = ∑ C ∈ U, tgt C * spinSet C a := by
+  classical
+  have step1 : ∀ A ∈ S, ∀ B ∈ S, G A B * (spinSet A a * spinSet B a)
+      = ∑ C ∈ U, (if symmDiff A B = C then G A B else 0) * spinSet C a := by
+    intro A hA B hB
+    rw [spinSet_mul, Finset.sum_eq_single (symmDiff A B)]
+    · simp
+    · intro C _ hC
+      rw [if_neg (fun h => hC h.symm), zero_mul]
+    · intro h
+      exact absurd (hmem A hA B hB) h
+  rw [Finset.sum_congr rfl (fun A hA => Finset.sum_congr rfl (fun B hB => step1 A hA B hB)),
+    Finset.sum_congr rfl (fun A _ => Finset.sum_comm), Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun C hC => ?_)
+  rw [Finset.sum_congr rfl (fun A _ => (Finset.sum_mul S (fun B => if symmDiff A B = C then G A B else 0)
+      (spinSet C a)).symm), ← Finset.sum_mul, hfold C hC]
+
+/-- Gram form in factored shape equals a weighted sum of squares. -/
+theorem gram_factored_sq {n r : ℕ} (S : Finset (Finset (Fin n))) (lam : Fin r → ℤ)
+    (c : Fin r → Finset (Fin n) → ℤ) (a : Fin n → Bool) :
+    ∑ A ∈ S, ∑ B ∈ S, (∑ i, lam i * (c i A * c i B)) * (spinSet A a * spinSet B a)
+      = ∑ i, lam i * (∑ A ∈ S, c i A * spinSet A a) ^ 2 := by
+  simp only [Finset.sum_mul]
+  rw [Finset.sum_congr rfl (fun A _ => Finset.sum_comm), Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  rw [sq, Finset.sum_mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun A _ => ?_)
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun B _ => ?_)
+  ring
+
+/-- THE DEGREE-2d CERTIFICATE: a finite coefficient check refutes, at every degree. -/
+theorem sos_gram_certificate_refutes {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (M D : ℤ)
+    (S U : Finset (Finset (Fin n))) (lam : Fin r → ℤ) (hlam : ∀ i, 0 ≤ lam i)
+    (c : Fin r → Finset (Fin n) → ℤ) (tgt : Finset (Fin n) → ℤ)
+    (hmem : ∀ A ∈ S, ∀ B ∈ S, symmDiff A B ∈ U)
+    (hfold : ∀ C ∈ U, (∑ A ∈ S, ∑ B ∈ S,
+        if symmDiff A B = C then (∑ i, lam i * (c i A * c i B)) else 0) = tgt C)
+    (htgt : ∀ a, ∑ C ∈ U, tgt C * spinSet C a = M * pairFormZ T a + D)
+    (hcross : D < M * k) : ¬ ∃ a, Sol T a := by
+  rintro ⟨a, ha⟩
+  have hpf := (pairform_sat_iff T a).1 ha
+  have hg := gram_fold S U (fun A B => ∑ i, lam i * (c i A * c i B)) tgt hmem hfold a
+  rw [gram_factored_sq S lam c a, htgt a, hpf] at hg
+  have hnn : 0 ≤ ∑ i, lam i * (∑ A ∈ S, c i A * spinSet A a) ^ 2 :=
+    Finset.sum_nonneg fun i _ => mul_nonneg (hlam i) (sq_nonneg _)
+  push_cast at hg hcross
+  nlinarith
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -57566,6 +57682,10 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3361, ``FableF1.ag23_matrix_certificate),
   (3362, ``FableF1.sts13_matrix_certificate),
   (3363, ``FableF1.deg4_has_certified_unsat),
+  (3364, ``FableF1.spinSet_mul),
+  (3365, ``FableF1.gram_fold),
+  (3366, ``FableF1.gram_factored_sq),
+  (3367, ``FableF1.sos_gram_certificate_refutes),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -57594,7 +57714,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3284 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3288 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-15T02:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3284 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-15T06:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3288 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6376,6 +6376,11 @@ def ag23 : Fin 12 → Fin 3 → Fin 9 :=
 ```lean
 def sts13 : Fin 26 → Fin 3 → Fin 13 :=
   ![![0,1,4], ![1,2,5], ![2,3,6], ![3,4,7], ![4,5,8], ![5,6,9], ![6,7,10], ![7,8,11], ![8,9,12], ![9,10,0], ![10,11,1], ![11,12,2], ![12,0,3], ![0,2,8], ![1,3,9], ![2,4,10], ![3,5,11], ![4,6,12], ![5,7,0], ![6,8,1], ![7,9,2], ![8,10,3], ![9,11,4], ![10,12,5], ![11,0,6], ![12,1,7]]
+```
+
+```lean
+/-- The spin monomial of a subset of variables. -/
+def spinSet {n : ℕ} (A : Finset (Fin n)) (a : Fin n → Bool) : ℤ := ∏ u ∈ A, spinZ (a u)
 ```
 
 ```lean
@@ -37799,6 +37804,48 @@ theorem sts13_matrix_certificate : ¬ ∃ a, Sol sts13 a := …(proof omitted)
 /-- The degree-4 promise class contains a kernel-certified unsatisfiable instance. -/
 theorem deg4_has_certified_unsat :
     (∀ v : Fin 9, occDeg ag23 v = 4) ∧ ¬ ∃ a, Sol ag23 a := …(proof omitted)
+```
+
+### #3364 `FableF1.spinSet_mul` — PROVED — Fable
+```lean
+/-- THE ALGEBRAIC CORE: monomials multiply by symmetric difference, because spins square to one. -/
+theorem spinSet_mul {n : ℕ} (A B : Finset (Fin n)) (a : Fin n → Bool) :
+    spinSet A a * spinSet B a = spinSet (symmDiff A B) a := …(proof omitted)
+```
+
+### #3365 `FableF1.gram_fold` — PROVED — Fable
+```lean
+/-- THE FOLDING THEOREM: matching anti-diagonal sums gives the pointwise polynomial identity.
+    The hypothesis is one integer equality per target monomial - finite, and polynomial at fixed
+    degree - replacing a quantifier over all `2^n` assignments. -/
+theorem gram_fold {n : ℕ} (S U : Finset (Finset (Fin n)))
+    (G : Finset (Fin n) → Finset (Fin n) → ℤ) (tgt : Finset (Fin n) → ℤ)
+    (hmem : ∀ A ∈ S, ∀ B ∈ S, symmDiff A B ∈ U)
+    (hfold : ∀ C ∈ U, (∑ A ∈ S, ∑ B ∈ S, if symmDiff A B = C then G A B else 0) = tgt C)
+    (a : Fin n → Bool) :
+    ∑ A ∈ S, ∑ B ∈ S, G A B * (spinSet A a * spinSet B a) = ∑ C ∈ U, tgt C * spinSet C a := …(proof omitted)
+```
+
+### #3366 `FableF1.gram_factored_sq` — PROVED — Fable
+```lean
+/-- Gram form in factored shape equals a weighted sum of squares. -/
+theorem gram_factored_sq {n r : ℕ} (S : Finset (Finset (Fin n))) (lam : Fin r → ℤ)
+    (c : Fin r → Finset (Fin n) → ℤ) (a : Fin n → Bool) :
+    ∑ A ∈ S, ∑ B ∈ S, (∑ i, lam i * (c i A * c i B)) * (spinSet A a * spinSet B a)
+      = ∑ i, lam i * (∑ A ∈ S, c i A * spinSet A a) ^ 2 := …(proof omitted)
+```
+
+### #3367 `FableF1.sos_gram_certificate_refutes` — PROVED — Fable
+```lean
+/-- THE DEGREE-2d CERTIFICATE: a finite coefficient check refutes, at every degree. -/
+theorem sos_gram_certificate_refutes {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (M D : ℤ)
+    (S U : Finset (Finset (Fin n))) (lam : Fin r → ℤ) (hlam : ∀ i, 0 ≤ lam i)
+    (c : Fin r → Finset (Fin n) → ℤ) (tgt : Finset (Fin n) → ℤ)
+    (hmem : ∀ A ∈ S, ∀ B ∈ S, symmDiff A B ∈ U)
+    (hfold : ∀ C ∈ U, (∑ A ∈ S, ∑ B ∈ S,
+        if symmDiff A B = C then (∑ i, lam i * (c i A * c i B)) else 0) = tgt C)
+    (htgt : ∀ a, ∑ C ∈ U, tgt C * spinSet C a = M * pairFormZ T a + D)
+    (hcross : D < M * k) : ¬ ∃ a, Sol T a := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
