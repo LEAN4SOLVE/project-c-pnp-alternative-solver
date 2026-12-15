@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-15T06:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3288 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-15T12:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3300 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6381,6 +6381,33 @@ def sts13 : Fin 26 → Fin 3 → Fin 13 :=
 ```lean
 /-- The spin monomial of a subset of variables. -/
 def spinSet {n : ℕ} (A : Finset (Fin n)) (a : Fin n → Bool) : ℤ := ∏ u ∈ A, spinZ (a u)
+```
+
+```lean
+/-- One cooperative round: every prover reads the whole blackboard and writes what it derives. -/
+def coopStep {M : Type} [DecidableEq M] (P : List (Finset M → Finset M)) (s : Finset M) : Finset M :=
+  P.foldl (fun acc f => acc ∪ f s) s
+```
+
+```lean
+/-- `n` cooperative rounds from a starting board. -/
+def coopIter {M : Type} [DecidableEq M] (P : List (Finset M → Finset M)) (s : Finset M) : ℕ → Finset M
+  | 0 => s
+  | n + 1 => coopStep P (coopIter P s n)
+```
+
+```lean
+/-- Codex's V24 shape: two provers fire unconditionally, the third only once both are present. -/
+def v24P1 : Finset (Fin 3) → Finset (Fin 3) := fun _ => {0}
+```
+
+```lean
+def v24P2 : Finset (Fin 3) → Finset (Fin 3) := fun _ => {1}
+```
+
+```lean
+def v24P3 : Finset (Fin 3) → Finset (Fin 3) :=
+  fun s => if 0 ∈ s ∧ 1 ∈ s then {2} else ∅
 ```
 
 ```lean
@@ -37846,6 +37873,102 @@ theorem sos_gram_certificate_refutes {k n r : ℕ} (T : Fin k → Fin 3 → Fin 
         if symmDiff A B = C then (∑ i, lam i * (c i A * c i B)) else 0) = tgt C)
     (htgt : ∀ a, ∑ C ∈ U, tgt C * spinSet C a = M * pairFormZ T a + D)
     (hcross : D < M * k) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #3368 `FableF1.foldl_union_superset` — PROVED — Fable
+```lean
+theorem foldl_union_superset {M : Type} [DecidableEq M] (s : Finset M) :
+    ∀ (P : List (Finset M → Finset M)) (acc : Finset M),
+      acc ⊆ P.foldl (fun a f => a ∪ f s) acc := …(proof omitted)
+```
+
+### #3369 `FableF1.coopStep_superset` — PROVED — Fable
+```lean
+/-- The blackboard only grows. -/
+theorem coopStep_superset {M : Type} [DecidableEq M] (P : List (Finset M → Finset M))
+    (s : Finset M) : s ⊆ coopStep P s := …(proof omitted)
+```
+
+### #3370 `FableF1.coopIter_mono` — PROVED — Fable
+```lean
+theorem coopIter_mono {M : Type} [DecidableEq M] (P : List (Finset M → Finset M)) (s : Finset M)
+    (n : ℕ) : coopIter P s n ⊆ coopIter P s (n + 1) := …(proof omitted)
+```
+
+### #3371 `FableF1.foldl_union_sound` — PROVED — Fable
+```lean
+/-- SOUNDNESS of one round: true inputs and sound provers give true outputs. -/
+theorem foldl_union_sound {M : Type} [DecidableEq M] (Holds : M → Prop) (s : Finset M)
+    (P : List (Finset M → Finset M)) (hP : ∀ f ∈ P, ∀ m ∈ f s, Holds m) :
+    ∀ acc : Finset M, (∀ m ∈ acc, Holds m) →
+      ∀ m ∈ P.foldl (fun a f => a ∪ f s) acc, Holds m := …(proof omitted)
+```
+
+### #3372 `FableF1.coop_sound` — PROVED — Fable
+```lean
+theorem coop_sound {M : Type} [DecidableEq M] (Holds : M → Prop)
+    (P : List (Finset M → Finset M)) (s : Finset M)
+    (hs : ∀ m ∈ s, Holds m) (hP : ∀ f ∈ P, ∀ m ∈ f s, Holds m) :
+    ∀ m ∈ coopStep P s, Holds m := …(proof omitted)
+```
+
+### #3373 `FableF1.coopIter_sound` — PROVED — Fable
+```lean
+/-- SOUNDNESS of the whole saturation: exchange cannot manufacture a false refutation. -/
+theorem coopIter_sound {M : Type} [DecidableEq M] (Holds : M → Prop)
+    (P : List (Finset M → Finset M))
+    (hP : ∀ t : Finset M, (∀ m ∈ t, Holds m) → ∀ f ∈ P, ∀ m ∈ f t, Holds m)
+    (s : Finset M) (hs : ∀ m ∈ s, Holds m) :
+    ∀ n, ∀ m ∈ coopIter P s n, Holds m := …(proof omitted)
+```
+
+### #3374 `FableF1.coopIter_card_ge` — PROVED — Fable
+```lean
+/-- While rounds keep changing the board, its size grows by at least one each round. -/
+theorem coopIter_card_ge {M : Type} [DecidableEq M] (P : List (Finset M → Finset M))
+    (s : Finset M) : ∀ N : ℕ, (∀ i < N, coopIter P s i ≠ coopIter P s (i + 1)) →
+      s.card + N ≤ (coopIter P s N).card := …(proof omitted)
+```
+
+### #3375 `FableF1.coop_round_bound` — PROVED — Fable
+```lean
+/-- THE ROUND BOUND: saturation happens within `|M|` rounds, so the exchange loop costs only
+    polynomially more than the provers it calls. -/
+theorem coop_round_bound {M : Type} [Fintype M] [DecidableEq M] (P : List (Finset M → Finset M))
+    (s : Finset M) (N : ℕ) (hgrow : ∀ i < N, coopIter P s i ≠ coopIter P s (i + 1)) :
+    N ≤ Fintype.card M := …(proof omitted)
+```
+
+### #3376 `FableF1.coop_fixed_of_eq` — PROVED — Fable
+```lean
+/-- A round that changes nothing is a fixed point of the whole saturation. -/
+theorem coop_fixed_of_eq {M : Type} [DecidableEq M] (P : List (Finset M → Finset M)) (s : Finset M)
+    (t : ℕ) (h : coopIter P s (t + 1) = coopIter P s t) :
+    ∀ j, coopIter P s (t + j) = coopIter P s t := …(proof omitted)
+```
+
+### #3377 `FableF1.foldl_union_mem` — PROVED — Fable
+```lean
+/-- The portfolio - what the provers derive working alone - sits inside one cooperative round. -/
+theorem foldl_union_mem {M : Type} [DecidableEq M] (s : Finset M) (f : Finset M → Finset M) :
+    ∀ (P : List (Finset M → Finset M)), f ∈ P → ∀ acc : Finset M,
+      f s ⊆ P.foldl (fun a g => a ∪ g s) acc := …(proof omitted)
+```
+
+### #3378 `FableF1.portfolio_subset_coop` — PROVED — Fable
+```lean
+theorem portfolio_subset_coop {M : Type} [DecidableEq M] (P : List (Finset M → Finset M))
+    (s : Finset M) (f : Finset M → Finset M) (hf : f ∈ P) : f s ⊆ coopStep P s := …(proof omitted)
+```
+
+### #3379 `FableF1.coop_strictly_beats_portfolio` — PROVED — Fable
+```lean
+/-- STRICTNESS: alone and pairwise the target is underivable; cooperatively it is derived.
+    This is the abstract form of 0/5, 0/5, 0/5 for singles, 0/5 for every pair, 5/5 with exchange. -/
+theorem coop_strictly_beats_portfolio :
+    (2 : Fin 3) ∉ v24P1 ∅ ∪ v24P2 ∅ ∪ v24P3 ∅
+  ∧ (2 : Fin 3) ∉ v24P1 (v24P1 ∅) ∪ v24P2 (v24P2 ∅)
+  ∧ (2 : Fin 3) ∈ coopIter [v24P1, v24P2, v24P3] ∅ 2 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

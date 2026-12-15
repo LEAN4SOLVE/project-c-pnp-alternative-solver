@@ -3316,3 +3316,15 @@ id	name	author	first_seen_utc
 3365	FableF1.gram_fold	Fable	2026-12-15T06:00:00Z
 3366	FableF1.gram_factored_sq	Fable	2026-12-15T06:00:00Z
 3367	FableF1.sos_gram_certificate_refutes	Fable	2026-12-15T06:00:00Z
+3368	FableF1.foldl_union_superset	Fable	2026-12-15T12:00:00Z
+3369	FableF1.coopStep_superset	Fable	2026-12-15T12:00:00Z
+3370	FableF1.coopIter_mono	Fable	2026-12-15T12:00:00Z
+3371	FableF1.foldl_union_sound	Fable	2026-12-15T12:00:00Z
+3372	FableF1.coop_sound	Fable	2026-12-15T12:00:00Z
+3373	FableF1.coopIter_sound	Fable	2026-12-15T12:00:00Z
+3374	FableF1.coopIter_card_ge	Fable	2026-12-15T12:00:00Z
+3375	FableF1.coop_round_bound	Fable	2026-12-15T12:00:00Z
+3376	FableF1.coop_fixed_of_eq	Fable	2026-12-15T12:00:00Z
+3377	FableF1.foldl_union_mem	Fable	2026-12-15T12:00:00Z
+3378	FableF1.portfolio_subset_coop	Fable	2026-12-15T12:00:00Z
+3379	FableF1.coop_strictly_beats_portfolio	Fable	2026-12-15T12:00:00Z

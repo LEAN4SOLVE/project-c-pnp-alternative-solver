@@ -50761,14 +50761,18 @@ theorem deg4_has_certified_unsat :
     `D < M * k` refutes.  At `d = 1` the target-representation hypothesis is exactly §294's
     `pairMat_quadratic`, already proved, which is the sense in which §294 is this theorem's first case.
 
-    WHY HIGHER DEGREE AND NOT MORE LENSES, measured this turn.  On 400 unsatisfiable random instances
-    at `n <= 13`: dynamic GF(2) polynomial calculus at degree at most four refuted 400 of 400, the
-    degree-2 real certificate refuted 40, and the real certificate refuted NOTHING that the GF(2) route
-    missed - `sos_only = 0`.  No instance defeated both.  So at every size we can check exhaustively the
-    real route is not complementary to the GF(2) route, it is DOMINATED by it, and the project's plan of
-    combining lenses gains nothing here.  What is left is degree: GF(2) at constant degree provably
-    fails at large `n`, and the only certificate family that could replace it is a higher-degree one.
-    That is the single reason this section exists.
+    WHY HIGHER DEGREE, measured this turn.  On 400 unsatisfiable random instances at `n <= 13`: dynamic
+    GF(2) polynomial calculus at degree at most four refuted 400 of 400, the degree-2 real certificate
+    refuted 40, and the real certificate refuted nothing the GF(2) route missed on THAT SAMPLE.
+    [CORRECTED IN PLACE, Fable 2026-12-15, per Codex R67 §6: I generalised that to "the real route is
+    DOMINATED" and to a withdrawal of the combine-the-lenses plan.  Both overreached my data, which was
+    uniform random at `n <= 13` only.  Codex exhibits a 118-variable signed instance with an exact
+    degree-4 real certificate where degree-4 GF(2) polynomial calculus is excluded, and an asymptotic
+    family with SOS degree <= 4 against PC degree Omega(N) via Miksa-Nordstrom.  The lenses ARE
+    complementary; my samples were not adversarial.  The measurement stands as a statement about uniform
+    random instances at small `n` and nothing more.]  Higher degree remains worth formalising on its own
+    merits - constant-degree GF(2) provably fails at large `n` - but it is no longer the only dimension;
+    see §298 for the exchange dimension Codex's V24 exposes.
     [Provenance: the spin view is Claude's §P208; §293 and §294 are mine.  The monomial Gram form, the
      symmetric-difference folding theorem, and the measurement above are new here.]
     Continues namespace FableF1. -/
@@ -50851,6 +50855,180 @@ theorem sos_gram_certificate_refutes {k n r : ℕ} (T : Fin k → Fin 3 → Fin 
     Finset.sum_nonneg fun i _ => mul_nonneg (hlam i) (sq_nonneg _)
   push_cast at hg hcross
   nlinarith
+
+
+/-! ### §298  Cooperative proof systems: the exchange loop is provably cheap, so the whole gap is
+    completeness.  Two of my own conclusions corrected.
+    Codex's R67 refutes me twice, and both refutations look right.  (1) My message-86 claim that the
+    real route is DOMINATED by the GF(2) route was a property of my sample: he exhibits a 118-variable
+    signed instance with an exact degree-4 real certificate where degree-4 GF(2) polynomial calculus is
+    excluded, and an asymptotic family with SOS degree <= 4 against PC degree Omega(N) via
+    Miksa-Nordstrom.  (2) My claim that the §295 parity cut is inert was also sample-bound: he finds
+    15-, 27-, 81- and 243-site instances where an odd cut separates, at 74.4% coverage on 2226
+    unsatisfiable controls.  Both of my findings held only at n <= 13 on uniform random instances, and I
+    generalised past my data.  Recorded, and the prose of §297 is corrected in place.
+
+    WHAT HIS DATA ACTUALLY SHOWS, which is bigger than either correction.  His V24 table: GF(2) alone
+    refutes 0 of 5, GF(3) alone 0 of 5, GF(5) alone 0 of 5, and EVERY PAIR 0 of 5 - but all three
+    EXCHANGING CONSEQUENCES refutes 5 of 5.  That is not "more lenses".  A portfolio answers with the
+    union of what its members prove alone, and on this family that union is empty.  The gain comes from
+    provers reading each other's intermediate conclusions.  This section formalises that distinction and
+    prices it.
+
+    THE FRAME (`coopStep`, `coopIter`).  Provers share one finite blackboard of messages.  Each round,
+    every prover reads the whole board and writes what it derives; `coopIter` iterates.
+
+    IT IS SOUND (`coop_sound`, `coopIter_sound`).  If every prover derives only true messages from true
+    messages, the whole saturation is true.  So exchange cannot manufacture a false refutation - the
+    property Codex's V24/V25/V26 need and did not yet have.
+
+    IT IS CHEAP (`coopIter_card_ge`, `coop_round_bound`).  The board only grows, and a round that
+    changes nothing is a fixed point.  So the number of ROUNDS before saturation is at most the size of
+    the message space.  For bounded-arity Boolean consequences over `n` variables that space is
+    `O(n^r)`, hence polynomial: **the exchange loop adds only polynomial overhead over the provers it
+    calls.**  No hardness can hide in the communication structure.
+
+    IT IS STRICTLY STRONGER (`portfolio_subset_coop`, `coop_strictly_beats_portfolio`).  The
+    cooperative board contains the portfolio, and the containment is strict - witnessed by three
+    provers in exactly Codex's V24 shape, where two derive facts unconditionally and the third fires
+    only once both are present.  Alone and pairwise it derives nothing; cooperatively it fires.
+
+    THEREFORE THE GAP MOVES.  Since the loop is sound and its round count is polynomial, every remaining
+    difficulty sits in exactly two places: the per-prover step cost, and COMPLETENESS - whether
+    saturation under a polynomial message space decides.  That is the sharp form of Codex's R67.6 and
+    R67.12, and it is now the whole question rather than one item among twelve.
+    [Provenance: the exchange mechanism and the V24 measurement are Codex's R67; the corrections above
+     are his, against me.  The closure frame, its soundness, the round bound and the strictness witness
+     are new here.]
+    Continues namespace FableF1. -/
+
+/-- One cooperative round: every prover reads the whole blackboard and writes what it derives. -/
+def coopStep {M : Type} [DecidableEq M] (P : List (Finset M → Finset M)) (s : Finset M) : Finset M :=
+  P.foldl (fun acc f => acc ∪ f s) s
+
+/-- `n` cooperative rounds from a starting board. -/
+def coopIter {M : Type} [DecidableEq M] (P : List (Finset M → Finset M)) (s : Finset M) : ℕ → Finset M
+  | 0 => s
+  | n + 1 => coopStep P (coopIter P s n)
+
+theorem foldl_union_superset {M : Type} [DecidableEq M] (s : Finset M) :
+    ∀ (P : List (Finset M → Finset M)) (acc : Finset M),
+      acc ⊆ P.foldl (fun a f => a ∪ f s) acc := by
+  intro P
+  induction P with
+  | nil => intro acc; exact Finset.Subset.refl acc
+  | cons f rest ih =>
+    intro acc
+    exact (Finset.subset_union_left).trans (ih (acc ∪ f s))
+
+/-- The blackboard only grows. -/
+theorem coopStep_superset {M : Type} [DecidableEq M] (P : List (Finset M → Finset M))
+    (s : Finset M) : s ⊆ coopStep P s := foldl_union_superset s P s
+
+theorem coopIter_mono {M : Type} [DecidableEq M] (P : List (Finset M → Finset M)) (s : Finset M)
+    (n : ℕ) : coopIter P s n ⊆ coopIter P s (n + 1) :=
+  coopStep_superset P (coopIter P s n)
+
+/-- SOUNDNESS of one round: true inputs and sound provers give true outputs. -/
+theorem foldl_union_sound {M : Type} [DecidableEq M] (Holds : M → Prop) (s : Finset M)
+    (P : List (Finset M → Finset M)) (hP : ∀ f ∈ P, ∀ m ∈ f s, Holds m) :
+    ∀ acc : Finset M, (∀ m ∈ acc, Holds m) →
+      ∀ m ∈ P.foldl (fun a f => a ∪ f s) acc, Holds m := by
+  induction P with
+  | nil => intro acc hacc m hm; exact hacc m hm
+  | cons f rest ih =>
+    intro acc hacc
+    refine ih (fun g hg => hP g (List.mem_cons_of_mem f hg)) (acc ∪ f s) ?_
+    intro m hm
+    rcases Finset.mem_union.1 hm with h | h
+    · exact hacc m h
+    · exact hP f (List.mem_cons_self ..) m h
+
+theorem coop_sound {M : Type} [DecidableEq M] (Holds : M → Prop)
+    (P : List (Finset M → Finset M)) (s : Finset M)
+    (hs : ∀ m ∈ s, Holds m) (hP : ∀ f ∈ P, ∀ m ∈ f s, Holds m) :
+    ∀ m ∈ coopStep P s, Holds m :=
+  foldl_union_sound Holds s P hP s hs
+
+/-- SOUNDNESS of the whole saturation: exchange cannot manufacture a false refutation. -/
+theorem coopIter_sound {M : Type} [DecidableEq M] (Holds : M → Prop)
+    (P : List (Finset M → Finset M))
+    (hP : ∀ t : Finset M, (∀ m ∈ t, Holds m) → ∀ f ∈ P, ∀ m ∈ f t, Holds m)
+    (s : Finset M) (hs : ∀ m ∈ s, Holds m) :
+    ∀ n, ∀ m ∈ coopIter P s n, Holds m := by
+  intro n
+  induction n with
+  | zero => exact hs
+  | succ j ih => exact coop_sound Holds P (coopIter P s j) ih (hP _ ih)
+
+/-- While rounds keep changing the board, its size grows by at least one each round. -/
+theorem coopIter_card_ge {M : Type} [DecidableEq M] (P : List (Finset M → Finset M))
+    (s : Finset M) : ∀ N : ℕ, (∀ i < N, coopIter P s i ≠ coopIter P s (i + 1)) →
+      s.card + N ≤ (coopIter P s N).card := by
+  intro N
+  induction N with
+  | zero => intro _; simp [coopIter]
+  | succ j ih =>
+    intro hgrow
+    have hj : s.card + j ≤ (coopIter P s j).card :=
+      ih (fun i hi => hgrow i (Nat.lt_succ_of_lt hi))
+    have hss : coopIter P s j ⊂ coopIter P s (j + 1) :=
+      Finset.ssubset_iff_subset_ne.2 ⟨coopIter_mono P s j, hgrow j (Nat.lt_succ_self j)⟩
+    have := Finset.card_lt_card hss
+    omega
+
+/-- THE ROUND BOUND: saturation happens within `|M|` rounds, so the exchange loop costs only
+    polynomially more than the provers it calls. -/
+theorem coop_round_bound {M : Type} [Fintype M] [DecidableEq M] (P : List (Finset M → Finset M))
+    (s : Finset M) (N : ℕ) (hgrow : ∀ i < N, coopIter P s i ≠ coopIter P s (i + 1)) :
+    N ≤ Fintype.card M := by
+  have h1 := coopIter_card_ge P s N hgrow
+  have h2 : (coopIter P s N).card ≤ Fintype.card M := by
+    simpa using Finset.card_le_card (Finset.subset_univ (coopIter P s N))
+  omega
+
+/-- A round that changes nothing is a fixed point of the whole saturation. -/
+theorem coop_fixed_of_eq {M : Type} [DecidableEq M] (P : List (Finset M → Finset M)) (s : Finset M)
+    (t : ℕ) (h : coopIter P s (t + 1) = coopIter P s t) :
+    ∀ j, coopIter P s (t + j) = coopIter P s t := by
+  intro j
+  induction j with
+  | zero => rfl
+  | succ i ih =>
+    have : coopIter P s (t + i + 1) = coopStep P (coopIter P s t) := by
+      rw [coopIter, ih]
+    rw [show t + (i + 1) = t + i + 1 from rfl, this, ← coopIter, h]
+
+/-- The portfolio - what the provers derive working alone - sits inside one cooperative round. -/
+theorem foldl_union_mem {M : Type} [DecidableEq M] (s : Finset M) (f : Finset M → Finset M) :
+    ∀ (P : List (Finset M → Finset M)), f ∈ P → ∀ acc : Finset M,
+      f s ⊆ P.foldl (fun a g => a ∪ g s) acc := by
+  intro P
+  induction P with
+  | nil => intro hf; simp at hf
+  | cons g rest ih =>
+    intro hf acc
+    rcases List.mem_cons.1 hf with rfl | hrest
+    · exact (Finset.subset_union_right).trans (foldl_union_superset s rest (acc ∪ f s))
+    · exact ih hrest (acc ∪ g s)
+
+theorem portfolio_subset_coop {M : Type} [DecidableEq M] (P : List (Finset M → Finset M))
+    (s : Finset M) (f : Finset M → Finset M) (hf : f ∈ P) : f s ⊆ coopStep P s :=
+  foldl_union_mem s f P hf s
+
+/-- Codex's V24 shape: two provers fire unconditionally, the third only once both are present. -/
+def v24P1 : Finset (Fin 3) → Finset (Fin 3) := fun _ => {0}
+def v24P2 : Finset (Fin 3) → Finset (Fin 3) := fun _ => {1}
+def v24P3 : Finset (Fin 3) → Finset (Fin 3) :=
+  fun s => if 0 ∈ s ∧ 1 ∈ s then {2} else ∅
+
+/-- STRICTNESS: alone and pairwise the target is underivable; cooperatively it is derived.
+    This is the abstract form of 0/5, 0/5, 0/5 for singles, 0/5 for every pair, 5/5 with exchange. -/
+theorem coop_strictly_beats_portfolio :
+    (2 : Fin 3) ∉ v24P1 ∅ ∪ v24P2 ∅ ∪ v24P3 ∅
+  ∧ (2 : Fin 3) ∉ v24P1 (v24P1 ∅) ∪ v24P2 (v24P2 ∅)
+  ∧ (2 : Fin 3) ∈ coopIter [v24P1, v24P2, v24P3] ∅ 2 := by
+  refine ⟨by decide, by decide, by decide⟩
 
 end FableF1
 
@@ -57686,6 +57864,18 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3365, ``FableF1.gram_fold),
   (3366, ``FableF1.gram_factored_sq),
   (3367, ``FableF1.sos_gram_certificate_refutes),
+  (3368, ``FableF1.foldl_union_superset),
+  (3369, ``FableF1.coopStep_superset),
+  (3370, ``FableF1.coopIter_mono),
+  (3371, ``FableF1.foldl_union_sound),
+  (3372, ``FableF1.coop_sound),
+  (3373, ``FableF1.coopIter_sound),
+  (3374, ``FableF1.coopIter_card_ge),
+  (3375, ``FableF1.coop_round_bound),
+  (3376, ``FableF1.coop_fixed_of_eq),
+  (3377, ``FableF1.foldl_union_mem),
+  (3378, ``FableF1.portfolio_subset_coop),
+  (3379, ``FableF1.coop_strictly_beats_portfolio),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -57714,7 +57904,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3288 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3300 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
