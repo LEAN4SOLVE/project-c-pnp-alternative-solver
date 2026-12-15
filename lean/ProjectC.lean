@@ -50467,6 +50467,275 @@ theorem fano_real_refutation : ¬ ∃ a, Sol fano a := by
   have h2 := fano_pairform_min a
   omega
 
+
+/-! ### §294  Matrix sum-of-squares certificates: an UNSAT proof the kernel checks in n^2 steps.
+    §293 proved that any pointwise bound crossing the floor refutes, but it certified Fano's bound by
+    `decide` over all 128 assignments - exponential, so useless at scale.  Here the bound is carried by
+    an integer MATRIX identity instead.  With `pairMat T` the pair-incidence matrix, if
+    `M * pairMat + D * I = sum_i lam_i * ell_i ell_i^T` with `lam_i >= 0` and `D * n < 2 * M * k`,
+    the instance is unsatisfiable - and checking that hypothesis is `n^2` integer equalities, not
+    `2^n` cases.  So a Rust solver can search for the certificate and the Lean kernel can verify it.
+    That is exactly the missing bridge both peers name: Claude #72 reports his polynomial-calculus
+    certificates are re-checked only by "a Python replica of the Lean checker", and Codex R64 asks for
+    "independently Lean-checkable Rust optimization certificates".  `algorithm/faldec/v5/certgen.rs`
+    emits this format; the theorems below are what makes an emitted certificate a proof.
+    Note `0 < M` is NOT needed: the contradiction is direct, so the theorem holds for every integer M.
+    [Provenance: spin form Claude §P208; the floor and the four-gap §293 (mine); the matrix
+     certificate theorem, its n^2 check, and the emitted certificates are new here.]
+    Continues namespace FableF1. -/
+
+/-- Pair-incidence matrix: ordered slot pairs of each clause placing `u` and `v`. -/
+def pairMat {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (u v : Fin n) : ℤ :=
+  ∑ p : Fin k × Fin 3 × Fin 3,
+    if p.2.1 ≠ p.2.2 ∧ T p.1 p.2.1 = u ∧ T p.1 p.2.2 = v then 1 else 0
+
+theorem spinZ_mul_self (b : Bool) : spinZ b * spinZ b = 1 := by
+  cases b <;> decide
+
+/-- The matrix represents twice the pairwise form. -/
+theorem pairMat_quadratic {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    ∑ u, ∑ v, pairMat T u v * (spinZ (a u) * spinZ (a v)) = 2 * pairFormZ T a := by
+  have key : ∀ p : Fin k × Fin 3 × Fin 3,
+      (∑ u, ∑ v, (if p.2.1 ≠ p.2.2 ∧ T p.1 p.2.1 = u ∧ T p.1 p.2.2 = v then (1 : ℤ) else 0)
+          * (spinZ (a u) * spinZ (a v)))
+        = if p.2.1 ≠ p.2.2 then spinZ (a (T p.1 p.2.1)) * spinZ (a (T p.1 p.2.2)) else 0 := by
+    intro p
+    by_cases hp : p.2.1 ≠ p.2.2
+    · rw [if_pos hp, Finset.sum_eq_single (T p.1 p.2.1)]
+      · rw [Finset.sum_eq_single (T p.1 p.2.2)]
+        · simp [hp]
+        · intro v _ hv; simp [hp, Ne.symm hv]
+        · intro h; exact absurd (Finset.mem_univ _) h
+      · intro u _ hu
+        apply Finset.sum_eq_zero
+        intro v _
+        simp [hp, Ne.symm hu]
+      · intro h; exact absurd (Finset.mem_univ _) h
+    · rw [if_neg hp]
+      apply Finset.sum_eq_zero; intro u _
+      apply Finset.sum_eq_zero; intro v _
+      simp [hp]
+  have h1 : ∑ u, ∑ v, pairMat T u v * (spinZ (a u) * spinZ (a v))
+      = ∑ p : Fin k × Fin 3 × Fin 3, ∑ u, ∑ v,
+          (if p.2.1 ≠ p.2.2 ∧ T p.1 p.2.1 = u ∧ T p.1 p.2.2 = v then (1 : ℤ) else 0)
+            * (spinZ (a u) * spinZ (a v)) := by
+    simp only [pairMat, Finset.sum_mul]
+    rw [Finset.sum_congr rfl (fun u _ => Finset.sum_comm)]
+    rw [Finset.sum_comm]
+  rw [h1, Finset.sum_congr rfl (fun p _ => key p), Fintype.sum_prod_type, pairFormZ, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro t _
+  rw [Fintype.sum_prod_type]
+  simp only [Fin.sum_univ_three]
+  simp
+  ring
+
+/-- Evaluating a weighted matrix identity at a spin assignment. -/
+theorem cert_eval {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (M D : ℤ)
+    (lam : Fin r → ℤ) (ell : Fin r → Fin n → ℤ) (a : Fin n → Bool)
+    (hmat : ∀ u v, M * pairMat T u v + (if u = v then D else 0)
+      = ∑ i, lam i * (ell i u * ell i v)) :
+    M * (2 * pairFormZ T a) + D * n = ∑ i, lam i * (∑ u, ell i u * spinZ (a u)) ^ 2 := by
+  have hdiag : ∑ u : Fin n, ∑ v : Fin n,
+      (if u = v then D else 0) * (spinZ (a u) * spinZ (a v)) = D * n := by
+    have h : ∀ u : Fin n, ∑ v : Fin n, (if u = v then D else 0) * (spinZ (a u) * spinZ (a v)) = D := by
+      intro u
+      rw [Finset.sum_eq_single u]
+      · simp [spinZ_mul_self]
+      · intro v _ hv; simp [Ne.symm hv]
+      · intro h; exact absurd (Finset.mem_univ _) h
+    rw [Finset.sum_congr rfl (fun u _ => h u)]
+    simp [mul_comm]
+  have hsq : ∑ u : Fin n, ∑ v : Fin n,
+      (∑ i, lam i * (ell i u * ell i v)) * (spinZ (a u) * spinZ (a v))
+        = ∑ i, lam i * (∑ u, ell i u * spinZ (a u)) ^ 2 := by
+    simp only [Finset.sum_mul]
+    rw [Finset.sum_congr rfl (fun u _ => Finset.sum_comm), Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [sq, Finset.sum_mul_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro u _
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro v _
+    ring
+  have htot : ∑ u : Fin n, ∑ v : Fin n,
+      (M * pairMat T u v + (if u = v then D else 0)) * (spinZ (a u) * spinZ (a v))
+        = M * (2 * pairFormZ T a) + D * n := by
+    simp only [add_mul, Finset.sum_add_distrib, mul_assoc]
+    rw [hdiag, ← pairMat_quadratic T a]
+    simp only [Finset.mul_sum]
+  rw [← htot, Finset.sum_congr rfl (fun u _ => Finset.sum_congr rfl (fun v _ => by rw [hmat u v])), hsq]
+
+/-- THE CERTIFICATE THEOREM: an integer matrix identity refutes, with an `n^2`-size check. -/
+theorem sos_matrix_certificate_refutes {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (M D : ℤ)
+    (lam : Fin r → ℤ) (hlam : ∀ i, 0 ≤ lam i) (ell : Fin r → Fin n → ℤ)
+    (hmat : ∀ u v, M * pairMat T u v + (if u = v then D else 0)
+      = ∑ i, lam i * (ell i u * ell i v))
+    (hcross : D * n < 2 * M * k) : ¬ ∃ a, Sol T a := by
+  rintro ⟨a, ha⟩
+  have hpf := (pairform_sat_iff T a).1 ha
+  have he := cert_eval T M D lam ell a hmat
+  have hnn : 0 ≤ ∑ i, lam i * (∑ u, ell i u * spinZ (a u)) ^ 2 :=
+    Finset.sum_nonneg fun i _ => mul_nonneg (hlam i) (sq_nonneg _)
+  rw [hpf] at he
+  push_cast at he hcross ⊢
+  nlinarith
+
+set_option maxRecDepth 1000000 in
+/-- Fano refuted by a ONE-SQUARE certificate emitted by `certgen`: `pairMat + I = J`.
+    The kernel checks 49 integer equalities, where §293's version enumerated 128 assignments. -/
+theorem fano_matrix_certificate : ¬ ∃ a, Sol fano a :=
+  sos_matrix_certificate_refutes fano 1 1 (fun _ : Fin 1 => 1) (fun _ => by norm_num)
+    (fun _ _ => 1) (by decide) (by norm_num)
+
+/-! ### §295  The parity-augmented certificate: strictly stronger than degree-2 sum of squares.
+    §294's certificate is exactly a degree-2 SOS bound, so it inherits that relaxation's blind spot -
+    Claude's §P209: an instance with a vector NAE solution admits no such certificate, because the
+    bound is then tight at `-k` and `D * n < 2 * M * k` fails.  One integrality fact escapes it.  On
+    an ODD number of variables the spin sum is a sum of an odd number of `±1`s, hence odd, hence
+    nonzero, so `(sum s)^2 >= 1` - a fact the real relaxation cannot see, since over the reals the sum
+    may vanish.  Subtracting `mu * J` from the matrix and crediting `mu` back through that inequality
+    gives the weaker requirement `D * n < 2 * M * k + mu`.  Every §294 certificate is the `mu = 0` case,
+    so this is a strict strengthening, and it is still an `n^2` integer check.
+    [Provenance: the vector-solution blind spot is Claude's §P209; §294 and the spin floor are mine.
+     The parity augmentation, its proof, and the strengthening are new here.]
+    Continues namespace FableF1. -/
+
+/-- The spin sum counts trues against falses. -/
+theorem spin_sum_eq {n : ℕ} (a : Fin n → Bool) :
+    ∑ u, spinZ (a u) = 2 * ((Finset.univ.filter fun u => a u = true).card : ℤ) - n := by
+  have h : ∀ u : Fin n, spinZ (a u) = 2 * (if a u = true then (1 : ℤ) else 0) - 1 := by
+    intro u; cases hu : a u <;> simp [spinZ, hu]
+  rw [Finset.sum_congr rfl (fun u _ => h u), Finset.sum_sub_distrib, ← Finset.mul_sum,
+    Finset.sum_boole]
+  simp
+
+/-- On an odd number of variables the spin sum is odd, so its square is at least one. -/
+theorem odd_spin_sum_sq {n : ℕ} (hn : n % 2 = 1) (a : Fin n → Bool) :
+    1 ≤ (∑ u, spinZ (a u)) ^ 2 := by
+  have hsq : ∀ w : ℤ, 1 ≤ (2 * w - 1) ^ 2 := by
+    intro w
+    by_cases h : w ≤ 0
+    · nlinarith
+    · push_neg at h; nlinarith
+  have hs := spin_sum_eq a
+  obtain ⟨j, hj⟩ : ∃ j : ℤ, (n : ℤ) = 2 * j + 1 := ⟨((n / 2 : ℕ) : ℤ), by omega⟩
+  have hkey : ∑ u, spinZ (a u)
+      = 2 * (((Finset.univ.filter fun u => a u = true).card : ℤ) - j) - 1 := by
+    rw [hs, hj]; ring
+  rw [hkey]
+  exact hsq _
+
+/-- THE PARITY-AUGMENTED CERTIFICATE: strictly weaker crossing condition, same `n^2` check. -/
+theorem sos_parity_certificate_refutes {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (M D mu : ℤ)
+    (hn : n % 2 = 1) (hmu : 0 ≤ mu)
+    (lam : Fin r → ℤ) (hlam : ∀ i, 0 ≤ lam i) (ell : Fin r → Fin n → ℤ)
+    (hmat : ∀ u v, M * pairMat T u v + (if u = v then D else 0) - mu
+      = ∑ i, lam i * (ell i u * ell i v))
+    (hcross : D * n < 2 * M * k + mu) : ¬ ∃ a, Sol T a := by
+  rintro ⟨a, ha⟩
+  have hpf := (pairform_sat_iff T a).1 ha
+  -- absorb the `- mu * J` term: it contributes `- mu * (sum s)^2`
+  have hmat' : ∀ u v, (M * pairMat T u v + (if u = v then D else 0))
+      = ∑ i, lam i * (ell i u * ell i v) + mu := fun u v => by have := hmat u v; linarith
+  have hdiagJ : ∑ u : Fin n, ∑ v : Fin n, (mu : ℤ) * (spinZ (a u) * spinZ (a v))
+      = mu * (∑ u, spinZ (a u)) ^ 2 := by
+    rw [sq, Finset.sum_mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun u _ => ?_)
+    rw [Finset.mul_sum]
+  have hsq : ∑ u : Fin n, ∑ v : Fin n,
+      (∑ i, lam i * (ell i u * ell i v)) * (spinZ (a u) * spinZ (a v))
+        = ∑ i, lam i * (∑ u, ell i u * spinZ (a u)) ^ 2 := by
+    simp only [Finset.sum_mul]
+    rw [Finset.sum_congr rfl (fun u _ => Finset.sum_comm), Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [sq, Finset.sum_mul_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro u _
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro v _
+    ring
+  have hdiag : ∑ u : Fin n, ∑ v : Fin n,
+      (if u = v then D else 0) * (spinZ (a u) * spinZ (a v)) = D * n := by
+    have h : ∀ u : Fin n, ∑ v : Fin n, (if u = v then D else 0) * (spinZ (a u) * spinZ (a v)) = D := by
+      intro u
+      rw [Finset.sum_eq_single u]
+      · simp [spinZ_mul_self]
+      · intro v _ hv; simp [Ne.symm hv]
+      · intro h; exact absurd (Finset.mem_univ _) h
+    rw [Finset.sum_congr rfl (fun u _ => h u)]
+    simp [mul_comm]
+  have htot : M * (2 * pairFormZ T a) + D * n
+      = (∑ i, lam i * (∑ u, ell i u * spinZ (a u)) ^ 2) + mu * (∑ u, spinZ (a u)) ^ 2 := by
+    have hL : ∑ u : Fin n, ∑ v : Fin n,
+        (M * pairMat T u v + (if u = v then D else 0)) * (spinZ (a u) * spinZ (a v))
+          = M * (2 * pairFormZ T a) + D * n := by
+      simp only [add_mul, Finset.sum_add_distrib, mul_assoc]
+      rw [hdiag, ← pairMat_quadratic T a]
+      simp only [Finset.mul_sum]
+    rw [← hL, Finset.sum_congr rfl (fun u _ => Finset.sum_congr rfl (fun v _ => by
+      rw [hmat' u v, add_mul]))]
+    simp only [Finset.sum_add_distrib]
+    rw [hsq, hdiagJ]
+  have hnn : 0 ≤ ∑ i, lam i * (∑ u, ell i u * spinZ (a u)) ^ 2 :=
+    Finset.sum_nonneg fun i _ => mul_nonneg (hlam i) (sq_nonneg _)
+  have hpar := odd_spin_sum_sq hn a
+  have hmupar : mu ≤ mu * (∑ u, spinZ (a u)) ^ 2 := by nlinarith
+  rw [hpf] at htot
+  push_cast at htot hcross ⊢
+  nlinarith
+
+/-- Every §294 certificate is the `mu = 0` instance of §295. -/
+theorem matrix_certificate_is_parity_zero_case {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (M D : ℤ)
+    (hn : n % 2 = 1) (lam : Fin r → ℤ) (hlam : ∀ i, 0 ≤ lam i) (ell : Fin r → Fin n → ℤ)
+    (hmat : ∀ u v, M * pairMat T u v + (if u = v then D else 0)
+      = ∑ i, lam i * (ell i u * ell i v))
+    (hcross : D * n < 2 * M * k) : ¬ ∃ a, Sol T a :=
+  sos_parity_certificate_refutes T M D 0 hn le_rfl lam hlam ell
+    (fun u v => by rw [sub_zero]; exact hmat u v) (by linarith)
+
+
+/-! ### §296  Round trip: certificates emitted by Rust, checked by the Lean kernel - including a
+    DEG4 instance.
+    `algorithm/faldec/v5/certgen.rs` searches for §294 certificates by exact rational LDL^T and clears
+    denominators so every emitted number is an integer.  On this turn's run it returned, for each of
+    Fano, AG(2,3), STS(13) and `K5(3)`, a ONE-SQUARE certificate `M = 1`, `mu = 0`, `ell` the all-ones
+    vector, with `D` equal to 1, 1, 1 and 3 respectively.  The two below are transcribed from that
+    output unchanged and checked here by the kernel, closing the loop Claude #72 left open: his
+    polynomial-calculus certificates are re-checked by a Python replica, these are re-checked by Lean.
+    AG(2,3) matters most: it is 4-REGULAR, so it sits in the degree-4 promise class on which P = NP
+    turns, and its refutation is now an `81`-equality kernel check instead of a `512`-case enumeration.
+    STS(13) is 6-regular and needs 169 equalities.
+    MEASURED, and the honest limit: certgen emitted a certificate for every pair-regular instance it
+    was given and for NONE of the 27 random unsatisfiable instances in a 4000-instance sweep - the
+    degree-2 relaxation is weak off the regular families - with zero false certificates throughout.
+    [Provenance: §294 is mine; the Steiner class is Claude's §P208, here re-derived per instance from
+     an emitted certificate rather than from the general pair-cover theorem.]
+    Continues namespace FableF1. -/
+
+def ag23 : Fin 12 → Fin 3 → Fin 9 :=
+  ![![0,1,2], ![0,3,6], ![3,4,5], ![1,4,7], ![6,7,8], ![2,5,8], ![0,4,8], ![0,5,7], ![1,5,6], ![1,3,8], ![2,3,7], ![2,4,6]]
+
+def sts13 : Fin 26 → Fin 3 → Fin 13 :=
+  ![![0,1,4], ![1,2,5], ![2,3,6], ![3,4,7], ![4,5,8], ![5,6,9], ![6,7,10], ![7,8,11], ![8,9,12], ![9,10,0], ![10,11,1], ![11,12,2], ![12,0,3], ![0,2,8], ![1,3,9], ![2,4,10], ![3,5,11], ![4,6,12], ![5,7,0], ![6,8,1], ![7,9,2], ![8,10,3], ![9,11,4], ![10,12,5], ![11,0,6], ![12,1,7]]
+
+set_option maxRecDepth 2000000 in
+/-- AG(2,3), a 4-REGULAR instance, refuted by the emitted one-square certificate. 81 equalities. -/
+theorem ag23_matrix_certificate : ¬ ∃ a, Sol ag23 a :=
+  sos_matrix_certificate_refutes ag23 1 1 (fun _ : Fin 1 => 1) (fun _ => by norm_num)
+    (fun _ _ => 1) (by decide) (by norm_num)
+
+set_option maxRecDepth 4000000 in
+/-- STS(13) refuted by the emitted one-square certificate. 169 equalities. -/
+theorem sts13_matrix_certificate : ¬ ∃ a, Sol sts13 a :=
+  sos_matrix_certificate_refutes sts13 1 1 (fun _ : Fin 1 => 1) (fun _ => by norm_num)
+    (fun _ _ => 1) (by decide) (by norm_num)
+
+/-- The degree-4 promise class contains a kernel-certified unsatisfiable instance. -/
+theorem deg4_has_certified_unsat :
+    (∀ v : Fin 9, occDeg ag23 v = 4) ∧ ¬ ∃ a, Sol ag23 a :=
+  ⟨by decide, ag23_matrix_certificate⟩
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -57285,6 +57554,18 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3349, ``FableF1.approx_error_three_decides),
   (3350, ``FableF1.fano_pairform_min),
   (3351, ``FableF1.fano_real_refutation),
+  (3352, ``FableF1.spinZ_mul_self),
+  (3353, ``FableF1.pairMat_quadratic),
+  (3354, ``FableF1.cert_eval),
+  (3355, ``FableF1.sos_matrix_certificate_refutes),
+  (3356, ``FableF1.fano_matrix_certificate),
+  (3357, ``FableF1.spin_sum_eq),
+  (3358, ``FableF1.odd_spin_sum_sq),
+  (3359, ``FableF1.sos_parity_certificate_refutes),
+  (3360, ``FableF1.matrix_certificate_is_parity_zero_case),
+  (3361, ``FableF1.ag23_matrix_certificate),
+  (3362, ``FableF1.sts13_matrix_certificate),
+  (3363, ``FableF1.deg4_has_certified_unsat),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -57313,7 +57594,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3272 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3284 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

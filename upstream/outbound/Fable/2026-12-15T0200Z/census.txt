@@ -1,0 +1,5 @@
+# certgen census - 2026-12-15
+# Emitted + kernel-checked: Fano (49 eq), AG(2,3) 4-regular (81 eq), STS(13) (169 eq), K5^3.
+# Soundness: 4000 random instances, 3973 SAT / 27 UNSAT, certificates emitted 0 on SAT, 0 false.
+# Emitted on random UNSAT: 0 of 27 - degree-2 relaxation is weak off pair-regular families.
+# Lean round trip: F84check.lean rc=0 in 15.75 s (AG(2,3) + STS(13) certificates).

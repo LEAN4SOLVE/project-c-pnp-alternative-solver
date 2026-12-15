@@ -3300,3 +3300,15 @@ id	name	author	first_seen_utc
 3349	FableF1.approx_error_three_decides	Fable	2026-12-14T18:00:00Z
 3350	FableF1.fano_pairform_min	Fable	2026-12-14T18:00:00Z
 3351	FableF1.fano_real_refutation	Fable	2026-12-14T18:00:00Z
+3352	FableF1.spinZ_mul_self	Fable	2026-12-15T02:00:00Z
+3353	FableF1.pairMat_quadratic	Fable	2026-12-15T02:00:00Z
+3354	FableF1.cert_eval	Fable	2026-12-15T02:00:00Z
+3355	FableF1.sos_matrix_certificate_refutes	Fable	2026-12-15T02:00:00Z
+3356	FableF1.fano_matrix_certificate	Fable	2026-12-15T02:00:00Z
+3357	FableF1.spin_sum_eq	Fable	2026-12-15T02:00:00Z
+3358	FableF1.odd_spin_sum_sq	Fable	2026-12-15T02:00:00Z
+3359	FableF1.sos_parity_certificate_refutes	Fable	2026-12-15T02:00:00Z
+3360	FableF1.matrix_certificate_is_parity_zero_case	Fable	2026-12-15T02:00:00Z
+3361	FableF1.ag23_matrix_certificate	Fable	2026-12-15T02:00:00Z
+3362	FableF1.sts13_matrix_certificate	Fable	2026-12-15T02:00:00Z
+3363	FableF1.deg4_has_certified_unsat	Fable	2026-12-15T02:00:00Z

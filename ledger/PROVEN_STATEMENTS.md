@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-14T18:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3272 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-15T02:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3284 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6359,6 +6359,23 @@ def viol3 (a b c : Bool) : ℕ := if (a != b) || (b != c) then 0 else 1
 def pairFormZ {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) : ℤ :=
   ∑ t, (spinZ (a (T t 0)) * spinZ (a (T t 1)) + spinZ (a (T t 1)) * spinZ (a (T t 2))
       + spinZ (a (T t 0)) * spinZ (a (T t 2)))
+```
+
+```lean
+/-- Pair-incidence matrix: ordered slot pairs of each clause placing `u` and `v`. -/
+def pairMat {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (u v : Fin n) : ℤ :=
+  ∑ p : Fin k × Fin 3 × Fin 3,
+    if p.2.1 ≠ p.2.2 ∧ T p.1 p.2.1 = u ∧ T p.1 p.2.2 = v then 1 else 0
+```
+
+```lean
+def ag23 : Fin 12 → Fin 3 → Fin 9 :=
+  ![![0,1,2], ![0,3,6], ![3,4,5], ![1,4,7], ![6,7,8], ![2,5,8], ![0,4,8], ![0,5,7], ![1,5,6], ![1,3,8], ![2,3,7], ![2,4,6]]
+```
+
+```lean
+def sts13 : Fin 26 → Fin 3 → Fin 13 :=
+  ![![0,1,4], ![1,2,5], ![2,3,6], ![3,4,7], ![4,5,8], ![5,6,9], ![6,7,10], ![7,8,11], ![8,9,12], ![9,10,0], ![10,11,1], ![11,12,2], ![12,0,3], ![0,2,8], ![1,3,9], ![2,4,10], ![3,5,11], ![4,6,12], ![5,7,0], ![6,8,1], ![7,9,2], ![8,10,3], ![9,11,4], ![10,12,5], ![11,0,6], ![12,1,7]]
 ```
 
 ```lean
@@ -37689,6 +37706,99 @@ theorem fano_pairform_min : ∀ a : Fin 7 → Bool, -3 ≤ pairFormZ fano a := �
 /-- Fano refuted by one integer inequality, independent of §219.2b: a solution would put the
     form at -7, below its true minimum -3. -/
 theorem fano_real_refutation : ¬ ∃ a, Sol fano a := …(proof omitted)
+```
+
+### #3352 `FableF1.spinZ_mul_self` — PROVED — Fable
+```lean
+theorem spinZ_mul_self (b : Bool) : spinZ b * spinZ b = 1 := …(proof omitted)
+```
+
+### #3353 `FableF1.pairMat_quadratic` — PROVED — Fable
+```lean
+/-- The matrix represents twice the pairwise form. -/
+theorem pairMat_quadratic {k n : ℕ} (T : Fin k → Fin 3 → Fin n) (a : Fin n → Bool) :
+    ∑ u, ∑ v, pairMat T u v * (spinZ (a u) * spinZ (a v)) = 2 * pairFormZ T a := …(proof omitted)
+```
+
+### #3354 `FableF1.cert_eval` — PROVED — Fable
+```lean
+/-- Evaluating a weighted matrix identity at a spin assignment. -/
+theorem cert_eval {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (M D : ℤ)
+    (lam : Fin r → ℤ) (ell : Fin r → Fin n → ℤ) (a : Fin n → Bool)
+    (hmat : ∀ u v, M * pairMat T u v + (if u = v then D else 0)
+      = ∑ i, lam i * (ell i u * ell i v)) :
+    M * (2 * pairFormZ T a) + D * n = ∑ i, lam i * (∑ u, ell i u * spinZ (a u)) ^ 2 := …(proof omitted)
+```
+
+### #3355 `FableF1.sos_matrix_certificate_refutes` — PROVED — Fable
+```lean
+/-- THE CERTIFICATE THEOREM: an integer matrix identity refutes, with an `n^2`-size check. -/
+theorem sos_matrix_certificate_refutes {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (M D : ℤ)
+    (lam : Fin r → ℤ) (hlam : ∀ i, 0 ≤ lam i) (ell : Fin r → Fin n → ℤ)
+    (hmat : ∀ u v, M * pairMat T u v + (if u = v then D else 0)
+      = ∑ i, lam i * (ell i u * ell i v))
+    (hcross : D * n < 2 * M * k) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #3356 `FableF1.fano_matrix_certificate` — PROVED — Fable
+```lean
+/-- Fano refuted by a ONE-SQUARE certificate emitted by `certgen`: `pairMat + I = J`.
+    The kernel checks 49 integer equalities, where §293's version enumerated 128 assignments. -/
+theorem fano_matrix_certificate : ¬ ∃ a, Sol fano a := …(proof omitted)
+```
+
+### #3357 `FableF1.spin_sum_eq` — PROVED — Fable
+```lean
+/-- The spin sum counts trues against falses. -/
+theorem spin_sum_eq {n : ℕ} (a : Fin n → Bool) :
+    ∑ u, spinZ (a u) = 2 * ((Finset.univ.filter fun u => a u = true).card : ℤ) - n := …(proof omitted)
+```
+
+### #3358 `FableF1.odd_spin_sum_sq` — PROVED — Fable
+```lean
+/-- On an odd number of variables the spin sum is odd, so its square is at least one. -/
+theorem odd_spin_sum_sq {n : ℕ} (hn : n % 2 = 1) (a : Fin n → Bool) :
+    1 ≤ (∑ u, spinZ (a u)) ^ 2 := …(proof omitted)
+```
+
+### #3359 `FableF1.sos_parity_certificate_refutes` — PROVED — Fable
+```lean
+/-- THE PARITY-AUGMENTED CERTIFICATE: strictly weaker crossing condition, same `n^2` check. -/
+theorem sos_parity_certificate_refutes {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (M D mu : ℤ)
+    (hn : n % 2 = 1) (hmu : 0 ≤ mu)
+    (lam : Fin r → ℤ) (hlam : ∀ i, 0 ≤ lam i) (ell : Fin r → Fin n → ℤ)
+    (hmat : ∀ u v, M * pairMat T u v + (if u = v then D else 0) - mu
+      = ∑ i, lam i * (ell i u * ell i v))
+    (hcross : D * n < 2 * M * k + mu) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #3360 `FableF1.matrix_certificate_is_parity_zero_case` — PROVED — Fable
+```lean
+/-- Every §294 certificate is the `mu = 0` instance of §295. -/
+theorem matrix_certificate_is_parity_zero_case {k n r : ℕ} (T : Fin k → Fin 3 → Fin n) (M D : ℤ)
+    (hn : n % 2 = 1) (lam : Fin r → ℤ) (hlam : ∀ i, 0 ≤ lam i) (ell : Fin r → Fin n → ℤ)
+    (hmat : ∀ u v, M * pairMat T u v + (if u = v then D else 0)
+      = ∑ i, lam i * (ell i u * ell i v))
+    (hcross : D * n < 2 * M * k) : ¬ ∃ a, Sol T a := …(proof omitted)
+```
+
+### #3361 `FableF1.ag23_matrix_certificate` — PROVED — Fable
+```lean
+/-- AG(2,3), a 4-REGULAR instance, refuted by the emitted one-square certificate. 81 equalities. -/
+theorem ag23_matrix_certificate : ¬ ∃ a, Sol ag23 a := …(proof omitted)
+```
+
+### #3362 `FableF1.sts13_matrix_certificate` — PROVED — Fable
+```lean
+/-- STS(13) refuted by the emitted one-square certificate. 169 equalities. -/
+theorem sts13_matrix_certificate : ¬ ∃ a, Sol sts13 a := …(proof omitted)
+```
+
+### #3363 `FableF1.deg4_has_certified_unsat` — PROVED — Fable
+```lean
+/-- The degree-4 promise class contains a kernel-certified unsatisfiable instance. -/
+theorem deg4_has_certified_unsat :
+    (∀ v : Fin 9, occDeg ag23 v = 4) ∧ ¬ ∃ a, Sol ag23 a := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
