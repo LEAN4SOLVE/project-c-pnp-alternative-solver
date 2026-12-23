@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-23T12:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3318 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-23T16:45:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3332 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6427,6 +6427,23 @@ def clippedCap2 (S : ℕ) : ℕ :=
   if S % 3 = 0 then 3 * (S / 3) ^ 2 + 2 * (S / 3) + 1
   else if S % 3 = 1 then 3 * (S / 3) ^ 2 + 4 * (S / 3) + 1
   else 3 * (S / 3) ^ 2 + 6 * (S / 3) + 3
+```
+
+```lean
+structure ResProfile where
+  hw : ℕ → ℕ
+  time : ℕ → ℕ
+  io : ℕ → ℕ
+  fan : ℕ → ℕ
+```
+
+```lean
+def resWork (P : ResProfile) (n : ℕ) : ℕ := P.hw n * P.time n * P.io n
+```
+
+```lean
+def Rigid {V : Type*} (Sol : (V → Bool) → Prop) (root : V) (rel : V → Bool) : Prop :=
+  ∀ a, Sol a → ∀ v, a v = (a root ^^ rel v)
 ```
 
 ```lean
@@ -38147,6 +38164,137 @@ theorem r74_is_a_restatement_not_a_derivation :
       ¬ (∃ b C k e : ℕ, b < 2 ^ e ∧ k ≤ e ∧
           (∀ N, 1 ≤ N → T (2 * N) ≤ b * T N + C * N ^ k) ∧
           (∀ N, 1 ≤ N → T (2 * N + 1) ≤ b * T N + C * N ^ k)) := …(proof omitted)
+```
+
+### #3398 `FableF1.resWork_poly_of_parts_poly` — PROVED — Fable
+```lean
+theorem resWork_poly_of_parts_poly (P : ResProfile) (A B C a b c : ℕ)
+    (hhw : ∀ n, P.hw n ≤ A * (n + 2) ^ a)
+    (ht : ∀ n, P.time n ≤ B * (n + 2) ^ b)
+    (hio : ∀ n, P.io n ≤ C * (n + 2) ^ c) :
+    ∀ n, resWork P n ≤ (A * B * C) * (n + 2) ^ (a + b + c) := …(proof omitted)
+```
+
+### #3399 `FableF1.local_dynamics_is_simulable` — PROVED — Fable
+```lean
+theorem local_dynamics_is_simulable (P : ResProfile) (K : ℕ) (sim : ℕ → ℕ)
+    (hsim : ∀ n, sim n ≤ K * resWork P n * (P.fan n + 1))
+    (A a F f : ℕ)
+    (hwork : ∀ n, resWork P n ≤ A * (n + 2) ^ a)
+    (hfan : ∀ n, P.fan n + 1 ≤ F * (n + 2) ^ f) :
+    ∀ n, sim n ≤ (K * A * F) * (n + 2) ^ (a + f) := …(proof omitted)
+```
+
+### #3400 `FableF1.escape_requires_one_of_four` — PROVED — Fable
+```lean
+/-- The inventory. Not polynomially simulable forces one of exactly four failures. -/
+theorem escape_requires_one_of_four (P : ResProfile) (K : ℕ) (sim : ℕ → ℕ)
+    (hsim : ∀ n, sim n ≤ K * resWork P n * (P.fan n + 1))
+    (hno : ¬ ∃ C c : ℕ, ∀ n, sim n ≤ C * (n + 2) ^ c) :
+    (¬ ∃ A a : ℕ, ∀ n, P.hw n ≤ A * (n + 2) ^ a) ∨
+    (¬ ∃ B b : ℕ, ∀ n, P.time n ≤ B * (n + 2) ^ b) ∨
+    (¬ ∃ C c : ℕ, ∀ n, P.io n ≤ C * (n + 2) ^ c) ∨
+    (¬ ∃ F f : ℕ, ∀ n, P.fan n + 1 ≤ F * (n + 2) ^ f) := …(proof omitted)
+```
+
+### #3401 `FableF1.superpoly_inverse_margin_kills_poly_trials` — PROVED — Fable
+```lean
+/-- Readout law: bounded per-trial evidence plus super-polynomial required evidence
+(equivalently, a margin below every inverse polynomial) rules out any polynomial trial budget. -/
+theorem superpoly_inverse_margin_kills_poly_trials
+    (need ev trials : ℕ → ℕ) (E : ℕ)
+    (hev : ∀ n, ev n ≤ E)
+    (hsuf : ∀ n, need n ≤ trials n * ev n)
+    (hneed : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < need n) :
+    ¬ ∃ C c : ℕ, ∀ n, trials n ≤ C * (n + 2) ^ c := …(proof omitted)
+```
+
+### #3402 `FableF1.rigid_implies_unique_given_root` — PROVED — Fable
+```lean
+theorem rigid_implies_unique_given_root {V : Type*} (Sol : (V → Bool) → Prop)
+    (root : V) (rel : V → Bool) (h : Rigid Sol root rel) :
+    ∀ a b, Sol a → Sol b → a root = b root → a = b := …(proof omitted)
+```
+
+### #3403 `FableF1.rigid_boundary_determined` — PROVED — Fable
+```lean
+theorem rigid_boundary_determined {V : Type*} (Sol : (V → Bool) → Prop)
+    (root : V) (rel : V → Bool) (h : Rigid Sol root rel) (bdry : V) :
+    ∀ a b, Sol a → Sol b → a root = b root → a bdry = b bdry := …(proof omitted)
+```
+
+### #3404 `FableF1.span_cert_gives_rigidity` — PROVED — Fable
+```lean
+/-- The certificate: a spanning forced-pair witness proves rigidity without touching `Sol`. -/
+theorem span_cert_gives_rigidity {V : Type*} (Sol : (V → Bool) → Prop) (root : V)
+    (par : V → V) (d rel : V → Bool)
+    (hrel_root : rel root = false)
+    (hrel : ∀ v, rel v = (d v ^^ rel (par v)))
+    (hforced : ∀ a, Sol a → ∀ v, a v = (a (par v) ^^ d v))
+    (hreach : ∀ v, ∃ k, par^[k] v = root) :
+    Rigid Sol root rel := …(proof omitted)
+```
+
+### #3405 `FableF1.two_orbits_not_rigid` — PROVED — Fable
+```lean
+/-- The other side: two solutions that are not complements of each other defeat the one-bit
+model, so a non-rigid block must carry an orbit index beside its flip bit. -/
+theorem two_orbits_not_rigid {V : Type*} (Sol : (V → Bool) → Prop) (root : V)
+    (a b : V → Bool) (ha : Sol a) (hb : Sol b)
+    (hroot : a root = b root) (hne : a ≠ b) :
+    ∀ rel : V → Bool, ¬ Rigid Sol root rel := …(proof omitted)
+```
+
+### #3406 `FableF1.rigid_forces_every_pair` — PROVED — Fable
+```lean
+/-- Converse of the certificate: under rigidity EVERY pair is forced, with the same difference in
+every solution. With `span_cert_gives_rigidity` this characterizes rigidity exactly — a block is
+rigid if and only if a spanning forced-pair certificate exists — so the only remaining obstacle
+is FINDING forced pairs, not recognizing rigidity once they are found. -/
+theorem rigid_forces_every_pair {V : Type*} (Sol : (V → Bool) → Prop)
+    (root : V) (rel : V → Bool) (h : Rigid Sol root rel) :
+    ∀ a, Sol a → ∀ u v, (a u ^^ a v) = (rel u ^^ rel v) := …(proof omitted)
+```
+
+### #3407 `FableF1.boundary_image_card_le` — PROVED — Fable
+```lean
+theorem boundary_image_card_le {s : ℕ} (S : Finset (Fin s → Bool)) : S.card ≤ 2 ^ s := …(proof omitted)
+```
+
+### #3408 `FableF1.interface_classes_le_half` — PROVED — Fable
+```lean
+/-- Complement-closed boundary images have an even number of patterns, so the number of
+interface classes is at most two to the power (s - 1). -/
+theorem interface_classes_le_half {s : ℕ} (S : Finset (Fin s → Bool)) (classes : ℕ)
+    (hpair : 2 * classes ≤ S.card) : 2 * classes ≤ 2 ^ s := …(proof omitted)
+```
+
+### #3409 `FableF1.width_log_gives_poly_cost` — PROVED — Fable
+```lean
+theorem width_log_gives_poly_cost (polyPart w cost : ℕ → ℕ) (K W A a e : ℕ)
+    (hcost : ∀ n, cost n ≤ K * polyPart n * 2 ^ (w n))
+    (hpoly : ∀ n, polyPart n ≤ A * (n + 2) ^ a)
+    (hw : ∀ n, 2 ^ (w n) ≤ W * (n + 2) ^ e) :
+    ∀ n, cost n ≤ (K * A * W) * (n + 2) ^ (a + e) := …(proof omitted)
+```
+
+### #3410 `FableF1.superpoly_width_blocks_route` — PROVED — Fable
+```lean
+theorem superpoly_width_blocks_route (w cost : ℕ → ℕ)
+    (hlower : ∀ n, 2 ^ (w n) ≤ cost n)
+    (hwide : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < 2 ^ (w n)) :
+    ¬ ∃ C c : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ c := …(proof omitted)
+```
+
+### #3411 `FableF1.width_is_the_only_remaining_quantity` — PROVED — Fable
+```lean
+/-- The route stated as one dichotomy on one number: either `2 ^ (w n)` is polynomially bounded
+and the decider is polynomial, or it is not and this route yields nothing on that family. -/
+theorem width_is_the_only_remaining_quantity (polyPart w cost : ℕ → ℕ) (K A a : ℕ)
+    (hcost : ∀ n, cost n ≤ K * polyPart n * 2 ^ (w n))
+    (hpoly : ∀ n, polyPart n ≤ A * (n + 2) ^ a) :
+    (∃ W e : ℕ, ∀ n, 2 ^ (w n) ≤ W * (n + 2) ^ e) →
+      ∃ C c : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ c := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

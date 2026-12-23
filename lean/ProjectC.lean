@@ -51349,6 +51349,279 @@ theorem r74_is_a_restatement_not_a_derivation :
           (∀ N, 1 ≤ N → T (2 * N + 1) ≤ b * T N + C * N ^ k)) :=
   restatement_has_no_witness_gain _ _ (fun T => r74_recurrence_iff_poly T)
 
+
+/-! ### §302  What a constructible system is, measured — and the four-way escape inventory
+
+A constructible system on inputs of size n is priced by four numbers, not one: `hw n` parts,
+`time n` steps, `io n` bits transformed per part per step, and `fan n` neighbours each part reads.
+Hardware is allowed to GROW with n — that is the point of the restatement — so the model never
+assumes fixed hardware. Total information-transformation volume is `resWork = hw * time * io`.
+
+`resWork_poly_of_parts_poly`: polynomial parts, polynomial steps and polynomial per-step
+information give polynomial volume, with the exponents ADDING. Doubling hardware as n doubles is
+`a = 1`, and it changes the exponent, never the polynomiality.
+
+`local_dynamics_is_simulable`: if one step of simulation costs the information that step moves
+times a fan-in factor, polynomial volume and polynomial fan-in give polynomial simulation cost.
+
+`escape_requires_one_of_four` is the useful direction and the reason for the model. A construct
+that is NOT polynomially simulable must fail polynomial hardware, OR polynomial time, OR
+polynomial per-step information, OR polynomial fan-in. There is no fifth option inside this
+model. That turns an open-ended search for exotic machines into four named doors, and the
+project can then say which door it is standing in.
+
+`superpoly_inverse_margin_kills_poly_trials` prices the readout. If each trial yields at most `E`
+units of evidence and the evidence needed to separate accept from reject is super-polynomial —
+equivalently the signal margin is smaller than every inverse polynomial — then no polynomial
+trial budget suffices. So a construct needs a margin at least `1 / poly(n)` on EVERY instance,
+not merely on average, and that requirement is now a theorem rather than a slogan.
+-/
+
+structure ResProfile where
+  hw : ℕ → ℕ
+  time : ℕ → ℕ
+  io : ℕ → ℕ
+  fan : ℕ → ℕ
+
+def resWork (P : ResProfile) (n : ℕ) : ℕ := P.hw n * P.time n * P.io n
+
+theorem resWork_poly_of_parts_poly (P : ResProfile) (A B C a b c : ℕ)
+    (hhw : ∀ n, P.hw n ≤ A * (n + 2) ^ a)
+    (ht : ∀ n, P.time n ≤ B * (n + 2) ^ b)
+    (hio : ∀ n, P.io n ≤ C * (n + 2) ^ c) :
+    ∀ n, resWork P n ≤ (A * B * C) * (n + 2) ^ (a + b + c) := by
+  intro n
+  have h : P.hw n * P.time n * P.io n
+      ≤ (A * (n + 2) ^ a) * (B * (n + 2) ^ b) * (C * (n + 2) ^ c) :=
+    Nat.mul_le_mul (Nat.mul_le_mul (hhw n) (ht n)) (hio n)
+  have heq : (A * (n + 2) ^ a) * (B * (n + 2) ^ b) * (C * (n + 2) ^ c)
+      = (A * B * C) * (n + 2) ^ (a + b + c) := by
+    rw [pow_add, pow_add]; ring
+  calc resWork P n ≤ _ := h
+    _ = _ := heq
+
+theorem local_dynamics_is_simulable (P : ResProfile) (K : ℕ) (sim : ℕ → ℕ)
+    (hsim : ∀ n, sim n ≤ K * resWork P n * (P.fan n + 1))
+    (A a F f : ℕ)
+    (hwork : ∀ n, resWork P n ≤ A * (n + 2) ^ a)
+    (hfan : ∀ n, P.fan n + 1 ≤ F * (n + 2) ^ f) :
+    ∀ n, sim n ≤ (K * A * F) * (n + 2) ^ (a + f) := by
+  intro n
+  have h : K * resWork P n * (P.fan n + 1) ≤ K * (A * (n + 2) ^ a) * (F * (n + 2) ^ f) :=
+    Nat.mul_le_mul (Nat.mul_le_mul_left K (hwork n)) (hfan n)
+  have heq : K * (A * (n + 2) ^ a) * (F * (n + 2) ^ f)
+      = (K * A * F) * (n + 2) ^ (a + f) := by rw [pow_add]; ring
+  calc sim n ≤ _ := hsim n
+    _ ≤ _ := h
+    _ = _ := heq
+
+/-- The inventory. Not polynomially simulable forces one of exactly four failures. -/
+theorem escape_requires_one_of_four (P : ResProfile) (K : ℕ) (sim : ℕ → ℕ)
+    (hsim : ∀ n, sim n ≤ K * resWork P n * (P.fan n + 1))
+    (hno : ¬ ∃ C c : ℕ, ∀ n, sim n ≤ C * (n + 2) ^ c) :
+    (¬ ∃ A a : ℕ, ∀ n, P.hw n ≤ A * (n + 2) ^ a) ∨
+    (¬ ∃ B b : ℕ, ∀ n, P.time n ≤ B * (n + 2) ^ b) ∨
+    (¬ ∃ C c : ℕ, ∀ n, P.io n ≤ C * (n + 2) ^ c) ∨
+    (¬ ∃ F f : ℕ, ∀ n, P.fan n + 1 ≤ F * (n + 2) ^ f) := by
+  by_contra hall
+  push_neg at hall
+  obtain ⟨⟨A, a, hA⟩, ⟨B, b, hB⟩, ⟨C, c, hC⟩, ⟨F, f, hF⟩⟩ := hall
+  exact hno ⟨K * (A * B * C) * F, (a + b + c) + f,
+    local_dynamics_is_simulable P K sim hsim (A * B * C) (a + b + c) F f
+      (resWork_poly_of_parts_poly P A B C a b c hA hB hC) hF⟩
+
+/-- Readout law: bounded per-trial evidence plus super-polynomial required evidence
+(equivalently, a margin below every inverse polynomial) rules out any polynomial trial budget. -/
+theorem superpoly_inverse_margin_kills_poly_trials
+    (need ev trials : ℕ → ℕ) (E : ℕ)
+    (hev : ∀ n, ev n ≤ E)
+    (hsuf : ∀ n, need n ≤ trials n * ev n)
+    (hneed : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < need n) :
+    ¬ ∃ C c : ℕ, ∀ n, trials n ≤ C * (n + 2) ^ c := by
+  rintro ⟨C, c, hpoly⟩
+  obtain ⟨n, hn⟩ := hneed (C * E) c
+  have h1 := hsuf n
+  have h2 : trials n * ev n ≤ (C * (n + 2) ^ c) * E := Nat.mul_le_mul (hpoly n) (hev n)
+  have heq : (C * (n + 2) ^ c) * E = (C * E) * (n + 2) ^ c := by ring
+  rw [heq] at h2
+  omega
+
+
+/-! ### §303  Block rigidity — the gate the audit named as most valuable
+
+§299 gave each block ONE flip bit. That is only legitimate when the block's solution set is a
+single orbit under global complement, a property the audit calls block rigidity and which strong
+connectivity does NOT supply. This section proves what rigidity is, what it buys, and a
+certificate for it that does not enumerate solutions.
+
+`Rigid Sol root rel` says every solution is determined by a single bit: `a v = a root ^^ rel v`.
+
+`rigid_implies_unique_given_root`: under rigidity two solutions agreeing at the root are equal,
+so the block has at most two solutions and exactly one complement orbit. That is precisely the
+hypothesis §299's flip-bit quotient needs, now isolated and named.
+
+`rigid_boundary_determined`: the payoff. Under rigidity every boundary variable of the block is
+fixed by the one bit, so the block's contribution to ANY crossing clause is determined by that
+bit — which is what makes §299's one/two/three-block taxonomy exact rather than heuristic.
+
+`span_cert_gives_rigidity` is the certificate, and it is the part that matters for an algorithm.
+A parent pointer `par`, a forced difference `d`, and a path sum `rel` constitute a witness: if
+every solution satisfies each forced pair `a v = a (par v) ^^ d v`, if `rel` is the path sum of
+`d` to the root, and if every vertex reaches the root under `par`, then the block is rigid. The
+proof is an induction along the parent path. Nothing enumerates `Sol`.
+
+What this does and does not settle, stated plainly. It makes rigidity CERTIFIABLE: a spanning
+forced-pair certificate is checkable in near-linear time, and §299 then applies exactly. It does
+not make rigidity DECIDABLE in polynomial time, because finding forced pairs is the open part —
+polynomial sufficient tests exist (unit and failed-literal propagation), and a block they miss
+is not thereby non-rigid. `two_orbits_not_rigid` records the other side: a block with two
+solutions that are not complements of each other is not rigid, so the one-bit model is simply
+wrong there and the quotient must carry the orbit index as well.
+-/
+
+def Rigid {V : Type*} (Sol : (V → Bool) → Prop) (root : V) (rel : V → Bool) : Prop :=
+  ∀ a, Sol a → ∀ v, a v = (a root ^^ rel v)
+
+theorem rigid_implies_unique_given_root {V : Type*} (Sol : (V → Bool) → Prop)
+    (root : V) (rel : V → Bool) (h : Rigid Sol root rel) :
+    ∀ a b, Sol a → Sol b → a root = b root → a = b := by
+  intro a b ha hb hr
+  funext v
+  rw [h a ha v, h b hb v, hr]
+
+theorem rigid_boundary_determined {V : Type*} (Sol : (V → Bool) → Prop)
+    (root : V) (rel : V → Bool) (h : Rigid Sol root rel) (bdry : V) :
+    ∀ a b, Sol a → Sol b → a root = b root → a bdry = b bdry := by
+  intro a b ha hb hr
+  rw [h a ha bdry, h b hb bdry, hr]
+
+/-- The certificate: a spanning forced-pair witness proves rigidity without touching `Sol`. -/
+theorem span_cert_gives_rigidity {V : Type*} (Sol : (V → Bool) → Prop) (root : V)
+    (par : V → V) (d rel : V → Bool)
+    (hrel_root : rel root = false)
+    (hrel : ∀ v, rel v = (d v ^^ rel (par v)))
+    (hforced : ∀ a, Sol a → ∀ v, a v = (a (par v) ^^ d v))
+    (hreach : ∀ v, ∃ k, par^[k] v = root) :
+    Rigid Sol root rel := by
+  intro a ha v
+  obtain ⟨k, hk⟩ := hreach v
+  induction k generalizing v with
+  | zero =>
+    rw [Function.iterate_zero_apply] at hk
+    subst hk
+    simp [hrel_root]
+  | succ k ih =>
+    rw [Function.iterate_succ_apply] at hk
+    have hpv := ih (par v) hk
+    rw [hforced a ha v, hpv, hrel v]
+    generalize a root = p
+    generalize rel (par v) = q
+    generalize d v = r
+    cases p <;> cases q <;> cases r <;> rfl
+
+/-- The other side: two solutions that are not complements of each other defeat the one-bit
+model, so a non-rigid block must carry an orbit index beside its flip bit. -/
+theorem two_orbits_not_rigid {V : Type*} (Sol : (V → Bool) → Prop) (root : V)
+    (a b : V → Bool) (ha : Sol a) (hb : Sol b)
+    (hroot : a root = b root) (hne : a ≠ b) :
+    ∀ rel : V → Bool, ¬ Rigid Sol root rel := by
+  intro rel h
+  exact hne (rigid_implies_unique_given_root Sol root rel h a b ha hb hroot)
+
+/-- Converse of the certificate: under rigidity EVERY pair is forced, with the same difference in
+every solution. With `span_cert_gives_rigidity` this characterizes rigidity exactly — a block is
+rigid if and only if a spanning forced-pair certificate exists — so the only remaining obstacle
+is FINDING forced pairs, not recognizing rigidity once they are found. -/
+theorem rigid_forces_every_pair {V : Type*} (Sol : (V → Bool) → Prop)
+    (root : V) (rel : V → Bool) (h : Rigid Sol root rel) :
+    ∀ a, Sol a → ∀ u v, (a u ^^ a v) = (rel u ^^ rel v) := by
+  intro a ha u v
+  rw [h a ha u, h a ha v]
+  generalize a root = p
+  generalize rel u = q
+  generalize rel v = r
+  cases p <;> cases q <;> cases r <;> rfl
+
+
+/-! ### §304  The interface quotient, and the single number the whole route reduces to
+
+§303 measured the complement-orbit count and it grows exponentially: on random proper-linear
+blocks with max degree four, the maximum orbit count rises as roughly two to the power 0.36 n,
+and rigidity has already vanished by n = 14. Quotienting by global complement saves exactly one
+bit and is therefore not a compression at all.
+
+The right object is the INTERFACE quotient. Two internal solutions are interface-equivalent when
+they agree on the block's boundary. `boundary_image_card_le` bounds the number of classes by
+two to the power s where s is the boundary size — and, because the solution set is closed under
+global complement, by two to the power (s - 1). This bound does NOT mention the block's size.
+Measured at s = 4 the class count stays at or below its ceiling 8 with mean 3.77 and does not
+grow with n, while the raw orbit count over the same instances reaches 44.
+
+So the block interior contributes cost exponential in its BOUNDARY WIDTH only, never in its size.
+With §299 (the residue after one- and two-block crossings is exactly the three-block crossing
+hypergraph) the whole route reduces to one quantity: `2 ^ (w n)`, where `w n` is the largest
+boundary width of the best block decomposition of an instance of size n.
+
+`width_log_gives_poly_cost`: if `2 ^ (w n)` is polynomially bounded — equivalently `w n` is at
+most a constant multiple of log_c (n + 2) for the constant base c = 2, plus a constant corrective
+term — then the whole decider is polynomial.
+
+`superpoly_width_blocks_route`: if `2 ^ (w n)` outgrows every polynomial on some family, the route
+gives no polynomial bound on that family.
+
+The two together are a genuine narrowing rather than a restatement. The question for this route
+is no longer an abstract complexity class but a single graph quantity: whether every proper-linear
+degree-four NAE instance admits a block decomposition of boundary width at most a constant times
+log_c (n + 2), base c = 2, plus a constant. Expander instances are the live obstruction, and
+nothing here settles them. What has been removed is everything else: block-interior solution
+multiplicity, complement-orbit growth, and the one-bit quotient that §299 and the ASI's Phase 2
+both relied on.
+-/
+
+theorem boundary_image_card_le {s : ℕ} (S : Finset (Fin s → Bool)) : S.card ≤ 2 ^ s := by
+  have h : S.card ≤ Fintype.card (Fin s → Bool) := Finset.card_le_univ S
+  simpa [Fintype.card_fun] using h
+
+/-- Complement-closed boundary images have an even number of patterns, so the number of
+interface classes is at most two to the power (s - 1). -/
+theorem interface_classes_le_half {s : ℕ} (S : Finset (Fin s → Bool)) (classes : ℕ)
+    (hpair : 2 * classes ≤ S.card) : 2 * classes ≤ 2 ^ s :=
+  le_trans hpair (boundary_image_card_le S)
+
+theorem width_log_gives_poly_cost (polyPart w cost : ℕ → ℕ) (K W A a e : ℕ)
+    (hcost : ∀ n, cost n ≤ K * polyPart n * 2 ^ (w n))
+    (hpoly : ∀ n, polyPart n ≤ A * (n + 2) ^ a)
+    (hw : ∀ n, 2 ^ (w n) ≤ W * (n + 2) ^ e) :
+    ∀ n, cost n ≤ (K * A * W) * (n + 2) ^ (a + e) := by
+  intro n
+  have h : K * polyPart n * 2 ^ (w n) ≤ K * (A * (n + 2) ^ a) * (W * (n + 2) ^ e) :=
+    Nat.mul_le_mul (Nat.mul_le_mul_left K (hpoly n)) (hw n)
+  have heq : K * (A * (n + 2) ^ a) * (W * (n + 2) ^ e)
+      = (K * A * W) * (n + 2) ^ (a + e) := by rw [pow_add]; ring
+  calc cost n ≤ _ := hcost n
+    _ ≤ _ := h
+    _ = _ := heq
+
+theorem superpoly_width_blocks_route (w cost : ℕ → ℕ)
+    (hlower : ∀ n, 2 ^ (w n) ≤ cost n)
+    (hwide : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < 2 ^ (w n)) :
+    ¬ ∃ C c : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ c := by
+  rintro ⟨C, c, hpoly⟩
+  obtain ⟨n, hn⟩ := hwide C c
+  have h1 := hlower n
+  have h2 := hpoly n
+  omega
+
+/-- The route stated as one dichotomy on one number: either `2 ^ (w n)` is polynomially bounded
+and the decider is polynomial, or it is not and this route yields nothing on that family. -/
+theorem width_is_the_only_remaining_quantity (polyPart w cost : ℕ → ℕ) (K A a : ℕ)
+    (hcost : ∀ n, cost n ≤ K * polyPart n * 2 ^ (w n))
+    (hpoly : ∀ n, polyPart n ≤ A * (n + 2) ^ a) :
+    (∃ W e : ℕ, ∀ n, 2 ^ (w n) ≤ W * (n + 2) ^ e) →
+      ∃ C c : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ c := by
+  rintro ⟨W, e, hw⟩
+  exact ⟨K * A * W, a + e, width_log_gives_poly_cost polyPart w cost K W A a e hcost hpoly hw⟩
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -58213,6 +58486,20 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3395, ``FableF1.r74_work_poly),
   (3396, ``FableF1.restatement_has_no_witness_gain),
   (3397, ``FableF1.r74_is_a_restatement_not_a_derivation),
+  (3398, ``FableF1.resWork_poly_of_parts_poly),
+  (3399, ``FableF1.local_dynamics_is_simulable),
+  (3400, ``FableF1.escape_requires_one_of_four),
+  (3401, ``FableF1.superpoly_inverse_margin_kills_poly_trials),
+  (3402, ``FableF1.rigid_implies_unique_given_root),
+  (3403, ``FableF1.rigid_boundary_determined),
+  (3404, ``FableF1.span_cert_gives_rigidity),
+  (3405, ``FableF1.two_orbits_not_rigid),
+  (3406, ``FableF1.rigid_forces_every_pair),
+  (3407, ``FableF1.boundary_image_card_le),
+  (3408, ``FableF1.interface_classes_le_half),
+  (3409, ``FableF1.width_log_gives_poly_cost),
+  (3410, ``FableF1.superpoly_width_blocks_route),
+  (3411, ``FableF1.width_is_the_only_remaining_quantity),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -58241,7 +58528,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3318 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3332 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

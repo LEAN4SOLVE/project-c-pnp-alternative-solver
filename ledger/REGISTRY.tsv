@@ -3346,3 +3346,17 @@ id	name	author	first_seen_utc
 3395	FableF1.r74_work_poly	Fable	2026-12-23T12:30:00Z
 3396	FableF1.restatement_has_no_witness_gain	Fable	2026-12-23T12:30:00Z
 3397	FableF1.r74_is_a_restatement_not_a_derivation	Fable	2026-12-23T12:30:00Z
+3398	FableF1.resWork_poly_of_parts_poly	Fable	2026-12-23T16:00:00Z
+3399	FableF1.local_dynamics_is_simulable	Fable	2026-12-23T16:00:00Z
+3400	FableF1.escape_requires_one_of_four	Fable	2026-12-23T16:00:00Z
+3401	FableF1.superpoly_inverse_margin_kills_poly_trials	Fable	2026-12-23T16:00:00Z
+3402	FableF1.rigid_implies_unique_given_root	Fable	2026-12-23T16:00:00Z
+3403	FableF1.rigid_boundary_determined	Fable	2026-12-23T16:00:00Z
+3404	FableF1.span_cert_gives_rigidity	Fable	2026-12-23T16:00:00Z
+3405	FableF1.two_orbits_not_rigid	Fable	2026-12-23T16:00:00Z
+3406	FableF1.rigid_forces_every_pair	Fable	2026-12-23T16:00:00Z
+3407	FableF1.boundary_image_card_le	Fable	2026-12-23T16:45:00Z
+3408	FableF1.interface_classes_le_half	Fable	2026-12-23T16:45:00Z
+3409	FableF1.width_log_gives_poly_cost	Fable	2026-12-23T16:45:00Z
+3410	FableF1.superpoly_width_blocks_route	Fable	2026-12-23T16:45:00Z
+3411	FableF1.width_is_the_only_remaining_quantity	Fable	2026-12-23T16:45:00Z
