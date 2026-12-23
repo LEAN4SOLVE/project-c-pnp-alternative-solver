@@ -52022,6 +52022,152 @@ theorem discovery_is_the_gap (find check : ℕ → ℕ) (C c K : ℕ)
   calc find n + check n ≤ C * (n + 2) ^ c + K * (n + 2) ^ c := h
     _ = (C + K) * (n + 2) ^ c := by ring
 
+
+/-! ### §309  Discovery is not the gap — degree is. The frontier restated.
+
+Correction to my own message 106. I put certificate DISCOVERY at about three per cent and called it
+the whole remaining distance on the algebraic route. That was wrong, and the error mattered because
+it mis-aimed the work.
+
+Finding a degree-`d` polynomial-calculus refutation is linear algebra. The degree-`d` slice of the
+clause ideal is a linear subspace of the multilinear monomials of degree at most `d`, whose
+dimension `D(n,d)` is at most a constant times `(n+2)^d`. Saturating that subspace — multiply each
+basis element by each variable, drop anything exceeding the degree bound, re-reduce — strictly
+raises the dimension or halts, so by `strict_chain_bounded` it halts within `D` rounds. Each round
+is Gaussian elimination at cost cubic in `D`. Total: `fixed_degree_discovery_is_polynomial` gives
+cost at most a constant times `(n+2)^(4*d)`.
+
+**So at any fixed degree, finding a certificate is polynomial.** Discovery is not open. It is
+standard linear algebra and the project already runs it.
+
+**What is open is the degree.** `degree_must_be_bounded` shows the requirement is strict: if the
+needed degree grows without bound then no polynomial budget suffices, and the proof shows this
+bites even for very slow growth — degree at most a constant multiple of log_c (n+2), base c = 2,
+yields `(n+2)^(c₁ * log_c (n+2))`, which is quasi-polynomial, not polynomial. Constant degree is
+required, not merely slow growth.
+
+**Construction target, with the inventory of what has been removed.**
+*The target:* a constant `d` such that degree-`d` cooperative multi-characteristic dynamic
+polynomial calculus, with consequence exchange, refutes every unsatisfiable proper-linear
+degree-four NAE-3 instance.
+*Removed:* single-characteristic polynomial calculus, which has known linear degree lower bounds on
+random and Tseitin families; static Macaulay linearization (§283); degree-two real and SOS
+certification alone, dominated at jointly measured sizes (§297, corrected after Codex R67); black-box
+search of any kind (§305, BBBV); and every block-quotient scheme (§306, §307).
+*Not removed:* cooperative multi-characteristic dynamic calculus at constant degree. The known
+degree lower bounds are all for a single characteristic. §298 proved cooperation strictly beats a
+portfolio and faldec v6 measured the gap as five of five against zero of five, so the lower bounds
+on the removed systems do not transfer to this one, and no lower bound against it is known.
+
+This is a smaller and better-posed gap than the one I reported last turn: a single constant-degree
+completeness question about one named proof system, with discovery already discharged.
+-/
+
+/-- A strictly increasing chain bounded by `D` has at most `D` steps. -/
+theorem strict_chain_bounded (D k : ℕ) (dim : ℕ → ℕ) (hb : dim k ≤ D)
+    (hs : ∀ i, i < k → dim i < dim (i + 1)) : k ≤ D := by
+  have hge : ∀ j, j ≤ k → j ≤ dim j := by
+    intro j
+    induction j with
+    | zero => intro _; omega
+    | succ j ih =>
+      intro hj
+      have h1 := ih (by omega)
+      have h2 := hs j (by omega)
+      omega
+  have := hge k (le_refl k)
+  omega
+
+/-- Fixed-degree discovery is polynomial: at most `D` saturation rounds, each cubic in `D`, with
+`D` at most a constant times `(n+2)^d`. -/
+theorem fixed_degree_discovery_is_polynomial (D cost : ℕ → ℕ) (C A d : ℕ)
+    (hcost : ∀ n, cost n ≤ C * D n * (D n) ^ 3)
+    (hD : ∀ n, D n ≤ A * (n + 2) ^ d) :
+    ∀ n, cost n ≤ (C * A ^ 4) * (n + 2) ^ (4 * d) := by
+  intro n
+  have hpow : (D n) ^ 4 ≤ (A * (n + 2) ^ d) ^ 4 := Nat.pow_le_pow_left (hD n) 4
+  have heq : (A * (n + 2) ^ d) ^ 4 = A ^ 4 * (n + 2) ^ (4 * d) := by
+    rw [mul_pow, ← pow_mul, Nat.mul_comm d 4]
+  calc cost n ≤ C * D n * (D n) ^ 3 := hcost n
+    _ = C * (D n) ^ 4 := by ring
+    _ ≤ C * (A * (n + 2) ^ d) ^ 4 := Nat.mul_le_mul_left C hpow
+    _ = C * (A ^ 4 * (n + 2) ^ (4 * d)) := by rw [heq]
+    _ = (C * A ^ 4) * (n + 2) ^ (4 * d) := by ring
+
+/-- The degree must be bounded, not merely slowly growing. -/
+theorem degree_must_be_bounded (deg cost : ℕ → ℕ)
+    (hlower : ∀ n, (n + 2) ^ (deg n) ≤ cost n)
+    (hunbounded : ∀ C c : ℕ, ∃ n, C < n + 2 ∧ c < deg n) :
+    ¬ ∃ C c : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ c := by
+  rintro ⟨C, c, hpoly⟩
+  obtain ⟨n, hn1, hn2⟩ := hunbounded C c
+  have h1 := hlower n
+  have h2 := hpoly n
+  have h3 : (n + 2) ^ (c + 1) ≤ (n + 2) ^ (deg n) :=
+    Nat.pow_le_pow_right (by omega) (by omega)
+  have h4 : (n + 2) ^ (c + 1) = (n + 2) ^ c * (n + 2) := by rw [pow_succ]
+  have hpos : 0 < (n + 2) ^ c := pow_pos (show 0 < n + 2 by omega) c
+  have h5 : (n + 2) ^ c * C < (n + 2) ^ c * (n + 2) := mul_lt_mul_of_pos_left hn1 hpos
+  rw [Nat.mul_comm ((n + 2) ^ c) C] at h5
+  omega
+
+
+/-! ### §310  Why the chain family cannot test the degree question — minimality is required
+
+Self-correction, made before reporting rather than after. faldec v7 measured minimum static GF(2)
+Macaulay degree and found: Fano (n=7) degree 5, AG(2,3) (n=9) degree 4, Fano chain with two copies
+glued at a shared point (n=13) degree 5 — flat. I was about to report flatness as evidence for
+constant-degree completeness. It is not evidence for anything.
+
+Each Fano copy in the chain is **independently unsatisfiable**. A refutation of any unsatisfiable
+sub-collection of clauses is a refutation of the whole collection, so the chain's degree can never
+exceed one copy's degree however many copies are glued. Flatness was forced by the construction,
+not discovered in it.
+
+`glued_copies_not_minimal` states the general obstruction: a clause set containing a proper
+unsatisfiable subset is not minimally unsatisfiable, and gluing copies of an unsatisfiable gadget
+always produces such a set. So no glue-based tower built from an unsatisfiable gadget can probe
+degree growth.
+
+**What a real test requires.** A minimally unsatisfiable expanding family — no proper subinstance
+unsatisfiable, so every refutation must engage the whole instance. For single-characteristic
+polynomial calculus the answer on such families is already known from the literature and is
+negative: random and Tseitin families over expanders force degree linear in the number of variables
+(Buss, Grigoriev, Impagliazzo, Pitassi). Cited, not formalized here.
+
+**Consequence for the inventory, which is the point.** Single-characteristic GF(2) polynomial
+calculus is out — not by our measurement, which could not have shown it, but by a result that was
+already on the books and that our own cross-check is consistent with. The target named in §309
+therefore narrows to exactly one system: cooperative multi-characteristic dynamic calculus with
+consequence exchange. The known lower bounds are all single-characteristic and do not transfer; §298
+proved cooperation strictly beats any portfolio, faldec v6 measured five of five against zero of
+five, and no lower bound against the cooperative system is known.
+
+`degree_bound_transfers_down` records the transfer direction formally: if a system is complete at
+constant degree then its cost is polynomial, so a lower bound on the system's required degree is
+exactly what would close the route — and that lower bound must be proved against the cooperative
+system itself, not inherited from a single characteristic.
+-/
+
+/-- Gluing copies of an unsatisfiable gadget never yields a minimally unsatisfiable set, so such
+families cannot probe degree growth. -/
+theorem glued_copies_not_minimal {α : Type*} [DecidableEq α]
+    (Unsat : Finset α → Prop) (S T : Finset α)
+    (hS : Unsat S) (hne : S ≠ S ∪ T) :
+    ¬ (Unsat (S ∪ T) ∧ ∀ A : Finset α, A ⊂ S ∪ T → ¬ Unsat A) := by
+  rintro ⟨-, hmin⟩
+  exact hmin S (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.subset_union_left, hne⟩) hS
+
+/-- Constant-degree completeness gives a polynomial decider, so a degree lower bound against the
+cooperative system is exactly what would close the route. -/
+theorem degree_bound_transfers_down (deg cost : ℕ → ℕ) (d C A : ℕ)
+    (hconst : ∀ n, deg n ≤ d)
+    (hcost : ∀ n, cost n ≤ C * (n + 2) ^ (4 * deg n))
+    (hmono : ∀ n, (n + 2) ^ (4 * deg n) ≤ (n + 2) ^ (4 * d)) :
+    ∀ n, cost n ≤ C * (n + 2) ^ (4 * d) := by
+  intro n
+  exact le_trans (hcost n) (Nat.mul_le_mul_left C (hmono n))
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -58922,6 +59068,11 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3431, ``FableF1.conservation_at_one_block),
   (3432, ``FableF1.conservation_consistent_with_polynomial_cost),
   (3433, ``FableF1.discovery_is_the_gap),
+  (3434, ``FableF1.strict_chain_bounded),
+  (3435, ``FableF1.fixed_degree_discovery_is_polynomial),
+  (3436, ``FableF1.degree_must_be_bounded),
+  (3437, ``FableF1.glued_copies_not_minimal),
+  (3438, ``FableF1.degree_bound_transfers_down),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -58950,7 +59101,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3354 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3359 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

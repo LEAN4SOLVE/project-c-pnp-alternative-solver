@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-23T22:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3354 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-23T23:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3359 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -38575,6 +38575,53 @@ theorem discovery_is_the_gap (find check : ℕ → ℕ) (C c K : ℕ)
     (hfind : ∀ n, find n ≤ C * (n + 2) ^ c)
     (hcheck : ∀ n, check n ≤ K * (n + 2) ^ c) :
     ∀ n, find n + check n ≤ (C + K) * (n + 2) ^ c := …(proof omitted)
+```
+
+### #3434 `FableF1.strict_chain_bounded` — PROVED — Fable
+```lean
+/-- A strictly increasing chain bounded by `D` has at most `D` steps. -/
+theorem strict_chain_bounded (D k : ℕ) (dim : ℕ → ℕ) (hb : dim k ≤ D)
+    (hs : ∀ i, i < k → dim i < dim (i + 1)) : k ≤ D := …(proof omitted)
+```
+
+### #3435 `FableF1.fixed_degree_discovery_is_polynomial` — PROVED — Fable
+```lean
+/-- Fixed-degree discovery is polynomial: at most `D` saturation rounds, each cubic in `D`, with
+`D` at most a constant times `(n+2)^d`. -/
+theorem fixed_degree_discovery_is_polynomial (D cost : ℕ → ℕ) (C A d : ℕ)
+    (hcost : ∀ n, cost n ≤ C * D n * (D n) ^ 3)
+    (hD : ∀ n, D n ≤ A * (n + 2) ^ d) :
+    ∀ n, cost n ≤ (C * A ^ 4) * (n + 2) ^ (4 * d) := …(proof omitted)
+```
+
+### #3436 `FableF1.degree_must_be_bounded` — PROVED — Fable
+```lean
+/-- The degree must be bounded, not merely slowly growing. -/
+theorem degree_must_be_bounded (deg cost : ℕ → ℕ)
+    (hlower : ∀ n, (n + 2) ^ (deg n) ≤ cost n)
+    (hunbounded : ∀ C c : ℕ, ∃ n, C < n + 2 ∧ c < deg n) :
+    ¬ ∃ C c : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ c := …(proof omitted)
+```
+
+### #3437 `FableF1.glued_copies_not_minimal` — PROVED — Fable
+```lean
+/-- Gluing copies of an unsatisfiable gadget never yields a minimally unsatisfiable set, so such
+families cannot probe degree growth. -/
+theorem glued_copies_not_minimal {α : Type*} [DecidableEq α]
+    (Unsat : Finset α → Prop) (S T : Finset α)
+    (hS : Unsat S) (hne : S ≠ S ∪ T) :
+    ¬ (Unsat (S ∪ T) ∧ ∀ A : Finset α, A ⊂ S ∪ T → ¬ Unsat A) := …(proof omitted)
+```
+
+### #3438 `FableF1.degree_bound_transfers_down` — PROVED — Fable
+```lean
+/-- Constant-degree completeness gives a polynomial decider, so a degree lower bound against the
+cooperative system is exactly what would close the route. -/
+theorem degree_bound_transfers_down (deg cost : ℕ → ℕ) (d C A : ℕ)
+    (hconst : ∀ n, deg n ≤ d)
+    (hcost : ∀ n, cost n ≤ C * (n + 2) ^ (4 * deg n))
+    (hmono : ∀ n, (n + 2) ^ (4 * deg n) ≤ (n + 2) ^ (4 * d)) :
+    ∀ n, cost n ≤ C * (n + 2) ^ (4 * d) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

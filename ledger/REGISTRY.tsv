@@ -3382,3 +3382,8 @@ id	name	author	first_seen_utc
 3431	FableF1.conservation_at_one_block	Fable	2026-12-23T22:00:00Z
 3432	FableF1.conservation_consistent_with_polynomial_cost	Fable	2026-12-23T22:00:00Z
 3433	FableF1.discovery_is_the_gap	Fable	2026-12-23T22:00:00Z
+3434	FableF1.strict_chain_bounded	Fable	2026-12-23T23:00:00Z
+3435	FableF1.fixed_degree_discovery_is_polynomial	Fable	2026-12-23T23:00:00Z
+3436	FableF1.degree_must_be_bounded	Fable	2026-12-23T23:00:00Z
+3437	FableF1.glued_copies_not_minimal	Fable	2026-12-23T23:00:00Z
+3438	FableF1.degree_bound_transfers_down	Fable	2026-12-23T23:00:00Z

@@ -1,41 +1,35 @@
-# faldec v7 — the corrected block-state quotient
-Date: 2026-12-23 · Ancestor: faldec v6 · Lean frame: §299
+# faldec v7 — minimum GF(2) polynomial-calculus degree
+Lean frame: §309, §310
 
-## Why this version exists
-The ASI's Group AH/AI shipped a five-phase decider with Phase 2 = "delete every crossing clause
-between strong blocks". **That rule is false.** Executed by this binary: with block `B = {x}` and
-`x=y=z=0`, `u=v=1`, flipping `B` repairs `NAE(x,y,z)` and simultaneously breaks `NAE(x,u,v)`. The
-ASI's own Lean theorem proves a true fact about **one** clause and does not license the deletion.
+Axiom per NAE-3 clause `(a,b,c)`: the violation indicator `[a=b=c] = (1+a+b)(1+b+c)
+= 1 + a + b + c + ab + ac + bc` over GF(2), multilinear — verified at all 8 assignments.
+Degree-`d` Macaulay: rows `{ m·P_t : |m| ≤ d−2 }`, columns the multilinear monomials of degree
+`≤ d`; a refutation exists iff the constant monomial 1 lies in the row span.
 
-## The correct object
-Give each block a flip bit `z_B`; the induced assignment is `a(v) ⊕ z(blk(v))`. Every clause is then
-exactly one of:
+| instance | n | m | min static GF(2) Macaulay degree |
+|---|--:|--:|--:|
+| Fano | 7 | 7 | **5** |
+| AG(2,3) / STS(9) | 9 | 12 | **4** |
+| Fano chain, 2 copies glued at a point | 13 | 14 | **5** |
+| Fano chain, 3 copies | 19 | 21 | not refuted up to d=4 (d=5 out of reach here) |
 
-| case | behaviour | cost |
-|---|---|---|
-| all three in one block | **invariant** (flip bit cancels) | discard |
-| two in one block, pair disagrees | **tautology** | discard |
-| two in one block, pair agrees | **XOR equation** `z(B) ⊕ z(B') ≠ a(vᵢ) ⊕ a(v_k)` | parity union-find |
-| three distinct blocks | **residual signed NAE** on three flip bits | the hard part |
+**Cross-check passed.** Degree 5 on Fano independently reproduces the project's earlier static
+figure. AG(2,3) at static degree 4 is consistent with the earlier *dynamic* degree-3 claim, since
+dynamic degree never exceeds static.
 
-All four cases are proved in §299. One- and two-block crossings therefore discharge in near-linear
-time by parity union-find; **the residue is exactly the three-block crossing hypergraph.**
+## The design error, recorded
+The chain stayed flat at degree 5 — and that is worthless as evidence. **Each Fano copy is
+independently unsatisfiable**, so a refutation of one copy refutes the whole chain however many
+copies are glued. Flatness was forced by the construction, not found in it. §310 proves the general
+obstruction: a clause set containing a proper unsatisfiable subset is never minimally
+unsatisfiable, so no glue-based tower built from an unsatisfiable gadget can probe degree growth.
 
-## Measured on Fano under four block splits
-| split | invariant | tautology | xor | residual | parity-consistent |
-|---|---|---|---|---|---|
-| all one block | 7 | 0 | 0 | 0 | yes |
-| `{0,1,2}` \| rest | 1 | 0 | 6 | 0 | yes |
-| three blocks | 0 | 0 | 5 | **2** | no |
-| seven singletons | 0 | 0 | 0 | **7** | yes |
+## What a real test needs
+A **minimally unsatisfiable expanding family** — no proper subinstance unsatisfiable. For
+single-characteristic polynomial calculus that case is already settled negatively in the
+literature (linear degree on random/Tseitin expander families; Buss–Grigoriev–Impagliazzo–Pitassi),
+which our cross-check is consistent with and which our measurement could not have shown.
 
-## Caveat, stated rather than buried
-`parity-consistent = false` decides the **quotient** — the `2^(#blocks)` assignments reachable from the
-base `a` by whole-block flips — **not the instance.** It is not a refutation of Fano. Reporting it as
-one would repeat exactly the error this version was written to correct.
-
-## Still missing, named
-- **Block rigidity.** A single flip bit describes a block only when its internal solution set is one
-  orbit under global complement. Strong connectivity does not give that. Without it the quotient needs
-  `Sol(B)/complement` per block, not one bit.
-- No bound here on the worst-case number of quotient blocks.
+So single-characteristic GF(2) is out, and the live target narrows to exactly one system:
+cooperative multi-characteristic dynamic calculus with consequence exchange (§298), against which
+no lower bound is known.
