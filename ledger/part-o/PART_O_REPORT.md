@@ -56,5 +56,19 @@ Q10. Which single axiom does L6 use that a law change (nonlinearity, postselecti
 Q11. Give a uniform meta-rule R and a device family beyond BQP with a theorem about its output bit for every input.
 Q12. Cube readout: fix port placement and restate T.
 
+## 5b. What is called for when hardware stays polynomial (Jon's clarification: no exponential parallelism needed)
+Granted. NP-complete problems might be solvable with poly(n) parts, poly(n) energy and poly(n) wall-clock; then L4/L5 only remove one route (enumeration) and are not the target. The total work must be polynomial. Two cases, by what the poly-size device is:
+
+**Case 1, classical or local.** By L3 the device is a polynomial-time algorithm. What is called for is exactly Part L's target T' (a deterministic rule from the formula F to a polynomial decision budget with a cover guarantee, using propagation, failed-literal probing and GF(2)). Physics adds nothing here; this is the classical gap.
+
+**Case 2, beyond-TM.** With poly parts the only ingredients a TM cannot replay cheaply are an exponentially large effective state space (superposition, entanglement) or a changed law (nonlinearity, postselection, CTC). Necessary conditions for a family D_F:
+- N1 Uniform poly description: the meta-rule R builds D_F from F in poly time.
+- N2 A decision bit suffices: SAT is self-reducible, so n+1 decision runs (each amplified to error <= 1/(3(n+1))) give a satisfying assignment.
+- N3 Gap: the readout margin (acceptance probability, energy gap, signal difference) between SAT and UNSAT must be >= 1/poly(n) on EVERY instance. A margin of 2^-n costs about 2^n repetitions, integration time or energy (readout law; R72's threshold-2e result is the exact deterministic version). In adiabatic form: a Hamiltonian path H(s) encoding F with minimum spectral gap >= 1/poly(n) for every F. As far as I know, random instances show exponentially small gaps near first-order transitions, so plain path-following fails there; success needs a different path or non-adiabatic dynamics.
+- N4 Not black-box: by L6 the dynamics must use the clause structure of F, not only the ability to evaluate F on a candidate.
+- N5 Refutation without enumeration: the device must also reject UNSAT inputs with the same resources. If its rejection came with a poly-size classical certificate, NP = coNP (R72 Q3). So its soundness is a theorem about the dynamics for all inputs, not a per-instance certificate.
+- N6 Physical: poly energy and time, fault tolerance (quantum has a threshold theorem with poly overhead; no analogue is known for analog machines), and readout.
+N1-N6 together with a correctness theorem give NP contained in BQP (bounded error). So in the linear-quantum paradigm the construction target is a proof of NP in BQP via structure (N4) with a poly gap (N3); inventory of what is removed: enumeration (L4, L5), black-box search (L6), classical poly hardware (L3), analog precision. Nothing here is a proof; the gap is open.
+
 ## 6. Estimate
 Project (this team proves classical P = NP by a construction): ~0.1% (range 0.02-0.5%), gates G1-G3 0 of 3; unchanged. Physical exact poly solver, realised: <1% (judgement, not derived).
