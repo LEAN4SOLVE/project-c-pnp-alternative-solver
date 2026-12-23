@@ -3328,3 +3328,15 @@ id	name	author	first_seen_utc
 3377	FableF1.foldl_union_mem	Fable	2026-12-15T12:00:00Z
 3378	FableF1.portfolio_subset_coop	Fable	2026-12-15T12:00:00Z
 3379	FableF1.coop_strictly_beats_portfolio	Fable	2026-12-15T12:00:00Z
+3380	FableF1.nae3_eq_cNAE	Fable	2026-12-23T12:00:00Z
+3381	FableF1.phase2_crossing_deletion_unsound	Fable	2026-12-23T12:00:00Z
+3382	FableF1.quotient_one_block	Fable	2026-12-23T12:00:00Z
+3383	FableF1.quotient_two_block_tautology	Fable	2026-12-23T12:00:00Z
+3384	FableF1.quotient_two_block_xor	Fable	2026-12-23T12:00:00Z
+3385	FableF1.quotient_three_block_is_signed_nae	Fable	2026-12-23T12:00:00Z
+3386	FableF1.quotient_three_block_constrains	Fable	2026-12-23T12:00:00Z
+3387	FableF1.ah_thm7_claimed_increment_false	Fable	2026-12-23T12:00:00Z
+3388	FableF1.clipped_increment_is_two_r_plus_three	Fable	2026-12-23T12:00:00Z
+3389	FableF1.construct_route_collapses	Fable	2026-12-23T12:00:00Z
+3390	FableF1.bounded_step_cost_is_simulable	Fable	2026-12-23T12:00:00Z
+3391	FableF1.construct_and_tape_targets_agree	Fable	2026-12-23T12:00:00Z

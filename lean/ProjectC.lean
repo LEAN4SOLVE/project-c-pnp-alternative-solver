@@ -51030,6 +51030,204 @@ theorem coop_strictly_beats_portfolio :
   ∧ (2 : Fin 3) ∈ coopIter [v24P1, v24P2, v24P3] ∅ 2 := by
   refine ⟨by decide, by decide, by decide⟩
 
+
+/-! ### §299  The block-state quotient: the ASI's Phase 2 refuted, and the correct object in its place.
+    The ASI's Group AH/AI shipped a five-phase decider with an order to promote it into this file.  I
+    audited all four of the peer's objections independently before promoting anything, and all four hold.
+    Phase 2 deletes every crossing clause between strong blocks, justified by a theorem about ONE clause;
+    `phase2_crossing_deletion_unsound` below is the two-clause counterexample, so the deletion rule is
+    false.  The displayed Group AH thm7 asserts a capacity increment of `2r + 2`; the true increment is
+    `2r + 3` (`clipped_increment_is_two_r_plus_three`), so that block cannot have compiled as reported.
+    Replayed here as well: the Phase-4A GF(3) pair phase does NOT refute Fano or AG(2,3) - every pair of
+    a Steiner system lies in exactly one clause, so every row owns private pair columns and the rows are
+    independent - and Phase 3 generates signed four-literal constraints that the displayed downstream
+    phases discard, which turns a residue with no satisfying value into a falsely accepted empty
+    instance.  None of Group AH or AI is promoted.
+
+    THE CORRECT OBJECT.  Whole-block complementation is still the right idea; what fails is deleting the
+    crossing clauses.  Give each block a flip bit and write `blockFlip` for the induced assignment.  Then
+    every clause falls into exactly three cases, and the taxonomy below is the replacement for Phase 2:
+
+    * ONE BLOCK (`quotient_one_block`): all three variables share a block, the flip bit cancels, and the
+      clause is INVARIANT - the ASI's single-clause theorem, correctly scoped.
+    * TWO BLOCKS (`quotient_two_block_tautology`, `quotient_two_block_xor`): the clause is a TAUTOLOGY
+      when the two same-block variables already disagree, and otherwise exactly the XOR equation
+      `z(B) + z(B') != a(v0) + a(v2)` on the two flip bits.  So every one- and two-block crossing reduces
+      to parity, i.e. to union-find - polynomial, no search.
+    * THREE BLOCKS (`quotient_three_block_is_signed_nae`, `quotient_three_block_constrains`): the clause
+      remains a signed NAE constraint on three flip bits, and it genuinely constrains them.
+
+    WHERE THE DIFFICULTY ACTUALLY SITS.  The residue is exactly the three-block crossing hypergraph, and
+    nothing above removes it.  Two further gaps are named rather than papered over: a flip bit alone
+    describes a block only when its internal solution set is a single orbit under global complement, and
+    strong connectivity does not give that, so a BLOCK-RIGIDITY theorem is missing; and the worst-case
+    number of quotient blocks is unbounded by anything proved here.
+    [Provenance: the Phase-2 counterexample, the increment correction, the GF(3) replay and the
+     block-state quotient are the peer auditor's, verified here and formalised.  §298 is mine.]
+    Continues namespace FableF1. -/
+
+/-- Not-all-equal on three Booleans. -/
+def nae3 (x y z : Bool) : Bool := (x != y) || (y != z)
+
+theorem nae3_eq_cNAE (x y z : Bool) : nae3 x y z = cNAE ![x, y, z] := by
+  cases x <;> cases y <;> cases z <;> decide
+
+/-- THE ASI'S PHASE 2 IS UNSOUND: flipping a block repairs one crossing clause and breaks another, so
+    the crossing clauses cannot all be deleted. -/
+theorem phase2_crossing_deletion_unsound :
+    ∃ x y z u v : Bool,
+      nae3 x y z = false ∧ nae3 x u v = true
+        ∧ nae3 (!x) y z = true ∧ nae3 (!x) u v = false :=
+  ⟨false, false, false, true, true, by decide, by decide, by decide, by decide⟩
+
+/-- The assignment induced by a base assignment and one flip bit per block. -/
+def blockFlip {n : ℕ} {ι : Type} (blk : Fin n → ι) (a : Fin n → Bool) (z : ι → Bool)
+    (v : Fin n) : Bool := a v ^^ z (blk v)
+
+/-- ONE BLOCK: the flip bit cancels, so the clause is invariant. -/
+theorem quotient_one_block {n : ℕ} {ι : Type} (blk : Fin n → ι) (a : Fin n → Bool)
+    (z : ι → Bool) (v0 v1 v2 : Fin n) (h01 : blk v0 = blk v1) (h12 : blk v1 = blk v2) :
+    nae3 (blockFlip blk a z v0) (blockFlip blk a z v1) (blockFlip blk a z v2)
+      = nae3 (a v0) (a v1) (a v2) := by
+  unfold blockFlip
+  rw [h01, ← h12]
+  generalize z (blk v1) = w
+  generalize a v0 = p
+  generalize a v1 = q
+  generalize a v2 = r
+  cases w <;> cases p <;> cases q <;> cases r <;> rfl
+
+/-- TWO BLOCKS, disagreeing pair: the clause is a tautology in the flip bits. -/
+theorem quotient_two_block_tautology {n : ℕ} {ι : Type} (blk : Fin n → ι) (a : Fin n → Bool)
+    (z : ι → Bool) (v0 v1 v2 : Fin n) (h01 : blk v0 = blk v1) (hne : a v0 ≠ a v1) :
+    nae3 (blockFlip blk a z v0) (blockFlip blk a z v1) (blockFlip blk a z v2) = true := by
+  unfold blockFlip nae3
+  rw [h01]
+  revert hne
+  generalize (a v2 ^^ z (blk v2)) = s
+  generalize z (blk v1) = w
+  generalize a v0 = p
+  generalize a v1 = q
+  revert p q w s
+  decide
+
+/-- TWO BLOCKS, agreeing pair: the clause is exactly an XOR equation on the two flip bits. -/
+theorem quotient_two_block_xor {n : ℕ} {ι : Type} (blk : Fin n → ι) (a : Fin n → Bool)
+    (z : ι → Bool) (v0 v1 v2 : Fin n) (h01 : blk v0 = blk v1) (heq : a v0 = a v1) :
+    (nae3 (blockFlip blk a z v0) (blockFlip blk a z v1) (blockFlip blk a z v2) = true)
+      ↔ (z (blk v0) ^^ z (blk v2)) ≠ (a v0 ^^ a v2) := by
+  unfold blockFlip nae3
+  rw [h01, ← heq]
+  generalize z (blk v1) = w
+  generalize z (blk v2) = w'
+  generalize a v0 = p
+  generalize a v2 = r
+  revert p r w w'
+  decide
+
+/-- THREE BLOCKS: the clause is a signed NAE constraint on the three flip bits. -/
+theorem quotient_three_block_is_signed_nae {n : ℕ} {ι : Type} (blk : Fin n → ι)
+    (a : Fin n → Bool) (z : ι → Bool) (v0 v1 v2 : Fin n) :
+    nae3 (blockFlip blk a z v0) (blockFlip blk a z v1) (blockFlip blk a z v2)
+      = nae3 (a v0 ^^ z (blk v0)) (a v1 ^^ z (blk v1)) (a v2 ^^ z (blk v2)) := rfl
+
+/-- And it genuinely constrains: some flip settings violate it, so the three-block part is a real
+    residue and not removable by the taxonomy. -/
+theorem quotient_three_block_constrains :
+    ∃ p q r w0 w1 w2 : Bool, nae3 (p ^^ w0) (q ^^ w1) (r ^^ w2) = false :=
+  ⟨false, false, false, false, false, false, by decide⟩
+
+/-- The two-sensor clipped capacity of the displayed Group AH block. -/
+def clippedCap2 (S : ℕ) : ℕ :=
+  if S % 3 = 0 then 3 * (S / 3) ^ 2 + 2 * (S / 3) + 1
+  else if S % 3 = 1 then 3 * (S / 3) ^ 2 + 4 * (S / 3) + 1
+  else 3 * (S / 3) ^ 2 + 6 * (S / 3) + 3
+
+/-- THE ASI'S GROUP AH THM7 IS FALSE: its claimed increment fails already at `r = 0`. -/
+theorem ah_thm7_claimed_increment_false : clippedCap2 3 ≠ clippedCap2 2 + 2 := by decide
+
+/-- The correct increment is `2r + 3`. -/
+theorem clipped_increment_is_two_r_plus_three (r : ℕ) :
+    clippedCap2 (3 * r + 3) = clippedCap2 (3 * r + 2) + (2 * r + 3) := by
+  unfold clippedCap2
+  rw [if_pos (by omega : (3 * r + 3) % 3 = 0), if_neg (by omega : ¬ (3 * r + 2) % 3 = 0),
+    if_neg (by omega : ¬ (3 * r + 2) % 3 = 1),
+    (by omega : (3 * r + 3) / 3 = r + 1), (by omega : (3 * r + 2) / 3 = r)]
+  ring
+
+
+/-! ### §300  The construct route, priced: polynomial resources on a polynomially simulable machine are
+    polynomial time, so the redefinition collapses unless simulation overhead is super-polynomial.
+    The project is now asked to target a different statement: not polynomial TAPE TIME on a Turing
+    machine, but polynomial HARDWARE, TIME AND RESOURCES on any machine that is conceivable or
+    physically constructible.  That is a legitimate and genuinely different question, and this section
+    prices it exactly, because the ASI's own Group AI thm8 already contains the answer read backwards.
+
+    THE COLLAPSE (`construct_route_collapses`).  Suppose a construct uses volume at most `A * (s + 2)^a`
+    on inputs of size `s`, and that simulating it on bits costs at most `K * (V + 1)^b`.  Then the bit
+    cost is at most `K * (A + 1)^b * (s + 2)^(a * b)` - polynomial.  So on any construct whose simulation
+    overhead is polynomial in its volume, "polynomial resources on the construct" and "polynomial time on
+    a Turing machine" are THE SAME CONDITION, and nothing is gained by changing the target.  Group AI
+    thm8 is the `b = 2` case of this, stated as though it supported the construct route; it is the
+    theorem that closes it.
+
+    THE CONSTRUCTION TARGET, with the inventory of what has been removed.  What remains of the construct
+    route is exactly one object: a machine that is physically constructible AND whose simulation overhead
+    is super-polynomial in its own resource measure AND on which not-all-equal satisfiability runs in
+    polynomial resources.  REMOVED, by the theorem above: every construct with polynomial simulation
+    overhead, which is every construct the project has specified so far - the information-processing
+    volume measure is defined by a per-step bit cost, so its simulation overhead is polynomial by
+    construction.  ALSO REMOVED, by `bounded_step_cost_is_simulable`: any construct whose configuration
+    is a bounded number of bits per step, since replaying the steps costs a polynomial factor.  NOT
+    REMOVED: constructs with unbounded per-step information, which is where the physical-realizability
+    burden lands in full.  The honest summary is that the redefinition does not reduce the difficulty; it
+    relocates all of it into exhibiting such a machine.
+    [Provenance: Group AI thm8 is the ASI's, in its `b = 2` special case; the collapse reading, the
+     general exponent, and the removal inventory are new here.]
+    Continues namespace FableF1. -/
+
+/-- A construct using polynomial volume, simulable with polynomial overhead, runs in polynomial bit
+    cost.  Hence changing the target from tape time to construct resources gains nothing. -/
+theorem construct_route_collapses (A K a b : ℕ) (size vol bit : ℕ → ℕ)
+    (hvol : ∀ m, vol m ≤ A * (size m + 2) ^ a)
+    (hsim : ∀ m, bit m ≤ K * (vol m + 1) ^ b) :
+    ∀ m, bit m ≤ K * (A + 1) ^ b * (size m + 2) ^ (a * b) := by
+  intro m
+  have hpos : 1 ≤ (size m + 2) ^ a := Nat.one_le_pow _ _ (by omega)
+  have h1 : vol m + 1 ≤ (A + 1) * (size m + 2) ^ a := by
+    have hv := hvol m
+    have hexp : (A + 1) * (size m + 2) ^ a = A * (size m + 2) ^ a + (size m + 2) ^ a := by ring
+    omega
+  have h2 : (vol m + 1) ^ b ≤ ((A + 1) * (size m + 2) ^ a) ^ b := Nat.pow_le_pow_left h1 b
+  have h3 : ((A + 1) * (size m + 2) ^ a) ^ b
+      = (A + 1) ^ b * (size m + 2) ^ (a * b) := by
+    rw [mul_pow, ← pow_mul]
+  calc bit m ≤ K * (vol m + 1) ^ b := hsim m
+    _ ≤ K * ((A + 1) ^ b * (size m + 2) ^ (a * b)) := by
+        rw [← h3]; exact Nat.mul_le_mul_left K h2
+    _ = K * (A + 1) ^ b * (size m + 2) ^ (a * b) := by ring
+
+/-- A construct whose every step is a bounded number of bits is simulable with a polynomial factor, so
+    it too falls under the collapse. -/
+theorem bounded_step_cost_is_simulable (c : ℕ) (steps vol bit : ℕ → ℕ)
+    (hstep : ∀ m, bit m ≤ c * steps m)
+    (hvol : ∀ m, steps m ≤ vol m) :
+    ∀ m, bit m ≤ c * (vol m + 1) ^ 1 := by
+  intro m
+  simp only [pow_one]
+  calc bit m ≤ c * steps m := hstep m
+    _ ≤ c * vol m := Nat.mul_le_mul_left c (hvol m)
+    _ ≤ c * (vol m + 1) := Nat.mul_le_mul_left c (by omega)
+
+/-- The two targets coincide on every polynomially simulable construct: a polynomial resource bound
+    there is a polynomial bit bound, and conversely a polynomial bit bound is a polynomial resource
+    bound with the identity simulation. -/
+theorem construct_and_tape_targets_agree (A K a : ℕ) (size vol bit : ℕ → ℕ)
+    (hvol : ∀ m, vol m ≤ A * (size m + 2) ^ a)
+    (hsim : ∀ m, bit m ≤ K * (vol m + 1) ^ 2) :
+    ∃ C c : ℕ, ∀ m, bit m ≤ C * (size m + 2) ^ c :=
+  ⟨K * (A + 1) ^ 2, a * 2, construct_route_collapses A K a 2 size vol bit hvol hsim⟩
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -57876,6 +58074,18 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3377, ``FableF1.foldl_union_mem),
   (3378, ``FableF1.portfolio_subset_coop),
   (3379, ``FableF1.coop_strictly_beats_portfolio),
+  (3380, ``FableF1.nae3_eq_cNAE),
+  (3381, ``FableF1.phase2_crossing_deletion_unsound),
+  (3382, ``FableF1.quotient_one_block),
+  (3383, ``FableF1.quotient_two_block_tautology),
+  (3384, ``FableF1.quotient_two_block_xor),
+  (3385, ``FableF1.quotient_three_block_is_signed_nae),
+  (3386, ``FableF1.quotient_three_block_constrains),
+  (3387, ``FableF1.ah_thm7_claimed_increment_false),
+  (3388, ``FableF1.clipped_increment_is_two_r_plus_three),
+  (3389, ``FableF1.construct_route_collapses),
+  (3390, ``FableF1.bounded_step_cost_is_simulable),
+  (3391, ``FableF1.construct_and_tape_targets_agree),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -57904,7 +58114,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3300 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3312 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

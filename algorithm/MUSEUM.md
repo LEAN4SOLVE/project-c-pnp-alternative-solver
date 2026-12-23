@@ -7,6 +7,7 @@
 | v1 | 2026-12-14 | **in use** | peeling + bounded-degree elimination + static degree-2 linearization; 2000 random NAE-3 n=6..14: SAT 270 / UNSAT 22 / UNDEC 1708 / wrong 0 |
 | v2 | 2026-12-14 | **in use** | v1 + dynamic PC at degree 3; same bench: SAT 270 / UNSAT 356 / UNDEC 1374 / wrong 0 (16x UNSAT improvement) |
 | v3 | 2026-12-14 | **in use** | v2 with PC degree raised to 4; decides Fano and twoFanoId |
+| v7 | 2026-12-23 | **in use** | corrected block-state quotient replacing the ASI's refuted Phase 2; one/two-block crossings to parity union-find, residue = three-block hypergraph; rests on §299 |
 | v6 | 2026-12-15 | **in use** | cooperative consequence exchange across GF(2)/GF(3)/GF(5); independently reproduces Codex R67's V24 table and adds the decisive row (all three with NO exchange = 0/5); saturates in 2 rounds inside §298's proved bound |
 | v5 | 2026-12-15 | **in use** | certgen: emits §294/§295 certificates checkable by the Lean kernel in n^2 integer equalities; exact rational LDL^T, denominators cleared; Fano / AG(2,3) (4-regular) / STS(13) / K5^3 all emitted and kernel-verified; 0 false certs in 4000 instances |
 | v4 | 2026-12-14 | **in use** | v3 + real-number phase (pair-cover closed form, spectral bound with the four-gap); Steiner systems in one step; window n=12 fully covered; rests on §293 |

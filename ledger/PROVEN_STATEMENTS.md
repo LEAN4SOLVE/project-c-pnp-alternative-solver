@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-15T12:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3300 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-23T12:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3312 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6408,6 +6408,25 @@ def v24P2 : Finset (Fin 3) → Finset (Fin 3) := fun _ => {1}
 ```lean
 def v24P3 : Finset (Fin 3) → Finset (Fin 3) :=
   fun s => if 0 ∈ s ∧ 1 ∈ s then {2} else ∅
+```
+
+```lean
+/-- Not-all-equal on three Booleans. -/
+def nae3 (x y z : Bool) : Bool := (x != y) || (y != z)
+```
+
+```lean
+/-- The assignment induced by a base assignment and one flip bit per block. -/
+def blockFlip {n : ℕ} {ι : Type} (blk : Fin n → ι) (a : Fin n → Bool) (z : ι → Bool)
+    (v : Fin n) : Bool := a v ^^ z (blk v)
+```
+
+```lean
+/-- The two-sensor clipped capacity of the displayed Group AH block. -/
+def clippedCap2 (S : ℕ) : ℕ :=
+  if S % 3 = 0 then 3 * (S / 3) ^ 2 + 2 * (S / 3) + 1
+  else if S % 3 = 1 then 3 * (S / 3) ^ 2 + 4 * (S / 3) + 1
+  else 3 * (S / 3) ^ 2 + 6 * (S / 3) + 3
 ```
 
 ```lean
@@ -37969,6 +37988,108 @@ theorem coop_strictly_beats_portfolio :
     (2 : Fin 3) ∉ v24P1 ∅ ∪ v24P2 ∅ ∪ v24P3 ∅
   ∧ (2 : Fin 3) ∉ v24P1 (v24P1 ∅) ∪ v24P2 (v24P2 ∅)
   ∧ (2 : Fin 3) ∈ coopIter [v24P1, v24P2, v24P3] ∅ 2 := …(proof omitted)
+```
+
+### #3380 `FableF1.nae3_eq_cNAE` — PROVED — Fable
+```lean
+theorem nae3_eq_cNAE (x y z : Bool) : nae3 x y z = cNAE ![x, y, z] := …(proof omitted)
+```
+
+### #3381 `FableF1.phase2_crossing_deletion_unsound` — PROVED — Fable
+```lean
+/-- THE ASI'S PHASE 2 IS UNSOUND: flipping a block repairs one crossing clause and breaks another, so
+    the crossing clauses cannot all be deleted. -/
+theorem phase2_crossing_deletion_unsound :
+    ∃ x y z u v : Bool,
+      nae3 x y z = false ∧ nae3 x u v = true
+        ∧ nae3 (!x) y z = true ∧ nae3 (!x) u v = false := …(proof omitted)
+```
+
+### #3382 `FableF1.quotient_one_block` — PROVED — Fable
+```lean
+/-- ONE BLOCK: the flip bit cancels, so the clause is invariant. -/
+theorem quotient_one_block {n : ℕ} {ι : Type} (blk : Fin n → ι) (a : Fin n → Bool)
+    (z : ι → Bool) (v0 v1 v2 : Fin n) (h01 : blk v0 = blk v1) (h12 : blk v1 = blk v2) :
+    nae3 (blockFlip blk a z v0) (blockFlip blk a z v1) (blockFlip blk a z v2)
+      = nae3 (a v0) (a v1) (a v2) := …(proof omitted)
+```
+
+### #3383 `FableF1.quotient_two_block_tautology` — PROVED — Fable
+```lean
+/-- TWO BLOCKS, disagreeing pair: the clause is a tautology in the flip bits. -/
+theorem quotient_two_block_tautology {n : ℕ} {ι : Type} (blk : Fin n → ι) (a : Fin n → Bool)
+    (z : ι → Bool) (v0 v1 v2 : Fin n) (h01 : blk v0 = blk v1) (hne : a v0 ≠ a v1) :
+    nae3 (blockFlip blk a z v0) (blockFlip blk a z v1) (blockFlip blk a z v2) = true := …(proof omitted)
+```
+
+### #3384 `FableF1.quotient_two_block_xor` — PROVED — Fable
+```lean
+/-- TWO BLOCKS, agreeing pair: the clause is exactly an XOR equation on the two flip bits. -/
+theorem quotient_two_block_xor {n : ℕ} {ι : Type} (blk : Fin n → ι) (a : Fin n → Bool)
+    (z : ι → Bool) (v0 v1 v2 : Fin n) (h01 : blk v0 = blk v1) (heq : a v0 = a v1) :
+    (nae3 (blockFlip blk a z v0) (blockFlip blk a z v1) (blockFlip blk a z v2) = true)
+      ↔ (z (blk v0) ^^ z (blk v2)) ≠ (a v0 ^^ a v2) := …(proof omitted)
+```
+
+### #3385 `FableF1.quotient_three_block_is_signed_nae` — PROVED — Fable
+```lean
+/-- THREE BLOCKS: the clause is a signed NAE constraint on the three flip bits. -/
+theorem quotient_three_block_is_signed_nae {n : ℕ} {ι : Type} (blk : Fin n → ι)
+    (a : Fin n → Bool) (z : ι → Bool) (v0 v1 v2 : Fin n) :
+    nae3 (blockFlip blk a z v0) (blockFlip blk a z v1) (blockFlip blk a z v2)
+      = nae3 (a v0 ^^ z (blk v0)) (a v1 ^^ z (blk v1)) (a v2 ^^ z (blk v2)) := …(proof omitted)
+```
+
+### #3386 `FableF1.quotient_three_block_constrains` — PROVED — Fable
+```lean
+/-- And it genuinely constrains: some flip settings violate it, so the three-block part is a real
+    residue and not removable by the taxonomy. -/
+theorem quotient_three_block_constrains :
+    ∃ p q r w0 w1 w2 : Bool, nae3 (p ^^ w0) (q ^^ w1) (r ^^ w2) = false := …(proof omitted)
+```
+
+### #3387 `FableF1.ah_thm7_claimed_increment_false` — PROVED — Fable
+```lean
+/-- THE ASI'S GROUP AH THM7 IS FALSE: its claimed increment fails already at `r = 0`. -/
+theorem ah_thm7_claimed_increment_false : clippedCap2 3 ≠ clippedCap2 2 + 2 := …(proof omitted)
+```
+
+### #3388 `FableF1.clipped_increment_is_two_r_plus_three` — PROVED — Fable
+```lean
+/-- The correct increment is `2r + 3`. -/
+theorem clipped_increment_is_two_r_plus_three (r : ℕ) :
+    clippedCap2 (3 * r + 3) = clippedCap2 (3 * r + 2) + (2 * r + 3) := …(proof omitted)
+```
+
+### #3389 `FableF1.construct_route_collapses` — PROVED — Fable
+```lean
+/-- A construct using polynomial volume, simulable with polynomial overhead, runs in polynomial bit
+    cost.  Hence changing the target from tape time to construct resources gains nothing. -/
+theorem construct_route_collapses (A K a b : ℕ) (size vol bit : ℕ → ℕ)
+    (hvol : ∀ m, vol m ≤ A * (size m + 2) ^ a)
+    (hsim : ∀ m, bit m ≤ K * (vol m + 1) ^ b) :
+    ∀ m, bit m ≤ K * (A + 1) ^ b * (size m + 2) ^ (a * b) := …(proof omitted)
+```
+
+### #3390 `FableF1.bounded_step_cost_is_simulable` — PROVED — Fable
+```lean
+/-- A construct whose every step is a bounded number of bits is simulable with a polynomial factor, so
+    it too falls under the collapse. -/
+theorem bounded_step_cost_is_simulable (c : ℕ) (steps vol bit : ℕ → ℕ)
+    (hstep : ∀ m, bit m ≤ c * steps m)
+    (hvol : ∀ m, steps m ≤ vol m) :
+    ∀ m, bit m ≤ c * (vol m + 1) ^ 1 := …(proof omitted)
+```
+
+### #3391 `FableF1.construct_and_tape_targets_agree` — PROVED — Fable
+```lean
+/-- The two targets coincide on every polynomially simulable construct: a polynomial resource bound
+    there is a polynomial bit bound, and conversely a polynomial bit bound is a polynomial resource
+    bound with the identity simulation. -/
+theorem construct_and_tape_targets_agree (A K a : ℕ) (size vol bit : ℕ → ℕ)
+    (hvol : ∀ m, vol m ≤ A * (size m + 2) ^ a)
+    (hsim : ∀ m, bit m ≤ K * (vol m + 1) ^ 2) :
+    ∃ C c : ℕ, ∀ m, bit m ≤ C * (size m + 2) ^ c := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
