@@ -7,6 +7,8 @@
 | v1 | 2026-12-14 | **in use** | peeling + bounded-degree elimination + static degree-2 linearization; 2000 random NAE-3 n=6..14: SAT 270 / UNSAT 22 / UNDEC 1708 / wrong 0 |
 | v2 | 2026-12-14 | **in use** | v1 + dynamic PC at degree 3; same bench: SAT 270 / UNSAT 356 / UNDEC 1374 / wrong 0 (16x UNSAT improvement) |
 | v3 | 2026-12-14 | **in use** | v2 with PC degree raised to 4; decides Fano and twoFanoId |
+| v10 | 2026-12-23 | **in use** | searched §306's surviving window: blocks of boundary width <= 3 exist in 20/20 instances but the largest has size exactly 3 at every n from 9 to 18, forcing size-three blocks into §307's degree cascade |
+| v9 | 2026-12-23 | **in use** | exact edge expansion of the target class: falls from 2.5 at n=9 to 1.39 mean at n=18, always minimized at the balanced bisection, so h>=2 fails from n=11 and §306's live threshold is w>=4 |
 | v8 | 2026-12-23 | **in use** | block rigidity measured (vanishes by n=14), §303 characterization confirmed 180/180, interface classes flat in n at the 2^(s-1) ceiling while raw orbits grow 2^(0.36n); reduces the route to the single quantity 2^(w n) |
 | v7 | 2026-12-23 | **in use** | corrected block-state quotient replacing the ASI's refuted Phase 2; one/two-block crossings to parity union-find, residue = three-block hypergraph; rests on §299 |
 | v6 | 2026-12-15 | **in use** | cooperative consequence exchange across GF(2)/GF(3)/GF(5); independently reproduces Codex R67's V24 table and adds the decisive row (all three with NO exchange = 0/5); saturates in 2 rounds inside §298's proved bound |

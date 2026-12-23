@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-23T18:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3335 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-23T21:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3351 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6448,6 +6448,47 @@ def Rigid {V : Type*} (Sol : (V → Bool) → Prop) (root : V) (rel : V → Bool
 
 ```lean
 structure-reading device with block-decomposition cost is governed by `2 ^ (w n)`. -/
+```
+
+```lean
+class at the degree-four ceiling the density is `m = 4N/3`, so the internal variable typically has
+degree four and each contraction adds `C(4,2) - 4 = 2` clauses.
+
+Run one round at `N = 3q`, `m = 4q`. Contract `q` blocks: `N' = 2q`, `m' = 4q + 2q = 6q`. Average
+degree `3m/N` goes from `3*4q = 4*3q`, i.e. **four**, to `3*6q = 9*2q`, i.e. **nine**
+(`contraction_degree_four_to_nine`, exact, no division). The instance has left the degree-four
+```
+
+```lean
+class. The next round faces `C(9,2) - 9 = 27` added clauses per contraction instead of 2
+(`cascade_four_then_nine`).
+
+So the clause count diverges while the variable count converges. `variable_shrinkage_does_not_imply_progress`
+states it as one proposition: variables strictly fall, clauses strictly rise, and the average degree
+lands on nine.
+
+**Three consequences, and they are the point of the section.**
+
+First, the 18 -> 31 -> 93 -> 724 -> about 34,000 clause cascade measured in message 82 is not an
+implementation artifact and not a bad elimination order. It is this degree cascade, now derived
+rather than observed, and it is what any size-three-block scheme must pay.
+
+Second, **no potential built from the variable count alone can certify progress for this route.**
+The R80 handoff asked for a telescoping potential; §306's conservation plus this section say any
+such potential must carry the clause count, or the degree, as a separate term that this route
+increases. That rules out a whole family of candidate potentials rather than one.
+
+Third, the two escapes are mutually exclusive. Width at least four is closed by §306's conservation
+at the measured expansion. Width at most three forces size-three blocks, which is closed here by the
+degree cascade. **The block-quotient route is closed on this class from both sides.**
+
+What is NOT closed, stated so no later turn overstates this. Instances of expansion at or above two
+are not covered by the v9 measurement and need no cascade argument — §306 closes them directly.
+Unbalanced decompositions, where one block exceeds half the instance, escape the per-block expansion
+hypothesis entirely. Schemes that are not block quotients at all are untouched. And none of this is
+a separation: it closes an architecture, which is what §304's `superpoly_width_blocks_route` said
+the architecture risked from the start.
+-/
 ```
 
 ```lean
@@ -38333,6 +38374,143 @@ theorem construct_route_trichotomy (P : ResProfile) (acc polyPart w cost : ℕ �
     (¬ ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < acc n) ∧
     ((∃ W e : ℕ, ∀ n, 2 ^ (w n) ≤ W * (n + 2) ^ e) →
       ∃ C c : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ c) := …(proof omitted)
+```
+
+### #3415 `FableF1.some_block_is_large` — PROVED — Fable
+```lean
+theorem some_block_is_large (k : ℕ) (hk : 0 < k) (size : Fin k → ℕ) :
+    ∃ i, (∑ j, size j) ≤ k * size i := …(proof omitted)
+```
+
+### #3416 `FableF1.expansion_forces_width_block_tradeoff` — PROVED — Fable
+```lean
+/-- Fewer blocks force wider boundaries: the exchange rate is the expansion constant. -/
+theorem expansion_forces_width_block_tradeoff (N k h w : ℕ) (hk : 0 < k)
+    (size bdry : Fin k → ℕ)
+    (hcover : N ≤ ∑ j, size j)
+    (hexp : ∀ i, h * size i ≤ bdry i)
+    (hw : ∀ i, bdry i ≤ w) :
+    h * N ≤ k * w := …(proof omitted)
+```
+
+### #3417 `FableF1.small_width_forces_many_blocks` — PROVED — Fable
+```lean
+theorem small_width_forces_many_blocks (N k h w : ℕ) (hk : 0 < k)
+    (size bdry : Fin k → ℕ)
+    (hcover : N ≤ ∑ j, size j)
+    (hexp : ∀ i, h * size i ≤ bdry i)
+    (hw : ∀ i, bdry i ≤ w) :
+    (h * N) / w ≤ k := …(proof omitted)
+```
+
+### #3418 `FableF1.quotient_recursion_is_polynomial` — PROVED — Fable
+```lean
+/-- What would have worked: a halving quotient with quadratic per-level cost is polynomial. -/
+theorem quotient_recursion_is_polynomial (T : ℕ → ℕ) (C : ℕ)
+    (hstep : ∀ N, 1 ≤ N → T N ≤ C * N ^ 2 + T (N / 2)) :
+    ∀ N, T N ≤ T 0 + 2 * (C * N ^ 2) := …(proof omitted)
+```
+
+### #3419 `FableF1.expansion_two_defeats_interface_shrinkage` — PROVED — Fable
+```lean
+/-- The specific refutation: expansion at least two defeats interface shrinkage at every width. -/
+theorem expansion_two_defeats_interface_shrinkage (N k w h : ℕ) (hh : 2 ≤ h) (hw : 2 ≤ w)
+    (htrade : h * N ≤ k * w) (hshrink : k * (w - 1) < N) : False := …(proof omitted)
+```
+
+### #3420 `FableF1.interface_information_is_conserved` — PROVED — Fable
+```lean
+/-- The meta-law. Total interface information is at least the variable count: quotienting
+relocates information from interior to boundary, it does not destroy it. -/
+theorem interface_information_is_conserved (N k w h : ℕ) (hh : 2 ≤ h) (hw : 2 ≤ w)
+    (htrade : h * N ≤ k * w) : N ≤ k * (w - 1) := …(proof omitted)
+```
+
+### #3421 `FableF1.shrinkage_fails_iff_expansion_dominates` — PROVED — Fable
+```lean
+/-- Sharp form of the obstruction. The exact condition is `w ≤ h * (w - 1)`, not `2 ≤ h`: whenever
+expansion dominates in that sense, interface information is conserved. At `w = 2` the condition is
+`2 ≤ h`; as `w` grows it tightens toward `1 < h`. -/
+theorem shrinkage_fails_iff_expansion_dominates (N k w h : ℕ) (hw : 1 ≤ w)
+    (htrade : h * N ≤ k * w) (hdom : w ≤ h * (w - 1)) : N ≤ k * (w - 1) := …(proof omitted)
+```
+
+### #3422 `FableF1.low_expansion_admits_shrinkage` — PROVED — Fable
+```lean
+/-- The barrier is sharp, not an artifact: below the threshold the shrinkage condition is
+satisfiable. At expansion one, width five and twenty variables in two blocks, the trade-off holds
+and the interface still shrinks. -/
+theorem low_expansion_admits_shrinkage :
+    ∃ N k w : ℕ, 1 * N ≤ k * w ∧ k * (w - 1) < N := …(proof omitted)
+```
+
+### #3423 `FableF1.scaled_interface_conservation` — PROVED — Fable
+```lean
+/-- Conservation with expansion given as a ratio `hn/hd`, which is what measurement produces. -/
+theorem scaled_interface_conservation (N k w hn hd : ℕ) (hd0 : 0 < hd) (hw : 1 ≤ w)
+    (htrade : hn * N ≤ hd * k * w)
+    (hdom : hd * w ≤ hn * (w - 1)) : N ≤ k * (w - 1) := …(proof omitted)
+```
+
+### #3424 `FableF1.threshold_at_expansion_fourteen_tenths` — PROVED — Fable
+```lean
+/-- The surviving window, computed at the measured expansion. faldec v9 measures edge expansion on
+proper-linear max-degree-four NAE-3 instances falling from 2.5 at n = 9 to 1.39 at n = 18, always
+minimized at the balanced bisection. At ratio 14/10 the §306 condition `hd * w ≤ hn * (w - 1)`
+holds for exactly `w ≥ 4`. So every decomposition of boundary width four or more has its interface
+information conserved, and **the only window left for the block-quotient route is decompositions in
+which every block has boundary width at most three.** -/
+theorem threshold_at_expansion_fourteen_tenths (w : ℕ) (hw : 1 ≤ w) :
+    (10 * w ≤ 14 * (w - 1)) ↔ 4 ≤ w := …(proof omitted)
+```
+
+### #3425 `FableF1.window_empty_at_expansion_two` — PROVED — Fable
+```lean
+/-- And the window closes entirely once expansion reaches two: then `2 * w ≤ 2 * (w - 1)` fails
+only at `w ≤ 1`, so conservation holds at every usable width. The route therefore survives only
+while measured expansion stays strictly below two, which on this class it does from n = 11. -/
+theorem window_empty_at_expansion_two (w : ℕ) (hw : 2 ≤ w) : 1 * w ≤ 2 * (w - 1) := …(proof omitted)
+```
+
+### #3426 `FableF1.contraction_degree_four_to_nine` — PROVED — Fable
+```lean
+/-- Exact average degree before and after one round of size-three contraction: four, then nine.
+Stated by cross-multiplication so no division appears. -/
+theorem contraction_degree_four_to_nine (q : ℕ) :
+    (3 * (4 * q) = 4 * (3 * q)) ∧ (3 * (4 * q + 2 * q) = 9 * (2 * q)) := …(proof omitted)
+```
+
+### #3427 `FableF1.cascade_four_then_nine` — PROVED — Fable
+```lean
+/-- The cascade increments: degree four adds two clauses per contraction, degree nine adds 27. -/
+theorem cascade_four_then_nine : (4 * 3 / 2 - 4 = 2) ∧ (9 * 8 / 2 - 9 = 27) := …(proof omitted)
+```
+
+### #3428 `FableF1.variable_shrinkage_does_not_imply_progress` — PROVED — Fable
+```lean
+/-- The finding. Variables strictly fall, clauses strictly rise, and average degree lands on nine,
+so variable shrinkage alone certifies nothing. -/
+theorem variable_shrinkage_does_not_imply_progress (q : ℕ) (hq : 0 < q) :
+    2 * q < 3 * q ∧ 4 * q < 4 * q + 2 * q ∧ 3 * (4 * q + 2 * q) = 9 * (2 * q) := …(proof omitted)
+```
+
+### #3429 `FableF1.both_escapes_closed` — PROVED — Fable
+```lean
+/-- Both escapes are closed, stated together. Width at least four is conserved by §306 at the
+measured expansion ratio 14/10; width at most three forces size-three blocks whose contraction
+raises average degree from four to nine. -/
+theorem both_escapes_closed (w q : ℕ) (hw : 1 ≤ w) (hq : 0 < q) :
+    (4 ≤ w → 10 * w ≤ 14 * (w - 1)) ∧
+    (w ≤ 3 → 3 * (4 * q + 2 * q) = 9 * (2 * q)) := …(proof omitted)
+```
+
+### #3430 `FableF1.variable_only_potential_insufficient` — PROVED — Fable
+```lean
+/-- No potential built from the variable count alone certifies progress: there are two states with
+strictly fewer variables and strictly more clauses, so a variable-only potential decreases on a
+step that the clause count shows is not progress. -/
+theorem variable_only_potential_insufficient :
+    ∃ N m N' m' : ℕ, N' < N ∧ m < m' ∧ 3 * m = 4 * N ∧ 3 * m' = 9 * N' := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

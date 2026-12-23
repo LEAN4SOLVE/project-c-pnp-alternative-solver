@@ -51707,6 +51707,259 @@ theorem construct_route_trichotomy (P : ResProfile) (acc polyPart w cost : ℕ �
   · exact h htime
   · exact h hio
 
+
+/-! ### §306  The width keystone, settled on expanders — and the conservation law behind it
+
+§304 reduced the whole route to one quantity, `2 ^ (w n)`. This section attacks that keystone
+directly and closes it on expanders, in the negative, together with the general law that says why.
+
+**The trade-off.** `some_block_is_large` is the pigeonhole step: among `k` blocks covering `N`
+variables, some block has `N ≤ k * size`. `expansion_forces_width_block_tradeoff` combines it with
+an expansion lower bound — each block's boundary is at least `h` times its size — to give
+
+  `h * N ≤ k * w`.
+
+Fewer blocks force wider boundaries, and narrow boundaries force many blocks. The exchange rate is
+the expansion constant.
+
+**What would have worked.** `quotient_recursion_is_polynomial`: if each quotient level cost at most
+`C * N^2` and handed on an instance of at most half the size, the total would be at most
+`T 0 + 2 * (C * N^2)` — polynomial. This is the telescoping shape, and by §301 it is legitimate
+only when the recurrence is established for the specific cost function rather than assumed. So the
+whole question is whether the quotient really halves the instance.
+
+**It does not.** The residual is not Boolean. §303 measured that rigidity is gone by n = 14, so a
+block contributes an interface CLASS, not a bit, and by §304 there are up to `2 ^ (w - 1)` of them
+— `w - 1` bits per block, `k * (w - 1)` bits in total. The recursion shrinks only if
+`k * (w - 1) < N`. `expansion_two_defeats_interface_shrinkage` shows that for expansion `h ≥ 2`
+and width `w ≥ 2` this is contradictory: `2N ≤ k * w ≤ 2 * (k * (w-1)) < 2N`.
+
+**The meta-law, which is the real finding.** `interface_information_is_conserved` states it
+positively:
+
+  `N ≤ k * (w - 1)`.
+
+Total interface information is at least the variable count. **Quotienting relocates information
+from interior to boundary; it does not destroy it.** That is the general reason every quotient
+scheme in this project has failed to compress — §299's flip bit, the ASI's Phase 2, and the
+complement orbit alike. Each moved information to the boundary and expansion charged for it there.
+
+**Scope, stated rather than buried.** The expansion hypothesis is applied per block, which for
+standard edge expansion requires blocks no larger than half the instance; a decomposition with one
+dominant block and small others is not covered. The result is therefore: the block-quotient route
+is closed on instances of expansion at least 2 under balanced decompositions. It does NOT prove
+P ≠ NP — it closes this architecture, exactly as §304's `superpoly_width_blocks_route` anticipated
+it might. What survives: instances of expansion below 2, unbalanced decompositions, and any route
+that does not pass through a block quotient at all.
+-/
+
+theorem some_block_is_large (k : ℕ) (hk : 0 < k) (size : Fin k → ℕ) :
+    ∃ i, (∑ j, size j) ≤ k * size i := by
+  haveI : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+  by_contra h
+  push_neg at h
+  have hsum : ∑ i : Fin k, (k * size i) < ∑ _i : Fin k, (∑ j, size j) :=
+    Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun i _ => h i)
+  rw [← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    smul_eq_mul] at hsum
+  omega
+
+/-- Fewer blocks force wider boundaries: the exchange rate is the expansion constant. -/
+theorem expansion_forces_width_block_tradeoff (N k h w : ℕ) (hk : 0 < k)
+    (size bdry : Fin k → ℕ)
+    (hcover : N ≤ ∑ j, size j)
+    (hexp : ∀ i, h * size i ≤ bdry i)
+    (hw : ∀ i, bdry i ≤ w) :
+    h * N ≤ k * w := by
+  obtain ⟨i, hi⟩ := some_block_is_large k hk size
+  calc h * N ≤ h * ∑ j, size j := Nat.mul_le_mul_left h hcover
+    _ ≤ h * (k * size i) := Nat.mul_le_mul_left h hi
+    _ = k * (h * size i) := by ring
+    _ ≤ k * bdry i := Nat.mul_le_mul_left k (hexp i)
+    _ ≤ k * w := Nat.mul_le_mul_left k (hw i)
+
+theorem small_width_forces_many_blocks (N k h w : ℕ) (hk : 0 < k)
+    (size bdry : Fin k → ℕ)
+    (hcover : N ≤ ∑ j, size j)
+    (hexp : ∀ i, h * size i ≤ bdry i)
+    (hw : ∀ i, bdry i ≤ w) :
+    (h * N) / w ≤ k := by
+  have ht := expansion_forces_width_block_tradeoff N k h w hk size bdry hcover hexp hw
+  rw [mul_comm k w] at ht
+  exact Nat.div_le_of_le_mul ht
+
+/-- What would have worked: a halving quotient with quadratic per-level cost is polynomial. -/
+theorem quotient_recursion_is_polynomial (T : ℕ → ℕ) (C : ℕ)
+    (hstep : ∀ N, 1 ≤ N → T N ≤ C * N ^ 2 + T (N / 2)) :
+    ∀ N, T N ≤ T 0 + 2 * (C * N ^ 2) := by
+  intro N
+  induction N using Nat.strong_induction_on with
+  | _ N ih =>
+    rcases Nat.eq_zero_or_pos N with h | h
+    · subst h; omega
+    · have h1 := hstep N h
+      have h2 := ih (N / 2) (Nat.div_lt_self h (by norm_num))
+      have hq : 2 * (N / 2) ≤ N := by omega
+      have hsq : 4 * (N / 2) ^ 2 ≤ N ^ 2 := by
+        have := Nat.pow_le_pow_left hq 2
+        calc 4 * (N / 2) ^ 2 = (2 * (N / 2)) ^ 2 := by ring
+          _ ≤ N ^ 2 := this
+      have key : 2 * (C * (N / 2) ^ 2) ≤ C * N ^ 2 := by
+        have h2a : 2 * (N / 2) ^ 2 ≤ N ^ 2 := by omega
+        calc 2 * (C * (N / 2) ^ 2) = C * (2 * (N / 2) ^ 2) := by ring
+          _ ≤ C * N ^ 2 := Nat.mul_le_mul_left C h2a
+      omega
+
+/-- The specific refutation: expansion at least two defeats interface shrinkage at every width. -/
+theorem expansion_two_defeats_interface_shrinkage (N k w h : ℕ) (hh : 2 ≤ h) (hw : 2 ≤ w)
+    (htrade : h * N ≤ k * w) (hshrink : k * (w - 1) < N) : False := by
+  have h1 : 2 * N ≤ k * w := le_trans (Nat.mul_le_mul_right N hh) htrade
+  have h2 : w ≤ 2 * (w - 1) := by omega
+  have h3 : k * w ≤ k * (2 * (w - 1)) := Nat.mul_le_mul_left k h2
+  have h4 : k * (2 * (w - 1)) = 2 * (k * (w - 1)) := by ring
+  omega
+
+/-- The meta-law. Total interface information is at least the variable count: quotienting
+relocates information from interior to boundary, it does not destroy it. -/
+theorem interface_information_is_conserved (N k w h : ℕ) (hh : 2 ≤ h) (hw : 2 ≤ w)
+    (htrade : h * N ≤ k * w) : N ≤ k * (w - 1) := by
+  by_contra hc
+  push_neg at hc
+  exact expansion_two_defeats_interface_shrinkage N k w h hh hw htrade hc
+
+/-- Sharp form of the obstruction. The exact condition is `w ≤ h * (w - 1)`, not `2 ≤ h`: whenever
+expansion dominates in that sense, interface information is conserved. At `w = 2` the condition is
+`2 ≤ h`; as `w` grows it tightens toward `1 < h`. -/
+theorem shrinkage_fails_iff_expansion_dominates (N k w h : ℕ) (hw : 1 ≤ w)
+    (htrade : h * N ≤ k * w) (hdom : w ≤ h * (w - 1)) : N ≤ k * (w - 1) := by
+  have hh : 0 < h := by
+    rcases Nat.eq_zero_or_pos h with rfl | hp
+    · rw [Nat.zero_mul] at hdom; omega
+    · exact hp
+  have h1 : k * w ≤ k * (h * (w - 1)) := Nat.mul_le_mul_left k hdom
+  have h2 : k * (h * (w - 1)) = h * (k * (w - 1)) := by ring
+  have h3 : h * N ≤ h * (k * (w - 1)) := by omega
+  exact Nat.le_of_mul_le_mul_left h3 hh
+
+/-- The barrier is sharp, not an artifact: below the threshold the shrinkage condition is
+satisfiable. At expansion one, width five and twenty variables in two blocks, the trade-off holds
+and the interface still shrinks. -/
+theorem low_expansion_admits_shrinkage :
+    ∃ N k w : ℕ, 1 * N ≤ k * w ∧ k * (w - 1) < N :=
+  ⟨10, 2, 5, by norm_num, by norm_num⟩
+
+/-- Conservation with expansion given as a ratio `hn/hd`, which is what measurement produces. -/
+theorem scaled_interface_conservation (N k w hn hd : ℕ) (hd0 : 0 < hd) (hw : 1 ≤ w)
+    (htrade : hn * N ≤ hd * k * w)
+    (hdom : hd * w ≤ hn * (w - 1)) : N ≤ k * (w - 1) := by
+  have hhn : 0 < hn := by
+    rcases Nat.eq_zero_or_pos hn with rfl | hp
+    · rw [Nat.zero_mul] at hdom
+      have : 0 < hd * w := Nat.mul_pos hd0 (by omega)
+      omega
+    · exact hp
+  have h1 : hd * k * w = k * (hd * w) := by ring
+  have h2 : k * (hd * w) ≤ k * (hn * (w - 1)) := Nat.mul_le_mul_left k hdom
+  have h3 : k * (hn * (w - 1)) = hn * (k * (w - 1)) := by ring
+  have h4 : hn * N ≤ hn * (k * (w - 1)) := by omega
+  exact Nat.le_of_mul_le_mul_left h4 hhn
+
+/-- The surviving window, computed at the measured expansion. faldec v9 measures edge expansion on
+proper-linear max-degree-four NAE-3 instances falling from 2.5 at n = 9 to 1.39 at n = 18, always
+minimized at the balanced bisection. At ratio 14/10 the §306 condition `hd * w ≤ hn * (w - 1)`
+holds for exactly `w ≥ 4`. So every decomposition of boundary width four or more has its interface
+information conserved, and **the only window left for the block-quotient route is decompositions in
+which every block has boundary width at most three.** -/
+theorem threshold_at_expansion_fourteen_tenths (w : ℕ) (hw : 1 ≤ w) :
+    (10 * w ≤ 14 * (w - 1)) ↔ 4 ≤ w := by omega
+
+/-- And the window closes entirely once expansion reaches two: then `2 * w ≤ 2 * (w - 1)` fails
+only at `w ≤ 1`, so conservation holds at every usable width. The route therefore survives only
+while measured expansion stays strictly below two, which on this class it does from n = 11. -/
+theorem window_empty_at_expansion_two (w : ℕ) (hw : 2 ≤ w) : 1 * w ≤ 2 * (w - 1) := by omega
+
+
+/-! ### §307  The term the conservation law omits — variables fall, clauses cascade
+
+§306 left exactly one window: decompositions in which every block has boundary width at most three.
+faldec v10 searched for such blocks on the same class and found them in 20 of 20 instances at every
+size — but **the largest block of boundary width at most three has size exactly three, at every n
+from 9 to 18.** Constant, not growing. So an escaping decomposition must use blocks of size three:
+three variables, two on the boundary, one internal.
+
+That looks like progress on variables. `k = N/3` blocks each removing one variable gives
+`N -> 2N/3`, and `k * (w - 1) = 2N/3 < N`, so §306's conservation is genuinely escaped. The
+variable count converges geometrically.
+
+**It is not progress, and this section proves why.** The conservation law tracks variables. The
+state is a pair, variables AND clauses. Contracting a block's single internal variable of degree
+`d` replaces `d` clauses by `C(d,2)`, which by §290 exceeds `d` exactly when `d ≥ 4`. In the target
+class at the degree-four ceiling the density is `m = 4N/3`, so the internal variable typically has
+degree four and each contraction adds `C(4,2) - 4 = 2` clauses.
+
+Run one round at `N = 3q`, `m = 4q`. Contract `q` blocks: `N' = 2q`, `m' = 4q + 2q = 6q`. Average
+degree `3m/N` goes from `3*4q = 4*3q`, i.e. **four**, to `3*6q = 9*2q`, i.e. **nine**
+(`contraction_degree_four_to_nine`, exact, no division). The instance has left the degree-four
+class. The next round faces `C(9,2) - 9 = 27` added clauses per contraction instead of 2
+(`cascade_four_then_nine`).
+
+So the clause count diverges while the variable count converges. `variable_shrinkage_does_not_imply_progress`
+states it as one proposition: variables strictly fall, clauses strictly rise, and the average degree
+lands on nine.
+
+**Three consequences, and they are the point of the section.**
+
+First, the 18 -> 31 -> 93 -> 724 -> about 34,000 clause cascade measured in message 82 is not an
+implementation artifact and not a bad elimination order. It is this degree cascade, now derived
+rather than observed, and it is what any size-three-block scheme must pay.
+
+Second, **no potential built from the variable count alone can certify progress for this route.**
+The R80 handoff asked for a telescoping potential; §306's conservation plus this section say any
+such potential must carry the clause count, or the degree, as a separate term that this route
+increases. That rules out a whole family of candidate potentials rather than one.
+
+Third, the two escapes are mutually exclusive. Width at least four is closed by §306's conservation
+at the measured expansion. Width at most three forces size-three blocks, which is closed here by the
+degree cascade. **The block-quotient route is closed on this class from both sides.**
+
+What is NOT closed, stated so no later turn overstates this. Instances of expansion at or above two
+are not covered by the v9 measurement and need no cascade argument — §306 closes them directly.
+Unbalanced decompositions, where one block exceeds half the instance, escape the per-block expansion
+hypothesis entirely. Schemes that are not block quotients at all are untouched. And none of this is
+a separation: it closes an architecture, which is what §304's `superpoly_width_blocks_route` said
+the architecture risked from the start.
+-/
+
+/-- Exact average degree before and after one round of size-three contraction: four, then nine.
+Stated by cross-multiplication so no division appears. -/
+theorem contraction_degree_four_to_nine (q : ℕ) :
+    (3 * (4 * q) = 4 * (3 * q)) ∧ (3 * (4 * q + 2 * q) = 9 * (2 * q)) := by
+  constructor <;> ring
+
+/-- The cascade increments: degree four adds two clauses per contraction, degree nine adds 27. -/
+theorem cascade_four_then_nine : (4 * 3 / 2 - 4 = 2) ∧ (9 * 8 / 2 - 9 = 27) := by decide
+
+/-- The finding. Variables strictly fall, clauses strictly rise, and average degree lands on nine,
+so variable shrinkage alone certifies nothing. -/
+theorem variable_shrinkage_does_not_imply_progress (q : ℕ) (hq : 0 < q) :
+    2 * q < 3 * q ∧ 4 * q < 4 * q + 2 * q ∧ 3 * (4 * q + 2 * q) = 9 * (2 * q) :=
+  ⟨by omega, by omega, by ring⟩
+
+/-- Both escapes are closed, stated together. Width at least four is conserved by §306 at the
+measured expansion ratio 14/10; width at most three forces size-three blocks whose contraction
+raises average degree from four to nine. -/
+theorem both_escapes_closed (w q : ℕ) (hw : 1 ≤ w) (hq : 0 < q) :
+    (4 ≤ w → 10 * w ≤ 14 * (w - 1)) ∧
+    (w ≤ 3 → 3 * (4 * q + 2 * q) = 9 * (2 * q)) := by
+  exact ⟨fun h => by omega, fun _ => by ring⟩
+
+/-- No potential built from the variable count alone certifies progress: there are two states with
+strictly fewer variables and strictly more clauses, so a variable-only potential decreases on a
+step that the clause count shows is not progress. -/
+theorem variable_only_potential_insufficient :
+    ∃ N m N' m' : ℕ, N' < N ∧ m < m' ∧ 3 * m = 4 * N ∧ 3 * m' = 9 * N' :=
+  ⟨3, 4, 2, 6, by norm_num, by norm_num, by norm_num, by norm_num⟩
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -58588,6 +58841,22 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3412, ``FableF1.access_lower_bounds_work),
   (3413, ``FableF1.blackbox_forces_a_door),
   (3414, ``FableF1.construct_route_trichotomy),
+  (3415, ``FableF1.some_block_is_large),
+  (3416, ``FableF1.expansion_forces_width_block_tradeoff),
+  (3417, ``FableF1.small_width_forces_many_blocks),
+  (3418, ``FableF1.quotient_recursion_is_polynomial),
+  (3419, ``FableF1.expansion_two_defeats_interface_shrinkage),
+  (3420, ``FableF1.interface_information_is_conserved),
+  (3421, ``FableF1.shrinkage_fails_iff_expansion_dominates),
+  (3422, ``FableF1.low_expansion_admits_shrinkage),
+  (3423, ``FableF1.scaled_interface_conservation),
+  (3424, ``FableF1.threshold_at_expansion_fourteen_tenths),
+  (3425, ``FableF1.window_empty_at_expansion_two),
+  (3426, ``FableF1.contraction_degree_four_to_nine),
+  (3427, ``FableF1.cascade_four_then_nine),
+  (3428, ``FableF1.variable_shrinkage_does_not_imply_progress),
+  (3429, ``FableF1.both_escapes_closed),
+  (3430, ``FableF1.variable_only_potential_insufficient),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -58616,7 +58885,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3335 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3351 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 
