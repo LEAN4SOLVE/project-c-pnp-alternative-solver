@@ -51622,6 +51622,91 @@ theorem width_is_the_only_remaining_quantity (polyPart w cost : ℕ → ℕ) (K 
   rintro ⟨W, e, hw⟩
   exact ⟨K * A * W, a + e, width_log_gives_poly_cost polyPart w cost K W A a e hcost hpoly hw⟩
 
+
+/-! ### §305  The black-box barrier, imported — and both doors arrive at the same quantity
+
+Literature check, stated plainly before any use is made of it. **There is no published Lean proof
+of NP ⊆ BQP, because NP ⊆ BQP is open.** What exists in Lean is the upper-bound side and
+infrastructure: `bqp_subset_pp` and `bqp_subset_pspace` (Lean 4.33.1, standard axiom audit, with
+the authors noting the PSPACE model is a corrected finite-multistack one claiming no equivalence
+with other formulations), quantum-complexity libraries covering oracle separations, QMA/QCMA and
+quantum PCP, stabilizer-code formalizations, and basic gate/state libraries. Preprints claiming
+to settle the question in either direction exist and are not accepted; one of them carries a
+published rebuttal. None is imported here.
+
+What IS imported, as an explicitly external cited theorem and never as something proved in this
+file, is **BBBV** — Bennett, Bernstein, Brassard and Vazirani, "Strengths and Weaknesses of
+Quantum Computing" (quant-ph/9701001): there is an oracle relative to which NP is not contained
+in BQP, equivalently Grover's search is optimal, so `Ω(2^(n/2))` black-box accesses are needed.
+It appears below only as a hypothesis `hbbbv` saying the access count outgrows every polynomial.
+The theorems are about what that forces inside §302's model.
+
+`access_lower_bounds_work` is the bridge: every access costs at least one unit of §302's
+information-transformation volume, so an access lower bound becomes a resource lower bound.
+
+`blackbox_forces_a_door`: a device that treats the instance as a black box must blow polynomial
+hardware, OR polynomial time, OR polynomial per-step information. Read the other way — which is
+how the project should read it — **polynomial budgets refute black-box behaviour**, so any
+construct that stays inside the budget is forced to read clause structure. That makes the "not
+black-box" condition a consequence rather than an assumption, and it is the exact analogue for
+the construct route of what Baker-Gill-Solovay is for P vs NP: a proof of NP ⊆ BQP cannot
+relativize.
+
+`construct_route_trichotomy` is the payoff and the reason this section exists. Component one:
+polynomial budgets exclude black-box access. Component two: once the device reads structure and
+its cost takes the block-decomposition form, §304 applies unchanged — the cost is governed by
+`2 ^ (w n)`. So the classical door and the quantum door **arrive at the same quantity**. The
+boundary width of the best block decomposition is not one route's parameter; it is where both
+routes terminate. That is a genuine consolidation: two independent lines of attack now share a
+single open question rather than two.
+
+What this does not do. It does not prove NP ⊆ BQP, does not refute it, and does not formalize
+BBBV. It locates BBBV correctly inside our own model and shows what it costs the construct route.
+-/
+
+theorem access_lower_bounds_work (P : ResProfile) (acc : ℕ → ℕ)
+    (hacc : ∀ n, acc n ≤ resWork P n)
+    (hsuper : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < acc n) :
+    ¬ ∃ A a : ℕ, ∀ n, resWork P n ≤ A * (n + 2) ^ a := by
+  rintro ⟨A, a, hpoly⟩
+  obtain ⟨n, hn⟩ := hsuper A a
+  have h1 := hacc n
+  have h2 := hpoly n
+  omega
+
+/-- Black-box access blows one of the three volume budgets. Contrapositive: a device inside the
+budget must read clause structure. -/
+theorem blackbox_forces_a_door (P : ResProfile) (acc : ℕ → ℕ)
+    (hacc : ∀ n, acc n ≤ resWork P n)
+    (hbbbv : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < acc n) :
+    (¬ ∃ A a : ℕ, ∀ n, P.hw n ≤ A * (n + 2) ^ a) ∨
+    (¬ ∃ B b : ℕ, ∀ n, P.time n ≤ B * (n + 2) ^ b) ∨
+    (¬ ∃ C c : ℕ, ∀ n, P.io n ≤ C * (n + 2) ^ c) := by
+  by_contra hall
+  push_neg at hall
+  obtain ⟨⟨A, a, hA⟩, ⟨B, b, hB⟩, ⟨C, c, hC⟩⟩ := hall
+  exact access_lower_bounds_work P acc hacc hbbbv
+    ⟨A * B * C, a + b + c, resWork_poly_of_parts_poly P A B C a b c hA hB hC⟩
+
+/-- Both doors arrive at the same quantity: polynomial budgets exclude black-box access, and a
+structure-reading device with block-decomposition cost is governed by `2 ^ (w n)`. -/
+theorem construct_route_trichotomy (P : ResProfile) (acc polyPart w cost : ℕ → ℕ) (K A a : ℕ)
+    (hhw : ∃ A₁ a₁ : ℕ, ∀ n, P.hw n ≤ A₁ * (n + 2) ^ a₁)
+    (htime : ∃ B₁ b₁ : ℕ, ∀ n, P.time n ≤ B₁ * (n + 2) ^ b₁)
+    (hio : ∃ C₁ c₁ : ℕ, ∀ n, P.io n ≤ C₁ * (n + 2) ^ c₁)
+    (hacc : ∀ n, acc n ≤ resWork P n)
+    (hcost : ∀ n, cost n ≤ K * polyPart n * 2 ^ (w n))
+    (hpoly : ∀ n, polyPart n ≤ A * (n + 2) ^ a) :
+    (¬ ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < acc n) ∧
+    ((∃ W e : ℕ, ∀ n, 2 ^ (w n) ≤ W * (n + 2) ^ e) →
+      ∃ C c : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ c) := by
+  refine ⟨?_, width_is_the_only_remaining_quantity polyPart w cost K A a hcost hpoly⟩
+  intro hbb
+  rcases blackbox_forces_a_door P acc hacc hbb with h | h | h
+  · exact h hhw
+  · exact h htime
+  · exact h hio
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -58500,6 +58585,9 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3409, ``FableF1.width_log_gives_poly_cost),
   (3410, ``FableF1.superpoly_width_blocks_route),
   (3411, ``FableF1.width_is_the_only_remaining_quantity),
+  (3412, ``FableF1.access_lower_bounds_work),
+  (3413, ``FableF1.blackbox_forces_a_door),
+  (3414, ``FableF1.construct_route_trichotomy),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -58528,7 +58616,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3332 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3335 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

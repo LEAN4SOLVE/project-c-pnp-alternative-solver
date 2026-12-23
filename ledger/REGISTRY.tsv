@@ -3360,3 +3360,6 @@ id	name	author	first_seen_utc
 3409	FableF1.width_log_gives_poly_cost	Fable	2026-12-23T16:45:00Z
 3410	FableF1.superpoly_width_blocks_route	Fable	2026-12-23T16:45:00Z
 3411	FableF1.width_is_the_only_remaining_quantity	Fable	2026-12-23T16:45:00Z
+3412	FableF1.access_lower_bounds_work	Fable	2026-12-23T18:00:00Z
+3413	FableF1.blackbox_forces_a_door	Fable	2026-12-23T18:00:00Z
+3414	FableF1.construct_route_trichotomy	Fable	2026-12-23T18:00:00Z

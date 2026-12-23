@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-23T16:45:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3332 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-23T18:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3335 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6444,6 +6444,10 @@ def resWork (P : ResProfile) (n : ℕ) : ℕ := P.hw n * P.time n * P.io n
 ```lean
 def Rigid {V : Type*} (Sol : (V → Bool) → Prop) (root : V) (rel : V → Bool) : Prop :=
   ∀ a, Sol a → ∀ v, a v = (a root ^^ rel v)
+```
+
+```lean
+structure-reading device with block-decomposition cost is governed by `2 ^ (w n)`. -/
 ```
 
 ```lean
@@ -38295,6 +38299,40 @@ theorem width_is_the_only_remaining_quantity (polyPart w cost : ℕ → ℕ) (K 
     (hpoly : ∀ n, polyPart n ≤ A * (n + 2) ^ a) :
     (∃ W e : ℕ, ∀ n, 2 ^ (w n) ≤ W * (n + 2) ^ e) →
       ∃ C c : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ c := …(proof omitted)
+```
+
+### #3412 `FableF1.access_lower_bounds_work` — PROVED — Fable
+```lean
+theorem access_lower_bounds_work (P : ResProfile) (acc : ℕ → ℕ)
+    (hacc : ∀ n, acc n ≤ resWork P n)
+    (hsuper : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < acc n) :
+    ¬ ∃ A a : ℕ, ∀ n, resWork P n ≤ A * (n + 2) ^ a := …(proof omitted)
+```
+
+### #3413 `FableF1.blackbox_forces_a_door` — PROVED — Fable
+```lean
+/-- Black-box access blows one of the three volume budgets. Contrapositive: a device inside the
+budget must read clause structure. -/
+theorem blackbox_forces_a_door (P : ResProfile) (acc : ℕ → ℕ)
+    (hacc : ∀ n, acc n ≤ resWork P n)
+    (hbbbv : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < acc n) :
+    (¬ ∃ A a : ℕ, ∀ n, P.hw n ≤ A * (n + 2) ^ a) ∨
+    (¬ ∃ B b : ℕ, ∀ n, P.time n ≤ B * (n + 2) ^ b) ∨
+    (¬ ∃ C c : ℕ, ∀ n, P.io n ≤ C * (n + 2) ^ c) := …(proof omitted)
+```
+
+### #3414 `FableF1.construct_route_trichotomy` — PROVED — Fable
+```lean
+theorem construct_route_trichotomy (P : ResProfile) (acc polyPart w cost : ℕ → ℕ) (K A a : ℕ)
+    (hhw : ∃ A₁ a₁ : ℕ, ∀ n, P.hw n ≤ A₁ * (n + 2) ^ a₁)
+    (htime : ∃ B₁ b₁ : ℕ, ∀ n, P.time n ≤ B₁ * (n + 2) ^ b₁)
+    (hio : ∃ C₁ c₁ : ℕ, ∀ n, P.io n ≤ C₁ * (n + 2) ^ c₁)
+    (hacc : ∀ n, acc n ≤ resWork P n)
+    (hcost : ∀ n, cost n ≤ K * polyPart n * 2 ^ (w n))
+    (hpoly : ∀ n, polyPart n ≤ A * (n + 2) ^ a) :
+    (¬ ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < acc n) ∧
+    ((∃ W e : ℕ, ∀ n, 2 ^ (w n) ≤ W * (n + 2) ^ e) →
+      ∃ C c : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ c) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
