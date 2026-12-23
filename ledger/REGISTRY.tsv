@@ -3340,3 +3340,9 @@ id	name	author	first_seen_utc
 3389	FableF1.construct_route_collapses	Fable	2026-12-23T12:00:00Z
 3390	FableF1.bounded_step_cost_is_simulable	Fable	2026-12-23T12:00:00Z
 3391	FableF1.construct_and_tape_targets_agree	Fable	2026-12-23T12:00:00Z
+3392	FableF1.r74_telescope	Fable	2026-12-23T12:30:00Z
+3393	FableF1.r74_recurrence_of_poly	Fable	2026-12-23T12:30:00Z
+3394	FableF1.r74_recurrence_iff_poly	Fable	2026-12-23T12:30:00Z
+3395	FableF1.r74_work_poly	Fable	2026-12-23T12:30:00Z
+3396	FableF1.restatement_has_no_witness_gain	Fable	2026-12-23T12:30:00Z
+3397	FableF1.r74_is_a_restatement_not_a_derivation	Fable	2026-12-23T12:30:00Z

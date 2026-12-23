@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-23T12:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3312 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-23T12:30:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3318 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -38090,6 +38090,63 @@ theorem construct_and_tape_targets_agree (A K a : ℕ) (size vol bit : ℕ → �
     (hvol : ∀ m, vol m ≤ A * (size m + 2) ^ a)
     (hsim : ∀ m, bit m ≤ K * (vol m + 1) ^ 2) :
     ∃ C c : ℕ, ∀ m, bit m ≤ C * (size m + 2) ^ c := …(proof omitted)
+```
+
+### #3392 `FableF1.r74_telescope` — PROVED — Fable
+```lean
+/-- Independent re-proof of the R74 telescoping theorem (`Branches.r74_telescope`). -/
+theorem r74_telescope (T : ℕ → ℕ) (b C k e : ℕ) (hb : b < 2 ^ e) (hk : k ≤ e)
+    (h2 : ∀ N, 1 ≤ N → T (2 * N) ≤ b * T N + C * N ^ k)
+    (h2' : ∀ N, 1 ≤ N → T (2 * N + 1) ≤ b * T N + C * N ^ k) :
+    ∀ N, 1 ≤ N → T N ≤ (T 1 + C) * N ^ e := …(proof omitted)
+```
+
+### #3393 `FableF1.r74_recurrence_of_poly` — PROVED — Fable
+```lean
+/-- Converse: every polynomial bound satisfies the recurrence hypothesis (with b = 0). -/
+theorem r74_recurrence_of_poly (T : ℕ → ℕ) (K e : ℕ)
+    (h : ∀ N, 1 ≤ N → T N ≤ K * N ^ e) :
+    (∀ N, 1 ≤ N → T (2 * N) ≤ 0 * T N + (K * 3 ^ e) * N ^ e) ∧
+    (∀ N, 1 ≤ N → T (2 * N + 1) ≤ 0 * T N + (K * 3 ^ e) * N ^ e) := …(proof omitted)
+```
+
+### #3394 `FableF1.r74_recurrence_iff_poly` — PROVED — Fable
+```lean
+/-- The recurrence hypothesis (some constants b, C, k, e with 2^e > b, k ≤ e) holds
+    exactly when T is polynomially bounded: the R74 theorem is a restatement of
+    polynomial growth, not a derivation of it. -/
+theorem r74_recurrence_iff_poly (T : ℕ → ℕ) :
+    (∃ b C k e : ℕ, b < 2 ^ e ∧ k ≤ e ∧
+      (∀ N, 1 ≤ N → T (2 * N) ≤ b * T N + C * N ^ k) ∧
+      (∀ N, 1 ≤ N → T (2 * N + 1) ≤ b * T N + C * N ^ k)) ↔
+    (∃ K e : ℕ, ∀ N, 1 ≤ N → T N ≤ K * N ^ e) := …(proof omitted)
+```
+
+### #3395 `FableF1.r74_work_poly` — PROVED — Fable
+```lean
+/-- Work bound: poly hardware and poly time give poly total work. -/
+theorem r74_work_poly (W P T N a b : ℕ) (hW : W ≤ P * T) (hP : P ≤ N ^ a) (hT : T ≤ N ^ b) :
+    W ≤ N ^ (a + b) := …(proof omitted)
+```
+
+### #3396 `FableF1.restatement_has_no_witness_gain` — PROVED — Fable
+```lean
+/-- Meta-law.  If a hypothesis and a conclusion are equivalent, nothing satisfies the conclusion
+without already satisfying the hypothesis, so establishing the hypothesis is no easier. -/
+theorem restatement_has_no_witness_gain {α : Type*} (H C : α → Prop)
+    (hiff : ∀ x, H x ↔ C x) : ¬ ∃ x, C x ∧ ¬ H x := …(proof omitted)
+```
+
+### #3397 `FableF1.r74_is_a_restatement_not_a_derivation` — PROVED — Fable
+```lean
+/-- R74 instantiated: no growth function is polynomially bounded without already satisfying the
+R74 recurrence hypothesis, so the telescoping theorem is not a step toward a polynomial bound. -/
+theorem r74_is_a_restatement_not_a_derivation :
+    ¬ ∃ T : ℕ → ℕ,
+      (∃ K e : ℕ, ∀ N, 1 ≤ N → T N ≤ K * N ^ e) ∧
+      ¬ (∃ b C k e : ℕ, b < 2 ^ e ∧ k ≤ e ∧
+          (∀ N, 1 ≤ N → T (2 * N) ≤ b * T N + C * N ^ k) ∧
+          (∀ N, 1 ≤ N → T (2 * N + 1) ≤ b * T N + C * N ^ k)) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
