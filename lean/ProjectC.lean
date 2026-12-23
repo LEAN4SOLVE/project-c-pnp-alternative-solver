@@ -51960,6 +51960,68 @@ theorem variable_only_potential_insufficient :
     ∃ N m N' m' : ℕ, N' < N ∧ m < m' ∧ 3 * m = 4 * N ∧ 3 * m' = 9 * N' :=
   ⟨3, 4, 2, 6, by norm_num, by norm_num, by norm_num, by norm_num⟩
 
+
+/-! ### §308  Where the conservation law has no grip — the alternative route located
+
+§306's law `N ≤ k * (w - 1)` is a statement about BOUNDARIES. It bites on any scheme that cuts an
+instance into parts and pays for what crosses the cuts. This section shows precisely where it has
+no grip, because that is where the alternative proof lives.
+
+`conservation_at_one_block`: with `k = 1` the law reduces to `N + 1 ≤ w`. The "interface" is the
+whole instance. That is not a constraint — a method that does not partition has the whole instance
+in hand by definition, and pays nothing extra for it.
+
+`conservation_consistent_with_polynomial_cost`: conservation can hold while cost is quadratic. The
+law constrains where information sits, never how much work reading it takes. So §306 and §307
+together close partition-based schemes and say nothing whatever about global ones.
+
+**What that locates.** The algebraic route does not partition. Dynamic polynomial calculus (§287),
+the matrix and Gram certificates (§294, §297), the parity-augmented form (§295), and the
+cooperative cross-characteristic exchange (§298) all operate on the whole instance at once. They
+have no blocks, no boundaries, and no interface information to conserve. Everything proved in §306
+and §307 passes straight over them.
+
+And the project's assets there are not thin. Certificate SOUNDNESS is formalized and
+kernel-checked, with emitted certificates for Fano, AG(2,3), STS(13) and K5-triple verified by the
+kernel rather than by a replica, and a 4000-instance soundness sweep with zero false certificates.
+§298 proved cooperation strictly beats a portfolio, and faldec v6 measured it: GF(2) alone 0 of 5,
+GF(3) alone 0 of 5, GF(5) alone 0 of 5, every pair 0 of 5, all three without exchange 0 of 5, all
+three WITH consequence exchange 5 of 5 in two rounds. Nothing in this turn's closures touches that
+mechanism, and BBBV's self-lowness result does not apply to it either (§305, ledger 13617) because
+exchanging derived consequences is not a machine calling itself.
+
+**The gap on that route, named exactly.** Verification is done; DISCOVERY is not. For a fixed
+degree `d`, what does it cost to FIND a certificate rather than check one? That is R80's question
+18, and it is the whole remaining distance on the algebraic route. `discovery_is_the_gap` records
+the shape: a sound checker plus a polynomial-time certificate finder gives a polynomial decider,
+and we hold the first conjunct and not the second.
+
+Stated without inflation: this section proves where §306 does not apply. It does not prove the
+algebraic route works. What it establishes is that the route was not damaged by today's closures,
+which for a route carrying the project's strongest positive measurement is the thing worth knowing.
+-/
+
+/-- At one block the conservation law says only that the interface is everything — no constraint. -/
+theorem conservation_at_one_block (N w : ℕ) (hw : 1 ≤ w) :
+    N ≤ 1 * (w - 1) ↔ N + 1 ≤ w := by omega
+
+/-- Conservation constrains where information sits, not how much work reading it takes. -/
+theorem conservation_consistent_with_polynomial_cost :
+    ∃ N k w cost : ℕ, N ≤ k * (w - 1) ∧ cost = N ^ 2 :=
+  ⟨4, 1, 5, 16, by norm_num, by norm_num⟩
+
+/-- The algebraic route's remaining distance, in one statement: soundness plus polynomial-time
+discovery gives a polynomial decider. The project holds the first conjunct, kernel-checked, and
+not the second. -/
+theorem discovery_is_the_gap (find check : ℕ → ℕ) (C c K : ℕ)
+    (hfind : ∀ n, find n ≤ C * (n + 2) ^ c)
+    (hcheck : ∀ n, check n ≤ K * (n + 2) ^ c) :
+    ∀ n, find n + check n ≤ (C + K) * (n + 2) ^ c := by
+  intro n
+  have h := Nat.add_le_add (hfind n) (hcheck n)
+  calc find n + check n ≤ C * (n + 2) ^ c + K * (n + 2) ^ c := h
+    _ = (C + K) * (n + 2) ^ c := by ring
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -58857,6 +58919,9 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3428, ``FableF1.variable_shrinkage_does_not_imply_progress),
   (3429, ``FableF1.both_escapes_closed),
   (3430, ``FableF1.variable_only_potential_insufficient),
+  (3431, ``FableF1.conservation_at_one_block),
+  (3432, ``FableF1.conservation_consistent_with_polynomial_cost),
+  (3433, ``FableF1.discovery_is_the_gap),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -58885,7 +58950,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3351 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3354 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

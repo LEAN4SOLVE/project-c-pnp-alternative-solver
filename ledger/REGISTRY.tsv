@@ -3379,3 +3379,6 @@ id	name	author	first_seen_utc
 3428	FableF1.variable_shrinkage_does_not_imply_progress	Fable	2026-12-23T21:00:00Z
 3429	FableF1.both_escapes_closed	Fable	2026-12-23T21:00:00Z
 3430	FableF1.variable_only_potential_insufficient	Fable	2026-12-23T21:00:00Z
+3431	FableF1.conservation_at_one_block	Fable	2026-12-23T22:00:00Z
+3432	FableF1.conservation_consistent_with_polynomial_cost	Fable	2026-12-23T22:00:00Z
+3433	FableF1.discovery_is_the_gap	Fable	2026-12-23T22:00:00Z
