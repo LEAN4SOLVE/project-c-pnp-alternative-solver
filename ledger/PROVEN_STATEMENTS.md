@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-24T22:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3383 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-25T02:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3390 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -38925,6 +38925,73 @@ theorem steiner_violation_grows (v m viol : ℤ) (hv : 4 < v)
     (hm : 6 * m = v * (v - 1))
     (hbound : -v ≤ 2 * (-m + 4 * viol)) :
     v * (v - 4) ≤ 24 * viol := …(proof omitted)
+```
+
+### #3463 `FableF1.pairing_reduces_to_hardness` — PROVED — Fable
+```lean
+/-- If the hardness is within budget, some algorithm fits the machine. -/
+theorem pairing_reduces_to_hardness {A : Type*} (cost : A → ℕ → ℕ) (H budget : ℕ → ℕ)
+    (hach : ∀ n, ∃ a : A, cost a n ≤ H n)
+    (hbudget : ∀ n, H n ≤ budget n) :
+    ∀ n, ∃ a : A, cost a n ≤ budget n := …(proof omitted)
+```
+
+### #3464 `FableF1.pairing_fails_if_hardness_exceeds` — PROVED — Fable
+```lean
+/-- If the budget is below the hardness, no algorithm fits it. -/
+theorem pairing_fails_if_hardness_exceeds {A : Type*} (cost : A → ℕ → ℕ) (H budget : ℕ → ℕ)
+    (n : ℕ) (hmin : ∀ a : A, H n ≤ cost a n) (hexceed : budget n < H n) :
+    ∀ a : A, budget n < cost a n := …(proof omitted)
+```
+
+### #3465 `FableF1.pairing_succeeds_iff_hardness_within_budget` — PROVED — Fable
+```lean
+/-- **The pairing theorem.** A machine and an algorithm fit together exactly when the intrinsic
+hardness is within the machine's budget: the two halves of the target are one question. -/
+theorem pairing_succeeds_iff_hardness_within_budget
+    {A : Type*} [Nonempty A] (cost : A → ℕ → ℕ) (H budget : ℕ → ℕ) (n : ℕ)
+    (hach : ∃ a : A, cost a n ≤ H n)
+    (hmin : ∀ a : A, H n ≤ cost a n) :
+    (∃ a : A, cost a n ≤ budget n) ↔ H n ≤ budget n := …(proof omitted)
+```
+
+### #3466 `FableF1.pairing_budget_is_not_the_obstacle` — PROVED — Fable
+```lean
+/-- Enlarging the machine within polynomial bounds cannot rescue a superpolynomial hardness: no
+amount of hardware scaling substitutes for the algorithmic fact. -/
+theorem pairing_budget_is_not_the_obstacle (H budget : ℕ → ℕ)
+    (hbud : ∃ C c : ℕ, ∀ n, budget n ≤ C * (n + 2) ^ c)
+    (hhard : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < H n) :
+    ∃ n, budget n < H n := …(proof omitted)
+```
+
+### #3468 `FableF1.two_design_degree_two_refutes` — PROVED — Fable
+```lean
+/-- **The degree-two real certificate refutes every 2-design on more than four points**, for every
+pair multiplicity λ. §316 is the λ = 1 case; all-triples-on-v-points is the λ = v−2 case. -/
+theorem two_design_degree_two_refutes (v lam m viol : ℤ) (hv : 4 < v) (hlam : 0 < lam)
+    (hm : 6 * m = lam * (v * (v - 1)))
+    (hbound : -(lam * v) ≤ 2 * (-m + 4 * viol)) :
+    0 < viol := …(proof omitted)
+```
+
+### #3469 `FableF1.two_design_violation_density` — PROVED — Fable
+```lean
+/-- The violated count, quantified: at least `λv(v−4)/24` blocks fail under every assignment. -/
+theorem two_design_violation_density (v lam m viol : ℤ) (hv : 4 < v) (hlam : 0 < lam)
+    (hm : 6 * m = lam * (v * (v - 1)))
+    (hbound : -(lam * v) ≤ 2 * (-m + 4 * viol)) :
+    lam * (v * (v - 4)) ≤ 24 * viol := …(proof omitted)
+```
+
+### #3470 `FableF1.two_design_violated_share` — PROVED — Fable
+```lean
+/-- And the fraction is bounded below independently of λ: `4·(v−1)·violated ≥ m·(v−4)`, so the
+violated share exceeds `(v−4)/(4(v−1))`, tending to one quarter. -/
+theorem two_design_violated_share (v lam m viol : ℤ) (hv : 4 < v) (hlam : 0 < lam)
+    (hm : 6 * m = lam * (v * (v - 1)))
+    (hbound : -(lam * v) ≤ 2 * (-m + 4 * viol)) :
+    m * (v - 4) ≤ 4 * ((v - 1) * viol) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

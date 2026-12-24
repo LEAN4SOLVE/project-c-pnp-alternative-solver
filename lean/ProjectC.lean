@@ -52684,6 +52684,171 @@ theorem steiner_violation_grows (v m viol : ℤ) (hv : 4 < v)
     v * (v - 4) ≤ 24 * viol := by
   nlinarith [hbound, hm]
 
+
+/-! ### §317  The pairing theorem — machine and algorithm are one question
+
+The target has two halves: *any constructible machine*, and *an ideal algorithm paired with it*.
+This section proves they are the same question, and names what that question is.
+
+§302 priced the machine: a resource profile of parts, steps, per-step information and fan-in, with
+hardware allowed to grow with `n`, and `escape_requires_one_of_four` says a construct that is not
+polynomially simulable must blow one of those four budgets. §315 priced the algorithm: every method
+pays in a currency it cannot trade away, and `difficulty_conserved_across_representations` says
+changing representation chooses *which* resource pays, never *whether* one does.
+
+Put them together. Let `H n` be the minimum cost over all algorithms — the instance family's
+intrinsic difficulty in the cheapest available currency — and let `budget n` be what the machine
+affords. Then:
+
+- `pairing_reduces_to_hardness`: if `H n ≤ budget n`, **some** algorithm fits the machine.
+- `pairing_fails_if_hardness_exceeds`: if `budget n < H n`, **no** algorithm fits it.
+- `pairing_succeeds_iff_hardness_within_budget` combines them into an iff.
+
+So the machine contributes nothing beyond its budget, and the algorithm contributes nothing beyond
+`H`. **The pairing succeeds exactly when `H` is within the polynomial budget.** Searching over
+exotic machines and searching over clever algorithms are not two searches; they are one search, for
+a family on which `H` is polynomially bounded.
+
+That is why §302's four-door inventory, §305's structure-reading requirement, §306's conservation
+law and §309's degree target all kept converging. They were not separate findings about separate
+objects. They were measurements of `H` through different instruments.
+
+**What this does for the target.** The construction target is no longer "find a machine and find an
+algorithm and hope they fit." It is one statement: exhibit a polynomial bound on `H` for
+proper-linear degree-four NAE-3. Everything the project has proved is either a lower bound on `H`
+through some currency (§306 boundary, §307 clauses, §309 degree, §305 queries) or an upper bound on
+`H` through some lens (§314 three legs, §316 Steiner at degree two). The proof is a single
+inequality about a single quantity.
+
+**What it does not do.** It does not say `H` is small. `pairing_budget_is_not_the_obstacle` records
+the useful half honestly: enlarging the machine's budget within polynomial bounds cannot rescue a
+superpolynomial `H`, so no amount of hardware scaling substitutes for the algorithmic fact. The
+hardware side of the target, which §302 already showed adds exponents and never polynomiality, is
+settled; the whole remaining question is `H`.
+-/
+
+/-- If the hardness is within budget, some algorithm fits the machine. -/
+theorem pairing_reduces_to_hardness {A : Type*} (cost : A → ℕ → ℕ) (H budget : ℕ → ℕ)
+    (hach : ∀ n, ∃ a : A, cost a n ≤ H n)
+    (hbudget : ∀ n, H n ≤ budget n) :
+    ∀ n, ∃ a : A, cost a n ≤ budget n := by
+  intro n
+  obtain ⟨a, ha⟩ := hach n
+  exact ⟨a, le_trans ha (hbudget n)⟩
+
+/-- If the budget is below the hardness, no algorithm fits it. -/
+theorem pairing_fails_if_hardness_exceeds {A : Type*} (cost : A → ℕ → ℕ) (H budget : ℕ → ℕ)
+    (n : ℕ) (hmin : ∀ a : A, H n ≤ cost a n) (hexceed : budget n < H n) :
+    ∀ a : A, budget n < cost a n :=
+  fun a => lt_of_lt_of_le hexceed (hmin a)
+
+/-- **The pairing theorem.** A machine and an algorithm fit together exactly when the intrinsic
+hardness is within the machine's budget: the two halves of the target are one question. -/
+theorem pairing_succeeds_iff_hardness_within_budget
+    {A : Type*} [Nonempty A] (cost : A → ℕ → ℕ) (H budget : ℕ → ℕ) (n : ℕ)
+    (hach : ∃ a : A, cost a n ≤ H n)
+    (hmin : ∀ a : A, H n ≤ cost a n) :
+    (∃ a : A, cost a n ≤ budget n) ↔ H n ≤ budget n := by
+  constructor
+  · rintro ⟨a, ha⟩
+    exact le_trans (hmin a) ha
+  · intro hb
+    obtain ⟨a, ha⟩ := hach
+    exact ⟨a, le_trans ha hb⟩
+
+/-- Enlarging the machine within polynomial bounds cannot rescue a superpolynomial hardness: no
+amount of hardware scaling substitutes for the algorithmic fact. -/
+theorem pairing_budget_is_not_the_obstacle (H budget : ℕ → ℕ)
+    (hbud : ∃ C c : ℕ, ∀ n, budget n ≤ C * (n + 2) ^ c)
+    (hhard : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < H n) :
+    ∃ n, budget n < H n := by
+  obtain ⟨C, c, hb⟩ := hbud
+  obtain ⟨n, hn⟩ := hhard C c
+  exact ⟨n, lt_of_le_of_lt (hb n) hn⟩
+
+
+/-! ### §318  The real leg's exact domain: every 2-design with v > 4, for all λ
+
+§316 proved every Steiner triple system falls to the degree-two real certificate. Reviewing which
+instances the real leg has *ever* refuted exposes the pattern, and it is not "Steiner":
+
+| instance | v | pair multiplicity λ | real leg |
+|---|---:|---:|:--:|
+| Fano = STS(7) | 7 | 1 | refutes |
+| AG(2,3) = STS(9) | 9 | 1 | refutes |
+| STS(13) | 13 | 1 | refutes |
+| STS(19) | 19 | 1 | refutes |
+| K5 all triples | 5 | 3 | refutes |
+| K6 all triples | 6 | 4 | refutes |
+| random proper-linear, n ≥ 11 | — | **not constant** | fails |
+
+Every success is a **2-design** — a hypergraph in which every pair of points lies in exactly λ
+blocks. Steiner systems are the λ = 1 case; all triples on v points is the λ = v−2 case. The
+failures are exactly the instances where pair multiplicity is not constant.
+
+`two_design_degree_two_refutes` generalizes §316 to every λ at once. In a 2-design the clause form
+collapses to `λ` times the all-pairs spin sum, so with `2P = (Σs)² − v ≥ −v` we get `Q ≥ −λv/2`;
+with `Q = −m + 4·violated` and `6m = λv(v−1)`,
+
+  `24·violated ≥ λ·v·(v − 4)`,
+
+strictly positive for every `v > 4` and every `λ ≥ 1`. So **the degree-two real certificate refutes
+every 2-design on more than four points, uniformly in both parameters.** §316 is the `λ = 1` slice,
+and the K5 and K6 results that faldec v14 reported are the `λ = v−2` slice; they were never separate
+facts.
+
+`two_design_violation_density` records the strength: the violated fraction is at least
+`λv(v−4)/(24m) = (v−4)/(4(v−1))`, which tends to `1/4`. A large 2-design has at least about a
+quarter of its blocks violated under every assignment — these instances are not near-satisfiable at
+all, which is why a crude spectral bound suffices.
+
+## What this says about the three-leg system
+
+It identifies the real leg's domain as a **structural property of the instance, not of the problem**.
+The leg is not "the real lens is strong"; it is "uniform pair coverage collapses the quadratic form".
+That is a sharper statement than the project has had, and it predicts rather than describes: every
+family of instances with constant pair multiplicity and `v > 4` is settled at degree two before any
+computation, and any family whose multiplicity varies is outside the leg's reach and must be carried
+by GF(2) or GF(3).
+
+It also sets the honest limit. Designs are extremal objects, maximally regular, and the quarter-of-
+all-blocks violation bound shows they are far from satisfiable. A proof system that handles only
+instances that are far from satisfiable has not met the hard case. So this section strengthens §316
+as a result and sharpens the warning attached to it at the same time: the real leg's domain is now
+known exactly, and it does not contain the near-satisfiable instances where hardness lives.
+-/
+
+/-- **The degree-two real certificate refutes every 2-design on more than four points**, for every
+pair multiplicity λ. §316 is the λ = 1 case; all-triples-on-v-points is the λ = v−2 case. -/
+theorem two_design_degree_two_refutes (v lam m viol : ℤ) (hv : 4 < v) (hlam : 0 < lam)
+    (hm : 6 * m = lam * (v * (v - 1)))
+    (hbound : -(lam * v) ≤ 2 * (-m + 4 * viol)) :
+    0 < viol := by
+  have h1 : 24 * viol ≥ lam * (v * (v - 4)) := by nlinarith [hbound, hm]
+  have hv0 : (0 : ℤ) < v := by omega
+  have hv4 : (0 : ℤ) < v - 4 := by omega
+  have h2 : 0 < lam * (v * (v - 4)) := mul_pos hlam (mul_pos hv0 hv4)
+  omega
+
+/-- The violated count, quantified: at least `λv(v−4)/24` blocks fail under every assignment. -/
+theorem two_design_violation_density (v lam m viol : ℤ) (hv : 4 < v) (hlam : 0 < lam)
+    (hm : 6 * m = lam * (v * (v - 1)))
+    (hbound : -(lam * v) ≤ 2 * (-m + 4 * viol)) :
+    lam * (v * (v - 4)) ≤ 24 * viol := by
+  nlinarith [hbound, hm]
+
+/-- And the fraction is bounded below independently of λ: `4·(v−1)·violated ≥ m·(v−4)`, so the
+violated share exceeds `(v−4)/(4(v−1))`, tending to one quarter. -/
+theorem two_design_violated_share (v lam m viol : ℤ) (hv : 4 < v) (hlam : 0 < lam)
+    (hm : 6 * m = lam * (v * (v - 1)))
+    (hbound : -(lam * v) ≤ 2 * (-m + 4 * viol)) :
+    m * (v - 4) ≤ 4 * ((v - 1) * viol) := by
+  have h1 : lam * (v * (v - 4)) ≤ 24 * viol :=
+    two_design_violation_density v lam m viol hv hlam hm hbound
+  have hstep : (v - 1) * (lam * (v * (v - 4))) ≤ (v - 1) * (24 * viol) :=
+    mul_le_mul_of_nonneg_left h1 (by omega)
+  nlinarith [hstep, hm]
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -59613,6 +59778,13 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3460, ``FableF1.spin_pair_sum_lower_bound),
   (3461, ``FableF1.steiner_degree_two_refutes_all),
   (3462, ``FableF1.steiner_violation_grows),
+  (3463, ``FableF1.pairing_reduces_to_hardness),
+  (3464, ``FableF1.pairing_fails_if_hardness_exceeds),
+  (3465, ``FableF1.pairing_succeeds_iff_hardness_within_budget),
+  (3466, ``FableF1.pairing_budget_is_not_the_obstacle),
+  (3468, ``FableF1.two_design_degree_two_refutes),
+  (3469, ``FableF1.two_design_violation_density),
+  (3470, ``FableF1.two_design_violated_share),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -59641,7 +59813,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3383 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3390 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

@@ -3411,3 +3411,11 @@ id	name	author	first_seen_utc
 3460	FableF1.spin_pair_sum_lower_bound	Fable	2026-12-24T22:00:00Z
 3461	FableF1.steiner_degree_two_refutes_all	Fable	2026-12-24T22:00:00Z
 3462	FableF1.steiner_violation_grows	Fable	2026-12-24T22:00:00Z
+3463	FableF1.pairing_reduces_to_hardness	Fable	2026-12-25T01:00:00Z
+3464	FableF1.pairing_fails_if_hardness_exceeds	Fable	2026-12-25T01:00:00Z
+3465	FableF1.pairing_succeeds_iff_hardness_within_budget	Fable	2026-12-25T01:00:00Z
+3466	FableF1.pairing_budget_is_not_the_obstacle	Fable	2026-12-25T01:00:00Z
+3467	FableF1.while	Fable	2026-12-25T01:00:00Z
+3468	FableF1.two_design_degree_two_refutes	Fable	2026-12-25T01:00:00Z
+3469	FableF1.two_design_violation_density	Fable	2026-12-25T01:00:00Z
+3470	FableF1.two_design_violated_share	Fable	2026-12-25T01:00:00Z
