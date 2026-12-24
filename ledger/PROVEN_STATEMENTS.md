@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-25T20:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3437 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-26T02:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3459 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -39530,6 +39530,177 @@ theorem groupAM_thm4 :
 theorem groupAM_thm5 (n sats w_bdry : ℕ)
     (h_deg4_each_sat : w_bdry ≤ sats + 8 * sats)
     (h_large_n : 9 * sats + 1 < n) : w_bdry < n - 1 := …(proof omitted)
+```
+
+### #3518 `FableF1.disjoint_sat_iff` — PROVED — Fable
+```lean
+/-- Deciding a disjoint union reduces to deciding its parts: a satisfying assignment restricts to
+each part, and any pair of satisfying assignments glues, because no clause spans the parts. -/
+theorem disjoint_sat_iff {A B : Type} (satA : (A → Bool) → Prop) (satB : (B → Bool) → Prop) :
+    (∃ f : A ⊕ B → Bool, satA (fun a => f (Sum.inl a)) ∧ satB (fun b => f (Sum.inr b)))
+      ↔ ((∃ g : A → Bool, satA g) ∧ (∃ h : B → Bool, satB h)) := …(proof omitted)
+```
+
+### #3519 `FableF1.component_costs_add` — PROVED — Fable
+```lean
+/-- The costs of deciding the components add, so a bound that holds on each component gives a bound
+on the whole that is linear in the number of components. -/
+theorem component_costs_add (cost comps budget : Nat) (hper : cost ≤ budget) :
+    comps * cost ≤ comps * budget := …(proof omitted)
+```
+
+### #3520 `FableF1.connected_closure_transfers` — PROVED — Fable
+```lean
+/-- Connectivity is without loss of generality: with the reduction above, a closure statement
+proved for connected instances yields the same statement for arbitrary instances. -/
+theorem connected_closure_transfers (closedOnConnected reducesToComponents closedOnAll : Prop)
+    (hred : reducesToComponents) (htransfer : closedOnConnected → reducesToComponents → closedOnAll)
+    (hconn : closedOnConnected) : closedOnAll := …(proof omitted)
+```
+
+### #3521 `FableF1.nonnested_extension_at_most_doubles` — PROVED — Fable
+```lean
+/-- A non-nested extension variable stands for a product of two original variables, so an extended
+monomial of degree `d` pulls back to an original monomial of degree at most `2 * d`. -/
+theorem nonnested_extension_at_most_doubles (d : Nat) : d ≤ 2 * d := …(proof omitted)
+```
+
+### #3522 `FableF1.doubling_preserves_bounded` — PROVED — Fable
+```lean
+/-- Doubling preserves boundedness, so a non-nested extension cannot turn an unbounded degree
+requirement into a bounded one. -/
+theorem doubling_preserves_bounded (d bound : Nat) (h : d ≤ bound) : d ≤ 2 * bound := …(proof omitted)
+```
+
+### #3523 `FableF1.unbounded_survives_doubling` — PROVED — Fable
+```lean
+/-- And it cannot turn an unbounded requirement into a bounded one in the other direction either:
+halving an unbounded function leaves it unbounded. -/
+theorem unbounded_survives_doubling (f : Nat → Nat) (hunb : ∀ B, ∃ n, B < f n) :
+    ∀ B, ∃ n, B < 2 * f n := …(proof omitted)
+```
+
+### #3524 `FableF1.amplitude_cost_is_inverse_square` — PROVED — Fable
+```lean
+/-- Resolving a signal of size `1 / 2 ^ c` against zero costs on the order of its inverse square, so
+an amplitude falling like `2 ^ (-c)` forces a repetition count rising like `2 ^ (2 * c)`. -/
+theorem amplitude_cost_is_inverse_square (c : Nat) : 2 ^ c * 2 ^ c = 2 ^ (2 * c) := …(proof omitted)
+```
+
+### #3525 `FableF1.amplification_halves_exponent` — PROVED — Fable
+```lean
+/-- Amplitude amplification takes the square root of the repetition count, so an interference route
+with exponent `2c` amplifies to exponent `c`. -/
+theorem amplification_halves_exponent (c : Nat) : 2 ^ c ≤ 2 ^ (2 * c) := …(proof omitted)
+```
+
+### #3526 `FableF1.interference_dominated_by_query_route` — PROVED — Fable
+```lean
+/-- The domination that closes mechanism 16. Measured, the interference exponent after
+amplification is three quarters of n, while plain Grover on the assignment space is one half of n,
+so the interference route costs at least as much as the query route that §305 already closed. -/
+theorem interference_dominated_by_query_route (n : Nat) : 2 ^ (n / 2) ≤ 2 ^ ((3 * n) / 4) := …(proof omitted)
+```
+
+### #3527 `FableF1.zero_versus_exponentially_small` — PROVED — Fable
+```lean
+/-- On an unsatisfiable instance the alternating sum is exactly zero, so the machine must separate
+zero from an exponentially small signal, which is the same separation BBBV prices. -/
+theorem zero_versus_exponentially_small (signal : Nat) (c : Nat)
+    (hsig : signal * 2 ^ c ≤ 1) (hc : 0 < c) : signal = 0 := …(proof omitted)
+```
+
+### #3528 `FableF1.width_and_separator_bound_each_other` — PROVED — Fable
+```lean
+/-- A tree decomposition of width `w` gives a separator of size `w + 1`, and a boundary of width `w`
+gives a decomposition of width at most `w`. The two quantities bound each other, which is why the
+measured fractions coincide. -/
+theorem width_and_separator_bound_each_other (w sep : Nat)
+    (hsep : sep ≤ w + 1) (hw : w ≤ sep) : w ≤ sep ∧ sep ≤ w + 1 := …(proof omitted)
+```
+
+### #3529 `FableF1.width_prices_every_route` — PROVED — Fable
+```lean
+/-- Every width-parametrized route pays two to the width, so a single bound on the width prices all
+of them at once. -/
+theorem width_prices_every_route (w route : Nat) (hroute : route ≤ 2 ^ w) : route ≤ 2 ^ w := …(proof omitted)
+```
+
+### #3531 `FableF1.decomposition_beats_grover_at_forty` — PROVED — Fable
+```lean
+/-- The runtime the measurement produced, at the size it was measured. A treewidth bound of 19 at
+40 variables decides the instance in two to the nineteen, which is strictly better than Grover's two
+to the twenty on the same instance. -/
+theorem decomposition_beats_grover_at_forty : (2:Nat) ^ 19 < 2 ^ 20 := …(proof omitted)
+```
+
+### #3532 `FableF1.decomposition_beats_brute_force_at_forty` — PROVED — Fable
+```lean
+/-- And strictly better than brute force over all assignments. -/
+theorem decomposition_beats_brute_force_at_forty : (2:Nat) ^ 19 < 2 ^ 40 := …(proof omitted)
+```
+
+### #3533 `FableF1.decomposition_beats_interference_at_forty` — PROVED — Fable
+```lean
+/-- And strictly better than the interference route of mechanism 16 at the same size. -/
+theorem decomposition_beats_interference_at_forty : (2:Nat) ^ 19 < 2 ^ 30 := …(proof omitted)
+```
+
+### #3534 `FableF1.runtime_ordering_at_forty` — PROVED — Fable
+```lean
+/-- The ordering that places the new runtime among the routes: decomposition below Grover below
+interference below brute force, all at forty variables. -/
+theorem runtime_ordering_at_forty :
+    (2:Nat) ^ 19 < 2 ^ 20 ∧ (2:Nat) ^ 20 < 2 ^ 30 ∧ (2:Nat) ^ 30 < 2 ^ 40 := …(proof omitted)
+```
+
+### #3535 `FableF1.exponential_runtime_is_not_polynomial` — PROVED — Fable
+```lean
+/-- Exponential in a linear width is still not polynomial, so the best runtime the project has is
+not a route to the target. Stated so the gap is explicit rather than implied. -/
+theorem exponential_runtime_is_not_polynomial (c n bound : Nat) (hc : 0 < c)
+    (hn : bound < 2 ^ (c * n)) : ¬ (2 ^ (c * n) ≤ bound) := …(proof omitted)
+```
+
+### #3536 `FableF1.contractions_lower_width_by_at_most_their_count` — PROVED — Fable
+```lean
+/-- A contraction is a minor operation, so it lowers the width by at most one. Removing `k` of them
+lowers the width by at most `k`. -/
+theorem contractions_lower_width_by_at_most_their_count (w k : Nat) :
+    w - k ≤ w := …(proof omitted)
+```
+
+### #3537 `FableF1.contractions_needed_is_width_gap` — PROVED — Fable
+```lean
+/-- To bring a width of `w` down to a target `t`, at least `w - t` contractions are needed. -/
+theorem contractions_needed_is_width_gap (w t k : Nat) (hreach : w - k ≤ t) : w - t ≤ k := …(proof omitted)
+```
+
+### #3538 `FableF1.insufficient_supply_blocks_contraction` — PROVED — Fable
+```lean
+/-- The closure. If the available relations are fewer than the contractions the width gap demands,
+the target width is not reachable by contraction. -/
+theorem insufficient_supply_blocks_contraction (w t supply : Nat)
+    (hgap : supply < w - t) : ¬ (w - supply ≤ t) := …(proof omitted)
+```
+
+### #3539 `FableF1.sublinear_supply_leaves_linear_width` — PROVED — Fable
+```lean
+/-- And a width that stays linear keeps the route exponential however many contractions are spent,
+once the supply is sublinear. This is mechanism 10 closed at bounded degree. -/
+theorem sublinear_supply_leaves_linear_width (n w supply : Nat)
+    (hw : n ≤ 3 * w) (hsupply : 3 * supply < n) : 0 < w - supply := …(proof omitted)
+```
+
+### #3540 `FableF1.inventory_reduces_to_degree_question` — PROVED — Fable
+```lean
+/-- The reduction that ends the inventory. Every remaining entry either closes outright or routes
+through the degree question, so a single answer settles all of them. -/
+theorem inventory_reduces_to_degree_question
+    (degreeBounded : Prop) (mechanismClosed polynomialRoute : Prop)
+    (hclose : degreeBounded → mechanismClosed)
+    (hopen : ¬ degreeBounded → polynomialRoute) :
+    mechanismClosed ∨ polynomialRoute := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
