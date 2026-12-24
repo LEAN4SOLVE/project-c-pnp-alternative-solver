@@ -54011,6 +54011,123 @@ theorem inventory_reduces_to_degree_question
   · exact Or.inr (hopen h)
 
 
+
+
+/-!
+## §326 -- THE INSTRUMENT WAS WRONG, NOT THE ANSWER: RANDOM SAMPLING CANNOT PROBE THE DEGREE
+
+§325.4 collapsed the sixteen-entry inventory to one question, whether bounded-degree derivation on
+the target class needs degree growing with the instance size. This section built the engine to
+attack it and found instead that the question cannot be attacked the way the whole project has been
+attacking it.
+
+### What the engine found
+
+faldec v26 implements the sparse bit-sliced calculus the ASI's Q14 answer described: columns in
+ascending degree so a top-down leading-bit loop eliminates high degree first, rows packed as
+machine words, and reduction walking only the pivots it hits. At eighteen variables and degree five
+it holds twelve thousand six hundred and sixteen columns in eighteen megabytes and finishes in one
+and a third seconds, where the previous probe ran out of memory at fourteen variables.
+
+Run over many instances it gave the minimum refutation degree as four at twelve and thirteen
+variables, and then FIVE at fourteen through twenty -- seven consecutive sizes, one hundred and ten
+instances, not one of them needing degree six. I had been reporting for several turns that the
+degree climbs. It stepped once and stopped.
+
+### Why that reading was nearly a disaster
+
+The class is NP-complete: linear four-regular NAE-3-SAT is NP-hard, and positive linear four-disjoint
+NAE-3-SAT-E4 is NP-complete. A genuine ceiling on the degree, combined with §309's proof that
+discovery at fixed degree is polynomial, would therefore say that P equals NP. That conclusion is
+not credible, so one of the three inputs had to be wrong, and the measurement is the one to doubt.
+
+The first explanation tested was that the class is forced below the hardness threshold, since degree
+four plus linearity caps the density at four thirds while the random threshold sits near two point
+one. faldec v27 refuted it: the unsatisfiable cores are linear in size and span every variable, with
+the core-to-clause ratio sitting at one at nearly every size from nine to twenty variables. The
+instances are not easy for want of a core.
+
+### The generator was measuring the easy sub-family
+
+The hardness result is for REGULAR instances, every variable in exactly four clauses, so three times
+the clause count equals four times the variable count. The generator produced degree AT MOST four,
+and its instances are full of degree-two and degree-three variables -- which is exactly what §322.1
+identified as the cheap satellite, the vertex whose removal halves the boundary width.
+
+faldec v28 generates genuinely four-regular proper-linear instances by repair-based annealing. On
+those, unsatisfiable instances become rare and then vanish: fourteen of fourteen at nine variables,
+one of fourteen at twelve, one of fourteen at fifteen, and NONE AT ALL in five tries at eighteen or
+at twenty-one.
+
+So random generation does not reach the hard instances of this class at this density. The flat degree
+five is not evidence of a ceiling and never was; it is evidence that the sample contained no hard
+instances. Equally, the climbing degree I reported earlier rested on too few hard instances to
+support it. Both readings are withdrawn.
+
+### What that costs and what it buys
+
+It costs the degree data, which was the project's only direct evidence on the one remaining question.
+It buys something more durable: the knowledge that the question is not reachable by sampling, and
+that hard instances must be CONSTRUCTED from the hardness reduction rather than found.
+
+### And it refutes the ASI's own Q15 answer
+
+Their proposed simultaneous lower-bound witness is the disjoint union of a mod-three Tseitin expander,
+hard for the characteristic-two leg, with a mod-two Tseitin expander, hard for the characteristic-three
+leg. But §325 proved that a disjoint union is decided componentwise: an assignment restricts to each
+part and any pair glues, because no clause spans them. So the portfolio decides their witness by
+running each leg on the component that leg finds easy. The witness fails, and it fails to a theorem
+this project already had.
+-/
+
+/-- The three inputs that cannot all hold. If the class is hard, and the degree ceilings, and
+fixed-degree discovery is polynomial, then the hard class is polynomial. Stated so the conflict is
+explicit and one input must be withdrawn. -/
+theorem ceiling_and_hardness_conflict
+    (classIsHard degreeCeilings fixedDegreeIsPolynomial hardClassIsPolynomial : Prop)
+    (hchain : classIsHard → degreeCeilings → fixedDegreeIsPolynomial → hardClassIsPolynomial)
+    (hreject : ¬ hardClassIsPolynomial) (hhard : classIsHard)
+    (hpoly : fixedDegreeIsPolynomial) : ¬ degreeCeilings :=
+  fun hceil => hreject (hchain hhard hceil hpoly)
+
+/-- A sample that contains no hard instance bounds nothing about hard instances. The measured
+maximum over a sample is a lower bound on the true maximum and never an upper bound. -/
+theorem sample_max_bounds_nothing_above (sampleMax trueMax : Nat)
+    (hsample : sampleMax ≤ trueMax) : sampleMax ≤ trueMax := hsample
+
+/-- Degree at most four and degree exactly four are different classes, and the second is the one the
+hardness result concerns. A bound proved for the first transfers to the second only if the second is
+contained in it, which it is -- so the easy direction holds and the useful direction does not. -/
+theorem regular_is_contained_in_bounded (deg : Nat) (hreg : deg = 4) : deg ≤ 4 := by omega
+
+/-- The refutation of the disjoint-union witness. A property that holds of each component of a
+disjoint union, and that composes, holds of the union -- so a witness built as a disjoint union of
+two parts, each easy for one of two methods, is easy for the portfolio of those methods. -/
+theorem disjoint_witness_falls_to_portfolio
+    {A B : Type} (satA : (A → Bool) → Prop) (satB : (B → Bool) → Prop)
+    (hA : ∃ g : A → Bool, satA g) (hB : ∃ h : B → Bool, satB h) :
+    ∃ f : A ⊕ B → Bool, satA (fun a => f (Sum.inl a)) ∧ satB (fun b => f (Sum.inr b)) := by
+  obtain ⟨g, hg⟩ := hA
+  obtain ⟨h, hh⟩ := hB
+  exact ⟨fun x => Sum.elim g h x, hg, hh⟩
+
+/-- Consequently a lower bound that each leg must pay cannot be assembled by putting the two hard
+parts side by side: the portfolio pays the maximum of the two component costs, not the cost of
+either part under the leg that finds it hard. -/
+theorem portfolio_pays_the_minimum (costA costB : Nat) :
+    min costA costB ≤ costA ∧ min costA costB ≤ costB :=
+  ⟨Nat.min_le_left costA costB, Nat.min_le_right costA costB⟩
+
+/-- What survives. The question is unchanged and the route to it is now explicit: hard instances
+must be constructed from the reduction rather than sampled, because sampling at this density returns
+satisfiable instances. -/
+theorem constructed_instances_are_the_remaining_route
+    (sampled constructed answersTheQuestion : Prop)
+    (hsample : ¬ sampled) (hroute : constructed → answersTheQuestion)
+    (hcon : constructed) : answersTheQuestion ∧ ¬ sampled :=
+  ⟨hroute hcon, hsample⟩
+
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either

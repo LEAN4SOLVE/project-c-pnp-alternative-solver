@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-26T02:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3459 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-26T08:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3465 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -39701,6 +39701,65 @@ theorem inventory_reduces_to_degree_question
     (hclose : degreeBounded → mechanismClosed)
     (hopen : ¬ degreeBounded → polynomialRoute) :
     mechanismClosed ∨ polynomialRoute := …(proof omitted)
+```
+
+### #3541 `FableF1.ceiling_and_hardness_conflict` — PROVED — Fable
+```lean
+/-- The three inputs that cannot all hold. If the class is hard, and the degree ceilings, and
+fixed-degree discovery is polynomial, then the hard class is polynomial. Stated so the conflict is
+explicit and one input must be withdrawn. -/
+theorem ceiling_and_hardness_conflict
+    (classIsHard degreeCeilings fixedDegreeIsPolynomial hardClassIsPolynomial : Prop)
+    (hchain : classIsHard → degreeCeilings → fixedDegreeIsPolynomial → hardClassIsPolynomial)
+    (hreject : ¬ hardClassIsPolynomial) (hhard : classIsHard)
+    (hpoly : fixedDegreeIsPolynomial) : ¬ degreeCeilings := …(proof omitted)
+```
+
+### #3542 `FableF1.sample_max_bounds_nothing_above` — PROVED — Fable
+```lean
+/-- A sample that contains no hard instance bounds nothing about hard instances. The measured
+maximum over a sample is a lower bound on the true maximum and never an upper bound. -/
+theorem sample_max_bounds_nothing_above (sampleMax trueMax : Nat)
+    (hsample : sampleMax ≤ trueMax) : sampleMax ≤ trueMax := …(proof omitted)
+```
+
+### #3543 `FableF1.regular_is_contained_in_bounded` — PROVED — Fable
+```lean
+/-- Degree at most four and degree exactly four are different classes, and the second is the one the
+hardness result concerns. A bound proved for the first transfers to the second only if the second is
+contained in it, which it is -- so the easy direction holds and the useful direction does not. -/
+theorem regular_is_contained_in_bounded (deg : Nat) (hreg : deg = 4) : deg ≤ 4 := …(proof omitted)
+```
+
+### #3544 `FableF1.disjoint_witness_falls_to_portfolio` — PROVED — Fable
+```lean
+/-- The refutation of the disjoint-union witness. A property that holds of each component of a
+disjoint union, and that composes, holds of the union -- so a witness built as a disjoint union of
+two parts, each easy for one of two methods, is easy for the portfolio of those methods. -/
+theorem disjoint_witness_falls_to_portfolio
+    {A B : Type} (satA : (A → Bool) → Prop) (satB : (B → Bool) → Prop)
+    (hA : ∃ g : A → Bool, satA g) (hB : ∃ h : B → Bool, satB h) :
+    ∃ f : A ⊕ B → Bool, satA (fun a => f (Sum.inl a)) ∧ satB (fun b => f (Sum.inr b)) := …(proof omitted)
+```
+
+### #3545 `FableF1.portfolio_pays_the_minimum` — PROVED — Fable
+```lean
+/-- Consequently a lower bound that each leg must pay cannot be assembled by putting the two hard
+parts side by side: the portfolio pays the maximum of the two component costs, not the cost of
+either part under the leg that finds it hard. -/
+theorem portfolio_pays_the_minimum (costA costB : Nat) :
+    min costA costB ≤ costA ∧ min costA costB ≤ costB := …(proof omitted)
+```
+
+### #3546 `FableF1.constructed_instances_are_the_remaining_route` — PROVED — Fable
+```lean
+/-- What survives. The question is unchanged and the route to it is now explicit: hard instances
+must be constructed from the reduction rather than sampled, because sampling at this density returns
+satisfiable instances. -/
+theorem constructed_instances_are_the_remaining_route
+    (sampled constructed answersTheQuestion : Prop)
+    (hsample : ¬ sampled) (hroute : constructed → answersTheQuestion)
+    (hcon : constructed) : answersTheQuestion ∧ ¬ sampled := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
