@@ -3432,3 +3432,15 @@ id	name	author	first_seen_utc
 3481	FableF1.spectral_firing_iff	Fable	2026-12-25T10:00:00Z
 3482	FableF1.deg4_firing_requires_lmin_above_minus_eight_thirds	Fable	2026-12-25T10:00:00Z
 3483	FableF1.lmin_below_threshold_excludes_real_leg	Fable	2026-12-25T10:00:00Z
+3484	FableF1.soundness_independent_of_characteristic	Fable	2026-12-25T14:00:00Z
+3485	FableF1.conflict_implies_unsat	Fable	2026-12-25T14:00:00Z
+3486	FableF1.no_conflict_on_satisfiable	Fable	2026-12-25T14:00:00Z
+3487	FableF1.exchange_gain_is_contraction_only	Fable	2026-12-25T14:00:00Z
+3488	FableF1.closure_union_comm	Fable	2026-12-25T14:00:00Z
+3489	FableF1.closure_mono_of_subset	Fable	2026-12-25T14:00:00Z
+3490	FableF1.policy_irrelevant_at_fixed_point	Fable	2026-12-25T14:00:00Z
+3491	FableF1.full_width_forces_exponential_interface	Fable	2026-12-25T14:00:00Z
+3492	FableF1.progress_pays_exponential_interface	Fable	2026-12-25T14:00:00Z
+3493	FableF1.cheap_width_needs_linear_rounds	Fable	2026-12-25T14:00:00Z
+3494	FableF1.unbalanced_route_dichotomy	Fable	2026-12-25T14:00:00Z
+3495	FableF1.no_shape_escapes_both_horns	Fable	2026-12-25T14:00:00Z
