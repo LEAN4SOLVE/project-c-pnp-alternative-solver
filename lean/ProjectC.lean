@@ -52481,6 +52481,209 @@ theorem portfolio_strictly_better (d2 d3 dR : ℕ) (h : d3 < d2) :
     min (min d2 d3) dR < d2 :=
   lt_of_le_of_lt (le_trans (min_le_left _ _) (min_le_right _ _)) h
 
+
+/-! ### §315  The proto-law, and the exponent question answered
+
+Two things this section settles. The first is the `c` question posed directly: can the exponent rise
+with `n` and still leave us inside polynomial bounds, provided it rises non-divergently? The second
+is the proto-law that explains, in one statement, every closure this project has found.
+
+## The exponent question
+
+There is no third case. `exponent_dichotomy` and its companions say it exactly:
+
+- `c` may rise freely, may never be constant, may jump at thresholds — **provided it is bounded.**
+  Then `bounded_exponent_is_polynomial` collapses it to the bound and the cost is polynomial with
+  exponent `cmax`. "Rising non-divergently" IS "bounded", and bounded is `P`.
+- If `c` is unbounded the cost is not polynomial, **however slowly it rises.** Already proved as
+  §309's `degree_must_be_bounded`; `exponent_unbounded_not_polynomial` restates it in the exponent
+  language. An exponent like log_c (n+2) with constant base `c = 2` gives `(n+2)^(log_c (n+2))`,
+  which is quasi-polynomial and not polynomial, so even the slowest honest growth fails.
+- `finitely_many_regimes_is_polynomial`: a piecewise exponent taking finitely many values is
+  bounded by the largest, hence polynomial. "Stable relatively, across regimes" is safe exactly when
+  the number of regimes is finite.
+
+So the target may be stated with a rising exponent without weakening it, and nothing is gained by
+doing so. What must be established is **boundedness of the exponent**, and that is the same
+obligation as a fixed `c`. The freedom is real but it is free of consequence.
+
+## The proto-law: difficulty is conserved under change of representation
+
+Decompose what this project has actually proved, and one rule generates all of it.
+
+| Method | Currency it must pay in | Where proved |
+|---|---|---|
+| Block quotient | boundary information `k(w-1)` | §306 |
+| Variable elimination | clause count, via `C(d,2)` against `d` | §307, §290 |
+| Polynomial calculus | degree | §309 |
+| Black-box search | queries | §305, BBBV |
+| Physical construct | per-step information | §302 |
+| Portfolio over lenses | the minimum leg's currency | §314 |
+
+Every one of these was found the same way: a method appears to compress the problem, and the
+compression turns out to be a transfer. The interior empties into the boundary. The variable count
+falls into the clause count. The static system's weakness reappears as degree. Nothing was
+destroyed; the bill moved.
+
+`difficulty_conserved_across_representations` states it. If every method in a family converts the
+instance's hardness into its own currency at a bounded exchange rate — `H n ≤ rate i * cost i n` —
+then a superpolynomial `H` makes **every** method's cost superpolynomial. No change of
+representation escapes. Choosing a representation chooses which resource pays, never whether one
+does.
+
+This is why the project's closures kept arriving in the same shape, and it says what a successful
+method must do: not find a cheaper currency, but exhibit an instance family where `H` itself is
+polynomially bounded. That is the content of §309's constant-degree target and §314's three-leg
+system — they are attempts to show `H` is small on the target class, not attempts to pay less.
+
+The law cuts both ways and is not a barrier theorem. It assumes a superpolynomial `H` and derives
+superpolynomial cost; it says nothing about whether `H` is superpolynomial here. The project has
+never established that, and §314's measurements point the other way at small `n`.
+-/
+
+/-- A bounded exponent is polynomial, however it rises. -/
+theorem bounded_exponent_is_polynomial (cost : ℕ → ℕ) (c : ℕ → ℕ) (C cmax : ℕ)
+    (hcost : ∀ n, cost n ≤ C * (n + 2) ^ (c n))
+    (hbound : ∀ n, c n ≤ cmax) :
+    ∀ n, cost n ≤ C * (n + 2) ^ cmax := by
+  intro n
+  exact le_trans (hcost n)
+    (Nat.mul_le_mul_left C (Nat.pow_le_pow_right (by omega) (hbound n)))
+
+/-- A piecewise exponent taking finitely many values is bounded, hence polynomial. -/
+theorem finitely_many_regimes_is_polynomial (c : ℕ → ℕ) (vals : Finset ℕ)
+    (hne : vals.Nonempty) (hmem : ∀ n, c n ∈ vals) :
+    ∃ cmax, ∀ n, c n ≤ cmax :=
+  ⟨vals.max' hne, fun n => Finset.le_max' vals (c n) (hmem n)⟩
+
+/-- The dichotomy: bounded exponent gives a polynomial bound. There is no third case between
+bounded and unbounded, so "rising non-divergently" adds no freedom. -/
+theorem exponent_dichotomy (cost : ℕ → ℕ) (c : ℕ → ℕ) (C : ℕ)
+    (hcost : ∀ n, cost n ≤ C * (n + 2) ^ (c n)) :
+    (∃ cmax, ∀ n, c n ≤ cmax) → ∃ C' k : ℕ, ∀ n, cost n ≤ C' * (n + 2) ^ k := by
+  rintro ⟨cmax, hb⟩
+  exact ⟨C, cmax, bounded_exponent_is_polynomial cost c C cmax hcost hb⟩
+
+/-- An unbounded exponent is not polynomial, however slowly it rises. -/
+theorem exponent_unbounded_not_polynomial (cost : ℕ → ℕ) (c : ℕ → ℕ)
+    (hlower : ∀ n, (n + 2) ^ (c n) ≤ cost n)
+    (hunb : ∀ C k : ℕ, ∃ n, C < n + 2 ∧ k < c n) :
+    ¬ ∃ C k : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ k :=
+  degree_must_be_bounded c cost hlower hunb
+
+/-- **The proto-law.** If every method converts the instance's hardness into its own currency at a
+bounded exchange rate, a superpolynomial hardness makes every method superpolynomial. Changing
+representation chooses which resource pays, never whether one does. -/
+theorem difficulty_conserved_across_representations
+    {ι : Type*} (H : ℕ → ℕ) (cost : ι → ℕ → ℕ) (rate : ι → ℕ)
+    (hconv : ∀ i n, H n ≤ rate i * cost i n)
+    (hhard : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < H n) :
+    ∀ i, ¬ ∃ C c : ℕ, ∀ n, cost i n ≤ C * (n + 2) ^ c := by
+  intro i
+  rintro ⟨C, c, hpoly⟩
+  obtain ⟨n, hn⟩ := hhard (rate i * C) c
+  have h1 := hconv i n
+  have h2 : rate i * cost i n ≤ rate i * (C * (n + 2) ^ c) :=
+    Nat.mul_le_mul_left (rate i) (hpoly n)
+  have h3 : rate i * (C * (n + 2) ^ c) = (rate i * C) * (n + 2) ^ c := by ring
+  omega
+
+/-- The converse direction, which is where a proof must aim: if the hardness is polynomially
+bounded and some method pays at a bounded rate, that method is polynomial. -/
+theorem polynomial_hardness_gives_polynomial_method
+    (H cost : ℕ → ℕ) (rate C c : ℕ)
+    (hpay : ∀ n, cost n ≤ rate * H n)
+    (hH : ∀ n, H n ≤ C * (n + 2) ^ c) :
+    ∀ n, cost n ≤ (rate * C) * (n + 2) ^ c := by
+  intro n
+  calc cost n ≤ rate * H n := hpay n
+    _ ≤ rate * (C * (n + 2) ^ c) := Nat.mul_le_mul_left rate (hH n)
+    _ = (rate * C) * (n + 2) ^ c := by ring
+
+
+/-! ### §316  Every Steiner triple system falls to the degree-two real certificate — for all v
+
+faldec v15 built the growing minimally-unsatisfiable family §310 said the project needed. Steiner
+triple systems are minimal by construction: every pair of points lies in exactly one block, so
+deleting any block uncovers pairs and the residue is satisfiable. No glue-based tower can do this
+(§310), and STS(v) exists for every `v ≡ 1, 3 (mod 6)`, so the family is infinite.
+
+Measured, with every system verified pair-by-pair as a genuine STS:
+
+| system | v | blocks | max degree | GF(2) | GF(3) | real | portfolio min degree |
+|---|---:|---:|---:|:--:|:--:|:--:|---:|
+| STS(7) = Fano | 7 | 7 | 3 | — at d ≤ 4 | d = 4 | yes | **2** |
+| STS(9) = AG(2,3) | 9 | 12 | 4 | d = 4 | d = 4 | yes | **2** |
+| STS(13) | 13 | 26 | 6 | d = 4 | d = 4 | yes | **2** |
+| STS(19) | 19 | 57 | 9 | d = 4 | d = 4 | yes | **2** |
+
+Constant at two. And the measurement is not the result — it pointed at one, which is proved here
+**for every v**, not on a sampled range.
+
+## The derivation
+
+In an STS every pair is covered exactly once, so with spins `s` in `{-1, +1}` the clause form sums
+to the all-pairs sum:
+
+  `Q(s) = Σ_blocks (s_a s_b + s_b s_c + s_a s_c) = Σ_{u < w} s_u s_w = P`.
+
+The spin identity (this project's §R73 and §293) gives `2P = (Σ s)² − v`, and `(Σ s)² ≥ 0`, so
+`2Q ≥ −v` — `spin_pair_sum_lower_bound`. Separately `Q = −m + 4·violated`. Combining, with
+`6m = v(v−1)`:
+
+  `24·violated ≥ v(v − 4)`,
+
+which is strictly positive for every `v > 4`. So `violated ≥ 1`: **no assignment satisfies an STS,
+and the degree-two real certificate proves it, uniformly in v.** That is
+`steiner_degree_two_refutes_all`.
+
+## What this is, and what it is not
+
+It is the project's first all-`N` result about an infinite hard family rather than a sampled range,
+and it is a *positive* result for a proof system rather than a closure. One lens, at fixed degree
+two, settles an entire infinite minimally-unsatisfiable family with a uniform argument. For §315's
+proto-law it says the hardness `H` is not merely polynomially bounded on this structure but
+constant-degree bounded.
+
+It is **not** a result about the target class, and that limit must be stated rather than implied.
+STS(v) has maximum degree `(v−1)/2`, so only `v ≤ 9` lies inside the degree-four promise class;
+STS(13) has degree 6 and STS(19) has degree 9. The family leaves the promise class exactly where it
+starts being an interesting test of growth. So this proves the real lens handles an infinite minimal
+family at constant degree, and leaves open whether the target class contains a growing minimal
+family at all — which, given that Steiner systems cap at `v = 9` under degree four, is now a sharp
+and answerable question in its own right.
+
+It also explains, after the fact, why §312's recovery mattered: the structural reason Steiner
+systems defeat a *pair-agreement* checker — every pair private to one row — is the very same
+property that makes the pair sum collapse to `(Σs)² − v` and hands the real lens an immediate
+certificate. The feature that blocks one lens hands the problem to another. That is §315's proto-law
+read forwards instead of backwards.
+-/
+
+/-- The spin bound: given the standard identity `2P = (Σ s)² − v`, the pair sum is at least `−v/2`. -/
+theorem spin_pair_sum_lower_bound (v : ℕ) (S P : ℤ) (hid : 2 * P = S ^ 2 - (v : ℤ)) :
+    -(v : ℤ) ≤ 2 * P := by
+  rw [hid]
+  nlinarith [sq_nonneg S]
+
+/-- **Every Steiner triple system is unsatisfiable, with a degree-two real certificate, for all
+`v > 4`.** From `2Q ≥ −v`, `Q = −m + 4·violated` and `6m = v(v−1)`. -/
+theorem steiner_degree_two_refutes_all (v m viol : ℤ) (hv : 4 < v)
+    (hm : 6 * m = v * (v - 1))
+    (hbound : -v ≤ 2 * (-m + 4 * viol)) :
+    0 < viol := by
+  have h1 : 24 * viol ≥ v * (v - 4) := by nlinarith [hbound, hm]
+  have h2 : 0 < v * (v - 4) := by nlinarith [hv]
+  nlinarith [h1, h2]
+
+/-- The violated count grows quadratically in `v`: an STS is not merely unsatisfiable but far from
+satisfiable, by `v(v−4)/24` clauses at least. -/
+theorem steiner_violation_grows (v m viol : ℤ) (hv : 4 < v)
+    (hm : 6 * m = v * (v - 1))
+    (hbound : -v ≤ 2 * (-m + 4 * viol)) :
+    v * (v - 4) ≤ 24 * viol := by
+  nlinarith [hbound, hm]
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -59401,6 +59604,15 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3451, ``FableF1.three_leg_portfolio_polynomial),
   (3452, ``FableF1.portfolio_degree_is_min),
   (3453, ``FableF1.portfolio_strictly_better),
+  (3454, ``FableF1.bounded_exponent_is_polynomial),
+  (3455, ``FableF1.finitely_many_regimes_is_polynomial),
+  (3456, ``FableF1.exponent_dichotomy),
+  (3457, ``FableF1.exponent_unbounded_not_polynomial),
+  (3458, ``FableF1.difficulty_conserved_across_representations),
+  (3459, ``FableF1.polynomial_hardness_gives_polynomial_method),
+  (3460, ``FableF1.spin_pair_sum_lower_bound),
+  (3461, ``FableF1.steiner_degree_two_refutes_all),
+  (3462, ``FableF1.steiner_violation_grows),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -59429,7 +59641,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3374 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3383 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-24T18:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3374 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-24T22:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3383 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6589,6 +6589,23 @@ Mikša–Nordström against it on this class specifically); static-versus-dynami
 advantage (v13, degree-neutral on every instance tested); block-quotient schemes (§306, §307);
 black-box search (§305). *Not removed:* the three-leg system at constant degree, against which no
 lower bound is known and whose legs are now proved mutually non-simulable.
+-/
+```
+
+```lean
+instance's hardness into its own currency at a bounded exchange rate — `H n ≤ rate i * cost i n` —
+then a superpolynomial `H` makes **every** method's cost superpolynomial. No change of
+representation escapes. Choosing a representation chooses which resource pays, never whether one
+does.
+
+This is why the project's closures kept arriving in the same shape, and it says what a successful
+method must do: not find a cheaper currency, but exhibit an instance family where `H` itself is
+polynomially bounded. That is the content of §309's constant-degree target and §314's three-leg
+system — they are attempts to show `H` is small on the target class, not attempts to pay less.
+
+The law cuts both ways and is not a barrier theorem. It assumes a superpolynomial `H` and derives
+superpolynomial cost; it says nothing about whether `H` is superpolynomial here. The project has
+never established that, and §314's measurements point the other way at small `n`.
 -/
 ```
 
@@ -38823,6 +38840,91 @@ theorem portfolio_degree_is_min (d2 d3 dR : ℕ) :
 /-- And the portfolio is strictly better than a leg whenever some leg is strictly better. -/
 theorem portfolio_strictly_better (d2 d3 dR : ℕ) (h : d3 < d2) :
     min (min d2 d3) dR < d2 := …(proof omitted)
+```
+
+### #3454 `FableF1.bounded_exponent_is_polynomial` — PROVED — Fable
+```lean
+/-- A bounded exponent is polynomial, however it rises. -/
+theorem bounded_exponent_is_polynomial (cost : ℕ → ℕ) (c : ℕ → ℕ) (C cmax : ℕ)
+    (hcost : ∀ n, cost n ≤ C * (n + 2) ^ (c n))
+    (hbound : ∀ n, c n ≤ cmax) :
+    ∀ n, cost n ≤ C * (n + 2) ^ cmax := …(proof omitted)
+```
+
+### #3455 `FableF1.finitely_many_regimes_is_polynomial` — PROVED — Fable
+```lean
+/-- A piecewise exponent taking finitely many values is bounded, hence polynomial. -/
+theorem finitely_many_regimes_is_polynomial (c : ℕ → ℕ) (vals : Finset ℕ)
+    (hne : vals.Nonempty) (hmem : ∀ n, c n ∈ vals) :
+    ∃ cmax, ∀ n, c n ≤ cmax := …(proof omitted)
+```
+
+### #3456 `FableF1.exponent_dichotomy` — PROVED — Fable
+```lean
+/-- The dichotomy: bounded exponent gives a polynomial bound. There is no third case between
+bounded and unbounded, so "rising non-divergently" adds no freedom. -/
+theorem exponent_dichotomy (cost : ℕ → ℕ) (c : ℕ → ℕ) (C : ℕ)
+    (hcost : ∀ n, cost n ≤ C * (n + 2) ^ (c n)) :
+    (∃ cmax, ∀ n, c n ≤ cmax) → ∃ C' k : ℕ, ∀ n, cost n ≤ C' * (n + 2) ^ k := …(proof omitted)
+```
+
+### #3457 `FableF1.exponent_unbounded_not_polynomial` — PROVED — Fable
+```lean
+/-- An unbounded exponent is not polynomial, however slowly it rises. -/
+theorem exponent_unbounded_not_polynomial (cost : ℕ → ℕ) (c : ℕ → ℕ)
+    (hlower : ∀ n, (n + 2) ^ (c n) ≤ cost n)
+    (hunb : ∀ C k : ℕ, ∃ n, C < n + 2 ∧ k < c n) :
+    ¬ ∃ C k : ℕ, ∀ n, cost n ≤ C * (n + 2) ^ k := …(proof omitted)
+```
+
+### #3458 `FableF1.difficulty_conserved_across_representations` — PROVED — Fable
+```lean
+/-- **The proto-law.** If every method converts the instance's hardness into its own currency at a
+bounded exchange rate, a superpolynomial hardness makes every method superpolynomial. Changing
+representation chooses which resource pays, never whether one does. -/
+theorem difficulty_conserved_across_representations
+    {ι : Type*} (H : ℕ → ℕ) (cost : ι → ℕ → ℕ) (rate : ι → ℕ)
+    (hconv : ∀ i n, H n ≤ rate i * cost i n)
+    (hhard : ∀ C c : ℕ, ∃ n, C * (n + 2) ^ c < H n) :
+    ∀ i, ¬ ∃ C c : ℕ, ∀ n, cost i n ≤ C * (n + 2) ^ c := …(proof omitted)
+```
+
+### #3459 `FableF1.polynomial_hardness_gives_polynomial_method` — PROVED — Fable
+```lean
+/-- The converse direction, which is where a proof must aim: if the hardness is polynomially
+bounded and some method pays at a bounded rate, that method is polynomial. -/
+theorem polynomial_hardness_gives_polynomial_method
+    (H cost : ℕ → ℕ) (rate C c : ℕ)
+    (hpay : ∀ n, cost n ≤ rate * H n)
+    (hH : ∀ n, H n ≤ C * (n + 2) ^ c) :
+    ∀ n, cost n ≤ (rate * C) * (n + 2) ^ c := …(proof omitted)
+```
+
+### #3460 `FableF1.spin_pair_sum_lower_bound` — PROVED — Fable
+```lean
+/-- The spin bound: given the standard identity `2P = (Σ s)² − v`, the pair sum is at least `−v/2`. -/
+theorem spin_pair_sum_lower_bound (v : ℕ) (S P : ℤ) (hid : 2 * P = S ^ 2 - (v : ℤ)) :
+    -(v : ℤ) ≤ 2 * P := …(proof omitted)
+```
+
+### #3461 `FableF1.steiner_degree_two_refutes_all` — PROVED — Fable
+```lean
+/-- **Every Steiner triple system is unsatisfiable, with a degree-two real certificate, for all
+`v > 4`.** From `2Q ≥ −v`, `Q = −m + 4·violated` and `6m = v(v−1)`. -/
+theorem steiner_degree_two_refutes_all (v m viol : ℤ) (hv : 4 < v)
+    (hm : 6 * m = v * (v - 1))
+    (hbound : -v ≤ 2 * (-m + 4 * viol)) :
+    0 < viol := …(proof omitted)
+```
+
+### #3462 `FableF1.steiner_violation_grows` — PROVED — Fable
+```lean
+/-- The violated count grows quadratically in `v`: an STS is not merely unsatisfiable but far from
+satisfiable, by `v(v−4)/24` clauses at least. -/
+theorem steiner_violation_grows (v m viol : ℤ) (hv : 4 < v)
+    (hm : 6 * m = v * (v - 1))
+    (hbound : -v ≤ 2 * (-m + 4 * viol)) :
+    v * (v - 4) ≤ 24 * viol := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

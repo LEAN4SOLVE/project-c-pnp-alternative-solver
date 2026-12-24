@@ -7,6 +7,7 @@
 | v1 | 2026-12-14 | **in use** | peeling + bounded-degree elimination + static degree-2 linearization; 2000 random NAE-3 n=6..14: SAT 270 / UNSAT 22 / UNDEC 1708 / wrong 0 |
 | v2 | 2026-12-14 | **in use** | v1 + dynamic PC at degree 3; same bench: SAT 270 / UNSAT 356 / UNDEC 1374 / wrong 0 (16x UNSAT improvement) |
 | v3 | 2026-12-14 | **in use** | v2 with PC degree raised to 4; decides Fano and twoFanoId |
+| v15 | 2026-12-24 | **in use** | the growing MINIMALLY-UNSAT family §310 asked for: Steiner triple systems v = 7, 9, 13, 19 all verified pair-by-pair, portfolio min degree CONSTANT at 2 -- and the measurement pointed at §316, an all-N proof that every STS falls to the degree-two real certificate |
 | v14 | 2026-12-24 | **in use** | THE THREE-LEG DECIDER, first actual decider since v4: GF(2)+GF(3)+real SOS, portfolio 25/25 UNSAT coverage at every size n=7..13 with ZERO false claims, GF(2) alone 0/25 at n=7, Fano refuted by the portfolio where GF(2) at degree 4 cannot |
 | v13 | 2026-12-24 | **in use** | dynamic PC vs static Macaulay: IDENTICAL degree on all four instances, so the static/dynamic distinction is degree-neutral here while the characteristic distinction buys a full degree -- inverts the program's emphasis |
 | v12 | 2026-12-24 | **in use** | degree by characteristic p = 2,3,5,7,11,13: effect SATURATES at p >= 5 (all identical and worse), only 2 and 3 are special, so a portfolio has no further characteristic to recruit |

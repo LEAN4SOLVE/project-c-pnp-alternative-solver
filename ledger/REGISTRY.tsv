@@ -3402,3 +3402,12 @@ id	name	author	first_seen_utc
 3451	FableF1.three_leg_portfolio_polynomial	Fable	2026-12-24T18:00:00Z
 3452	FableF1.portfolio_degree_is_min	Fable	2026-12-24T18:00:00Z
 3453	FableF1.portfolio_strictly_better	Fable	2026-12-24T18:00:00Z
+3454	FableF1.bounded_exponent_is_polynomial	Fable	2026-12-24T21:00:00Z
+3455	FableF1.finitely_many_regimes_is_polynomial	Fable	2026-12-24T21:00:00Z
+3456	FableF1.exponent_dichotomy	Fable	2026-12-24T21:00:00Z
+3457	FableF1.exponent_unbounded_not_polynomial	Fable	2026-12-24T21:00:00Z
+3458	FableF1.difficulty_conserved_across_representations	Fable	2026-12-24T21:00:00Z
+3459	FableF1.polynomial_hardness_gives_polynomial_method	Fable	2026-12-24T21:00:00Z
+3460	FableF1.spin_pair_sum_lower_bound	Fable	2026-12-24T22:00:00Z
+3461	FableF1.steiner_degree_two_refutes_all	Fable	2026-12-24T22:00:00Z
+3462	FableF1.steiner_violation_grows	Fable	2026-12-24T22:00:00Z
