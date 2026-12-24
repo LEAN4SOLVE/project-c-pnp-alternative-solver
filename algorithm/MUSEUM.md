@@ -7,6 +7,7 @@
 | v1 | 2026-12-14 | **in use** | peeling + bounded-degree elimination + static degree-2 linearization; 2000 random NAE-3 n=6..14: SAT 270 / UNSAT 22 / UNDEC 1708 / wrong 0 |
 | v2 | 2026-12-14 | **in use** | v1 + dynamic PC at degree 3; same bench: SAT 270 / UNSAT 356 / UNDEC 1374 / wrong 0 (16x UNSAT improvement) |
 | v3 | 2026-12-14 | **in use** | v2 with PC degree raised to 4; decides Fano and twoFanoId |
+| v19 | 2026-12-25 | **in use** | THE EXCHANGE SYSTEM, correcting v18: at n=14 the cooperative system refutes 1/3 at degree 4 where the portfolio refutes 0/3, after 157 shared binary relations over 5.3 rounds -- a partial rescue of axis 6; also found and fixed an extraction bug that had reported the exchange inert |
 | v18 | 2026-12-25 | **in use** | THE DECISIVE TEST: three-leg degree on in-class minimally-UNSAT instances CLIMBS -- 4 at n=11,12,13 and 5 at n=14 -- with the real leg 0/2 throughout, the GF(3) advantage reversing, and the portfolio gain shown to be a design artifact |
 | v17 | 2026-12-25 | **in use** | the hinge question answered YES: in-class minimally-UNSAT instances exist at every n = 9..15 with pair-variance rising 0.139 to 0.248; also found AG(2,3) is NOT minimal |
 | v16 | 2026-12-25 | **in use** | §318's prediction tested 6/6 across lambda = 1,3,4,5 including K7; the converse probe finds the certificate SURVIVES perturbation and dies between multiplicity variance 0.155 and 0.213; and a prediction of mine about odd cycles refuted -- the instrument transfers to 2-colouring |

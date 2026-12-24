@@ -3422,3 +3422,7 @@ id	name	author	first_seen_utc
 3471	FableF1.climbing_degree_refutes_target	Fable	2026-12-25T04:00:00Z
 3472	FableF1.neither_characteristic_dominates	Fable	2026-12-25T04:00:00Z
 3473	FableF1.portfolio_gain_is_family_relative	Fable	2026-12-25T04:00:00Z
+3474	FableF1.eq_relation_degree_one	Fable	2026-12-25T06:00:00Z
+3475	FableF1.neq_relation_degree_one	Fable	2026-12-25T06:00:00Z
+3476	FableF1.relation_currency_is_characteristic_free	Fable	2026-12-25T06:00:00Z
+3477	FableF1.portfolio_underestimates_cooperation	Fable	2026-12-25T06:00:00Z

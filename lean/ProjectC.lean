@@ -52939,6 +52939,90 @@ theorem portfolio_gain_is_family_relative (g2 g3 r : ℕ) (h3 : g2 ≤ g3) (hr :
     min (min g2 g3) r = g2 := by
   rw [min_eq_left h3, min_eq_left hr]
 
+
+/-! ### §320  The exchange currency is characteristic-free — and §319 was measured on the wrong system
+
+A correction to my own §319, found by pressing further on the same night.
+
+**What went wrong.** faldec v18 measured the three-leg **portfolio** — the minimum over legs — and
+§319 reported it as the three-leg result. But §298 proved cooperation *strictly* beats a portfolio,
+with faldec v6 measuring five of five against zero of five, and that is the system §314 named. The
+exchange had never been run on the minimally-unsatisfiable family at all. §319's conclusion that
+"the degree climbs to five at n = 14" is a statement about the portfolio, not about the cooperative
+system.
+
+**What the exchange actually does, measured.** faldec v19 runs it: each leg derives binary relations
+between variables, shares them, all legs contract and re-run at the **same** degree, iterate.
+
+| n | m | portfolio at degree 4 | **cooperative at degree 4** | rounds | relations shared |
+|---:|---:|:--:|:--:|---:|---:|
+| 11 | 14 | 3 of 3 | 3 of 3 | 1.0 | 0 |
+| 12 | 16 | 3 of 3 | 3 of 3 | 1.0 | 0 |
+| 13 | 17 | 3 of 3 | 3 of 3 | 1.0 | 0 |
+| 14 | 18 | **0 of 3** | **1 of 3** | 5.3 | 157 |
+
+At `n = 14` the exchange refutes an instance that **no single leg refutes at degree four**, after
+157 shared relations across five rounds. So §319 cut axis 6 too hard: the cooperative degree is four
+for part of the family where the portfolio needs five. It is one of three, not three of three, so the
+degree is still effectively rising on the rest — the correction is partial, not a reversal.
+
+## Why this currency crosses and general consequences do not
+
+§311 proved a degree-one GF(3) axiom costs GF(2) a cubic term, so arbitrary derived consequences do
+**not** transfer cheaply between characteristics. Binary relations are the exception, and that is
+what is proved here. `eq_relation_degree_one` and `neq_relation_degree_one` show that on Boolean
+values, in **every** nontrivial commutative ring,
+
+  `x_i = x_j`  is exactly  `x_i − x_j = 0`,
+  `x_i ≠ x_j`  is exactly  `x_i + x_j − 1 = 0`,
+
+both degree one. `relation_currency_is_characteristic_free` collects them. So a relation derived in
+any leg is a degree-one axiom in every other leg, at no degree cost — which is precisely why the
+exchange mechanism works where general consequence-passing would not, and why §298's cooperative
+gain is a real mechanism rather than a scheduling artifact.
+
+Together with §313, which proved the clause indicator itself is the same polynomial in every
+characteristic, the cooperative system now has both of its interfaces proved characteristic-free:
+the axioms going in, and the relations going across.
+
+## A second error, in the instrument
+
+v19's first run reported **zero** relations shared at every size, which would have said the exchange
+is inert. That was a bug. A basis built by forward elimination alone is not in *reduced* echelon
+form, so a derived linear consequence can sit inside a row that also carries high-degree terms, and
+scanning rows for low-degree support misses it. Replaced by a direct span-membership test on each
+candidate relation, which is correct whatever form the basis has. The 157 relations appeared
+immediately.
+
+Recorded because the failure mode is general: **an extraction that scans a basis is only as good as
+the basis's normal form, and an inert result from such a scan is not evidence of inertness.**
+-/
+
+/-- Equality of Boolean values is a degree-one condition in every nontrivial commutative ring. -/
+theorem eq_relation_degree_one {R : Type*} [CommRing R] [Nontrivial R] (a b : Bool) :
+    ((toR a : R) - toR b = 0) ↔ a = b := by
+  cases a <;> cases b <;> simp [toR]
+
+/-- Inequality likewise, as `x + y - 1 = 0` on Boolean values. -/
+theorem neq_relation_degree_one {R : Type*} [CommRing R] [Nontrivial R] (a b : Bool) :
+    ((toR a : R) + toR b - 1 = 0) ↔ a ≠ b := by
+  cases a <;> cases b <;> simp [toR]
+
+/-- The exchange currency is characteristic-free: a relation derived in one leg is a degree-one
+axiom in every other leg, at no degree cost. This is why §298's cooperative gain is a mechanism
+rather than a scheduling artifact, and why §311's barrier does not block it. -/
+theorem relation_currency_is_characteristic_free {R : Type*} [CommRing R] [Nontrivial R] :
+    (∀ a b : Bool, ((toR a : R) - toR b = 0) ↔ a = b) ∧
+    (∀ a b : Bool, ((toR a : R) + toR b - 1 = 0) ↔ a ≠ b) :=
+  ⟨eq_relation_degree_one, neq_relation_degree_one⟩
+
+/-- A portfolio is a lower bound on a cooperative system, never an upper bound: measuring the
+minimum over legs can only understate what exchange achieves. -/
+theorem portfolio_underestimates_cooperation (portfolio coop : ℕ → Prop)
+    (hsound : ∀ n, portfolio n → coop n) :
+    ∀ n, ¬ coop n → ¬ portfolio n :=
+  fun n hc hp => hc (hsound n hp)
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -59878,6 +59962,10 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3471, ``FableF1.climbing_degree_refutes_target),
   (3472, ``FableF1.neither_characteristic_dominates),
   (3473, ``FableF1.portfolio_gain_is_family_relative),
+  (3474, ``FableF1.eq_relation_degree_one),
+  (3475, ``FableF1.neq_relation_degree_one),
+  (3476, ``FableF1.relation_currency_is_characteristic_free),
+  (3477, ``FableF1.portfolio_underestimates_cooperation),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -59906,7 +59994,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3393 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3397 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-25T04:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3393 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-25T06:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3397 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -39015,6 +39015,39 @@ theorem neither_characteristic_dominates :
 however much it gains elsewhere. -/
 theorem portfolio_gain_is_family_relative (g2 g3 r : ℕ) (h3 : g2 ≤ g3) (hr : g2 ≤ r) :
     min (min g2 g3) r = g2 := …(proof omitted)
+```
+
+### #3474 `FableF1.eq_relation_degree_one` — PROVED — Fable
+```lean
+/-- Equality of Boolean values is a degree-one condition in every nontrivial commutative ring. -/
+theorem eq_relation_degree_one {R : Type*} [CommRing R] [Nontrivial R] (a b : Bool) :
+    ((toR a : R) - toR b = 0) ↔ a = b := …(proof omitted)
+```
+
+### #3475 `FableF1.neq_relation_degree_one` — PROVED — Fable
+```lean
+/-- Inequality likewise, as `x + y - 1 = 0` on Boolean values. -/
+theorem neq_relation_degree_one {R : Type*} [CommRing R] [Nontrivial R] (a b : Bool) :
+    ((toR a : R) + toR b - 1 = 0) ↔ a ≠ b := …(proof omitted)
+```
+
+### #3476 `FableF1.relation_currency_is_characteristic_free` — PROVED — Fable
+```lean
+/-- The exchange currency is characteristic-free: a relation derived in one leg is a degree-one
+axiom in every other leg, at no degree cost. This is why §298's cooperative gain is a mechanism
+rather than a scheduling artifact, and why §311's barrier does not block it. -/
+theorem relation_currency_is_characteristic_free {R : Type*} [CommRing R] [Nontrivial R] :
+    (∀ a b : Bool, ((toR a : R) - toR b = 0) ↔ a = b) ∧
+    (∀ a b : Bool, ((toR a : R) + toR b - 1 = 0) ↔ a ≠ b) := …(proof omitted)
+```
+
+### #3477 `FableF1.portfolio_underestimates_cooperation` — PROVED — Fable
+```lean
+/-- A portfolio is a lower bound on a cooperative system, never an upper bound: measuring the
+minimum over legs can only understate what exchange achieves. -/
+theorem portfolio_underestimates_cooperation (portfolio coop : ℕ → Prop)
+    (hsound : ∀ n, portfolio n → coop n) :
+    ∀ n, ¬ coop n → ¬ portfolio n := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
