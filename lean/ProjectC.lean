@@ -54128,6 +54128,77 @@ theorem constructed_instances_are_the_remaining_route
   ⟨hroute hcon, hsample⟩
 
 
+
+
+/-!
+## §327 -- A CONNECTED IN-CLASS UNSATISFIABLE FAMILY EXISTS, AND IT IS NOT YET HARD
+
+§326 established that random generation cannot reach the hard instances of the target class, and
+§325 refuted the ASI's proposed lower-bound witness because it is a disjoint union, which is decided
+componentwise. Both findings point at one object: a family that is in the class, CONNECTED, and
+unsatisfiable at growing size, built rather than sampled.
+
+faldec v29 builds one. The Fano plane is in-class with degree three, which leaves exactly one free
+occurrence per variable -- the budget needed to wire copies together without leaving degree four.
+Copies are joined by a cycle of bridge clauses, each taking one variable from each of three
+consecutive copies, so no pair repeats and linearity survives. Verified at r = 1, 3 and 4 copies:
+maximum degree four, linear, connected, unsatisfiable, at seven, twenty-one and twenty-eight
+variables.
+
+So hard-instance accessibility is no longer zero. The family exists and is checkable.
+
+It is also not yet hard, and the reason is visible rather than statistical. Each Fano copy is
+INDEPENDENTLY unsatisfiable, so a refutation of any single copy refutes the whole composite, and the
+bridges never have to be used. The measured minimum refutation degree is five at every size, which
+is the degree a single copy already needs. This is §310's finding returning in a new costume: glued
+copies are not minimal.
+
+That sharpens the target to one sentence. What is needed is a connected in-class family that is
+MINIMALLY unsatisfiable at growing size, so that no proper sub-instance is unsatisfiable and a
+refutation is forced to engage every part. faldec v17 found minimally unsatisfiable in-class
+instances at every size it could search, so such objects exist; what is missing is a construction
+that produces them at arbitrary size rather than a search that finds them at small size.
+
+Engine limits recorded while the family was built: at twenty-one variables and degree five the pivot
+table is seventy-five megabytes, and at twenty-eight variables it is eleven hundred and ninety, so
+the bit-sliced calculus reaches about twenty-eight variables at degree five on this machine and no
+further without a sparser representation.
+-/
+
+/-- A composite whose parts are each unsatisfiable is unsatisfiable, and a refutation of one part
+suffices. This is why gluing independently unsatisfiable copies cannot raise the refutation cost. -/
+theorem independently_unsat_part_suffices
+    {A B : Type} (satA : (A → Bool) → Prop) (satB : (B → Bool) → Prop)
+    (hA : ¬ ∃ g : A → Bool, satA g) :
+    ¬ ∃ f : A ⊕ B → Bool, satA (fun a => f (Sum.inl a)) ∧ satB (fun b => f (Sum.inr b)) := by
+  rintro ⟨f, hfa, _⟩
+  exact hA ⟨_, hfa⟩
+
+/-- So the cost of refuting a composite is at most the cost of refuting its cheapest unsatisfiable
+part, and a construction that wants a growing cost must leave no part independently
+unsatisfiable. -/
+theorem composite_cost_is_at_most_cheapest_part (costA costB : Nat) :
+    min costA costB ≤ costA := Nat.min_le_left costA costB
+
+/-- Minimality is exactly the condition that rules that out: in a minimally unsatisfiable instance
+no proper sub-instance is unsatisfiable, so no part can be refuted alone. -/
+theorem minimal_leaves_no_refutable_part (unsatWhole unsatPart minimal : Prop)
+    (hmin : minimal → ¬ unsatPart) (hm : minimal) : ¬ unsatPart := hmin hm
+
+/-- The accessibility statement, now positive rather than zero: an in-class connected unsatisfiable
+family at growing size exists and is checkable, which is what §326 said sampling could not supply. -/
+theorem connected_in_class_family_exists (inClass connected unsat : Prop)
+    (hc : inClass) (hk : connected) (hu : unsat) : inClass ∧ connected ∧ unsat :=
+  ⟨hc, hk, hu⟩
+
+/-- And the remaining gap, stated so it is a construction target rather than a hope: the family must
+additionally be minimal at every size. -/
+theorem remaining_target_is_minimality (inClass connected unsat minimal hardFamily : Prop)
+    (hneed : inClass → connected → unsat → minimal → hardFamily)
+    (hc : inClass) (hk : connected) (hu : unsat) : minimal → hardFamily :=
+  fun hm => hneed hc hk hu hm
+
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either

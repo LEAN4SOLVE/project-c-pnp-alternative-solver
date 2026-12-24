@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-26T08:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3465 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-26T09:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3470 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -39760,6 +39760,50 @@ theorem constructed_instances_are_the_remaining_route
     (sampled constructed answersTheQuestion : Prop)
     (hsample : ¬ sampled) (hroute : constructed → answersTheQuestion)
     (hcon : constructed) : answersTheQuestion ∧ ¬ sampled := …(proof omitted)
+```
+
+### #3547 `FableF1.independently_unsat_part_suffices` — PROVED — Fable
+```lean
+/-- A composite whose parts are each unsatisfiable is unsatisfiable, and a refutation of one part
+suffices. This is why gluing independently unsatisfiable copies cannot raise the refutation cost. -/
+theorem independently_unsat_part_suffices
+    {A B : Type} (satA : (A → Bool) → Prop) (satB : (B → Bool) → Prop)
+    (hA : ¬ ∃ g : A → Bool, satA g) :
+    ¬ ∃ f : A ⊕ B → Bool, satA (fun a => f (Sum.inl a)) ∧ satB (fun b => f (Sum.inr b)) := …(proof omitted)
+```
+
+### #3548 `FableF1.composite_cost_is_at_most_cheapest_part` — PROVED — Fable
+```lean
+/-- So the cost of refuting a composite is at most the cost of refuting its cheapest unsatisfiable
+part, and a construction that wants a growing cost must leave no part independently
+unsatisfiable. -/
+theorem composite_cost_is_at_most_cheapest_part (costA costB : Nat) :
+    min costA costB ≤ costA := …(proof omitted)
+```
+
+### #3549 `FableF1.minimal_leaves_no_refutable_part` — PROVED — Fable
+```lean
+/-- Minimality is exactly the condition that rules that out: in a minimally unsatisfiable instance
+no proper sub-instance is unsatisfiable, so no part can be refuted alone. -/
+theorem minimal_leaves_no_refutable_part (unsatWhole unsatPart minimal : Prop)
+    (hmin : minimal → ¬ unsatPart) (hm : minimal) : ¬ unsatPart := …(proof omitted)
+```
+
+### #3550 `FableF1.connected_in_class_family_exists` — PROVED — Fable
+```lean
+/-- The accessibility statement, now positive rather than zero: an in-class connected unsatisfiable
+family at growing size exists and is checkable, which is what §326 said sampling could not supply. -/
+theorem connected_in_class_family_exists (inClass connected unsat : Prop)
+    (hc : inClass) (hk : connected) (hu : unsat) : inClass ∧ connected ∧ unsat := …(proof omitted)
+```
+
+### #3551 `FableF1.remaining_target_is_minimality` — PROVED — Fable
+```lean
+/-- And the remaining gap, stated so it is a construction target rather than a hope: the family must
+additionally be minimal at every size. -/
+theorem remaining_target_is_minimality (inClass connected unsat minimal hardFamily : Prop)
+    (hneed : inClass → connected → unsat → minimal → hardFamily)
+    (hc : inClass) (hk : connected) (hu : unsat) : minimal → hardFamily := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

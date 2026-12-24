@@ -3495,3 +3495,8 @@ id	name	author	first_seen_utc
 3544	FableF1.disjoint_witness_falls_to_portfolio	Fable	2026-12-26T08:00:00Z
 3545	FableF1.portfolio_pays_the_minimum	Fable	2026-12-26T08:00:00Z
 3546	FableF1.constructed_instances_are_the_remaining_route	Fable	2026-12-26T08:00:00Z
+3547	FableF1.independently_unsat_part_suffices	Fable	2026-12-26T09:00:00Z
+3548	FableF1.composite_cost_is_at_most_cheapest_part	Fable	2026-12-26T09:00:00Z
+3549	FableF1.minimal_leaves_no_refutable_part	Fable	2026-12-26T09:00:00Z
+3550	FableF1.connected_in_class_family_exists	Fable	2026-12-26T09:00:00Z
+3551	FableF1.remaining_target_is_minimality	Fable	2026-12-26T09:00:00Z
