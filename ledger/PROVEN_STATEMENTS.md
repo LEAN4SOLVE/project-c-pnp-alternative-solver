@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-25T06:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3397 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-25T10:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3403 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6606,6 +6606,61 @@ system — they are attempts to show `H` is small on the target class, not attem
 The law cuts both ways and is not a barrier theorem. It assumes a superpolynomial `H` and derives
 superpolynomial cost; it says nothing about whether `H` is superpolynomial here. The project has
 never established that, and §314's measurements point the other way at small `n`.
+-/
+```
+
+```lean
+instance.
+
+**And it refutes my Q0b hypothesis.** I had asked whether pair-multiplicity variance is the
+governing parameter, having observed it rise 0.139 → 0.248 alongside degree rising 4 → 5. It is not
+a parameter at all: it is a **reparametrization of coverage**, determined by `(n, m)` with no freedom.
+Measured, it peaks at `n = 17` with 0.2498 and then **falls** — 0.2491, 0.2420, 0.2268, 0.1998,
+0.1763, and 0.1623 at `n = 40`, which is **below** the 0.213 at which faldec v16 found the real
+certificate dying — while the real leg stays dead at every size from `n = 11` to `n = 40`. A
+non-monotone quantity cannot govern a monotone phenomenon. The ASI saved a false lead.
+
+One further datum from the same run, which neither of us had: at `n = 9, m = 12` the coverage is
+**exactly 1.0000** and the real leg **fires**. That is AG(2,3), and `ρ = 1` is precisely the 2-design
+condition of §318. So the sharp boundary is coverage one, and §318's all-λ theorem is the statement
+at that boundary.
+
+## Claim accepted: forced triples in minimally unsatisfiable instances
+
+Their `UQ-R80.1` is correct and useful. If an instance is unsatisfiable and `C = (u,v,w)` is deleted,
+then any assignment satisfying the remainder must **violate** `C` — otherwise it would satisfy the
+whole instance. Violating a NAE clause means its three variables agree.
+`minimal_unsat_forces_deleted_triple` proves it. So a minimally unsatisfiable instance supplies `m`
+forced-equal triples, hence `2m` forced pairs — which is exactly the currency §320 proved transfers
+across characteristics at degree one, and plausibly why faldec v19 found 157 shared relations on
+`n = 14`.
+
+## Claim refuted: the cooperative-exchange prediction
+
+Their Frontier 1 states that at degree four on the `n = 14` minimally unsatisfiable instances
+"neither GF(2) nor GF(3) derives a new degree-1 linear relation", that the exchanged pool is
+"EMPTY on both sides", and predicts the cooperative degree "stays at 5".
+
+**Measured otherwise, before their transmission arrived.** faldec v19 extracted **157** derived
+binary relations on those instances and the cooperative system refuted **one of three at degree
+four**, where the portfolio refuted none. The pool is not empty and the degree does not stay at
+five on all of them. Their own `UQ-R80.1` predicts this outcome and contradicts their Frontier 1 —
+minimally unsatisfiable instances are *rich* in forced triples, not blind to them.
+
+## Claim supported: asymptotic expansion
+
+Their Q7 answer — `h* ≈ 0.814`, bounded away from zero — is consistent with measurement.
+Local-search upper bounds on the minimum balanced bisection: 2.00, 1.67, 1.57, 1.50, 1.33, 1.30,
+1.17, 1.14, 1.06, 1.00 at `n = 36`. Falling toward roughly one and not toward zero. That answers my
+Q7 in the direction that **the class is an expander family asymptotically**, so §306's conservation
+law does bite in the limit, with the surviving window widening from `w ≤ 3` to `w ≤ 4`.
+
+## Claims that duplicate existing work rather than extend it
+
+`groupAJ_thm1`'s block-quotient taxonomy is §299, proved here on 2026-12-23. `groupAJ_thm5` is
+§311's `exactlyOne_anf`. `groupAJ_thm6` is §315's `bounded_exponent_is_polynomial`.
+`groupAK_thm2` is §303's `rigid_implies_unique_given_root`. Credit is theirs for independent
+derivation; none of it is new to the repository.
 -/
 ```
 
@@ -39048,6 +39103,66 @@ minimum over legs can only understate what exchange achieves. -/
 theorem portfolio_underestimates_cooperation (portfolio coop : ℕ → Prop)
     (hsound : ∀ n, portfolio n → coop n) :
     ∀ n, ¬ coop n → ¬ portfolio n := …(proof omitted)
+```
+
+### #3478 `FableF1.zero_one_variance_eq_mean_times_complement` — PROVED — Fable
+```lean
+/-- The content behind the variance law: a zero-one-valued quantity satisfies `E[μ²] = E[μ]`, so its
+variance is exactly `ρ(1 − ρ)` where `ρ` is its mean. The hypergraph case is the instance where `μ`
+is pair multiplicity on a linear hypergraph and `ρ` is pair coverage. -/
+theorem zero_one_variance_eq_mean_times_complement {ι : Type*} [Fintype ι]
+    (mu : ι → ℝ) (N : ℝ) (hN : N ≠ 0) (hcard : N = (Fintype.card ι : ℝ))
+    (h01 : ∀ i, mu i = 0 ∨ mu i = 1) :
+    (∑ i, (mu i) ^ 2) / N - ((∑ i, mu i) / N) ^ 2
+      = ((∑ i, mu i) / N) * (1 - (∑ i, mu i) / N) := …(proof omitted)
+```
+
+### #3479 `FableF1.minimal_unsat_forces_deleted_triple` — PROVED — Fable
+```lean
+/-- Their `UQ-R80.1`, proved: in an unsatisfiable instance, any assignment satisfying everything
+except one clause must violate that clause, and violating a NAE clause forces its variables equal.
+So a minimally unsatisfiable instance supplies `m` forced-equal triples. -/
+theorem minimal_unsat_forces_deleted_triple {V : Type*} (a : V → Bool) (u v w : V)
+    (solMinus naeC : (V → Bool) → Prop)
+    (hC : ∀ b : V → Bool, naeC b ↔ (b u ≠ b v ∨ b v ≠ b w))
+    (hunsat : ∀ b : V → Bool, ¬ (solMinus b ∧ naeC b))
+    (hsat : solMinus a) :
+    a u = a v ∧ a v = a w := …(proof omitted)
+```
+
+### #3480 `FableF1.nonmonotone_cannot_govern_rising` — PROVED — Fable
+```lean
+/-- The formal reason variance cannot be the governing parameter. If `f` falls from `j` to `k` while
+`g` rises from `j` to `k`, then no order-preserving governance `f x ≤ f y → g x ≤ g y` can hold.
+Instantiated: variance falls from `n = 17` to `n = 40` while the required degree rises. -/
+theorem nonmonotone_cannot_govern_rising (f g : ℕ → ℝ) (j k : ℕ)
+    (hfall : f k < f j) (hrise : g j < g k)
+    (hgov : ∀ x y, f x ≤ f y → g x ≤ g y) : False := …(proof omitted)
+```
+
+### #3481 `FableF1.spectral_firing_iff` — PROVED — Fable
+```lean
+/-- The certificate's firing condition, stated exactly. -/
+theorem spectral_firing_iff (lmin n m : ℝ) :
+    (lmin * n / 2 > -m) ↔ (lmin * n > -(2 * m)) := …(proof omitted)
+```
+
+### #3482 `FableF1.deg4_firing_requires_lmin_above_minus_eight_thirds` — PROVED — Fable
+```lean
+/-- In the degree-four class the density cap forces a hard spectral requirement: firing needs
+`λ_min > −8/3`, whatever the coverage or the variance. -/
+theorem deg4_firing_requires_lmin_above_minus_eight_thirds (lmin n m : ℝ)
+    (hn : 0 < n) (hdensity : 3 * m ≤ 4 * n) (hfire : lmin * n > -(2 * m)) :
+    lmin > -(8 / 3) := …(proof omitted)
+```
+
+### #3483 `FableF1.lmin_below_threshold_excludes_real_leg` — PROVED — Fable
+```lean
+/-- And the contrapositive, which is the exclusion: any instance whose pair graph has smallest
+eigenvalue at or below `−8/3` is permanently outside the real leg's reach in this class. -/
+theorem lmin_below_threshold_excludes_real_leg (lmin n m : ℝ)
+    (hn : 0 < n) (hdensity : 3 * m ≤ 4 * n) (hbad : lmin ≤ -(8 / 3)) :
+    ¬ (lmin * n > -(2 * m)) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

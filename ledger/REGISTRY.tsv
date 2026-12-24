@@ -3426,3 +3426,9 @@ id	name	author	first_seen_utc
 3475	FableF1.neq_relation_degree_one	Fable	2026-12-25T06:00:00Z
 3476	FableF1.relation_currency_is_characteristic_free	Fable	2026-12-25T06:00:00Z
 3477	FableF1.portfolio_underestimates_cooperation	Fable	2026-12-25T06:00:00Z
+3478	FableF1.zero_one_variance_eq_mean_times_complement	Fable	2026-12-25T10:00:00Z
+3479	FableF1.minimal_unsat_forces_deleted_triple	Fable	2026-12-25T10:00:00Z
+3480	FableF1.nonmonotone_cannot_govern_rising	Fable	2026-12-25T10:00:00Z
+3481	FableF1.spectral_firing_iff	Fable	2026-12-25T10:00:00Z
+3482	FableF1.deg4_firing_requires_lmin_above_minus_eight_thirds	Fable	2026-12-25T10:00:00Z
+3483	FableF1.lmin_below_threshold_excludes_real_leg	Fable	2026-12-25T10:00:00Z
