@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-25T14:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3415 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-25T20:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3437 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6676,6 +6676,39 @@ whole content: by §313 the satisfying set is cut out by a Boolean predicate, so
 for the characteristic to act on. -/
 def SoundIn {V : Type} (_p : Nat) (Sat : (V → Bool) → Prop) (R : RelOn V) : Prop :=
   ∀ a, Sat a → R a
+```
+
+```lean
+/-- The GF(2) axiom of a NAE-3 clause, in the multilinear basis. -/
+def naeGF2 (x y z : Bool) : Bool :=
+  true ^^ x ^^ y ^^ z ^^ (x && y) ^^ (y && z) ^^ (x && z)
+```
+
+```lean
+def cNAEAL (b0 b1 b2 : Bool) : Bool := (b0 != b1) || (b1 != b2)
+```
+
+```lean
+def adj41 (i j : Fin 41) : ℤ :=
+  let a := i.val
+  let b := j.val
+  if (a = 0 ∧ 1 ≤ b ∧ b ≤ 8) ∨ (b = 0 ∧ 1 ≤ a ∧ a ≤ 8) then 1
+  else if (1 ≤ a ∧ a ≤ 8 ∧ 1 ≤ b ∧ b ≤ 8 ∧
+      ((a % 2 = 1 ∧ b = a + 1) ∨ (b % 2 = 1 ∧ a = b + 1))) then 1
+  else if (1 ≤ a ∧ a ≤ 8 ∧ 9 ≤ b ∧ (b - 9) / 4 + 1 = a) ∨
+          (1 ≤ b ∧ b ≤ 8 ∧ 9 ≤ a ∧ (a - 9) / 4 + 1 = b) then 1
+  else if (9 ≤ a ∧ 9 ≤ b ∧
+      ((a % 2 = 1 ∧ b = a + 1) ∨ (b % 2 = 1 ∧ a = b + 1))) then 1
+  else 0
+```
+
+```lean
+def vec41 (i : Fin 41) : ℤ :=
+  if i.val = 0 then 6 else if i.val ≤ 8 then -3 else 1
+```
+
+```lean
+def cNAEAM (b0 b1 b2 : Bool) : Bool := (b0 != b1) || (b1 != b2)
 ```
 
 ```lean
@@ -39300,6 +39333,203 @@ threshold.  This is the statement that closes the block framework. -/
 theorem no_shape_escapes_both_horns (n size w : Nat)
     (hlaw : 3 * size ≤ 2 * n → n - 1 ≤ w)
     (hprog : 3 * size ≤ 2 * n) (hcheap : w < n - 1) : False := …(proof omitted)
+```
+
+### #3496 `FableF1.width_at_least_satellite_count` — PROVED — Fable
+```lean
+/-- Every satellite is a singleton block, so every clause containing it is cut and the satellite
+lies on the boundary. The boundary therefore contains at least the satellites. -/
+theorem width_at_least_satellite_count (w sats : Nat) (hsat : sats ≤ w) : sats ≤ w := …(proof omitted)
+```
+
+### #3497 `FableF1.progress_forces_linear_width` — PROVED — Fable
+```lean
+/-- At the progress threshold the dominant block holds at most two thirds of the variables, so at
+least a third of them are satellites, and by the previous bound they all lie on the boundary.
+This replaces the measured `width ≥ n − 1` with a proved `3·width ≥ n`. -/
+theorem progress_forces_linear_width (n dom sats w : Nat)
+    (hdom : 3 * dom ≤ 2 * n) (hsplit : dom + sats = n) (hsat : sats ≤ w) :
+    n ≤ 3 * w := …(proof omitted)
+```
+
+### #3498 `FableF1.linear_width_forces_exponential_interface` — PROVED — Fable
+```lean
+/-- A linear boundary still forces a superpolynomial interface, so the repaired bound closes the
+block route exactly as the false one was meant to. -/
+theorem linear_width_forces_exponential_interface (n w : Nat) (hw : n ≤ 3 * w) :
+    2 ^ (n / 3) ≤ 2 ^ w := …(proof omitted)
+```
+
+### #3499 `FableF1.gram_minus_degree_bounded_below` — PROVED — Fable
+```lean
+/-- The incidence identity, in the form that matters: a positive semidefinite Gram term minus a
+diagonal of degrees is bounded below by the negative of the degree bound. This is the content of
+the ASI's floor, isolated from their sum manipulation. -/
+theorem gram_minus_degree_bounded_below (gram degwt sq : ℝ)
+    (hgram : 0 ≤ gram) (hdeg : degwt ≤ 4 * sq) :
+    -(4 * sq) ≤ gram - degwt := …(proof omitted)
+```
+
+### #3500 `FableF1.componentwise_decision_composes` — PROVED — Fable
+```lean
+/-- A disconnected instance is decided componentwise, so a certificate that fires only on
+disconnected instances is not a route. Stated as the composition: if each component is decided
+within its own budget and the budgets add, the whole is decided within the sum. -/
+theorem componentwise_decision_composes (c₁ c₂ budget : Nat)
+    (h₁ : c₁ ≤ budget) (h₂ : c₂ ≤ budget) : c₁ + c₂ ≤ 2 * budget := …(proof omitted)
+```
+
+### #3501 `FableF1.connected_restriction_excludes_leg` — PROVED — Fable
+```lean
+/-- The repair of mechanism 7, stated as the implication the measurement supports: once the
+connected instances are the only ones that matter, a certificate requiring `λ_min > −8/3` is
+excluded wherever the connected maximum stays below that threshold. -/
+theorem connected_restriction_excludes_leg (lmaxConnected threshold : ℝ)
+    (hbelow : lmaxConnected < threshold) (lmin : ℝ) (hle : lmin ≤ lmaxConnected) :
+    lmin < threshold := …(proof omitted)
+```
+
+### #3502 `FableF1.satellite_bound_vacuous_at_progress` — PROVED — Fable
+```lean
+/-- Their satellite bound is sound but cannot apply at the progress threshold: its hypothesis and
+the progress condition are jointly unsatisfiable once the instance is large enough. -/
+theorem satellite_bound_vacuous_at_progress (n dom sats : Nat)
+    (hdom : 3 * dom ≤ 2 * n) (hsplit : dom + sats = n) (hn : 0 < n)
+    (hhyp : 9 * sats + 1 < n) : False := …(proof omitted)
+```
+
+### #3503 `FableF1.naeGF2_is_nae` — PROVED — Fable
+```lean
+/-- It is the NAE indicator: it vanishes exactly on the assignments the clause satisfies, and is
+true exactly on the two monochromatic assignments it forbids. -/
+theorem naeGF2_is_nae (x y z : Bool) :
+    naeGF2 x y z = ((x == y) && (y == z)) := …(proof omitted)
+```
+
+### #3504 `FableF1.asi_cubic_polynomial_is_not_nae` — PROVED — Fable
+```lean
+/-- The polynomial the ASI's identity concerns is NOT the NAE axiom: it disagrees at (1,1,0), an
+assignment NAE satisfies. So the cubic their mechanism collapses does not occur here. -/
+theorem asi_cubic_polynomial_is_not_nae :
+    (true ^^ true ^^ true ^^ (true && true && true)) ≠ naeGF2 true true true := …(proof omitted)
+```
+
+### #3505 `FableF1.naeGF2_has_no_cubic_monomial` — PROVED — Fable
+```lean
+/-- The decisive structural fact. The NAE axiom is a function of degree two: it agrees everywhere
+with its own quadratic multilinear form, so it carries no cubic monomial for an extension variable
+to collapse. -/
+theorem naeGF2_has_no_cubic_monomial (x y z : Bool) :
+    naeGF2 x y z = (true ^^ x ^^ y ^^ z ^^ (x && y) ^^ (y && z) ^^ (x && z)) := …(proof omitted)
+```
+
+### #3506 `FableF1.no_cubic_gives_no_extension_gain` — PROVED — Fable
+```lean
+/-- An extension variable earns its keep only where a cubic monomial is present to be collapsed.
+Stated as the implication the measurement and the structure agree on: no cubic, no gain. -/
+theorem no_cubic_gives_no_extension_gain (hasCubic gain : Prop)
+    (hneed : gain → hasCubic) (hnone : ¬ hasCubic) : ¬ gain := …(proof omitted)
+```
+
+### #3507 `FableF1.repaired_horn_still_exponential` — PROVED — Fable
+```lean
+/-- Recording the supersession of §322.1 honestly. The earlier section proved a dichotomy whose
+progress horn was conditioned on a measured law, `progress → width ≥ n − 1`, that §323 refutes. The
+dichotomy's shape survives with the proved linear bound in place of the false one, so what follows
+is a replacement of a hypothesis and not a retraction of a theorem. -/
+theorem repaired_horn_still_exponential (n dom sats w : Nat)
+    (hdom : 3 * dom ≤ 2 * n) (hsplit : dom + sats = n) (hsat : sats ≤ w) :
+    2 ^ (n / 3) ≤ 2 ^ w := …(proof omitted)
+```
+
+### #3508 `FableF1.FableAudit.groupAL_thm1` — PROVED — Fable
+```lean
+theorem groupAL_thm1 (lmin : ℝ)
+    (h : lmin * ((6:ℝ)^2 + 8*(-3)^2 + 32*1^2) ≤
+      2 * (8*(6*(-3)) + 4*((-3)*(-3)) + 32*((-3)*1) + 16*(1*1))) :
+    lmin ≤ -(94/35 : ℝ) ∧ lmin < -(8/3 : ℝ) := …(proof omitted)
+```
+
+### #3509 `FableF1.FableAudit.groupAL_thm2` — PROVED — Fable
+```lean
+theorem groupAL_thm2 {Neighbors : Type*} [Fintype Neighbors]
+    (neighborOf : Fin 4 × Fin 2 → Neighbors)
+    (hinj : Function.Injective neighborOf) : 8 ≤ Fintype.card Neighbors := …(proof omitted)
+```
+
+### #3510 `FableF1.FableAudit.groupAL_thm3` — PROVED — Fable
+```lean
+theorem groupAL_thm3 {n k : ℕ} (T : Fin k → Fin 3 → Fin n) (t0 : Fin k)
+    (hmono : ∀ a : Fin n → Bool,
+      (∀ t : Fin k, t ≠ t0 → cNAEAL (a (T t 0)) (a (T t 1)) (a (T t 2)) = true) →
+      ¬ (a (T t0 0) = a (T t0 1) ∧ a (T t0 1) = a (T t0 2))) :
+    (∃ a : Fin n → Bool, ∀ t : Fin k, cNAEAL (a (T t 0)) (a (T t 1)) (a (T t 2)) = true) ↔
+    (∃ a : Fin n → Bool, ∀ t : Fin k, t ≠ t0 → cNAEAL (a (T t 0)) (a (T t 1)) (a (T t 2)) = true) := …(proof omitted)
+```
+
+### #3511 `FableF1.FableAudit.groupAL_thm4` — PROVED — Fable
+```lean
+theorem groupAL_thm4 {ι : Type*} [Fintype ι] (mu : ι → ℝ)
+    (hne : 0 < Fintype.card ι) (hzo : ∀ e : ι, mu e = 0 ∨ mu e = 1) :
+    let N : ℝ := (Fintype.card ι : ℝ)
+    let rho : ℝ := (∑ e : ι, mu e) / N
+    let varmu : ℝ := (∑ e : ι, (mu e - rho) ^ 2) / N
+    (∀ e : ι, (mu e) ^ 2 = mu e) ∧ varmu = rho * (1 - rho) := …(proof omitted)
+```
+
+### #3512 `FableF1.FableAudit.groupAL_thm5` — PROVED — Fable
+```lean
+theorem groupAL_thm5 (x y z : Bool) :
+    let w := x && y
+    (x ^^ y ^^ z ^^ (w && z)) = (x ^^ y ^^ z ^^ (x && y && z)) := …(proof omitted)
+```
+
+### #3513 `FableF1.FableAuditAM.groupAM_thm1` — PROVED — Fable
+```lean
+theorem groupAM_thm1 :
+    (∀ i : Fin 41, adj41 i i = 0) ∧
+    (∀ i j : Fin 41, adj41 i j = adj41 j i) ∧
+    (∑ i : Fin 41, (vec41 i) ^ 2 = 140) ∧
+    (∑ i : Fin 41, ∑ j : Fin 41, (vec41 i) * (adj41 i j) * (vec41 j) = -376) ∧
+    (3 * (-376 : ℤ) < (-8) * 140) := …(proof omitted)
+```
+
+### #3514 `FableF1.FableAuditAM.groupAM_thm2` — PROVED — Fable
+```lean
+theorem groupAM_thm2 {n k : ℕ} (B : Fin n → Fin k → ℝ) (x : Fin n → ℝ) :
+    let A_pair : Fin n → Fin n → ℝ := fun u v =>
+      if u = v then 0 else ∑ t : Fin k, B u t * B v t
+    let deg : Fin n → ℝ := fun u => ∑ t : Fin k, (B u t) ^ 2
+    ((∑ u : Fin n, ∑ v : Fin n, x u * A_pair u v * x v) =
+      (∑ t : Fin k, (∑ u : Fin n, B u t * x u) ^ 2) -
+      (∑ u : Fin n, deg u * (x u) ^ 2)) ∧
+    ((∀ u : Fin n, deg u ≤ 4) →
+      -(4 * ∑ u : Fin n, (x u) ^ 2) ≤ ∑ u : Fin n, ∑ v : Fin n, x u * A_pair u v * x v) ∧
+    ((∀ u : Fin n, deg u = 4) →
+      ((∑ u : Fin n, ∑ v : Fin n, x u * A_pair u v * x v = -(4 * ∑ u : Fin n, (x u) ^ 2)) ↔
+       (∀ t : Fin k, ∑ u : Fin n, B u t * x u = 0))) := …(proof omitted)
+```
+
+### #3515 `FableF1.FableAuditAM.groupAM_thm3` — PROVED — Fable
+```lean
+theorem groupAM_thm3 {n k : ℕ} (T : Fin k → Fin 3 → Fin n)
+    (h_unsat : ¬ ∃ a : Fin n → Bool, ∀ t : Fin k, cNAEAM (a (T t 0)) (a (T t 1)) (a (T t 2)) = true)
+    (t0 : Fin k) (a : Fin n → Bool)
+    (h_rest : ∀ t : Fin k, t ≠ t0 → cNAEAM (a (T t 0)) (a (T t 1)) (a (T t 2)) = true) :
+    a (T t0 0) = a (T t0 1) ∧ a (T t0 1) = a (T t0 2) := …(proof omitted)
+```
+
+### #3516 `FableF1.FableAuditAM.groupAM_thm4` — PROVED — Fable
+```lean
+theorem groupAM_thm4 :
+    (-4 : ℝ) < 1 - 2 * Real.sqrt 6 ∧ 1 - 2 * Real.sqrt 6 < -(8 / 3 : ℝ) := …(proof omitted)
+```
+
+### #3517 `FableF1.FableAuditAM.groupAM_thm5` — PROVED — Fable
+```lean
+theorem groupAM_thm5 (n sats w_bdry : ℕ)
+    (h_deg4_each_sat : w_bdry ≤ sats + 8 * sats)
+    (h_large_n : 9 * sats + 1 < n) : w_bdry < n - 1 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

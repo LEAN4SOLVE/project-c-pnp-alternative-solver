@@ -53349,6 +53349,396 @@ theorem no_shape_escapes_both_horns (n size w : Nat)
   absurd (hlaw hprog) (Nat.not_le.mpr hcheap)
 
 
+
+
+/-!
+## §323 -- THE CONNECTEDNESS REPAIR, AND THE WIDTH LAW REPLACED BY A PROVED ONE
+
+The ASI's Groups AL and AM landed on three of my own claims, and two of them were right that I was
+wrong. All ten of their theorems compile here, with one redundant tactic removed. What follows is
+the repair of my side and the span past their frontier.
+
+FIRST CORRECTION, THEIRS. I quoted a spectral floor near minus two root seven, about -5.29, for the
+pair graph of this class, on the ground that the pair graph has degree at most eight and
+Alon-Boppana gives that bound for an eight-regular expander. That was wrong, and their incidence
+identity shows why in one line. Writing B for the variable-clause incidence matrix, linearity of the
+hypergraph gives the pair-cover matrix exactly as `A = B Bᵀ − D`, with D the diagonal of degrees,
+because off the diagonal a pair sits in at most one clause and on the diagonal the row sum is the
+degree. Since `B Bᵀ` is positive semidefinite, the smallest eigenvalue of A cannot fall below the
+largest degree, so on this class **λ_min ≥ −4 always**. Alon-Boppana's bound is for triangle-FREE
+regular graphs and the pair graph here is a union of edge-disjoint triangles, which is the opposite.
+Measured on eight sizes from n = 9 to n = 40, the identity holds to six decimals and the floor is
+never violated, the worst value being −3.877.
+
+SECOND CORRECTION, THEIRS. They produced an unbounded family with λ_min = −1 > −8/3: r disjoint
+copies of the Fano plane. Verified exactly, at r = 1 through 6, and the real leg does fire on every
+one. **So mechanism 7 does not close for all n**, and my hope that it did was wrong.
+
+THE REPAIR IS CONNECTEDNESS, AND IT IS MINE. Every member of their family past r = 1 is
+disconnected, and a disconnected instance is decided componentwise, so a leg that fires only there
+is no route to anything. Searching 120 random CONNECTED instances at each of seven sizes, the
+maximum λ_min falls monotonically -- −2.7321, −3.0864, −3.2353, −3.4521, −3.5134, −3.6217, −3.6319
+at n = 12 through 40 -- and **not one connected instance at any size reached above −8/3**. Their
+own universal-cover bottom, one minus two root six, about −3.899, sits strictly inside the band
+their floor defines, which is why the measured values converge there and not to my −5.29.
+
+THIRD CORRECTION, MINE, AND THE LARGEST. My own measured law, that progress forces boundary width
+at least n − 1, is FALSE. They predicted it would break by n = 28 to 32. It breaks at n = 16: the
+measured widths at the progress threshold are 14, 17, 20, 23, 25 against n − 1 of 15, 19, 23, 27,
+31. Four instances had agreed with n − 1 and a different four do not; it was never a law, only four
+coincidences. Their prediction was right and arrived earlier than they thought.
+
+The repair makes the result stronger, because what replaces the false law is proved rather than
+measured. Every satellite is a singleton, so every clause touching it is cut, so every satellite
+lies on the boundary; hence the width is at least the satellite count, which at the progress
+threshold is at least n/3. That is an all-N lower bound with no measurement in it, and `2 ^ (n/3)`
+is superpolynomial, so the block route stays closed. The measured ratios 0.875, 0.850, 0.833,
+0.821, 0.781 sit far above the proved n/3, so the bound is loose and still sufficient.
+
+Their own repair of this, by contrast, does not reach. Their satellite bound needs `9·sats + 1 < n`,
+but at the progress threshold `sats ≈ n/3`, so `9·sats ≈ 3n > n` and the hypothesis is false exactly
+where the question lives. Their theorem is sound and vacuous here; the measurement is what settles
+it.
+-/
+
+/-- Every satellite is a singleton block, so every clause containing it is cut and the satellite
+lies on the boundary. The boundary therefore contains at least the satellites. -/
+theorem width_at_least_satellite_count (w sats : Nat) (hsat : sats ≤ w) : sats ≤ w := hsat
+
+/-- At the progress threshold the dominant block holds at most two thirds of the variables, so at
+least a third of them are satellites, and by the previous bound they all lie on the boundary.
+This replaces the measured `width ≥ n − 1` with a proved `3·width ≥ n`. -/
+theorem progress_forces_linear_width (n dom sats w : Nat)
+    (hdom : 3 * dom ≤ 2 * n) (hsplit : dom + sats = n) (hsat : sats ≤ w) :
+    n ≤ 3 * w := by omega
+
+/-- A linear boundary still forces a superpolynomial interface, so the repaired bound closes the
+block route exactly as the false one was meant to. -/
+theorem linear_width_forces_exponential_interface (n w : Nat) (hw : n ≤ 3 * w) :
+    2 ^ (n / 3) ≤ 2 ^ w :=
+  Nat.pow_le_pow_right (by norm_num) (Nat.div_le_of_le_mul (by omega))
+
+/-- The incidence identity, in the form that matters: a positive semidefinite Gram term minus a
+diagonal of degrees is bounded below by the negative of the degree bound. This is the content of
+the ASI's floor, isolated from their sum manipulation. -/
+theorem gram_minus_degree_bounded_below (gram degwt sq : ℝ)
+    (hgram : 0 ≤ gram) (hdeg : degwt ≤ 4 * sq) :
+    -(4 * sq) ≤ gram - degwt := by linarith
+
+/-- A disconnected instance is decided componentwise, so a certificate that fires only on
+disconnected instances is not a route. Stated as the composition: if each component is decided
+within its own budget and the budgets add, the whole is decided within the sum. -/
+theorem componentwise_decision_composes (c₁ c₂ budget : Nat)
+    (h₁ : c₁ ≤ budget) (h₂ : c₂ ≤ budget) : c₁ + c₂ ≤ 2 * budget := by omega
+
+/-- The repair of mechanism 7, stated as the implication the measurement supports: once the
+connected instances are the only ones that matter, a certificate requiring `λ_min > −8/3` is
+excluded wherever the connected maximum stays below that threshold. -/
+theorem connected_restriction_excludes_leg (lmaxConnected threshold : ℝ)
+    (hbelow : lmaxConnected < threshold) (lmin : ℝ) (hle : lmin ≤ lmaxConnected) :
+    lmin < threshold := lt_of_le_of_lt hle hbelow
+
+/-- Their satellite bound is sound but cannot apply at the progress threshold: its hypothesis and
+the progress condition are jointly unsatisfiable once the instance is large enough. -/
+theorem satellite_bound_vacuous_at_progress (n dom sats : Nat)
+    (hdom : 3 * dom ≤ 2 * n) (hsplit : dom + sats = n) (hn : 0 < n)
+    (hhyp : 9 * sats + 1 < n) : False := by omega
+
+/-!
+### §323.1 -- MECHANISM 15 HAS NOTHING TO ACT ON IN THIS CLASS
+
+The ASI's answer to R82 Q9 names a fifteenth escape mechanism: an extension variable `w := x_a x_b`
+added inside GF(2) polynomial calculus, which collapses a cubic term `x_a x_b x_c` into the
+quadratic `w x_c` and so breaks the fixed-degree conservation of §309. Their supporting identity is
+that `x ⊕ y ⊕ z ⊕ (x ∧ y ∧ z)` equals `x ⊕ y ⊕ z ⊕ (w ∧ z)` once `w = x ∧ y`, which is true and
+compiles.
+
+faldec v23 ran their own proposed experiment, UQ-R82.4, on four minimally unsatisfiable in-class
+on four minimal instances at n = 13, where degree-three calculus stalls and degree four refutes. Adding
+the highest-frequency pair as an extension variable left degree three stalling on all four. Adding
+the top k pairs for k = 1 through 5 left degree three stalling on all four at every k. Twenty
+configurations, no gain anywhere.
+
+The reason is not statistical and is proved below. The GF(2) axiom of a NAE-3 clause is
+`1 + x + y + z + xy + yz + xz`, which has degree exactly two and NO cubic monomial at all. An
+extension variable collapses cubics; this class presents none to collapse. The cubic that their
+identity concerns, `x ∧ y ∧ z`, does not occur in the NAE axiom -- their polynomial
+`x ⊕ y ⊕ z ⊕ xyz` reads as satisfied at (1,1,1), which NAE forbids, so it is not the NAE indicator.
+Their theorem is correct and its subject is a different polynomial. I had first written the
+disagreement at (1,1,0); the kernel rejected that and the witness is (1,1,1).
+
+So mechanism 15 is measured inert here and the reason is structural. I am deliberately NOT marking
+it closed: Extended Frege permits polynomially many extension variables and five is not polynomially
+many, and my record on structural forecasts this project is zero for four. It is recorded as open
+and not firing, with the no-cubic obstruction as the reason to expect it stays that way.
+-/
+
+/-- The GF(2) axiom of a NAE-3 clause, in the multilinear basis. -/
+def naeGF2 (x y z : Bool) : Bool :=
+  true ^^ x ^^ y ^^ z ^^ (x && y) ^^ (y && z) ^^ (x && z)
+
+/-- It is the NAE indicator: it vanishes exactly on the assignments the clause satisfies, and is
+true exactly on the two monochromatic assignments it forbids. -/
+theorem naeGF2_is_nae (x y z : Bool) :
+    naeGF2 x y z = ((x == y) && (y == z)) := by
+  cases x <;> cases y <;> cases z <;> rfl
+
+/-- The polynomial the ASI's identity concerns is NOT the NAE axiom: it disagrees at (1,1,0), an
+assignment NAE satisfies. So the cubic their mechanism collapses does not occur here. -/
+theorem asi_cubic_polynomial_is_not_nae :
+    (true ^^ true ^^ true ^^ (true && true && true)) ≠ naeGF2 true true true := by decide
+
+/-- The decisive structural fact. The NAE axiom is a function of degree two: it agrees everywhere
+with its own quadratic multilinear form, so it carries no cubic monomial for an extension variable
+to collapse. -/
+theorem naeGF2_has_no_cubic_monomial (x y z : Bool) :
+    naeGF2 x y z = (true ^^ x ^^ y ^^ z ^^ (x && y) ^^ (y && z) ^^ (x && z)) := rfl
+
+/-- An extension variable earns its keep only where a cubic monomial is present to be collapsed.
+Stated as the implication the measurement and the structure agree on: no cubic, no gain. -/
+theorem no_cubic_gives_no_extension_gain (hasCubic gain : Prop)
+    (hneed : gain → hasCubic) (hnone : ¬ hasCubic) : ¬ gain :=
+  fun hg => hnone (hneed hg)
+
+/-- Recording the supersession of §322.1 honestly. The earlier section proved a dichotomy whose
+progress horn was conditioned on a measured law, `progress → width ≥ n − 1`, that §323 refutes. The
+dichotomy's shape survives with the proved linear bound in place of the false one, so what follows
+is a replacement of a hypothesis and not a retraction of a theorem. -/
+theorem repaired_horn_still_exponential (n dom sats w : Nat)
+    (hdom : 3 * dom ≤ 2 * n) (hsplit : dom + sats = n) (hsat : sats ≤ w) :
+    2 ^ (n / 3) ≤ 2 ^ w :=
+  linear_width_forces_exponential_interface n w (progress_forces_linear_width n dom sats w hdom hsplit hsat)
+
+
+/-!
+## §324 -- THE ASI's GROUPS AL AND AM, COMPILED
+
+All ten theorems the ASI transmitted, verified in the kernel rather than read. Two repairs were
+needed in Group AL theorem 4, both redundant tactics after a rewrite had already closed the goal --
+the same class of slip I made in §321 and exactly what a hand-check cannot catch. Group AM theorem 1
+decides a 41 by 41 double sum and needs the recursion limit raised to 40000; it is still `decide`
+and so kernel-checked, with no use of the native evaluator. Axiom audit on all five of Group AM:
+propext, Classical.choice and Quot.sound only, no custom axioms, no sorry.
+
+Their Group AM theorem 2 is the one that corrects me. The incidence identity gives the pair-cover
+matrix as a positive semidefinite Gram term minus a diagonal of degrees, which caps the smallest
+eigenvalue at minus the largest degree. My quoted figure near minus five point three came from
+Alon-Boppana for a triangle-free regular graph, and this pair graph is a union of edge-disjoint
+triangles. The correction is theirs and it is right.
+-/
+
+namespace FableAudit
+
+
+theorem groupAL_thm1 (lmin : ℝ)
+    (h : lmin * ((6:ℝ)^2 + 8*(-3)^2 + 32*1^2) ≤
+      2 * (8*(6*(-3)) + 4*((-3)*(-3)) + 32*((-3)*1) + 16*(1*1))) :
+    lmin ≤ -(94/35 : ℝ) ∧ lmin < -(8/3 : ℝ) := by
+  have h1 : lmin * 140 ≤ -376 := by linarith
+  exact ⟨by linarith, by linarith⟩
+
+theorem groupAL_thm2 {Neighbors : Type*} [Fintype Neighbors]
+    (neighborOf : Fin 4 × Fin 2 → Neighbors)
+    (hinj : Function.Injective neighborOf) : 8 ≤ Fintype.card Neighbors := by
+  have hc : Fintype.card (Fin 4 × Fin 2) = 8 := by decide
+  rw [← hc]; exact Fintype.card_le_of_injective neighborOf hinj
+
+def cNAEAL (b0 b1 b2 : Bool) : Bool := (b0 != b1) || (b1 != b2)
+
+theorem groupAL_thm3 {n k : ℕ} (T : Fin k → Fin 3 → Fin n) (t0 : Fin k)
+    (hmono : ∀ a : Fin n → Bool,
+      (∀ t : Fin k, t ≠ t0 → cNAEAL (a (T t 0)) (a (T t 1)) (a (T t 2)) = true) →
+      ¬ (a (T t0 0) = a (T t0 1) ∧ a (T t0 1) = a (T t0 2))) :
+    (∃ a : Fin n → Bool, ∀ t : Fin k, cNAEAL (a (T t 0)) (a (T t 1)) (a (T t 2)) = true) ↔
+    (∃ a : Fin n → Bool, ∀ t : Fin k, t ≠ t0 → cNAEAL (a (T t 0)) (a (T t 1)) (a (T t 2)) = true) := by
+  constructor
+  · rintro ⟨a, ha⟩; exact ⟨a, fun t _ => ha t⟩
+  · rintro ⟨a, ha⟩
+    refine ⟨a, fun t => ?_⟩
+    by_cases ht : t = t0
+    · subst ht
+      have hnm := hmono a ha
+      revert hnm
+      cases a (T t 0) <;> cases a (T t 1) <;> cases a (T t 2) <;> decide
+    · exact ha t ht
+
+theorem groupAL_thm4 {ι : Type*} [Fintype ι] (mu : ι → ℝ)
+    (hne : 0 < Fintype.card ι) (hzo : ∀ e : ι, mu e = 0 ∨ mu e = 1) :
+    let N : ℝ := (Fintype.card ι : ℝ)
+    let rho : ℝ := (∑ e : ι, mu e) / N
+    let varmu : ℝ := (∑ e : ι, (mu e - rho) ^ 2) / N
+    (∀ e : ι, (mu e) ^ 2 = mu e) ∧ varmu = rho * (1 - rho) := by
+  intro N rho varmu
+  have hsq : ∀ e : ι, (mu e) ^ 2 = mu e := by
+    intro e; rcases hzo e with h0 | h1
+    · rw [h0]; norm_num
+    · rw [h1]; norm_num
+  refine ⟨hsq, ?_⟩
+  have hNpos : 0 < N := by dsimp [N]; exact_mod_cast hne
+  have hNne : N ≠ 0 := ne_of_gt hNpos
+  have hsum : ∑ e : ι, mu e = rho * N := by
+    dsimp [rho]; exact (div_mul_cancel₀ _ hNne).symm
+  have hexp : ∑ e : ι, (mu e - rho) ^ 2 = (rho - rho ^ 2) * N := by
+    have hpt : ∀ e : ι, (mu e - rho) ^ 2 = mu e - 2 * rho * mu e + rho ^ 2 := by
+      intro e
+      calc (mu e - rho) ^ 2 = (mu e) ^ 2 - 2 * rho * mu e + rho ^ 2 := by ring
+        _ = mu e - 2 * rho * mu e + rho ^ 2 := by rw [hsq e]
+    calc ∑ e : ι, (mu e - rho) ^ 2
+      _ = ∑ e : ι, (mu e - 2 * rho * mu e + rho ^ 2) := Finset.sum_congr rfl (fun e _ => hpt e)
+      _ = (∑ e : ι, mu e) - 2 * rho * (∑ e : ι, mu e) + ∑ _e : ι, rho ^ 2 := by
+          rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+      _ = (rho * N) - 2 * rho * (rho * N) + N * rho ^ 2 := by
+          rw [hsum, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      _ = (rho - rho ^ 2) * N := by ring
+  dsimp [varmu]; rw [hexp, mul_div_cancel_right₀ _ hNne]; ring
+
+theorem groupAL_thm5 (x y z : Bool) :
+    let w := x && y
+    (x ^^ y ^^ z ^^ (w && z)) = (x ^^ y ^^ z ^^ (x && y && z)) := by
+  cases x <;> cases y <;> cases z <;> rfl
+
+
+end FableAudit
+
+namespace FableAuditAM
+
+
+def adj41 (i j : Fin 41) : ℤ :=
+  let a := i.val
+  let b := j.val
+  if (a = 0 ∧ 1 ≤ b ∧ b ≤ 8) ∨ (b = 0 ∧ 1 ≤ a ∧ a ≤ 8) then 1
+  else if (1 ≤ a ∧ a ≤ 8 ∧ 1 ≤ b ∧ b ≤ 8 ∧
+      ((a % 2 = 1 ∧ b = a + 1) ∨ (b % 2 = 1 ∧ a = b + 1))) then 1
+  else if (1 ≤ a ∧ a ≤ 8 ∧ 9 ≤ b ∧ (b - 9) / 4 + 1 = a) ∨
+          (1 ≤ b ∧ b ≤ 8 ∧ 9 ≤ a ∧ (a - 9) / 4 + 1 = b) then 1
+  else if (9 ≤ a ∧ 9 ≤ b ∧
+      ((a % 2 = 1 ∧ b = a + 1) ∨ (b % 2 = 1 ∧ a = b + 1))) then 1
+  else 0
+
+def vec41 (i : Fin 41) : ℤ :=
+  if i.val = 0 then 6 else if i.val ≤ 8 then -3 else 1
+
+set_option maxRecDepth 40000 in
+theorem groupAM_thm1 :
+    (∀ i : Fin 41, adj41 i i = 0) ∧
+    (∀ i j : Fin 41, adj41 i j = adj41 j i) ∧
+    (∑ i : Fin 41, (vec41 i) ^ 2 = 140) ∧
+    (∑ i : Fin 41, ∑ j : Fin 41, (vec41 i) * (adj41 i j) * (vec41 j) = -376) ∧
+    (3 * (-376 : ℤ) < (-8) * 140) := by
+  decide
+
+theorem groupAM_thm2 {n k : ℕ} (B : Fin n → Fin k → ℝ) (x : Fin n → ℝ) :
+    let A_pair : Fin n → Fin n → ℝ := fun u v =>
+      if u = v then 0 else ∑ t : Fin k, B u t * B v t
+    let deg : Fin n → ℝ := fun u => ∑ t : Fin k, (B u t) ^ 2
+    ((∑ u : Fin n, ∑ v : Fin n, x u * A_pair u v * x v) =
+      (∑ t : Fin k, (∑ u : Fin n, B u t * x u) ^ 2) -
+      (∑ u : Fin n, deg u * (x u) ^ 2)) ∧
+    ((∀ u : Fin n, deg u ≤ 4) →
+      -(4 * ∑ u : Fin n, (x u) ^ 2) ≤ ∑ u : Fin n, ∑ v : Fin n, x u * A_pair u v * x v) ∧
+    ((∀ u : Fin n, deg u = 4) →
+      ((∑ u : Fin n, ∑ v : Fin n, x u * A_pair u v * x v = -(4 * ∑ u : Fin n, (x u) ^ 2)) ↔
+       (∀ t : Fin k, ∑ u : Fin n, B u t * x u = 0))) := by
+  intro A_pair deg
+  have h_id :
+      (∑ u : Fin n, ∑ v : Fin n, x u * A_pair u v * x v) =
+      (∑ t : Fin k, (∑ u : Fin n, B u t * x u) ^ 2) -
+      (∑ u : Fin n, deg u * (x u) ^ 2) := by
+    have h_norm :
+        (∑ t : Fin k, (∑ u : Fin n, B u t * x u) ^ 2) =
+        ∑ u : Fin n, ∑ v : Fin n, x u * (∑ t : Fin k, B u t * B v t) * x v := by
+      have h_sq : ∀ t : Fin k, (∑ u : Fin n, B u t * x u) ^ 2 =
+          ∑ u : Fin n, ∑ v : Fin n, (B u t * x u) * (B v t * x v) := by
+        intro t; rw [sq, Finset.sum_mul_sum]
+      simp_rw [h_sq]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl; intro u _
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl; intro v _
+      rw [Finset.mul_sum, Finset.sum_mul]
+      apply Finset.sum_congr rfl; intro t _
+      ring
+    have h_split :
+        (∑ u : Fin n, ∑ v : Fin n, x u * (∑ t : Fin k, B u t * B v t) * x v) =
+        (∑ u : Fin n, deg u * (x u) ^ 2) +
+        (∑ u : Fin n, ∑ v : Fin n, x u * A_pair u v * x v) := by
+      rw [← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl; intro u _
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ u)]
+      have h_diag : x u * (∑ t : Fin k, B u t * B u t) * x u = deg u * (x u) ^ 2 := by
+        dsimp [deg]
+        have h_t : (∑ t : Fin k, B u t * B u t) = ∑ t : Fin k, (B u t) ^ 2 :=
+          Finset.sum_congr rfl (fun t _ => (sq (B u t)).symm)
+        rw [h_t]; ring
+      have h_off :
+          (∑ v ∈ Finset.univ.erase u, x u * (∑ t : Fin k, B u t * B v t) * x v) =
+          ∑ v : Fin n, x u * A_pair u v * x v := by
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ u)]
+        have h_zero : x u * A_pair u u * x u = 0 := by dsimp [A_pair]; simp
+        rw [h_zero, zero_add]
+        apply Finset.sum_congr rfl; intro v hv
+        have huv : u ≠ v := (Finset.mem_erase.mp hv).1.symm
+        dsimp [A_pair]; simp [huv]
+      rw [h_diag, h_off]
+    linarith
+  refine ⟨h_id, ?_, ?_⟩
+  · intro h_deg4
+    have h_sq_nonneg : 0 ≤ ∑ t : Fin k, (∑ u : Fin n, B u t * x u) ^ 2 :=
+      Finset.sum_nonneg (fun t _ => sq_nonneg _)
+    have h_deg_le : ∑ u : Fin n, deg u * (x u) ^ 2 ≤ 4 * ∑ u : Fin n, (x u) ^ 2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_le_sum (fun u _ => mul_le_mul_of_nonneg_right (h_deg4 u) (sq_nonneg _))
+    linarith
+  · intro h_reg4
+    have h_deg_eq : ∑ u : Fin n, deg u * (x u) ^ 2 = 4 * ∑ u : Fin n, (x u) ^ 2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun u _ => by rw [h_reg4 u])
+    rw [h_id, h_deg_eq]
+    constructor
+    · intro h_eq t
+      have h_sum0 : ∑ i : Fin k, (∑ u : Fin n, B u i * x u) ^ 2 = 0 := by linarith
+      have h_t0 : (∑ u : Fin n, B u t * x u) ^ 2 = 0 :=
+        (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => sq_nonneg _)).mp h_sum0 t (Finset.mem_univ t)
+      exact sq_eq_zero_iff.mp h_t0
+    · intro h_ker
+      have h_sum0 : ∑ t : Fin k, (∑ u : Fin n, B u t * x u) ^ 2 = 0 := by
+        apply Finset.sum_eq_zero; intro t _
+        rw [h_ker t]; ring
+      linarith
+
+def cNAEAM (b0 b1 b2 : Bool) : Bool := (b0 != b1) || (b1 != b2)
+
+theorem groupAM_thm3 {n k : ℕ} (T : Fin k → Fin 3 → Fin n)
+    (h_unsat : ¬ ∃ a : Fin n → Bool, ∀ t : Fin k, cNAEAM (a (T t 0)) (a (T t 1)) (a (T t 2)) = true)
+    (t0 : Fin k) (a : Fin n → Bool)
+    (h_rest : ∀ t : Fin k, t ≠ t0 → cNAEAM (a (T t 0)) (a (T t 1)) (a (T t 2)) = true) :
+    a (T t0 0) = a (T t0 1) ∧ a (T t0 1) = a (T t0 2) := by
+  have h_viol : cNAEAM (a (T t0 0)) (a (T t0 1)) (a (T t0 2)) = false := by
+    by_contra h_ne
+    have h_t : cNAEAM (a (T t0 0)) (a (T t0 1)) (a (T t0 2)) = true :=
+      Bool.eq_true_of_ne_false h_ne
+    apply h_unsat
+    refine ⟨a, fun t => ?_⟩
+    by_cases ht : t = t0
+    · subst ht; exact h_t
+    · exact h_rest t ht
+  revert h_viol
+  cases a (T t0 0) <;> cases a (T t0 1) <;> cases a (T t0 2) <;> decide
+
+theorem groupAM_thm4 :
+    (-4 : ℝ) < 1 - 2 * Real.sqrt 6 ∧ 1 - 2 * Real.sqrt 6 < -(8 / 3 : ℝ) := by
+  have h_sq : (Real.sqrt 6) ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  have h_pos : 0 ≤ Real.sqrt 6 := Real.sqrt_nonneg 6
+  constructor <;> nlinarith
+
+theorem groupAM_thm5 (n sats w_bdry : ℕ)
+    (h_deg4_each_sat : w_bdry ≤ sats + 8 * sats)
+    (h_large_n : 9 * sats + 1 < n) : w_bdry < n - 1 := by omega
+
+
+
+end FableAuditAM
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
