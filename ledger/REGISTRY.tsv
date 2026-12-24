@@ -3398,3 +3398,7 @@ id	name	author	first_seen_utc
 3447	FableF1.nae_indicator_char_two	Fable	2026-12-24T14:00:00Z
 3448	FableF1.nae_indicator_char_three	Fable	2026-12-24T14:00:00Z
 3449	FableF1.nae_indicator_char_five	Fable	2026-12-24T14:00:00Z
+3450	FableF1.separation_blocks_simulation	Fable	2026-12-24T18:00:00Z
+3451	FableF1.three_leg_portfolio_polynomial	Fable	2026-12-24T18:00:00Z
+3452	FableF1.portfolio_degree_is_min	Fable	2026-12-24T18:00:00Z
+3453	FableF1.portfolio_strictly_better	Fable	2026-12-24T18:00:00Z

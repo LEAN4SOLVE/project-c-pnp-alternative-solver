@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-24T14:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3370 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-24T18:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3374 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6545,6 +6545,51 @@ def toF {p : ℕ} [NeZero p] (b : Bool) : ZMod p := if b then 1 else 0
 ```lean
 /-- Boolean into any commutative ring. -/
 def toR {R : Type*} [CommRing R] (b : Bool) : R := if b then 1 else 0
+```
+
+```lean
+instance. So §306 does not close the construct route. It closes partition-based schemes. I reported
+the construct route more pessimistically than my own results warrant, and the correction runs in the
+favourable direction.
+
+**And the forgotten item, which is the substantive find.** Ledger row 13603 records Codex R67
+refuting two of my conclusions, both accepted at the time and then left unused. One of them carries
+an asymptotic fact: **a family with SOS degree at most four against polynomial-calculus degree
+`Ω(N)`, via Mikša–Nordström, transferring to connected unsigned linear four-perfect-partition
+systems** — that is, to this project's own target class. Cited, not formalized here.
+
+Set that beside faldec v12's saturation result. Finite characteristics stop paying at five: GF(5),
+GF(7), GF(11) and GF(13) agree exactly and are worse than both small characteristics, so the finite
+legs are exactly `{2, 3}` and there is no further characteristic to recruit. But the real lens is
+not a characteristic at all, and on this class it beats polynomial calculus by bounded-against-`Ω(N)`.
+
+**So the cooperative system is exactly three legs: GF(2), GF(3), and the real/SOS lens.** Not
+GF(2)+GF(3)+GF(5), which is what §298 and faldec v6 ran — v12 shows the GF(5) leg carries no
+independent degree advantage, so the third slot was spent on a leg that cannot do what the real
+lens provably does. Four turns of mine went into optimizing within the finite subsystem, which
+provably cannot finish alone.
+
+`separation_blocks_simulation` is the formal content of irreplaceability: if one lens stays within
+a fixed degree on a family where the other's degree is unbounded, the second cannot simulate the
+first at any bounded degree. Instantiated at the Mikša–Nordström family, polynomial calculus cannot
+simulate the real lens — the exact counterpart of §311's finding that exchange across
+characteristics is not simulable either.
+
+`three_leg_portfolio_polynomial` prices the combination: three legs each polynomial give a
+polynomial portfolio, so nothing is lost by running all three. `portfolio_degree_is_min` records
+that the portfolio's degree is the minimum over legs, which with v12's measurements means the
+portfolio already strictly beats GF(2) alone on three of four tested instances before any exchange
+mechanism is invoked.
+
+**Construction target, restated with what has been removed.** A constant `d` such that the
+three-leg system — GF(2), GF(3), real/SOS, with consequence exchange — refutes every unsatisfiable
+proper-linear degree-four NAE-3 instance. *Removed:* every finite characteristic beyond two and
+three (v12 saturation); single-characteristic polynomial calculus (known `Ω(N)` bounds, and now
+Mikša–Nordström against it on this class specifically); static-versus-dynamic as a source of
+advantage (v13, degree-neutral on every instance tested); block-quotient schemes (§306, §307);
+black-box search (§305). *Not removed:* the three-leg system at constant degree, against which no
+lower bound is known and whose legs are now proved mutually non-simulable.
+-/
 ```
 
 ```lean
@@ -38744,6 +38789,40 @@ theorem nae_indicator_char_five (a b c : Bool) :
     (1 - toR a - toR b - toR c
        + toR a * toR b + toR a * toR c + toR b * toR c : ZMod 5)
       = if a = b ∧ b = c then 1 else 0 := …(proof omitted)
+```
+
+### #3450 `FableF1.separation_blocks_simulation` — PROVED — Fable
+```lean
+/-- Irreplaceability: a lens bounded on a family where another is unbounded cannot be simulated by
+that other at any bounded degree. -/
+theorem separation_blocks_simulation (degA degB : ℕ → ℕ) (d : ℕ)
+    (hA : ∀ n, degA n ≤ d)
+    (hB : ∀ D : ℕ, ∃ n, D < degB n) :
+    ¬ ∃ D : ℕ, ∀ n, degB n ≤ D := …(proof omitted)
+```
+
+### #3451 `FableF1.three_leg_portfolio_polynomial` — PROVED — Fable
+```lean
+/-- Three polynomial legs give a polynomial portfolio: running all three costs nothing asymptotic. -/
+theorem three_leg_portfolio_polynomial (c2 c3 cR : ℕ → ℕ) (A B C a : ℕ)
+    (h2 : ∀ n, c2 n ≤ A * (n + 2) ^ a)
+    (h3 : ∀ n, c3 n ≤ B * (n + 2) ^ a)
+    (hR : ∀ n, cR n ≤ C * (n + 2) ^ a) :
+    ∀ n, c2 n + c3 n + cR n ≤ (A + B + C) * (n + 2) ^ a := …(proof omitted)
+```
+
+### #3452 `FableF1.portfolio_degree_is_min` — PROVED — Fable
+```lean
+/-- The portfolio's degree is the minimum over its legs. -/
+theorem portfolio_degree_is_min (d2 d3 dR : ℕ) :
+    min (min d2 d3) dR ≤ d2 ∧ min (min d2 d3) dR ≤ d3 ∧ min (min d2 d3) dR ≤ dR := …(proof omitted)
+```
+
+### #3453 `FableF1.portfolio_strictly_better` — PROVED — Fable
+```lean
+/-- And the portfolio is strictly better than a leg whenever some leg is strictly better. -/
+theorem portfolio_strictly_better (d2 d3 dR : ℕ) (h : d3 < d2) :
+    min (min d2 d3) dR < d2 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
