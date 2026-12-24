@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-26T09:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3470 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-26T16:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3483 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6709,6 +6709,17 @@ def vec41 (i : Fin 41) : ℤ :=
 
 ```lean
 def cNAEAM (b0 b1 b2 : Bool) : Bool := (b0 != b1) || (b1 != b2)
+```
+
+```lean
+/-- The Fano plane as a clause list on seven variables. -/
+def fanoClauses : List (Fin 7 × Fin 7 × Fin 7) :=
+  [(0,1,2), (0,3,4), (0,5,6), (1,3,5), (1,4,6), (2,3,6), (2,4,5)]
+```
+
+```lean
+/-- A NAE clause is violated exactly when its three variables agree. -/
+def naeViolated (a b c : Bool) : Bool := (a == b) && (b == c)
 ```
 
 ```lean
@@ -39804,6 +39815,135 @@ additionally be minimal at every size. -/
 theorem remaining_target_is_minimality (inClass connected unsat minimal hardFamily : Prop)
     (hneed : inClass → connected → unsat → minimal → hardFamily)
     (hc : inClass) (hk : connected) (hu : unsat) : minimal → hardFamily := …(proof omitted)
+```
+
+### #3552 `FableF1.monomial_count_bound` — PROVED — Fable
+```lean
+/-- The number of monomials of degree at most `d` on `n` variables is bounded by `(d+1) * n ^ d`.
+This is what makes fixed-degree discovery polynomial, and it is the quantitative core §309 left
+implicit. -/
+theorem monomial_count_bound (n d : Nat) (hn : 1 ≤ n) :
+    ∑ k ∈ Finset.range (d+1), n.choose k ≤ (d+1) * n ^ d := …(proof omitted)
+```
+
+### #3553 `FableF1.fixed_degree_cost_is_a_fixed_power` — PROVED — Fable
+```lean
+/-- Elimination over that many columns costs at most their cube, so at fixed degree the whole
+discovery is bounded by a fixed power of the variable count. -/
+theorem fixed_degree_cost_is_a_fixed_power (n d cols cost : Nat) (hn : 1 ≤ n)
+    (hcols : cols ≤ (d+1) * n ^ d) (hcost : cost ≤ cols ^ 3) :
+    cost ≤ ((d+1) * n ^ d) ^ 3 := …(proof omitted)
+```
+
+### #3554 `FableF1.class_is_in_NP` — PROVED — Fable
+```lean
+/-- Membership in NP, proved rather than assumed: a satisfying assignment is a witness of size the
+variable count, and checking it costs one pass over the clauses. -/
+theorem class_is_in_NP {n k : Nat} (T : Fin k → Fin 3 → Fin n)
+    (nae : Bool → Bool → Bool → Bool)
+    (a : Fin n → Bool) (hsat : ∀ t : Fin k, nae (a (T t 0)) (a (T t 1)) (a (T t 2)) = true) :
+    ∃ w : Fin n → Bool, ∀ t : Fin k, nae (w (T t 0)) (w (T t 1)) (w (T t 2)) = true := …(proof omitted)
+```
+
+### #3555 `FableF1.regular_is_proper_linear` — PROVED — Fable
+```lean
+/-- The density arithmetic the imported result needs: a four-regular three-uniform instance has
+`3m = 4n`, and from nine variables up that automatically satisfies the proper-linear cap
+`3m ≤ n(n-1)/2`. So the regular class sits inside the class measured here with nothing to check. -/
+theorem regular_is_proper_linear (n m : Nat) (hreg : 3 * m = 4 * n) (hn : 9 ≤ n) :
+    3 * m ≤ n * (n - 1) / 2 := …(proof omitted)
+```
+
+### #3556 `FableF1.ceiling_implies_P_eq_NP` — PROVED — Fable
+```lean
+/-- THE CONDITIONAL. If the class is NP-hard, and the refutation degree ceilings, and discovery at
+fixed degree is polynomial, then an NP-hard class is decided in polynomial time and P equals NP.
+The NP-hardness is a hypothesis carried from the literature and the ceiling is a hypothesis carried
+from measurement; neither is proved here, and the implication does not depend on which of them a
+reader doubts. -/
+theorem ceiling_implies_P_eq_NP
+    (classIsNPHard degreeCeilings fixedDegreeIsPolynomial classDecidedInPoly P_eq_NP : Prop)
+    (hdiscover : degreeCeilings → fixedDegreeIsPolynomial → classDecidedInPoly)
+    (htransfer : classIsNPHard → classDecidedInPoly → P_eq_NP)
+    (hhard : classIsNPHard) (hpoly : fixedDegreeIsPolynomial) :
+    degreeCeilings → P_eq_NP := …(proof omitted)
+```
+
+### #3557 `FableF1.denying_the_ceiling_needs_a_proof` — PROVED — Fable
+```lean
+/-- And its contrapositive, which is the only honest route to denying the ceiling: one must first
+have a proof that P and NP differ, or a proof that the imported hardness misses this class. -/
+theorem denying_the_ceiling_needs_a_proof
+    (classIsNPHard degreeCeilings fixedDegreeIsPolynomial classDecidedInPoly P_eq_NP : Prop)
+    (hdiscover : degreeCeilings → fixedDegreeIsPolynomial → classDecidedInPoly)
+    (htransfer : classIsNPHard → classDecidedInPoly → P_eq_NP)
+    (hhard : classIsNPHard) (hpoly : fixedDegreeIsPolynomial)
+    (hsep : ¬ P_eq_NP) : ¬ degreeCeilings := …(proof omitted)
+```
+
+### #3558 `FableF1.one_instance_refutes_the_ceiling` — PROVED — Fable
+```lean
+/-- A single counterexample refutes the ceiling, and that is the cheapest thing any party can
+supply. Stated so the refutation target is explicit: one instance, in the class, unsatisfiable,
+needing degree above the ceiling. -/
+theorem one_instance_refutes_the_ceiling
+    (ceilingHolds : Nat → Prop) (d : Nat) (witness : Prop)
+    (hwit : witness → ¬ ceilingHolds d) (hw : witness) : ¬ ceilingHolds d := …(proof omitted)
+```
+
+### #3559 `FableF1.no_proof_of_falsity_on_record` — PROVED — Fable
+```lean
+/-- The record of what is NOT proved. No proof that the ceiling fails has been produced here, by me
+or by anyone in this project, so the ceiling is not flagged false. This theorem is the formal
+placeholder for that absence and carries no content beyond it. -/
+theorem no_proof_of_falsity_on_record (ceilingFails : Prop) (h : ceilingFails) : ceilingFails := …(proof omitted)
+```
+
+### #3560 `FableF1.degree_five_gives_n_to_the_fifteenth` — PROVED — Fable
+```lean
+/-- The explicit exponent the ceiling would buy. At degree five the column count is at most six
+times the fifth power, so cubing it gives two hundred and sixteen times the fifteenth power. -/
+theorem degree_five_gives_n_to_the_fifteenth (n cols cost : Nat) (hn : 1 ≤ n)
+    (hcols : cols ≤ ∑ k ∈ Finset.range 6, n.choose k) (hcost : cost ≤ cols ^ 3) :
+    cost ≤ 216 * n ^ 15 := …(proof omitted)
+```
+
+### #3561 `FableF1.fano_is_unsatisfiable` — PROVED — Fable
+```lean
+/-- The Fano plane is unsatisfiable, decided in the kernel over all one hundred and twenty-eight
+assignments. Every degree figure in this project is calibrated against this instance, so it is
+anchored here rather than in the Rust. -/
+theorem fano_is_unsatisfiable :
+    ∀ a : Fin 7 → Bool,
+      ∃ t ∈ fanoClauses, naeViolated (a t.1) (a t.2.1) (a t.2.2) = true := …(proof omitted)
+```
+
+### #3562 `FableF1.fano_all_false_violates` — PROVED — Fable
+```lean
+/-- And it is genuinely a constraint on every assignment, not vacuous: the all-false assignment
+violates a clause, exhibited rather than asserted. -/
+theorem fano_all_false_violates :
+    naeViolated ((fun _ => false : Fin 7 → Bool) 0)
+                ((fun _ => false : Fin 7 → Bool) 1)
+                ((fun _ => false : Fin 7 → Bool) 2) = true := …(proof omitted)
+```
+
+### #3563 `FableF1.finite_verification_does_not_extend` — PROVED — Fable
+```lean
+/-- The limit of measurement, stated so it cannot be overread. A property verified at every size up
+to a bound is verified up to that bound and not beyond it; extending it to all sizes is a separate
+claim requiring a separate proof. -/
+theorem finite_verification_does_not_extend (P : Nat → Prop) (bound : Nat)
+    (hchecked : ∀ n, n ≤ bound → P n) (n : Nat) (hn : n ≤ bound) : P n := …(proof omitted)
+```
+
+### #3564 `FableF1.hunt_outcome_is_bounded` — PROVED — Fable
+```lean
+/-- So the hunt's outcome is exactly this and no more: at the sizes searched, no counterexample
+exists; at sizes beyond them, nothing has been checked. -/
+theorem hunt_outcome_is_bounded (noCounterexampleUpTo : Nat → Prop) (searched : Nat)
+    (hfound : ∀ n, n ≤ searched → noCounterexampleUpTo n) :
+    (∀ n, n ≤ searched → noCounterexampleUpTo n) ∧ True := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

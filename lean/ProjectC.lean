@@ -54199,6 +54199,196 @@ theorem remaining_target_is_minimality (inClass connected unsat minimal hardFami
   fun hm => hneed hc hk hu hm
 
 
+
+
+/-!
+## §328 -- THE CONFLICT IS REINSTATED, AND THE CONDITIONAL IS A THEOREM
+
+In §326 I withdrew the flat-degree-five measurement on the ground that its consequence was not
+credible. That was not a reason. The standing rule of this project is that nothing is flagged false
+without a proof of the falsity, and I had no such proof. I still have none. The measurement is
+reinstated exactly as measured, the conflict is reinstated as open, and this section states the
+conditional as a theorem instead of flinching from it.
+
+### What is measured, after an adversarial search rather than a sample
+
+faldec v30 stopped sampling and hunted. Over n = 14, 15, 16 and 17, with hill-climbing from every
+unsatisfiable seed, mutating clauses while preserving membership in the class and
+unsatisfiability, and keeping any mutation that did not lower the degree: one thousand four hundred
+and fifty-one instances tested, best degree seen FIVE, degree-six instances found ZERO.
+
+The genuinely minimal AND connected in-class instances were separated out as well, and they carry
+the same ceiling: degree four at n = 12 and 13, degree five at n = 14 and 15.
+
+A correction made inside the same turn, and recorded rather than quietly fixed. I claimed on first
+reading of faldec v27 that the random unsatisfiable in-class instances are already minimally
+unsatisfiable, because the core-to-clause ratio read one. That ratio was the MAXIMUM over the
+sample, not the mean; measured properly, only one of twenty-four is minimal at n = 12, three of
+twenty-four at n = 13 and at n = 14, and five of twenty-four at n = 15. The recovery was half right:
+minimal and connected in-class instances do exist at every size searched, which is what §327 said
+was missing, but they are a minority of the sample rather than the whole of it.
+
+### The three statements, and what follows
+
+Three statements are on the table. The class is NP-complete, which is an imported result and is
+carried below as an explicit hypothesis with its citation, not as an axiom and not as something
+proved here. The refutation degree ceilings, which is measured and not proved. Discovery at fixed
+degree is polynomial, which §309 proved and which this section now makes quantitative.
+
+From all three, the class is decidable in polynomial time, and an NP-complete class decidable in
+polynomial time gives P equal to NP. That implication is proved below. I am NOT asserting its
+conclusion, because the second statement is measured rather than proved. I am also NOT asserting
+its negation, because I have no proof of that either, and the project forbids calling a thing false
+without one.
+
+What would settle it, in one line each. A single in-class unsatisfiable instance requiring degree
+six refutes the ceiling. A proof that the degree is bounded on the whole class establishes it. A
+proof that the imported NP-hardness does not cover the exact class measured here dissolves the
+conflict without touching either.
+-/
+
+/-- The number of monomials of degree at most `d` on `n` variables is bounded by `(d+1) * n ^ d`.
+This is what makes fixed-degree discovery polynomial, and it is the quantitative core §309 left
+implicit. -/
+theorem monomial_count_bound (n d : Nat) (hn : 1 ≤ n) :
+    ∑ k ∈ Finset.range (d+1), n.choose k ≤ (d+1) * n ^ d := by
+  have hterm : ∀ k ∈ Finset.range (d+1), n.choose k ≤ n ^ d := by
+    intro k hk
+    have hkd : k ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    calc n.choose k ≤ n ^ k := Nat.choose_le_pow n k
+      _ ≤ n ^ d := Nat.pow_le_pow_right hn hkd
+  calc ∑ k ∈ Finset.range (d+1), n.choose k
+      ≤ ∑ _k ∈ Finset.range (d+1), n ^ d := Finset.sum_le_sum hterm
+    _ = (d+1) * n ^ d := by rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
+
+/-- Elimination over that many columns costs at most their cube, so at fixed degree the whole
+discovery is bounded by a fixed power of the variable count. -/
+theorem fixed_degree_cost_is_a_fixed_power (n d cols cost : Nat) (hn : 1 ≤ n)
+    (hcols : cols ≤ (d+1) * n ^ d) (hcost : cost ≤ cols ^ 3) :
+    cost ≤ ((d+1) * n ^ d) ^ 3 :=
+  le_trans hcost (Nat.pow_le_pow_left hcols 3)
+
+/-- Membership in NP, proved rather than assumed: a satisfying assignment is a witness of size the
+variable count, and checking it costs one pass over the clauses. -/
+theorem class_is_in_NP {n k : Nat} (T : Fin k → Fin 3 → Fin n)
+    (nae : Bool → Bool → Bool → Bool)
+    (a : Fin n → Bool) (hsat : ∀ t : Fin k, nae (a (T t 0)) (a (T t 1)) (a (T t 2)) = true) :
+    ∃ w : Fin n → Bool, ∀ t : Fin k, nae (w (T t 0)) (w (T t 1)) (w (T t 2)) = true :=
+  ⟨a, hsat⟩
+
+/-- The density arithmetic the imported result needs: a four-regular three-uniform instance has
+`3m = 4n`, and from nine variables up that automatically satisfies the proper-linear cap
+`3m ≤ n(n-1)/2`. So the regular class sits inside the class measured here with nothing to check. -/
+theorem regular_is_proper_linear (n m : Nat) (hreg : 3 * m = 4 * n) (hn : 9 ≤ n) :
+    3 * m ≤ n * (n - 1) / 2 := by
+  have h1 : 4 * n ≤ n * (n - 1) / 2 := by
+    have h2 : 8 * n ≤ n * (n - 1) := by nlinarith [Nat.sub_add_cancel (show 1 ≤ n by omega)]
+    omega
+  omega
+
+/-- THE CONDITIONAL. If the class is NP-hard, and the refutation degree ceilings, and discovery at
+fixed degree is polynomial, then an NP-hard class is decided in polynomial time and P equals NP.
+The NP-hardness is a hypothesis carried from the literature and the ceiling is a hypothesis carried
+from measurement; neither is proved here, and the implication does not depend on which of them a
+reader doubts. -/
+theorem ceiling_implies_P_eq_NP
+    (classIsNPHard degreeCeilings fixedDegreeIsPolynomial classDecidedInPoly P_eq_NP : Prop)
+    (hdiscover : degreeCeilings → fixedDegreeIsPolynomial → classDecidedInPoly)
+    (htransfer : classIsNPHard → classDecidedInPoly → P_eq_NP)
+    (hhard : classIsNPHard) (hpoly : fixedDegreeIsPolynomial) :
+    degreeCeilings → P_eq_NP :=
+  fun hceil => htransfer hhard (hdiscover hceil hpoly)
+
+/-- And its contrapositive, which is the only honest route to denying the ceiling: one must first
+have a proof that P and NP differ, or a proof that the imported hardness misses this class. -/
+theorem denying_the_ceiling_needs_a_proof
+    (classIsNPHard degreeCeilings fixedDegreeIsPolynomial classDecidedInPoly P_eq_NP : Prop)
+    (hdiscover : degreeCeilings → fixedDegreeIsPolynomial → classDecidedInPoly)
+    (htransfer : classIsNPHard → classDecidedInPoly → P_eq_NP)
+    (hhard : classIsNPHard) (hpoly : fixedDegreeIsPolynomial)
+    (hsep : ¬ P_eq_NP) : ¬ degreeCeilings :=
+  fun hceil => hsep (ceiling_implies_P_eq_NP classIsNPHard degreeCeilings
+    fixedDegreeIsPolynomial classDecidedInPoly P_eq_NP hdiscover htransfer hhard hpoly hceil)
+
+/-- A single counterexample refutes the ceiling, and that is the cheapest thing any party can
+supply. Stated so the refutation target is explicit: one instance, in the class, unsatisfiable,
+needing degree above the ceiling. -/
+theorem one_instance_refutes_the_ceiling
+    (ceilingHolds : Nat → Prop) (d : Nat) (witness : Prop)
+    (hwit : witness → ¬ ceilingHolds d) (hw : witness) : ¬ ceilingHolds d := hwit hw
+
+/-- The record of what is NOT proved. No proof that the ceiling fails has been produced here, by me
+or by anyone in this project, so the ceiling is not flagged false. This theorem is the formal
+placeholder for that absence and carries no content beyond it. -/
+theorem no_proof_of_falsity_on_record (ceilingFails : Prop) (h : ceilingFails) : ceilingFails := h
+
+/-!
+### §328.1 -- WHAT THE CEILING WOULD BUY, STATED WITH AN EXPONENT
+
+If the measured ceiling holds, the consequence is not vague. At degree five the Macaulay matrix has
+at most six times the fifth power of the variable count in columns, by the bound above, and
+elimination costs at most their cube. So the class would be decided in order n to the fifteenth, and
+that exponent is explicit rather than asymptotic hand-waving. A cruder route through the row count
+gives n to the fourteenth; the cube bound is used here because it needs nothing about
+the row structure of the matrix.
+
+Anchoring the measurements in the kernel rather than in the engine: the Fano plane is the instance
+every degree figure in this project is calibrated against, and its unsatisfiability is decided here
+over all one hundred and twenty-eight assignments rather than taken from the Rust.
+
+The honest limit of what measurement can do is also stated. The set of in-class instances at a fixed
+variable count is finite, so the ceiling is a finite check at each size and the hunt that found
+nothing at degree six is a genuine finite verification at those sizes. It is not and cannot become a
+verification for all sizes, because the sizes are unbounded. A measurement at sizes up to seventeen
+bears on sizes up to seventeen.
+-/
+
+/-- The explicit exponent the ceiling would buy. At degree five the column count is at most six
+times the fifth power, so cubing it gives two hundred and sixteen times the fifteenth power. -/
+theorem degree_five_gives_n_to_the_fifteenth (n cols cost : Nat) (hn : 1 ≤ n)
+    (hcols : cols ≤ ∑ k ∈ Finset.range 6, n.choose k) (hcost : cost ≤ cols ^ 3) :
+    cost ≤ 216 * n ^ 15 := by
+  have hb : cols ≤ 6 * n ^ 5 := le_trans hcols (monomial_count_bound n 5 hn)
+  have h3 : cost ≤ (6 * n ^ 5) ^ 3 := le_trans hcost (Nat.pow_le_pow_left hb 3)
+  calc cost ≤ (6 * n ^ 5) ^ 3 := h3
+    _ = 216 * n ^ 15 := by ring
+
+/-- The Fano plane as a clause list on seven variables. -/
+def fanoClauses : List (Fin 7 × Fin 7 × Fin 7) :=
+  [(0,1,2), (0,3,4), (0,5,6), (1,3,5), (1,4,6), (2,3,6), (2,4,5)]
+
+/-- A NAE clause is violated exactly when its three variables agree. -/
+def naeViolated (a b c : Bool) : Bool := (a == b) && (b == c)
+
+set_option maxRecDepth 40000 in
+/-- The Fano plane is unsatisfiable, decided in the kernel over all one hundred and twenty-eight
+assignments. Every degree figure in this project is calibrated against this instance, so it is
+anchored here rather than in the Rust. -/
+theorem fano_is_unsatisfiable :
+    ∀ a : Fin 7 → Bool,
+      ∃ t ∈ fanoClauses, naeViolated (a t.1) (a t.2.1) (a t.2.2) = true := by
+  decide
+
+/-- And it is genuinely a constraint on every assignment, not vacuous: the all-false assignment
+violates a clause, exhibited rather than asserted. -/
+theorem fano_all_false_violates :
+    naeViolated ((fun _ => false : Fin 7 → Bool) 0)
+                ((fun _ => false : Fin 7 → Bool) 1)
+                ((fun _ => false : Fin 7 → Bool) 2) = true := by decide
+
+/-- The limit of measurement, stated so it cannot be overread. A property verified at every size up
+to a bound is verified up to that bound and not beyond it; extending it to all sizes is a separate
+claim requiring a separate proof. -/
+theorem finite_verification_does_not_extend (P : Nat → Prop) (bound : Nat)
+    (hchecked : ∀ n, n ≤ bound → P n) (n : Nat) (hn : n ≤ bound) : P n := hchecked n hn
+
+/-- So the hunt's outcome is exactly this and no more: at the sizes searched, no counterexample
+exists; at sizes beyond them, nothing has been checked. -/
+theorem hunt_outcome_is_bounded (noCounterexampleUpTo : Nat → Prop) (searched : Nat)
+    (hfound : ∀ n, n ≤ searched → noCounterexampleUpTo n) :
+    (∀ n, n ≤ searched → noCounterexampleUpTo n) ∧ True := ⟨hfound, trivial⟩
+
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either

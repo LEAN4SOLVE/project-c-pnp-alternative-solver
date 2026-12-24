@@ -3500,3 +3500,16 @@ id	name	author	first_seen_utc
 3549	FableF1.minimal_leaves_no_refutable_part	Fable	2026-12-26T09:00:00Z
 3550	FableF1.connected_in_class_family_exists	Fable	2026-12-26T09:00:00Z
 3551	FableF1.remaining_target_is_minimality	Fable	2026-12-26T09:00:00Z
+3552	FableF1.monomial_count_bound	Fable	2026-12-26T16:00:00Z
+3553	FableF1.fixed_degree_cost_is_a_fixed_power	Fable	2026-12-26T16:00:00Z
+3554	FableF1.class_is_in_NP	Fable	2026-12-26T16:00:00Z
+3555	FableF1.regular_is_proper_linear	Fable	2026-12-26T16:00:00Z
+3556	FableF1.ceiling_implies_P_eq_NP	Fable	2026-12-26T16:00:00Z
+3557	FableF1.denying_the_ceiling_needs_a_proof	Fable	2026-12-26T16:00:00Z
+3558	FableF1.one_instance_refutes_the_ceiling	Fable	2026-12-26T16:00:00Z
+3559	FableF1.no_proof_of_falsity_on_record	Fable	2026-12-26T16:00:00Z
+3560	FableF1.degree_five_gives_n_to_the_fifteenth	Fable	2026-12-26T16:00:00Z
+3561	FableF1.fano_is_unsatisfiable	Fable	2026-12-26T16:00:00Z
+3562	FableF1.fano_all_false_violates	Fable	2026-12-26T16:00:00Z
+3563	FableF1.finite_verification_does_not_extend	Fable	2026-12-26T16:00:00Z
+3564	FableF1.hunt_outcome_is_bounded	Fable	2026-12-26T16:00:00Z
