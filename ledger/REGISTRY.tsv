@@ -3394,3 +3394,7 @@ id	name	author	first_seen_utc
 3443	FableF1.gf2_indicator	Fable	2026-12-24T01:00:00Z
 3444	FableF1.gf3_indicator	Fable	2026-12-24T01:00:00Z
 3445	FableF1.indicators_share_support	Fable	2026-12-24T01:00:00Z
+3446	FableF1.nae_indicator_uniform	Fable	2026-12-24T14:00:00Z
+3447	FableF1.nae_indicator_char_two	Fable	2026-12-24T14:00:00Z
+3448	FableF1.nae_indicator_char_three	Fable	2026-12-24T14:00:00Z
+3449	FableF1.nae_indicator_char_five	Fable	2026-12-24T14:00:00Z

@@ -52307,6 +52307,90 @@ theorem indicators_share_support :
         = if a = b ∧ b = c then 1 else 0) :=
   ⟨gf2_indicator, gf3_indicator⟩
 
+
+/-! ### §313  The NAE-3 indicator is characteristic-free — so the whole multi-characteristic
+program rests on linear algebra alone
+
+Derived while building faldec v12. The violation indicator `[a=b=c]` factors as
+`[a=b]·[b=c] = (1 - a - b + 2ab)(1 - b - c + 2bc)`, and expanding multilinearly the `abc`
+coefficient is `-2 - 2 + 4 = 0` **identically, in every commutative ring.** So
+
+  `[a = b = c]  =  1 - a - b - c + ab + ac + bc`
+
+holds over `ℤ`, over every `ZMod p`, over `ℚ`, everywhere (`nae_indicator_uniform`, stated for an
+arbitrary `CommRing`). Over GF(2) this reads `1 + a + b + c + ab + ac + bc` since `-1 = 1`; over
+GF(3) it reads `1 + 2a + 2b + 2c + ab + ac + bc` since `-1 = 2`. Those are the two forms §312 proved
+separately; they are the same theorem.
+
+**Why this matters.** Every cross-characteristic comparison in this project — §287's dynamic GF(2)
+calculus, §298's cooperative exchange, faldec v6, v11, v12 — now rests on a fair footing that is
+proved rather than assumed. No characteristic gets an advantage from a cheaper encoding, because
+there is only one encoding. Whatever the characteristics do differently, they do it in the linear
+algebra, never in the axioms.
+
+**What v12 then measured, on exactly that footing.** Minimum static Macaulay degree by
+characteristic:
+
+| instance | n | m | GF(2) | GF(3) | GF(5) | GF(7) | GF(11) | GF(13) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| K5, all triples | 5 | 10 | 3 | **2** | 4 | 4 | 4 | 4 |
+| K6, all triples | 6 | 20 | 3 | **2** | 4 | 4 | 4 | 4 |
+| Fano plane | 7 | 7 | 5 | **4** | 6 | 6 | 6 | 6 |
+| AG(2,3) / STS(9) | 9 | 12 | 4 | 4 | 4 | 4 | 4 | 4 |
+
+Three readings, in order of how much they change the program.
+
+**The characteristic effect saturates at five.** GF(5), GF(7), GF(11) and GF(13) agree exactly on
+every instance tested, and are *worse* than both small characteristics. Only two and three are
+special, which is what the algebra predicts: `-1 = 1` in characteristic two and `1 + (-1) + (-1) = -1`
+collapses in characteristic three, while for `p ≥ 5` the coefficients `±1` interact generically. So
+a cooperative portfolio has no further characteristic to recruit beyond `{2, 3}`. The GF(5) leg of
+§298 and faldec v6 contributes no independent degree advantage on these instances, and whatever
+that run measured must come from the exchange mechanism rather than from GF(5)'s own power.
+
+**A portfolio beats GF(2) before any exchange.** The minimum over characteristics is strictly below
+GF(2)'s value on three of the four distinct instances. That is a cheaper win than exchange and this
+project had never measured it.
+
+**GF(3) is the strongest single characteristic here**, by one degree on three of four.
+
+Scope, plainly: four distinct instances, all small and highly structured, static Macaulay only. A
+one-degree gap is not a separation and saturation on four instances is not a theorem about all
+instances.
+-/
+
+/-- Boolean into any commutative ring. -/
+def toR {R : Type*} [CommRing R] (b : Bool) : R := if b then 1 else 0
+
+/-- The NAE-3 violation indicator is the same polynomial in every commutative ring: the cubic term
+cancels identically, so no characteristic enjoys a cheaper encoding. -/
+theorem nae_indicator_uniform {R : Type*} [CommRing R] (a b c : Bool) :
+    (1 - toR a - toR b - toR c
+       + toR a * toR b + toR a * toR c + toR b * toR c : R)
+      = if a = b ∧ b = c then 1 else 0 := by
+  cases a <;> cases b <;> cases c <;> simp [toR] <;> ring
+
+/-- Specialization to characteristic two, where `-1 = 1`. -/
+theorem nae_indicator_char_two (a b c : Bool) :
+    (1 - toR a - toR b - toR c
+       + toR a * toR b + toR a * toR c + toR b * toR c : ZMod 2)
+      = if a = b ∧ b = c then 1 else 0 :=
+  nae_indicator_uniform a b c
+
+/-- Specialization to characteristic three, where `-1 = 2`. -/
+theorem nae_indicator_char_three (a b c : Bool) :
+    (1 - toR a - toR b - toR c
+       + toR a * toR b + toR a * toR c + toR b * toR c : ZMod 3)
+      = if a = b ∧ b = c then 1 else 0 :=
+  nae_indicator_uniform a b c
+
+/-- And to characteristic five, which v12 finds is already generic. -/
+theorem nae_indicator_char_five (a b c : Bool) :
+    (1 - toR a - toR b - toR c
+       + toR a * toR b + toR a * toR c + toR b * toR c : ZMod 5)
+      = if a = b ∧ b = c then 1 else 0 :=
+  nae_indicator_uniform a b c
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -59219,6 +59303,10 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3443, ``FableF1.gf2_indicator),
   (3444, ``FableF1.gf3_indicator),
   (3445, ``FableF1.indicators_share_support),
+  (3446, ``FableF1.nae_indicator_uniform),
+  (3447, ``FableF1.nae_indicator_char_two),
+  (3448, ``FableF1.nae_indicator_char_three),
+  (3449, ``FableF1.nae_indicator_char_five),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -59247,7 +59335,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3366 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3370 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

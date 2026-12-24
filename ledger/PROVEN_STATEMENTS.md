@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-24T01:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3366 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-24T14:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3370 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6540,6 +6540,11 @@ def exactlyOne (x y z : Bool) : Bool :=
 ```lean
 /-- Boolean to a prime field. -/
 def toF {p : ℕ} [NeZero p] (b : Bool) : ZMod p := if b then 1 else 0
+```
+
+```lean
+/-- Boolean into any commutative ring. -/
+def toR {R : Type*} [CommRing R] (b : Bool) : R := if b then 1 else 0
 ```
 
 ```lean
@@ -38702,6 +38707,43 @@ theorem indicators_share_support :
       (1 + 2 * toF a + 2 * toF b + 2 * toF c
          + toF a * toF b + toF a * toF c + toF b * toF c : ZMod 3)
         = if a = b ∧ b = c then 1 else 0) := …(proof omitted)
+```
+
+### #3446 `FableF1.nae_indicator_uniform` — PROVED — Fable
+```lean
+/-- The NAE-3 violation indicator is the same polynomial in every commutative ring: the cubic term
+cancels identically, so no characteristic enjoys a cheaper encoding. -/
+theorem nae_indicator_uniform {R : Type*} [CommRing R] (a b c : Bool) :
+    (1 - toR a - toR b - toR c
+       + toR a * toR b + toR a * toR c + toR b * toR c : R)
+      = if a = b ∧ b = c then 1 else 0 := …(proof omitted)
+```
+
+### #3447 `FableF1.nae_indicator_char_two` — PROVED — Fable
+```lean
+/-- Specialization to characteristic two, where `-1 = 1`. -/
+theorem nae_indicator_char_two (a b c : Bool) :
+    (1 - toR a - toR b - toR c
+       + toR a * toR b + toR a * toR c + toR b * toR c : ZMod 2)
+      = if a = b ∧ b = c then 1 else 0 := …(proof omitted)
+```
+
+### #3448 `FableF1.nae_indicator_char_three` — PROVED — Fable
+```lean
+/-- Specialization to characteristic three, where `-1 = 2`. -/
+theorem nae_indicator_char_three (a b c : Bool) :
+    (1 - toR a - toR b - toR c
+       + toR a * toR b + toR a * toR c + toR b * toR c : ZMod 3)
+      = if a = b ∧ b = c then 1 else 0 := …(proof omitted)
+```
+
+### #3449 `FableF1.nae_indicator_char_five` — PROVED — Fable
+```lean
+/-- And to characteristic five, which v12 finds is already generic. -/
+theorem nae_indicator_char_five (a b c : Bool) :
+    (1 - toR a - toR b - toR c
+       + toR a * toR b + toR a * toR c + toR b * toR c : ZMod 5)
+      = if a = b ∧ b = c then 1 else 0 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet
