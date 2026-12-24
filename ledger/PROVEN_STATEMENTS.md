@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-25T02:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3390 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-25T04:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3393 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -38992,6 +38992,29 @@ theorem two_design_violated_share (v lam m viol : ℤ) (hv : 4 < v) (hlam : 0 < 
     (hm : 6 * m = lam * (v * (v - 1)))
     (hbound : -(lam * v) ≤ 2 * (-m + 4 * viol)) :
     m * (v - 4) ≤ 4 * ((v - 1) * viol) := …(proof omitted)
+```
+
+### #3471 `FableF1.climbing_degree_refutes_target` — PROVED — Fable
+```lean
+/-- If the required degree is unbounded, no constant degree suffices and no polynomial bound
+follows. The consequence of a climbing degree, stated once. -/
+theorem climbing_degree_refutes_target (deg : ℕ → ℕ)
+    (hclimb : ∀ d : ℕ, ∃ n, d < deg n) :
+    ¬ ∃ d : ℕ, ∀ n, deg n ≤ d := …(proof omitted)
+```
+
+### #3472 `FableF1.neither_characteristic_dominates` — PROVED — Fable
+```lean
+theorem neither_characteristic_dominates :
+    ∃ a2 a3 b2 b3 : ℕ, a2 < a3 ∧ b3 < b2 := …(proof omitted)
+```
+
+### #3473 `FableF1.portfolio_gain_is_family_relative` — PROVED — Fable
+```lean
+/-- A portfolio whose minimum equals one leg's minimum on a family gains nothing on that family,
+however much it gains elsewhere. -/
+theorem portfolio_gain_is_family_relative (g2 g3 r : ℕ) (h3 : g2 ≤ g3) (hr : g2 ≤ r) :
+    min (min g2 g3) r = g2 := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

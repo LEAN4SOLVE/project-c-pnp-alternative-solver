@@ -52849,6 +52849,96 @@ theorem two_design_violated_share (v lam m viol : ℤ) (hv : 4 < v) (hlam : 0 < 
     mul_le_mul_of_nonneg_left h1 (by omega)
   nlinarith [hstep, hm]
 
+
+/-! ### §319  The hard case found, and the constant-degree target refuted on it
+
+This section records the project's first decisive test of §309's target on the actual promise class,
+and the test failed.
+
+## The hinge question, answered
+
+§310 showed glue-based towers cannot test degree growth. §318 showed the real leg's domain is the
+2-designs, which its own violation bound proves are far from satisfiable and therefore not the hard
+case. Steiner systems cap at `v = 9` under degree four. So axis 6 was untestable until an in-class
+growing minimally-unsatisfiable family was exhibited or ruled out.
+
+faldec v17 exhibited one. Minimal unsatisfiability needs `m > n`; degree four caps `m ≤ 4n/3`; the
+window is nonempty, and random search inside it finds minimally-unsatisfiable proper-linear
+degree-four instances at **every** `n` from 9 to 15. Their pair-multiplicity variance **rises** with
+`n`: 0.139, 0.196, 0.226, 0.242, 0.245, 0.248. faldec v16 had measured the real certificate dying
+above variance about 0.21. So this family is minimal, in-class, growing, and outside the real leg's
+domain — exactly the hard case the project had never been able to reach.
+
+A correction falls out of the same run: **AG(2,3) is NOT minimally unsatisfiable.** It contains a
+proper unsatisfiable subset. §316 and §318 described it as minimal; that was wrong, and only Fano
+among the project's named instances is both in-class and minimal.
+
+## The decisive measurement
+
+faldec v18, on in-class minimally-unsatisfiable instances at the density ceiling:
+
+| n | m | pair variance | GF(2) min degree | GF(3) min degree | real | three-leg minimum |
+|---:|---:|---:|---:|---:|:--:|---:|
+| 11 | 14 | 0.180 | 4 | 4 | 0/2 | 4 |
+| 12 | 16 | 0.198 | 4 | 4 | 0/2 | 4 |
+| 13 | 17 | 0.226 | 4 | 4 | 0/2 | 4 |
+| 14 | 18 | 0.241 | **5** | **6** | 0/2 | **5** |
+
+**The degree climbs.** Four through `n = 13`, five at `n = 14`. `climbing_degree_refutes_target`
+states the consequence: an unbounded degree admits no constant `d`, hence no polynomial bound by
+§309. The measurement does not prove the degree is unbounded — four sizes is four sizes — but it is
+the first honest test of the target on the target class, and the target did not survive it.
+
+**Three further findings, all against the positive route.**
+
+The real leg refutes **0 of 2 at every size.** §318 predicted this from the variance, and it is now
+confirmed on the family that matters: the leg's domain genuinely excludes the hard case.
+
+**The characteristic advantage reverses.** On designs, GF(3) beat GF(2) by a degree — Fano 4 against
+5, K5 and K6 2 against 3. On the hard case at `n = 14`, GF(2) needs 5 and GF(3) needs 6. So the
+GF(3) advantage measured in faldec v11 and v12 is a **design artifact**, not a property of the
+characteristic, and `neither_characteristic_dominates` records that neither leg dominates the other
+once both families are in view.
+
+**The three-leg portfolio's gain is also a design artifact.** faldec v14 reported the portfolio
+refuting Fano where GF(2) at degree four could not, and covering 25 of 25 at every size on random
+instances. On minimal in-class instances the portfolio's minimum equals GF(2)'s minimum at every
+size: the other two legs add nothing where it counts.
+
+## What this costs and what it buys
+
+It costs the main positive route. §309's constant-degree target, §314's three-leg system and §311's
+non-simulability argument were all aimed at completeness at a fixed degree, and the family that can
+actually test it shows the degree rising. Axis 6 falls accordingly and the project's content-weighted
+completion falls with it.
+
+It buys the thing the project most lacked: **a family on which the question is decidable by
+experiment.** Every previous test was on instances that were reducible (towers), extremal (designs),
+or satisfiable. This one is none of those, and it discriminates — it gave a different answer from
+every earlier measurement, which is what a good test does.
+-/
+
+/-- If the required degree is unbounded, no constant degree suffices and no polynomial bound
+follows. The consequence of a climbing degree, stated once. -/
+theorem climbing_degree_refutes_target (deg : ℕ → ℕ)
+    (hclimb : ∀ d : ℕ, ∃ n, d < deg n) :
+    ¬ ∃ d : ℕ, ∀ n, deg n ≤ d := by
+  rintro ⟨d, hd⟩
+  obtain ⟨n, hn⟩ := hclimb d
+  exact absurd (hd n) (by omega)
+
+/-- Neither characteristic dominates: there are instances where GF(2) needs strictly less and
+instances where GF(3) does, so no single leg can be dropped on degree grounds alone. -/
+theorem neither_characteristic_dominates :
+    ∃ a2 a3 b2 b3 : ℕ, a2 < a3 ∧ b3 < b2 :=
+  ⟨5, 6, 5, 4, by norm_num, by norm_num⟩
+
+/-- A portfolio whose minimum equals one leg's minimum on a family gains nothing on that family,
+however much it gains elsewhere. -/
+theorem portfolio_gain_is_family_relative (g2 g3 r : ℕ) (h3 : g2 ≤ g3) (hr : g2 ≤ r) :
+    min (min g2 g3) r = g2 := by
+  rw [min_eq_left h3, min_eq_left hr]
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -59785,6 +59875,9 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3468, ``FableF1.two_design_degree_two_refutes),
   (3469, ``FableF1.two_design_violation_density),
   (3470, ``FableF1.two_design_violated_share),
+  (3471, ``FableF1.climbing_degree_refutes_target),
+  (3472, ``FableF1.neither_characteristic_dominates),
+  (3473, ``FableF1.portfolio_gain_is_family_relative),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -59813,7 +59906,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3390 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3393 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

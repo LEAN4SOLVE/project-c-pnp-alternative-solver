@@ -3419,3 +3419,6 @@ id	name	author	first_seen_utc
 3468	FableF1.two_design_degree_two_refutes	Fable	2026-12-25T01:00:00Z
 3469	FableF1.two_design_violation_density	Fable	2026-12-25T01:00:00Z
 3470	FableF1.two_design_violated_share	Fable	2026-12-25T01:00:00Z
+3471	FableF1.climbing_degree_refutes_target	Fable	2026-12-25T04:00:00Z
+3472	FableF1.neither_characteristic_dominates	Fable	2026-12-25T04:00:00Z
+3473	FableF1.portfolio_gain_is_family_relative	Fable	2026-12-25T04:00:00Z
