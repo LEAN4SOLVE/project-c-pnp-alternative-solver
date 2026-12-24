@@ -1,7 +1,7 @@
 # PROVEN STATEMENTS — numbered, proofs omitted
 
-Generated 2026-12-23T23:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
-**3359 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
+Generated 2026-12-24T01:00:00Z by Fable (`tools/gen_registry.py`, by Sonnet, revised by Fable) from `lean/ProjectC.lean`. Internal ids are STABLE (`ledger/REGISTRY.tsv`): a number is assigned once and never changes.
+**3366 theorems PROVED (compiled, axiom-audited), 0 OPEN (`sorry`, named `open_matter_*`).**
 
 Part A lists every definition verbatim; Part B lists each theorem statement with its proof omitted. Only entries tagged PROVED are established mathematical truths; OPEN entries are pending MATTERS (neither judged true nor false).
 
@@ -6528,6 +6528,18 @@ Stated without inflation: this section proves where §306 does not apply. It doe
 algebraic route works. What it establishes is that the route was not damaged by today's closures,
 which for a route carrying the project's strongest positive measurement is the thing worth knowing.
 -/
+```
+
+```lean
+/-- Exactly one of three Booleans is true: the Boolean form of the GF(3) linear condition
+`x + y + z ≡ 1 (mod 3)`. -/
+def exactlyOne (x y z : Bool) : Bool :=
+  (x && !y && !z) || (!x && y && !z) || (!x && !y && z)
+```
+
+```lean
+/-- Boolean to a prime field. -/
+def toF {p : ℕ} [NeZero p] (b : Bool) : ZMod p := if b then 1 else 0
 ```
 
 ```lean
@@ -38622,6 +38634,74 @@ theorem degree_bound_transfers_down (deg cost : ℕ → ℕ) (d C A : ℕ)
     (hcost : ∀ n, cost n ≤ C * (n + 2) ^ (4 * deg n))
     (hmono : ∀ n, (n + 2) ^ (4 * deg n) ≤ (n + 2) ^ (4 * d)) :
     ∀ n, cost n ≤ C * (n + 2) ^ (4 * d) := …(proof omitted)
+```
+
+### #3439 `FableF1.exactlyOne_anf` — PROVED — Fable
+```lean
+/-- Its unique multilinear GF(2) form carries a cubic term. -/
+theorem exactlyOne_anf (x y z : Bool) :
+    exactlyOne x y z = ((x ^^ y ^^ z) ^^ (x && y && z)) := …(proof omitted)
+```
+
+### #3440 `FableF1.exactlyOne_needs_degree_three` — PROVED — Fable
+```lean
+/-- No multilinear GF(2) polynomial of degree at most two computes it: the cubic term is forced.
+Checked over all 128 coefficient vectors against all 8 inputs. -/
+theorem exactlyOne_needs_degree_three :
+    ¬ ∃ c0 cx cy cz cxy cxz cyz : Bool,
+        ∀ x y z : Bool,
+          exactlyOne x y z =
+            (c0 ^^ (cx && x) ^^ (cy && y) ^^ (cz && z) ^^
+              (cxy && x && y) ^^ (cxz && x && z) ^^ (cyz && y && z)) := …(proof omitted)
+```
+
+### #3441 `FableF1.parity_is_gf2_degree_one` — PROVED — Fable
+```lean
+/-- Parity is degree one over GF(2) — the other side of the barrier. -/
+theorem parity_is_gf2_degree_one (x y z : Bool) :
+    (x ^^ y ^^ z) = (false ^^ (true && x) ^^ (true && y) ^^ (true && z)) := …(proof omitted)
+```
+
+### #3442 `FableF1.characteristic_barrier_witnesses` — PROVED — Fable
+```lean
+/-- The two predicates witness the barrier in both directions at once: one is GF(2)-degree one, the
+other provably not GF(2)-degree two, while over GF(3) the roles are exchanged. -/
+theorem characteristic_barrier_witnesses :
+    (∀ x y z : Bool, (x ^^ y ^^ z) = (false ^^ (true && x) ^^ (true && y) ^^ (true && z))) ∧
+    (¬ ∃ c0 cx cy cz cxy cxz cyz : Bool,
+        ∀ x y z : Bool,
+          exactlyOne x y z =
+            (c0 ^^ (cx && x) ^^ (cy && y) ^^ (cz && z) ^^
+              (cxy && x && y) ^^ (cxz && x && z) ^^ (cyz && y && z))) := …(proof omitted)
+```
+
+### #3443 `FableF1.gf2_indicator` — PROVED — Fable
+```lean
+theorem gf2_indicator (a b c : Bool) :
+    (1 + toF a + toF b + toF c + toF a * toF b + toF a * toF c + toF b * toF c : ZMod 2)
+      = if a = b ∧ b = c then 1 else 0 := …(proof omitted)
+```
+
+### #3444 `FableF1.gf3_indicator` — PROVED — Fable
+```lean
+theorem gf3_indicator (a b c : Bool) :
+    (1 + 2 * toF a + 2 * toF b + 2 * toF c
+       + toF a * toF b + toF a * toF c + toF b * toF c : ZMod 3)
+      = if a = b ∧ b = c then 1 else 0 := …(proof omitted)
+```
+
+### #3445 `FableF1.indicators_share_support` — PROVED — Fable
+```lean
+/-- Both characteristics compute the same predicate on the same monomial support, so the measured
+degree gap is a difference in derivational power, not in encoding cost. -/
+theorem indicators_share_support :
+    (∀ a b c : Bool,
+      (1 + toF a + toF b + toF c + toF a * toF b + toF a * toF c + toF b * toF c : ZMod 2)
+        = if a = b ∧ b = c then 1 else 0) ∧
+    (∀ a b c : Bool,
+      (1 + 2 * toF a + 2 * toF b + 2 * toF c
+         + toF a * toF b + toF a * toF c + toF b * toF c : ZMod 3)
+        = if a = b ∧ b = c then 1 else 0) := …(proof omitted)
 ```
 
 ### #165 `claimLedger_ids_nodup` — PROVED — Sheet/Sonnet

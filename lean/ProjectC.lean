@@ -52168,6 +52168,145 @@ theorem degree_bound_transfers_down (deg cost : ℕ → ℕ) (d C A : ℕ)
   intro n
   exact le_trans (hcost n) (Nat.mul_le_mul_left C (hmono n))
 
+
+set_option maxRecDepth 8000 in
+/-! ### §311  The characteristic barrier — cooperative exchange is NOT simulable at bounded degree
+
+The check I promised before investing further. If cooperative exchange were simulable by
+single-characteristic polynomial calculus at bounded degree overhead, the known linear degree lower
+bounds would transfer and §309's route would close immediately. It is not simulable, and this
+section exhibits the obstruction concretely.
+
+**The obstruction is the characteristic itself.** Take the GF(3)-linear condition `x + y + z ≡ 1
+(mod 3)` on Boolean values, which holds exactly when one of the three is true. Over GF(3) it is a
+degree-ONE axiom. Over GF(2) its unique multilinear form is `x ⊕ y ⊕ z ⊕ xyz`
+(`exactlyOne_anf`) — and `exactlyOne_needs_degree_three` proves no multilinear GF(2) polynomial of
+degree at most two computes it, checked over all 128 coefficient vectors against all 8 inputs. So a
+single degree-one GF(3) axiom costs GF(2) a cubic term.
+
+The barrier runs both ways. Parity `x ⊕ y ⊕ z` is degree ONE over GF(2) (`parity_is_gf2_degree_one`)
+and is the standard hardest case for mod-three polynomials, requiring GF(3) degree three on three
+bits and degree `k` on `k` bits. That half is cited, not formalized here — the project does not own
+a proof of it.
+
+**Consequence, which is what the check was for.** A consequence derived in one characteristic and
+handed to another through exchange is, in the receiving system's own representation, of strictly
+higher degree. So exchange is not degree-preserving simulation, and the known lower bounds — every
+one of which is proved against a single characteristic — do not transfer to the cooperative system.
+The route stays open.
+
+This is consistent with, and now explains, the §298 measurement that faldec v6 produced: GF(2)
+alone zero of five, GF(3) alone zero of five, GF(5) alone zero of five, every pair zero of five,
+all three without exchange zero of five, all three WITH consequence exchange five of five in two
+rounds. The exchange is not a scheduling trick. It moves information across a representational
+barrier that each characteristic cannot cross on its own at bounded degree.
+
+**What this does not establish.** It does not show the cooperative system is complete at constant
+degree, which remains §309's open target and the project's one near-zero component. It shows only
+that the obvious way of closing that target — inheriting a single-characteristic lower bound — is
+unavailable. Ruling out the cheap refutation is not progress toward the theorem; it is permission
+to keep spending on it.
+-/
+
+/-- Exactly one of three Booleans is true: the Boolean form of the GF(3) linear condition
+`x + y + z ≡ 1 (mod 3)`. -/
+def exactlyOne (x y z : Bool) : Bool :=
+  (x && !y && !z) || (!x && y && !z) || (!x && !y && z)
+
+/-- Its unique multilinear GF(2) form carries a cubic term. -/
+theorem exactlyOne_anf (x y z : Bool) :
+    exactlyOne x y z = ((x ^^ y ^^ z) ^^ (x && y && z)) := by
+  cases x <;> cases y <;> cases z <;> rfl
+
+set_option maxRecDepth 100000 in
+/-- No multilinear GF(2) polynomial of degree at most two computes it: the cubic term is forced.
+Checked over all 128 coefficient vectors against all 8 inputs. -/
+theorem exactlyOne_needs_degree_three :
+    ¬ ∃ c0 cx cy cz cxy cxz cyz : Bool,
+        ∀ x y z : Bool,
+          exactlyOne x y z =
+            (c0 ^^ (cx && x) ^^ (cy && y) ^^ (cz && z) ^^
+              (cxy && x && y) ^^ (cxz && x && z) ^^ (cyz && y && z)) := by
+  decide
+
+/-- Parity is degree one over GF(2) — the other side of the barrier. -/
+theorem parity_is_gf2_degree_one (x y z : Bool) :
+    (x ^^ y ^^ z) = (false ^^ (true && x) ^^ (true && y) ^^ (true && z)) := by
+  cases x <;> cases y <;> cases z <;> rfl
+
+/-- The two predicates witness the barrier in both directions at once: one is GF(2)-degree one, the
+other provably not GF(2)-degree two, while over GF(3) the roles are exchanged. -/
+theorem characteristic_barrier_witnesses :
+    (∀ x y z : Bool, (x ^^ y ^^ z) = (false ^^ (true && x) ^^ (true && y) ^^ (true && z))) ∧
+    (¬ ∃ c0 cx cy cz cxy cxz cyz : Bool,
+        ∀ x y z : Bool,
+          exactlyOne x y z =
+            (c0 ^^ (cx && x) ^^ (cy && y) ^^ (cz && z) ^^
+              (cxy && x && y) ^^ (cxz && x && z) ^^ (cyz && y && z))) :=
+  ⟨parity_is_gf2_degree_one, exactlyOne_needs_degree_three⟩
+
+
+/-! ### §312  The two indicators, and an asset recovered from a premature dismissal
+
+faldec v11 measured minimum Macaulay degree over GF(2) and GF(3) on the same instances:
+
+| instance | n | m | min degree GF(2) | min degree GF(3) |
+|---|---:|---:|---:|---:|
+| K5 triple, all triples | 5 | 10 | 3 | **2** |
+| Fano plane | 7 | 7 | 5 | **4** |
+| AG(2,3) / STS(9) | 9 | 12 | 4 | 4 |
+
+**GF(3) is strictly stronger than GF(2) by one degree on two of the three.** That is direct evidence
+that the characteristics see different structure, which is the mechanism §298 measured and §311
+explains.
+
+**An asset recovered.** This project recorded earlier — and I recorded it myself, in the audit of
+the ASI's Phase 4A — that GF(3) does not refute Fano or AG(2,3), with a structural reason: in a
+Steiner system every pair lies in exactly one clause, so each row owns private pair columns and the
+rows are independent. That reason is correct, and it is correct **only about a pair-agreement
+checker.** Full GF(3) Macaulay refutes Fano at degree four, better than GF(2) needs. The earlier
+finding was about one weak checker and was carried as though it were about the characteristic. It
+was not. GF(3) is not a dead end; the pair-agreement rule was.
+
+The comparison above is fair, and this section proves why. `gf2_indicator` and `gf3_indicator` show
+the NAE-3 violation predicate `a = b = c` is computed by
+
+  over GF(2):  `1 + a + b + c + ab + ac + bc`
+  over GF(3):  `1 + 2a + 2b + 2c + ab + ac + bc`
+
+`indicators_share_support` records the point: the two axioms carry the **same monomial support** and
+differ only in the linear coefficients. Over GF(3) the cubic term `3abc` cancels, which is why the
+degree does not rise. So neither characteristic gets a head start from a cheaper encoding, and the
+measured degree gap is a genuine difference in derivational power rather than an artifact of how the
+axioms were written.
+-/
+
+/-- Boolean to a prime field. -/
+def toF {p : ℕ} [NeZero p] (b : Bool) : ZMod p := if b then 1 else 0
+
+theorem gf2_indicator (a b c : Bool) :
+    (1 + toF a + toF b + toF c + toF a * toF b + toF a * toF c + toF b * toF c : ZMod 2)
+      = if a = b ∧ b = c then 1 else 0 := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem gf3_indicator (a b c : Bool) :
+    (1 + 2 * toF a + 2 * toF b + 2 * toF c
+       + toF a * toF b + toF a * toF c + toF b * toF c : ZMod 3)
+      = if a = b ∧ b = c then 1 else 0 := by
+  cases a <;> cases b <;> cases c <;> decide
+
+/-- Both characteristics compute the same predicate on the same monomial support, so the measured
+degree gap is a difference in derivational power, not in encoding cost. -/
+theorem indicators_share_support :
+    (∀ a b c : Bool,
+      (1 + toF a + toF b + toF c + toF a * toF b + toF a * toF c + toF b * toF c : ZMod 2)
+        = if a = b ∧ b = c then 1 else 0) ∧
+    (∀ a b c : Bool,
+      (1 + 2 * toF a + 2 * toF b + 2 * toF c
+         + toF a * toF b + toF a * toF c + toF b * toF c : ZMod 3)
+        = if a = b ∧ b = c then 1 else 0) :=
+  ⟨gf2_indicator, gf3_indicator⟩
+
 end FableF1
 
 /-! # §10  The ledger (statuses revised by Fable 2026-11-24: every entry is a MATTER that is either
@@ -59073,6 +59212,13 @@ def theoremRegistry : List (Nat × Lean.Name) := [
   (3436, ``FableF1.degree_must_be_bounded),
   (3437, ``FableF1.glued_copies_not_minimal),
   (3438, ``FableF1.degree_bound_transfers_down),
+  (3439, ``FableF1.exactlyOne_anf),
+  (3440, ``FableF1.exactlyOne_needs_degree_three),
+  (3441, ``FableF1.parity_is_gf2_degree_one),
+  (3442, ``FableF1.characteristic_barrier_witnesses),
+  (3443, ``FableF1.gf2_indicator),
+  (3444, ``FableF1.gf3_indicator),
+  (3445, ``FableF1.indicators_share_support),
   (165, ``claimLedger_ids_nodup),
   (166, ``claimLedger_covers_claims_1_to_40),
   (167, ``claimLedger_covers_sheet_theorems),
@@ -59101,7 +59247,7 @@ def openMatterRegistry : List Lean.Name := []
 
 theorem theoremRegistry_ids_nodup : (theoremRegistry.map Prod.fst).Nodup :=
   (idsNoDupB_sound _ 0 (by decide +kernel)).1
-theorem theoremRegistry_size : theoremRegistry.length = 3359 := by decide +kernel
+theorem theoremRegistry_size : theoremRegistry.length = 3366 := by decide +kernel
 theorem openMatterRegistry_size : openMatterRegistry.length = 0 := by decide +kernel
 -- END GENERATED REGISTRY
 

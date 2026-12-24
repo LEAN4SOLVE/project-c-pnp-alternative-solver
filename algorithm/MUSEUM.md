@@ -7,6 +7,7 @@
 | v1 | 2026-12-14 | **in use** | peeling + bounded-degree elimination + static degree-2 linearization; 2000 random NAE-3 n=6..14: SAT 270 / UNSAT 22 / UNDEC 1708 / wrong 0 |
 | v2 | 2026-12-14 | **in use** | v1 + dynamic PC at degree 3; same bench: SAT 270 / UNSAT 356 / UNDEC 1374 / wrong 0 (16x UNSAT improvement) |
 | v3 | 2026-12-14 | **in use** | v2 with PC degree raised to 4; decides Fano and twoFanoId |
+| v11 | 2026-12-24 | **in use** | min Macaulay degree GF(2) vs GF(3) on the same instances: K5-triple 3 vs 2, Fano 5 vs 4, AG(2,3) 4 vs 4 -- GF(3) strictly stronger on two of three, and the earlier "GF(3) cannot refute Fano" recovered as being about the pair-agreement checker only |
 | v7 | 2026-12-23 | **in use** (built last, out of order) | minimum static GF(2) Macaulay degree: Fano 5 (cross-checks the project figure), AG(2,3) 4, Fano chain flat at 5 -- and §310 proves that flatness was forced by construction, since each copy is independently UNSAT |
 | v10 | 2026-12-23 | **in use** | searched §306's surviving window: blocks of boundary width <= 3 exist in 20/20 instances but the largest has size exactly 3 at every n from 9 to 18, forcing size-three blocks into §307's degree cascade |
 | v9 | 2026-12-23 | **in use** | exact edge expansion of the target class: falls from 2.5 at n=9 to 1.39 mean at n=18, always minimized at the balanced bisection, so h>=2 fails from n=11 and §306's live threshold is w>=4 |

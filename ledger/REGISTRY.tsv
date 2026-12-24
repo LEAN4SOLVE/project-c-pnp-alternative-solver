@@ -3387,3 +3387,10 @@ id	name	author	first_seen_utc
 3436	FableF1.degree_must_be_bounded	Fable	2026-12-23T23:00:00Z
 3437	FableF1.glued_copies_not_minimal	Fable	2026-12-23T23:00:00Z
 3438	FableF1.degree_bound_transfers_down	Fable	2026-12-23T23:00:00Z
+3439	FableF1.exactlyOne_anf	Fable	2026-12-24T01:00:00Z
+3440	FableF1.exactlyOne_needs_degree_three	Fable	2026-12-24T01:00:00Z
+3441	FableF1.parity_is_gf2_degree_one	Fable	2026-12-24T01:00:00Z
+3442	FableF1.characteristic_barrier_witnesses	Fable	2026-12-24T01:00:00Z
+3443	FableF1.gf2_indicator	Fable	2026-12-24T01:00:00Z
+3444	FableF1.gf3_indicator	Fable	2026-12-24T01:00:00Z
+3445	FableF1.indicators_share_support	Fable	2026-12-24T01:00:00Z
