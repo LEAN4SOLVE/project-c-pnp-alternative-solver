@@ -98,3 +98,20 @@ The conservative score is **73.41%** (`7,708 / 105`), up from the prior
 73.18% post-regression estimate. The increase is limited to reduction,
 target-structure, proof-system, and non-vacuity dimensions; hard-instance
 accessibility and the terminal completeness rung do not move.
+
+## Museum Y/Z/AA promotion
+
+UTC-first timestamp: 2026-12-25T15:48:55Z (10:48:55 AM EST)
+
+I read the complete local museum artifacts for Groups Y, Z, and AA and stored a
+provenance/status review in `coordination/MUSEUM_Y_Z_AA_REVIEW_20261225T154723Z.md`.
+Four local algebraic facts from Z/Y are now independently compiled, together
+with the observable fiber theorem, and the splitter's properness/linearity and
+occurrence-accounting carriers are compiled. The conservative normalized score
+is now **73.90%** (`7,760 / 105`): reduction 81, target structure 91,
+proof-system power 88, inventory 68, and non-vacuity 75; the hard-instance and
+terminal-completeness dimensions remain unchanged.
+
+The museum's global degree-2/3 solver and Group-AA five-phase decider remain
+`[OPEN]`; local quadratic NAE algebra is not being promoted into a global
+completeness theorem.
