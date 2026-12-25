@@ -13,6 +13,7 @@ import ProjectC.CodexRowInvariant
 import ProjectC.CodexSplitterStructure
 import ProjectC.CodexMuseumYZAA
 import ProjectC.CodexFormulaMap
+import ProjectC.CodexDegreeFilteredSubstitution
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -39,4 +40,5 @@ import ProjectC.CodexFormulaMap
 #check museum_nae_violation_is_two_affine_factors
 #check museum_observable_factor_theorem
 #check mapped_formula_sat_iff
+#check collapse_substitution_degree_d_transfer_hypothesis
 

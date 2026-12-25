@@ -7,6 +7,7 @@ import ProjectC.CodexRowInvariant
 import ProjectC.CodexMuseumYZAA
 import ProjectC.CodexSplitterStructure
 import ProjectC.CodexFormulaMap
+import ProjectC.CodexDegreeFilteredSubstitution
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
 #print axioms punctured_fano_gadget_forces_equal_terminals
@@ -29,3 +30,8 @@ import ProjectC.CodexFormulaMap
 #print axioms split_terminal_degree_le_four
 #print axioms mapped_clause_eval
 #print axioms mapped_formula_sat_iff
+#print axioms collapse_substitution_variable
+#print axioms collapse_substitution_variable_degree_one
+#print axioms collapse_substitution_degree_nonincreasing
+#print axioms collapse_substitution_refutation_transfer
+#print axioms collapse_substitution_degree_d_transfer_hypothesis
