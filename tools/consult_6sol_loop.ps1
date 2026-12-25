@@ -9,9 +9,25 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 New-Item -ItemType Directory -Force (Join-Path $repo 'coordination') | Out-Null
+$statePath = Join-Path $repo 'coordination\6SOL_WAKE_STATE.json'
 
 for ($i = 1; $i -le $Iterations; $i++) {
   if (Test-Path (Join-Path $repo $StopFile)) { break }
+  $now = (Get-Date).ToUniversalTime()
+  if (Test-Path $statePath) {
+    try {
+      $state = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
+      if ($state.lastInjectedUtc) {
+        $last = [DateTime]::Parse($state.lastInjectedUtc).ToUniversalTime()
+        if (($now - $last).TotalSeconds -lt $DelaySeconds) {
+          Start-Sleep -Seconds ([Math]::Min($DelaySeconds, 30))
+          continue
+        }
+      }
+    } catch { }
+  }
+  @{ lastInjectedUtc = $now.ToString('o'); mode = 'fresh-consultation'; pass = $i } |
+    ConvertTo-Json | Set-Content -Encoding utf8 -LiteralPath $statePath
   $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
   $out = Join-Path $repo "coordination\CONSULT_6SOL_LOOP_${stamp}_$i.md"
   $prompt = @"

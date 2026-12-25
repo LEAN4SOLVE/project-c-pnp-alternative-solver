@@ -9,6 +9,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$statePath = Join-Path $repo 'coordination\6SOL_WAKE_STATE.json'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type @'
 using System;
@@ -20,6 +21,21 @@ public static class ProjectCWindowFocus {
 
 for ($i = 1; $i -le $Iterations; $i++) {
   if (Test-Path (Join-Path $repo $StopFile)) { break }
+  $now = (Get-Date).ToUniversalTime()
+  if (Test-Path $statePath) {
+    try {
+      $state = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
+      if ($state.lastInjectedUtc) {
+        $last = [DateTime]::Parse($state.lastInjectedUtc).ToUniversalTime()
+        if (($now - $last).TotalSeconds -lt $DelaySeconds) {
+          Start-Sleep -Seconds ([Math]::Min($DelaySeconds, 30))
+          continue
+        }
+      }
+    } catch { }
+  }
+  @{ lastInjectedUtc = $now.ToString('o'); mode = 'existing-window'; pass = $i } |
+    ConvertTo-Json | Set-Content -Encoding utf8 -LiteralPath $statePath
   $terminal = Get-Process WindowsTerminal -ErrorAction SilentlyContinue |
     Where-Object { $_.MainWindowTitle -like "*$WindowTitleLike*" } |
     Select-Object -First 1
