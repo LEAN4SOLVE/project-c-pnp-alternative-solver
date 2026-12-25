@@ -130,6 +130,7 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms bounded_varying_exponent_to_fixed_exponent
 #print axioms groupAY_pfano_occurrence_counts
 #print axioms groupAY_pfano_occurrence_max_four_with_two_external
+#print axioms groupAY_global_compiled_clauses_proper
 #print axioms phaseRun_zero
 #print axioms phaseRun_stops_without_transition
 #print axioms phaseRun_preserves_invariant
