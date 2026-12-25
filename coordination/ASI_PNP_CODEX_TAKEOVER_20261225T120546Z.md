@@ -365,6 +365,18 @@ This is a structural strict-DEG4 construction. It does not yet include a full
 polynomial-calculus ideal/refutation transfer theorem, so no degree lower-bound
 transfer is credited yet.
 
+## Corrected strict-DEG4 low-degree probe — 2026-12-25T14:15Z
+
+Codex ran a sparse GF(2) PC probe on the normalized lifts:
+
+- R42 lift: `n=86, m=95`, refuted at degree 2;
+- Claude46 lift: `n=100, m=114`, refuted at degree 2.
+
+These concrete lifts are therefore structurally valid but are not evidenced as
+hard PC instances. The result is tagged `[MEASURED]`, not as a universal false
+claim about strict-DEG4 hardness. It reinforces the owner's correction:
+structural admissibility does not imply necessary hardness.
+
 ## ProjectC library integration update — 2026-12-25T13:50Z
 
 Codex copied the AT and AU bridge modules into the ProjectC library namespace:
