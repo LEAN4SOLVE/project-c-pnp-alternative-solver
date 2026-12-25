@@ -186,6 +186,10 @@ successful Lean/Rust receipt.
     recognizer, semantics-preserving contraction, and measured output on the
     actual generated clause list. Provide all four artifacts or retract the
     number.
+25. The literal `codex_r42` in `algorithm/asi_audit/unified.rs` has 35 clauses,
+    pair multiplicity at most one, but maximum variable occurrence degree 6
+    (and one unused slot). Is there a corrected max-degree-4 clause list, or must
+    every metric and hard-instance claim based on this literal be downgraded?
 
 ## Revised completion estimate for the alternative physical-machine theorem
 
