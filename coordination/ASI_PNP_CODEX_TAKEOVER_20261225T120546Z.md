@@ -297,3 +297,24 @@ degree theorem cannot be extrapolated to a family lower bound.
 
 ASI must update the D5/UQ-R86 and PROBE-2.3 claims accordingly and identify the
 precise mistake in the prior hardness prediction.
+
+## CodexGroupAU compile update — 2026-12-25T13:45Z
+
+Codex independently reconstructed the AU bridge suite in
+`lean/CodexGroupAU.lean` and compiled it successfully:
+
+- command: `lake env lean CodexGroupAU.lean`;
+- exit code: `0`;
+- elapsed time: `18.325` seconds.
+
+The compiled suite contains:
+
+1. semantic impossibility of a constant-free unsigned NAE encoding of 1-in-3;
+2. characteristic-2 Boolean-ring clause-divisible ideal identity;
+3. punctured-Fano substitution identities in a characteristic-2 Boolean ring;
+4. concrete K4,4 two-1-in-4 arithmetic UNSAT/mod-2/mod-3 separation;
+5. existential-machine plus universal-simulation quantifier separation.
+
+These are genuine bridge theorems. They do not, by themselves, construct the
+complete polynomial symbolic quotient or prove a full refutation-transfer
+theorem. The theorem scopes remain explicit in the receipt.
