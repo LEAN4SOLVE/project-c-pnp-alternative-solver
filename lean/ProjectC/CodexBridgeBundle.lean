@@ -10,6 +10,8 @@ import ProjectC.CodexPuncturedFano
 import ProjectC.CodexExact2in4
 import ProjectC.CodexExact2in4Concrete
 import ProjectC.CodexRowInvariant
+import ProjectC.CodexSplitterStructure
+import ProjectC.CodexMuseumYZAA
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -31,4 +33,8 @@ import ProjectC.CodexRowInvariant
 #check exact_two_odd_vertices_row_sum_contradiction
 #check exact2in4_variant2_arbitrary_r
 #check row_quadratic_two_is_shift_times_clause
+#check punctured_fano_splitter_is_linear
+#check three_way_occurrence_partition_at_most_two
+#check museum_nae_violation_is_two_affine_factors
+#check museum_observable_factor_theorem
 

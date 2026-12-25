@@ -4,6 +4,8 @@ import ProjectC.CodexPuncturedFano
 import ProjectC.CodexExact2in4
 import ProjectC.CodexExact2in4Concrete
 import ProjectC.CodexRowInvariant
+import ProjectC.CodexMuseumYZAA
+import ProjectC.CodexSplitterStructure
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
 #print axioms punctured_fano_gadget_forces_equal_terminals
@@ -15,3 +17,12 @@ import ProjectC.CodexRowInvariant
 #print axioms row_linear_one_is_shift_times_clause
 #print axioms row_quadratic_two_is_shift_times_clause
 #print axioms row_quadratic_one_is_shift_times_clause
+#print axioms museum_nae_quadratic_exact
+#print axioms museum_nae_violation_is_two_affine_factors
+#print axioms museum_nae_affine_syzygies
+#print axioms museum_nae_spin_square_mod_eight
+#print axioms museum_observable_factor_theorem
+#print axioms punctured_fano_splitter_each_clause_is_proper
+#print axioms punctured_fano_splitter_is_linear
+#print axioms three_way_occurrence_partition_at_most_two
+#print axioms split_terminal_degree_le_four
