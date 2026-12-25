@@ -1,0 +1,35 @@
+'concrete_physical_target_projects_to_real_inclassp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'toy_packed_iterate_is_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_gadget_forces_equal_terminals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_gadget_has_extension_for_each_orientation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_gadget_terminal_projection_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'exact_two_odd_vertices_row_sum_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'exact2in4_variant2_arbitrary_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+'row_linear_two_is_shift_times_clause' does not depend on any axioms
+'row_linear_one_is_shift_times_clause' does not depend on any axioms
+'row_quadratic_two_is_shift_times_clause' does not depend on any axioms
+'row_quadratic_one_is_shift_times_clause' does not depend on any axioms
+'museum_nae_quadratic_exact' does not depend on any axioms
+'museum_nae_violation_is_two_affine_factors' does not depend on any axioms
+'museum_nae_affine_syzygies' does not depend on any axioms
+'museum_nae_spin_square_mod_eight' depends on axioms: [propext]
+'museum_observable_factor_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_splitter_each_clause_is_proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_splitter_is_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'three_way_occurrence_partition_at_most_two' depends on axioms: [propext, Quot.sound]
+'split_terminal_degree_le_four' depends on axioms: [propext, Quot.sound]
+'mapped_clause_eval' depends on axioms: [propext]
+'mapped_formula_sat_iff' depends on axioms: [propext]
+'collapse_substitution_variable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'collapse_substitution_variable_degree_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'collapse_substitution_degree_nonincreasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'collapse_substitution_refutation_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'collapse_substitution_degree_d_transfer_hypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'museum_semiring_idempotence_vs_counting_cancellativity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'museum_four_regular_matching_deficiency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'museum_boolean_exists_collapses_duplicates' does not depend on any axioms
+'museum_nat_duplicate_count_is_nonzero' depends on axioms: [propext, Quot.sound]
+'affine_image_degree_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_affine_images_are_degree_at_most_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'affine_eval_monomial_degree_nonincreasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_generator_images_vanish_in_boolean_target' depends on axioms: [propext, Classical.choice, Quot.sound]
