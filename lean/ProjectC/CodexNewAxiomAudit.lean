@@ -65,3 +65,6 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms nae_polynomial_is_term_sum
 #print axioms nae_polynomial_degree_le_two
 
+
+#print axioms renamed_nae_polynomial_degree_le_two
+

@@ -71,3 +71,9 @@ theorem nae_polynomial_degree_le_two
   apply MvPolynomial.totalDegree_finsetSum_le
   intro i hi
   exact nae_polynomial_term_degree_le_two c i
+
+theorem renamed_nae_polynomial_degree_le_two
+    {α β : Type*} (collapse : β → α) (c : Fin 3 → β) :
+    (MvPolynomial.rename collapse (naePolynomial c)).totalDegree ≤ 2 := by
+  exact (MvPolynomial.totalDegree_rename_le collapse (naePolynomial c)).trans
+    (nae_polynomial_degree_le_two c)

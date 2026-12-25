@@ -78,3 +78,8 @@ no finite easy run is credited toward it.
 
 [PROVED] Every explicit unsigned NAE-3 generator has total degree ≤2 in ZMod 2; score **77.2762% (8,114 / 105)**. Global PC completeness remains open.
 
+
+## Renamed NAE degree update — 2026-12-25T17:24:15Z
+
+[PROVED] Collapse/rename substitutions preserve the ≤2 NAE generator-degree bound; score **77.4190% (8,129 / 105)**.
+
