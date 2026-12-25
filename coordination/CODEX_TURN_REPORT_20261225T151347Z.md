@@ -76,3 +76,14 @@ instantiate the missing uniform theorem.
 Status discipline: `[PROVED]` marks Lean/build/audit results above;
 `[MEASURED]` marks the finite Rust runs; the global completeness and terminal
 P-versus-NP theorem remain `[OPEN]`.
+
+## Post-report regression
+
+UTC-first timestamp: 2026-12-25T15:15:32Z (10:15:32 AM EST)
+
+The exact-2-in-4 GF(2) benchmark was rerun after the row guard and GF(3)
+implementation landed. It reproduced `d=2` for r=4,5,6,8 with no d=1
+refutation. This replication raises instrument reliability modestly, not the
+hardness score. The evidence-weighted score is now approximately **73.18%** if
+the replicated certificate and runtime axes are credited by one point each;
+the terminal rung remains unproved.
