@@ -21,7 +21,7 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 
 | Axis | Weight | Codex value | Basis / limiting fact |
 |---|---:|---:|---|
-| Formal foundation | 7 | 90 | The active canonical ProjectC has a successful 18,252-job build and 6378-theorem axiom audit; CodexGroupAU adds five compiled bridge theorems. |
+| Formal foundation | 7 | 91 | The active canonical ProjectC has a successful 18,252-job build and 6378-theorem axiom audit; AT/AU bridges now build as ProjectC library modules. |
 | Reduction | 9 | 77 | NAE/circuit and promise reductions are present, and a constant-free encoding impossibility bridge is compiled; full proper-linear scope remains an audit item. |
 | Target-class structure | 10 | 88 | The integrated body has strong clause/design material; several late gadget claims are only in handoffs, and R42 is mis-scoped. |
 | Proof-system power | 6 | 84 | Active PC machinery, emulation arithmetic, ideal identity, substitution identities, and an independent sparse GF(2) benchmark compile/run cleanly; full transfer remains open. |
@@ -35,9 +35,9 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 | Structured-hardness coverage | 4 | 19 | The proposed Exact 2-in-4 family is now shown easy at degree 2, so the correctly scoped hard benchmark set is smaller than claimed. |
 | Exponent gap Δe | 3 | 55 | Sparse measurements improve on dense bounds, but the late asymptotic bridge is not integrated or proved here. |
 | Info-state efficiency | 2 | 72 | Receipts, corrections, exact 2-in-4 counter-result, AU bridge suite, and build audit are durable; late artifacts remain split across handoffs. |
-| Non-vacuity density | 6 | 61 | Canonical build, AT/AU bridge suites, and concrete Rust benchmark landed; many advertised late closures remain absent or conditional. |
+| Non-vacuity density | 6 | 62 | Canonical build, AT/AU library integration, and concrete Rust benchmark landed; many advertised late closures remain absent or conditional. |
 
-**Normalized weighted score:** **70.17%** (weights sum to 105, so this is
+**Normalized weighted score:** **70.30%** (weights sum to 105, so this is
 normalized rather than copied from the prior 89.4% content figure).  **Terminal
 Rung 6 completion:** **0%**.  **Operational orientation:** **about 92%**: I
 understand the active repository, formal target, evidence ladder, correction
@@ -328,3 +328,24 @@ The AU theorem axiom receipt is also clean:
 - AU5: no axioms.
 
 No `sorryAx` or custom axioms occur in the AU suite.
+
+## ProjectC library integration update — 2026-12-25T13:50Z
+
+Codex copied the AT and AU bridge modules into the ProjectC library namespace:
+
+- `lean/ProjectC/CodexGroupAT.lean`;
+- `lean/ProjectC/CodexGroupAU.lean`.
+
+Command:
+
+  `lake build ProjectC.CodexGroupAT ProjectC.CodexGroupAU`
+
+Result: exit code 0, 6373 jobs, both modules built successfully.
+
+The integration smoke test `CodexBridgeBundle.lean` imports `ProjectC`,
+`ProjectC.CodexGroupAT`, and `ProjectC.CodexGroupAU`, and resolves
+`PequalsNP`, `codex_faithful_iterate`, and
+`groupAU_thm5_physical_quantifier_separation` with exit code 0.
+
+This is library-level integration. The single canonical `ProjectC.lean` source
+was left untouched.
