@@ -1,6 +1,6 @@
 # Exact 2-in-4 GF(3) degree-one audit
 
-UTC-first timestamp: 2026-12-25T17:15:00Z (12:15:00 PM EST)
+UTC-first timestamp: 2026-12-25T15:06:26Z (10:06:26 AM EST)
 
 Source: `rust/exact_2in4_gf3_linear.rs`.
 
@@ -21,3 +21,4 @@ whose GF(2) sparse PC degree was measured as 2. This is a finite arithmetic
 receipt and does not establish an asymptotic lower or upper bound.
 
 Status: `[MEASURED]`.
+

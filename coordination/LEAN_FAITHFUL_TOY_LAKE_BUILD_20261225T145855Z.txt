@@ -1,23 +1,18 @@
-⚠ [18248/18255] Replayed ProjectC.CodexGroupAU
-warning: ProjectC\CodexGroupAU.lean: imports `Mathlib.Data.Fintype.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-warning: ProjectC\CodexGroupAU.lean: imports `Mathlib.Data.Fintype.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-warning: ProjectC\CodexGroupAU.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-warning: ProjectC/CodexGroupAU.lean:5:0: The module doc-string for a file should be the first command after the imports
+⚠ [18248/18255] Replayed ProjectC.CodexGroupAT
+warning: ProjectC\CodexGroupAT.lean: imports `Mathlib.Data.Fintype.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ProjectC\CodexGroupAT.lean: imports `Mathlib.Data.Fintype.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ProjectC\CodexGroupAT.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ProjectC/CodexGroupAT.lean:5:0: The module doc-string for a file should be the first command after the imports
 and any necessary `set_option` commands.
 Please, add a module doc-string (`/-! ... -/`) before `noncomputable section`.
 
 Hint: Type `m(odule docstring) + [tab]` to insert a template via snippet.
 
 Note: This linter can be disabled with `set_option linter.style.header false`
-info: ProjectC/CodexGroupAU.lean:155:0: 'groupAU_thm1_d1_semantic_impossibility' depends on axioms: [propext]
-info: ProjectC/CodexGroupAU.lean:156:0: 'groupAU_thm2_clause_divisible_ideal_identity' depends on axioms: [propext]
-info: ProjectC/CodexGroupAU.lean:157:0: 'groupAU_thm3_punctured_fano_ring_substitution' depends on axioms: [propext]
-info: ProjectC/CodexGroupAU.lean:158:0: 'groupAU_thm4_k44_variant2' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ProjectC/CodexGroupAU.lean:159:0: 'groupAU_thm5_physical_quantifier_separation' does not depend on any axioms
-⚠ [18249/18255] Ran ProjectC.CodexGroupAU:irArts
-warning: ProjectC\CodexGroupAU.lean: imports `Mathlib.Data.Fintype.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-warning: ProjectC\CodexGroupAU.lean: imports `Mathlib.Data.Fintype.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-warning: ProjectC\CodexGroupAU.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18249/18255] Ran ProjectC.CodexGroupAT:irArts
+warning: ProjectC\CodexGroupAT.lean: imports `Mathlib.Data.Fintype.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ProjectC\CodexGroupAT.lean: imports `Mathlib.Data.Fintype.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ProjectC\CodexGroupAT.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
 ⚠ [18252/18255] Replayed ProjectC
 warning: ProjectC.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
 warning: ProjectC.lean:799:4: The following tactic starts with 2 goals and ends with 1 goal, 1 of which is not operated on.
@@ -12583,5 +12578,6 @@ Note: This linter can be disabled with `set_option linter.style.emptyLine false`
 info: ProjectC.lean:61392:0: AXIOM AUDIT PASSED: 6378 theorems in this file use only propext/Classical.choice/Quot.sound. No sorryAx or custom axioms.
 ⚠ [18253/18255] Ran ProjectC:irArts
 warning: ProjectC.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-✔ [18254/18255] Built ProjectC.CodexPuncturedFano (25s)
+✔ [18254/18255] Built ProjectC.CodexFaithfulToy (25s)
 Build completed successfully (18255 jobs).
+

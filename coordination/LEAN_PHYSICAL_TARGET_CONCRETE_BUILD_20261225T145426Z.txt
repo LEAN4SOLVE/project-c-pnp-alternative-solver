@@ -10,3 +10,4 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _A
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
+

@@ -30,3 +30,4 @@ concrete_physical_target_projects_to_real_inclassp.{u_1, u_2} (Machine : Type u_
   (hW : ConcreteUniversalPhysicalWitness Machine Algorithm IsNPComplete Admissible Solves Cost)
   (hSim : ConcreteUniversalSimulation Machine Algorithm IsNPComplete Admissible Solves Cost) :
   ∃ M A, ∀ (L : List Bool → Prop), IsNPComplete L → InClassP L
+

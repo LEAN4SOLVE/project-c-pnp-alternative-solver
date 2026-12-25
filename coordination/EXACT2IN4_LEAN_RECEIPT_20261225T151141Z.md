@@ -1,6 +1,6 @@
 # Exact 2-in-4 two-odd arithmetic bridge receipt
 
-UTC-first timestamp: 2026-12-25T18:00:00Z (1:00:00 PM EST)
+UTC-first timestamp: 2026-12-25T15:11:41Z (10:11:41 AM EST)
 
 Artifact: `lean/CodexExact2in4.lean` and package copy under `lean/ProjectC/`.
 
@@ -24,3 +24,4 @@ lemma; the K4,4 finite instance is already covered by the AU theorem.
 
 Status: `[PROVED]` arithmetic bridge; `[MEASURED]` Rust family; no asymptotic
 GF(2) hardness claim follows.
+

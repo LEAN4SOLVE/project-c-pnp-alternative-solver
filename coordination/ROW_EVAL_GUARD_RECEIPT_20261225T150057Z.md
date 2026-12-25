@@ -1,6 +1,6 @@
 # Independent shifted-row evaluation guard
 
-UTC-first timestamp: 2026-12-25T16:30:00Z (11:30:00 AM EST)
+UTC-first timestamp: 2026-12-25T15:00:57Z (10:00:57 AM EST)
 
 Source: `rust/row_evaluation_guard.rs`.
 
@@ -23,3 +23,4 @@ decision. It supports, but does not replace, exhaustive soundness proofs.
 
 Status: `[MEASURED]` with an independently specified row invariant; no
 universal claim is inferred from the finite sample.
+

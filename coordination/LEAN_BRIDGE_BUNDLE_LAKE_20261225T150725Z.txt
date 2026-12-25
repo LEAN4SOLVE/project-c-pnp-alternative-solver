@@ -12682,3 +12682,4 @@ info: ProjectC/CodexBridgeBundle.lean:26:0: toy_packed_iterate_is_exact (T : ℕ
 info: ProjectC/CodexBridgeBundle.lean:27:0: punctured_fano_gadget_terminal_projection_iff (t₀ t₁ t₂ : Bool) :
   (∃ p q r s, pfGadget t₀ t₁ t₂ p q r s) ↔ t₀ = t₁ ∧ t₁ = t₂
 Build completed successfully (18269 jobs).
+

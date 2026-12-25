@@ -31,5 +31,4 @@ concrete_physical_target_projects_to_real_inclassp.{u_1, u_2} (Machine : Type u_
   (hSim : ConcreteUniversalSimulation Machine Algorithm IsNPComplete Admissible Solves Cost) :
   ∃ M A, ∀ (L : List Bool → Prop), IsNPComplete L → InClassP L
 toy_packed_iterate_is_exact (T : ℕ) (s : ToyState) : toyBitStep^[T] (toyRep s) = toyRep (toyAbsStep^[T] s)
-punctured_fano_gadget_terminal_projection_iff (t₀ t₁ t₂ : Bool) :
-  (∃ p q r s, pfGadget t₀ t₁ t₂ p q r s) ↔ t₀ = t₁ ∧ t₁ = t₂
+
