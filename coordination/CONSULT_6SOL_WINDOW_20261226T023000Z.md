@@ -1,0 +1,7 @@
+# Project C consultation — 2026-12-25T20:19:42Z (3:19:42 PM EST)
+
+**[CHECKED — BM repair]** The current solver keeps `b = M e₀` fixed and applies Berlekamp–Massey to `A = M Mᵀ`; retries change only the left scalar projection. This is not a faithful rectangular solve: over GF(2), `M = [[1,0,0],[1,1,1]]` has `Mᵀ(1,0)=e₀`, but `A b=0`, so no Krylov polynomial in `A` applied to `b` recovers the certificate. The code also uses BM recurrence coefficients in forward rather than reversed polynomial order. Keep sparse rectangular elimination as the correctness path; use Wiedemann only with a proved faithful embedding and verify every candidate against the original `Mᵀ y=e₀`.
+
+**[OPEN — one Lean theorem]** Prove `verified_macaulay_certificate_sound`: for the exact GF(2) squarefree Macaulay row enumerator, `Mᵀ y=e₀` yields an explicit degree-≤`d` witness of `1` **modulo Boolean axioms**, with each row traced to its generator and multiplier. This turns a verified Rust vector into a checked polynomial certificate; it does not assert that the solver always finds one.
+
+**[NEXT RUST TEST]** Add one regression using the 2×3 matrix above: the repaired solver must return a vector whose **original** residual `Mᵀ y+e₀` is zero, and a one-bit-corrupted vector must be rejected. The direct Fano degree-5 certificate is verified **[MEASURED]**; current scalar Wiedemann fails all 32 retries **[MEASURED]**.

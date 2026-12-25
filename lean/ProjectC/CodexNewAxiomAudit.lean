@@ -28,6 +28,7 @@ import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
 import ProjectC.CodexPhysicalComposition
 import ProjectC.CodexGlobalGadgetImage
+import ProjectC.CodexWiedemannCounterexample
 import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
@@ -153,3 +154,7 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms globalPhiBA_punctured_fano_second_image_eq_linear_plus_square
 #print axioms globalPhiBA_punctured_fano_second_image_vanishes_under_idempotence
 #print axioms globalPhiBA_punctured_fano_third_image_eq_linear_plus_square
+#print axioms wiedemann_counterexample_dual_certificate
+#print axioms wiedemann_counterexample_krylov_seed_values
+#print axioms wiedemann_counterexample_Ab_zero
+#print axioms wiedemann_counterexample_scalar_span_misses_certificate
