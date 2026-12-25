@@ -29,7 +29,7 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 | Mechanism closure | 15 | 73 | Several bridge mechanisms are now formally constrained; the advertised 16/16 late closure is not present in the active source. |
 | Inventory exhaustiveness | 15 | 60 | The canonical build and axiom receipt are now verified; registry discrepancies and absent late artifacts remain. |
 | Runtime assembly | 11 | 79 | Freestanding kernels, measured counters, and a new sparse PC benchmark exist; the strongest late optimization claims are not integrated here. |
-| Instrument reliability | 3 | 90 | Independent Rust/Lean receipts now caught both the R42 scope error and the false Exact 2-in-4 hardness prediction. |
+| Instrument reliability | 3 | 90 | Independent Rust/Lean receipts now caught both the R42 scope error and the unsupported Exact 2-in-4 hardness prediction. |
 | Prediction calibration | 3 | 24 | Multiple prior predictions required correction; calibration remains weak by design. |
 | Hard-instance accessibility | 5 | 45 | Corrected R42/#46 now have connected strict-DEG4 structural lifts, though their PC degrees remain unmeasured. |
 | Structured-hardness coverage | 4 | 22 | Corrected strict-DEG4 benchmark candidates exist; the Exact 2-in-4 candidate was rejected as degree-2 easy. |
@@ -290,8 +290,9 @@ Results:
 - r=8, n=32: first GF(2) refutation degree 2.
 
 At degree 1 none of the four instances refuted; at degree 2 all four refuted.
-This directly falsifies the prior prediction that this particular bipartite
-Exact 2-in-4 family would climb past degree 5 over GF(2). It is an arithmetic
+This measured result refutes the prior numerical prediction that this
+particular bipartite Exact 2-in-4 family would climb past degree 5 over GF(2).
+It is an arithmetic
 UNSAT witness, not a hard polynomial-calculus family. The local truth-table
 degree theorem cannot be extrapolated to a family lower bound.
 
@@ -340,7 +341,7 @@ Measured:
 - 42 clauses;
 - maximum variable degree 6;
 - maximum pair multiplicity 1;
-- strict max-degree-4 DEG4: false.
+- strict max-degree-4 DEG4: not satisfied by the measured literal.
 
 This confirms `3m = 126 > 4n = 112`. The list is proper and linear but not
 strict DEG4. It cannot be credited as a strict DEG4 benchmark until a
