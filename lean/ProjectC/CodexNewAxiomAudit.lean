@@ -16,6 +16,7 @@ import ProjectC.CodexPuncturedFanoIdeal
 import ProjectC.CodexPuncturedFanoMap
 import ProjectC.CodexGroupAV
 import ProjectC.CodexGroupAW
+import ProjectC.CodexGroupAY
 import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
@@ -83,4 +84,8 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 
 
 #print axioms groupAV_occurrence_splitter_semantic
+
+
+#print axioms groupAY_global_compiled_clause_length
+#print axioms groupAY_immutable_csr_nnz_bound
 

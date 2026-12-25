@@ -1,0 +1,15 @@
+K3,3 d=1 gf2_refutes=false
+K3,3 d=2 gf2_refutes=false
+K3,3 d=3 gf2_refutes=false
+K3,3 d=4 gf2_refutes=true
+K3,3 first_degree=Some(4)
+Q3 d=1 gf2_refutes=false
+Q3 d=2 gf2_refutes=false
+Q3 d=3 gf2_refutes=false
+Q3 d=4 gf2_refutes=true
+Q3 first_degree=Some(4)
+Heawood d=1 gf2_refutes=false
+Heawood d=2 gf2_refutes=false
+Heawood d=3 gf2_refutes=false
+Heawood d=4 gf2_refutes=true
+Heawood first_degree=Some(4)

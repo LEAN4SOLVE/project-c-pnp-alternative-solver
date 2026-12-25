@@ -23,6 +23,7 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 import ProjectC.CodexPuncturedFanoMap
 import ProjectC.CodexGroupAV
 import ProjectC.CodexGroupAW
+import ProjectC.CodexGroupAY
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -55,6 +56,7 @@ import ProjectC.CodexGroupAW
 #check affine_eval_monomial_degree_nonincreasing
 #check punctured_fano_generator_images_vanish_in_boolean_target
 #check punctured_fano_polynomial_generator_map_zero
+
 
 
 

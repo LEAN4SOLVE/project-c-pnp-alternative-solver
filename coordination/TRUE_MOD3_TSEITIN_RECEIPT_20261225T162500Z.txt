@@ -1,0 +1,3 @@
+K3,3 vertices=6 edges=9 clauses=6 satisfying_assignments=0
+Q3 vertices=8 edges=12 clauses=8 satisfying_assignments=0
+Heawood vertices=14 edges=21 clauses=14 satisfying_assignments=0

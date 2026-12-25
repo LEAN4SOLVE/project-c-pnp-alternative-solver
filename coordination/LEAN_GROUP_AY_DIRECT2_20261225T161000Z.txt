@@ -1,0 +1,6 @@
+CodexGroupAY.lean:43:4: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [pfanoClausesAY, heq, List.sum_replicate, smul_eq_mul, Nat.mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`

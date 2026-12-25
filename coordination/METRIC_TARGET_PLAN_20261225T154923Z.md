@@ -98,3 +98,8 @@ no finite easy run is credited toward it.
 
 [PROVED] Arbitrary terminal-slot semantic projection; score **78.4571% (8,238 / 105)**.
 
+
+## AX/AY high-impact sprint — 2026-12-25T18:01:34Z
+
+[PROVED] AY audited; [MEASURED] BM/Wiedemann toy certificate and true raw Mod-3 source family. Score **79.1048% (8,306 / 105)**.
+

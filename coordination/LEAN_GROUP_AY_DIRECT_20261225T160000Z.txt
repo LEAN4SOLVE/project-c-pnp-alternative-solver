@@ -1,0 +1,97 @@
+CodexGroupAY.lean:43:4: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [pfanoClausesAY, heq, List.sum_replicate, smul_eq_mul, Nat.mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+CodexGroupAY.lean:60:24: error: Tactic `rfl` failed: The left-hand side
+  decide
+      (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) [] =
+        List.foldl (fun acc j => acc ^^ row j && evalM j) a []) ^^
+    List.foldl (fun acc j => acc ^^ piv j && evalM j) b []
+is not definitionally equal to the right-hand side
+  true
+
+case nil
+C : ℕ
+row piv evalM : Fin C → Bool
+hrow : evalListRowAY row evalM = false
+hpiv : evalListRowAY piv evalM = false
+a b : Bool
+⊢ (decide
+        (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) [] =
+          List.foldl (fun acc j => acc ^^ row j && evalM j) a []) ^^
+      List.foldl (fun acc j => acc ^^ piv j && evalM j) b []) =
+    true
+CodexGroupAY.lean:68:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  a ^^ b ^^ decide (((row x ^^ piv x) && evalM x) = (a ^^ row x && evalM x)) ^^ (b ^^ piv x && evalM x)
+in the target expression
+  (decide
+        (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b ^^ (row x ^^ piv x) && evalM x) xs =
+          List.foldl (fun acc j => acc ^^ row j && evalM j) (a ^^ row x && evalM x) xs) ^^
+      List.foldl (fun acc j => acc ^^ piv j && evalM j) (b ^^ piv x && evalM x) xs) =
+    true
+
+case cons
+C : ℕ
+row piv evalM : Fin C → Bool
+hrow : evalListRowAY row evalM = false
+hpiv : evalListRowAY piv evalM = false
+x : Fin C
+xs : List (Fin C)
+ih :
+  ∀ (a b : Bool),
+    (decide
+          (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) xs =
+            List.foldl (fun acc j => acc ^^ row j && evalM j) a xs) ^^
+        List.foldl (fun acc j => acc ^^ piv j && evalM j) b xs) =
+      true
+a b : Bool
+hs : (a ^^ b ^^ decide (((row x ^^ piv x) && evalM x) = (a ^^ row x && evalM x)) ^^ (b ^^ piv x && evalM x)) = true
+⊢ (decide
+        (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b ^^ (row x ^^ piv x) && evalM x) xs =
+          List.foldl (fun acc j => acc ^^ row j && evalM j) (a ^^ row x && evalM x) xs) ^^
+      List.foldl (fun acc j => acc ^^ piv j && evalM j) (b ^^ piv x && evalM x) xs) =
+    true
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    instDecidableEqBool (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) (x :: xs))
+      (List.foldl (fun acc j => acc ^^ row j && evalM j) a (x :: xs))
+  has type
+    Decidable
+      (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) (x :: xs) =
+        List.foldl (fun acc j => acc ^^ row j && evalM j) a (x :: xs))
+  but is expected to have type
+    Decidable
+      (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b ^^ (row x ^^ piv x) && evalM x) xs =
+        List.foldl (fun acc j => acc ^^ row j && evalM j) (a ^^ row x && evalM x) xs)
+  in the application
+    @decide
+      (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b ^^ (row x ^^ piv x) && evalM x) xs =
+        List.foldl (fun acc j => acc ^^ row j && evalM j) (a ^^ row x && evalM x) xs)
+      (instDecidableEqBool (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) (x :: xs))
+        (List.foldl (fun acc j => acc ^^ row j && evalM j) a (x :: xs)))
+CodexGroupAY.lean:72:4: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  decide
+      (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (false ^^ false) (List.finRange C) =
+        List.foldl (fun acc j => acc ^^ row j && evalM j) false (List.finRange C)) ^^
+    List.foldl (fun acc j => acc ^^ piv j && evalM j) false (List.finRange C)
+in the target expression
+  List.foldl (fun acc j => acc ^^ (fun j => row j ^^ piv j) j && evalM j) (false ^^ false) (List.finRange C) =
+    (false ^^ false)
+
+C : ℕ
+row piv evalM : Fin C → Bool
+hrow : List.foldl (fun acc j => acc ^^ row j && evalM j) false (List.finRange C) = false
+hpiv : List.foldl (fun acc j => acc ^^ piv j && evalM j) false (List.finRange C) = false
+hgen :
+  ∀ (L : List (Fin C)) (a b : Bool),
+    (decide
+          (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) L =
+            List.foldl (fun acc j => acc ^^ row j && evalM j) a L) ^^
+        List.foldl (fun acc j => acc ^^ piv j && evalM j) b L) =
+      true
+⊢ List.foldl (fun acc j => acc ^^ (fun j => row j ^^ piv j) j && evalM j) (false ^^ false) (List.finRange C) =
+    (false ^^ false)
