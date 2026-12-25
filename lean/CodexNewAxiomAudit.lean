@@ -81,3 +81,6 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms groupAW_pivot_uniqueness_caps_basis_size
 #print axioms groupAW_degree_ceiling_or_unbounded
 
+
+#print axioms groupAV_occurrence_splitter_semantic
+

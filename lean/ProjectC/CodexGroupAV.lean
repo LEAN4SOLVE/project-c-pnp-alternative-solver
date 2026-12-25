@@ -76,6 +76,34 @@ theorem groupAV_global_splitter_projection
   intro t
   exact hs t
 
+theorem groupAV_occurrence_splitter_semantic
+    {n k : ℕ} (T : Fin k → Fin 3 → Fin n)
+    (occTerm : Fin k → Fin 3 → Fin 3)
+    (b : Fin n × Fin 7 → Bool)
+    (hg : ∀ v : Fin n, pfanoAV b v)
+    (hs : ∀ t : Fin k,
+      cNAEAV (b (T t 0, ⟨(occTerm t 0).val, by omega⟩))
+        (b (T t 1, ⟨(occTerm t 1).val, by omega⟩))
+        (b (T t 2, ⟨(occTerm t 2).val, by omega⟩)) = true) :
+    ∀ t : Fin k,
+      cNAEAV ((collapseAV b) (T t 0)) ((collapseAV b) (T t 1))
+        ((collapseAV b) (T t 2)) = true := by
+  intro t
+  have hterm : ∀ (v : Fin n) (j : Fin 3),
+      b (v, ⟨j.val, by omega⟩) = collapseAV b v := by
+    intro v j
+    have h := pfano_forces_AV b v (hg v)
+    fin_cases j
+    · rfl
+    · simpa [collapseAV] using h.1
+    · simpa [collapseAV] using h.2
+  have heq : ∀ (i : Fin 3),
+      b (T t i, ⟨(occTerm t i).val, by omega⟩) = collapseAV b (T t i) := by
+    intro i
+    exact hterm (T t i) (occTerm t i)
+  rw [← heq 0, ← heq 1, ← heq 2]
+  exact hs t
+
 theorem groupAV_source_clause_polynomial_preserved
     {R : Type*} [CommRing R] (x₀ x₁ x₂ y₀ y₁ y₂ : R)
     (h0 : y₀ = x₀) (h1 : y₁ = x₁) (h2 : y₂ = x₂) :

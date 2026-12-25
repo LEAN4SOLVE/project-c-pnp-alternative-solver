@@ -93,3 +93,8 @@ no finite easy run is credited toward it.
 
 [PROVED] AV/AW compiled carriers; [MEASURED] sparse 64-lane self-test. Score **78.2476% (8,216 / 105)**. Terminal axes unchanged.
 
+
+## Occurrence-compatible splitter update — 2026-12-25T17:51:39Z
+
+[PROVED] Arbitrary terminal-slot semantic projection; score **78.4571% (8,238 / 105)**.
+
