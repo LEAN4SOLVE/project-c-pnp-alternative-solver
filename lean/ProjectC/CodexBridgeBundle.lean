@@ -16,6 +16,7 @@ import ProjectC.CodexFormulaMap
 import ProjectC.CodexDegreeFilteredSubstitution
 import ProjectC.CodexDualArchitecture
 import ProjectC.CodexAffineImage
+import ProjectC.CodexAffineMonomial
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -45,4 +46,5 @@ import ProjectC.CodexAffineImage
 #check collapse_substitution_degree_d_transfer_hypothesis
 #check museum_four_regular_matching_deficiency
 #check affine_image_degree_le_one
+#check affine_eval_monomial_degree_nonincreasing
 

@@ -10,6 +10,7 @@ import ProjectC.CodexFormulaMap
 import ProjectC.CodexDegreeFilteredSubstitution
 import ProjectC.CodexDualArchitecture
 import ProjectC.CodexAffineImage
+import ProjectC.CodexAffineMonomial
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
 #print axioms punctured_fano_gadget_forces_equal_terminals
@@ -43,3 +44,4 @@ import ProjectC.CodexAffineImage
 #print axioms museum_nat_duplicate_count_is_nonzero
 #print axioms affine_image_degree_le_one
 #print axioms punctured_fano_affine_images_are_degree_at_most_one
+#print axioms affine_eval_monomial_degree_nonincreasing
