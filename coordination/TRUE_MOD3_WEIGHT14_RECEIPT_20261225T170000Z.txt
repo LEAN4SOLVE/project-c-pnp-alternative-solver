@@ -1,0 +1,22 @@
+TRUE MOD3 weight{1,4} / two weight2 probe
+r=4 exhaustive assignments=65536 sat=0
+r=4 n=16 d=2 gf2_refutes=false pivots=39 ms=0
+r=4 n=16 d=3 gf2_refutes=false pivots=343 ms=0
+r=4 n=16 d=4 gf2_refutes=false pivots=1812 ms=15
+r=4 n=16 d=5 gf2_refutes=false pivots=6332 ms=660
+r=4 gf3_degree_one_charge_mismatch=true
+r=5 n=20 d=2 gf2_refutes=false pivots=49 ms=0
+r=5 n=20 d=3 gf2_refutes=false pivots=549 ms=0
+r=5 n=20 d=4 gf2_refutes=false pivots=3753 ms=8
+r=5 n=20 d=5 gf2_refutes=false pivots=17423 ms=721
+r=5 gf3_degree_one_charge_mismatch=true
+r=6 n=24 d=2 gf2_refutes=false pivots=59 ms=0
+r=6 n=24 d=3 gf2_refutes=false pivots=803 ms=1
+r=6 n=24 d=4 gf2_refutes=false pivots=6738 ms=9
+r=6 n=24 d=5 gf2_refutes=false pivots=38996 ms=277
+r=6 gf3_degree_one_charge_mismatch=true
+r=8 n=32 d=2 gf2_refutes=false pivots=79 ms=0
+r=8 n=32 d=3 gf2_refutes=false pivots=1455 ms=0
+r=8 n=32 d=4 gf2_refutes=false pivots=16736 ms=20
+r=8 n=32 d=5 gf2_refutes=false pivots=135186 ms=429
+r=8 gf3_degree_one_charge_mismatch=true

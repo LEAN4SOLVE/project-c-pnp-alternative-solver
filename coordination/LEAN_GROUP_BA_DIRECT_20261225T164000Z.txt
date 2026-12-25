@@ -1,0 +1,100 @@
+CodexGroupBA.lean:63:44: error(lean.unknownIdentifier): Unknown identifier `totalDegree_X_le`
+CodexGroupBA.lean:65:12: error(lean.unknownIdentifier): Unknown identifier `totalDegree_X_le`
+CodexGroupBA.lean:66:12: error(lean.unknownIdentifier): Unknown identifier `totalDegree_aeval`
+CodexGroupBA.lean:53:51: error: unsolved goals
+n : ℕ
+P : MvPolynomial (Fin n × Fin 7) (ZMod 2)
+hdeg : ∀ (p : Fin n × Fin 7), (globalPhiValBA p).totalDegree ≤ 1
+⊢ ((aeval globalPhiValBA) P).totalDegree ≤ P.totalDegree
+CodexGroupBA.lean:86:24: error: Tactic `rfl` failed: The left-hand side
+  decide
+      (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) [] =
+        List.foldl (fun acc j => acc ^^ row j && evalM j) a []) ^^
+    List.foldl (fun acc j => acc ^^ piv j && evalM j) b []
+is not definitionally equal to the right-hand side
+  true
+
+case nil
+α : Type u_1
+L : List α
+row piv evalM : α → Bool
+hrow : List.foldl (fun acc j => acc ^^ row j && evalM j) false L = false
+hpiv : List.foldl (fun acc j => acc ^^ piv j && evalM j) false L = false
+a b : Bool
+⊢ (decide
+        (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) [] =
+          List.foldl (fun acc j => acc ^^ row j && evalM j) a []) ^^
+      List.foldl (fun acc j => acc ^^ piv j && evalM j) b []) =
+    true
+CodexGroupBA.lean:93:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  a ^^ b ^^ decide (((row x ^^ piv x) && evalM x) = (a ^^ row x && evalM x)) ^^ (b ^^ piv x && evalM x)
+in the target expression
+  (decide
+        (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b ^^ (row x ^^ piv x) && evalM x) xs =
+          List.foldl (fun acc j => acc ^^ row j && evalM j) (a ^^ row x && evalM x) xs) ^^
+      List.foldl (fun acc j => acc ^^ piv j && evalM j) (b ^^ piv x && evalM x) xs) =
+    true
+
+case cons
+α : Type u_1
+L : List α
+row piv evalM : α → Bool
+hrow : List.foldl (fun acc j => acc ^^ row j && evalM j) false L = false
+hpiv : List.foldl (fun acc j => acc ^^ piv j && evalM j) false L = false
+x : α
+xs : List α
+ih :
+  ∀ (a b : Bool),
+    (decide
+          (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) xs =
+            List.foldl (fun acc j => acc ^^ row j && evalM j) a xs) ^^
+        List.foldl (fun acc j => acc ^^ piv j && evalM j) b xs) =
+      true
+a b : Bool
+hs : (a ^^ b ^^ decide (((row x ^^ piv x) && evalM x) = (a ^^ row x && evalM x)) ^^ (b ^^ piv x && evalM x)) = true
+⊢ (decide
+        (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b ^^ (row x ^^ piv x) && evalM x) xs =
+          List.foldl (fun acc j => acc ^^ row j && evalM j) (a ^^ row x && evalM x) xs) ^^
+      List.foldl (fun acc j => acc ^^ piv j && evalM j) (b ^^ piv x && evalM x) xs) =
+    true
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    instDecidableEqBool (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) (x :: xs))
+      (List.foldl (fun acc j => acc ^^ row j && evalM j) a (x :: xs))
+  has type
+    Decidable
+      (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) (x :: xs) =
+        List.foldl (fun acc j => acc ^^ row j && evalM j) a (x :: xs))
+  but is expected to have type
+    Decidable
+      (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b ^^ (row x ^^ piv x) && evalM x) xs =
+        List.foldl (fun acc j => acc ^^ row j && evalM j) (a ^^ row x && evalM x) xs)
+  in the application
+    @decide
+      (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b ^^ (row x ^^ piv x) && evalM x) xs =
+        List.foldl (fun acc j => acc ^^ row j && evalM j) (a ^^ row x && evalM x) xs)
+      (instDecidableEqBool (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) (x :: xs))
+        (List.foldl (fun acc j => acc ^^ row j && evalM j) a (x :: xs)))
+CodexGroupBA.lean:95:46: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  decide
+      (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (false ^^ false) L =
+        List.foldl (fun acc j => acc ^^ row j && evalM j) false L) ^^
+    List.foldl (fun acc j => acc ^^ piv j && evalM j) false L
+in the target expression
+  List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (false ^^ false) L = (false ^^ false)
+
+α : Type u_1
+L : List α
+row piv evalM : α → Bool
+hrow : List.foldl (fun acc j => acc ^^ row j && evalM j) false L = false
+hpiv : List.foldl (fun acc j => acc ^^ piv j && evalM j) false L = false
+hgen :
+  ∀ (M : List α) (a b : Bool),
+    (decide
+          (List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (a ^^ b) M =
+            List.foldl (fun acc j => acc ^^ row j && evalM j) a M) ^^
+        List.foldl (fun acc j => acc ^^ piv j && evalM j) b M) =
+      true
+⊢ List.foldl (fun acc j => acc ^^ (row j ^^ piv j) && evalM j) (false ^^ false) L = (false ^^ false)

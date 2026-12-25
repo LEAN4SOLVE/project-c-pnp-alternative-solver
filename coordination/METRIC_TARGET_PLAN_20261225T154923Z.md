@@ -103,3 +103,8 @@ no finite easy run is credited toward it.
 
 [PROVED] AY audited; [MEASURED] BM/Wiedemann toy certificate and true raw Mod-3 source family. Score **79.1048% (8,306 / 105)**.
 
+
+## BA/BB weight-14 high-impact update — 2026-12-25T18:18:55Z
+
+[PROVED] BA/BB audited; [MEASURED] non-collapsing raw Mod-3 source probe. Score **80.8095% (8,485 / 105)**, terminal estimate **47/53**.
+

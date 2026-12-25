@@ -17,6 +17,8 @@ import ProjectC.CodexPuncturedFanoMap
 import ProjectC.CodexGroupAV
 import ProjectC.CodexGroupAW
 import ProjectC.CodexGroupAY
+import ProjectC.CodexGroupBA
+import ProjectC.CodexGroupBB
 import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
@@ -88,4 +90,12 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 
 #print axioms groupAY_global_compiled_clause_length
 #print axioms groupAY_immutable_csr_nnz_bound
+
+
+#print axioms groupBA_thm1_weight14_gf2_characterization
+#print axioms groupBA_thm2_globalPhi_source_clause
+
+
+#print axioms groupBB_thm1_global_ideal_map_transfer
+#print axioms groupBB_thm2_zmod2_polynomial_add_self
 
