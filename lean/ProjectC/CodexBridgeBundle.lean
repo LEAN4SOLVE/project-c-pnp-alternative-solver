@@ -1,0 +1,28 @@
+import ProjectC
+import ProjectC.CodexGroupAT
+import ProjectC.CodexGroupAU
+import ProjectC.CodexIdealBridge
+import ProjectC.CodexPhysicalPoly
+import ProjectC.CodexPhysicalTarget
+import ProjectC.CodexPhysicalTargetConcrete
+import ProjectC.CodexFaithfulToy
+import ProjectC.CodexPuncturedFano
+
+#check PequalsNP
+#check codex_faithful_iterate
+#check groupAU_thm5_physical_quantifier_separation
+#check codex_ideal_one_mem_transfer
+#check PolyResourceBound
+#check eventual_plus_prefix_at_same_threshold_gives_poly
+
+#check UniversalPhysicalWitness
+#check physical_witness_projects_to_np_complete_p
+
+
+#check codex_span_refutation_transfer
+
+
+#check concrete_physical_target_projects_to_real_inclassp
+#check toy_packed_iterate_is_exact
+#check punctured_fano_gadget_terminal_projection_iff
+
