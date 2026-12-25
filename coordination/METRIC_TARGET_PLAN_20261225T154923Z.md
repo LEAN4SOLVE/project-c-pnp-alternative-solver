@@ -108,3 +108,8 @@ no finite easy run is credited toward it.
 
 [PROVED] BA/BB audited; [MEASURED] non-collapsing raw Mod-3 source probe. Score **80.8095% (8,485 / 105)**, terminal estimate **47/53**.
 
+
+## Weight-14 row guard — 2026-12-25T18:21:36Z
+
+[MEASURED] Zero row mismatches; instrument reliability **97→98**, score **80.8381% (8,488 / 105)**.
+
