@@ -123,3 +123,8 @@ no finite easy run is credited toward it.
 
 [MEASURED] DECIDER_V1 recovered and run; [PROVED] AH theorem counterexample audited; score **81.9810% (8,608 / 105)**.
 
+
+## Extension proto-truth update — 2026-12-25T18:44:42Z
+
+[PROVED] Extension semantics audited; score 82.1810% (8,629 / 105).
+
