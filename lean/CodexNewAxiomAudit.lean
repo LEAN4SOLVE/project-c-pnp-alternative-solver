@@ -3,6 +3,7 @@ import ProjectC.CodexFaithfulToy
 import ProjectC.CodexPuncturedFano
 import ProjectC.CodexExact2in4
 import ProjectC.CodexExact2in4Concrete
+import ProjectC.CodexRowInvariant
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
 #print axioms punctured_fano_gadget_forces_equal_terminals
@@ -10,3 +11,7 @@ import ProjectC.CodexExact2in4Concrete
 #print axioms punctured_fano_gadget_terminal_projection_iff
 #print axioms exact_two_odd_vertices_row_sum_contradiction
 #print axioms exact2in4_variant2_arbitrary_r
+#print axioms row_linear_two_is_shift_times_clause
+#print axioms row_linear_one_is_shift_times_clause
+#print axioms row_quadratic_two_is_shift_times_clause
+#print axioms row_quadratic_one_is_shift_times_clause
