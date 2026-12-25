@@ -1,0 +1,5 @@
+=== PROJECT C: 5-PHASE DECIDER_V1 BENCHMARK HARNESS ===
+Fano (n=7, k=7)        | n=7   k=7   | m=7  q=0  maxSCC=7  | Phase 5 UNSAT (23 nodes, 35 us)
+STS(9) (n=9, k=12)     | n=9   k=12  | m=9  q=3  maxSCC=9  | Phase 5 UNSAT (23 nodes, 14 us)
+Fano-minus-1 (SAT)     | n=7   k=6   | m=6  q=0  maxSCC=6  | Phase 5 SAT (5 nodes, 7 us)
+Codex R42 (26v/35c)    | n=27  k=35  | m=26 q=9  maxSCC=23 | Phase 5 UNSAT (243 nodes, 146 us)
