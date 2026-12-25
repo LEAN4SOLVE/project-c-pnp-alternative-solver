@@ -28,16 +28,16 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 | Certificate discovery | 6 | 84 | Ground-truth finite census plus the new exact 2-in-4 refutation sweep are stronger; no uniform certificate algorithm follows. |
 | Mechanism closure | 15 | 73 | Several bridge mechanisms are now formally constrained; the advertised 16/16 late closure is not present in the active source. |
 | Inventory exhaustiveness | 15 | 60 | The canonical build and axiom receipt are now verified; registry discrepancies and absent late artifacts remain. |
-| Runtime assembly | 11 | 79 | Freestanding kernels, measured counters, and a new sparse PC benchmark exist; the strongest late optimization claims are not integrated here. |
+| Runtime assembly | 11 | 81 | Freestanding kernels, measured counters, multiple sparse PC probes, and a multi-problem exact ground-truth suite exist; the strongest late optimization claims remain open. |
 | Instrument reliability | 3 | 91 | Independent Rust/Lean receipts caught the R42 scope error, the unsupported Exact 2-in-4 hardness prediction, and the easy corrected split candidates. |
 | Prediction calibration | 3 | 24 | Multiple prior predictions required correction; calibration remains weak by design. |
 | Hard-instance accessibility | 5 | 35 | Corrected strict-DEG4 structural lifts exist, but both tested lifts refute at degree 2 and are not evidenced as hard. |
 | Structured-hardness coverage | 4 | 15 | Candidate families have been tested and several are easy; a genuinely hard, necessarily hard family remains to be constructed or proved. |
 | Exponent gap Δe | 3 | 55 | Sparse measurements improve on dense bounds, but the late asymptotic bridge is not integrated or proved here. |
-| Info-state efficiency | 2 | 75 | Receipts, corrections, exact 2-in-4 counter-result, bridge suites, physical criterion, target quantifiers, and build audit are durable. |
-| Non-vacuity density | 6 | 67 | Canonical build, AT/AU/ideal/physical-bound/target integration, and concrete Rust benchmarks landed; many advertised late closures remain absent or conditional. |
+| Info-state efficiency | 2 | 76 | Receipts, corrections, exact 2-in-4 counter-result, bridge suites, physical criterion, target quantifiers, multi-problem suite, and build audit are durable. |
+| Non-vacuity density | 6 | 68 | Canonical build, bridge integration, physical-target formalization, and concrete Rust benchmarks landed; many advertised late closures remain absent or conditional. |
 
-**Normalized weighted score:** **70.56%** (weights sum to 105, so this is
+**Normalized weighted score:** **70.74%** (weights sum to 105, so this is
 normalized rather than copied from the prior 89.4% content figure).  **Terminal
 Rung 6 completion:** **0%**.  **Operational orientation:** **about 92%**: I
 understand the active repository, formal target, evidence ladder, correction
