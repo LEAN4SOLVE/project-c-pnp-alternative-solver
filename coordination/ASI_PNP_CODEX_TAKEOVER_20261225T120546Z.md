@@ -190,6 +190,12 @@ successful Lean/Rust receipt.
     pair multiplicity at most one, but maximum variable occurrence degree 6
     (and one unused slot). Is there a corrected max-degree-4 clause list, or must
     every metric and hard-instance claim based on this literal be downgraded?
+26. The alternative physical-machine target must fix its quantifiers. A universal
+    claim over every machine and every native algorithm is false for trivial
+    machines or deliberately exponential algorithms; an existential machine and
+    algorithm is a different claim, while a universal simulation theorem is a
+    third claim. State the exact `ResProfile`-style proposition intended and show
+    that its quantifiers match the final theorem.
 
 ## Revised completion estimate for the alternative physical-machine theorem
 
