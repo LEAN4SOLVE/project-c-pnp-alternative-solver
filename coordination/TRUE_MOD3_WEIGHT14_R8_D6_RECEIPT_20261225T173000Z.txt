@@ -1,0 +1,7 @@
+TRUE MOD3 weight{1,4} / two weight2 probe
+r=8 n=32 d=2 gf2_refutes=false pivots=79 ms=0
+r=8 n=32 d=3 gf2_refutes=false pivots=1455 ms=0
+r=8 n=32 d=4 gf2_refutes=false pivots=16736 ms=16
+r=8 n=32 d=5 gf2_refutes=false pivots=135186 ms=296
+r=8 n=32 d=6 gf2_refutes=false pivots=813769 ms=9157
+r=8 gf3_degree_one_charge_mismatch=true
