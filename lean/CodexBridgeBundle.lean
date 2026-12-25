@@ -1,6 +1,9 @@
 import ProjectC
 import ProjectC.CodexGroupAT
 import ProjectC.CodexGroupAU
+import ProjectC.CodexIdealBridge
+
 #check PequalsNP
 #check codex_faithful_iterate
 #check groupAU_thm5_physical_quantifier_separation
+#check codex_ideal_one_mem_transfer
