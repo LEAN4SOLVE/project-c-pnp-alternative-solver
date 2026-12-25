@@ -56,3 +56,6 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 
 #print axioms lifted_formula_sat_iff
 
+
+#print axioms bounded_variable_exponent_gives_poly_bound
+

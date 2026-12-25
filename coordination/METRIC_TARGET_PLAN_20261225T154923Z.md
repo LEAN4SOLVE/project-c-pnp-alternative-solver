@@ -68,3 +68,8 @@ no finite easy run is credited toward it.
 
 [MEASURED] Independent exhaustive r=4 Variant-2 exact-2-in-4 checker found 0 satisfying assignments among 65,536. Instrument reliability **95→96**; score **76.8667% (8,071 / 105)**.
 
+
+## Variable-exponent update — 2026-12-25T17:13:31Z
+
+[PROVED] Uniformly bounded varying exponents imply one finite polynomial exponent. Exponent gap **56→58**, NVD **84→85**, total **76.9810% (8,083 / 105)**.
+

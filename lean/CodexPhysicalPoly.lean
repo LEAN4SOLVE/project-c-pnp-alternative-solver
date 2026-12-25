@@ -56,6 +56,18 @@ theorem bounded_exponent_is_the_alternative_polynomial_condition
   · rintro ⟨c, C, h⟩
     exact ⟨C, c, h⟩
 
+theorem bounded_variable_exponent_gives_poly_bound
+    (cost : ℕ → ℕ → ℕ) (C : ℕ) (exponent : ℕ → ℕ → ℕ) (c : ℕ)
+    (hcost : ∀ n m, cost n m ≤ C * (n + m + 2) ^ exponent n m)
+    (hexponent : ∀ n m, exponent n m ≤ c) :
+    PolyResourceBound cost := by
+  refine ⟨C, c, ?_⟩
+  intro n m
+  have hbase : 0 < n + m + 2 := by omega
+  have hpow : (n + m + 2) ^ exponent n m ≤ (n + m + 2) ^ c :=
+    Nat.pow_le_pow_right hbase (hexponent n m)
+  exact le_trans (hcost n m) (Nat.mul_le_mul_left C hpow)
+
 theorem local_fitted_slopes_do_not_alone_prove_poly_bound
     (cost : ℕ → ℕ → ℕ) (c : ℕ)
     (h_local : ∀ N, ∃ C_N : ℕ, ∀ n m, n + m ≤ N →
