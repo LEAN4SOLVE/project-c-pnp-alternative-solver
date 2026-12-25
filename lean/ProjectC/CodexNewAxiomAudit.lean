@@ -27,6 +27,7 @@ import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
 import ProjectC.CodexPhysicalComposition
+import ProjectC.CodexGlobalGadgetImage
 import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
@@ -145,5 +146,7 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms macaulay_witness_zero
 #print axioms poly_resource_add
 #print axioms poly_resource_scale
+#print axioms globalPhiBA_punctured_fano_image_eq_linear_plus_square
+#print axioms globalPhiBA_punctured_fano_image_vanishes_under_idempotence
 
 
