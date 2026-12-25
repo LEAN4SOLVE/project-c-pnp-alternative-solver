@@ -6,6 +6,7 @@ import ProjectC.CodexPhysicalPoly
 import ProjectC.CodexPhysicalTarget
 import ProjectC.CodexPhysicalTargetConcrete
 import ProjectC.CodexFaithfulToy
+import ProjectC.CodexPuncturedFano
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -23,4 +24,5 @@ import ProjectC.CodexFaithfulToy
 
 #check concrete_physical_target_projects_to_real_inclassp
 #check toy_packed_iterate_is_exact
+#check punctured_fano_gadget_terminal_projection_iff
 
