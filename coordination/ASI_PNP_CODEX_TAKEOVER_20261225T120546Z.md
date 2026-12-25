@@ -21,23 +21,23 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 
 | Axis | Weight | Codex value | Basis / limiting fact |
 |---|---:|---:|---|
-| Formal foundation | 7 | 86 | Canonical definitions and late sections are substantial; the fresh cold build and complete axiom receipt are still pending. |
-| Reduction | 9 | 78 | NAE/circuit and promise reductions are present, but the machine half and exact proper-linear scope remain audit items. |
-| Target-class structure | 10 | 92 | Designs, gadgets, and characteristic comparisons are strong; the claimed R42 DEG4 witness is currently mis-scoped. |
-| Proof-system power | 6 | 86 | PC machinery and sparse engines exist; the Wiedemann and substitution bridges are not yet formalized at algorithm level. |
-| Certificate discovery | 6 | 84 | Ground-truth finite census is strong; no uniform certificate algorithm follows. |
-| Mechanism closure | 15 | 76 | Many mechanisms are refuted or bounded; completeness of the inventory is unproved. |
-| Inventory exhaustiveness | 15 | 60 | The ledger is broad, but registry discrepancies and historical/open rows remain. |
-| Runtime assembly | 11 | 83 | Freestanding kernels and measured counters exist; asymptotic and physical bridges remain conditional. |
-| Instrument reliability | 3 | 90 | The Rust driver has strong checks and the new R42 audit caught a scope error; broader independent checks remain useful. |
+| Formal foundation | 7 | 80 | Definitions and §328 are present, but the claimed §§330–333/Group AO–AQ are absent from this checkout and the cold build is pending. |
+| Reduction | 9 | 76 | NAE/circuit and promise reductions are present, but the machine half and exact proper-linear scope remain audit items. |
+| Target-class structure | 10 | 88 | The integrated body has strong clause/design material; several late gadget claims are only in handoffs, and R42 is mis-scoped. |
+| Proof-system power | 6 | 80 | PC machinery and sparse engines exist; the claimed late fat-cut/Wiedemann/substitution bridges are not integrated here. |
+| Certificate discovery | 6 | 82 | Ground-truth finite census is strong; no uniform certificate algorithm follows. |
+| Mechanism closure | 15 | 72 | Many mechanisms are refuted or bounded; the advertised 16/16 late closure is not present in the active source. |
+| Inventory exhaustiveness | 15 | 58 | The ledger is broad, but registry discrepancies, absent late artifacts, and historical/open rows remain. |
+| Runtime assembly | 11 | 78 | Freestanding kernels and measured counters exist; the strongest late optimization claims are not integrated in this checkout. |
+| Instrument reliability | 3 | 88 | The Rust driver has strong checks and the new R42 audit caught a scope error; late claims need the same discipline. |
 | Prediction calibration | 3 | 24 | Multiple prior predictions required correction; calibration remains weak by design. |
-| Hard-instance accessibility | 5 | 42 | The genuine connected Tseitin family is inflated; the advertised R42 literal is not currently max-degree 4. |
-| Structured-hardness coverage | 4 | 25 | Reachable, correctly scoped hard benchmarks are fewer than the handoff claimed. |
-| Exponent gap Δe | 3 | 60 | Sparse measurements improve on dense bounds, but no asymptotic algorithm theorem closes the gap. |
-| Info-state efficiency | 2 | 70 | Receipts and corrections are rich; the corpus is still large and duplicate-prone. |
-| Non-vacuity density | 6 | 62 | Many objects are concrete; several proposed closures are wrappers, conditionals, or local lemmas rather than terminal results. |
+| Hard-instance accessibility | 5 | 40 | The genuine connected Tseitin family is inflated; the advertised R42 literal is not max-degree 4. |
+| Structured-hardness coverage | 4 | 20 | Correctly scoped reachable hard benchmarks are fewer than the handoff claimed. |
+| Exponent gap Δe | 3 | 55 | Sparse measurements improve on dense bounds, but the late asymptotic bridge is not integrated or proved here. |
+| Info-state efficiency | 2 | 68 | Receipts and corrections are rich; the corpus is large and late artifacts are split across handoffs. |
+| Non-vacuity density | 6 | 52 | Many objects are concrete; several advertised closures are absent, wrappers, conditionals, or local lemmas. |
 
-**Normalized weighted score:** **71.82%** (weights sum to 105, so this is
+**Normalized weighted score:** **67.93%** (weights sum to 105, so this is
 normalized rather than copied from the prior 89.4% content figure).  **Terminal
 Rung 6 completion:** **0%**.  **Operational orientation:** **about 92%**: I
 understand the active repository, formal target, evidence ladder, correction
@@ -196,6 +196,11 @@ successful Lean/Rust receipt.
     algorithm is a different claim, while a universal simulation theorem is a
     third claim. State the exact `ResProfile`-style proposition intended and show
     that its quantifiers match the final theorem.
+27. The current `001/main` checkout contains §328 but no source file or
+    declaration named `groupAO`, `groupAP`, `groupAQ`, §330, §331, §332, or §333.
+    Locate the exact commit/archive containing those artifacts and prove whether
+    they are integrated, merely standalone, or absent from the active body. Do
+    not credit their claimed closures to `001/main` until this is resolved.
 
 ## Revised completion estimate for the alternative physical-machine theorem
 
