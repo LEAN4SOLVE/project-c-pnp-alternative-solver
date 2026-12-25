@@ -255,3 +255,22 @@ They do not construct M_IQ and do not prove P=NP.
 
 A cache-assisted `lake build ProjectC` is currently still running. It has not
 yet emitted a final success or failure receipt; no completion credit is claimed.
+
+## Final build update — 2026-12-25T13:15Z
+
+The cache-assisted canonical build has now completed successfully:
+
+- command: `lake build ProjectC`;
+- exit code: `0`;
+- elapsed time: `559.939` seconds;
+- jobs: `18,252`;
+- target: `ProjectC` built successfully;
+- axiom audit: `6378` theorems use only `propext`, `Classical.choice`, and
+  `Quot.sound`;
+- no `sorryAx` or custom axioms reported.
+
+Warnings were linter/style warnings, flexible-simp suggestions, unused-variable
+warnings, and the Mathlib module-system suggestion. There were no build errors.
+
+This receipt validates the active canonical checkout. It does not validate
+unintegrated late handoff groups that are absent from this checkout.
