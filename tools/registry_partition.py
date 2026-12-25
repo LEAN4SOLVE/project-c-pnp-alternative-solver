@@ -36,4 +36,19 @@ out = {
     "retired_names": [r["name"] for r in retired_hit],
     "missing_names": [r["name"] for r in missing],
 }
+classified = []
+for r in rows:
+    name = r["name"]
+    if name in ret_names:
+        status = "retired"
+    elif "open_matter" in name:
+        status = "open-matter"
+    elif "Registry" in name or name.endswith("_size") or name.endswith("_nodup"):
+        status = "meta"
+    elif name in {x["name"] for x in live} or name.split('.')[-1] in decl_names:
+        status = "live-or-alias"
+    else:
+        status = "registry-only"
+    classified.append({**r, "computed_status": status})
+out["computed_status_counts"] = dict(collections.Counter(r["computed_status"] for r in classified))
 print(json.dumps(out, indent=2, ensure_ascii=False))

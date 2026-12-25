@@ -26,5 +26,12 @@
     "FableF1.SPNet.transmits_iff",
     "FableF1.while",
     "FableF1.linear_width_forces_exponential_route"
-  ]
+  ],
+  "computed_status_counts": {
+    "live-or-alias": 3495,
+    "retired": 5,
+    "meta": 7,
+    "open-matter": 2,
+    "registry-only": 5
+  }
 }
