@@ -118,3 +118,8 @@ no finite easy run is credited toward it.
 
 [MEASURED] Mechanism-15 d=4 on r=4,5,6 and GF(3) d=1 arithmetic; score **81.6857% (8,577 / 105)**, terminal estimate **49/51**.
 
+
+## AE-AH recovery update — 2026-12-25T18:39:32Z
+
+[MEASURED] DECIDER_V1 recovered and run; [PROVED] AH theorem counterexample audited; score **81.9810% (8,608 / 105)**.
+
