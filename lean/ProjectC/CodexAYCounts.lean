@@ -29,3 +29,13 @@ theorem groupAY_pfano_occurrence_max_four_with_two_external
   have h_local := groupAY_pfano_occurrence_counts.1 j
   have h_ext := h_external j
   omega
+
+def pfanoSlotSetAY (cl : Fin 3 → Fin 7) : Finset (Fin 7) :=
+  Finset.univ.filter (fun j => ∃ i : Fin 3, cl i = j)
+
+theorem groupAY_pfano_slot_pair_linear :
+    ∀ i j : Fin 6, i ≠ j →
+      ((pfanoSlotSetAY (pfanoSlotClausesAY.get i)) ∩
+        (pfanoSlotSetAY (pfanoSlotClausesAY.get j))).card ≤ 1 := by
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> simp_all [pfanoSlotSetAY, pfanoSlotClausesAY] <;> decide
