@@ -135,6 +135,7 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms groupAY_pfano_slot_pair_linear
 #print axioms groupAY_gadget_clause_first_coordinate
 #print axioms groupAY_cross_gadget_clauses_disjoint
+#print axioms groupAV_occurrence_splitter_sat_iff
 #print axioms phaseRun_zero
 #print axioms phaseRun_stops_without_transition
 #print axioms phaseRun_preserves_invariant

@@ -104,6 +104,36 @@ theorem groupAV_occurrence_splitter_semantic
   rw [← heq 0, ← heq 1, ← heq 2]
   exact hs t
 
+theorem groupAV_occurrence_splitter_sat_iff
+    {n k : ℕ} (T : Fin k → Fin 3 → Fin n)
+    (occTerm : Fin k → Fin 3 → Fin 3) :
+    (∃ a : Fin n → Bool, ∀ t : Fin k,
+      cNAEAV (a (T t 0)) (a (T t 1)) (a (T t 2)) = true) ↔
+    (∃ b : Fin n × Fin 7 → Bool,
+      (∀ v : Fin n, pfanoAV b v) ∧
+      (∀ t : Fin k,
+        cNAEAV (b (T t 0, ⟨(occTerm t 0).val, by omega⟩))
+          (b (T t 1, ⟨(occTerm t 1).val, by omega⟩))
+          (b (T t 2, ⟨(occTerm t 2).val, by omega⟩)) = true)) := by
+  constructor
+  · rintro ⟨a, ha⟩
+    refine ⟨liftAV a, ?_, ?_⟩
+    · intro v
+      exact pfano_lift_AV a v
+    · intro t
+      have hterm : ∀ (v : Fin n) (j : Fin 3),
+          liftAV a (v, ⟨j.val, by omega⟩) = a v := by
+        intro v j
+        fin_cases j <;> rfl
+      have h0 := hterm (T t 0) (occTerm t 0)
+      have h1 := hterm (T t 1) (occTerm t 1)
+      have h2 := hterm (T t 2) (occTerm t 2)
+      rw [h0, h1, h2]
+      exact ha t
+  · rintro ⟨b, hg, hs⟩
+    refine ⟨collapseAV b, ?_⟩
+    exact groupAV_occurrence_splitter_semantic T occTerm b hg hs
+
 theorem groupAV_source_clause_polynomial_preserved
     {R : Type*} [CommRing R] (x₀ x₁ x₂ y₀ y₁ y₂ : R)
     (h0 : y₀ = x₀) (h1 : y₁ = x₁) (h2 : y₂ = x₂) :
