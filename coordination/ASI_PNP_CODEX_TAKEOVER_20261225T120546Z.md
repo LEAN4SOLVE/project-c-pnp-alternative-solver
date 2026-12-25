@@ -21,7 +21,7 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 
 | Axis | Weight | Codex value | Basis / limiting fact |
 |---|---:|---:|---|
-| Formal foundation | 7 | 91 | The active canonical ProjectC has a successful 18,252-job build and 6378-theorem axiom audit; AT/AU bridges now build as ProjectC library modules. |
+| Formal foundation | 7 | 92 | The active canonical ProjectC has a successful 18,252-job build and 6378-theorem axiom audit; AT/AU/ideal/physical-bound bridges now build as ProjectC library modules. |
 | Reduction | 9 | 78 | NAE/circuit and promise reductions are present, the constant-free impossibility bridge is compiled, and normalized strict-DEG4 split construction is measured; full reduction transfer remains open. |
 | Target-class structure | 10 | 87 | The integrated body has strong clause/design material; corrected R42/#46 strict-DEG4 structural splits exist, but their measured PC degree is only 2. |
 | Proof-system power | 6 | 85 | Active PC machinery, emulation arithmetic, ideal identity, substitution identities, integrated library bundle, and independent sparse benchmarks compile/run cleanly; full transfer remains open. |
@@ -34,10 +34,10 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 | Hard-instance accessibility | 5 | 35 | Corrected strict-DEG4 structural lifts exist, but both tested lifts refute at degree 2 and are not evidenced as hard. |
 | Structured-hardness coverage | 4 | 15 | Candidate families have been tested and several are easy; a genuinely hard, necessarily hard family remains to be constructed or proved. |
 | Exponent gap Δe | 3 | 55 | Sparse measurements improve on dense bounds, but the late asymptotic bridge is not integrated or proved here. |
-| Info-state efficiency | 2 | 73 | Receipts, corrections, exact 2-in-4 counter-result, AU bridge suite, ideal bridge, and build audit are durable; late artifacts remain split across handoffs. |
-| Non-vacuity density | 6 | 63 | Canonical build, AT/AU/ideal library integration, and concrete Rust benchmark landed; many advertised late closures remain absent or conditional. |
+| Info-state efficiency | 2 | 74 | Receipts, corrections, exact 2-in-4 counter-result, AU bridge suite, ideal bridge, physical-bound bridge, and build audit are durable. |
+| Non-vacuity density | 6 | 65 | Canonical build, AT/AU/ideal/physical-bound integration, and concrete Rust benchmarks landed; many advertised late closures remain absent or conditional. |
 
-**Normalized weighted score:** **70.22%** (weights sum to 105, so this is
+**Normalized weighted score:** **70.36%** (weights sum to 105, so this is
 normalized rather than copied from the prior 89.4% content figure).  **Terminal
 Rung 6 completion:** **0%**.  **Operational orientation:** **about 92%**: I
 understand the active repository, formal target, evidence ladder, correction
