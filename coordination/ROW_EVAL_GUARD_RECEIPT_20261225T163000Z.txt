@@ -1,0 +1,5 @@
+r=4 rows_checked_so_far=6672 points_checked_so_far=854016 mismatches=0
+r=5 rows_checked_so_far=22292 points_checked_so_far=2853376 mismatches=0
+r=6 rows_checked_so_far=53804 points_checked_so_far=6886912 mismatches=0
+r=8 rows_checked_so_far=150092 points_checked_so_far=19211776 mismatches=0
+ROW_EVAL_GUARD rows=150092 points=19211776 mismatches=0 exact=true
