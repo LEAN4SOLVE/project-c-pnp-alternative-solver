@@ -14,6 +14,7 @@ import ProjectC.CodexSplitterStructure
 import ProjectC.CodexMuseumYZAA
 import ProjectC.CodexFormulaMap
 import ProjectC.CodexDegreeFilteredSubstitution
+import ProjectC.CodexDualArchitecture
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -41,4 +42,5 @@ import ProjectC.CodexDegreeFilteredSubstitution
 #check museum_observable_factor_theorem
 #check mapped_formula_sat_iff
 #check collapse_substitution_degree_d_transfer_hypothesis
+#check museum_four_regular_matching_deficiency
 
