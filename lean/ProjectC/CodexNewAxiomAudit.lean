@@ -24,6 +24,7 @@ import ProjectC.CodexExtensionSemantics
 import ProjectC.CodexExtensionBridge
 import ProjectC.CodexMIQBridge
 import ProjectC.CodexAYCounts
+import ProjectC.CodexPhaseBridge
 import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
@@ -128,5 +129,10 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms bounded_varying_exponent_to_fixed_exponent
 #print axioms groupAY_pfano_occurrence_counts
 #print axioms groupAY_pfano_occurrence_max_four_with_two_external
+#print axioms phaseRun_zero
+#print axioms phaseRun_stops_without_transition
+#print axioms phaseRun_preserves_invariant
+#print axioms phase_composition_preserves_invariant
+#print axioms bounded_phase_cost_composition
 
 
