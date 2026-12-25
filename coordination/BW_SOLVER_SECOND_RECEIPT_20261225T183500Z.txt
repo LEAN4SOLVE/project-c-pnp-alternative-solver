@@ -1,0 +1,1 @@
+verified y=[1, 1, 1, 1] rows=4 cols=4 nnz=7

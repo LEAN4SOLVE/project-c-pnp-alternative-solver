@@ -242,3 +242,156 @@ declarations parsed: 4524  (theorems 3486, defs/structures 1038)
       line  44884  3 conjuncts  FableF1.bound_strength_is_the_gap
       line  44907  3 conjuncts  FableF1.barrier_compatible_with_relative_bound
       line  44922  3 conjuncts  FableF1.lower_bound_submission_contract
+      line  45059  3 conjuncts  FableF1.finite_data_cannot_force_poly
+      line  45074  3 conjuncts  FableF1.average_does_not_bound_max
+      line  45486  3 conjuncts  FableF1.counting_true_and_unusable
+      line  45678  3 conjuncts  FableF1.ratio_criterion_scope
+      line  46140  3 conjuncts  FableF1.halving_scheme_is_the_target
+      line  46288  3 conjuncts  FableF1.search_reduces_to_decision
+      line  46300  3 conjuncts  FableF1.self_reduction_is_not_halving
+      line  46693  4 conjuncts  FableF1.one_violation_linear_distance
+      line  46705  5 conjuncts  FableF1.violation_count_is_not_a_distance
+      line  46785  5 conjuncts  FableF1.halvingScheme_oracle_inhabitant
+      line  46857  3 conjuncts  FableF1.groupW_scheme_inhabited_by_every_answer
+      line  46980  3 conjuncts  FableF1.local_ratio_not_necessary
+      line  47398  5 conjuncts  FableF1.positive_weighting_iff_nae
+      line  47810  3 conjuncts  FableF1.balanced_singleton_isolated
+      line  47840  6 conjuncts  FableF1.codex_exchange_failure
+      line  48128  4 conjuncts  FableF1.pairwise_uniform_closure_univ
+      line  48460  3 conjuncts  FableF1.groupx_thm7_content_is_existence
+      line  48588  5 conjuncts  FableF1.projections_agree_moments_differ
+      line  48752  3 conjuncts  FableF1.frontier_exactly_two_m_minus_one
+      line  48852  5 conjuncts  FableF1.projection_factors_through_marginal
+      line  49378  3 conjuncts  FableF1.fano_swap_answer_flip
+      line  49816  3 conjuncts  FableF1.cheap_separator_can_fail_to_exist
+      line  50096  5 conjuncts  FableF1.twoFano_collision
+      line  50322  3 conjuncts  FableF1.fano_subset_k73
+      line  51027  3 conjuncts  FableF1.coop_strictly_beats_portfolio
+      line  51077  4 conjuncts  FableF1.phase2_crossing_deletion_unsound
+      line  51317  4 conjuncts  FableF1.r74_recurrence_iff_poly
+      line  51944  3 conjuncts  FableF1.variable_shrinkage_does_not_imply_progress
+      line  51959  4 conjuncts  FableF1.variable_only_potential_insufficient
+      line  52300  4 conjuncts  FableF1.indicators_share_support
+      line  52473  3 conjuncts  FableF1.portfolio_degree_is_min
+      line  53117  3 conjuncts  FableF1.minimal_unsat_forces_deleted_triple
+      line  53808  3 conjuncts  FableF1.disjoint_sat_iff
+      line  53939  3 conjuncts  FableF1.runtime_ordering_at_forty
+      line  54190  3 conjuncts  FableF1.connected_in_class_family_exists
+      line  57847  3 conjuncts  claimLedger_covers_sheet003
+      line  57860  3 conjuncts  claimLedger_covers_asi_part_a
+      line  57888  3 conjuncts  claimLedger_covers_answer_group_c
+      line  57895  4 conjuncts  claimLedger_covers_true_sheet004
+      line  57903  4 conjuncts  claimLedger_covers_full_sheet006
+      line  57911  4 conjuncts  claimLedger_covers_full_sheet007
+
+[3] duplicate statements under different names: 6
+      ['projectC_thm2_clause_energy_zero_iff_literal_satisfied', 'one_univ_pnp_thm4_zero_energy_iff_boundary_satisfied']  ::  ℝ) : ((1 - q₁ * x₁) / 2) * ((1 - q₂ * x₂) / 2) * ((1 - q₃ * x₃) / 2) = 0 ↔ (q₁ * x₁ = 1 ∨ 
+      ['s114_capTrap_satisfiable_and_stuck_at_one', 's123_keystone_vertex_no']  ::  ℕ) (hG : 3 ≤ G) : (capTrap G).satisfiable ∧ (capTrap G).toSystem.totalEnergy (spinOf (fun 
+      ['s163_second_endpoint', 's163_threshold_attained']  ::  ℝ} (hb : 1 < b) (hμ : 0 < μ) : let F : Formula3 3 1
+      ['s191_layer46_thm5_repaired', 'layer46_thm5_cholesky_transverse_basis_cubic_operation_bound']  ::  ℕ) (hN : 1 ≤ N) : N * (N + 1) * (2 * N + 1) ≤ 6 * (N ^ 3)
+      ['FableF1.violated_clause_cost', 'FableF1.violated_clause_cost_from_triple']  ::  ℕ} {T : Fin k → Fin 3 → Fin n} {p : Fin k → (Fin 3 → Bool) → ℝ} {y : Fin n → ℝ} {m : Fin n
+      ['FableF1.relaxed_dis_attains_ceiling', 'FableF1.per_clause_relaxation_attains_ceiling']  ::  ℕ} (d : Fin k → ℕ) (hd : ∀ t, d t = 2) : ∑ t : Fin k, d t = 2 * k
+
+[4] definitions/structures referenced nowhere else: 64
+      line   1276  Cnf.decidableSat
+      line   2004  ClauseSystem.Distinct
+      line   2218  ClauseSystem.flowState
+      line   3672  ClauseSystem.greedyRound
+      line   4564  CnfL.Satisfiable
+      line   5595  AstraWordExpr.eval
+      line   5601  AstraWordExpr.cost
+      line  21956  ClauseJoin.clauses
+      line  21961  ClauseJoin.vars
+      line  21966  ClauseJoin.models
+      line  21999  ClauseJoin.table
+      line  22090  ClauseJoin.width
+      line  22097  ClauseJoin.nodes
+      line  22106  ClauseJoin.candidates
+      line  22152  ClauseJoin.decideSAT
+      line  22161  ClauseJoin.peak
+      line  22212  ClauseMessages.run
+      line  27882  ClauseCover.Cube
+      line  27885  ClauseCover.Matches
+      line  27886  ClauseCover.Covers
+      line  27903  ClauseCover.Derived
+      line  27919  ClauseCover.absent
+      line  27920  ClauseCover.branch
+      line  27924  ClauseCover.eliminate
+      line  27999  ClauseCover.run
+
+[5] docstrings using strong claim words (each needs a scope sentence): 53
+      line    659  ['SOLVES']  claim028_linear_error_growth_solution
+      line   1050  ['SOLVES']  claim030_ode_solution_stays_in_interval
+      line   1710  ['SOLVES']  claim005_time_rescaling
+      line   3166  ['IMPOSSIBLE']  one_univ_pnp_thm6_energy_below_one_eighth_guarantees_sign_rounded_satisfaction
+      line   9747  ['COLLAPSES']  slot_sum_single
+      line  10418  ['IMPOSSIBLE']  layer43_thm25_one_two_three_sparse_taylor_completeness_strict_descent_existence
+      line  12194  ['SETTLES']  pnp_theory_thm1_polynomial_hardware_scaling_is_equivalent_to_turing_machine_P
+      line  12240  ['SOLVES']  pnp_theory_thm3_levin_nonconstructive_existence_to_constructive_poly_algorithm
+      line  12489  ['SOLVES']  pnp_theory_thm16_five_path_master_decision_router
+      line  12843  ['SOLVES']  bset_nonconstructive_needs_correctness
+      line  12925  ['IMPOSSIBLE']  np003_trace_zero_not_psd
+      line  14181  ['ANSWERED']  no_decoding_threshold_above_one
+      line  14939  ['SOLVES']  recovered_T0001_scaffold
+      line  15024  ['RETIRED']  open_matter_065_statement_implies_032
+      line  19117  ['SOLVES']  layer44_thm3_jq93_one_flip_plus_2sat_closure_solves_captrap_all_G
+      line  23177  ['IS FREE', 'ANSWERED']  s134_capstone_one_inverse_polynomial_scalar
+      line  28993  ['IMPOSSIBLE']  s164_local_parity_extraction_incomplete
+      line  29045  ['IMPOSSIBLE']  s164_capstone_sheet007_inventory
+      line  31289  ['DELIVERED']  s178_hasMargin_one_of_cut
+      line  39964  ['COLLAPSES']  FableF1.deficit_gap_no_values_strictly_between_zero_and_eight_thirds
+      line  41264  ['IMPOSSIBLE']  FableF1.sol_moment_total
+      line  41281  ['IMPOSSIBLE']  FableF1.moment_lower_bound_unsat
+      line  41298  ['IMPOSSIBLE']  FableF1.design_square_law
+      line  41312  ['IMPOSSIBLE']  FableF1.design_square_value
+      line  41324  ['IMPOSSIBLE']  FableF1.design_unsat
+      line  41339  ['IMPOSSIBLE']  FableF1.steiner_gap
+      line  41358  ['IMPOSSIBLE']  FableF1.steiner_system_unsat
+      line  41399  ['IMPOSSIBLE']  FableF1.dis_total_le
+      line  41418  ['IMPOSSIBLE']  FableF1.xUnif
+      line  41441  ['IMPOSSIBLE']  FableF1.gUnif
+      line  41472  ['IMPOSSIBLE']  FableF1.triangle_subadditive_never_refutes
+      line  41666  ['ANSWERED']  FableF1.coverage_threshold_gap
+      line  41706  ['ANSWERED']  FableF1.nae_slot_sum_ne_zero
+      line  41732  ['ANSWERED']  FableF1.PairInj
+      line  43129  ['DELIVERED']  FableF1.greedy_in_polyClass
+      line  43203  ['IS FREE']  FableF1.projProfile
+      line  43333  ['IS FREE']  FableF1.projection_target
+      line  43401  ['COLLAPSES']  FableF1.qProfile
+      line  43447  ['RETIRED']  FableF1.cloning_retires_probing_depth
+      line  43481  ['IS FREE']  FableF1.width_is_the_only_resource
+      line  43827  ['COLLAPSES']  FableF1.odd_cut_forces_terminals_equal
+      line  43920  ['ANSWERED']  FableF1.materialize_total_poly
+      line  44438  ['IMPOSSIBLE']  FableF1.universal_tightness_impossible
+      line  44718  ['COLLAPSES']  FableF1.shift_eq_sum_collapses_to_four_N
+      line  44922  ['COLLAPSES']  FableF1.lower_bound_submission_contract
+      line  46043  ['IS FREE']  FableF1.schemeCost_bound
+      line  49019  ['ANSWERED']  FableF1.no_range_bound_can_bite
+      line  49027  ['IS FREE']  FableF1.collision_framework_is_information_theoretic
+      line  49069  ['IS FREE']  FableF1.target_information_component_is_free
+      line  49129  ['IS FREE']  FableF1.nonconstant_observable_always_exists
+      line  50336  ['INCAPABLE']  FableF1.k73_contains_unsat_subinstance
+      line  53488  ['COLLAPSES']  FableF1.asi_cubic_polynomial_is_not_nae
+      line  54004  ['SETTLES']  FableF1.inventory_reduces_to_degree_question
+
+[6] self-describing counts in prose (verify or make them theorems): 25
+      line  54701  -- ===== Sheet 002 theorems 1–20 (ids 601–620), Rust engine (701–703) =====
+      line  57208  "Receipt, Fable 2026-11-30T22:00:00Z. AUDIT OF THE TWENTY LEAN THEOREMS OFFERED IN SHEET 009, compiled unchanged against Base: 19 of 20 compile; layer
+      line  57609  "Receipt, Fable 2026-12-04T06:30:00Z. Section 220 was developed as a standalone file importing the rebuilt Base that already carried sections 218 and 
+      line  57611  "Receipt, Fable 2026-12-04T07:40:00Z. Section 221 type-checked as a standalone fragment against the rebuilt Base in 20 seconds, 0 errors and 0 sorry, 
+      line  57621  "Receipt, Fable 2026-12-06T13:00:00Z. Section 229 type-checked with 0 errors, 0 messages and 0 sorry. PERFORMANCE WORK THIS TURN, all rc-checked, with
+      line  57621  "Receipt, Fable 2026-12-06T13:00:00Z. Section 229 type-checked with 0 errors, 0 messages and 0 sorry. PERFORMANCE WORK THIS TURN, all rc-checked, with
+      line  57621  "Receipt, Fable 2026-12-06T13:00:00Z. Section 229 type-checked with 0 errors, 0 messages and 0 sorry. PERFORMANCE WORK THIS TURN, all rc-checked, with
+      line  57643  "Receipt, Fable 2026-12-06T23:50:00Z. Sections 232 to 235 were developed as one batched fragment against the green BaseHi module and type-checked toge
+      line  57649  "INTEGRITY AUDIT, Fable 2026-12-07T01:20:00Z, run at the owner's instruction that every theorem system in this project be conference-grade and embarra
+      line  61406  'AXIOM AUDIT PASSED: 106 theorems ... propext/Classical.choice/Quot.sound only'.
+      line  61410  2026-11-24T23:50:44Z  Fable  Pulled Sonnet's commit 7043f67, recompiled it unchanged (106 theorems, audit passed), then:
+      line  61450  the open matter 032 is restated over generic starts by Lebesgue measure and carries the ONLY sorry,
+      line  61458  'AXIOM AUDIT PASSED: 279 theorems ... except 1 named open_matter theorem'.
+      line  61496  (032, 033, 065); AXIOM AUDIT PASSED: 429 theorems.  Registry: 274 theorems (271 proved, 3 open).
+      line  61500  2026-11-25T02:45:41Z  Fable  Pulled Sonnet's 3a2d378, rebuilt it with the repo's own lakefile (429 theorems, 3 open
+      line  61535  AXIOM AUDIT PASSED: 509 theorems.  Registry: 323 theorems (320 proved, 3 open).
+      line  61539  2026-11-25T03:14:03Z  Fable  Pulled Sonnet's 3921350, rebuilt it unchanged (509 theorems, 3 open matters, audit
+      line  61618  refuting it): AXIOM AUDIT PASSED: 1085 theorems in this file use only propext/Classical.choice/
+      line  61619  Quot.sound. No sorryAx or custom axioms.  Registry: 661 theorems (661 proved, 0 open), 189
+      line  61624  (1117 theorems, audit passed, 0 open matters), then appended §79 and §80, aimed squarely at the OPEN and

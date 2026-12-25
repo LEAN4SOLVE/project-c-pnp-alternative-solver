@@ -1,0 +1,1 @@
+fn main(){for r in [4usize,5,6,8]{let left=r as i64;let right=(r-2+4)as i64;println!("r={} left_sum={} mod3={} right_sum={} mod3={} degree1_contradiction={}",r,left,left%3,right,right%3,left%3!=right%3);assert_ne!(left%3,right%3);}}

@@ -1,0 +1,4 @@
+r=4 left_sum=4 mod3=1 right_sum=6 mod3=0 degree1_contradiction=true
+r=5 left_sum=5 mod3=2 right_sum=7 mod3=1 degree1_contradiction=true
+r=6 left_sum=6 mod3=0 right_sum=8 mod3=2 degree1_contradiction=true
+r=8 left_sum=8 mod3=2 right_sum=10 mod3=1 degree1_contradiction=true
