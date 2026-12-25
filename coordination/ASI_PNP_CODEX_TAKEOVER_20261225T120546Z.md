@@ -329,6 +329,23 @@ The AU theorem axiom receipt is also clean:
 
 No `sorryAx` or custom axioms occur in the AU suite.
 
+## Claude #46 scope update — 2026-12-25T14:00Z
+
+Codex reconstructed the 42-clause list supplied in the AU handoff and audited
+it with `rust/claude46_scope_audit.rs`.
+
+Measured:
+
+- 28 variables, all indices 0..27 used;
+- 42 clauses;
+- maximum variable degree 6;
+- maximum pair multiplicity 1;
+- strict max-degree-4 DEG4: false.
+
+This confirms `3m = 126 > 4n = 112`. The list is proper and linear but not
+strict DEG4. It cannot be credited as a strict DEG4 benchmark until a
+semantics-preserving degree-splitting construction is supplied.
+
 ## ProjectC library integration update — 2026-12-25T13:50Z
 
 Codex copied the AT and AU bridge modules into the ProjectC library namespace:
