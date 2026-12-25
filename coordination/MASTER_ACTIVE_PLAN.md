@@ -1,6 +1,6 @@
 # Project C Master Active Plan
 
-UTC-first timestamp: 2026-12-25T20:45:18Z
+UTC-first timestamp: 2026-12-25T21:14:05Z
 
 This is the live master plan. It is updated after each substantive proof,
 measurement, audit, consultation, or publication change. It preserves the
@@ -26,6 +26,9 @@ into an unconditional P=NP claim.
 ## Closed or substantially closed in the current state
 
 - Rooted ProjectC audit through 18,329 jobs with standard-axiom reporting.
+- Rooted all-six Punctured-Fano gadget-image audit now succeeds in
+  `ProjectC.CodexNewAxiomAudit`; `globalPhiBA_punctured_fano_all_six_vanish_under_idempotence`
+  is included and reports only `propext`, `Classical.choice`, and `Quot.sound`.
 - Global occurrence-slot splitter satisfiability equivalence.
 - Global compiled-clause properness; local pair-linearity; cross-gadget
   disjointness; exact gadget occurrence counts and terminal degree budget.
@@ -41,27 +44,28 @@ into an unconditional P=NP claim.
 - DECIDER checker semantics and 16-instance exhaustive oracle regression.
 - Row-guarded independent Mechanism-15 runs; GF(3) charge checks; strict-DEG4
   R42/Claude46 empirical split measurements.
-- Public bundle at
-  https://github.com/LEAN4SOLVE/project-c-pnp-alternative-solver.
+- Public repository visibility is verified `PUBLIC`, but its `main` branch is
+  intentionally an orphan empty tree. It must stay empty until Jay explicitly
+  authorizes publication of the final proven product. The earlier populated
+  export receipt is historical and is superseded by the empty-final gate.
 - Six-minute fresh-consultation and existing-window wake bridges with shared
   deduplication state.
 
 ## Immediate active work
 
-1. Finish the rooted all-six-gadget quotient audit and receipt.
-2. Formalize the exact GF(2) Boolean-quotient degree-filtered transfer for the
+1. Formalize the exact GF(2) Boolean-quotient degree-filtered transfer for the
    complete source-plus-six-gadget generator list.
-3. Add the Rust regression required by the scalar-Wiedemann diagnosis:
+2. Add the Rust regression required by the scalar-Wiedemann diagnosis:
    original residual passes, one-bit-corrupted certificate rejects.
-4. Build a faithful rectangular solver path beside scalar Wiedemann; preserve
+3. Build a faithful rectangular solver path beside scalar Wiedemann; preserve
    direct sparse elimination as correctness fallback.
-5. Compile the smallest weight-14 source into exact strict-DEG4 NAE and run
+4. Compile the smallest weight-14 source into exact strict-DEG4 NAE and run
    row-guarded GF(2), GF(3), and extension probes on the image.
-6. Prove source-plus-gadget pairwise linearity, connectedness, and degree-four
+5. Prove source-plus-gadget pairwise linearity, connectedness, and degree-four
    bounds under explicit source hypotheses.
-7. Instantiate M_IQ state representation, transition cost, and behavioral
+6. Instantiate M_IQ state representation, transition cost, and behavioral
    quotient completeness; then instantiate the physical replay theorem.
-8. Run devil's-advocate tests and update the probability/metric ledger only
+7. Run devil's-advocate tests and update the probability/metric ledger only
    from receipts.
 
 ## Communication bridge state

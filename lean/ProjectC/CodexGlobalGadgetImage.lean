@@ -3,6 +3,7 @@ import ProjectC.CodexGroupBB
 
 noncomputable section
 open MvPolynomial
+set_option maxHeartbeats 5000000
 
 /-! The free-polynomial seam made explicit: the affine splitter image of a
 punctured-Fano NAE polynomial is `X v + X v^2`, not zero in the unconstrained
@@ -96,3 +97,28 @@ theorem globalPhiBA_punctured_fano_third_image_eq_linear_plus_square
     simp
   rw [h2, h5, h3]
   simp only [zero_add, mul_one, mul_zero, add_zero]
+
+theorem globalPhiBA_punctured_fano_all_six_vanish_under_idempotence
+    {n : ℕ} (v : Fin n)
+    (h_idem : (X v : MvPolynomial (Fin n) (ZMod 2)) * X v = X v) :
+    globalPhiBA (naePolyBA (v, 0) (v, 3) (v, 4)) = 0 ∧
+    globalPhiBA (naePolyBA (v, 0) (v, 5) (v, 6)) = 0 ∧
+    globalPhiBA (naePolyBA (v, 1) (v, 3) (v, 5)) = 0 ∧
+    globalPhiBA (naePolyBA (v, 1) (v, 4) (v, 6)) = 0 ∧
+    globalPhiBA (naePolyBA (v, 2) (v, 3) (v, 6)) = 0 ∧
+    globalPhiBA (naePolyBA (v, 2) (v, 4) (v, 5)) = 0 := by
+  have hA := globalPhiBA_punctured_fano_image_vanishes_under_idempotence v h_idem
+  have hB := globalPhiBA_punctured_fano_second_image_vanishes_under_idempotence v h_idem
+  have hC : globalPhiBA (naePolyBA (v, 1) (v, 4) (v, 6)) = 0 := by
+    rw [globalPhiBA_punctured_fano_third_image_eq_linear_plus_square v, h_idem]
+    exact groupBB_thm2_zmod2_polynomial_add_self (X v)
+  have h23 : globalPhiBA (naePolyBA (v, 1) (v, 3) (v, 5)) =
+      globalPhiBA (naePolyBA (v, 0) (v, 5) (v, 6)) := by
+    simp [globalPhiBA, naePolyBA, globalPhiValBA]
+  have h45 : globalPhiBA (naePolyBA (v, 2) (v, 3) (v, 6)) =
+      globalPhiBA (naePolyBA (v, 0) (v, 5) (v, 6)) := by
+    simp [globalPhiBA, naePolyBA, globalPhiValBA]
+  have h56 : globalPhiBA (naePolyBA (v, 2) (v, 4) (v, 5)) =
+      globalPhiBA (naePolyBA (v, 1) (v, 4) (v, 6)) := by
+    simp [globalPhiBA, naePolyBA, globalPhiValBA]
+  exact ⟨hA, hB, h23 ▸ hB, hC, h45 ▸ hB, h56 ▸ hC⟩

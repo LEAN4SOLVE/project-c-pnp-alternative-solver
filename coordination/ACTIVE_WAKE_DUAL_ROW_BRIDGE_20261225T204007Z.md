@@ -59,3 +59,11 @@ shifted generator *modulo Boolean axioms*, with its degree bound, then apply
 The finite Rust guard supports this seam but does not prove it for arbitrary
 instances. Keep the direct sparse certificate path as ground truth until a
 faithful Wiedemann reconstruction is proved and independently verified.
+
+## Follow-up — 2026-12-25T20:41:29Z (3:41:29 PM EST)
+
+**[MEASURED RUST]** The same independent exhaustive row-evaluation guard
+also passed the AG(2,3) degree-5 matrix: `rows=1560`, `assignments=512`,
+`checks=798720`, `mismatches=0`. Fano remained `448 × 128 = 57344`
+checks with zero mismatches. This checks two concrete matrices, not a
+universal row-provenance theorem.
