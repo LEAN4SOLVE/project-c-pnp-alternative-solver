@@ -145,3 +145,15 @@ splitter theorem previously lacked. The conservative normalized score is now
 power 89, and non-vacuity 76. The remaining degree-filtered PC map, the
 construction of the global transformed clause list, and the terminal uniform
 algorithm remain `[OPEN]`.
+
+## Desktop Y/Z/AA/AB/AC/AD synthesis
+
+UTC-first timestamp: 2026-12-25T16:20:42Z (11:20:42 AM EST)
+
+All six Desktop museum artifacts were read and synthesized. Their concrete
+semiring seam and four-regular deficiency arithmetic are now kernel-checked in
+`CodexDualArchitecture.lean`. The conservative normalized score is now
+**75.19%** (`7,895 / 105`): target structure 94, proof-system power 93,
+inventory 70, and non-vacuity 78. The global KW/circuit lower-bound assembly,
+AC physical replay premises, AA five-phase completeness, and affine `1 + X`
+substitution degree proof remain explicit `[OPEN]` targets.
