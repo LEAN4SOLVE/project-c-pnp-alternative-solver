@@ -1,0 +1,6 @@
+import ProjectC
+import ProjectC.CodexGroupAT
+import ProjectC.CodexGroupAU
+#check PequalsNP
+#check codex_faithful_iterate
+#check groupAU_thm5_physical_quantifier_separation
