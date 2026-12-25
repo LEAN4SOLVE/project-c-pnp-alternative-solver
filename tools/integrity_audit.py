@@ -8,6 +8,12 @@ Usage: python3 -I tools/integrity_audit.py <lean_file> [--section N]
 """
 import re, sys, collections
 
+# Windows consoles can default to cp1252 even when the source contains Mathlib's
+# Unicode symbols.  The audit's findings must not depend on the terminal code
+# page, so make diagnostic output UTF-8 before printing any statement text.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 path = sys.argv[1]
 src = open(path, encoding="utf-8").read()
 lines = src.split("\n")
