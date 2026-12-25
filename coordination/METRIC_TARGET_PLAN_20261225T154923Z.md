@@ -113,3 +113,8 @@ no finite easy run is credited toward it.
 
 [MEASURED] Zero row mismatches; instrument reliability **97→98**, score **80.8381% (8,488 / 105)**.
 
+
+## Extension/mixed-characteristic sprint — 2026-12-25T18:35:06Z
+
+[MEASURED] Mechanism-15 d=4 on r=4,5,6 and GF(3) d=1 arithmetic; score **81.6857% (8,577 / 105)**, terminal estimate **49/51**.
+
