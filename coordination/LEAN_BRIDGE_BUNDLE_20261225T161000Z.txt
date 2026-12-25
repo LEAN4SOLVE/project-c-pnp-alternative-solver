@@ -1,0 +1,1 @@
+CodexBridgeBundle.lean:1:0: error: object file 'C:\work\projects\pnp-takeover-001-git-20261225T115338693Z\lean\.lake\build\lib\lean\ProjectC\CodexFaithfulToy.olean' of module ProjectC.CodexFaithfulToy does not exist
