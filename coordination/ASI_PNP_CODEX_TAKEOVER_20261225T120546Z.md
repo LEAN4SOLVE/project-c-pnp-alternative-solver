@@ -318,3 +318,13 @@ The compiled suite contains:
 These are genuine bridge theorems. They do not, by themselves, construct the
 complete polynomial symbolic quotient or prove a full refutation-transfer
 theorem. The theorem scopes remain explicit in the receipt.
+
+The AU theorem axiom receipt is also clean:
+
+- AU1: `[propext]`;
+- AU2: `[propext]`;
+- AU3: `[propext]`;
+- AU4: `[propext, Classical.choice, Quot.sound]`;
+- AU5: no axioms.
+
+No `sorryAx` or custom axioms occur in the AU suite.
