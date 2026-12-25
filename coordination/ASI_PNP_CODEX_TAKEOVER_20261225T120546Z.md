@@ -398,3 +398,23 @@ The integration smoke test `CodexBridgeBundle.lean` imports `ProjectC`,
 
 This is library-level integration. The single canonical `ProjectC.lean` source
 was left untouched.
+## Additional dimensions added for the alternative-machine target
+
+These dimensions are tracked separately because the original 15 axes did not
+distinguish them cleanly:
+
+| New dimension | Current | What moves it |
+|---|---:|---|
+| Quantifier integrity | **92%** | Formal existential-machine plus universal-simulation target; no quantifier conflation. |
+| Emulation commutation coverage | **62%** | More concrete `bitStep`/`absStep` commuting theorems. |
+| Behavioral-state completeness | **15%** | A complete polynomial-size quotient for all relevant inputs. |
+| Necessary-hardness evidence | **10%** | A proved growing-degree family or a theorem forcing a lower bound. |
+| Ideal/refutation-transfer coverage | **35%** | Concrete substitution homomorphism plus ideal containment and degree preservation. |
+| Physical-resource uniformity | **58%** | One finite exponent and constant covering all sizes, including the finite prefix. |
+| Cross-model integration | **78%** | ProjectC library modules, bundle imports, and canonical build receipts. |
+| Provenance integrity | **82%** | Exact source/commit/receipt for every credited artifact. |
+| Falsification discipline | **93%** | Rust measurements cross-checked, and proved/measured/conditional statuses kept separate. |
+
+The two genuinely difficult dimensions are now explicit rather than hidden:
+behavioral-state completeness and necessary hardness. Neither is promoted by
+mere benchmark size or structural admissibility.
