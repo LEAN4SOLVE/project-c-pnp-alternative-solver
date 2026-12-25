@@ -1,0 +1,30 @@
+{
+  "registry_rows_excluding_header": 3514,
+  "registry_lines_including_header": 3515,
+  "retired_file_rows": 5,
+  "name_occurs_in_canonical_source": 3504,
+  "name_listed_as_retired": 5,
+  "not_found_in_source_or_retired_file": 5,
+  "author_counts": {
+    "Sheet/Sonnet": 258,
+    "Fable": 1393,
+    "Sonnet": 370,
+    "GPT Astra": 311,
+    "ASI": 237,
+    "Codex": 945
+  },
+  "retired_names": [
+    "ClauseSystem.flowState_inBox",
+    "open_matter_032_flow_polynomial_convergence",
+    "open_matter_065_keystone_eighth",
+    "FableF1.sdpB_norm",
+    "FableF1.sdpB_edge_sum"
+  ],
+  "missing_names": [
+    "SonnetPartJ.Der.nonempty",
+    "FableF1.SPNet.sem_eq_summary",
+    "FableF1.SPNet.transmits_iff",
+    "FableF1.while",
+    "FableF1.linear_width_forces_exponential_route"
+  ]
+}
