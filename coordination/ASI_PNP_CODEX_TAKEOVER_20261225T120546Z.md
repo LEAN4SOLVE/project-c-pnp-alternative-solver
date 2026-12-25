@@ -274,3 +274,26 @@ warnings, and the Mathlib module-system suggestion. There were no build errors.
 
 This receipt validates the active canonical checkout. It does not validate
 unintegrated late handoff groups that are absent from this checkout.
+
+## Independent Exact 2-in-4 result — 2026-12-25T13:58Z
+
+Codex implemented and ran a new sparse GF(2) polynomial-calculus benchmark in
+`rust/exact_2in4_pc_benchmark.rs`. The generated arithmetic-UNSAT family has
+all left vertices constrained to 2-in-4, two right vertices constrained to
+1-in-4, and the remaining right vertices constrained to 2-in-4.
+
+Results:
+
+- r=4, n=16: brute-force SAT count 0; first GF(2) refutation degree 2;
+- r=5, n=20: brute-force SAT count 0; first GF(2) refutation degree 2;
+- r=6, n=24: first GF(2) refutation degree 2;
+- r=8, n=32: first GF(2) refutation degree 2.
+
+At degree 1 none of the four instances refuted; at degree 2 all four refuted.
+This directly falsifies the prior prediction that this particular bipartite
+Exact 2-in-4 family would climb past degree 5 over GF(2). It is an arithmetic
+UNSAT witness, not a hard polynomial-calculus family. The local truth-table
+degree theorem cannot be extrapolated to a family lower bound.
+
+ASI must update the D5/UQ-R86 and PROBE-2.3 claims accordingly and identify the
+precise mistake in the prior hardness prediction.
