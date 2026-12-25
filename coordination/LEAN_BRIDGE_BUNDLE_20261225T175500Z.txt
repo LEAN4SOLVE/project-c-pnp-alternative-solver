@@ -1,0 +1,37 @@
+PequalsNP : Prop
+codex_faithful_iterate.{u_1} {State : Type u_1} {B : ℕ} (absStep : State → State) (rep : State → Fin B → Bool)
+  (bitStep : (Fin B → Bool) → Fin B → Bool) (h_comm : ∀ (s : State), bitStep (rep s) = rep (absStep s)) (T : ℕ)
+  (s₀ : State) : bitStep^[T] (rep s₀) = rep (absStep^[T] s₀)
+groupAU_thm5_physical_quantifier_separation.{u_1, u_2} {Machine : Type u_1} {Lang : Type u_2}
+  (Admissible : Machine → Prop) (SolvesInPolyPhys : Machine → Lang → Prop) (InClassP : Lang → Prop) (L₀ : Lang)
+  (h_exist_witness : ∃ M, Admissible M ∧ SolvesInPolyPhys M L₀)
+  (h_univ_sim : ∀ (M : Machine), Admissible M → ∀ (L : Lang), SolvesInPolyPhys M L → InClassP L) : InClassP L₀
+codex_ideal_one_mem_transfer.{u_1, u_2} {R : Type u_1} {S : Type u_2} [CommRing R] [CommRing S] (f : S →+* R)
+  (I : Ideal R) (J : Ideal S) (hmap : Ideal.map f J ≤ I) (hJ : 1 ∈ J) : 1 ∈ I
+PolyResourceBound (cost : ℕ → ℕ → ℕ) : Prop
+eventual_plus_prefix_at_same_threshold_gives_poly (cost : ℕ → ℕ → ℕ) (N C c P : ℕ)
+  (hev : ∀ (n m : ℕ), N ≤ n + m → cost n m ≤ C * (n + m + 2) ^ c) (hpre : ∀ (n m : ℕ), n + m < N → cost n m ≤ P) :
+  PolyResourceBound cost
+UniversalPhysicalWitness.{u_1, u_2, u_3} (Machine : Type u_1) (Algorithm : Type u_2) (Lang : Type u_3)
+  (IsNPComplete : Lang → Prop) (Admissible : Machine → Prop) (Solves : Machine → Algorithm → Lang → Prop)
+  (Cost : Machine → Algorithm → ℕ → ℕ → ℕ) : Prop
+physical_witness_projects_to_np_complete_p.{u_1, u_2, u_3} (Machine : Type u_1) (Algorithm : Type u_2) (Lang : Type u_3)
+  (IsNPComplete : Lang → Prop) (Admissible : Machine → Prop) (Solves : Machine → Algorithm → Lang → Prop)
+  (Cost : Machine → Algorithm → ℕ → ℕ → ℕ)
+  (hW : UniversalPhysicalWitness Machine Algorithm Lang IsNPComplete Admissible Solves Cost)
+  (hSim : UniversalPhysicalSimulation Machine Algorithm Lang IsNPComplete Admissible Solves Cost) :
+  ∃ M A, ∀ (L : Lang), IsNPComplete L → InClassP fun x => True
+codex_span_refutation_transfer.{u_1, u_2, u_3} {R : Type u_1} {S : Type u_2} {ι : Type u_3} [CommRing R] [CommRing S]
+  (f : S →+* R) (gens : ι → S) (I : Ideal R) (hgen : ∀ (i : ι), f (gens i) ∈ I)
+  (h_one : 1 ∈ Ideal.span (Set.range gens)) : 1 ∈ I
+concrete_physical_target_projects_to_real_inclassp.{u_1, u_2} (Machine : Type u_1) (Algorithm : Type u_2)
+  (IsNPComplete : (List Bool → Prop) → Prop) (Admissible : Machine → Prop)
+  (Solves : Machine → Algorithm → (List Bool → Prop) → Prop) (Cost : Machine → Algorithm → ℕ → ℕ → ℕ)
+  (hW : ConcreteUniversalPhysicalWitness Machine Algorithm IsNPComplete Admissible Solves Cost)
+  (hSim : ConcreteUniversalSimulation Machine Algorithm IsNPComplete Admissible Solves Cost) :
+  ∃ M A, ∀ (L : List Bool → Prop), IsNPComplete L → InClassP L
+toy_packed_iterate_is_exact (T : ℕ) (s : ToyState) : toyBitStep^[T] (toyRep s) = toyRep (toyAbsStep^[T] s)
+punctured_fano_gadget_terminal_projection_iff (t₀ t₁ t₂ : Bool) :
+  (∃ p q r s, pfGadget t₀ t₁ t₂ p q r s) ↔ t₀ = t₁ ∧ t₁ = t₂
+exact_two_odd_vertices_row_sum_contradiction (r : ℕ) (degL degR : Fin r → ℕ) (hL : ∀ (u : Fin r), degL u = 2)
+  (hR_sum : ∑ v, degR v + 2 = 2 * r) (hDouble : ∑ u, degL u = ∑ v, degR v) : False
