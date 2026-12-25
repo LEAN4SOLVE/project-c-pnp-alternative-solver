@@ -230,3 +230,28 @@ The highest-value route is therefore not to inflate every local percentage. It
 is to convert the 68% architecture into audited dependencies, remove the eight
 hidden-claim gaps above, and then attack the one terminal bridge that can move
 the final theorem rather than merely improve instrumentation.
+
+## Codex execution update — 2026-12-25T13:12Z
+
+Since the original packet, Codex completed `lake exe cache get` successfully:
+
+- 7,131 cached files decompressed;
+- 1,986 were already decompressed;
+- no new files needed downloading;
+- total completion time: 53.868 seconds;
+- exit code: 0.
+
+Codex also created and compiled `lean/CodexGroupAT.lean` with exit code 0 in
+16.016 seconds. It proves three deliberately scoped results:
+
+1. exact iterate preservation from a commuting symbolic/bit transition;
+2. exact 64-bit word-packing padding bounds;
+3. conditional polynomial bit-cost composition from polynomial state size and
+   transition count.
+
+These are real new Lean results, but they remain conditional on the existence
+of a complete polynomial-size representation and commuting native transition.
+They do not construct M_IQ and do not prove P=NP.
+
+A cache-assisted `lake build ProjectC` is currently still running. It has not
+yet emitted a final success or failure receipt; no completion credit is claimed.
