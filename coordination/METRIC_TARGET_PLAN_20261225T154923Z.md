@@ -88,3 +88,8 @@ no finite easy run is credited toward it.
 
 [PROVED] Every renamed NAE generator in an arbitrary source list remains degree ≤2; score **77.5619% (8,144 / 105)**.
 
+
+## AV/AW and BW64 update — 2026-12-25T17:47:45Z
+
+[PROVED] AV/AW compiled carriers; [MEASURED] sparse 64-lane self-test. Score **78.2476% (8,216 / 105)**. Terminal axes unchanged.
+

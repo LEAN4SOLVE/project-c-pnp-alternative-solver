@@ -1,0 +1,1 @@
+rows=3 cols=3 nnz=5 resources=BwResources { word_xors: 10, word_touches: 26, matvec_passes: 2 } output=[12297829382473034410, 12297829382473034410, 18446744073709551615]

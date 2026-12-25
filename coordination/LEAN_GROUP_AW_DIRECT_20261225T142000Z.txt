@@ -1,0 +1,23 @@
+CodexGroupAW.lean:35:2: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Std.Commutative fun x1 x2 => x1 ^^ x2
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+CodexGroupAW.lean:43:6: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Std.Commutative fun x1 x2 => x1 ^^ x2
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+CodexGroupAW.lean:44:9: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Std.Commutative fun x1 x2 => x1 ^^ x2
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+CodexGroupAW.lean:45:11: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Std.Commutative fun x1 x2 => x1 ^^ x2
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+CodexGroupAW.lean:70:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```

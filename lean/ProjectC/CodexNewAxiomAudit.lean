@@ -14,6 +14,8 @@ import ProjectC.CodexAffineImage
 import ProjectC.CodexAffineMonomial
 import ProjectC.CodexPuncturedFanoIdeal
 import ProjectC.CodexPuncturedFanoMap
+import ProjectC.CodexGroupAV
+import ProjectC.CodexGroupAW
 import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
@@ -70,4 +72,12 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 
 
 #print axioms renamed_nae_formula_generators_degree_le_two
+
+
+#print axioms groupAV_global_splitter_semantic
+#print axioms groupAV_global_splitter_projection
+#print axioms groupAW_global_ring_homomorphism_refutation_transfer
+#print axioms groupAW_degree_nonincrease_transfer
+#print axioms groupAW_pivot_uniqueness_caps_basis_size
+#print axioms groupAW_degree_ceiling_or_unbounded
 

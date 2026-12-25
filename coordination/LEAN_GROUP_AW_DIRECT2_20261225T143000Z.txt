@@ -1,0 +1,60 @@
+CodexGroupAW.lean:51:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  decide
+      (List.foldl (fun x1 x2 => x1 ^^ x2) false (List.map (fun j => (row j ^^ piv j) && evalM j) xs) =
+        List.foldl (fun x1 x2 => x1 ^^ x2) false (List.map (fun j => row j && evalM j) xs)) ^^
+    List.foldl (fun x1 x2 => x1 ^^ x2) false (List.map (fun j => piv j && evalM j) xs)
+in the target expression
+  (decide
+        (List.foldl (fun x1 x2 => x1 ^^ x2) (false ^^ (row a ^^ piv a) && evalM a)
+            (List.map (fun j => (row j ^^ piv j) && evalM j) xs) =
+          List.foldl (fun x1 x2 => x1 ^^ x2) (false ^^ row a && evalM a) (List.map (fun j => row j && evalM j) xs)) ^^
+      List.foldl (fun x1 x2 => x1 ^^ x2) (false ^^ piv a && evalM a) (List.map (fun j => piv j && evalM j) xs)) =
+    true
+
+case cons
+C : ℕ
+row piv evalM : Fin C → Bool
+hrow : awEvalBitRow row evalM = false
+hpiv : awEvalBitRow piv evalM = false
+a : Fin C
+xs : List (Fin C)
+ih :
+  (decide
+        (List.foldl (fun x1 x2 => x1 ^^ x2) false (List.map (fun j => (row j ^^ piv j) && evalM j) xs) =
+          List.foldl (fun x1 x2 => x1 ^^ x2) false (List.map (fun j => row j && evalM j) xs)) ^^
+      List.foldl (fun x1 x2 => x1 ^^ x2) false (List.map (fun j => piv j && evalM j) xs)) =
+    true
+⊢ (decide
+        (List.foldl (fun x1 x2 => x1 ^^ x2) (false ^^ (row a ^^ piv a) && evalM a)
+            (List.map (fun j => (row j ^^ piv j) && evalM j) xs) =
+          List.foldl (fun x1 x2 => x1 ^^ x2) (false ^^ row a && evalM a) (List.map (fun j => row j && evalM j) xs)) ^^
+      List.foldl (fun x1 x2 => x1 ^^ x2) (false ^^ piv a && evalM a) (List.map (fun j => piv j && evalM j) xs)) =
+    true
+CodexGroupAW.lean:54:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  decide
+      (List.foldl (fun x1 x2 => x1 ^^ x2) false
+          (List.map (fun j => (row j ^^ piv j) && evalM j) (List.ofFn fun j => j)) =
+        List.foldl (fun x1 x2 => x1 ^^ x2) false (List.map (fun j => row j && evalM j) (List.ofFn fun j => j))) ^^
+    List.foldl (fun x1 x2 => x1 ^^ x2) false (List.map (fun j => piv j && evalM j) (List.ofFn fun j => j))
+in the target expression
+  List.foldl (fun x1 x2 => x1 ^^ x2) false (List.ofFn fun j => (fun j => row j ^^ piv j) j && evalM j) = false
+
+C : ℕ
+row piv evalM : Fin C → Bool
+hrow : List.foldl (fun x1 x2 => x1 ^^ x2) false (List.ofFn fun j => row j && evalM j) = false
+hpiv : List.foldl (fun x1 x2 => x1 ^^ x2) false (List.ofFn fun j => piv j && evalM j) = false
+hdist :
+  ∀ (xs : List (Fin C)),
+    (decide
+          (List.foldl (fun x1 x2 => x1 ^^ x2) false (List.map (fun j => (row j ^^ piv j) && evalM j) xs) =
+            List.foldl (fun x1 x2 => x1 ^^ x2) false (List.map (fun j => row j && evalM j) xs)) ^^
+        List.foldl (fun x1 x2 => x1 ^^ x2) false (List.map (fun j => piv j && evalM j) xs)) =
+      true
+⊢ List.foldl (fun x1 x2 => x1 ^^ x2) false (List.ofFn fun j => (fun j => row j ^^ piv j) j && evalM j) = false
+CodexGroupAW.lean:69:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```

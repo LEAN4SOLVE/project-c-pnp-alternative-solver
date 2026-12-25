@@ -1,0 +1,408 @@
+CodexGroupAV.lean:42:16: error: Expected type must not contain free variables
+  (((match (v, 0) with
+          | (v, ⟨0, isLt⟩) => a v
+          | (v, ⟨1, isLt⟩) => a v
+          | (v, ⟨2, isLt⟩) => a v
+          | (v, ⟨3, isLt⟩) => !a v
+          | (v, ⟨4, isLt⟩) => a v
+          | (v, ⟨5, isLt⟩) => !a v
+          | (v, ⟨6, isLt⟩) => !a v) !=
+          match (v, 3) with
+          | (v, ⟨0, isLt⟩) => a v
+          | (v, ⟨1, isLt⟩) => a v
+          | (v, ⟨2, isLt⟩) => a v
+          | (v, ⟨3, isLt⟩) => !a v
+          | (v, ⟨4, isLt⟩) => a v
+          | (v, ⟨5, isLt⟩) => !a v
+          | (v, ⟨6, isLt⟩) => !a v) ||
+        (match (v, 3) with
+          | (v, ⟨0, isLt⟩) => a v
+          | (v, ⟨1, isLt⟩) => a v
+          | (v, ⟨2, isLt⟩) => a v
+          | (v, ⟨3, isLt⟩) => !a v
+          | (v, ⟨4, isLt⟩) => a v
+          | (v, ⟨5, isLt⟩) => !a v
+          | (v, ⟨6, isLt⟩) => !a v) !=
+          match (v, 4) with
+          | (v, ⟨0, isLt⟩) => a v
+          | (v, ⟨1, isLt⟩) => a v
+          | (v, ⟨2, isLt⟩) => a v
+          | (v, ⟨3, isLt⟩) => !a v
+          | (v, ⟨4, isLt⟩) => a v
+          | (v, ⟨5, isLt⟩) => !a v
+          | (v, ⟨6, isLt⟩) => !a v) =
+      true ∧
+    (((match (v, 0) with
+            | (v, ⟨0, isLt⟩) => a v
+            | (v, ⟨1, isLt⟩) => a v
+            | (v, ⟨2, isLt⟩) => a v
+            | (v, ⟨3, isLt⟩) => !a v
+            | (v, ⟨4, isLt⟩) => a v
+            | (v, ⟨5, isLt⟩) => !a v
+            | (v, ⟨6, isLt⟩) => !a v) !=
+            match (v, 5) with
+            | (v, ⟨0, isLt⟩) => a v
+            | (v, ⟨1, isLt⟩) => a v
+            | (v, ⟨2, isLt⟩) => a v
+            | (v, ⟨3, isLt⟩) => !a v
+            | (v, ⟨4, isLt⟩) => a v
+            | (v, ⟨5, isLt⟩) => !a v
+            | (v, ⟨6, isLt⟩) => !a v) ||
+          (match (v, 5) with
+            | (v, ⟨0, isLt⟩) => a v
+            | (v, ⟨1, isLt⟩) => a v
+            | (v, ⟨2, isLt⟩) => a v
+            | (v, ⟨3, isLt⟩) => !a v
+            | (v, ⟨4, isLt⟩) => a v
+            | (v, ⟨5, isLt⟩) => !a v
+            | (v, ⟨6, isLt⟩) => !a v) !=
+            match (v, 6) with
+            | (v, ⟨0, isLt⟩) => a v
+            | (v, ⟨1, isLt⟩) => a v
+            | (v, ⟨2, isLt⟩) => a v
+            | (v, ⟨3, isLt⟩) => !a v
+            | (v, ⟨4, isLt⟩) => a v
+            | (v, ⟨5, isLt⟩) => !a v
+            | (v, ⟨6, isLt⟩) => !a v) =
+        true ∧
+      (((match (v, 1) with
+              | (v, ⟨0, isLt⟩) => a v
+              | (v, ⟨1, isLt⟩) => a v
+              | (v, ⟨2, isLt⟩) => a v
+              | (v, ⟨3, isLt⟩) => !a v
+              | (v, ⟨4, isLt⟩) => a v
+              | (v, ⟨5, isLt⟩) => !a v
+              | (v, ⟨6, isLt⟩) => !a v) !=
+              match (v, 3) with
+              | (v, ⟨0, isLt⟩) => a v
+              | (v, ⟨1, isLt⟩) => a v
+              | (v, ⟨2, isLt⟩) => a v
+              | (v, ⟨3, isLt⟩) => !a v
+              | (v, ⟨4, isLt⟩) => a v
+              | (v, ⟨5, isLt⟩) => !a v
+              | (v, ⟨6, isLt⟩) => !a v) ||
+            (match (v, 3) with
+              | (v, ⟨0, isLt⟩) => a v
+              | (v, ⟨1, isLt⟩) => a v
+              | (v, ⟨2, isLt⟩) => a v
+              | (v, ⟨3, isLt⟩) => !a v
+              | (v, ⟨4, isLt⟩) => a v
+              | (v, ⟨5, isLt⟩) => !a v
+              | (v, ⟨6, isLt⟩) => !a v) !=
+              match (v, 5) with
+              | (v, ⟨0, isLt⟩) => a v
+              | (v, ⟨1, isLt⟩) => a v
+              | (v, ⟨2, isLt⟩) => a v
+              | (v, ⟨3, isLt⟩) => !a v
+              | (v, ⟨4, isLt⟩) => a v
+              | (v, ⟨5, isLt⟩) => !a v
+              | (v, ⟨6, isLt⟩) => !a v) =
+          true ∧
+        (((match (v, 1) with
+                | (v, ⟨0, isLt⟩) => a v
+                | (v, ⟨1, isLt⟩) => a v
+                | (v, ⟨2, isLt⟩) => a v
+                | (v, ⟨3, isLt⟩) => !a v
+                | (v, ⟨4, isLt⟩) => a v
+                | (v, ⟨5, isLt⟩) => !a v
+                | (v, ⟨6, isLt⟩) => !a v) !=
+                match (v, 4) with
+                | (v, ⟨0, isLt⟩) => a v
+                | (v, ⟨1, isLt⟩) => a v
+                | (v, ⟨2, isLt⟩) => a v
+                | (v, ⟨3, isLt⟩) => !a v
+                | (v, ⟨4, isLt⟩) => a v
+                | (v, ⟨5, isLt⟩) => !a v
+                | (v, ⟨6, isLt⟩) => !a v) ||
+              (match (v, 4) with
+                | (v, ⟨0, isLt⟩) => a v
+                | (v, ⟨1, isLt⟩) => a v
+                | (v, ⟨2, isLt⟩) => a v
+                | (v, ⟨3, isLt⟩) => !a v
+                | (v, ⟨4, isLt⟩) => a v
+                | (v, ⟨5, isLt⟩) => !a v
+                | (v, ⟨6, isLt⟩) => !a v) !=
+                match (v, 6) with
+                | (v, ⟨0, isLt⟩) => a v
+                | (v, ⟨1, isLt⟩) => a v
+                | (v, ⟨2, isLt⟩) => a v
+                | (v, ⟨3, isLt⟩) => !a v
+                | (v, ⟨4, isLt⟩) => a v
+                | (v, ⟨5, isLt⟩) => !a v
+                | (v, ⟨6, isLt⟩) => !a v) =
+            true ∧
+          (((match (v, 2) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) !=
+                  match (v, 3) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) ||
+                (match (v, 3) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) !=
+                  match (v, 6) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) =
+              true ∧
+            (((match (v, 2) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) !=
+                  match (v, 4) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) ||
+                (match (v, 4) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) !=
+                  match (v, 5) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) =
+              true
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+CodexGroupAV.lean:42:16: error: Expected type must not contain free variables
+  (((match (v, 0) with
+          | (v, ⟨0, isLt⟩) => a v
+          | (v, ⟨1, isLt⟩) => a v
+          | (v, ⟨2, isLt⟩) => a v
+          | (v, ⟨3, isLt⟩) => !a v
+          | (v, ⟨4, isLt⟩) => a v
+          | (v, ⟨5, isLt⟩) => !a v
+          | (v, ⟨6, isLt⟩) => !a v) !=
+          match (v, 3) with
+          | (v, ⟨0, isLt⟩) => a v
+          | (v, ⟨1, isLt⟩) => a v
+          | (v, ⟨2, isLt⟩) => a v
+          | (v, ⟨3, isLt⟩) => !a v
+          | (v, ⟨4, isLt⟩) => a v
+          | (v, ⟨5, isLt⟩) => !a v
+          | (v, ⟨6, isLt⟩) => !a v) ||
+        (match (v, 3) with
+          | (v, ⟨0, isLt⟩) => a v
+          | (v, ⟨1, isLt⟩) => a v
+          | (v, ⟨2, isLt⟩) => a v
+          | (v, ⟨3, isLt⟩) => !a v
+          | (v, ⟨4, isLt⟩) => a v
+          | (v, ⟨5, isLt⟩) => !a v
+          | (v, ⟨6, isLt⟩) => !a v) !=
+          match (v, 4) with
+          | (v, ⟨0, isLt⟩) => a v
+          | (v, ⟨1, isLt⟩) => a v
+          | (v, ⟨2, isLt⟩) => a v
+          | (v, ⟨3, isLt⟩) => !a v
+          | (v, ⟨4, isLt⟩) => a v
+          | (v, ⟨5, isLt⟩) => !a v
+          | (v, ⟨6, isLt⟩) => !a v) =
+      true ∧
+    (((match (v, 0) with
+            | (v, ⟨0, isLt⟩) => a v
+            | (v, ⟨1, isLt⟩) => a v
+            | (v, ⟨2, isLt⟩) => a v
+            | (v, ⟨3, isLt⟩) => !a v
+            | (v, ⟨4, isLt⟩) => a v
+            | (v, ⟨5, isLt⟩) => !a v
+            | (v, ⟨6, isLt⟩) => !a v) !=
+            match (v, 5) with
+            | (v, ⟨0, isLt⟩) => a v
+            | (v, ⟨1, isLt⟩) => a v
+            | (v, ⟨2, isLt⟩) => a v
+            | (v, ⟨3, isLt⟩) => !a v
+            | (v, ⟨4, isLt⟩) => a v
+            | (v, ⟨5, isLt⟩) => !a v
+            | (v, ⟨6, isLt⟩) => !a v) ||
+          (match (v, 5) with
+            | (v, ⟨0, isLt⟩) => a v
+            | (v, ⟨1, isLt⟩) => a v
+            | (v, ⟨2, isLt⟩) => a v
+            | (v, ⟨3, isLt⟩) => !a v
+            | (v, ⟨4, isLt⟩) => a v
+            | (v, ⟨5, isLt⟩) => !a v
+            | (v, ⟨6, isLt⟩) => !a v) !=
+            match (v, 6) with
+            | (v, ⟨0, isLt⟩) => a v
+            | (v, ⟨1, isLt⟩) => a v
+            | (v, ⟨2, isLt⟩) => a v
+            | (v, ⟨3, isLt⟩) => !a v
+            | (v, ⟨4, isLt⟩) => a v
+            | (v, ⟨5, isLt⟩) => !a v
+            | (v, ⟨6, isLt⟩) => !a v) =
+        true ∧
+      (((match (v, 1) with
+              | (v, ⟨0, isLt⟩) => a v
+              | (v, ⟨1, isLt⟩) => a v
+              | (v, ⟨2, isLt⟩) => a v
+              | (v, ⟨3, isLt⟩) => !a v
+              | (v, ⟨4, isLt⟩) => a v
+              | (v, ⟨5, isLt⟩) => !a v
+              | (v, ⟨6, isLt⟩) => !a v) !=
+              match (v, 3) with
+              | (v, ⟨0, isLt⟩) => a v
+              | (v, ⟨1, isLt⟩) => a v
+              | (v, ⟨2, isLt⟩) => a v
+              | (v, ⟨3, isLt⟩) => !a v
+              | (v, ⟨4, isLt⟩) => a v
+              | (v, ⟨5, isLt⟩) => !a v
+              | (v, ⟨6, isLt⟩) => !a v) ||
+            (match (v, 3) with
+              | (v, ⟨0, isLt⟩) => a v
+              | (v, ⟨1, isLt⟩) => a v
+              | (v, ⟨2, isLt⟩) => a v
+              | (v, ⟨3, isLt⟩) => !a v
+              | (v, ⟨4, isLt⟩) => a v
+              | (v, ⟨5, isLt⟩) => !a v
+              | (v, ⟨6, isLt⟩) => !a v) !=
+              match (v, 5) with
+              | (v, ⟨0, isLt⟩) => a v
+              | (v, ⟨1, isLt⟩) => a v
+              | (v, ⟨2, isLt⟩) => a v
+              | (v, ⟨3, isLt⟩) => !a v
+              | (v, ⟨4, isLt⟩) => a v
+              | (v, ⟨5, isLt⟩) => !a v
+              | (v, ⟨6, isLt⟩) => !a v) =
+          true ∧
+        (((match (v, 1) with
+                | (v, ⟨0, isLt⟩) => a v
+                | (v, ⟨1, isLt⟩) => a v
+                | (v, ⟨2, isLt⟩) => a v
+                | (v, ⟨3, isLt⟩) => !a v
+                | (v, ⟨4, isLt⟩) => a v
+                | (v, ⟨5, isLt⟩) => !a v
+                | (v, ⟨6, isLt⟩) => !a v) !=
+                match (v, 4) with
+                | (v, ⟨0, isLt⟩) => a v
+                | (v, ⟨1, isLt⟩) => a v
+                | (v, ⟨2, isLt⟩) => a v
+                | (v, ⟨3, isLt⟩) => !a v
+                | (v, ⟨4, isLt⟩) => a v
+                | (v, ⟨5, isLt⟩) => !a v
+                | (v, ⟨6, isLt⟩) => !a v) ||
+              (match (v, 4) with
+                | (v, ⟨0, isLt⟩) => a v
+                | (v, ⟨1, isLt⟩) => a v
+                | (v, ⟨2, isLt⟩) => a v
+                | (v, ⟨3, isLt⟩) => !a v
+                | (v, ⟨4, isLt⟩) => a v
+                | (v, ⟨5, isLt⟩) => !a v
+                | (v, ⟨6, isLt⟩) => !a v) !=
+                match (v, 6) with
+                | (v, ⟨0, isLt⟩) => a v
+                | (v, ⟨1, isLt⟩) => a v
+                | (v, ⟨2, isLt⟩) => a v
+                | (v, ⟨3, isLt⟩) => !a v
+                | (v, ⟨4, isLt⟩) => a v
+                | (v, ⟨5, isLt⟩) => !a v
+                | (v, ⟨6, isLt⟩) => !a v) =
+            true ∧
+          (((match (v, 2) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) !=
+                  match (v, 3) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) ||
+                (match (v, 3) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) !=
+                  match (v, 6) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) =
+              true ∧
+            (((match (v, 2) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) !=
+                  match (v, 4) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) ||
+                (match (v, 4) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) !=
+                  match (v, 5) with
+                  | (v, ⟨0, isLt⟩) => a v
+                  | (v, ⟨1, isLt⟩) => a v
+                  | (v, ⟨2, isLt⟩) => a v
+                  | (v, ⟨3, isLt⟩) => !a v
+                  | (v, ⟨4, isLt⟩) => a v
+                  | (v, ⟨5, isLt⟩) => !a v
+                  | (v, ⟨6, isLt⟩) => !a v) =
+              true
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+CodexGroupAV.lean:70:5: warning: Variable name `hg` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hg
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
