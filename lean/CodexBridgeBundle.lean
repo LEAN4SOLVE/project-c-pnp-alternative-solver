@@ -3,6 +3,7 @@ import ProjectC.CodexGroupAT
 import ProjectC.CodexGroupAU
 import ProjectC.CodexIdealBridge
 import ProjectC.CodexPhysicalPoly
+import ProjectC.CodexPhysicalTarget
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -10,3 +11,7 @@ import ProjectC.CodexPhysicalPoly
 #check codex_ideal_one_mem_transfer
 #check PolyResourceBound
 #check eventual_plus_prefix_at_same_threshold_gives_poly
+
+#check UniversalPhysicalWitness
+#check physical_witness_projects_to_np_complete_p
+
