@@ -83,3 +83,8 @@ no finite easy run is credited toward it.
 
 [PROVED] Collapse/rename substitutions preserve the ≤2 NAE generator-degree bound; score **77.4190% (8,129 / 105)**.
 
+
+## Formula-generator family update — 2026-12-25T17:28:45Z
+
+[PROVED] Every renamed NAE generator in an arbitrary source list remains degree ≤2; score **77.5619% (8,144 / 105)**.
+

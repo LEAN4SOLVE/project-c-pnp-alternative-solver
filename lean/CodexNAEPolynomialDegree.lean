@@ -77,3 +77,10 @@ theorem renamed_nae_polynomial_degree_le_two
     (MvPolynomial.rename collapse (naePolynomial c)).totalDegree ≤ 2 := by
   exact (MvPolynomial.totalDegree_rename_le collapse (naePolynomial c)).trans
     (nae_polynomial_degree_le_two c)
+
+theorem renamed_nae_formula_generators_degree_le_two
+    {α β : Type*} (collapse : β → α) (source : List (Fin 3 → β)) :
+    ∀ c ∈ source,
+      (MvPolynomial.rename collapse (naePolynomial c)).totalDegree ≤ 2 := by
+  intro c hc
+  exact renamed_nae_polynomial_degree_le_two collapse c

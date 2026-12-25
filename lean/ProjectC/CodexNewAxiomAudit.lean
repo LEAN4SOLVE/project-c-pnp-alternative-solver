@@ -68,3 +68,6 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 
 #print axioms renamed_nae_polynomial_degree_le_two
 
+
+#print axioms renamed_nae_formula_generators_degree_le_two
+
