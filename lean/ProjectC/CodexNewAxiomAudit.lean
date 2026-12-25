@@ -20,6 +20,7 @@ import ProjectC.CodexGroupAY
 import ProjectC.CodexGroupBA
 import ProjectC.CodexGroupBB
 import ProjectC.CodexMuseumAHAudit
+import ProjectC.CodexExtensionSemantics
 import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
@@ -103,4 +104,8 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 
 #print axioms ah_clipped_capacity_third_increment_counterexample
 #print axioms ah_recovered_decider_claim_requires_repair
+
+
+#print axioms extension_variables_rewrite_quartic_exhaustive
+#print axioms extension_variables_preserve_weight14_exhaustive
 
