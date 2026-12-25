@@ -47,7 +47,7 @@ theorem concrete_physical_target_projects_to_real_inclassp
       Admissible Solves Cost)
     (hSim : ConcreteUniversalSimulation Machine Algorithm IsNPComplete
       Admissible Solves Cost) :
-    ∃ M : Machine, ∃ A : Algorithm,
+    ∃ _M : Machine, ∃ _A : Algorithm,
       ∀ L : List Bool → Prop, IsNPComplete L → InClassP L := by
   rcases hW with ⟨M, A, hAll⟩
   refine ⟨M, A, ?_⟩
