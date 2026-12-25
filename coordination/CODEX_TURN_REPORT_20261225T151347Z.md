@@ -116,6 +116,23 @@ The museum's global degree-2/3 solver and Group-AA five-phase decider remain
 `[OPEN]`; local quadratic NAE algebra is not being promoted into a global
 completeness theorem.
 
+## Degree-filtered substitution bridge
+
+UTC-first timestamp: 2026-12-25T16:11:30Z (11:11:30 AM EST)
+
+All five requested abstract carriers are now compiled in
+`CodexDegreeFilteredSubstitution.lean`: the concrete `MvPolynomial.rename`
+substitution, variable-image degree one, total-degree nonincrease, ideal-span
+refutation transfer, and the exact generator-degree/generator-image/source-
+refutation hypotheses needed for degree-d transfer. The conservative score is
+now **74.84%** (`7,858 / 105`): reduction 84, target structure 93,
+proof-system power 92, inventory 69, and non-vacuity 77.
+
+The remaining splitter-specific gap is precisely identified: the punctured-
+Fano affine images `1 + X x` still need an explicit affine substitution degree
+lemma and generator-image proof. No global PC completeness claim is inferred
+until that carrier and the reducer semantics are supplied.
+
 ## Formula-level transfer closure
 
 UTC-first timestamp: 2026-12-25T15:53:54Z (10:53:54 AM EST)
