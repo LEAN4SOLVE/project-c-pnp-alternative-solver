@@ -157,3 +157,13 @@ semiring seam and four-regular deficiency arithmetic are now kernel-checked in
 inventory 70, and non-vacuity 78. The global KW/circuit lower-bound assembly,
 AC physical replay premises, AA five-phase completeness, and affine `1 + X`
 substitution degree proof remain explicit `[OPEN]` targets.
+
+## Affine splitter degree carrier
+
+UTC-first timestamp: 2026-12-25T16:28:31Z (11:28:31 AM EST)
+
+The affine image theorem now proves every punctured-Fano variable image
+`C(offset) + X(collapse v)` has total degree at most one. The conservative
+score is now **75.54%** (`7,932 / 105`): reduction 85, target structure 95,
+proof-system power 95, and non-vacuity 79. The full polynomial monomial degree
+bound and six-generator ideal containment remain the exact next proof objects.
