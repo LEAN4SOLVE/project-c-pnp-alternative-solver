@@ -346,6 +346,25 @@ This confirms `3m = 126 > 4n = 112`. The list is proper and linear but not
 strict DEG4. It cannot be credited as a strict DEG4 benchmark until a
 semantics-preserving degree-splitting construction is supplied.
 
+## Normalized strict-DEG4 split update — 2026-12-25T14:10Z
+
+Codex implemented `rust/split_to_deg4_normalized.rs`. The six-clause
+punctured-Fano gadget was exhaustively checked over all 128 assignments:
+
+- 10 satisfying assignments;
+- terminal patterns exactly `(false,false,false)` and `(true,true,true)`;
+- therefore the three terminals are forced equal and both orientations exist.
+
+Using the gadget to split every degree-5/6 vertex and removing unused original
+slots gives:
+
+- R42: `n=86, m=95`, proper, linear, connected, max degree 4;
+- Claude46: `n=100, m=114`, proper, linear, connected, max degree 4.
+
+This is a structural strict-DEG4 construction. It does not yet include a full
+polynomial-calculus ideal/refutation transfer theorem, so no degree lower-bound
+transfer is credited yet.
+
 ## ProjectC library integration update — 2026-12-25T13:50Z
 
 Codex copied the AT and AU bridge modules into the ProjectC library namespace:
