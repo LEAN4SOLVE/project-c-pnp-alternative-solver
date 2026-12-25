@@ -25,6 +25,7 @@ import ProjectC.CodexExtensionBridge
 import ProjectC.CodexMIQBridge
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
+import ProjectC.CodexMacaulayWitness
 import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
@@ -134,5 +135,7 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms phaseRun_preserves_invariant
 #print axioms phase_composition_preserves_invariant
 #print axioms bounded_phase_cost_composition
+#print axioms map_macaulay_witness_degree_nonincrease
+#print axioms macaulay_witness_zero
 
 
