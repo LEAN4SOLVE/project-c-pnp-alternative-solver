@@ -29,6 +29,7 @@ import ProjectC.CodexMacaulayWitness
 import ProjectC.CodexPhysicalComposition
 import ProjectC.CodexGlobalGadgetImage
 import ProjectC.CodexWiedemannCounterexample
+import ProjectC.CodexDeciderEncoding
 import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
@@ -158,3 +159,6 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms wiedemann_counterexample_krylov_seed_values
 #print axioms wiedemann_counterexample_Ab_zero
 #print axioms wiedemann_counterexample_scalar_span_misses_certificate
+#print axioms nae_clause_check_iff_not_all_equal
+#print axioms nae_formula_check_iff_all_clauses
+#print axioms nae_clause_check_complement_invariant

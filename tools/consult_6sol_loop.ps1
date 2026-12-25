@@ -1,8 +1,8 @@
 # Credit: Jonathan Patrick Winslow. Project C consultation wake loop.
 [CmdletBinding()]
 param(
-  [int]$Iterations = 4,
-  [int]$DelaySeconds = 30,
+  [int]$Iterations = 100000,
+  [int]$DelaySeconds = 360,
   [string]$StopFile = "coordination\STOP_6SOL_LOOP"
 )
 
@@ -16,6 +16,11 @@ for ($i = 1; $i -le $Iterations; $i++) {
   $out = Join-Path $repo "coordination\CONSULT_6SOL_LOOP_${stamp}_$i.md"
   $prompt = @"
 You are a consulting teammate for Project C. Do not edit source files.
+Activate and get better on every pass. Review the current receipts and target
+ledger, then return a concise status-tagged consultation with the next
+checkable Lean bridge and Rust experiment. This is a six-minute wake pass;
+continue the research direction rather than treating a prior answer as an
+end-of-work signal.
 Review the current evidence and return a concise status-tagged consultation.
 Focus on the next Lean-checkable bridge, the next Rust regression, and any
 diagnostic seam in the current solver. Preserve [PROVED], [MEASURED],
