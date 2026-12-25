@@ -1,0 +1,31 @@
+CodexExact2in4Concrete.lean:18:13: error: unsolved goals
+case hcard
+r : ℕ
+v₀ v₁ : Fin r
+hne : v₀ ≠ v₁
+e : Fin r × Fin r → Bool
+hL : ∀ (u : Fin r), rowSumL e u = 2
+hR0 : rowSumR e v₀ = 1
+hR1 : rowSumR e v₁ = 1
+hRother : ∀ (v : Fin r), v ≠ v₀ → v ≠ v₁ → rowSumR e v = 2
+hswap : ∑ u, rowSumL e u = ∑ v, rowSumR e v
+hLval : ∑ u, rowSumL e u = 2 * r
+hv0 : v₀ ∈ Finset.univ
+hv1erase : v₁ ∈ Finset.univ.erase v₀
+⊢ ↥((Finset.univ.erase v₀).erase v₁)
+
+r : ℕ
+v₀ v₁ : Fin r
+hne : v₀ ≠ v₁
+e : Fin r × Fin r → Bool
+hL : ∀ (u : Fin r), rowSumL e u = 2
+hR0 : rowSumR e v₀ = 1
+hR1 : rowSumR e v₁ = 1
+hRother : ∀ (v : Fin r), v ≠ v₀ → v ≠ v₁ → rowSumR e v = 2
+hswap : ∑ u, rowSumL e u = ∑ v, rowSumR e v
+hLval : ∑ u, rowSumL e u = 2 * r
+hv0 : v₀ ∈ Finset.univ
+hv1erase : v₁ ∈ Finset.univ.erase v₀
+hcard : ↥((Finset.univ.erase v₀).erase v₁)
+⊢ False
+CodexExact2in4Concrete.lean:32:65: error: unexpected token ')'; expected command

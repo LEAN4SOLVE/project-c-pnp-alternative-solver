@@ -1,0 +1,7 @@
+CodexExact2in4Concrete.lean:43:27: error: Function expected at
+  (Finset.mem_erase.mp hv).right
+but this term has type
+  v ∈ Finset.univ.erase v₀
+
+Note: Expected a function because this term is being applied to the argument
+  heq
