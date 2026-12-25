@@ -15,6 +15,7 @@ import ProjectC.CodexMuseumYZAA
 import ProjectC.CodexFormulaMap
 import ProjectC.CodexDegreeFilteredSubstitution
 import ProjectC.CodexDualArchitecture
+import ProjectC.CodexAffineImage
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -43,4 +44,5 @@ import ProjectC.CodexDualArchitecture
 #check mapped_formula_sat_iff
 #check collapse_substitution_degree_d_transfer_hypothesis
 #check museum_four_regular_matching_deficiency
+#check affine_image_degree_le_one
 

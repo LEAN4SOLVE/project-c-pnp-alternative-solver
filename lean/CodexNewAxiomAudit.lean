@@ -9,6 +9,7 @@ import ProjectC.CodexSplitterStructure
 import ProjectC.CodexFormulaMap
 import ProjectC.CodexDegreeFilteredSubstitution
 import ProjectC.CodexDualArchitecture
+import ProjectC.CodexAffineImage
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
 #print axioms punctured_fano_gadget_forces_equal_terminals
@@ -40,3 +41,5 @@ import ProjectC.CodexDualArchitecture
 #print axioms museum_four_regular_matching_deficiency
 #print axioms museum_boolean_exists_collapses_duplicates
 #print axioms museum_nat_duplicate_count_is_nonzero
+#print axioms affine_image_degree_le_one
+#print axioms punctured_fano_affine_images_are_degree_at_most_one
