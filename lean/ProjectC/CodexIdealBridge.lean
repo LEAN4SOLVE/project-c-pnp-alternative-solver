@@ -17,3 +17,22 @@ theorem codex_ideal_one_mem_transfer
   have hm : f (1 : S) ∈ Ideal.map f J := Ideal.mem_map_of_mem f hJ
   have hi : f (1 : S) ∈ I := hmap hm
   simpa using hi
+
+theorem codex_map_span_le_of_generator_images
+    {R S ι : Type*} [CommRing R] [CommRing S]
+    (f : S →+* R) (gens : ι → S) (I : Ideal R)
+    (hgen : ∀ i, f (gens i) ∈ I) :
+    Ideal.map f (Ideal.span (Set.range gens)) ≤ I := by
+  rw [Ideal.map_le_iff_le_comap]
+  apply Ideal.span_le.2
+  rintro x ⟨i, rfl⟩
+  exact hgen i
+
+theorem codex_span_refutation_transfer
+    {R S ι : Type*} [CommRing R] [CommRing S]
+    (f : S →+* R) (gens : ι → S) (I : Ideal R)
+    (hgen : ∀ i, f (gens i) ∈ I)
+    (h_one : (1 : S) ∈ Ideal.span (Set.range gens)) :
+    (1 : R) ∈ I := by
+  apply codex_ideal_one_mem_transfer f I (Ideal.span (Set.range gens))
+    (codex_map_span_le_of_generator_images f gens I hgen) h_one
