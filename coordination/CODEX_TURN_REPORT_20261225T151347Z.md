@@ -115,3 +115,16 @@ terminal-completeness dimensions remain unchanged.
 The museum's global degree-2/3 solver and Group-AA five-phase decider remain
 `[OPEN]`; local quadratic NAE algebra is not being promoted into a global
 completeness theorem.
+
+## Formula-level transfer closure
+
+UTC-first timestamp: 2026-12-25T15:53:54Z (10:53:54 AM EST)
+
+`CodexFormulaMap.lean` now proves a genuine source/transformed clause-list
+semantic equivalence under an explicit variable-collapse map and related
+assignments. This closes the formula-level semantic carrier that the local
+splitter theorem previously lacked. The conservative normalized score is now
+**74.29%** (`7,800 / 105`): reduction 83, target structure 92, proof-system
+power 89, and non-vacuity 76. The remaining degree-filtered PC map, the
+construction of the global transformed clause list, and the terminal uniform
+algorithm remain `[OPEN]`.

@@ -2,16 +2,16 @@
 
 UTC-first timestamp: 2026-12-25T15:49:23Z (10:49:23 AM EST)
 
-Current normalized v11-compatible score: **73.90%** (`7,760 / 105`). Each
+Current normalized v11-compatible score: **74.29%** (`7,800 / 105`). Each
 line has one concrete next target. A target moves only on a receipt, not on
 optimism.
 
 | Axis | Current | Next score-moving artifact | Status now |
 |---|---:|---|---|
 | Formal foundation | 94 | Rooted package audit of every new bridge plus canonical source manifest | Build/audit complete for new modules |
-| Reduction | 81 | Global occurrence-split assignment map and equisatisfiability theorem | Local gadget + accounting proved |
-| Target-class structure | 91 | Full proper/linear/connected strict-DEG4 split theorem | Local properness/linearity proved |
-| Proof-system power | 88 | Degree-filtered polynomial substitution transfer | Local ideal and row identities proved |
+| Reduction | 83 | Global occurrence-split assignment map and equisatisfiability theorem | Collapse-map formula semantics proved |
+| Target-class structure | 92 | Full proper/linear/connected strict-DEG4 split theorem | Local properness/linearity + formula carrier proved |
+| Proof-system power | 89 | Degree-filtered polynomial substitution transfer | Local ideal, row, and formula identities proved |
 | Certificate discovery | 86 | Independent non-local family with a necessary degree certificate | Current candidates are low-degree |
 | Mechanism closure | 74 | Operational dynamic-PC transition invariant | Local syzygies proved |
 | Inventory exhaustiveness | 68 | Source-level reconciliation of late Groups/sections | Museum provenance reviewed; late artifacts still separate |
@@ -22,7 +22,7 @@ optimism.
 | Structured-hardness coverage | 15 | Expansion-linked family with a proved degree lower bound | Open |
 | Exponent gap | 56 | Counted implementation of sparse/Wiedemann route | Conditional arithmetic only |
 | Information-state efficiency | 80 | State-transition ledger for every reducer operation | Receipts strong; complete semantics open |
-| Non-vacuity density | 75 | Replace every remaining identity-wrapper claim by object-level theorem | New modules are object-level |
+| Non-vacuity density | 76 | Replace every remaining identity-wrapper claim by object-level theorem | New modules are object-level |
 
 ## Per-axis discipline
 
