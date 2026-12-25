@@ -21,6 +21,9 @@ import ProjectC.CodexGroupBA
 import ProjectC.CodexGroupBB
 import ProjectC.CodexMuseumAHAudit
 import ProjectC.CodexExtensionSemantics
+import ProjectC.CodexExtensionBridge
+import ProjectC.CodexMIQBridge
+import ProjectC.CodexAYCounts
 import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
@@ -111,4 +114,19 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 
 
 #print axioms groupAY_pfano_gadget_clause_proper
+
+
+#print axioms extension_bridge_unique
+#print axioms extension_bridge_sat_iff
+#print axioms extension_bridge_quartic_rewrite
+#print axioms extension_bridge_weight14_preservation
+#print axioms behavioral_equivalent_refl
+#print axioms behavioral_equivalent_symm
+#print axioms behavioral_equivalent_trans
+#print axioms iterate_commutes
+#print axioms exact_replay_from_one_step
+#print axioms bounded_varying_exponent_to_fixed_exponent
+#print axioms groupAY_pfano_occurrence_counts
+#print axioms groupAY_pfano_occurrence_max_four_with_two_external
+
 
