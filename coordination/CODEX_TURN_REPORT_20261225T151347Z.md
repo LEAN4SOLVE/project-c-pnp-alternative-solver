@@ -87,3 +87,14 @@ refutation. This replication raises instrument reliability modestly, not the
 hardness score. The evidence-weighted score is now approximately **73.18%** if
 the replicated certificate and runtime axes are credited by one point each;
 the terminal rung remains unproved.
+
+## Additional formal closure
+
+UTC-first timestamp: 2026-12-25T15:28:06Z (10:28:06 AM EST)
+
+The arbitrary-r concrete incidence contradiction and the four kernel-checked
+shifted-row identities have now been added, built, bundled, and axiom-audited.
+The conservative score is **73.41%** (`7,708 / 105`), up from the prior
+73.18% post-regression estimate. The increase is limited to reduction,
+target-structure, proof-system, and non-vacuity dimensions; hard-instance
+accessibility and the terminal completeness rung do not move.
