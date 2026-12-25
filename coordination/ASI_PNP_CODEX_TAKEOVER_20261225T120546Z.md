@@ -21,12 +21,12 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 
 | Axis | Weight | Codex value | Basis / limiting fact |
 |---|---:|---:|---|
-| Formal foundation | 7 | 89 | The active canonical ProjectC now has a successful 18,252-job build and a 6378-theorem standard-axiom audit; unintegrated late groups remain absent. |
-| Reduction | 9 | 76 | NAE/circuit and promise reductions are present, but the machine half and exact proper-linear scope remain audit items. |
+| Formal foundation | 7 | 90 | The active canonical ProjectC has a successful 18,252-job build and 6378-theorem axiom audit; CodexGroupAU adds five compiled bridge theorems. |
+| Reduction | 9 | 77 | NAE/circuit and promise reductions are present, and a constant-free encoding impossibility bridge is compiled; full proper-linear scope remains an audit item. |
 | Target-class structure | 10 | 88 | The integrated body has strong clause/design material; several late gadget claims are only in handoffs, and R42 is mis-scoped. |
-| Proof-system power | 6 | 83 | The active PC machinery, emulation arithmetic, and a new independent sparse GF(2) benchmark compile/run cleanly; late bridges remain unintegrated. |
+| Proof-system power | 6 | 84 | Active PC machinery, emulation arithmetic, ideal identity, substitution identities, and an independent sparse GF(2) benchmark compile/run cleanly; full transfer remains open. |
 | Certificate discovery | 6 | 84 | Ground-truth finite census plus the new exact 2-in-4 refutation sweep are stronger; no uniform certificate algorithm follows. |
-| Mechanism closure | 15 | 72 | Many mechanisms are refuted or bounded; the advertised 16/16 late closure is not present in the active source. |
+| Mechanism closure | 15 | 73 | Several bridge mechanisms are now formally constrained; the advertised 16/16 late closure is not present in the active source. |
 | Inventory exhaustiveness | 15 | 60 | The canonical build and axiom receipt are now verified; registry discrepancies and absent late artifacts remain. |
 | Runtime assembly | 11 | 79 | Freestanding kernels, measured counters, and a new sparse PC benchmark exist; the strongest late optimization claims are not integrated here. |
 | Instrument reliability | 3 | 90 | Independent Rust/Lean receipts now caught both the R42 scope error and the false Exact 2-in-4 hardness prediction. |
@@ -34,10 +34,10 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 | Hard-instance accessibility | 5 | 40 | The genuine connected Tseitin family is inflated; the advertised R42 literal is not max-degree 4. |
 | Structured-hardness coverage | 4 | 19 | The proposed Exact 2-in-4 family is now shown easy at degree 2, so the correctly scoped hard benchmark set is smaller than claimed. |
 | Exponent gap Δe | 3 | 55 | Sparse measurements improve on dense bounds, but the late asymptotic bridge is not integrated or proved here. |
-| Info-state efficiency | 2 | 70 | Receipts, corrections, and the exact 2-in-4 counter-result are now durable; late artifacts remain split across handoffs. |
-| Non-vacuity density | 6 | 59 | Three Lean bridge lemmas, the canonical build, and a concrete Rust benchmark landed; many advertised late closures remain absent or conditional. |
+| Info-state efficiency | 2 | 72 | Receipts, corrections, exact 2-in-4 counter-result, AU bridge suite, and build audit are durable; late artifacts remain split across handoffs. |
+| Non-vacuity density | 6 | 61 | Canonical build, AT/AU bridge suites, and concrete Rust benchmark landed; many advertised late closures remain absent or conditional. |
 
-**Normalized weighted score:** **69.67%** (weights sum to 105, so this is
+**Normalized weighted score:** **70.17%** (weights sum to 105, so this is
 normalized rather than copied from the prior 89.4% content figure).  **Terminal
 Rung 6 completion:** **0%**.  **Operational orientation:** **about 92%**: I
 understand the active repository, formal target, evidence ladder, correction
