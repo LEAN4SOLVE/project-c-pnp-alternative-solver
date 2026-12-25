@@ -133,6 +133,8 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms groupAY_pfano_occurrence_max_four_with_two_external
 #print axioms groupAY_global_compiled_clauses_proper
 #print axioms groupAY_pfano_slot_pair_linear
+#print axioms groupAY_gadget_clause_first_coordinate
+#print axioms groupAY_cross_gadget_clauses_disjoint
 #print axioms phaseRun_zero
 #print axioms phaseRun_stops_without_transition
 #print axioms phaseRun_preserves_invariant

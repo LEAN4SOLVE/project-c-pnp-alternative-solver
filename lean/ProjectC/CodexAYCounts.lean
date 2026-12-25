@@ -39,3 +39,27 @@ theorem groupAY_pfano_slot_pair_linear :
         (pfanoSlotSetAY (pfanoSlotClausesAY.get j))).card ≤ 1 := by
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all [pfanoSlotSetAY, pfanoSlotClausesAY] <;> decide
+
+theorem groupAY_gadget_clause_first_coordinate
+    {n : ℕ} {v : Fin n} {cl : Fin 3 → Fin n × Fin 7}
+    (hcl : cl ∈ pfanoClausesAY v) :
+    ∀ i : Fin 3, (cl i).1 = v := by
+  simp [pfanoClausesAY] at hcl
+  rcases hcl with hcl | hcl | hcl | hcl | hcl | hcl
+  · subst cl; intro i; fin_cases i <;> rfl
+  · subst cl; intro i; fin_cases i <;> rfl
+  · subst cl; intro i; fin_cases i <;> rfl
+  · subst cl; intro i; fin_cases i <;> rfl
+  · subst cl; intro i; fin_cases i <;> rfl
+  · subst cl; intro i; fin_cases i <;> rfl
+
+theorem groupAY_cross_gadget_clauses_disjoint
+    {n : ℕ} {v w : Fin n} (hvw : v ≠ w)
+    {cl₁ cl₂ : Fin 3 → Fin n × Fin 7}
+    (h₁ : cl₁ ∈ pfanoClausesAY v) (h₂ : cl₂ ∈ pfanoClausesAY w) :
+    ∀ i j : Fin 3, cl₁ i ≠ cl₂ j := by
+  intro i j heq
+  have hfirst : (cl₁ i).1 = (cl₂ j).1 := congrArg Prod.fst heq
+  rw [groupAY_gadget_clause_first_coordinate h₁ i,
+    groupAY_gadget_clause_first_coordinate h₂ j] at hfirst
+  exact hvw hfirst
