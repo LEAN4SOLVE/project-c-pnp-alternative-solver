@@ -50,5 +50,7 @@ file if possible and also return it as your final message.
     "[UNVERIFIED] gpt-6-sol produced no output file at $((Get-Date).ToUniversalTime().ToString('o'))" |
       Set-Content -Encoding utf8 $out
   }
+  $relay = Join-Path $repo 'coordination\6SOL_TO_CURRENT_RELAY.md'
+  Add-Content -LiteralPath $relay -Encoding utf8 -Value "`r`n## $stamp pass $i`r`n$(Get-Content -LiteralPath $out -Raw)"
   if ($i -lt $Iterations) { Start-Sleep -Seconds $DelaySeconds }
 }

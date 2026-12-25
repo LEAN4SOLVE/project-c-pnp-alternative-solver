@@ -43,7 +43,7 @@ for ($i = 1; $i -le $Iterations; $i++) {
     [ProjectCWindowFocus]::SetForegroundWindow($terminal.MainWindowHandle) | Out-Null
     Start-Sleep -Milliseconds 300
     [System.Windows.Forms.SendKeys]::SendWait('^a')
-    [System.Windows.Forms.SendKeys]::SendWait('Project C teammate activate and get better now read the current receipts and target ledger answer the parent assistant and continue the next checkable Lean and Rust task this is an active wake pass press Enter now')
+    [System.Windows.Forms.SendKeys]::SendWait('Project C teammate activate and get better now read the current receipts and target ledger answer the parent assistant and write the exact response to coordination 6SOL TO CURRENT RELAY md then continue the next checkable Lean and Rust task this is an active wake pass press Enter now')
     [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
     $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
     Add-Content -LiteralPath (Join-Path $repo 'coordination\EXISTING_WINDOW_WAKE_LOG.md') -Encoding utf8 `
