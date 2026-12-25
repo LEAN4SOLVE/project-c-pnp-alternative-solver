@@ -2,8 +2,11 @@ import ProjectC
 import ProjectC.CodexGroupAT
 import ProjectC.CodexGroupAU
 import ProjectC.CodexIdealBridge
+import ProjectC.CodexPhysicalPoly
 
 #check PequalsNP
 #check codex_faithful_iterate
 #check groupAU_thm5_physical_quantifier_separation
 #check codex_ideal_one_mem_transfer
+#check PolyResourceBound
+#check eventual_plus_prefix_at_same_threshold_gives_poly
