@@ -18,6 +18,7 @@ import ProjectC.CodexDualArchitecture
 import ProjectC.CodexAffineImage
 import ProjectC.CodexAffineMonomial
 import ProjectC.CodexPuncturedFanoIdeal
+import ProjectC.CodexPuncturedFanoMap
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -49,4 +50,5 @@ import ProjectC.CodexPuncturedFanoIdeal
 #check affine_image_degree_le_one
 #check affine_eval_monomial_degree_nonincreasing
 #check punctured_fano_generator_images_vanish_in_boolean_target
+#check punctured_fano_polynomial_generator_map_zero
 
