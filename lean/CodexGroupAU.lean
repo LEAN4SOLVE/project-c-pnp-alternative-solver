@@ -151,3 +151,9 @@ theorem groupAU_thm5_physical_quantifier_separation
     InClassP L₀ := by
   rcases h_exist_witness with ⟨M, h_adm, h_solves⟩
   exact h_univ_sim M h_adm L₀ h_solves
+
+#print axioms groupAU_thm1_d1_semantic_impossibility
+#print axioms groupAU_thm2_clause_divisible_ideal_identity
+#print axioms groupAU_thm3_punctured_fano_ring_substitution
+#print axioms groupAU_thm4_k44_variant2
+#print axioms groupAU_thm5_physical_quantifier_separation
