@@ -8,6 +8,7 @@ import ProjectC.CodexPhysicalTargetConcrete
 import ProjectC.CodexFaithfulToy
 import ProjectC.CodexPuncturedFano
 import ProjectC.CodexExact2in4
+import ProjectC.CodexExact2in4Concrete
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -27,4 +28,5 @@ import ProjectC.CodexExact2in4
 #check toy_packed_iterate_is_exact
 #check punctured_fano_gadget_terminal_projection_iff
 #check exact_two_odd_vertices_row_sum_contradiction
+#check exact2in4_variant2_arbitrary_r
 
