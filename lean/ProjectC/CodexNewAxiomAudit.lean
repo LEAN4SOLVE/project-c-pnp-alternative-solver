@@ -152,3 +152,4 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 
 #print axioms globalPhiBA_punctured_fano_second_image_eq_linear_plus_square
 #print axioms globalPhiBA_punctured_fano_second_image_vanishes_under_idempotence
+#print axioms globalPhiBA_punctured_fano_third_image_eq_linear_plus_square

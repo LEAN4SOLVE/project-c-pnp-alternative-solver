@@ -71,3 +71,28 @@ theorem globalPhiBA_punctured_fano_second_image_vanishes_under_idempotence
       (0 : MvPolynomial (Fin n) (ZMod 2)) := by
   rw [globalPhiBA_punctured_fano_second_image_eq_linear_plus_square v, h_idem]
   exact groupBB_thm2_zmod2_polynomial_add_self (X v)
+
+theorem globalPhiBA_punctured_fano_third_image_eq_linear_plus_square
+    {n : ℕ} (v : Fin n) :
+    globalPhiBA (naePolyBA (v, 1) (v, 4) (v, 6)) =
+      X v + X v * X v := by
+  unfold globalPhiBA naePolyBA globalPhiValBA
+  simp [map_add, map_mul, map_one, aeval_X]
+  ring_nf
+  have h2 : (2 : MvPolynomial (Fin n) (ZMod 2)) = 0 := by
+    change C (2 : ZMod 2) = 0
+    have hz : (2 : ZMod 2) = 0 := by decide
+    rw [hz]
+    simp
+  have h5 : (5 : MvPolynomial (Fin n) (ZMod 2)) = 1 := by
+    change C (5 : ZMod 2) = 1
+    have hz : (5 : ZMod 2) = 1 := by decide
+    rw [hz]
+    simp
+  have h3 : (3 : MvPolynomial (Fin n) (ZMod 2)) = 1 := by
+    change C (3 : ZMod 2) = 1
+    have hz : (3 : ZMod 2) = 1 := by decide
+    rw [hz]
+    simp
+  rw [h2, h5, h3]
+  simp only [zero_add, mul_one, mul_zero, add_zero]
