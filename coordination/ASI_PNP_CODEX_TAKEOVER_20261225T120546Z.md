@@ -21,10 +21,10 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 
 | Axis | Weight | Codex value | Basis / limiting fact |
 |---|---:|---:|---|
-| Formal foundation | 7 | 80 | Definitions and §328 are present, but the claimed §§330–333/Group AO–AQ are absent from this checkout and the cold build is pending. |
+| Formal foundation | 7 | 81 | Definitions and §328 are present; Codex now has three independently compiled emulation lemmas, but the claimed §§330–333/Group AO–AQ remain absent here and the cold build is pending. |
 | Reduction | 9 | 76 | NAE/circuit and promise reductions are present, but the machine half and exact proper-linear scope remain audit items. |
 | Target-class structure | 10 | 88 | The integrated body has strong clause/design material; several late gadget claims are only in handoffs, and R42 is mis-scoped. |
-| Proof-system power | 6 | 80 | PC machinery and sparse engines exist; the claimed late fat-cut/Wiedemann/substitution bridges are not integrated here. |
+| Proof-system power | 6 | 81 | PC machinery exists; the new emulation arithmetic is compiled, but the late fat-cut/Wiedemann/substitution bridges are not integrated here. |
 | Certificate discovery | 6 | 82 | Ground-truth finite census is strong; no uniform certificate algorithm follows. |
 | Mechanism closure | 15 | 72 | Many mechanisms are refuted or bounded; the advertised 16/16 late closure is not present in the active source. |
 | Inventory exhaustiveness | 15 | 58 | The ledger is broad, but registry discrepancies, absent late artifacts, and historical/open rows remain. |
@@ -34,10 +34,10 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 | Hard-instance accessibility | 5 | 40 | The genuine connected Tseitin family is inflated; the advertised R42 literal is not max-degree 4. |
 | Structured-hardness coverage | 4 | 20 | Correctly scoped reachable hard benchmarks are fewer than the handoff claimed. |
 | Exponent gap Δe | 3 | 55 | Sparse measurements improve on dense bounds, but the late asymptotic bridge is not integrated or proved here. |
-| Info-state efficiency | 2 | 68 | Receipts and corrections are rich; the corpus is large and late artifacts are split across handoffs. |
-| Non-vacuity density | 6 | 52 | Many objects are concrete; several advertised closures are absent, wrappers, conditionals, or local lemmas. |
+| Info-state efficiency | 2 | 69 | Receipts and corrections are rich, and the faithful-emulation bridge is now saved as a standalone receipt; late artifacts remain split across handoffs. |
+| Non-vacuity density | 6 | 53 | Three new concrete Lean lemmas landed; many advertised closures remain absent, wrappers, conditionals, or local lemmas. |
 
-**Normalized weighted score:** **67.93%** (weights sum to 105, so this is
+**Normalized weighted score:** **68.13%** (weights sum to 105, so this is
 normalized rather than copied from the prior 89.4% content figure).  **Terminal
 Rung 6 completion:** **0%**.  **Operational orientation:** **about 92%**: I
 understand the active repository, formal target, evidence ladder, correction
