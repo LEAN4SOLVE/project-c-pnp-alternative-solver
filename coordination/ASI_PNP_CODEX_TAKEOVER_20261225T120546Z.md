@@ -21,23 +21,23 @@ Values are evidence-weighted estimates, not theorem outputs. They preserve Fable
 
 | Axis | Weight | Codex value | Basis / limiting fact |
 |---|---:|---:|---|
-| Formal foundation | 7 | 88 | Canonical Lean definitions and late sections are substantial; full cold build and all imports are not yet independently complete. |
-| Reduction | 9 | 82 | NAE/circuit and promise reductions are present; machine-half and exact scope transport still need audit. |
-| Target-class structure | 10 | 94 | Proper/linear/degree bounds, designs, gadgets, and characteristic comparisons are well developed. |
-| Proof-system power | 6 | 90 | PC degree machinery, sparse engine, and resource laws exist; dynamic/static equivalence is sampled, not universal. |
-| Certificate discovery | 6 | 86 | Ground-truth-anchored finite census is strong; no uniform certificate algorithm follows. |
-| Mechanism closure | 15 | 80 | Many escape mechanisms are refuted or bounded; the terminal mechanism inventory is not a completeness theorem. |
-| Inventory exhaustiveness | 15 | 63 | Ledger is broad, but open questions and historical claims still require reconciliation. |
-| Runtime assembly | 11 | 86 | Freestanding kernels and measured counters exist; fitted exponents are finite-window evidence only. |
-| Instrument reliability | 3 | 92 | Brute-force anchor, dense/sparse agreement, monotonicity and fat-cut checks are unusually strong; broader independent checks remain useful. |
-| Prediction calibration | 3 | 26 | Several predictions were corrected by counterexamples; calibration is explicitly weak. |
-| Hard-instance accessibility | 5 | 55 | The genuine connected Tseitin family is inflated to n=419/554, beyond degree-5 practical reach. |
-| Structured-hardness coverage | 4 | 35 | Reachable tests cover only a minority of the claimed hard families. |
-| Exponent gap Δe | 3 | 65 | Measured sparse slopes improve on dense bounds, but no asymptotic theorem closes the gap to the desired exponent. |
-| Info-state efficiency | 2 | 72 | Corrections and receipts are richly recorded; the corpus is still large and duplicate-prone. |
-| Non-vacuity density | 6 | 68 | Many concrete witnesses exist; some declarations and wrappers remain conditional or historical. |
+| Formal foundation | 7 | 86 | Canonical definitions and late sections are substantial; the fresh cold build and complete axiom receipt are still pending. |
+| Reduction | 9 | 78 | NAE/circuit and promise reductions are present, but the machine half and exact proper-linear scope remain audit items. |
+| Target-class structure | 10 | 92 | Designs, gadgets, and characteristic comparisons are strong; the claimed R42 DEG4 witness is currently mis-scoped. |
+| Proof-system power | 6 | 86 | PC machinery and sparse engines exist; the Wiedemann and substitution bridges are not yet formalized at algorithm level. |
+| Certificate discovery | 6 | 84 | Ground-truth finite census is strong; no uniform certificate algorithm follows. |
+| Mechanism closure | 15 | 76 | Many mechanisms are refuted or bounded; completeness of the inventory is unproved. |
+| Inventory exhaustiveness | 15 | 60 | The ledger is broad, but registry discrepancies and historical/open rows remain. |
+| Runtime assembly | 11 | 83 | Freestanding kernels and measured counters exist; asymptotic and physical bridges remain conditional. |
+| Instrument reliability | 3 | 90 | The Rust driver has strong checks and the new R42 audit caught a scope error; broader independent checks remain useful. |
+| Prediction calibration | 3 | 24 | Multiple prior predictions required correction; calibration remains weak by design. |
+| Hard-instance accessibility | 5 | 42 | The genuine connected Tseitin family is inflated; the advertised R42 literal is not currently max-degree 4. |
+| Structured-hardness coverage | 4 | 25 | Reachable, correctly scoped hard benchmarks are fewer than the handoff claimed. |
+| Exponent gap Δe | 3 | 60 | Sparse measurements improve on dense bounds, but no asymptotic algorithm theorem closes the gap. |
+| Info-state efficiency | 2 | 70 | Receipts and corrections are rich; the corpus is still large and duplicate-prone. |
+| Non-vacuity density | 6 | 62 | Many objects are concrete; several proposed closures are wrappers, conditionals, or local lemmas rather than terminal results. |
 
-**Normalized weighted score:** **75.78%** (weights sum to 105, so this is
+**Normalized weighted score:** **71.82%** (weights sum to 105, so this is
 normalized rather than copied from the prior 89.4% content figure).  **Terminal
 Rung 6 completion:** **0%**.  **Operational orientation:** **about 92%**: I
 understand the active repository, formal target, evidence ladder, correction
@@ -210,18 +210,18 @@ stronger alternative statement:
 
 My conservative structural estimate is now:
 
-- **Final proof architecture / dependency graph:** 72% formed.
-- **Formal definitions and reusable lemmas:** 58% formed and materially checked.
-- **Physical-resource model and arithmetic envelope:** 70% formed.
-- **Machine-to-TM/classical simulation bridge:** 42% formed.
-- **Uniform algorithm for all NP-complete instances:** 18% formed.
+- **Final proof architecture / dependency graph:** 68% formed.
+- **Formal definitions and reusable lemmas:** 55% formed and materially checked.
+- **Physical-resource model and arithmetic envelope:** 58% formed.
+- **Machine-to-TM/classical simulation bridge:** 35% formed.
+- **Uniform algorithm for all NP-complete instances:** 15% formed.
 - **Universal lower bound against all physically realizable machine families:**
-  12% formed.
-- **Complete nonconditional final proof text:** 43% formed.
+  10% formed.
+- **Complete nonconditional final proof text:** 38% formed.
 - **Terminal theorem closure:** unproved; this is a status label, not a claim
   that the surrounding proof structure is empty.
 
 The highest-value route is therefore not to inflate every local percentage. It
-is to convert the 72% architecture into audited dependencies, remove the eight
+is to convert the 68% architecture into audited dependencies, remove the eight
 hidden-claim gaps above, and then attack the one terminal bridge that can move
 the final theorem rather than merely improve instrumentation.
