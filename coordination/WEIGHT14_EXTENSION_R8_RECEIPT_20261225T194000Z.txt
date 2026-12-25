@@ -1,0 +1,4 @@
+r=8 vars=64 rows=116
+  d=2 refutes=false pivots=241
+  d=3 refutes=false pivots=10834
+  d=4 refutes=true pivots=264422

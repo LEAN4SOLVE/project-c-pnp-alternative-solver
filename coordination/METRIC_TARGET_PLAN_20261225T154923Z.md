@@ -128,3 +128,8 @@ no finite easy run is credited toward it.
 
 [PROVED] Extension semantics audited; score 82.1810% (8,629 / 105).
 
+
+## Mechanism-15 r=8 update — 2026-12-25T18:46:22Z
+
+[MEASURED] Extension d=4 at r=8; score **82.8762% (8,702 / 105)**, terminal estimate **53/47**.
+
