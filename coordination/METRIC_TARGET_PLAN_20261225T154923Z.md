@@ -47,3 +47,14 @@ completeness, dynamic degree-3 success, and five-phase DECIDER_V1 remain
 * concrete AC admissibility/replay structure with paid controller cost;
 * mixed-characteristic/Boolean-idempotent continuation compression, with no
   unproved global completeness leap.
+
+## Live update — 2026-12-25T17:05:00Z
+
+The new ideal-map transfer and rooted axiom audit are closed. Current score is
+**76.5143% (8,034 / 105)**. Current values are:
+
+Formal 95; Reduction 88; Structure 97; Proof 99; Certificate 86; Mechanism 74; Inventory 70; Runtime 83; Instrument 95; Calibration 26; Accessibility 35; SHC 15; Exponent 56; Info 80; NVD 83.
+
+Next score-moving target is the full transformed-clause / degree-filtered PC
+carrier. The terminal bottleneck remains the same global completeness premise;
+no finite easy run is credited toward it.

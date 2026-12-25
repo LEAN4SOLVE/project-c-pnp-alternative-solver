@@ -1,0 +1,13 @@
+exact 2-in-4 / 1-in-4 sparse GF(2) PC benchmark
+r=4 n=16 clauses=8 (left all 2-in-4; two right 1-in-4)
+  d=1 gf2_unsat=false pivots=7 rows=8 ms=0
+  d=2 gf2_unsat=true pivots=98 rows=144 ms=2
+r=5 n=20 clauses=10 (left all 2-in-4; two right 1-in-4)
+  d=1 gf2_unsat=false pivots=9 rows=10 ms=0
+  d=2 gf2_unsat=true pivots=153 rows=220 ms=0
+r=6 n=24 clauses=12 (left all 2-in-4; two right 1-in-4)
+  d=1 gf2_unsat=false pivots=11 rows=12 ms=0
+  d=2 gf2_unsat=true pivots=220 rows=312 ms=0
+r=8 n=32 clauses=16 (left all 2-in-4; two right 1-in-4)
+  d=1 gf2_unsat=false pivots=15 rows=16 ms=0
+  d=2 gf2_unsat=true pivots=390 rows=544 ms=1

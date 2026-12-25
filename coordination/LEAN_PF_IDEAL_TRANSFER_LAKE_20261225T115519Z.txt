@@ -1,0 +1,5 @@
+lean/CodexPuncturedFanoIdealTransfer.lean:1:0: error: unknown module prefix 'ProjectC'
+
+No directory 'ProjectC' or file 'ProjectC.olean' in the search path entries:
+c:\Users\jwins\.elan\toolchains\leanprover--lean4---v4.34.1\lib\lean
+c:\Users\jwins\.elan\toolchains\leanprover--lean4---v4.34.1\lib\lean

@@ -18,6 +18,7 @@ import ProjectC.CodexDualArchitecture
 import ProjectC.CodexAffineImage
 import ProjectC.CodexAffineMonomial
 import ProjectC.CodexPuncturedFanoIdeal
+import ProjectC.CodexPuncturedFanoIdealTransfer
 import ProjectC.CodexPuncturedFanoMap
 
 #check PequalsNP

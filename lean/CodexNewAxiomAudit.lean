@@ -13,6 +13,7 @@ import ProjectC.CodexAffineImage
 import ProjectC.CodexAffineMonomial
 import ProjectC.CodexPuncturedFanoIdeal
 import ProjectC.CodexPuncturedFanoMap
+import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
 #print axioms punctured_fano_gadget_forces_equal_terminals
@@ -49,3 +50,6 @@ import ProjectC.CodexPuncturedFanoMap
 #print axioms affine_eval_monomial_degree_nonincreasing
 #print axioms punctured_fano_generator_images_vanish_in_boolean_target
 #print axioms punctured_fano_polynomial_generator_map_zero
+#print axioms punctured_fano_map_span_le_zero_ideal
+#print axioms punctured_fano_source_one_mem_span_is_impossible
+

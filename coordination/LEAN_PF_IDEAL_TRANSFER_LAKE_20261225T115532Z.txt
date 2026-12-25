@@ -1,0 +1,6 @@
+CodexPuncturedFanoIdealTransfer.lean:36:4: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp at h_target
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`

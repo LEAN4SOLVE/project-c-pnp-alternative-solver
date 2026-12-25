@@ -1,0 +1,77 @@
+PequalsNP : Prop
+codex_faithful_iterate.{u_1} {State : Type u_1} {B : ℕ} (absStep : State → State) (rep : State → Fin B → Bool)
+  (bitStep : (Fin B → Bool) → Fin B → Bool) (h_comm : ∀ (s : State), bitStep (rep s) = rep (absStep s)) (T : ℕ)
+  (s₀ : State) : bitStep^[T] (rep s₀) = rep (absStep^[T] s₀)
+groupAU_thm5_physical_quantifier_separation.{u_1, u_2} {Machine : Type u_1} {Lang : Type u_2}
+  (Admissible : Machine → Prop) (SolvesInPolyPhys : Machine → Lang → Prop) (InClassP : Lang → Prop) (L₀ : Lang)
+  (h_exist_witness : ∃ M, Admissible M ∧ SolvesInPolyPhys M L₀)
+  (h_univ_sim : ∀ (M : Machine), Admissible M → ∀ (L : Lang), SolvesInPolyPhys M L → InClassP L) : InClassP L₀
+codex_ideal_one_mem_transfer.{u_1, u_2} {R : Type u_1} {S : Type u_2} [CommRing R] [CommRing S] (f : S →+* R)
+  (I : Ideal R) (J : Ideal S) (hmap : Ideal.map f J ≤ I) (hJ : 1 ∈ J) : 1 ∈ I
+PolyResourceBound (cost : ℕ → ℕ → ℕ) : Prop
+eventual_plus_prefix_at_same_threshold_gives_poly (cost : ℕ → ℕ → ℕ) (N C c P : ℕ)
+  (hev : ∀ (n m : ℕ), N ≤ n + m → cost n m ≤ C * (n + m + 2) ^ c) (hpre : ∀ (n m : ℕ), n + m < N → cost n m ≤ P) :
+  PolyResourceBound cost
+UniversalPhysicalWitness.{u_1, u_2, u_3} (Machine : Type u_1) (Algorithm : Type u_2) (Lang : Type u_3)
+  (IsNPComplete : Lang → Prop) (Admissible : Machine → Prop) (Solves : Machine → Algorithm → Lang → Prop)
+  (Cost : Machine → Algorithm → ℕ → ℕ → ℕ) : Prop
+physical_witness_projects_to_np_complete_p.{u_1, u_2, u_3} (Machine : Type u_1) (Algorithm : Type u_2) (Lang : Type u_3)
+  (IsNPComplete : Lang → Prop) (Admissible : Machine → Prop) (Solves : Machine → Algorithm → Lang → Prop)
+  (Cost : Machine → Algorithm → ℕ → ℕ → ℕ)
+  (hW : UniversalPhysicalWitness Machine Algorithm Lang IsNPComplete Admissible Solves Cost)
+  (hSim : UniversalPhysicalSimulation Machine Algorithm Lang IsNPComplete Admissible Solves Cost) :
+  ∃ M A, ∀ (L : Lang), IsNPComplete L → InClassP fun x => True
+codex_span_refutation_transfer.{u_1, u_2, u_3} {R : Type u_1} {S : Type u_2} {ι : Type u_3} [CommRing R] [CommRing S]
+  (f : S →+* R) (gens : ι → S) (I : Ideal R) (hgen : ∀ (i : ι), f (gens i) ∈ I)
+  (h_one : 1 ∈ Ideal.span (Set.range gens)) : 1 ∈ I
+concrete_physical_target_projects_to_real_inclassp.{u_1, u_2} (Machine : Type u_1) (Algorithm : Type u_2)
+  (IsNPComplete : (List Bool → Prop) → Prop) (Admissible : Machine → Prop)
+  (Solves : Machine → Algorithm → (List Bool → Prop) → Prop) (Cost : Machine → Algorithm → ℕ → ℕ → ℕ)
+  (hW : ConcreteUniversalPhysicalWitness Machine Algorithm IsNPComplete Admissible Solves Cost)
+  (hSim : ConcreteUniversalSimulation Machine Algorithm IsNPComplete Admissible Solves Cost) :
+  ∃ _M _A, ∀ (L : List Bool → Prop), IsNPComplete L → InClassP L
+toy_packed_iterate_is_exact (T : ℕ) (s : ToyState) : toyBitStep^[T] (toyRep s) = toyRep (toyAbsStep^[T] s)
+punctured_fano_gadget_terminal_projection_iff (t₀ t₁ t₂ : Bool) :
+  (∃ p q r s, pfGadget t₀ t₁ t₂ p q r s) ↔ t₀ = t₁ ∧ t₁ = t₂
+exact_two_odd_vertices_row_sum_contradiction (r : ℕ) (degL degR : Fin r → ℕ) (hL : ∀ (u : Fin r), degL u = 2)
+  (hR_sum : ∑ v, degR v + 2 = 2 * r) (hDouble : ∑ u, degL u = ∑ v, degR v) : False
+exact2in4_variant2_arbitrary_r (r : ℕ) (v₀ v₁ : Fin r) (hne : v₀ ≠ v₁) (e : Fin r × Fin r → Bool)
+  (hL : ∀ (u : Fin r), rowSumL e u = 2) (hR0 : rowSumR e v₀ = 1) (hR1 : rowSumR e v₁ = 1)
+  (hRother : ∀ (v : Fin r), v ≠ v₀ → v ≠ v₁ → rowSumR e v = 2) : False
+row_quadratic_two_is_shift_times_clause (m x₁ x₂ x₃ x₄ : Bool) : rowQuad2 m x₁ x₂ x₃ x₄ = (m && clauseQuad2 x₁ x₂ x₃ x₄)
+punctured_fano_splitter_is_linear (i j : Fin 6) : i ≠ j → (pfClauses i ∩ pfClauses j).card ≤ 1
+three_way_occurrence_partition_at_most_two (d : ℕ) (hd : d ≤ 6) : ∃ a b c, a ≤ 2 ∧ b ≤ 2 ∧ c ≤ 2 ∧ a + b + c = d
+museum_nae_violation_is_two_affine_factors (x₁ x₂ x₃ : Bool) : (!museumNAE x₁ x₂ x₃) = (!(x₁ ^^ x₂) && !(x₂ ^^ x₃))
+museum_observable_factor_theorem.{u_1, u_2} {Inst : Type u_1} {Obs : Type u_2} (ans : Inst → Bool) (φ : Inst → Obs) :
+  (∃ g, ∀ (x : Inst), g (φ x) = ans x) ↔ ∀ (x y : Inst), φ x = φ y → ans x = ans y
+mapped_formula_sat_iff.{u_1, u_2} {α : Type u_1} {β : Type u_2} (collapse : β → α) (source : List (Fin 3 → α))
+  (transformed : List (Fin 3 → β)) (a : α → Bool) (b : β → Bool) (hrel : ∀ (v : β), b v = a (collapse v))
+  (hforward : ∀ c ∈ transformed, collapsedClause collapse c ∈ source)
+  (hback : ∀ c ∈ source, ∃ d ∈ transformed, collapsedClause collapse d = c) :
+  formulaSat transformed b ↔ formulaSat source a
+collapse_substitution_degree_d_transfer_hypothesis.{u_1, u_2, u_3} {α : Type u_1} {β : Type u_2} {ι : Type u_3}
+  (collapse : β → α) (gens : ι → MvPolynomial β ℚ) (I : Ideal (MvPolynomial α ℚ)) (d : ℕ)
+  (h_degree : ∀ (i : ι), (gens i).totalDegree ≤ d) (hgen : ∀ (i : ι), (collapseSubstitution collapse) (gens i) ∈ I)
+  (h_one : 1 ∈ Ideal.span (Set.range gens)) :
+  1 ∈ I ∧ ∀ (i : ι), ((collapseSubstitution collapse) (gens i)).totalDegree ≤ d
+museum_four_regular_matching_deficiency.{u_1} {V : Type u_1} [Fintype V] (deg : V → ℕ) (k : ℕ)
+  (h_four : ∀ (v : V), deg v = 4) (h_handshake : ∑ v, deg v = 3 * k) :
+  Fintype.card V ≤ k ∧ 3 * (k - Fintype.card V) = Fintype.card V
+affine_image_degree_le_one.{u_1, u_2} {α : Type u_1} {β : Type u_2} (collapse : β → α) (offset : β → Bool) (v : β) :
+  (affineImage collapse offset v).totalDegree ≤ 1
+affine_eval_monomial_degree_nonincreasing.{u_1, u_2} {α : Type u_1} {β : Type u_2} (g : β → MvPolynomial α ℚ)
+  (hg : ∀ (v : β), (g v).totalDegree ≤ 1) (s : β →₀ ℕ) (a : ℚ) :
+  (MvPolynomial.eval₂ (algebraMap ℚ (MvPolynomial α ℚ)) g ((MvPolynomial.monomial s) a)).totalDegree ≤
+    s.sum fun x e => e
+punctured_fano_generator_images_vanish_in_boolean_target :
+  have P := fun u v w => 1 + u + v + w + u * v + v * w + u * w;
+  have t0 := targetX;
+  have t1 := targetX;
+  have t2 := targetX;
+  have p := 1 + targetX;
+  have q := targetX;
+  have r := 1 + targetX;
+  have s := 1 + targetX;
+  P t0 p q = 0 ∧ P t0 r s = 0 ∧ P t1 p r = 0 ∧ P t1 q s = 0 ∧ P t2 p s = 0 ∧ P t2 q r = 0
+punctured_fano_polynomial_generator_map_zero (i : Fin 6) : mapF7 (mapPfGens i) = 0
+CodexBridgeBundle.lean:56:0: error: invalid 'import' command, it must be used in the beginning of the file
