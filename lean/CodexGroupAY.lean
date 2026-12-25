@@ -23,6 +23,19 @@ def liftedSourceAY {n k : ℕ} (T : Fin k → Fin 3 → Fin n)
 def allGadgetsAY (n : ℕ) : List (Fin 3 → Fin n × Fin 7) :=
   (List.finRange n).flatMap pfanoClausesAY
 
+theorem groupAY_pfano_gadget_clause_proper
+    {n : ℕ} (v : Fin n) :
+    ∀ cl ∈ pfanoClausesAY v, Function.Injective cl := by
+  intro cl hcl
+  simp [pfanoClausesAY] at hcl
+  rcases hcl with hcl | hcl | hcl | hcl | hcl | hcl
+  · subst cl; intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
+  · subst cl; intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
+  · subst cl; intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
+  · subst cl; intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
+  · subst cl; intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
+  · subst cl; intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
+
 def globalCompiledClausesAY {n k : ℕ} (T : Fin k → Fin 3 → Fin n)
     (occTerm : Fin k → Fin 3 → Fin 3) : List (Fin 3 → Fin n × Fin 7) :=
   liftedSourceAY T occTerm ++ allGadgetsAY n

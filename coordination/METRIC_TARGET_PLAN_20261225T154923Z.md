@@ -133,3 +133,8 @@ no finite easy run is credited toward it.
 
 [MEASURED] Extension d=4 at r=8; score **82.8762% (8,702 / 105)**, terminal estimate **53/47**.
 
+
+## AY gadget properness closure — 2026-12-25T18:57:34Z
+
+[PROVED] Every explicit punctured-Fano gadget clause is proper; score **83.0952% (8,725 / 105)**.
+

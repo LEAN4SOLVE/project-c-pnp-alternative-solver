@@ -109,3 +109,6 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms extension_variables_rewrite_quartic_exhaustive
 #print axioms extension_variables_preserve_weight14_exhaustive
 
+
+#print axioms groupAY_pfano_gadget_clause_proper
+
