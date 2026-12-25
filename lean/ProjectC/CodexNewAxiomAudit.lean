@@ -53,3 +53,6 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms punctured_fano_map_span_le_zero_ideal
 #print axioms punctured_fano_source_one_mem_span_is_impossible
 
+
+#print axioms lifted_formula_sat_iff
+

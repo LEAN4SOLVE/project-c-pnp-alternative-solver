@@ -58,3 +58,8 @@ Formal 95; Reduction 88; Structure 97; Proof 99; Certificate 86; Mechanism 74; I
 Next score-moving target is the full transformed-clause / degree-filtered PC
 carrier. The terminal bottleneck remains the same global completeness premise;
 no finite easy run is credited toward it.
+
+## Formula-lift update — 2026-12-25T17:08:36Z
+
+[PROVED] Generic section-induced transformed-formula construction and semantic equivalence compiled in CodexFormulaMap.lean; score now **76.8381% (8,068 / 105)**. Next bridge: instantiate a global splitter section and connect the degree-filtered PC ideal transfer.
+

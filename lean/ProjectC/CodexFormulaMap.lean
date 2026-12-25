@@ -19,6 +19,13 @@ def formulaSat {α : Type*} (clauses : List (Fin 3 → α)) (a : α → Bool) : 
 def collapsedClause {α β : Type*} (collapse : β → α) (c : Fin 3 → β) : Fin 3 → α :=
   fun i => collapse (c i)
 
+def liftClause {α β : Type*} (lift : α → β) (c : Fin 3 → α) : Fin 3 → β :=
+  fun i => lift (c i)
+
+def liftedFormula {α β : Type*} (lift : α → β) (source : List (Fin 3 → α)) :
+    List (Fin 3 → β) :=
+  source.map (liftClause lift)
+
 theorem mapped_clause_eval
     {α β : Type*} (collapse : β → α)
     (a : α → Bool) (b : β → Bool)
@@ -51,3 +58,26 @@ theorem mapped_formula_sat_iff
       clauseEval b d = clauseEval a (collapsedClause collapse d) :=
         mapped_clause_eval collapse a b hrel d
       _ = true := hval
+
+theorem lifted_formula_sat_iff
+    {α β : Type*}
+    (collapse : β → α) (lift : α → β)
+    (source : List (Fin 3 → α))
+    (a : α → Bool) (b : β → Bool)
+    (hsection : ∀ x : α, collapse (lift x) = x)
+    (hrel : ∀ v : β, b v = a (collapse v)) :
+    formulaSat (liftedFormula lift source) b ↔ formulaSat source a := by
+  apply mapped_formula_sat_iff collapse source (liftedFormula lift source) a b hrel
+  · intro c hc
+    rcases List.mem_map.mp hc with ⟨d, hd, hdc⟩
+    have hcollapse : collapsedClause collapse c = d := by
+      rw [← hdc]
+      funext i
+      exact hsection (d i)
+    rw [hcollapse]
+    exact hd
+  · intro c hc
+    refine ⟨liftClause (α := α) (β := β) lift c, ?_, ?_⟩
+    · exact List.mem_map.mpr ⟨c, hc, rfl⟩
+    · funext i
+      exact hsection (c i)
