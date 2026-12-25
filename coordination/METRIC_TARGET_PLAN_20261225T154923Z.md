@@ -63,3 +63,8 @@ no finite easy run is credited toward it.
 
 [PROVED] Generic section-induced transformed-formula construction and semantic equivalence compiled in CodexFormulaMap.lean; score now **76.8381% (8,068 / 105)**. Next bridge: instantiate a global splitter section and connect the degree-filtered PC ideal transfer.
 
+
+## Ground-truth anchor — 2026-12-25T17:09:39Z
+
+[MEASURED] Independent exhaustive r=4 Variant-2 exact-2-in-4 checker found 0 satisfying assignments among 65,536. Instrument reliability **95→96**; score **76.8667% (8,071 / 105)**.
+

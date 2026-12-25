@@ -1,0 +1,2 @@
+r=4 n=16 clauses=8 assignments=65536 satisfying=0
+ground_truth=UNSAT
