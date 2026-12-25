@@ -29,6 +29,11 @@ do {
     Start-Process pwsh -WindowStyle Hidden -WorkingDirectory $repo -ArgumentList @('-NoProfile','-File',(Join-Path $repo 'tools\wake_existing_codex_window.ps1')) | Out-Null
     Add-Content $log "$now relaunched existing-window loop"
   }
+  $queue = Running 'projectc_work_queue.ps1'
+  if (-not $queue) {
+    Start-Process pwsh -WindowStyle Hidden -WorkingDirectory $repo -ArgumentList @('-NoProfile','-File',(Join-Path $repo 'tools\projectc_work_queue.ps1')) | Out-Null
+    Add-Content $log "$now launched background work queue"
+  }
   $publicCount = $null
   if (Test-Path $publicClone) {
     $publicCount = @(Get-ChildItem -Force $publicClone -ErrorAction SilentlyContinue |
@@ -39,6 +44,7 @@ do {
     checkedUtc = $now
     freshLoopRunning = $fresh
     existingWindowLoopRunning = $window
+    workQueueRunning = $queue
     publicCloneNonGitEntries = $publicCount
     publicPublicationBlocked = $true
     note = 'Watchdog relaunches consultation loops only; it never publishes artifacts.'
