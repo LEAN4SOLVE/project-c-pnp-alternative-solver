@@ -40,7 +40,7 @@ theorem museum_nae_spin_square_mod_eight
   cases b₁ <;> cases b₂ <;> cases b₃ <;> decide
 
 theorem museum_observable_factor_theorem
-    {Inst Obs : Type*} [DecidableEq Obs]
+    {Inst Obs : Type*}
     (ans : Inst → Bool) (φ : Inst → Obs) :
     (∃ g : Obs → Bool, ∀ x : Inst, g (φ x) = ans x) ↔
     (∀ x y : Inst, φ x = φ y → ans x = ans y) := by
@@ -53,5 +53,7 @@ theorem museum_observable_factor_theorem
     intro x
     have hx : ∃ y : Inst, φ y = φ x := ⟨x, rfl⟩
     dsimp
-    rw [dif_pos hx]
-    exact hfiber (Classical.choose hx) x (Classical.choose_spec hx)
+    by_cases h : ∃ y : Inst, φ y = φ x
+    · simp only [h, ↓reduceDIte]
+      exact hfiber (Classical.choose h) x (Classical.choose_spec h)
+    · exact False.elim (h hx)
