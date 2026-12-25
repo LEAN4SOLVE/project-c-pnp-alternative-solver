@@ -30,6 +30,7 @@ import ProjectC.CodexPhysicalComposition
 import ProjectC.CodexGlobalGadgetImage
 import ProjectC.CodexWiedemannCounterexample
 import ProjectC.CodexDeciderEncoding
+import ProjectC.CodexVerifiedCertificate
 import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
@@ -162,3 +163,4 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms nae_clause_check_iff_not_all_equal
 #print axioms nae_formula_check_iff_all_clauses
 #print axioms nae_clause_check_complement_invariant
+#print axioms verified_dual_certificate_sound_zmod2
