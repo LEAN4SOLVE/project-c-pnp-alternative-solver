@@ -6,6 +6,7 @@ import ProjectC.CodexExact2in4Concrete
 import ProjectC.CodexRowInvariant
 import ProjectC.CodexMuseumYZAA
 import ProjectC.CodexSplitterStructure
+import ProjectC.CodexFormulaMap
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
 #print axioms punctured_fano_gadget_forces_equal_terminals
@@ -26,3 +27,5 @@ import ProjectC.CodexSplitterStructure
 #print axioms punctured_fano_splitter_is_linear
 #print axioms three_way_occurrence_partition_at_most_two
 #print axioms split_terminal_degree_le_four
+#print axioms mapped_clause_eval
+#print axioms mapped_formula_sat_iff

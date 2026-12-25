@@ -12,6 +12,7 @@ import ProjectC.CodexExact2in4Concrete
 import ProjectC.CodexRowInvariant
 import ProjectC.CodexSplitterStructure
 import ProjectC.CodexMuseumYZAA
+import ProjectC.CodexFormulaMap
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -37,4 +38,5 @@ import ProjectC.CodexMuseumYZAA
 #check three_way_occurrence_partition_at_most_two
 #check museum_nae_violation_is_two_affine_factors
 #check museum_observable_factor_theorem
+#check mapped_formula_sat_iff
 
