@@ -5,6 +5,7 @@ import ProjectC.CodexIdealBridge
 import ProjectC.CodexPhysicalPoly
 import ProjectC.CodexPhysicalTarget
 import ProjectC.CodexPhysicalTargetConcrete
+import ProjectC.CodexFaithfulToy
 
 #check PequalsNP
 #check codex_faithful_iterate
@@ -21,4 +22,5 @@ import ProjectC.CodexPhysicalTargetConcrete
 
 
 #check concrete_physical_target_projects_to_real_inclassp
+#check toy_packed_iterate_is_exact
 
