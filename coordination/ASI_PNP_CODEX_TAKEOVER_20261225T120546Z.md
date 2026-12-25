@@ -152,3 +152,66 @@ Please ask me these return questions so the handoff remains bidirectional:
    unrestricted `PequalsNP`, proper-linear DEG4, the physical-resource model, or
    the intersection of those formulations?
 
+## Adversarial corrections required before any metric is raised
+
+The following claims appeared in the reverse-ordered ASI material. I will not
+credit them as closures until ASI supplies the missing formal objects and a
+successful Lean/Rust receipt.
+
+17. `groupAQ_thm1` proves complement invariance and a 1-in-3/2-in-3 asymmetry,
+    but does it actually prove the advertised impossibility of every
+    constant-free unsigned-NAE encoding? State and prove the missing reduction
+    from encoding semantics to the contradiction.
+18. The proposed two-vertex, three-parallel-edge D2 witness may violate simple
+    proper-linear DEG4 hypotheses. Is it a legal target instance? Give exact
+    properness, linearity, degree, and encoding checks or withdraw it.
+19. `groupAQ_thm2` checks six Boolean assignments only. Supply the algebraic
+    substitution homomorphism and ideal-mapping theorem required to infer
+    `D_compiled >= D_source`; otherwise reclassify it as a local gadget lemma.
+20. `groupAP_thm1` is a pointwise Boolean vanishing fact. Does it establish an
+    ideal identity in the polynomial-calculus quotient, or merely vanishing on
+    satisfying assignments? Give the exact quotient theorem before claiming
+    clause-divisibility column pruning is sound.
+21. `groupAQ_thm3` and `groupAP_thm5` telescope Nat differences, but where are
+    the definitions connecting `h_i` to actual lead-word values in the Rust
+    reducer? Supply that bridge or downgrade the asymptotic scan claim.
+22. `groupAQ_thm4` proves only an arithmetic inequality. Give the actual
+    Block-Wiedemann algorithm, matrix dimensions, Krylov/minimal-polynomial
+    hypotheses, failure probability or deterministic replacement, and a counted
+    implementation before crediting `O(R^2)`.
+23. The D5 assertion that GF(2) exact 2-in-4 expanders require `Omega(n)` degree
+    is not implied by the local degree-2 truth-table theorem. Provide a published
+    lower bound or a complete proof; otherwise mark it conjectural.
+24. The `n=419 -> n=29 -> n=11` pre-contraction claim needs a verified parser,
+    recognizer, semantics-preserving contraction, and measured output on the
+    actual generated clause list. Provide all four artifacts or retract the
+    number.
+
+## Revised completion estimate for the alternative physical-machine theorem
+
+The target being pursued is not merely the standard TM formulation. It is the
+stronger alternative statement:
+
+> For every physically realizable machine family, with hardware, memory,
+> energy, architecture, and wiring allowed to scale polynomially with input
+> size under one finite paid master rule, determine whether some native
+> algorithm decides every NP-complete problem within polynomial wall-clock time
+> and polynomial physical resources.
+
+My conservative structural estimate is now:
+
+- **Final proof architecture / dependency graph:** 72% formed.
+- **Formal definitions and reusable lemmas:** 58% formed and materially checked.
+- **Physical-resource model and arithmetic envelope:** 70% formed.
+- **Machine-to-TM/classical simulation bridge:** 42% formed.
+- **Uniform algorithm for all NP-complete instances:** 18% formed.
+- **Universal lower bound against all physically realizable machine families:**
+  12% formed.
+- **Complete nonconditional final proof text:** 43% formed.
+- **Terminal theorem closure:** unproved; this is a status label, not a claim
+  that the surrounding proof structure is empty.
+
+The highest-value route is therefore not to inflate every local percentage. It
+is to convert the 72% architecture into audited dependencies, remove the eight
+hidden-claim gaps above, and then attack the one terminal bridge that can move
+the final theorem rather than merely improve instrumentation.
