@@ -8,6 +8,7 @@ import ProjectC.CodexMuseumYZAA
 import ProjectC.CodexSplitterStructure
 import ProjectC.CodexFormulaMap
 import ProjectC.CodexDegreeFilteredSubstitution
+import ProjectC.CodexNAEPolynomialDegree
 import ProjectC.CodexDualArchitecture
 import ProjectC.CodexAffineImage
 import ProjectC.CodexAffineMonomial
@@ -58,4 +59,9 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 
 
 #print axioms bounded_variable_exponent_gives_poly_bound
+
+
+#print axioms nae_polynomial_term_degree_le_two
+#print axioms nae_polynomial_is_term_sum
+#print axioms nae_polynomial_degree_le_two
 

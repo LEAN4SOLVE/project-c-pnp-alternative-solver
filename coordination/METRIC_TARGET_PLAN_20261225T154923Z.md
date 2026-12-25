@@ -73,3 +73,8 @@ no finite easy run is credited toward it.
 
 [PROVED] Uniformly bounded varying exponents imply one finite polynomial exponent. Exponent gap **56→58**, NVD **84→85**, total **76.9810% (8,083 / 105)**.
 
+
+## NAE generator-degree update — 2026-12-25T17:19:53Z
+
+[PROVED] Every explicit unsigned NAE-3 generator has total degree ≤2 in ZMod 2; score **77.2762% (8,114 / 105)**. Global PC completeness remains open.
+

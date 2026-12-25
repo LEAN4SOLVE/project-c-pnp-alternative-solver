@@ -1,0 +1,22 @@
+CodexNAEPolynomialDegree.lean:31:77: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 3
+where
+ a := ↑(X (c 0) * X (c 1)).totalDegree
+CodexNAEPolynomialDegree.lean:31:77: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 3
+where
+ a := ↑(X (c 1) * X (c 2)).totalDegree
+CodexNAEPolynomialDegree.lean:31:77: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 3
+where
+ a := ↑(X (c 0) * X (c 2)).totalDegree
+CodexNAEPolynomialDegree.lean:31:43: warning: This simp argument is unused:
+  MvPolynomial.totalDegree_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [naePolynomialTerm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

@@ -14,6 +14,7 @@ import ProjectC.CodexSplitterStructure
 import ProjectC.CodexMuseumYZAA
 import ProjectC.CodexFormulaMap
 import ProjectC.CodexDegreeFilteredSubstitution
+import ProjectC.CodexNAEPolynomialDegree
 import ProjectC.CodexDualArchitecture
 import ProjectC.CodexAffineImage
 import ProjectC.CodexAffineMonomial
@@ -52,4 +53,5 @@ import ProjectC.CodexPuncturedFanoMap
 #check affine_eval_monomial_degree_nonincreasing
 #check punctured_fano_generator_images_vanish_in_boolean_target
 #check punctured_fano_polynomial_generator_map_zero
+
 
