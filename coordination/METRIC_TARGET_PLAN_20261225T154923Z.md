@@ -2,16 +2,16 @@
 
 UTC-first timestamp: 2026-12-25T15:49:23Z (10:49:23 AM EST)
 
-Current normalized v11-compatible score: **75.54%** (`7,932 / 105`). Each
+Current normalized v11-compatible score: **76.19%** (`8,000 / 105`). Each
 line has one concrete next target. A target moves only on a receipt, not on
 optimism.
 
 | Axis | Current | Next score-moving artifact | Status now |
 |---|---:|---|---|
 | Formal foundation | 94 | Rooted package audit of every new bridge plus canonical source manifest | Build/audit complete for new modules |
-| Reduction | 85 | Global occurrence-split assignment map and equisatisfiability theorem | Collapse-map semantics + affine image carrier proved |
-| Target-class structure | 95 | Full proper/linear/connected strict-DEG4 split theorem | Formula carrier + deficiency + affine degree proved |
-| Proof-system power | 95 | Degree-filtered polynomial substitution transfer | Collapse substitution + affine image degree proved |
+| Reduction | 87 | Global occurrence-split assignment map and equisatisfiability theorem | Collapse-map semantics + affine generator images proved |
+| Target-class structure | 97 | Full proper/linear/connected strict-DEG4 split theorem | Formula carrier + deficiency + affine generator proof |
+| Proof-system power | 98 | Degree-filtered polynomial substitution transfer | Collapse, affine monomial degree, and image containment proved |
 | Certificate discovery | 86 | Independent non-local family with a necessary degree certificate | Current candidates are low-degree |
 | Mechanism closure | 74 | Operational dynamic-PC transition invariant | Local syzygies proved |
 | Inventory exhaustiveness | 70 | Source-level reconciliation of late Groups/sections | Six Desktop artifacts synthesized |
@@ -22,7 +22,7 @@ optimism.
 | Structured-hardness coverage | 15 | Expansion-linked family with a proved degree lower bound | Open |
 | Exponent gap | 56 | Counted implementation of sparse/Wiedemann route | Conditional arithmetic only |
 | Information-state efficiency | 80 | State-transition ledger for every reducer operation | Receipts strong; complete semantics open |
-| Non-vacuity density | 79 | Replace every remaining identity-wrapper claim by object-level theorem | Affine carrier is object-level |
+| Non-vacuity density | 81 | Replace every remaining identity-wrapper claim by object-level theorem | Generator-image carrier is object-level |
 
 ## Per-axis discipline
 

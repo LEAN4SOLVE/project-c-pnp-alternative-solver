@@ -167,3 +167,22 @@ The affine image theorem now proves every punctured-Fano variable image
 score is now **75.54%** (`7,932 / 105`): reduction 85, target structure 95,
 proof-system power 95, and non-vacuity 79. The full polynomial monomial degree
 bound and six-generator ideal containment remain the exact next proof objects.
+
+## Generator-image closure and terminal-probability calibration
+
+UTC-first timestamp: 2026-12-25T16:45:24Z (11:45:24 AM EST)
+
+The six punctured-Fano affine generator images now vanish in a concrete
+characteristic-two Boolean function ring, giving the first explicit
+generator-image containment carrier. The conservative normalized score is now
+**76.19%** (`8,000 / 105`): reduction 87, target structure 97, proof-system
+power 98, and non-vacuity 81.
+
+The Desktop museum artifacts reported much higher terminal credences for
+P≠NP (for example 96.5%). Their internal reason is that they aggregate the
+order-2/order-3 pattern, excess conservation, KW architecture, and physical
+rate laws as if those conditional bridges already supplied a universal lower
+bound. My calibrated estimate remains **P=NP 42% / P≠NP 58%** because the
+Boolean-idempotence seam, affine quotient assembly, complete reducer semantics,
+and a necessary hard-family theorem remain open. The new receipts improve the
+formal bridge, not the likelihood of either terminal answer.
