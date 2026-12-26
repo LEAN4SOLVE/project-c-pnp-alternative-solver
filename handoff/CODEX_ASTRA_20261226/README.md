@@ -22,7 +22,7 @@ Entry file:
 
 handoff/CODEX_ASTRA_20261226/README.md
 
-Current source branch commit at handoff generation: 53393dc7a43e88a4ee2321539309e7cab0664277
+Current handoff branch commit: 7e218a0 (the manifest correction commit; fetch the branch tip)
 
 Inherited base commit: 8fc1060e0e09b5af8a3c0ed60cf29a9b21627361
 
