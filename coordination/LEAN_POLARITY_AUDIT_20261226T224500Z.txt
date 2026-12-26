@@ -1,0 +1,14 @@
+UTC-first timestamp: 2026-12-26T22:28:38Z
+Command: lake build ProjectC.CodexNewAxiomAudit
+
+Build completed successfully (18333 jobs).
+EXIT_CODE=0
+
+New audited declarations:
+- nae_clause_complement_closed
+- weight14_not_complement_closed
+- weight_exactly_two_complement_closed
+- not_closed_relation_is_not_a_closed_projection
+
+Reported dependencies: propext, Classical.choice, Quot.sound only where used.
+No sorryAx and no custom axioms reported.
