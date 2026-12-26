@@ -1,5 +1,5 @@
 {
-  "mode": "manual-dedup-reset",
-  "pass": 0,
-  "lastInjectedUtc": "2026-12-25T20:37:56.4985355Z"
+  "lastInjectedUtc": "2026-12-26T06:50:26.5100818Z",
+  "pass": 1158,
+  "mode": "existing-window"
 }

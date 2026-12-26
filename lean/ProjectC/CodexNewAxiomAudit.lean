@@ -23,6 +23,7 @@ import ProjectC.CodexMuseumAHAudit
 import ProjectC.CodexExtensionSemantics
 import ProjectC.CodexExtensionBridge
 import ProjectC.CodexMIQBridge
+import ProjectC.CodexBooleanMacaulayTransfer
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -165,3 +166,5 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms nae_formula_check_iff_all_clauses
 #print axioms nae_clause_check_complement_invariant
 #print axioms verified_dual_certificate_sound_zmod2
+#print axioms map_macaulay_witness_ring_degree_nonincrease
+#print axioms globalPhiBA_macaulay_witness_ring_transfer

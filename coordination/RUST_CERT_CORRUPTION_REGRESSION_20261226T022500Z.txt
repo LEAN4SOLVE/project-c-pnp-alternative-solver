@@ -1,0 +1,8 @@
+UTC-first timestamp: 2026-12-26T06:56:25Z
+Command: rustc -O rust/bw_solver_fano_n14.rs; ./bw_solver_fano_n14_test.exe
+
+=== real Macaulay Wiedemann drivers ===
+Fano: n=7 clauses=7 degree=5 rows=448 cols=120 nnz=1078 base_solved=false retry_verified=false retry_count=0 direct_refutes=true direct_pivots=109 certificate_verified=true one_bit_corruption_rejected=true certificate_row=Some(384) elapsed_ms=54
+AG2_3: n=9 clauses=12 degree=5 rows=1560 cols=382 nnz=4336 base_solved=false retry_verified=false retry_count=0 direct_refutes=false direct_pivots=364 certificate_verified=false one_bit_corruption_rejected=false certificate_row=None elapsed_ms=1452
+
+Status: Fano corruption regression PASS. AG(2,3) is explicitly a no-certificate/non-refutation measurement, not a failed assertion.

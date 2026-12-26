@@ -7,3 +7,6 @@ coordination/WORK_WATCHDOG_HEARTBEAT.json
 .work-bin/
 coordination/WORK_QUEUE_STATE.json
 coordination/WORK_QUEUE_*.txt
+
+rust/*.exe
+
