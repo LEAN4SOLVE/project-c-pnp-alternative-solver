@@ -1,6 +1,6 @@
 # Project C Master Active Plan
 
-UTC-first timestamp: 2026-12-25T21:14:05Z
+UTC-first timestamp: 2026-12-26T06:55:20Z
 
 This is the live master plan. It is updated after each substantive proof,
 measurement, audit, consultation, or publication change. It preserves the
@@ -25,7 +25,7 @@ into an unconditional P=NP claim.
 
 ## Closed or substantially closed in the current state
 
-- Rooted ProjectC audit through 18,329 jobs with standard-axiom reporting.
+- Rooted ProjectC audit through 18,331 jobs with standard-axiom reporting.
 - Rooted all-six Punctured-Fano gadget-image audit now succeeds in
   `ProjectC.CodexNewAxiomAudit`; `globalPhiBA_punctured_fano_all_six_vanish_under_idempotence`
   is included and reports only `propext`, `Classical.choice`, and `Quot.sound`.
@@ -41,6 +41,11 @@ into an unconditional P=NP claim.
   composition carriers.
 - Verified dual-certificate soundness over finite ZMod 2 matrices.
 - Scalar Wiedemann 2x3 failure counterexample in Lean.
+- Coefficient-ring-independent bounded Macaulay witness transfer in
+  `CodexBooleanMacaulayTransfer.lean`, rooted and axiom-audited.
+- Fano direct-certificate regression: valid certificate passes and a
+  one-bit-corrupted certificate is rejected; AG(2,3) no-certificate behavior
+  is reported as non-refutation rather than misclassified as UNSAT.
 - DECIDER checker semantics and 16-instance exhaustive oracle regression.
 - Row-guarded independent Mechanism-15 runs; GF(3) charge checks; strict-DEG4
   R42/Claude46 empirical split measurements.
@@ -53,19 +58,18 @@ into an unconditional P=NP claim.
 
 ## Immediate active work
 
-1. Formalize the exact GF(2) Boolean-quotient degree-filtered transfer for the
-   complete source-plus-six-gadget generator list.
-2. Add the Rust regression required by the scalar-Wiedemann diagnosis:
-   original residual passes, one-bit-corrupted certificate rejects.
-3. Build a faithful rectangular solver path beside scalar Wiedemann; preserve
+1. Instantiate the generic Boolean-quotient degree-filtered transfer on the
+   complete concrete source-plus-six-gadget generator list, including the
+   per-variable idempotence hypotheses.
+2. Build a faithful rectangular solver path beside scalar Wiedemann; preserve
    direct sparse elimination as correctness fallback.
-4. Compile the smallest weight-14 source into exact strict-DEG4 NAE and run
+3. Compile the smallest weight-14 source into exact strict-DEG4 NAE and run
    row-guarded GF(2), GF(3), and extension probes on the image.
-5. Prove source-plus-gadget pairwise linearity, connectedness, and degree-four
+4. Prove source-plus-gadget pairwise linearity, connectedness, and degree-four
    bounds under explicit source hypotheses.
-6. Instantiate M_IQ state representation, transition cost, and behavioral
+5. Instantiate M_IQ state representation, transition cost, and behavioral
    quotient completeness; then instantiate the physical replay theorem.
-7. Run devil's-advocate tests and update the probability/metric ledger only
+6. Run devil's-advocate tests and update the probability/metric ledger only
    from receipts.
 
 ## Communication bridge state
