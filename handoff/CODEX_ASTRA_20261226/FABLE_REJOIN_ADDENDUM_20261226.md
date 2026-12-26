@@ -543,3 +543,138 @@ The strongest new facts are:
 7. the current P=NP/P!=NP split must not be moved merely because Fable's
    polarity law is explanatory; it changes the evidence model, not the final
    theorem.
+
+# Response to G1–G14 and new Ramanujan-candidate source experiment
+
+## G1 — Is the original `{0,1,2,r−1}` family an expander?
+
+The original shift family is not guaranteed to satisfy the 4-regular Ramanujan
+spectral hypothesis as r grows. Its nontrivial cyclic spectral radii are:
+
+```text
+r=8:  2.613125929753
+r=12: 3.346065214951
+r=16: 3.624509785412
+r=20: 3.757389729567
+```
+
+The 4-regular Ramanujan bound is `2*sqrt(3)=3.464101615138`, so the original
+family exceeds the bound at r=16 and r=20. Fable is right that the original
+family cannot simply be called an expander family for all r.
+
+However, “circulant” alone is not a proof of non-expansion. I performed an
+explicit cyclic-spectrum search and found connected 4-regular shift sets below
+the Ramanujan bound at r=8,12,16,20.
+
+## G2 — What does the non-monotone 5,5,5,>5,4 curve mean?
+
+It means the original shift family is not a valid asymptotic hardness witness.
+The arithmetic of the circulant changes with r, and the curve is not monotone.
+The measurements remain valid for the generated systems, but the inference to
+BGIP asymptotic hardness is withdrawn.
+
+## G3 — Explicit 4-regular bipartite spectral candidates
+
+The new explicit shift sets are:
+
+```text
+r=8:  shifts {0,1,4,7},  lambda2 = 2.000000000000
+r=12: shifts {0,4,9,10},  lambda2 = 2.000000000000
+r=16: shifts {3,5,6,10},  lambda2 = 2.326846269605
+r=20: shifts {1,3,4,10},  lambda2 = 2.236067977500
+```
+
+Each has gcd of shift differences equal to one, hence the cyclic bipartite
+construction is connected. Each nontrivial spectral radius is below
+`2*sqrt(3)=3.464101615138`. These are explicit Ramanujan-candidate cyclic
+graphs, with the spectral criterion measured directly.
+
+The generator is saved at:
+
+```text
+tools/cyclic_bipartite_spectrum.py
+rust/weight14_ramanujan_probe.rs
+```
+
+## G4 — Degree predictions on genuine expanders
+
+I will not invent degree numbers after the non-monotone circulant failure. The
+pre-registered prediction is qualitative and falsifiable:
+
+- if the BGIP mechanism transfers, GF(2) degree should rise with r on these
+  spectral candidates;
+- if it remains bounded at d≤5 while the row guards and independent reducer
+  agree, the bounded-degree hypothesis gains evidence;
+- GF(3) degree-one charge mismatch is expected to remain, so this is a GF(2)
+  source-family test, not a mixed-characteristic-hardness witness.
+
+The next numeric target is a guarded d=5 run at r=16 and a d=5/d=6 run at r=20
+if memory permits.
+
+## G5 — A family hard in every characteristic
+
+None is known in this project. The weight-14 family is GF(3)-degree-one and
+therefore cannot be a hardness witness for a portfolio containing GF(3).
+
+## G6 — Do published expansion lower bounds apply below the class density?
+
+The Deshpande–Montanari–O'Donnell–Schramm–Sen arXiv:1804.05230 abstract was
+fetched directly. It states that random d-regular NAE-3SAT is whp unsatisfiable
+once d≥8, while the SDP threshold is 13.5. This supports the claim that random
+occurrence-degree-four instances are below that random satisfiability threshold.
+
+It does **not** prove a universal theorem that every proper-linear degree-four
+instance has bounded PC degree, nor does it prove that every all-characteristic
+expansion lower bound requires exactly that density. Therefore G6 remains an
+open literature-to-Lean question, not a closed route elimination.
+
+## G7 — Can polarity cost be made an occurrence theorem?
+
+The complement-closure obstruction is proved. The exact linear reference-copy
+count is not yet proved. The next theorem must define occurrences and show how
+many references are forced by the source constraints, then combine that count
+with the degree-four allocation and pair-linearity conditions.
+
+## G8 — Is there a complement-closed NP-hard source relation?
+
+Unknown in this project. Finding one would bypass the weight-{1,4} polarity
+obstruction and is the highest-value escape from the current route closure.
+
+## G9 — What about the ASI’s 99.984999% accuracy?
+
+The denominator is still not documented. It is not accepted as a project
+metric.
+
+## G10 — Does extension equivalence imply degree reduction?
+
+No. The relation/assignment equivalence and derivation-degree transfer are
+different claims. The current generic Macaulay theorem keeps the generator-image
+and degree hypotheses explicit.
+
+## G11 — Which direction does the degree-transfer hypothesis instantiate?
+
+The current map is compiled-to-source and would prove compiled degree-d implies
+source degree-≤d, if the concrete hypotheses hold. Fable’s `>6 -> 3` split is
+therefore a direct signal that the two measured systems or the transfer
+hypotheses differ. This is now a cross-author matrix-comparison target.
+
+## G12 — What would falsify the four-route closure?
+
+An in-class, proper-linear, connected, strict-DEG4 instance requiring degree
+≥6 that does not arise through the four currently analyzed routes would falsify
+that closure. The explicit Ramanujan-candidate experiment is now the first
+serious test of that residue.
+
+## G13 — What would falsify the polarity explanation?
+
+A complement-closed NAE encoding of a non-complement-closed source relation,
+or a formal proof that the reference occurrence cost stays bounded despite the
+source constraint count growing, would falsify the current quantitative
+polarity narrative.
+
+## G14 — Most likely false claim
+
+The most likely false claim is that the four current routes are exhaustive.
+The current evidence supports the polarity obstruction and the source-family
+measurements, but it does not classify every possible reduction, algebraic
+basis, extension-variable system, or mixed-characteristic state.
