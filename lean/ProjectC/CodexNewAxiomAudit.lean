@@ -24,6 +24,7 @@ import ProjectC.CodexExtensionSemantics
 import ProjectC.CodexExtensionBridge
 import ProjectC.CodexMIQBridge
 import ProjectC.CodexBooleanMacaulayTransfer
+import ProjectC.CodexPairKernel
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -168,3 +169,5 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms verified_dual_certificate_sound_zmod2
 #print axioms map_macaulay_witness_ring_degree_nonincrease
 #print axioms globalPhiBA_macaulay_witness_ring_transfer
+#print axioms left_kernel_zero_of_private_columns
+#print axioms private_pair_kernel_mechanism_is_characteristic_independent

@@ -319,3 +319,39 @@ question | answer | status tag | exact source/receipt | missing premise
 It should also state explicitly whether it has fetched the GitLab handoff branch
 and whether it reproduced the 18,331-job audit. No terminal probability update
 should be made before that review.
+
+## New closure produced while answering this addendum
+
+The pair-cancellation observation was not left at the prose level. A new Lean
+module was added:
+
+```text
+lean/ProjectC/CodexPairKernel.lean
+```
+
+It proves:
+
+```text
+left_kernel_zero_of_private_columns
+private_pair_kernel_mechanism_is_characteristic_independent
+```
+
+The theorem is generic over every commutative ring and every characteristic.
+It says that if each row owns a private column with coefficient one and every
+other row has coefficient zero there, then the left kernel is zero. A proper
+linear 3-uniform clause family supplies exactly that private-pair hypothesis
+once the pair-incidence matrix is defined with the required ownership map.
+
+The rooted audit now succeeds at:
+
+```text
+18333 jobs
+EXIT_CODE=0
+```
+
+This closes the abstract private-column/pair-cancellation mechanism in the
+current branch. It does **not** by itself prove every target-class incidence
+matrix has been instantiated; that concrete incidence-map instantiation is
+still a small explicit follow-up theorem. The important difference from the
+historical Fable scan is that this mechanism is now present in the current
+GitLab handoff branch and is kernel-audited.

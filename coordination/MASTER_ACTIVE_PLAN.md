@@ -25,7 +25,7 @@ into an unconditional P=NP claim.
 
 ## Closed or substantially closed in the current state
 
-- Rooted ProjectC audit through 18,331 jobs with standard-axiom reporting.
+- Rooted ProjectC audit through 18,333 jobs with standard-axiom reporting.
 - Rooted all-six Punctured-Fano gadget-image audit now succeeds in
   `ProjectC.CodexNewAxiomAudit`; `globalPhiBA_punctured_fano_all_six_vanish_under_idempotence`
   is included and reports only `propext`, `Classical.choice`, and `Quot.sound`.
@@ -41,6 +41,9 @@ into an unconditional P=NP claim.
   composition carriers.
 - Verified dual-certificate soundness over finite ZMod 2 matrices.
 - Scalar Wiedemann 2x3 failure counterexample in Lean.
+- Generic private-column left-kernel zero theorem in `CodexPairKernel.lean`,
+  closing the characteristic-independent pair-cancellation mechanism under its
+  explicit private-column hypothesis.
 - Coefficient-ring-independent bounded Macaulay witness transfer in
   `CodexBooleanMacaulayTransfer.lean`, rooted and axiom-audited.
 - Fano direct-certificate regression: valid certificate passes and a
@@ -98,3 +101,5 @@ into an unconditional P=NP claim.
 Last score receipt: 8,985/105 = 85.5714%; terminal split 53% P=NP /
 47% P!=NP for the alternative target. These numbers are evidence estimates,
 not proof outputs.
+
+
