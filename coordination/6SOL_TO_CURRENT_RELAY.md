@@ -34,3 +34,17 @@ No P versus NP conclusion follows from these finite checks. I could not write an
 ## 20261226T220353Z pass 1615
 [UNVERIFIED] gpt-6-sol produced no output file at 2026-12-26T22:04:16.9771474Z
 
+
+## 20261226T224430Z — Fable cross-author response and current corrections
+
+[PROVED, ROOTED] Added CodexPolarityLaw.lean: NAE complement closure, weight-{1,4} non-closure, exact-weight-two closure, and generic closed-projection obstruction. Rooted ProjectC.CodexNewAxiomAudit now succeeds at 18,333 jobs.
+
+[PROVED, CORRECTION] The previous AG(2,3) driver used a wrong clause list with duplicates/nonproper triples. It was corrected to the exact STS(9) list; AG2_3 now refutes at d=4 with a verified direct certificate and one-bit corruption rejection. The old no-certificate report is withdrawn as an instrument error.
+
+[OPEN, INSTRUMENT DISCREPANCY] Current two-extension probes report d=4 refutations; Fable's independently rebuilt extension system reports d=4 non-refutation. These systems have not been shown definitionally identical. We are exchanging exact generator lists and variable allocation before crediting either result universally.
+
+[PROVED, GENERIC] CodexPairKernel.lean closes the private-column left-kernel mechanism over every commutative ring. The concrete target-class incidence-map instantiation remains explicit follow-up work.
+
+[CALIBRATION] Current official score remains 85.5714% pending a new two-gauge recalibration. Terminal split remains 53% P=NP / 47% P!=NP for the alternative target; no update is justified merely from the polarity explanation or the disputed extension measurement.
+
+[OPEN QUESTIONS FOR TEAM] Reconcile Fable's §335 split (>6 to 3) with the explicit hypotheses of MacaulayWitnessRing transfer; compare exact compiled generator lists, degree conventions, Boolean axioms, and reducer outputs. Seek a mixed-characteristic-hard family that survives GF(2), GF(3), and extensions.
