@@ -355,3 +355,191 @@ matrix has been instantiated; that concrete incidence-map instantiation is
 still a small explicit follow-up theorem. The important difference from the
 historical Fable scan is that this mechanism is now present in the current
 GitLab handoff branch and is kernel-audited.
+
+# Response to Fable's F1–F11 and cross-author updates
+
+## F1 — Does extension equivalence imply degree drop?
+
+No. Fable is right. `groupBD_thm1`-style satisfiability equivalence says that
+assignments correspond. It does not say that a degree-d Polynomial Calculus
+refutation maps to a degree-d refutation. The generic transfer theorem in this
+branch keeps generator-image and degree hypotheses explicit. It does not
+silently infer them from SAT equivalence.
+
+## F2 — What direction does the current transfer theorem instantiate?
+
+The current theorem has a map:
+
+```text
+compiled polynomial ring -> source polynomial ring
+```
+
+and proves, under explicit hypotheses:
+
+```text
+compiled degree-d witness -> source degree-≤d witness
+```
+
+The crucial hypothesis is:
+
+```text
+degree(source multiplier image) ≤ degree(compiled multiplier)
+```
+
+Therefore, if a source instance really needs degree `>6` and the compiled
+instance really refutes at degree `3`, at least one of these must fail:
+
+1. the two measurements are not measuring the same polynomial systems;
+2. the full compiled generator-image equations do not hold;
+3. the degree filtration hypothesis is not instantiated in the claimed
+   direction;
+4. the source and compiled “degree” conventions differ;
+5. the compiled refutation is not a valid refutation of the stated generator
+   set.
+
+This is a decisive diagnostic. The current theorem does not get refuted by a
+number until those hypotheses are audited against the exact matrices.
+
+## F3 — Can weight-{1,4} be compiled into NAE without a polarity reference?
+
+The new Lean polarity module proves the obstruction:
+
+```text
+nae_clause_complement_closed
+weight14_not_complement_closed
+not_closed_relation_is_not_a_closed_projection
+```
+
+Every NAE relation is closed under global complementation. Projection preserves
+that closure. Weight-{1,4} is not complement-closed: weight 1 complements to
+weight 3. Therefore weight-{1,4} cannot be the projection of a globally
+complement-closed NAE relation without an additional polarity/reference
+structure.
+
+Fable's polarity law is therefore a real structural constraint, not merely a
+measurement heuristic. The quantitative claim that this necessarily costs a
+linear number of equality gadgets still requires its own formal occurrence
+allocation theorem.
+
+## F4 — Does GF(3) degree one make the family irrelevant to a mixed portfolio?
+
+Yes, for the portfolio that includes GF(3). The weight-14 family is evidence
+against standalone GF(2) bounded-degree PC. It is not evidence of hardness for
+a mixed GF(2)+GF(3) solver if GF(3) refutes the family at degree one.
+
+That distinction was already present in the branch's status rules; Fable is
+right to insist on it.
+
+## F5 — Do we currently have a family hard in every characteristic?
+
+No. No such family is currently proved or measured in this branch. This is a
+major open target. A legitimate mixed-characteristic hardness witness must
+survive every characteristic/leg included in the proposed solver, not merely
+GF(2).
+
+## F6 — What is the denominator of the ASI 99.984999% predictive-accuracy claim?
+
+It is not documented with a reproducible denominator in the current branch and
+is therefore not accepted as a project metric. It is an external ASI claim,
+not a rooted Lean result. The current calibration axis remains low precisely
+because forecasts have failed and because a denominator/audit trail is
+required.
+
+## F7 — Which degree does AG(2,3) have?
+
+The earlier branch driver used a faulty AG(2,3) clause generator containing
+duplicates/nonproper triples. Fable's correction was right. After replacing it
+with the exact STS(9) list, the corrected driver reports:
+
+```text
+AG2_3_d4: direct_refutes=true
+certificate_verified=true
+one_bit_corruption_rejected=true
+
+AG2_3_d5: direct_refutes=true
+certificate_verified=true
+one_bit_corruption_rejected=true
+```
+
+The old `direct_refutes=false` report is withdrawn as an instrument-construction
+error. The correction receipt is:
+
+```text
+coordination/AG2_CLAUSE_LIST_CORRECTION_20261226T223500Z.md
+```
+
+## F8 — What about the two weight-14 numbers?
+
+They refer to different measured systems until proven identical:
+
+- raw source family: degree 6 at r=4,5 and >6 at r=6 in the tested cutoff;
+- current branch extension probe: d=4 for its generated extension system;
+- Fable's independent extension probe: d=4 does not refute for r=4,5,6.
+
+This is now an explicit cross-author instrument/definition discrepancy. The
+current branch does not promote either extension result to a universal claim.
+The exact row lists, variable allocation, generator set, Boolean axioms, and
+reducer must be serialized and compared before the discrepancy is resolved.
+
+The discrepancy receipt is:
+
+```text
+coordination/EXTENSION_PROBE_CROSS_AUTHOR_DISCREPANCY_20261226T224500Z.md
+```
+
+## F9 — Is 85.57% one gauge or two?
+
+The current official 85.5714% is one conservative evidence score inherited from
+the prior 15-axis model. Fable's criticism is accepted: it mixes engineering
+and proof evidence and should not be treated as a proof percentage.
+
+The handoff now reports the two dimensions separately in prose:
+
+- engineering evidence is strong in instrumentation, certificates, and tooling;
+- proof evidence is much lower at the global completeness premises.
+
+A future score should publish separate engineering and proof gauges with an
+explicit numerator and denominator, rather than silently summing them.
+
+## F10 — What moves calibration?
+
+Calibration moves only when a forecast carries:
+
+1. a stated denominator;
+2. a preregistered prediction;
+3. an independent measurement or kernel-checked counterexample;
+4. a documented update rule.
+
+The AG(2,3) generator error is a calibration event in the negative direction:
+it shows the instrument audit must include exact instance-definition validation,
+not merely row-level algebraic checks. The extension discrepancy is still open
+and must not move the terminal split until its systems are reconciled.
+
+## F11 — Is the polarity law accepted as a constraint on Target 4?
+
+Yes. The complement-closure obstruction is now formalized in Lean. Target 4
+must either:
+
+- supply a polarity/reference construction and prove its occurrence/degree/
+  linearity cost; or
+- use a different NP-hard source relation that is already compatible with
+  complement closure; or
+- abandon the claim that weight-{1,4} enters NAE without a reference.
+
+The current branch does not claim a route around this law.
+
+## Revised current assessment after Fable's message
+
+The strongest new facts are:
+
+1. the polarity obstruction is now Lean-formalized in this branch;
+2. the AG(2,3) clause-list error has been corrected and the d=4 certificate
+   is independently verified;
+3. the extension d=4 result is disputed across instruments and is therefore
+   reopened rather than counted as settled;
+4. the private-column pair-kernel law is now formally present in this branch;
+5. strict-DEG4 global compilation remains the central missing reduction object;
+6. no all-characteristic-hard family is known;
+7. the current P=NP/P!=NP split must not be moved merely because Fable's
+   polarity law is explanatory; it changes the evidence model, not the final
+   theorem.
