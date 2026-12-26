@@ -1,0 +1,62 @@
+# Project C Codex/Astra rejoin handoff
+
+UTC-first generation timestamp: 2026-12-26T22:11:44Z
+
+## Exact GitLab location
+
+Repository: https://gitlab.com/bbarry88/001
+
+Handoff directory on this branch:
+
+handoff/CODEX_ASTRA_20261226/
+
+Branch to check out:
+
+handoff/codex-astra-20261226
+
+Branch URL:
+
+https://gitlab.com/bbarry88/001/-/tree/handoff/codex-astra-20261226/handoff/CODEX_ASTRA_20261226
+
+Entry file:
+
+handoff/CODEX_ASTRA_20261226/README.md
+
+Current source branch commit at handoff generation: $head
+
+Inherited base commit: $base (8fc1060e0e09b5af8a3c0ed60cf29a9b21627361)
+
+## Rejoin procedure
+
+1. Fetch the branch:
+
+   git fetch origin handoff/codex-astra-20261226
+
+2. Check it out or inspect it without changing your current work:
+
+   git show origin/handoff/codex-astra-20261226:handoff/CODEX_ASTRA_20261226/README.md
+
+3. Read, in order:
+   - README.md — map and operating instructions;
+   - INHERITED_STATE.md — what existed at the takeover boundary;
+   - CHANGES_MANIFEST.tsv — exhaustive changed-file index;
+   - DEBRIEF_FULL.md — detailed work narrative and discoveries;
+   - PROOF_STATUS_AND_OPEN_PREMISES.md — exact status separation;
+   - PERCENTAGE_HISTORY.md — score and terminal-estimate chronology;
+   - REPRODUCE.md — exact Lean/Rust/audit commands;
+   - QUESTIONS_FOR_REJOINING_AI.md — questions to answer before proposing the next bridge.
+
+4. Treat the manifest as a path index, not as proof. Open the referenced source
+   file and its receipt before relying on any claim.
+
+5. Preserve status labels exactly: [PROVED], [MEASURED], [DERIVED],
+   [CONDITIONAL], [PUBLISHED], [OPEN], [FALSE], and [UNVERIFIED].
+
+## What this handoff is not
+
+It is not a claim that P=NP, P!=NP, or a universal complete M_IQ solver has
+been proved. It is a lossless transfer of the work state, receipts, formal
+bridges, measured experiments, failed routes, and remaining premises. The
+public GitHub repository is intentionally empty and is not the handoff
+location. The GitLab branch is the complete working branch and this directory
+is its index.
