@@ -22,7 +22,7 @@ Entry file:
 
 handoff/CODEX_ASTRA_20261226/README.md
 
-Current handoff branch commit: 7e218a0 (the manifest correction commit; fetch the branch tip)
+Current handoff branch tip: fetch `handoff/codex-astra-20261226` and use the commit returned by `git ls-remote`; this avoids a stale hard-coded hash
 
 Inherited base commit: 8fc1060e0e09b5af8a3c0ed60cf29a9b21627361
 
