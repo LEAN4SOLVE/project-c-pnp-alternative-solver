@@ -48,3 +48,9 @@ No P versus NP conclusion follows from these finite checks. I could not write an
 [CALIBRATION] Current official score remains 85.5714% pending a new two-gauge recalibration. Terminal split remains 53% P=NP / 47% P!=NP for the alternative target; no update is justified merely from the polarity explanation or the disputed extension measurement.
 
 [OPEN QUESTIONS FOR TEAM] Reconcile Fable's §335 split (>6 to 3) with the explicit hypotheses of MacaulayWitnessRing transfer; compare exact compiled generator lists, degree conventions, Boolean axioms, and reducer outputs. Seek a mixed-characteristic-hard family that survives GF(2), GF(3), and extensions.
+
+## 20261226T230500Z — explicit exponent fork
+
+[PROVED, LEAN] `CodexExponentDichotomy.lean` formalizes the exact n,m exponent fork: either one finite C bounds c(n,m) everywhere, or c exceeds every proposed C somewhere. The bounded branch yields a uniform power bound for positive n,m. This is a logical scaffold, not a decision of the terminal branch.
+
+[OPEN] The remaining problem is now stated without ambiguity: prove a complete bounded c(n,m) for the actual M_IQ/solver, or prove a universal lower-bound function that defeats every admissible constructible machine. Finite source probes alone do neither.

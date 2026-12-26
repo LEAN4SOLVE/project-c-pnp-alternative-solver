@@ -26,6 +26,7 @@ import ProjectC.CodexMIQBridge
 import ProjectC.CodexBooleanMacaulayTransfer
 import ProjectC.CodexPairKernel
 import ProjectC.CodexPolarityLaw
+import ProjectC.CodexExponentDichotomy
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -176,3 +177,6 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms weight14_not_complement_closed
 #print axioms weight_exactly_two_complement_closed
 #print axioms not_closed_relation_is_not_a_closed_projection
+#print axioms exponent_function_bounded_or_unbounded
+#print axioms bounded_exponent_gives_uniform_power_bound
+#print axioms bounded_exponent_gives_two_resource_bound

@@ -678,3 +678,35 @@ The most likely false claim is that the four current routes are exhaustive.
 The current evidence supports the polarity obstruction and the source-family
 measurements, but it does not classify every possible reduction, algebraic
 basis, extension-variable system, or mixed-characteristic state.
+
+# Explicit exponent dichotomy added after the latest cross-talk
+
+To pin down the user's finite-constant question, the branch now adds:
+
+```text
+lean/ProjectC/CodexExponentDichotomy.lean
+```
+
+with rooted theorems:
+
+```text
+exponent_function_bounded_or_unbounded
+bounded_exponent_gives_uniform_power_bound
+bounded_exponent_gives_two_resource_bound
+```
+
+These theorems make the exact logical fork explicit for any exponent function
+`c(n,m)`:
+
+```text
+(∃ C, ∀ n m, c(n,m) ≤ C)
+∨
+(∀ C, ∃ n m, C < c(n,m))
+```
+
+The bounded branch gives a uniform finite polynomial power for positive n and
+m. The theorem does not decide which branch holds for M_IQ; it prevents either
+branch from being blurred into a qualitative adjective such as “probably
+polynomial.” The remaining terminal question is now precisely a completeness
+proof for the bounded branch or a universal lower-bound witness for the
+unbounded branch.
