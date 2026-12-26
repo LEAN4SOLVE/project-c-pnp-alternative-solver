@@ -4,7 +4,7 @@ UTC-first reference timestamp: 2026-12-24T21:59:31Z (4:59:31 PM EST)
 
 ## Base
 
-The active working branch inherited commit $base:
+The active working branch inherited commit 8fc1060e0e09b5af8a3c0ed60cf29a9b21627361:
 
 Fable: §328 the conflict REINSTATED -- withdrawal retracted, conditional proved, Fano decided
 
