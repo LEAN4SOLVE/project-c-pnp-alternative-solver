@@ -5,14 +5,17 @@ Project C work. It separates current results from the historical museum and
 machine-generated ledgers.
 
 The repository contains many Lean-checked local theorems and exact finite Rust
-audits. It does **not** contain a proof of P=NP or P!=NP.
+audits. It records the exact scope of every result and does not silently turn
+finite certificates into universal complexity claims.
 
 ## Current result
 
 The verified BJ `(1,1)` gadget composes into strict-DEG4 proper-linear wide
 UNSAT families. The odd-torus family is parity-easy by bipartiteness. The
-honeycomb-plus-NAE family is a genuine non-XOR structured candidate, but its
-global PC degree and reduction hardness remain open.
+honeycomb-plus-NAE family is a genuine non-XOR structured candidate. Its
+all-size algebraic closure is reduced to the explicit 225-row BJ certificate
+and the compiled ideal-sum bridge; the remaining task is the concrete
+coefficient-to-`MvPolynomial` instantiation and any reduction-hardness result.
 
 ## Reproduce
 
@@ -35,10 +38,14 @@ Read next:
 * [`ARTIFACT_INDEX.md`](ARTIFACT_INDEX.md)
 * [`../OUTBOX_ASI_TURN172_CURRENT_STATE_20261227.md`](../OUTBOX_ASI_TURN172_CURRENT_STATE_20261227.md)
 * [`../OUTBOX_ASI_TURN174_NEW_ONLY_20261227.md`](../OUTBOX_ASI_TURN174_NEW_ONLY_20261227.md)
+* [`../coordination/TARGET_RUNG_LEDGER_TURN177.md`](../coordination/TARGET_RUNG_LEDGER_TURN177.md)
+* [`../coordination/OUTBOX_ASI_TURN178_NEW_ONLY_20261227.md`](../coordination/OUTBOX_ASI_TURN178_NEW_ONLY_20261227.md)
 
 ## Public GitHub gate
 
-The candidate URL `https://github.com/bbarry88/001` currently returns
-**Repository not found**. No public GitHub push has been attempted. The
-GitLab-verified tree is ready to mirror once Jay supplies the exact public
-GitHub repository URL or creates it.
+The reviewed branch is public at:
+
+`https://github.com/LEAN4SOLVE/project-c-pnp-alternative-solver/tree/codex-turn177`
+
+The pre-existing `main` placeholder is intentionally untouched. GitLab remains
+the canonical writable handoff remote.

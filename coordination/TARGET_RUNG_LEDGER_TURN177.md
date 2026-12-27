@@ -1,0 +1,150 @@
+# Project C integrated rung ledger — Codex Turn 177
+
+**UTC-first:** 2026-12-27T19:30:00Z (2:30:00 PM EST)
+
+This is the single integrated target list assembled from the ASI BN/BP/BQ
+packets, Fable Messages 168–175, Codex Turns 171–176, and the Codex local
+artifact ledger. “Closed” means a Lean compile or an exact executable receipt;
+“conditional” means the missing premise is named; “open” means the target still
+needs a new theorem or measurement.
+
+## Rung 0 — provenance, registry, and release
+
+| ID | target | status |
+|---|---|---|
+| R0.1 | canonical score `8,873/105` | **closed** |
+| R0.2 | rooted ProjectC audit | **closed: 18,367 jobs** |
+| R0.3 | correction/outbox ledger | **closed** |
+| R0.4 | conservative preprint structure | **closed** |
+| R0.5 | public GitHub branch | **closed: codex-turn177** |
+| R0.6 | public main replacement | intentionally untouched; requires explicit release decision |
+
+## Rung 1 — exact Target-3 decision machinery
+
+| ID | target | status |
+|---|---|---|
+| R1.1 | one-bit Boolean contraction | **closed for finite anchors** |
+| R1.2 | sparse-support branch | **closed locally; universal sparsity open** |
+| R1.3 | unsupported width never returns false UNSAT | **closed in Rust + Lean** |
+| R1.4 | degeneracy lower-bound gate | **closed; honest complexity `O((n+m) log n)`** |
+| R1.5 | 36/36 brute-force solver anchors | **closed** |
+| R1.6 | high-width Block-Wiedemann fallback | open |
+| R1.7 | ZDD/ROBDD universal replacement | open |
+| R1.8 | SETH/#SETH exact citation | open |
+
+## Rung 2 — BJ `(1,1)` gadget and graph composition
+
+| ID | target | status |
+|---|---|---|
+| R2.1 | 22v/21c concrete gadget | **closed** |
+| R2.2 | proper/pair-linear/connected/maxdeg4 | **closed by Rust + Lean incidence audit** |
+| R2.3 | exact projection `{01,10}` | **closed: 250-model exhaustive audit** |
+| R2.4 | graph semantic projection theorem | **closed in Lean** |
+| R2.5 | non-bipartite graph composition UNSAT | **closed semantically in Lean** |
+| R2.6 | global arbitrary-graph pair-linearity theorem | open; finite families audited |
+| R2.7 | formal grid-minor certificate | open |
+
+## Rung 3 — wide UNSAT families
+
+| ID | target | status |
+|---|---|---|
+| R3.1 | odd BJ torus through `L=25` | **closed executable family audit** |
+| R3.2 | honeycomb-plus-NAE through side 24 | **closed executable family audit** |
+| R3.3 | exact base Fano/AG23/3x3-torus widths | **closed finite anchors** |
+| R3.4 | unbounded width theorem from grid minors | standard graph premise named; Lean formalization open |
+| R3.5 | non-XOR family is NP-hard | open |
+
+## Rung 4 — Mechanism-15 corrected system
+
+| ID | target | status |
+|---|---|---|
+| R4.1 | exceptional mask `0` correction | **closed** |
+| R4.2 | independent/guarded r=4,5,6,8 agreement | **closed** |
+| R4.3 | post-hoc finished-basis `e0` audit | **closed for corrected r=4** |
+| R4.4 | universal reducer theorem | open |
+| R4.5 | r=12/16 extension run | open |
+
+## Rung 5 — BJ polynomial-calculus certificate
+
+| ID | target | status |
+|---|---|---|
+| R5.1 | direct relation target `q=1+y+z` | **closed finite row-span measurement** |
+| R5.2 | degree-4 non-membership under tested reducer | **closed finite measurement** |
+| R5.3 | degree-5 membership | **closed finite measurement** |
+| R5.4 | provenance-tracked 225-row certificate | **closed: 225 explicit clause/shift pairs** |
+| R5.5 | Python independent certificate verifier | **closed** |
+| R5.6 | Lean row-term XOR verification | **closed** |
+| R5.7 | full MvPolynomial ideal-membership proof | **bridge theorem closed; concrete coefficient-to-MvPolynomial row map open** |
+| R5.8 | fresh-variable renaming theorem for certificate | **target-renaming identity closed; certificate ideal transport open** |
+
+## Rung 6 — all-L honeycomb closure
+
+| ID | target | status |
+|---|---|---|
+| R6.1 | even-path cancellation | semantic theorem closed for the abstract relation |
+| R6.2 | same-side NAE contradiction | **closed locally in Lean** |
+| R6.3 | all-L PC degree ≤5 | conditional on the explicit MvPolynomial row-map instantiation |
+| R6.4 | direct honeycomb degree measurement | not required if R5.7/R5.8 close; otherwise open |
+
+## Rung 7 — field-independent support and width claims
+
+| ID | target | status |
+|---|---|---|
+| R7.1 | support cardinality ≤ bag cardinality | **closed in Lean** |
+| R7.2 | union support bound | **closed in Lean** |
+| R7.3 | max block degree stays bounded | **closed in Lean** |
+| R7.4 | bag-local derivation ⇒ PC degree ≤ bag size | support premise closed; actual derivation-locality premise open |
+| R7.5 | GF(2)/GF(3)/R/SoS universal tw bound | open until R7.4 is instantiated correctly |
+
+## Rung 8 — census, ceiling, and decomposition
+
+| ID | target | status |
+|---|---|---|
+| R8.1 | Fable 410-core census | reported by Fable; not independently reproduced here |
+| R8.2 | degree-six universal ceiling | open |
+| R8.3 | minimal-UNSAT block decomposition | open and load-bearing |
+| R8.4 | degree combines by maximum across blocks | closed only as an abstract arithmetic premise |
+| R8.5 | theorem explaining “why 6” | open; Fano-like hypothesis only |
+
+## Rung 9 — reductions and external theory
+
+| ID | target | status |
+|---|---|---|
+| R9.1 | DD2024 citation | **closed citation audit** |
+| R9.2 | full DD2024 incidence/decoding map | open |
+| R9.3 | equality-only substitution hypothesis | claimed externally; local transfer theorem requires it explicitly |
+| R9.4 | Phelps–Rödl exact degree | unverified in this branch |
+| R9.5 | Grohe–Marx exact representation theorem | unverified in this branch |
+| R9.6 | ER-to-bounded-width impossibility | unverified as a formal theorem here |
+
+## Rung 10 — hardware and emulation
+
+| ID | target | status |
+|---|---|---|
+| R10.1 | one-bit/u128 128× local ratio | **closed** |
+| R10.2 | exact op-count equality on finite anchors | **closed** |
+| R10.3 | arbitrary-width emulation theorem | **pack/unpack and OR/AND commuting closed; full solver-state bridge open** |
+| R10.4 | bare-metal/unikernel implementation | dependency-free Rust artifacts exist; OS-level release proof open |
+| R10.5 | processor-proportional wall-clock theorem | conditional arithmetic bridges exist; full machine model open |
+
+## Rung 11 — final complexity target
+
+| ID | target | status |
+|---|---|---|
+| R11.1 | one complete polynomial algorithm for the NP-complete class | open |
+| R11.2 | one universal lower bound against all algorithms | open |
+| R11.3 | complete portfolio coverage theorem | open |
+| R11.4 | final P=NP/P!=NP conclusion | open |
+
+## Immediate priority order
+
+1. Complete R5.7: map all 225 exported rows to generator/shift provenance in
+   Lean, not only to their term XOR.
+2. Complete R5.8: prove fresh-variable renaming of that certificate.
+3. Use R6.1–R6.2 plus R5.8 to close all-L honeycomb-plus-NAE degree ≤5.
+4. Independently test a compact non-block-factored DDD24-style core at the first
+   reachable degree-7 size.
+5. Attack R8.3, the decomposition lemma, with explicit minimal-UNSAT structure.
+
+This ledger is the authoritative integrated rung list for the current public
+preprint branch.

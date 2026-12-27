@@ -12,6 +12,9 @@ lean/ProjectC/CodexPriorClaimClosures.lean
 lean/ProjectC/CodexSupportDegree.lean
 lean/ProjectC/CodexTarget3Semantics.lean
 lean/ProjectC/CodexGroupBL.lean
+lean/ProjectC/CodexBJCertificate.lean
+lean/ProjectC/CodexBJCertificateProvenance.lean
+lean/ProjectC/CodexGroupBS.lean
 ```
 
 ## Rust
@@ -29,6 +32,7 @@ rust/weight14_extension_probe_independent_v2.rs
 rust/weight14_extension_probe_guarded_v2.rs
 rust/weight14_extension_certificate_v2.rs
 rust/weight14_extension_exhaustive_guard_v2.rs
+rust/target3_pack_bucket.rs
 ```
 
 ## Key receipts
@@ -42,6 +46,8 @@ coordination/MECHANISM15_E0_DETECTOR_AUDIT_RECEIPT_20261227T171450Z.txt
 coordination/BJ_TORUS_WIDE_UNSAT_RECEIPT_20261227T164150Z.txt
 coordination/BJ_CUBIC_NAE_RECEIPT_20261227T164852Z.txt
 coordination/EXACT_BASE_TREEWIDTH_ANCHOR_RECEIPT_20261227T171140Z.txt
+coordination/TURN177_ROOTED_RECHECK_RECEIPT_20261227T193900Z.txt
+coordination/TARGET3_PACK_BUCKET_RECEIPT_20261227T194147Z.txt
 ```
 
 ## Public handoff
@@ -52,5 +58,10 @@ Authoritative GitLab branch:
 handoff/codex-astra-20261226
 ```
 
-The candidate GitHub URL `https://github.com/bbarry88/001` is currently not
-publicly readable or does not exist.
+Public reviewed branch:
+
+```text
+https://github.com/LEAN4SOLVE/project-c-pnp-alternative-solver/tree/codex-turn177
+```
+
+The pre-existing GitHub `main` placeholder is intentionally untouched.

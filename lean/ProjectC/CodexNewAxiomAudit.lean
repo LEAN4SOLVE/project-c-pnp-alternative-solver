@@ -42,6 +42,8 @@ import ProjectC.CodexBJFamilyCounts
 import ProjectC.CodexPriorClaimClosures
 import ProjectC.CodexSupportDegree
 import ProjectC.CodexBJCertificate
+import ProjectC.CodexBJCertificateProvenance
+import ProjectC.CodexGroupBS
 import ProjectC.CodexBJCertificate
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
@@ -277,5 +279,10 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.bounded_block_degrees_give_bounded_maximum
 #print axioms ProjectC.bj_deg5_certificate_target_exact
 #print axioms ProjectC.bj_deg5_certificate_row_count
+#print axioms ProjectC.bj_deg5_certificate_provenance_target_exact
+#print axioms ProjectC.bj_deg5_certificate_provenance_generator_bounds
+#print axioms ProjectC.groupBS_thm1_track2_pack_unpack_bucket_exact
+#print axioms ProjectC.groupBS_thm2_track2_packed_word_or_and_commutes_exactly
+#print axioms ProjectC.groupBS_thm3_codex_bj_225_row_sum_in_ideal_span
 #print axioms ProjectC.bj_deg5_certificate_target_exact
 #print axioms ProjectC.bj_deg5_certificate_row_count

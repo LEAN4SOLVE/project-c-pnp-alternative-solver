@@ -1,0 +1,10 @@
+Target-3 packed bucket receipt
+UTC-first: 2026-12-27T19:41:47Z (2:41:47 PM EST)
+
+Source: rust/target3_pack_bucket.rs
+Compile: rustc --edition=2021 -D warnings -O
+Run: exit 0
+Result: pack_unpack_cases=65 exact_bijection=true exact_or=true exact_and=true
+
+Widths tested: W = 0 through 64 words, including the zero-word edge case.
+The layout is flat index 64*word + bit, matching Lean CodexGroupBS.

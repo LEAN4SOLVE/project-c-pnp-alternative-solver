@@ -10,15 +10,18 @@ verified symmetric sign gadget. It also constructs wide UNSAT families, so
 bounded primal treewidth cannot be the whole explanation. The odd-torus family
 is parity-easy; a honeycomb-plus-NAE family supplies a non-XOR structured test
 case. The BJ degree-5 certificate is now exported, independently verified, and
-Lean-checked at the row-term level; therefore honeycomb-plus-NAE has an
-all-size algebraic closure conditional on the explicit certificate-to-ideal
-provenance/renaming bridge. A universal portfolio theorem, a hard reduction
-image with large relevant parameters, or a complete alternative algorithm is
-still required.
+Lean-checked at the row-term level. Its 225 explicit clause/shift pairs are
+also checked against the finite generator-times-shift carrier, and
+`CodexGroupBS` compiles the exact ideal-sum/Macaulay-witness bridge. The
+remaining input for an unconditional all-size PC statement is the explicit
+coefficient-to-`MvPolynomial` row map and its fresh-variable renaming
+instantiation. A universal portfolio theorem, a hard reduction image with
+large relevant parameters, or a complete alternative algorithm is still
+required.
 
 ## Lean status
 
-The rooted audit currently checks 18,365 jobs. Relevant modules include:
+The rooted audit currently checks 18,371 jobs. Relevant modules include:
 
 * `CodexGroupBJ` and `CodexGroupBJConcrete` — the concrete BJ gadget;
 * `CodexBJComposition` — graph-level semantic composition;
@@ -26,6 +29,10 @@ The rooted audit currently checks 18,365 jobs. Relevant modules include:
 * `CodexPriorClaimClosures` — finite and conditional prior-claim closures;
 * `CodexSupportDegree` — field-independent support/cardinality bridges;
 * `CodexTarget3Semantics` and `CodexGroupBL` — exact table/projection semantics.
+* `CodexBJCertificateProvenance` — 225 explicit clause/shift pairs and their
+  exact generator-times-shift term XOR;
+* `CodexGroupBS` — exact bucket pack/unpack, wordwise Boolean commutation, and
+  the generic finite-row-to-ideal/Macaulay-witness bridge.
 
 The Lean layer does not silently turn a finite Rust measurement into a class
 theorem.
@@ -39,8 +46,11 @@ corrected Mechanism-15 probes agree with an independent finished-basis e0 test.
 The BJ terminal relation `1+y+z` is measured in the degree-5 row span and not
 in the degree-4 row span. `bj_export_deg5_cert.rs` exports 225 source rows;
 the independent Python verifier and `CodexBJCertificate.lean` verify their
-GF(2) row-term XOR exactly. The remaining formal step is the explicit mapping
-from each exported row to a named generator-times-shift ideal term.
+GF(2) row-term XOR exactly. The finite squarefree-mask provenance is closed;
+the remaining formal step is its explicit mapping to the chosen
+`MvPolynomial` generator representation. `groupBS_thm3` and
+`groupBS_thm4_certificate_rows_give_macaulay_witness` state the exact bridge
+that must be instantiated.
 
 ## Scope boundary
 

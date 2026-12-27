@@ -1,0 +1,44 @@
+Project C rooted recheck receipt
+UTC-first: 2026-12-27T19:39:00Z (2:39:00 PM EST)
+
+Commands:
+  lake build ProjectC.CodexNewAxiomAudit
+  rustc --edition=2021 -D warnings -O on the seven release probes
+  python tools/verify_bj_deg5_certificate.py
+
+Lean:
+  ProjectC.CodexNewAxiomAudit: build completed successfully, 18,371 jobs
+  no sorryAx or custom axioms reported by the audit
+  CodexBJCertificateProvenance: compiled successfully
+  CodexGroupBS: compiled successfully
+
+New finite provenance bridge:
+  bj_deg5_certificate_provenance_row_count = 225
+  every selected generator index < 21
+  generator-times-shift term XOR = {0, 16384, 32768}
+  this is a concrete finite row-carrier proof; the MvPolynomial row map remains
+  an explicit input to the generic MacaulayWitness bridge rather than being
+  silently inferred from opaque masks.
+
+Rust release probes (all exit 0 under -D warnings):
+  BJ exporter: degree=5, generated_rows=37674, pivots=24345,
+    selected_rows=225, target_verified=true
+  independent Python certificate verifier: certificate_rows=225,
+    target_verified=true, target=[0,16384,32768]
+  BJ projection: degree4=false, degree5=true, degree6=true;
+    forbidden terminal pattern refutes at d6, allowed pattern does not
+  torus family: L=3,5,7,9,11,15,21,25 all proper/pair-linear/maxdeg4,
+    exact local sign projection and nonbipartite
+  honeycomb-plus-NAE: side=6,8,10,12,16,20,24 all proper/pair-linear/maxdeg4,
+    connected bipartite base and same-side NAE UNSAT
+  Target-3 v2: finite anchors all match expected verdicts; unsupported width
+    returns WidthLimit rather than a false UNSAT
+  degeneracy gate: 64 deterministic heap/naive cross-checks match
+  Mechanism-15 posthoc audit: corrected r=4 has no constant refutation;
+    incremental_constant_rows=0, final_constant_pivot=false,
+    target_e0_reduces_to_zero=false
+
+Scope:
+  These receipts close executable and finite Lean targets. They do not by
+  themselves establish a universal PC ceiling, a universal portfolio theorem,
+  or a P=NP/P!=NP conclusion.

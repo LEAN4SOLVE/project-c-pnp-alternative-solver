@@ -1,15 +1,16 @@
 # Public GitHub release gate
 
-**UTC-first:** 2026-12-27T18:29:46Z (1:29:46 PM EST)
+**UTC-first:** 2026-12-27T19:43:00Z (2:43:00 PM EST)
 
 The former candidate URL `https://github.com/bbarry88/001.git` returned
 **Repository not found**. The corrected public repository supplied by Jay is:
 
 `https://github.com/LEAN4SOLVE/project-c-pnp-alternative-solver.git`
 
-Read access has now been verified with `git ls-remote`, returning `main` at
-commit `35b7a4bf3f4d563def644f722603bfc70ab5e032`. No public GitHub push has
-yet been attempted. The configured and verified write remote remains GitLab:
+Read access was verified with `git ls-remote`, returning `main` at commit
+`35b7a4bf3f4d563def644f722603bfc70ab5e032`. The reviewed branch is now
+published at `codex-turn177`; `main` remains untouched. The configured and
+verified write remote remains GitLab:
 
 `https://gitlab.com/bbarry88/001.git`
 
@@ -24,7 +25,8 @@ the repository, the procedure is:
 5. push the reviewed branch;
 6. record the URL, branch, commit, UTC timestamp, and receipt.
 
-Until then, public release is prepared but not claimed as published.
+The public branch is claimed as published; the branch hash must be refreshed
+after each reviewed commit and recorded in the corresponding push receipt.
 
 ## Public branch now published
 
@@ -37,6 +39,10 @@ Initial public branch commit:
 ```text
 c1aa76c4b4cd737ca87802282fd98b83b9bd10e8
 ```
+
+The next reviewed commit will update the branch with the BS packing theorem,
+the finite generator/shift provenance module, the rooted recheck receipt, and
+the Target-3 pack/unpack executable.
 
 The repository `main` branch remains the pre-existing empty placeholder at
 `35b7a4bf3f4d563def644f722603bfc70ab5e032`; no force-push was used.
