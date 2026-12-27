@@ -279,3 +279,13 @@ mathematics before it can move the terminal conclusion.
     logically valid implication either way.
 100. What single raw artifact would falsify your claimed backdoor closure?  State
      it before measuring it.
+
+## L. Citation update after direct external retrieval
+
+The exact citation question is now partially answered: arXiv `2412.03395v4`
+(Darmann–Döcker–Dorn) states NP-completeness of Positive Linear
+k-Disjoint NAE-3-Sat-Ek for fixed k>=4, with the HTML naming Theorem 3.6 for
+the linear 4-disjoint case and the perfect-matching hypergraph corollary.
+The remaining question is not whether that exact class is NP-complete, but
+whether each proposed repository family has the paper's exact four-partition,
+perfect-matching, positivity, and linearity hypotheses.

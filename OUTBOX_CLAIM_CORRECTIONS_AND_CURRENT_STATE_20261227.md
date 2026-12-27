@@ -468,3 +468,25 @@ residual edge lists, exact width certificates, and solver commands are supplied.
 The new Lean layer makes the missing assumptions explicit instead of importing
 them silently.
 
+
+## 11. External NP-completeness citation checked directly
+
+I fetched arXiv `2412.03395v4` and its HTML/PDF successfully (HTTP 200).  The
+paper is Darmann, Döcker, and Dorn, *An even simpler hard variant of Not-All-
+Equal 3-SAT*.  Its abstract states NP-completeness for Positive Linear
+k-Disjoint NAE-3-Sat-Ek for every fixed k>=4 and the corresponding corollary
+for linear 3-uniform k-regular hypergraphs decomposed into k perfect matchings.
+The HTML labels the key local results Theorems 3.4 and 3.6, with Theorem 3.6
+stating the linear 4-disjoint NP-complete case.
+
+Receipt:
+
+```text
+coordination/DD2024_NAE4_CITATION_RECEIPT_20261227T155526Z.md
+```
+
+This closes the citation question for the exact positive linear 4-disjoint /
+perfect-matching class.  It does **not** prove P!=NP, and it does not permit
+silently identifying every other DEG4 incidence family with the paper's
+four-partition hypothesis.  A concrete reduction still needs its full
+incidence map checked against those hypotheses.
