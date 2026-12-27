@@ -1,0 +1,5 @@
+=== row-guarded Mechanism-15 independent probe ===
+r=4 vars=32 rows=52 d=4 refutes=true pivots=24978 guards=33197 elapsed_ms=78
+r=5 vars=40 rows=68 d=4 refutes=true pivots=54541 guards=69021 elapsed_ms=129
+r=6 vars=48 rows=84 d=4 refutes=true pivots=101572 guards=124045 elapsed_ms=233
+r=8 vars=64 rows=116 d=4 refutes=true pivots=264422 guards=308077 elapsed_ms=582

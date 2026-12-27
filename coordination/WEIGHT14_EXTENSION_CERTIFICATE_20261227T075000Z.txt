@@ -1,0 +1,2 @@
+=== extension certificate probe ===
+r=4 vars=32 rows=52 d=4 refutes=true pivots=24978 generated_rows=37428 certificate_terms=479 certificate_identity=true elapsed_ms=154

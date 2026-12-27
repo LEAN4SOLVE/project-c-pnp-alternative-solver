@@ -33,8 +33,8 @@ fn build(r:usize)->(usize,Vec<Vec<u64>>){
     let mut l=vec![Vec::new();r];let mut rr=vec![Vec::new();r];let mut ei=0;
     for u in 0..r{for&s in &shifts{let v=(u+s)%r;l[u].push(ei);rr[v].push(ei);ei+=1}}
     let n=8*r; let mut rows=Vec::new();
-    for e in &l { let(a,b,c,d)=(1u64<<e[0],1u64<<e[1],1u64<<e[2],1u64<<e[3]);
-      let v=rows.len(); let w=1u64<<(4*r+2*(v/9)); let u=1u64<<(4*r+2*(v/9)+1);
+    for (vertex,e) in l.iter().enumerate() { let(a,b,c,d)=(1u64<<e[0],1u64<<e[1],1u64<<e[2],1u64<<e[3]);
+      let w=1u64<<(4*r+2*vertex); let u=1u64<<(4*r+2*vertex+1);
       let e2=vec![a|b,a|c,a|d,b|c,b|d,c|d]; let mut p=vec![0];p.extend(e2);rows.push(p);
       rows.push(vec![0,a,b,c,d,w|u]); rows.push(vec![w,a|b]);rows.push(vec![w,a|w]);rows.push(vec![w,b|w]);
       rows.push(vec![u,c|d]);rows.push(vec![u,c|u]);rows.push(vec![u,d|u]);
