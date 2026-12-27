@@ -39,6 +39,7 @@ import ProjectC.CodexGroupBL
 import ProjectC.CodexTarget3Semantics
 import ProjectC.CodexBJComposition
 import ProjectC.CodexBJFamilyCounts
+import ProjectC.CodexPriorClaimClosures
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -251,3 +252,16 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.bj_honeycomb_density_cap
 #print axioms ProjectC.bj_honeycomb_nae_contradiction
 #print axioms ProjectC.bj_graph_nonbipartite_composition_is_unsat
+#print axioms ProjectC.prior_claim_nae_equal_bits_are_rejected
+#print axioms ProjectC.prior_claim_bj_terminal_relation_is_inequality
+#print axioms ProjectC.prior_claim_bj_graph_composition_unsat_if_nonbipartite
+#print axioms ProjectC.prior_claim_torus_density_is_below_deg4_cap
+#print axioms ProjectC.prior_claim_honeycomb_density_is_below_deg4_cap
+#print axioms ProjectC.prior_claim_width_limit_is_not_unsat
+#print axioms ProjectC.prior_claim_sparse_support_bound_is_conditional
+#print axioms ProjectC.prior_claim_degeneracy_gate_is_only_lower_bound
+#print axioms ProjectC.prior_claim_log_width_gives_polynomial_table_bound
+#print axioms ProjectC.prior_claim_finite_measurements_do_not_imply_universal_claim
+#print axioms ProjectC.prior_claim_unsupported_status_is_distinct
+#print axioms ProjectC.prior_claim_honeycomb_same_side_nae_contradiction
+#print axioms ProjectC.prior_claim_exact_score_is_canonical
