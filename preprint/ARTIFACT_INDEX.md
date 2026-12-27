@@ -15,6 +15,9 @@ lean/ProjectC/CodexGroupBL.lean
 lean/ProjectC/CodexBJCertificate.lean
 lean/ProjectC/CodexBJCertificateProvenance.lean
 lean/ProjectC/CodexGroupBS.lean
+lean/ProjectC/CodexGroupBU.lean
+lean/ProjectC/CodexGroupBW.lean
+lean/ProjectC/CodexGroupBX.lean
 lean/fable/S380.lean
 lean/fable/S381.lean
 lean/fable/S382.lean
@@ -59,6 +62,7 @@ coordination/BJ_BOOLEAN_CARRIER_ALIGNMENT_NOTE_20261227.md
 coordination/N20_DEGREE7_INDEPENDENT_RECHECK_RECEIPT_20261227T201000Z.txt
 coordination/S382_S383_RECHECK_RECEIPT_20261227T201000Z.txt
 coordination/ROOTED_AUDIT_RECEIPT_20261227T203827Z.txt
+coordination/ROOTED_AUDIT_RECEIPT_20261227T212419Z.txt
 coordination/GOAL_MATRIX_TURN180.md
 ```
 

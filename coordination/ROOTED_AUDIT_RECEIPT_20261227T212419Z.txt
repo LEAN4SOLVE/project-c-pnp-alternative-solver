@@ -1,0 +1,19 @@
+Rooted audit after BU/BW/BX practical/asymptotic formalization
+UTC-first: 2026-12-27T21:24:19Z (4:24:19 PM EST)
+
+Command:
+  lake build ProjectC.CodexNewAxiomAudit
+
+Result:
+  Build completed successfully (18,377 jobs).
+
+New audited modules:
+  CodexGroupBU: named Boolean quotient, idempotent generators,
+    quotient renaming, and mask-product instantiation.
+  CodexGroupBW: one-bit information floor and conditional dovetail/portfolio
+    runtime arithmetic.
+  CodexGroupBX: finite-horizon constant trap, bounded-width linearity,
+    superpolynomial separation, and practical/asymptotic distinction.
+
+Theorems are deliberately scoped: finite-horizon and bounded-width results are
+not silently promoted to a universal P=NP theorem.

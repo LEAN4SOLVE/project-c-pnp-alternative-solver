@@ -44,6 +44,9 @@ import ProjectC.CodexSupportDegree
 import ProjectC.CodexBJCertificate
 import ProjectC.CodexBJCertificateProvenance
 import ProjectC.CodexGroupBS
+import ProjectC.CodexGroupBU
+import ProjectC.CodexGroupBW
+import ProjectC.CodexGroupBX
 import ProjectC.CodexBJCertificate
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
@@ -288,5 +291,15 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.groupBS_thm5_packed_words_exact
 #print axioms ProjectC.groupBS_thm6_track2_complete_at_word_level
 #print axioms ProjectC.groupBS_thm7_mask_product_or_under_idempotence
+#print axioms ProjectC.groupBU_thm1_named_boolQuot_generators_are_idempotent
+#print axioms ProjectC.groupBU_thm2_renameBoolQuot_maps_qX
+#print axioms ProjectC.groupBU_thm3_named_quotient_instantiates_maskProd_idempotence
+#print axioms ProjectC.groupBW_thm1_goal4_one_bit_table_is_exact_information_theoretic_space_floor
+#print axioms ProjectC.groupBW_thm2_goal3_dovetail_share_arithmetic
+#print axioms ProjectC.groupBW_thm3_goal3_k_lane_portfolio_schedule_arithmetic
+#print axioms ProjectC.groupBX_thm1_finite_horizon_constant_trap
+#print axioms ProjectC.groupBX_thm3_constructible_bounded_width_is_linear_given_bound
+#print axioms ProjectC.groupBX_thm4_superpolynomial_growth_excludes_one_uniform_polynomial_bound
+#print axioms ProjectC.groupBX_thm6_practical_and_asymptotic_statements_are_distinct
 #print axioms ProjectC.bj_deg5_certificate_target_exact
 #print axioms ProjectC.bj_deg5_certificate_row_count

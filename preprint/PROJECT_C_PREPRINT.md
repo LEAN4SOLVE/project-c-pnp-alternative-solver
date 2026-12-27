@@ -37,6 +37,12 @@ The rooted audit currently checks 18,371 jobs. Relevant modules include:
 * `CodexGroupBS` — exact bucket pack/unpack, wordwise Boolean commutation,
   `maskProd_or` under explicit idempotence, and the generic finite-row-to-
   ideal/Macaulay-witness bridge;
+* `CodexGroupBU` — the named squarefree Boolean quotient and generator-renaming
+  homomorphism;
+* `CodexGroupBW` — the one-bit information floor and conditional
+  dovetail/portfolio runtime arithmetic;
+* `CodexGroupBX` — finite-horizon, bounded-width, and asymptotic quantifier
+  separation;
 * `fable/S380.lean` and `fable/S381.lean` — independently compiled Track-2
   closure and the quotient-1 degree-7 test record.
 
@@ -67,6 +73,13 @@ budget. One arithmetic correction matters: `n=20,m=26` is the clause-count
 floor `floor(4n/3)`, but `3m=78` and `4n=80`, so the incidence residual is two;
 it is not exact zero slack. The source report's “zero slack” wording is
 corrected in `N20_DEGREE7_INDEPENDENT_RECHECK_RECEIPT_20261227T201000Z.txt`.
+
+The practical/asymptotic distinction is formalized explicitly. On a finite
+horizon every runtime has a constant upper bound, but that constant is not a
+useful polynomial algorithm. On a bounded-width constructible subclass,
+`T(n) ≤ 2^w n` is a genuine linear bound for fixed `w`. Conversely, a runtime
+satisfying `∀ c, ∃ n, n^c < T(n)` has no single uniform polynomial bound.
+Finite practical success and asymptotic NP=P are different quantified claims.
 
 ## Scope boundary
 

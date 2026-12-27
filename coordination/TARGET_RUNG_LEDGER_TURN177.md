@@ -158,6 +158,21 @@ needs a new theorem or measurement.
 | R13.5 | prove GF(2) Gram collapse mechanism | **closed in `fable/S383.lean`** |
 | R13.6 | degree-7 family / Mod-3 encoding | open |
 
+## Rung 14 — precise finite/practical/asymptotic distinction
+
+| ID | target | status |
+|---|---|---|
+| R14.1 | named Boolean quotient `BoolQuot n` | **closed in `CodexGroupBU`** |
+| R14.2 | quotient generators idempotent | **closed in Lean** |
+| R14.3 | quotient renaming maps generators | **closed in Lean** |
+| R14.4 | Boolean `Nat.lor` carrier bridge in named quotient | **closed as an idempotence instantiation** |
+| R14.5 | one-bit information-theoretic space floor | **closed in `CodexGroupBW`** |
+| R14.6 | round-robin/Levin share arithmetic | **closed as a conditional runtime theorem** |
+| R14.7 | finite-horizon constant trap | **closed in `CodexGroupBX`** |
+| R14.8 | bounded-width constructible subclass has linear bound | **closed given the width hypothesis** |
+| R14.9 | superpolynomial growth excludes one uniform polynomial | **closed in Lean** |
+| R14.10 | universal NP=P/P≠NP conclusion | **still open; finite/practical results do not alter the asymptotic quantifier** |
+
 ## Immediate priority order
 
 1. Instantiate the Boolean quotient map for the 225 rows in a named BJ
