@@ -15,7 +15,7 @@ lake build ProjectC.CodexNewAxiomAudit
 The current audit target includes the new `CodexBooleanMacaulayTransfer`,
 `CodexPolarityLaw`, `CodexExponentDichotomy`, and
 `CodexNAE4SignCompilation` modules. The expected rooted audit result at handoff
-is **18,339 jobs with exit code 0**.
+is **18,341 jobs with exit code 0**.
 
 For a direct module check:
 
@@ -99,3 +99,17 @@ receipts.
 
 Do **not** push intermediate files to the public GitHub repository. It is
 intentionally empty. The GitLab branch is the working handoff location.
+
+For the P1/P5 scale and generator reconciliation:
+
+```powershell
+python tools/export_weight14_extension_json.py 4 coordination/weight14_extension_r4_generators.json
+python tools/export_weight14_extension_json.py 5 coordination/weight14_extension_r5_generators.json
+python tools/export_weight14_extension_json.py 6 coordination/weight14_extension_r6_generators.json
+rustc -D warnings -O rust/nae4_to_nae3_compiled_probe.rs -o nae4_scale.exe
+.\nae4_scale.exe
+```
+
+The scale run reports degeneracy, minor-min-width, and min-fill values at
+source n=240, 320, and 400; source SAT enumeration is intentionally disabled
+above n=20.

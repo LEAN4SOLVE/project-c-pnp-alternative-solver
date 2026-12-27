@@ -70,3 +70,12 @@ audit now completes **18,339 jobs**. Companion Rust receipts are
 `NAE4_COMPILED_PROBE_RECEIPT_20261227T043800Z.md` and
 `NAE4_EXPANDER_STRUCTURAL_PROBE_20261227T042253Z.md`; both are deliberately
 scoped as finite structural evidence, not a universal P=NP claim.
+
+## P1–P5 update
+
+The latest rooted audit is **18,341 jobs**.  The punctured-Fano
+`MacaulayWitnessRing` specialization, canonical Mechanism-15 JSON exports, and
+compiled NAE-4 scale probe are now in the manifest.  At source n=240, 320, 400
+(the compiled images are n=2160, 2880, 3600), the scale probe reports
+`tw_deg_lb=5`, `tw_mmw_lb=8`, `tw_ub=14` for this cyclic negative-control
+family.
