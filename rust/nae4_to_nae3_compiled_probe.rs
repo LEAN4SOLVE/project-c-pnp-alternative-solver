@@ -99,7 +99,7 @@ fn main(){
     }
     println!("local truth table: 16/16 assignments agree; 14 NAE-4 rows SAT and 2 rows UNSAT");
     assert_eq!(local_ok,14);
-    for &n in &[16usize,20,240,320,400]{
+    for &n in &[16usize,20,240,320,400,1000]{
         let src=source(n); let (cn,compiled)=compile(n,&src); let (proper,linear,maxdeg,connected)=check_shape(cn,&compiled);
         let (twlo,mmw,twhi)=tw_bounds(cn,&compiled);
         assert!(proper&&linear&&connected&&maxdeg<=4);

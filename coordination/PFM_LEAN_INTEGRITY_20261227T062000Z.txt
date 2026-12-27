@@ -1,0 +1,13 @@
+declarations parsed: 4  (theorems 2, defs/structures 2)
+
+[1] real `sorry` terms: 0 []
+
+[2] conjunction bundles (>=3 conjuncts, proof is a tuple): 0
+
+[3] duplicate statements under different names: 0
+
+[4] definitions/structures referenced nowhere else: 0
+
+[5] docstrings using strong claim words (each needs a scope sentence): 0
+
+[6] self-describing counts in prose (verify or make them theorems): 0

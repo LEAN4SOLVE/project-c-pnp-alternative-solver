@@ -31,13 +31,13 @@ def rows_for_ext(side, vertex, edges, slot, base, r):
     e2 = [mask(a,b), mask(a,c), mask(a,d), mask(b,c), mask(b,d), mask(c,d)]
     return [
         {"family":"e2_zero", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [0] + e2},
-        {"family":"weight14_quartic_rewrite", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [0,a,b,c,d,mask(w,u)]},
-        {"family":"w_eq_ab", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [w,mask(a,b)]},
-        {"family":"w_absorption_a", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [mask(a,w),w]},
-        {"family":"w_absorption_b", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [mask(b,w),w]},
-        {"family":"u_eq_cd", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [u,mask(c,d)]},
-        {"family":"u_absorption_c", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [mask(c,u),u]},
-        {"family":"u_absorption_d", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [mask(d,u),u]},
+        {"family":"weight14_quartic_rewrite", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [0,mask(a),mask(b),mask(c),mask(d),mask(w,u)]},
+        {"family":"w_eq_ab", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [mask(w),mask(a,b)]},
+        {"family":"w_absorption_a", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [mask(a,w),mask(w)]},
+        {"family":"w_absorption_b", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [mask(b,w),mask(w)]},
+        {"family":"u_eq_cd", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [mask(u),mask(c,d)]},
+        {"family":"u_absorption_c", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [mask(c,u),mask(u)]},
+        {"family":"u_absorption_d", "side":side, "vertex":vertex, "edges":edges, "w":w, "u":u, "terms": [mask(d,u),mask(u)]},
     ]
 
 def export(r):
@@ -52,7 +52,7 @@ def export(r):
             a,b,c,d=edges
             e2=[mask(a,b),mask(a,c),mask(a,d),mask(b,c),mask(b,d),mask(c,d)]
             rows += [
-                {"family":"weight2_e1_zero","side":"right","vertex":v,"edges":edges,"terms":[a,b,c,d]},
+                {"family":"weight2_e1_zero","side":"right","vertex":v,"edges":edges,"terms":[mask(a),mask(b),mask(c),mask(d)]},
                 {"family":"weight2_e2_one","side":"right","vertex":v,"edges":edges,"terms":[0]+e2},
             ]
         else:
@@ -63,7 +63,10 @@ def export(r):
         "r":r,
         "shifts":shifts,
         "base_edge_variables":base,
-        "variable_count":8*r-4,
+        # This matches the guarded Codex implementation exactly: right-side
+        # extension slots are indexed as r+v, leaving two unused slots r,r+1.
+        "variable_count":8*r,
+        "unused_variable_ids":[4*r+2*s+j for s in (r,r+1) for j in (0,1)],
         "exceptional_right_vertices":[0,1],
         "extension_allocation":allocation,
         "row_count":len(rows),
@@ -74,4 +77,4 @@ if __name__ == "__main__":
     r = int(sys.argv[1]) if len(sys.argv)>1 else 4
     out = Path(sys.argv[2]) if len(sys.argv)>2 else Path(f"coordination/weight14_extension_r{r}_generators.json")
     out.write_text(json.dumps(export(r), indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({"r":r,"variable_count":8*r-4,"row_count":len(export(r)["rows"]),"output":str(out)}, sort_keys=True))
+    print(json.dumps({"r":r,"variable_count":8*r,"row_count":len(export(r)["rows"]),"output":str(out)}, sort_keys=True))

@@ -172,3 +172,20 @@ SAT anchors. It cannot be used to claim either P=NP or P!=NP. The remaining
 hardness question is even sharper: find a **non-2-colourable** linear 4-uniform
 source at maximum degree four, or prove none exists. Random SAT samples do not
 answer that question.
+
+## I. Mechanism-15 JSON correction
+
+The canonical export initially encoded the compact abstract count `8r-4`, but
+its row IDs revealed that the guarded implementation actually allocates the
+right-side slots as `r+v`, leaving two unused slots. The independent validator
+caught the mismatch because the first JSON also mixed variable IDs and monomial
+masks. Both errors are corrected now:
+
+* all row terms are true GF(2) monomial masks;
+* `variable_count=8r` matches the guarded probe;
+* `unused_variable_ids` is explicit;
+* the independent validator passes r=4,5,6.
+
+This is a useful new cross-author lesson: the abstract 8r−4 accounting and the
+actual guarded-vector allocation are different systems and must not be compared
+as if they were the same benchmark.
