@@ -187,6 +187,16 @@ needs a new theorem or measurement.
 | R15.8 | bridge to standard TM statement | **negative direction free; positive direction needs uniformity and simulation** |
 | R15.9 | full P/poly formalization | **open: finite advice/design encoding conditions still need to be added** |
 
+## Rung 16 — official statement and alphabet scope
+
+| ID | target | status |
+|---|---|---|
+| R16.1 | official one-machine/one-exponent/worst-case shape | **closed as a formal definition in S388** |
+| R16.2 | raw family versus encoded non-uniform family | **closed as a hierarchy; raw family gets no P/poly label** |
+| R16.3 | G1-paid equals the official target | **closed definitionally in S388** |
+| R16.4 | unary alphabet subcase | **separately named; status remains open/unverified here** |
+| R16.5 | official PDF source audit | **source downloaded; exact textual claim retained in S388 documentation** |
+
 ## Immediate priority order
 
 1. Instantiate the Boolean quotient map for the 225 rows in a named BJ

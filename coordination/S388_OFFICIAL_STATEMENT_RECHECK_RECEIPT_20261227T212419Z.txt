@@ -1,0 +1,19 @@
+S388 official-statement integration receipt
+UTC-first: 2026-12-27T21:24:19Z (4:24:19 PM EST)
+
+Direct Lean check:
+  lean/fable/S388.lean PASS, zero errors, zero sorry declarations in the file.
+
+Formal closures:
+  MeetsOfficialBound has one machine, one exponent, and a universal worst-case
+  input quantifier.
+  EncodedFamily makes finite encoding length and evaluator bounds explicit.
+  RawFamily is strictly weaker than UniformDesign by an explicit forall-exists
+  witness.
+  G1-paid is definitionally identical to the official-bound target.
+
+Scope correction:
+  `UnaryCaseSeparate := True` is only a ledger marker for a separately named
+  obligation; it is not a theorem about the current state of unary complexity.
+  Likewise, the raw machine-family model is not P/poly until finite encodings,
+  polynomial advice length, and polynomial evaluator conditions are supplied.

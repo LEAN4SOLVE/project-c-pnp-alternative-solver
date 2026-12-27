@@ -90,6 +90,14 @@ polynomial-size finite encoding and evaluation conditions. The retained v83
 cross-family run has 36/36 finite agreement for 3-colouring, vertex cover, and
 independent set; it is an anchor for generality, not a universal solver proof.
 
+Fable S388 separately formalizes the official Cook/Clay shape: one fixed
+Turing-machine design, one fixed exponent, and a universal worst-case input
+quantifier. It separates a raw per-size family from an encoded family and from
+a uniform design. The raw family is not called P/poly until finite design
+encodings and polynomial-time evaluation are explicit. S388 records the unary
+alphabet issue as a separate named obligation; its `UnaryCaseSeparate := True`
+is a ledger marker, not a theorem resolving the unary case.
+
 ## Scope boundary
 
 This repository does **not** claim:

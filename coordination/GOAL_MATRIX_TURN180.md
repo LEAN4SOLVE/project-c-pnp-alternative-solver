@@ -11,6 +11,8 @@
 | G5 | Our contraction/PC/parity portfolio is an enabling algorithm for the full class | **open; all known families are covered, residual family not closed** |
 | G6 | Exact sense-discrimination | **closed at the quantifier-order level by S385; finite, uniform, non-uniform, crossover, and bounded-structure senses separated** |
 | G7 | Bridge from the machine framework to the standard TM statement | **negative bridge is unconditional; positive bridge requires uniformity and polynomial simulability** |
+| G8 | Official Cook/Clay uniform deterministic worst-case statement | **formal target named in S388; mathematical resolution open** |
+| G9 | Unary/single-letter alphabet subcase | **separately named in S388; status not resolved here** |
 
 ## New target chain
 
