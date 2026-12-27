@@ -1,0 +1,8 @@
+GITHUB PUBLIC PUSH RECEIPT
+UTC-first: 2026-12-27T19:12:00Z (2:12:00 PM EST)
+Repository: https://github.com/LEAN4SOLVE/project-c-pnp-alternative-solver
+Branch: codex-turn177
+Pushed commit: c1aa76c4b4cd737ca87802282fd98b83b9bd10e8
+Result: PASS; git ls-remote confirms the public branch.
+Main branch was left untouched at 35b7a4bf3f4d563def644f722603bfc70ab5e032.
+The publication is a conservative preprint/artifact tree, not a claim of a P=NP/P!=NP proof.

@@ -25,3 +25,18 @@ the repository, the procedure is:
 6. record the URL, branch, commit, UTC timestamp, and receipt.
 
 Until then, public release is prepared but not claimed as published.
+
+## Public branch now published
+
+The verified preprint/artifact tree has now been pushed to:
+
+`https://github.com/LEAN4SOLVE/project-c-pnp-alternative-solver/tree/codex-turn177`
+
+Initial public branch commit:
+
+```text
+c1aa76c4b4cd737ca87802282fd98b83b9bd10e8
+```
+
+The repository `main` branch remains the pre-existing empty placeholder at
+`35b7a4bf3f4d563def644f722603bfc70ab5e032`; no force-push was used.
