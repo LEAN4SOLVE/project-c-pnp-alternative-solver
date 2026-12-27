@@ -1,0 +1,1037 @@
+{
+  "base_edge_variables": 16,
+  "exceptional_right_vertices": [
+    0,
+    1
+  ],
+  "extension_allocation": [
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "side": "left",
+      "u": 17,
+      "vertex": 0,
+      "w": 16
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "side": "left",
+      "u": 19,
+      "vertex": 1,
+      "w": 18
+    },
+    {
+      "edges": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "side": "left",
+      "u": 21,
+      "vertex": 2,
+      "w": 20
+    },
+    {
+      "edges": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "side": "left",
+      "u": 23,
+      "vertex": 3,
+      "w": 22
+    },
+    {
+      "edges": [
+        2,
+        5,
+        8,
+        15
+      ],
+      "side": "right",
+      "u": 29,
+      "vertex": 2,
+      "w": 28
+    },
+    {
+      "edges": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "side": "right",
+      "u": 31,
+      "vertex": 3,
+      "w": 30
+    }
+  ],
+  "r": 4,
+  "row_count": 52,
+  "rows": [
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "family": "e2_zero",
+      "side": "left",
+      "terms": [
+        0,
+        3,
+        5,
+        9,
+        6,
+        10,
+        12
+      ],
+      "u": 17,
+      "vertex": 0,
+      "w": 16
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "family": "weight14_quartic_rewrite",
+      "side": "left",
+      "terms": [
+        0,
+        0,
+        1,
+        2,
+        3,
+        196608
+      ],
+      "u": 17,
+      "vertex": 0,
+      "w": 16
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "family": "w_eq_ab",
+      "side": "left",
+      "terms": [
+        16,
+        3
+      ],
+      "u": 17,
+      "vertex": 0,
+      "w": 16
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "family": "w_absorption_a",
+      "side": "left",
+      "terms": [
+        65537,
+        16
+      ],
+      "u": 17,
+      "vertex": 0,
+      "w": 16
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "family": "w_absorption_b",
+      "side": "left",
+      "terms": [
+        65538,
+        16
+      ],
+      "u": 17,
+      "vertex": 0,
+      "w": 16
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "family": "u_eq_cd",
+      "side": "left",
+      "terms": [
+        17,
+        12
+      ],
+      "u": 17,
+      "vertex": 0,
+      "w": 16
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "family": "u_absorption_c",
+      "side": "left",
+      "terms": [
+        131076,
+        17
+      ],
+      "u": 17,
+      "vertex": 0,
+      "w": 16
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "family": "u_absorption_d",
+      "side": "left",
+      "terms": [
+        131080,
+        17
+      ],
+      "u": 17,
+      "vertex": 0,
+      "w": 16
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "family": "e2_zero",
+      "side": "left",
+      "terms": [
+        0,
+        48,
+        80,
+        144,
+        96,
+        160,
+        192
+      ],
+      "u": 19,
+      "vertex": 1,
+      "w": 18
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "family": "weight14_quartic_rewrite",
+      "side": "left",
+      "terms": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        786432
+      ],
+      "u": 19,
+      "vertex": 1,
+      "w": 18
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "family": "w_eq_ab",
+      "side": "left",
+      "terms": [
+        18,
+        48
+      ],
+      "u": 19,
+      "vertex": 1,
+      "w": 18
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "family": "w_absorption_a",
+      "side": "left",
+      "terms": [
+        262160,
+        18
+      ],
+      "u": 19,
+      "vertex": 1,
+      "w": 18
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "family": "w_absorption_b",
+      "side": "left",
+      "terms": [
+        262176,
+        18
+      ],
+      "u": 19,
+      "vertex": 1,
+      "w": 18
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "family": "u_eq_cd",
+      "side": "left",
+      "terms": [
+        19,
+        192
+      ],
+      "u": 19,
+      "vertex": 1,
+      "w": 18
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "family": "u_absorption_c",
+      "side": "left",
+      "terms": [
+        524352,
+        19
+      ],
+      "u": 19,
+      "vertex": 1,
+      "w": 18
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "family": "u_absorption_d",
+      "side": "left",
+      "terms": [
+        524416,
+        19
+      ],
+      "u": 19,
+      "vertex": 1,
+      "w": 18
+    },
+    {
+      "edges": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "family": "e2_zero",
+      "side": "left",
+      "terms": [
+        0,
+        768,
+        1280,
+        2304,
+        1536,
+        2560,
+        3072
+      ],
+      "u": 21,
+      "vertex": 2,
+      "w": 20
+    },
+    {
+      "edges": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "family": "weight14_quartic_rewrite",
+      "side": "left",
+      "terms": [
+        0,
+        8,
+        9,
+        10,
+        11,
+        3145728
+      ],
+      "u": 21,
+      "vertex": 2,
+      "w": 20
+    },
+    {
+      "edges": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "family": "w_eq_ab",
+      "side": "left",
+      "terms": [
+        20,
+        768
+      ],
+      "u": 21,
+      "vertex": 2,
+      "w": 20
+    },
+    {
+      "edges": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "family": "w_absorption_a",
+      "side": "left",
+      "terms": [
+        1048832,
+        20
+      ],
+      "u": 21,
+      "vertex": 2,
+      "w": 20
+    },
+    {
+      "edges": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "family": "w_absorption_b",
+      "side": "left",
+      "terms": [
+        1049088,
+        20
+      ],
+      "u": 21,
+      "vertex": 2,
+      "w": 20
+    },
+    {
+      "edges": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "family": "u_eq_cd",
+      "side": "left",
+      "terms": [
+        21,
+        3072
+      ],
+      "u": 21,
+      "vertex": 2,
+      "w": 20
+    },
+    {
+      "edges": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "family": "u_absorption_c",
+      "side": "left",
+      "terms": [
+        2098176,
+        21
+      ],
+      "u": 21,
+      "vertex": 2,
+      "w": 20
+    },
+    {
+      "edges": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "family": "u_absorption_d",
+      "side": "left",
+      "terms": [
+        2099200,
+        21
+      ],
+      "u": 21,
+      "vertex": 2,
+      "w": 20
+    },
+    {
+      "edges": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "family": "e2_zero",
+      "side": "left",
+      "terms": [
+        0,
+        12288,
+        20480,
+        36864,
+        24576,
+        40960,
+        49152
+      ],
+      "u": 23,
+      "vertex": 3,
+      "w": 22
+    },
+    {
+      "edges": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "family": "weight14_quartic_rewrite",
+      "side": "left",
+      "terms": [
+        0,
+        12,
+        13,
+        14,
+        15,
+        12582912
+      ],
+      "u": 23,
+      "vertex": 3,
+      "w": 22
+    },
+    {
+      "edges": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "family": "w_eq_ab",
+      "side": "left",
+      "terms": [
+        22,
+        12288
+      ],
+      "u": 23,
+      "vertex": 3,
+      "w": 22
+    },
+    {
+      "edges": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "family": "w_absorption_a",
+      "side": "left",
+      "terms": [
+        4198400,
+        22
+      ],
+      "u": 23,
+      "vertex": 3,
+      "w": 22
+    },
+    {
+      "edges": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "family": "w_absorption_b",
+      "side": "left",
+      "terms": [
+        4202496,
+        22
+      ],
+      "u": 23,
+      "vertex": 3,
+      "w": 22
+    },
+    {
+      "edges": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "family": "u_eq_cd",
+      "side": "left",
+      "terms": [
+        23,
+        49152
+      ],
+      "u": 23,
+      "vertex": 3,
+      "w": 22
+    },
+    {
+      "edges": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "family": "u_absorption_c",
+      "side": "left",
+      "terms": [
+        8404992,
+        23
+      ],
+      "u": 23,
+      "vertex": 3,
+      "w": 22
+    },
+    {
+      "edges": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "family": "u_absorption_d",
+      "side": "left",
+      "terms": [
+        8421376,
+        23
+      ],
+      "u": 23,
+      "vertex": 3,
+      "w": 22
+    },
+    {
+      "edges": [
+        0,
+        7,
+        10,
+        13
+      ],
+      "family": "weight2_e1_zero",
+      "side": "right",
+      "terms": [
+        0,
+        7,
+        10,
+        13
+      ],
+      "vertex": 0
+    },
+    {
+      "edges": [
+        0,
+        7,
+        10,
+        13
+      ],
+      "family": "weight2_e2_one",
+      "side": "right",
+      "terms": [
+        0,
+        129,
+        1025,
+        8193,
+        1152,
+        8320,
+        9216
+      ],
+      "vertex": 0
+    },
+    {
+      "edges": [
+        1,
+        4,
+        11,
+        14
+      ],
+      "family": "weight2_e1_zero",
+      "side": "right",
+      "terms": [
+        1,
+        4,
+        11,
+        14
+      ],
+      "vertex": 1
+    },
+    {
+      "edges": [
+        1,
+        4,
+        11,
+        14
+      ],
+      "family": "weight2_e2_one",
+      "side": "right",
+      "terms": [
+        0,
+        18,
+        2050,
+        16386,
+        2064,
+        16400,
+        18432
+      ],
+      "vertex": 1
+    },
+    {
+      "edges": [
+        2,
+        5,
+        8,
+        15
+      ],
+      "family": "e2_zero",
+      "side": "right",
+      "terms": [
+        0,
+        36,
+        260,
+        32772,
+        288,
+        32800,
+        33024
+      ],
+      "u": 29,
+      "vertex": 2,
+      "w": 28
+    },
+    {
+      "edges": [
+        2,
+        5,
+        8,
+        15
+      ],
+      "family": "weight14_quartic_rewrite",
+      "side": "right",
+      "terms": [
+        0,
+        2,
+        5,
+        8,
+        15,
+        805306368
+      ],
+      "u": 29,
+      "vertex": 2,
+      "w": 28
+    },
+    {
+      "edges": [
+        2,
+        5,
+        8,
+        15
+      ],
+      "family": "w_eq_ab",
+      "side": "right",
+      "terms": [
+        28,
+        36
+      ],
+      "u": 29,
+      "vertex": 2,
+      "w": 28
+    },
+    {
+      "edges": [
+        2,
+        5,
+        8,
+        15
+      ],
+      "family": "w_absorption_a",
+      "side": "right",
+      "terms": [
+        268435460,
+        28
+      ],
+      "u": 29,
+      "vertex": 2,
+      "w": 28
+    },
+    {
+      "edges": [
+        2,
+        5,
+        8,
+        15
+      ],
+      "family": "w_absorption_b",
+      "side": "right",
+      "terms": [
+        268435488,
+        28
+      ],
+      "u": 29,
+      "vertex": 2,
+      "w": 28
+    },
+    {
+      "edges": [
+        2,
+        5,
+        8,
+        15
+      ],
+      "family": "u_eq_cd",
+      "side": "right",
+      "terms": [
+        29,
+        33024
+      ],
+      "u": 29,
+      "vertex": 2,
+      "w": 28
+    },
+    {
+      "edges": [
+        2,
+        5,
+        8,
+        15
+      ],
+      "family": "u_absorption_c",
+      "side": "right",
+      "terms": [
+        536871168,
+        29
+      ],
+      "u": 29,
+      "vertex": 2,
+      "w": 28
+    },
+    {
+      "edges": [
+        2,
+        5,
+        8,
+        15
+      ],
+      "family": "u_absorption_d",
+      "side": "right",
+      "terms": [
+        536903680,
+        29
+      ],
+      "u": 29,
+      "vertex": 2,
+      "w": 28
+    },
+    {
+      "edges": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "family": "e2_zero",
+      "side": "right",
+      "terms": [
+        0,
+        72,
+        520,
+        4104,
+        576,
+        4160,
+        4608
+      ],
+      "u": 31,
+      "vertex": 3,
+      "w": 30
+    },
+    {
+      "edges": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "family": "weight14_quartic_rewrite",
+      "side": "right",
+      "terms": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        3221225472
+      ],
+      "u": 31,
+      "vertex": 3,
+      "w": 30
+    },
+    {
+      "edges": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "family": "w_eq_ab",
+      "side": "right",
+      "terms": [
+        30,
+        72
+      ],
+      "u": 31,
+      "vertex": 3,
+      "w": 30
+    },
+    {
+      "edges": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "family": "w_absorption_a",
+      "side": "right",
+      "terms": [
+        1073741832,
+        30
+      ],
+      "u": 31,
+      "vertex": 3,
+      "w": 30
+    },
+    {
+      "edges": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "family": "w_absorption_b",
+      "side": "right",
+      "terms": [
+        1073741888,
+        30
+      ],
+      "u": 31,
+      "vertex": 3,
+      "w": 30
+    },
+    {
+      "edges": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "family": "u_eq_cd",
+      "side": "right",
+      "terms": [
+        31,
+        4608
+      ],
+      "u": 31,
+      "vertex": 3,
+      "w": 30
+    },
+    {
+      "edges": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "family": "u_absorption_c",
+      "side": "right",
+      "terms": [
+        2147484160,
+        31
+      ],
+      "u": 31,
+      "vertex": 3,
+      "w": 30
+    },
+    {
+      "edges": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "family": "u_absorption_d",
+      "side": "right",
+      "terms": [
+        2147487744,
+        31
+      ],
+      "u": 31,
+      "vertex": 3,
+      "w": 30
+    }
+  ],
+  "schema": "ProjectC.weight14.extension.v1",
+  "shifts": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "variable_count": 28
+}

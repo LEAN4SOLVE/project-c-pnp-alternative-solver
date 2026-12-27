@@ -94,3 +94,19 @@ Additional receipts after the 04:50 update:
 
 The official weighted score remains 8,985/105 = 85.5714%; no unsupported score
 transfer is made. The alternative-target split remains 53% P=NP / 47% P!=NP.
+
+## 2026-12-27T05:50:00Z — P1–P5 closure pass
+
+New receipts completed after the prior update:
+
+* rooted Lean audit: **18,341 jobs**, including `CodexPuncturedFanoMacaulay`;
+* exact extension JSON: r=4/r=5/r=6 canonical files with hashes;
+* compiled cyclic NAE-4 scale: source n=240/320/400, compiled n=2160/2880/3600;
+* three treewidth instruments: degeneracy lower bound 5, minor-min-width lower
+  bound 8, min-fill upper bound 14 at all three larger scales;
+* no non-2-colourable NAE-4 edge list was found or claimed.
+
+These close several instrumentation and formal-carrier subtargets but not the
+bounded-occurrence hardness seam, the global M_IQ completeness theorem, or the
+ordinary P-versus-NP question. The official weighted total remains 8,985/105 =
+85.5714%; the alternative-target split remains 53% P=NP / 47% P!=NP.

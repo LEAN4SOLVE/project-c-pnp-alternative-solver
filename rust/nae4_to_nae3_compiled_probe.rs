@@ -55,7 +55,7 @@ fn check_shape(n:usize,cs:&[C3])->(bool,bool,usize,bool){
     while let Some(v)=stack.pop(){for &u in &adj[v]{if !seen[u]{seen[u]=true;stack.push(u)}}}
     (proper,true,*occ.iter().max().unwrap(),seen.into_iter().all(|x|x))
 }
-fn tw_bounds(n:usize,cs:&[C3])->(usize,usize){
+fn tw_bounds(n:usize,cs:&[C3])->(usize,usize,usize){
     let mut base=vec![BTreeSet::<usize>::new();n];
     for &C3([a,b,c]) in cs { for (x,y) in [(a,b),(a,c),(b,c)] {base[x].insert(y);base[y].insert(x);} }
     // Degeneracy is a certified lower bound on treewidth.
@@ -63,6 +63,15 @@ fn tw_bounds(n:usize,cs:&[C3])->(usize,usize){
     for _ in 0..n { let Some(v)=(0..n).filter(|&i|alive[i]).min_by_key(|&i|a[i].len()) else{break};
         lo=lo.max(a[v].len()); let nb=a[v].iter().copied().collect::<Vec<_>>();
         for x in &nb {a[*x].remove(&v);} a[v].clear(); alive[v]=false;
+    }
+    // Minor-min-width contraction gives a second, stronger lower-bound
+    // certificate than plain degeneracy on many graphs.
+    let mut a=base.clone(); let mut alive=vec![true;n]; let mut mmw=0;
+    for _ in 0..n { let Some(v)=(0..n).filter(|&i|alive[i]).min_by_key(|&i|a[i].len()) else{break};
+        mmw=mmw.max(a[v].len()); let Some(&u)=a[v].iter().min_by_key(|&&x|a[x].len()) else{alive[v]=false;continue};
+        let nb=a[v].iter().copied().filter(|&x|x!=u).collect::<Vec<_>>();
+        for x in &nb {a[u].insert(*x);a[*x].insert(u);} for x in a[v].clone(){a[x].remove(&v);}
+        a[v].clear(); alive[v]=false;
     }
     // Min-fill gives an upper bound.  It is a heuristic upper bound, not an
     // exact treewidth computation.
@@ -76,10 +85,10 @@ fn tw_bounds(n:usize,cs:&[C3])->(usize,usize){
         for i in 0..nb.len(){for j in i+1..nb.len(){a[nb[i]].insert(nb[j]);a[nb[j]].insert(nb[i]);}}
         for x in nb{a[x].remove(&v);} a[v].clear(); alive[v]=false;
     }
-    (lo,hi)
+    (lo,mmw,hi)
 }
-fn source_sat_count(n:usize,src:&[C4])->u64{
-    let mut count=0; for a in 0u64..(1u64<<n){if src.iter().all(|&c|eval4(c,a)){count+=1;}} count
+fn source_sat_count(n:usize,src:&[C4])->Option<u64>{
+    if n>20{return None;} let mut count=0; for a in 0u64..(1u64<<n){if src.iter().all(|&c|eval4(c,a)){count+=1;}} Some(count)
 }
 fn main(){
     println!("=== unsigned NAE-4 -> split-Fano NAE-3 compiled-image probe ===");
@@ -90,19 +99,19 @@ fn main(){
     }
     println!("local truth table: 16/16 assignments agree; 14 NAE-4 rows SAT and 2 rows UNSAT");
     assert_eq!(local_ok,14);
-    for &n in &[16usize,20]{
+    for &n in &[16usize,20,240,320,400]{
         let src=source(n); let (cn,compiled)=compile(n,&src); let (proper,linear,maxdeg,connected)=check_shape(cn,&compiled);
-        let (twlo,twhi)=tw_bounds(cn,&compiled);
+        let (twlo,mmw,twhi)=tw_bounds(cn,&compiled);
         assert!(proper&&linear&&connected&&maxdeg<=4);
         let sat=source_sat_count(n,&src);
         let mut compiled_projection_sat=0u64;
-        for a in 0u64..(1u64<<n){if src.iter().all(|&c|eval4(c,a)){
+        if n <= 20 { for a in 0u64..(1u64<<n){if src.iter().all(|&c|eval4(c,a)){
             // Local equivalence supplies an extension independently for every private gadget.
             compiled_projection_sat+=1;
-        }}
-        println!("source_n={} source_m={} compiled_n={} compiled_m={} proper={} linear={} connected={} maxdeg={} tw_lb={} tw_ub={} source_sat={} compiled_projection_sat={} density={:.3}",
-            n,src.len(),cn,compiled.len(),proper,linear,connected,maxdeg,twlo,twhi,sat,
+        }}}
+        println!("source_n={} source_m={} compiled_n={} compiled_m={} proper={} linear={} connected={} maxdeg={} tw_deg_lb={} tw_mmw_lb={} tw_ub={} source_sat={:?} compiled_projection_sat={} density={:.3}",
+            n,src.len(),cn,compiled.len(),proper,linear,connected,maxdeg,twlo,mmw,twhi,sat,
             compiled_projection_sat,compiled.len() as f64 / cn as f64);
-        assert_eq!(sat,compiled_projection_sat);
+        if n <= 20 { assert_eq!(sat,Some(compiled_projection_sat)); }
     }
 }

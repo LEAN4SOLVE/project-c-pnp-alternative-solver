@@ -28,6 +28,7 @@ import ProjectC.CodexPairKernel
 import ProjectC.CodexPolarityLaw
 import ProjectC.CodexExponentDichotomy
 import ProjectC.CodexNAE4SignCompilation
+import ProjectC.CodexPuncturedFanoMacaulay
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -188,6 +189,8 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.fanoSplitClauses_occurrence_le_three
 #print axioms ProjectC.fanoSplitClauses_nodup_and_count
 #print axioms ProjectC.nae4_fano_split_clause_and_auxiliary_counts
+#print axioms puncturedFanoGensPFM_globalPhi_zero
+#print axioms puncturedFano_macaulayWitnessRing_transfer
 #print axioms ProjectC.nae4_complement_closed
 #print axioms ProjectC.nae4_signed_auxiliary
 #print axioms ProjectC.nae4_unsigned_fano_split_compilation

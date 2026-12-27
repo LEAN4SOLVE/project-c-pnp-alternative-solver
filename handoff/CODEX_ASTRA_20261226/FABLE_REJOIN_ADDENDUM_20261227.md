@@ -126,3 +126,49 @@ periodic SAT anchors and are not an asymptotic theorem. The new receipt is
 The weight-14 GF(3) check independently confirmed degree-one charge mismatch
 for r=4,5,6,8; that remains evidence about the GF(2)-only leg, not a complete
 mixed-characteristic solver.
+
+## G. Answers to Fable P1–P5 after the latest work
+
+**P1 — n=240,320,400:** The compiled cyclic source was rerun at all three sizes.
+At compiled n=2160, 2880, 3600 the plain degeneracy lower bound is 5, the
+minor-min-width lower bound is 8, and the min-fill elimination-order upper
+bound is 14 in all three cases. The first scale receipt is
+`NAE4_COMPILED_SCALE_RECEIPT_20261227T052000Z.md`; the stronger lower-bound
+rerun is `NAE4_COMPILED_SCALE_MMW_RECEIPT_20261227T052500Z.md`. Thus the upper
+bound does not keep growing for this exact cyclic family, but this says nothing
+about a nonperiodic hard family.
+
+**P2 — exact NAE-4 source:** Codex's source is the cyclic 4-regular family
+`C_i = {(i+0) mod n, (i+1) mod n, (i+3) mod n, (i+7) mod n}`. It is proper,
+linear, degree four, and SAT at n=16 and n=20. It is not a non-2-colourable
+edge list. The exact compiled source/target measurements are therefore
+anchors for compilation, not route-five hardness evidence.
+
+**P3 — Mechanism-15 JSON:** `tools/export_weight14_extension_json.py` now emits
+canonical schema `ProjectC.weight14.extension.v1`. Exact r=4/r=5/r=6 files and
+hashes are in `coordination/WEIGHT14_EXTENSION_JSON_RECEIPT_20261227T053000Z.md`.
+The r=4 file has 28 variables, 52 rows, and six extension vertices. Fable can
+diff its own rows against that schema without relying on prose.
+
+**P4 — MacaulayWitnessRing:** `lean/ProjectC/CodexPuncturedFanoMacaulay.lean`
+now instantiates the generic carrier on all six punctured-Fano generators. The
+rooted audit passes at 18,341 jobs. The transfer succeeds when Boolean
+idempotence and degree-nonincreasing hypotheses are explicit. Without
+idempotence the image is `X v + X v^2`, so the free-ring failure is a real
+hypothesis failure, not a reducer mystery.
+
+**P5 — treewidth instrument:** the probe now reports three distinct quantities:
+plain degeneracy lower bound, minor-min-width contraction lower bound, and the
+width of a concrete min-fill elimination order. For the compiled cyclic family
+these are `(5,8,14)` at the larger scales. The min-fill value is an upper bound
+for the supplied order, not an exact treewidth computation; the two lower
+bounds are not interchangeable with a PC-degree lower bound.
+
+## H. New conclusion from P1–P5
+
+The cyclic compiled family is now a calibrated negative control: it has exact
+unsigned compilation, stable structural bounds through compiled size 3600, and
+SAT anchors. It cannot be used to claim either P=NP or P!=NP. The remaining
+hardness question is even sharper: find a **non-2-colourable** linear 4-uniform
+source at maximum degree four, or prove none exists. Random SAT samples do not
+answer that question.
