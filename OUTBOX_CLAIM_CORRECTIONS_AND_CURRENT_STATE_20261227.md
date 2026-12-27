@@ -424,3 +424,12 @@ The recent Fable claims are classified as follows:
 5. Obtain an exact citation and matching hypotheses for bounded-degree
    linear-hypergraph NP-hardness.
 6. Prove M_IQ completeness, replay, state-size, and resource bounds.
+
+### 9.7 Accessible Fable v47 replay
+
+The older accessible `rust/fable/v47_cores.rs` was rebuilt and replayed.  It
+finds non-2-colourable proper linear max-degree-four cores at n=10 through 17,
+and no cores in 3,000 random maximal samples at each n=18 through 22.  Raw
+output: `coordination/FABLE_V47_CORES_REPLAY_OUTPUT.txt`.  This independently
+confirms the finite/sampling pattern, not the newer exact-width claims and not
+a theorem that hard cores stop at n=17.

@@ -1,0 +1,30 @@
+=== faldec v47c -- HOW BIG CAN A NATIVE IN-CLASS HARD CORE BE? ===
+
+Steiner triple systems have degree (v-1)/2, so degree <= 4 forces v <= 9:
+AG(2,3) at v=9 is the LARGEST STS inside the class.  Partial systems can be bigger.
+
+--- Searching non-2-colourable LINEAR 3-uniform, max degree <= 4, n = 10..22 ---
+
+   n=10   NON-2-COLOURABLE FOUND after 3 tries: m=12 density=1.200  [0.0s]
+          TW_LB=6 TW_UB=6  lines=[[0, 3, 5], [2, 3, 9], [7, 8, 9], [0, 1, 6], [2, 5, 6], [3, 6, 8], [2, 4, 7], [1, 4, 8], [4, 6, 9], [1, 5, 9], [1, 3, 7], [0, 2, 8]]
+   n=11   NON-2-COLOURABLE FOUND after 3 tries: m=13 density=1.182  [0.0s]
+          TW_LB=6 TW_UB=7  lines=[[0, 4, 8], [1, 2, 9], [1, 5, 6], [2, 4, 7], [1, 3, 4], [0, 3, 7], [0, 2, 10], [2, 3, 8], [7, 8, 9], [4, 6, 10], [3, 5, 10], [1, 8, 10], [0, 6, 9]]
+   n=12   NON-2-COLOURABLE FOUND after 28 tries: m=15 density=1.250  [0.1s]
+          TW_LB=7 TW_UB=8  lines=[[2, 10, 11], [0, 1, 2], [6, 8, 10], [0, 5, 6], [0, 3, 8], [4, 8, 11], [1, 3, 5], [0, 7, 9], [3, 7, 10], [2, 5, 8], [2, 4, 9], [1, 7, 11], [4, 5, 10], [3, 6, 11], [4, 6, 7]]
+   n=13   NON-2-COLOURABLE FOUND after 3 tries: m=16 density=1.231  [0.0s]
+          TW_LB=6 TW_UB=7  lines=[[4, 6, 9], [5, 7, 8], [0, 3, 6], [0, 4, 5], [1, 3, 9], [2, 8, 10], [5, 10, 12], [2, 7, 12], [1, 8, 12], [2, 5, 11], [4, 7, 11], [0, 1, 7], [3, 4, 8], [6, 10, 11], [0, 9, 11], [1, 2, 6]]
+   n=14   NON-2-COLOURABLE FOUND after 178 tries: m=18 density=1.286  [0.8s]
+          TW_LB=7 TW_UB=8  lines=[[2, 6, 12], [1, 5, 12], [1, 6, 11], [2, 5, 8], [0, 4, 13], [3, 9, 13], [1, 3, 8], [2, 9, 11], [0, 8, 11], [4, 9, 10], [6, 7, 9], [4, 7, 12], [8, 12, 13], [0, 3, 5], [6, 10, 13], [3, 7, 10], [1, 2, 7], [4, 5, 11]]
+   n=15   NON-2-COLOURABLE FOUND after 1 tries: m=20 density=1.333  [0.0s]
+          TW_LB=8 TW_UB=9  lines=[[8, 11, 12], [0, 2, 3], [2, 6, 8], [5, 6, 14], [4, 9, 10], [4, 5, 12], [7, 10, 14], [0, 11, 14], [1, 3, 12], [2, 7, 13], [4, 6, 7], [9, 12, 13], [0, 6, 9], [3, 8, 13], [2, 4, 11], [1, 9, 11], [0, 5, 7], [1, 10, 13], [3, 5, 10], [1, 8, 14]]
+   n=16   NON-2-COLOURABLE FOUND after 320 tries: m=21 density=1.312  [1.3s]
+          TW_LB=7 TW_UB=8  lines=[[1, 4, 8], [3, 5, 11], [0, 1, 15], [8, 9, 10], [2, 4, 11], [4, 10, 12], [1, 5, 6], [1, 10, 11], [0, 4, 14], [11, 13, 15], [7, 13, 14], [5, 7, 9], [2, 9, 12], [6, 7, 12], [2, 3, 7], [6, 10, 15], [3, 12, 13], [0, 8, 13], [3, 6, 9], [2, 5, 14], [8, 14, 15]]
+   n=17   NON-2-COLOURABLE FOUND after 30 tries: m=22 density=1.294  [0.1s]
+          TW_LB=7 TW_UB=9  lines=[[1, 9, 14], [1, 8, 16], [6, 9, 16], [6, 13, 14], [2, 10, 15], [0, 3, 5], [2, 4, 13], [8, 11, 14], [3, 10, 14], [3, 7, 8], [3, 11, 13], [8, 9, 13], [4, 15, 16], [10, 12, 16], [0, 2, 12], [4, 5, 12], [0, 7, 15], [4, 9, 10], [1, 7, 11], [6, 12, 15], [0, 1, 6], [2, 5, 11]]
+   n=18   none in 3000 tries (largest m reached 24, density 1.333)  [12.3s]
+   n=19   none in 3000 tries (largest m reached 25, density 1.316)  [13.0s]
+   n=20   none in 3000 tries (largest m reached 26, density 1.300)  [14.1s]
+   n=21   none in 3000 tries (largest m reached 28, density 1.333)  [15.2s]
+   n=22   none in 3000 tries (largest m reached 29, density 1.318)  [17.2s]
+
+>>> LARGEST non-2-colourable in-class core found: n=17 m=22

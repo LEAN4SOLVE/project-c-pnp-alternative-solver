@@ -80,3 +80,15 @@ accounting error.
 4. Formalize the corrected v2 polynomial-row generator in Lean.
 5. Supply exact amplitude-ring/circuit artifacts before upgrading the quantum
    claim from floating-point emulation to exact theorem.
+
+## Additional independent replay of the accessible Fable v47 generator
+
+The older accessible `rust/fable/v47_cores.rs` was rebuilt with
+`-D warnings` and replayed.  It independently found proper linear
+max-degree-four non-2-colourable cores at n=10,11,12,13,14,15,16,17, and no
+cores in 3,000 random maximal samples at each n=18..22.  The raw output is
+preserved in `coordination/FABLE_V47_CORES_REPLAY_OUTPUT.txt`.
+
+This confirms the finite existence/sampling pattern, not the newer exact-width
+claims and not a size-boundedness theorem.  The n=18..22 “none” results remain
+sampling data, exactly as Fable's own later null-model correction warns.
