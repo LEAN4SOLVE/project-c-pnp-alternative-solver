@@ -268,3 +268,25 @@ P=NP, but it does not by itself prove unbounded treewidth unless one assumes
 P≠NP. Likewise, a proposed grid/expander construction must still satisfy the
 per-variable occurrence cap. The current strict-DEG4 unbounded-treewidth
 claim remains [OPEN] until a valid construction or theorem is supplied.
+
+## O. Reducer discrepancy: a verified Codex d=4 certificate now exists
+
+The corrected guarded generator was re-run with an explicit certificate extractor
+and exhaustive local row semantics. It found:
+
+```text
+r=4 vars=32 rows=52 d=4 refutes=true pivots=24978
+generated_rows=37428 certificate_terms=479 certificate_identity=true
+```
+
+The certificate is a 479-row GF(2) combination whose exact sparse XOR is the
+constant row. Every generated row was checked exhaustively over all assignments
+to its support variables. The first discovered implementation defect was also
+fixed: left extension IDs had been computed from `rows.len()/9`, causing two
+left vertices to collide on extension variables. Using the actual vertex index
+changes the pivot count but does not remove the certificate.
+
+This sharpens, rather than closes, the cross-author discrepancy. If Fable's
+system is definitionally identical, its d=4 non-refutation cannot coexist with
+this verified certificate; the remaining difference must be in row semantics,
+Boolean quotient convention, row eligibility, or Fable's reducer.
