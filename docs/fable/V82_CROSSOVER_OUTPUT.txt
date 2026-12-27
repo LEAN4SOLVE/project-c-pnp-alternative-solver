@@ -1,0 +1,61 @@
+=== faldec v82 -- WHERE THE QUADRATIC BREAKS ===
+
+Cost model T(n) = 2^(n/k).  Envelope n^C.  Crossing where n/log_2 n = C*k.
+
+    k    C  last n inside          T there      n^C there
+   50    2            999          5.243e5        9.980e5
+   50    3           1599          2.147e9        4.088e9
+  100    2           2299          4.194e6        5.285e6
+  100    3           3599         3.436e10       4.662e10
+  200    2           4999          1.678e7        2.499e7
+  200    3           7799         2.749e11       4.744e11
+  400    2          10799          6.711e7        1.166e8
+  400    3          17199         4.398e12       5.088e12
+  800    2          23999          5.369e8        5.760e8
+  800    3          36799         3.518e13       4.983e13
+
+--- THE APPARENT EXPONENT, drifting (k = 400, true cost 2^(n/400)) ---
+        n   T(n) = 2^(n/400)  log T / log n
+       64           1.1173e0          0.027
+      256           1.5583e0          0.080
+     1024           5.8971e0          0.256
+     4096           1.2093e3          0.853
+    16384          2.1389e12          2.926
+    65536          2.0929e49         10.240
+   262144         1.9187e197         36.409
+  1048576                inf        131.072
+
+  The apparent exponent is BELOW 2 for n up to about 16,000 -- the solver looks
+  quadratic and better.  It passes 2 and keeps climbing without bound.  Nothing
+  in the algorithm changed.  S385 `mild_exponential_under_polynomial` is the
+  inequality that held; `crossover_threshold_is_explicit` is its reversal.
+
+--- REFINING THE ALGORITHM MOVES THE WALL BUT DOES NOT REMOVE IT ---
+       k        wall at n ~   gain vs k=50
+      50           9.9600e2           1.0x
+     100           2.2238e3           2.2x
+     200           4.9039e3           4.9x
+     400           1.0709e4          10.8x
+     800           2.3203e4          23.3x
+    1600           4.9946e4          50.1x
+    3200           1.0692e5         107.3x
+
+  Each doubling of the refinement parameter k roughly doubles the reachable n.
+  So unbounded refinement reaches every FIXED n -- which is S385's sense 4,
+  one algorithm per size.  It never yields one algorithm for all n, which is
+  sense 2.  The wall moves; it does not vanish.
+
+--- THE QUANTIFIER SEPARATION, CONCRETE ---
+Family: algorithm a_j is exact for every n <= j and gives up beyond it.
+        n       best a_j  does a_1000 handle n?
+       10           a_10                    yes
+      100          a_100                    yes
+     1000         a_1000                    yes
+    10000        a_10000                     NO
+   100000       a_100000                     NO
+
+  For every n there is a member that handles it: FOR-ALL EXISTS holds.
+  No single member handles every n: EXISTS FOR-ALL fails.
+  S385 `forAllOne_does_not_imply_oneForAll` is exactly this, proved.
+  Both reports -- 'they separate' and 'in practice they do not' -- are true
+  sentences about these two different quantifier orders.
