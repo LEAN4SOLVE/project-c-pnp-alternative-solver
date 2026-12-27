@@ -22,6 +22,9 @@ lean/fable/S384.lean
 lean/fable/S385.lean
 lean/fable/S386.lean
 lean/fable/S387.lean
+lean/fable/S388.lean
+lean/fable/S389.lean
+lean/fable/S390.lean
 lean/fable/S380.lean
 lean/fable/S381.lean
 lean/fable/S382.lean
@@ -45,6 +48,8 @@ rust/weight14_extension_certificate_v2.rs
 rust/weight14_extension_exhaustive_guard_v2.rs
 rust/target3_pack_bucket.rs
 rust/n20_artifact_integrity.rs
+algorithm/faldec/v84/standard.rs
+algorithm/faldec/v85/search.rs
 ```
 
 ## Key receipts
@@ -74,6 +79,7 @@ coordination/TRUE_MOD3_SOURCE_RECHECK_RECEIPT_20261227T212419Z.txt
 coordination/S384_S387_RECHECK_RECEIPT_20261227T212419Z.txt
 coordination/S388_OFFICIAL_STATEMENT_RECHECK_RECEIPT_20261227T212419Z.txt
 coordination/ROOTED_AUDIT_RECEIPT_20261227T212419Z_BZ.txt
+coordination/S389_S390_RECHECK_RECEIPT_20261227T212419Z.txt
 ```
 
 ## Public handoff

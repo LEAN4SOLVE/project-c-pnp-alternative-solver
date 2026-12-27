@@ -1,0 +1,20 @@
+S389/S390 standard carrier and search recheck
+UTC-first: 2026-12-27T21:24:19Z (4:24:19 PM EST)
+
+Direct Lean:
+  fable/S389.lean PASS
+  fable/S390.lean PASS
+
+Rust:
+  v84 standard-carrier reducer compiled and ran through the Fano and AG23
+  anchors and n=20 dmax=4,dmax=5 stages before the expensive d=6 stage was
+  stopped. Source S389 records d=6; full independent d=6 replay remains open.
+
+  v85 witness search compiled and ran:
+    14/14 search verdicts agree with brute force
+    14/14 returned witnesses verify against every clause
+    approximately 1.5 decision calls per variable
+
+Scope:
+  Search extraction is a general self-reduction conditional on a sound decision
+  procedure; the finite v85 run is now independently executable and checked.

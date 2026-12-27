@@ -205,7 +205,16 @@ needs a new theorem or measurement.
 | R17.2 | standard NAE generator degree is two | **closed in Lean** |
 | R17.3 | retained BJ exporter uses the standard seven-term carrier | **closed by source/Lean carrier audit** |
 | R17.4 | rerun every historical absolute degree table under that carrier | open |
-| R17.5 | retain corrected n=20 degree table under standard encoding | open |
+| R17.5 | retain corrected n=20 degree table under standard encoding | **source v84 reports degree 6; Fano/AG23 anchors and d≤5 run checked locally; full d=6 replay remains open** |
+
+## Rung 18 — decision-to-search witness extraction
+
+| ID | target | status |
+|---|---|---|
+| R18.1 | self-reduction from decision to search | **closed in S390 Lean** |
+| R18.2 | witness verification gate | **closed: 14/14 witnesses verified** |
+| R18.3 | search overhead bound | **closed: linear number of decision calls** |
+| R18.4 | universal search theorem for arbitrary decision procedure | **closed as a conditional self-reduction theorem** |
 
 ## Immediate priority order
 

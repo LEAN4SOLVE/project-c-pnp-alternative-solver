@@ -8,7 +8,7 @@
 | G2 | Classical bit computation losslessly *is* the machine | **closed at table/word level: S380, S382, CodexGroupBS, 156/156 boundary squares** |
 | G3 | Machine and algorithm jointly optimal | **conditional dovetail/portfolio arithmetic closed; existence of a globally optimal solver state remains open** |
 | G4 | Our classical emulation is an optimal lossless encoding under the word model | **closed under the stated finite-word model: two-sided bijection and cardinality floor** |
-| G5 | Our contraction/PC/parity portfolio is an enabling algorithm for the full class | **open; all known families are covered, residual family not closed** |
+| G5 | Our contraction/PC/parity portfolio is an enabling algorithm for the full class | **search extraction is closed for the tested family; universal portfolio coverage remains open** |
 | G6 | Exact sense-discrimination | **closed at the quantifier-order level by S385; finite, uniform, non-uniform, crossover, and bounded-structure senses separated** |
 | G7 | Bridge from the machine framework to the standard TM statement | **negative bridge is unconditional; positive bridge requires uniformity and polynomial simulability** |
 | G8 | Official Cook/Clay uniform deterministic worst-case statement | **formal target named in S388; mathematical resolution open** |

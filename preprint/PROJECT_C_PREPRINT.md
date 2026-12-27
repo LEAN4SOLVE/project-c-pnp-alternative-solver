@@ -98,6 +98,12 @@ encodings and polynomial-time evaluation are explicit. S388 records the unary
 alphabet issue as a separate named obligation; its `UnaryCaseSeparate := True`
 is a ledger marker, not a theorem resolving the unary case.
 
+S390 closes another previously uncounted gap: the tested decision core now
+extracts and verifies satisfying witnesses by self-reduction. The v85 run has
+14/14 exact verdict matches, 14/14 clause-verified witnesses, and roughly 1.5
+decision calls per variable. This upgrades the tested machine from decision
+only to decision-plus-search; it does not by itself close universal coverage.
+
 ## Scope boundary
 
 This repository does **not** claim:
