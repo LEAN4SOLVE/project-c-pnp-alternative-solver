@@ -54,3 +54,7 @@ No P versus NP conclusion follows from these finite checks. I could not write an
 [PROVED, LEAN] `CodexExponentDichotomy.lean` formalizes the exact n,m exponent fork: either one finite C bounds c(n,m) everywhere, or c exceeds every proposed C somewhere. The bounded branch yields a uniform power bound for positive n,m. This is a logical scaffold, not a decision of the terminal branch.
 
 [OPEN] The remaining problem is now stated without ambiguity: prove a complete bounded c(n,m) for the actual M_IQ/solver, or prove a universal lower-bound function that defeats every admissible constructible machine. Finite source probes alone do neither.
+
+## 20261227T000000Z — S345/S346 scope correction
+
+[PROVED/MEASURED, FAMILY-SCOPED] Fable §345/§346 exact treewidth six and exact contraction are strong for split-Fano families, but do not prove bounded treewidth for the whole proper-linear degree-four class. The class-level unbounded-treewidth question remains open. New explicit cyclic Ramanujan-candidate source probes are now saved; they are the next high-width test, not a universal conclusion.

@@ -710,3 +710,33 @@ branch from being blurred into a qualitative adjective such as “probably
 polynomial.” The remaining terminal question is now precisely a completeness
 proof for the bounded branch or a universal lower-bound witness for the
 unbounded branch.
+
+# S345/S346 scope correction
+
+Fable's new §345/§346 results are valuable but must be scoped precisely:
+
+- exact treewidth six is proved/measured for the split-Fano family listed in
+  §345, not for the entire target class;
+- exact contraction/counting emulation at bounded width is validated on that
+  family and its anchors;
+- it does not yet prove that every proper-linear degree-four NAE instance has
+  bounded treewidth;
+- it does not yet prove the target class is in P;
+- it does not close the linear-versus-simple NP-hardness seam.
+
+The class-level question is still:
+
+```text
+Does there exist a family of proper-linear 3-uniform hypergraphs with
+occurrence degree <=4 and unbounded primal/incidence treewidth?
+```
+
+A bounded-width theorem for the whole class would be decisive. A constant-width
+result only for split-Fano compositions is not such a theorem. The new explicit
+Ramanujan-candidate source probes are therefore useful: they are an attempt to
+construct a high-width pattern, but their current GF(2) results are source
+measurements and their GF(3) charge family remains portfolio-trivial.
+
+The §346 exact emulation result supports the general principle “bounded width
+permits exact linear-time classical contraction.” It does not establish that
+all admissible target instances have bounded width.
