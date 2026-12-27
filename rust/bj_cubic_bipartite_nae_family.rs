@@ -111,7 +111,7 @@ fn audit(side: usize) {
         for &v in c { degree[v] += 1; }
         for i in 0..3 { for j in (i + 1)..3 {
             let p = (c[i].min(c[j]), c[i].max(c[j]));
-            assert!(pairs.insert(p), "repeated primal pair {p:?}");
+            assert!(pairs.insert(p), "repeated primal pair {:?}", p);
         }}
     }
     assert!(degree.iter().all(|&d| d <= 4));

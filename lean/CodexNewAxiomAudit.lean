@@ -22,6 +22,7 @@ import ProjectC.CodexGroupBB
 import ProjectC.CodexMuseumAHAudit
 import ProjectC.CodexExtensionSemantics
 import ProjectC.CodexPuncturedFanoIdealTransfer
+import ProjectC.CodexBJFamilyCounts
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
 #print axioms punctured_fano_gadget_forces_equal_terminals
@@ -60,6 +61,15 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms punctured_fano_polynomial_generator_map_zero
 #print axioms punctured_fano_map_span_le_zero_ideal
 #print axioms punctured_fano_source_one_mem_span_is_impossible
+#print axioms ProjectC.bj_edge_replacement_terminal_budget
+#print axioms ProjectC.bj_torus_variable_count
+#print axioms ProjectC.bj_torus_clause_count
+#print axioms ProjectC.bj_torus_density_cap
+#print axioms ProjectC.bj_honeycomb_variable_count
+#print axioms ProjectC.bj_honeycomb_clause_count
+#print axioms ProjectC.bj_honeycomb_density_cap
+#print axioms ProjectC.bj_honeycomb_nae_contradiction
+#print axioms ProjectC.bj_graph_nonbipartite_composition_is_unsat
 
 
 #print axioms lifted_formula_sat_iff

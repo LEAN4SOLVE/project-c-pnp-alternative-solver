@@ -1,0 +1,7 @@
+BJ FAMILY PORTABILITY RECHECK
+UTC-first: 2026-12-27T17:20:06Z (12:20:06 PM EST)
+Commands: rustc --edition=2021 -D warnings -O on bj_torus_sign_family.rs and bj_cubic_bipartite_nae_family.rs
+Result: PASS, both exit 0 after edition-safe iterator and assertion-format fixes.
+Torus tail: L=15/21/25 all proper, pair_linear, max_degree=4, nonbipartite.
+Honeycomb tail: S=16/20/24 all proper, pair_linear, max_degree=4, connected_base, bipartite_base, same_side_nae, unsat.
+No graph-minor annotation was promoted to an unconditional Lean theorem.

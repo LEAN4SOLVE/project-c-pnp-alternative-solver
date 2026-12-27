@@ -1,0 +1,9 @@
+local BJ projection: models=250 projection={01,10} exact_sign=true connected=true
+side=3 base_vertices=9 base_edges=18 vars=369 clauses=378 max_degree=4 proper=true pair_linear=true nonbipartite=true grid_minor=true tw_lower_bound>=3 density=1.024390
+side=5 base_vertices=25 base_edges=50 vars=1025 clauses=1050 max_degree=4 proper=true pair_linear=true nonbipartite=true grid_minor=true tw_lower_bound>=5 density=1.024390
+side=7 base_vertices=49 base_edges=98 vars=2009 clauses=2058 max_degree=4 proper=true pair_linear=true nonbipartite=true grid_minor=true tw_lower_bound>=7 density=1.024390
+side=9 base_vertices=81 base_edges=162 vars=3321 clauses=3402 max_degree=4 proper=true pair_linear=true nonbipartite=true grid_minor=true tw_lower_bound>=9 density=1.024390
+side=11 base_vertices=121 base_edges=242 vars=4961 clauses=5082 max_degree=4 proper=true pair_linear=true nonbipartite=true grid_minor=true tw_lower_bound>=11 density=1.024390
+side=15 base_vertices=225 base_edges=450 vars=9225 clauses=9450 max_degree=4 proper=true pair_linear=true nonbipartite=true grid_minor=true tw_lower_bound>=15 density=1.024390
+side=21 base_vertices=441 base_edges=882 vars=18081 clauses=18522 max_degree=4 proper=true pair_linear=true nonbipartite=true grid_minor=true tw_lower_bound>=21 density=1.024390
+side=25 base_vertices=625 base_edges=1250 vars=25625 clauses=26250 max_degree=4 proper=true pair_linear=true nonbipartite=true grid_minor=true tw_lower_bound>=25 density=1.024390

@@ -1,0 +1,25 @@
+MECHANISM-15 CORRECTED V2 RECHECK
+UTC-first: 2026-12-27T17:19:09Z (12:19:09 PM EST)
+Commands: rustc --edition=2021 -D warnings -O on independent, guarded, certificate, exhaustive-guard v2 probes
+Result: PASS, all exit 0
+
+independent:
+  r=4 pivots=27434 refutes=false guards=299424
+  r=5 pivots=58815 refutes=false guards=604704
+  r=6 pivots=108159 refutes=false guards=1067680
+row-guarded:
+  r=4 pivots=27434 refutes=false guards=299424
+  r=5 pivots=58815 refutes=false guards=604704
+  r=6 pivots=108159 refutes=false guards=1067680
+  r=8 pivots=277135 refutes=false guards=2597792
+certificate:
+  r=4 pivots=27434 refutes=false generated_rows=37428 certificate_terms=0 certificate_identity=false
+exhaustive guard:
+  r=4 pivots=27434 refutes=false guards=37428
+  r=5 pivots=58815 refutes=false guards=75588
+  r=6 pivots=108159 refutes=false guards=133460
+  r=8 pivots=277135 refutes=false guards=324724
+
+Post-hoc e0 audit:
+  r=4 target_e0_reduces_to_zero=false
+The previous guarded values 27489/58897/108270 are superseded; they came from omitted mask 0 in exceptional weight-2 rows.

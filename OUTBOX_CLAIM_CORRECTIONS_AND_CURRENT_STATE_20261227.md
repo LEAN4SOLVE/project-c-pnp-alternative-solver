@@ -306,17 +306,27 @@ r=4 d=4 refutes=false pivots=27434
 r=5 d=4 refutes=false pivots=58815
 r=6 d=4 refutes=false pivots=108159
 
-row-guarded reducer:
+row-guarded reducer (superseded pre-audit output):
 r=4 d=4 refutes=false pivots=27489
 r=5 d=4 refutes=false pivots=58897
 r=6 d=4 refutes=false pivots=108270
 ```
 
-The independent reducer reproduces Fable's reported r=4 pivot count exactly,
-and both implementations now agree on the verdict: **no d=4 refutation**.  The
-old 479-term certificate was a certificate for the malformed v1 system, not for
-the intended Mechanism-15 system.  It is withdrawn as evidence about the target
-system and retained as a bug-discovery receipt.
+The row-guarded v2 files were then found to omit the exceptional weight-2
+constant mask `0` (`1 + e₂ = 0`) even though the independent v2 and JSON exporter
+included it. After correction, independent and guarded reducers agree exactly:
+
+```text
+r=4 pivots=27434 refutes=false
+r=5 pivots=58815 refutes=false
+r=6 pivots=108159 refutes=false
+r=8 pivots=277135 refutes=false
+```
+
+The post-hoc finished-basis audit also reports `target_e0_reduces_to_zero=false`
+for corrected r=4, agreeing with incremental detection. The old 479-term
+certificate and the pre-audit guarded counts are withdrawn as evidence about
+the canonical system and retained only as bug-discovery receipts.
 
 ### 9.2 Corrected canonical score
 
@@ -607,3 +617,44 @@ It proves the torus and honeycomb variable/clauses formulas, the degree-four
 terminal budget, both density-cap inequalities, the same-side NAE contradiction,
 and the abstract non-bipartite composition transfer. Receipt:
 `coordination/ROOTED_BJ_FAMILY_COUNTS_RECEIPT_20261227T171705Z.txt`.
+
+## 16. Mechanism-15 detector and row-semantics audit — 2026-12-27T17:14:50Z
+
+The delegated audit found a real inconsistency that must be recorded above the
+earlier v2 narrative. The exceptional weight-2 row is `1 + e₂ = 0`, so its GF(2)
+row must include mask `0`. The independent v2 reducer and JSON exporter did;
+three derived guarded/certificate probes did not. Those three files were
+corrected.
+
+Corrected canonical results:
+
+```text
+r=4  refutes=false pivots=27434
+r=5  refutes=false pivots=58815
+r=6  refutes=false pivots=108159
+r=8  refutes=false pivots=277135
+```
+
+The post-hoc finished-basis audit on corrected r=4 reports:
+
+```text
+incremental_constant_rows=0
+final_constant_pivot=false
+target_e0_reduces_to_zero=false
+```
+
+Thus the corrected incremental detector agrees with an independent finished-
+basis `e₀` membership test on the audited system. This does not establish a
+universal Mechanism-15 theorem or any P=NP/P!=NP conclusion.
+
+Receipt and source:
+
+```text
+coordination/MECHANISM15_E0_DETECTOR_AUDIT_RECEIPT_20261227T171450Z.txt
+rust/weight14_posthoc_e0_audit.rs
+```
+
+The BJ family sources were also recompiled under explicit Rust 2021 with
+`-D warnings` after edition-safe iterator and assertion-format repairs; both
+executed successfully. Receipt:
+`coordination/BJ_FAMILY_PORTABILITY_RECHECK_20261227T172006Z.txt`.

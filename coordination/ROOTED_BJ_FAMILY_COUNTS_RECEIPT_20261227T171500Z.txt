@@ -1,0 +1,72 @@
+'concrete_physical_target_projects_to_real_inclassp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'toy_packed_iterate_is_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_gadget_forces_equal_terminals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_gadget_has_extension_for_each_orientation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_gadget_terminal_projection_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'exact_two_odd_vertices_row_sum_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'exact2in4_variant2_arbitrary_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+'row_linear_two_is_shift_times_clause' does not depend on any axioms
+'row_linear_one_is_shift_times_clause' does not depend on any axioms
+'row_quadratic_two_is_shift_times_clause' does not depend on any axioms
+'row_quadratic_one_is_shift_times_clause' does not depend on any axioms
+'museum_nae_quadratic_exact' does not depend on any axioms
+'museum_nae_violation_is_two_affine_factors' does not depend on any axioms
+'museum_nae_affine_syzygies' does not depend on any axioms
+'museum_nae_spin_square_mod_eight' depends on axioms: [propext]
+'museum_observable_factor_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_splitter_each_clause_is_proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_splitter_is_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'three_way_occurrence_partition_at_most_two' depends on axioms: [propext, Quot.sound]
+'split_terminal_degree_le_four' depends on axioms: [propext, Quot.sound]
+'mapped_clause_eval' depends on axioms: [propext]
+'mapped_formula_sat_iff' depends on axioms: [propext]
+'collapse_substitution_variable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'collapse_substitution_variable_degree_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'collapse_substitution_degree_nonincreasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'collapse_substitution_refutation_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'collapse_substitution_degree_d_transfer_hypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'museum_semiring_idempotence_vs_counting_cancellativity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'museum_four_regular_matching_deficiency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'museum_boolean_exists_collapses_duplicates' does not depend on any axioms
+'museum_nat_duplicate_count_is_nonzero' depends on axioms: [propext, Quot.sound]
+'affine_image_degree_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_affine_images_are_degree_at_most_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'affine_eval_monomial_degree_nonincreasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_generator_images_vanish_in_boolean_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_polynomial_generator_map_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_map_span_le_zero_ideal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'punctured_fano_source_one_mem_span_is_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+CodexNewAxiomAudit.lean:64:14: error(lean.unknownIdentifier): Unknown constant `bj_edge_replacement_terminal_budget`
+CodexNewAxiomAudit.lean:65:14: error(lean.unknownIdentifier): Unknown constant `bj_torus_variable_count`
+CodexNewAxiomAudit.lean:66:14: error(lean.unknownIdentifier): Unknown constant `bj_torus_clause_count`
+CodexNewAxiomAudit.lean:67:14: error(lean.unknownIdentifier): Unknown constant `bj_torus_density_cap`
+CodexNewAxiomAudit.lean:68:14: error(lean.unknownIdentifier): Unknown constant `bj_honeycomb_variable_count`
+CodexNewAxiomAudit.lean:69:14: error(lean.unknownIdentifier): Unknown constant `bj_honeycomb_clause_count`
+CodexNewAxiomAudit.lean:70:14: error(lean.unknownIdentifier): Unknown constant `bj_honeycomb_density_cap`
+CodexNewAxiomAudit.lean:71:14: error(lean.unknownIdentifier): Unknown constant `bj_honeycomb_nae_contradiction`
+CodexNewAxiomAudit.lean:72:14: error(lean.unknownIdentifier): Unknown constant `bj_graph_nonbipartite_composition_is_unsat`
+'lifted_formula_sat_iff' depends on axioms: [propext, Quot.sound]
+'bounded_variable_exponent_gives_poly_bound' depends on axioms: [propext, Quot.sound]
+'nae_polynomial_term_degree_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'nae_polynomial_is_term_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'nae_polynomial_degree_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'renamed_nae_polynomial_degree_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'renamed_nae_formula_generators_degree_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'groupAV_global_splitter_semantic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'groupAV_global_splitter_projection' depends on axioms: [propext]
+'groupAW_global_ring_homomorphism_refutation_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'groupAW_degree_nonincrease_transfer' does not depend on any axioms
+'groupAW_pivot_uniqueness_caps_basis_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'groupAW_degree_ceiling_or_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'groupAV_occurrence_splitter_semantic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'groupAY_global_compiled_clause_length' depends on axioms: [propext, Quot.sound]
+'groupAY_immutable_csr_nnz_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'groupBA_thm1_weight14_gf2_characterization' does not depend on any axioms
+'groupBA_thm2_globalPhi_source_clause' depends on axioms: [propext, Classical.choice, Quot.sound]
+'groupBB_thm1_global_ideal_map_transfer' depends on axioms: [propext, Quot.sound]
+'groupBB_thm2_zmod2_polynomial_add_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ah_clipped_capacity_third_increment_counterexample' depends on axioms: [propext]
+'ah_recovered_decider_claim_requires_repair' depends on axioms: [propext]
+'extension_variables_rewrite_quartic_exhaustive' does not depend on any axioms
+'extension_variables_preserve_weight14_exhaustive' does not depend on any axioms
+'groupAY_pfano_gadget_clause_proper' depends on axioms: [propext, Classical.choice, Quot.sound]

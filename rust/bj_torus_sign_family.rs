@@ -118,7 +118,7 @@ fn local_connected() -> bool {
             if !seen[u] { seen[u] = true; q.push_back(u); }
         }
     }
-    seen.into_iter().all(|x| x)
+    seen.iter().copied().all(|x| x)
 }
 
 fn audit(side: usize) {

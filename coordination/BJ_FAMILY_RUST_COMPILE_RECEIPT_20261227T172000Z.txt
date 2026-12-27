@@ -1,0 +1,10 @@
+Rust BJ family recheck receipt
+UTC-first: 2026-12-27T17:20:00Z (12:20:00 PM EST)
+Commands:
+  rustc --edition=2021 -D warnings -O rust/bj_torus_sign_family.rs -o .work-bin/bj_torus_sign_family_v2.exe
+  rustc --edition=2021 -D warnings -O rust/bj_cubic_bipartite_nae_family.rs -o .work-bin/bj_cubic_bipartite_nae_family_v2.exe
+Both compile with exit 0 and execute with exit 0.
+Fixes made: array `seen.into_iter()` portability corrected to `seen.iter().copied()`; cubic assert format string corrected.
+Torus audit: L=3,5,7,9,11,15,21,25 all exact_sign=true, proper=true, pair_linear=true, max_degree=4, nonbipartite=true.
+Cubic honeycomb+NAE audit: S=6,8,10,12,16,20,24 all proper=true, pair_linear=true, max_degree=4, connected_base=true, bipartite_base=true, same_side_nae=true, unsat=true.
+Important scope: `grid_minor=true` and width lower-bound lines are construction annotations in Rust; these runs do not themselves formalize a graph-minor theorem.
