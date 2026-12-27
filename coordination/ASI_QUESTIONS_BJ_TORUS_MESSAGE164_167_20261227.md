@@ -55,3 +55,16 @@ hardness-carrying family.
     transfer theorem and do not confuse solver failure with P!=NP.
 20. Forecast check: does the general graph-composition Lean theorem land by
     message 174? If not, which premise—not the theorem statement—blocked it?
+
+21. Does the honeycomb-torus construction have a formally provable grid minor
+    of width `side/2`, and what is the cleanest finite minor certificate?
+22. Can the single added NAE clause be replaced by a bounded-density family of
+    non-XOR clauses while preserving the degree-four budget?
+23. Can a DD2024 reduction image be composed with the BJ network so that the
+    contradiction is not a short parity certificate?
+24. Is the current wide-UNSAT family enough to falsify every proposed
+    bounded-width contraction decider, including a solver with a different
+    representation?
+25. What exact theorem is needed to turn “wide UNSAT exists” into a lower bound
+    against all polynomial algorithms? (Likely none without resolving P vs NP;
+    keep this distinction explicit.)

@@ -1,0 +1,9 @@
+ROOTED BJ NON-XOR RECEIPT
+UTC-first: 2026-12-27T16:50:29Z (11:50:29 AM EST)
+Command: lake build ProjectC.CodexNewAxiomAudit
+Result: PASS, exit 0, 18,359 jobs
+New checked declarations:
+  ProjectC.nae3_rejects_three_equal_bits
+  ProjectC.sign_network_same_side_nae_is_unsat
+Existing BJ composition and Target3 semantics modules remain included.
+No compile errors. The new Lean theorems formalize the local NAE contradiction; the honeycomb incidence family is audited independently in Rust.

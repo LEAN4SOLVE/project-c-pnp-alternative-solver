@@ -11,6 +11,7 @@
 | wide UNSAT family | semantic UNSAT through exact sign projection | Rust + Lean composition module |
 | width lower-bound route | grid-minor route reaches `tw >= 25` at `L=25` | same receipt, standard graph facts named |
 | Lean composition | 3 composition theorems, rooted | `ROOTED_BJ_COMPOSITION_RECEIPT_20261227T164101Z.txt` |
+| non-XOR extension | honeycomb sign network plus NAE clause, through side 24 | `BJ_CUBIC_NAE_RECEIPT_20261227T164852Z.txt` |
 
 ## What the result means
 
@@ -22,6 +23,10 @@ The family is a parity/2-XOR obstruction. It does **not** prove P!=NP and does
 not supply a hard reduction. It does prove that the bounded-width contraction
 branch cannot be a complete algorithm merely because no wide example had yet
 been found.
+
+The honeycomb extension adds a genuine NAE-3 generator while retaining the
+degree-four and pair-linearity audits. It remains a structured contradiction,
+so it still does not prove NP-hardness or a complexity separation.
 
 ## Forecast, explicitly labelled
 

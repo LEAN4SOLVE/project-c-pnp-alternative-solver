@@ -1,0 +1,36 @@
+BJ CUBIC NON-XOR NAE RECEIPT
+UTC-first: 2026-12-27T16:48:52Z (11:48:52 AM EST)
+Source: rust/bj_cubic_bipartite_nae_family.rs
+Command: rustc --edition=2021 -D warnings -O rust/bj_cubic_bipartite_nae_family.rs -o .work-bin/bj_cubic_bipartite_nae_family.exe
+Result: PASS, exit 0
+
+Family construction:
+  base graph: connected cubic bipartite honeycomb torus
+  one fresh BJ sign gadget per base edge
+  one unsigned NAE-3 clause on three A-layer terminals
+
+Audited sizes:
+  side=6:  vars=2232,  clauses=2269, tw_lower_bound route>=3
+  side=8:  vars=3968,  clauses=4033, tw_lower_bound route>=4
+  side=10: vars=6200,  clauses=6301, tw_lower_bound route>=5
+  side=12: vars=8928,  clauses=9073, tw_lower_bound route>=6
+  side=16: vars=15872, clauses=16129, tw_lower_bound route>=8
+  side=20: vars=24800, clauses=25201, tw_lower_bound route>=10
+  side=24: vars=35712, clauses=36289, tw_lower_bound route>=12
+
+Every size passed:
+  proper=true
+  pair_linear=true
+  max_degree=4
+  connected_base=true
+  bipartite_base=true
+  same_side_nae=true
+  unsat=true
+
+Interpretation:
+This is a non-XOR NAE-containing wide-UNSAT composition. The sign network
+forces all A-layer terminals into one Boolean side; the added NAE clause on
+three A terminals then rejects both global orientations. It is not an
+NP-hardness proof: the contradiction has a short structural certificate.
+The grid-minor route is recorded as the standard honeycomb-lattice contraction
+claim and remains a graph-theoretic premise until formalized.

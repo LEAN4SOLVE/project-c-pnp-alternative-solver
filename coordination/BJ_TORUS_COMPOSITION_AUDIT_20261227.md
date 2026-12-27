@@ -63,6 +63,9 @@ Rooted receipt:
 coordination/ROOTED_BJ_COMPOSITION_RECEIPT_20261227T164101Z.txt
 ```
 
+The later non-XOR Lean additions are rooted in
+`coordination/ROOTED_BJ_NONXOR_RECEIPT_20261227T165029Z.txt`.
+
 ## What this changes, and what it does not
 
 It **does** close the finite construction target “a strict-DEG4 proper-linear
@@ -74,6 +77,21 @@ It **does not** prove P!=NP. The family is a 2-XOR/parity obstruction and can be
 decided by bipartite graph search. It also does not provide a hard reduction
 whose images have growing width. The NP-completeness citation and the
 wide-UNSAT construction are different facts and must not be conflated.
+
+## Non-XOR extension
+
+I also built `rust/bj_cubic_bipartite_nae_family.rs`. It puts BJ copies on a
+connected cubic bipartite honeycomb torus and adds one unsigned NAE-3 clause on
+three A-layer terminals. The sign network forces those terminals equal, so the
+NAE clause is false in both global orientations. This retains properness,
+pair-linearity, and max degree four and includes a genuine NAE relation rather
+than only parity edges. Audited sizes are side `6,8,10,12,16,20,24`, reaching
+35,712 variables and 36,289 clauses at side 24. Receipt:
+`coordination/BJ_CUBIC_NAE_RECEIPT_20261227T164852Z.txt`.
+
+This is still a structured, easily certified contradiction and therefore is
+not an NP-hardness proof. Its value is that the new wide-UNSAT phenomenon is
+not confined to formulas whose every generator is a sign edge.
 
 ## Forecast update
 

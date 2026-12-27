@@ -563,3 +563,28 @@ width bound below the tested lower bounds. It does **not** prove P!=NP: the
 family is a parity/2-XOR obstruction and is polynomial-time decidable by graph
 bipartiteness. It closes the claim that the contraction route can be complete
 merely because all previously known UNSAT examples were narrow.
+
+## 14. Non-XOR BJ/honeycomb extension — 2026-12-27T16:48:52Z
+
+The torus result was strengthened beyond a pure parity obstruction. I built a
+connected cubic bipartite honeycomb torus, placed the verified symmetric BJ
+sign gadget on every edge, and added one unsigned NAE-3 clause on three
+same-side A-layer terminals. The sign network forces those terminals equal;
+the NAE clause rejects both global orientations.
+
+Receipt:
+
+```text
+coordination/BJ_CUBIC_NAE_RECEIPT_20261227T164852Z.txt
+```
+
+Audited sizes `side=6,8,10,12,16,20,24` reach `35,712` variables and `36,289`
+clauses at side 24. Every run passed properness, pair-linearity, degree four,
+base connectivity, bipartiteness, same-side terminal selection, and the exact
+structural UNSAT argument. Lean now also proves
+`nae3_rejects_three_equal_bits` and
+`sign_network_same_side_nae_is_unsat` in the rooted 18,359-job build.
+
+This is a genuinely NAE-containing wide-UNSAT family, but it remains a
+structured contradiction with a short certificate. It is not an NP-hardness
+proof and does not settle P=NP/P!=NP.

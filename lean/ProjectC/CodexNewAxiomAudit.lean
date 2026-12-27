@@ -237,3 +237,5 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.bjRel_iff_ne
 #print axioms ProjectC.three_bj_sign_copies_are_unsat
 #print axioms ProjectC.sign_cycle_unsat_if_three_edge_projections
+#print axioms ProjectC.nae3_rejects_three_equal_bits
+#print axioms ProjectC.sign_network_same_side_nae_is_unsat

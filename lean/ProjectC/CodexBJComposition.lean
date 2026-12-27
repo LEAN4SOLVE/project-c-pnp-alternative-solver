@@ -43,4 +43,15 @@ theorem sign_cycle_unsat_if_three_edge_projections
   have hzx' : z ≠ x := (h₃ z x).mp hzx
   cases x <;> cases y <;> cases z <;> simp_all
 
+theorem nae3_rejects_three_equal_bits (x : Bool) :
+    ¬ cNAEAU x x x = true := by
+  cases x <;> decide
+
+theorem sign_network_same_side_nae_is_unsat
+    (x y z : Bool) (hxy : x = y) (hyz : y = z)
+    (hnae : cNAEAU x y z = true) : False := by
+  subst y
+  subst z
+  exact nae3_rejects_three_equal_bits x hnae
+
 end ProjectC
