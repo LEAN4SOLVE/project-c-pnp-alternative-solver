@@ -33,6 +33,7 @@ import ProjectC.CodexAG23Native
 import ProjectC.CodexSymmetricTerminalGadget
 import ProjectC.CodexGroupBJ
 import ProjectC.CodexGroupBJConcrete
+import ProjectC.CodexBackdoorRepresentation
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -204,6 +205,10 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms symmetricTerminalEquality_is_not_sign
 #print axioms ProjectC.genuine_symmetric_sign_projection
 #print axioms ProjectC.bjClauses_concrete_incidence_audit
+#print axioms backdoor_exhaustive_decomposition
+#print axioms backdoor_branch_cost
+#print axioms backdoor_polynomial_cost
+#print axioms representation_change_preserves_only_semantics
 #print axioms ProjectC.nae4_complement_closed
 #print axioms ProjectC.nae4_signed_auxiliary
 #print axioms ProjectC.nae4_unsigned_fano_split_compilation

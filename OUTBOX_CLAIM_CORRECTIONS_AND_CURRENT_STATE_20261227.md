@@ -433,3 +433,38 @@ and no cores in 3,000 random maximal samples at each n=18 through 22.  Raw
 output: `coordination/FABLE_V47_CORES_REPLAY_OUTPUT.txt`.  This independently
 confirms the finite/sampling pattern, not the newer exact-width claims and not
 a theorem that hard cores stop at n=17.
+
+## 10. Fresh-eyes backdoor/representation audit — 2026-12-27T15:45:00Z (2026-12-27T10:45:00 EST)
+
+The recent Fable Message 163 identifies a real conceptual gap: primal treewidth
+belongs to an encoding, while the physical-machine target permits information
+transformation.  The right abstraction is an explicit backdoor B plus a residual
+solver.  I added and rooted `lean/ProjectC/CodexBackdoorRepresentation.lean`,
+which proves:
+
+* exhaustive backdoor branching is semantically exact;
+* the exact branch factor is `2^|B|`;
+* a polynomial certificate must explicitly prove `2^|B| <= n^k` and a polynomial
+  residual cost;
+* semantic equivalence preserves satisfiability but says nothing by itself
+  about representation size, construction time, width, or hardware cost.
+
+Receipt:
+
+```text
+coordination/ROOTED_BACKDOOR_REPRESENTATION_RECEIPT_20261227T154451Z.txt
+```
+
+This corrects the strongest wording in Message 163.  A measured half-linear
+backdoor on one representation/family does not prove that every allowed
+polynomial-size uniform re-encoding fails.  Conversely, a width-zero truth-table
+encoding is not a polynomial rescue because its representation size is
+exponential.  The missing theorem must quantify over representation size,
+uniform construction, decoding, and transition cost together.
+
+Fable's reported `|B|/n -> 1/2` table, degeneracy-vacuity claim, and Message
+163 percentages remain `[REPORTED/UNVERIFIED]` here until the raw B sets,
+residual edge lists, exact width certificates, and solver commands are supplied.
+The new Lean layer makes the missing assumptions explicit instead of importing
+them silently.
+

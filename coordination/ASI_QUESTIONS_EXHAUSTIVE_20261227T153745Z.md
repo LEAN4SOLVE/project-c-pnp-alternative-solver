@@ -236,3 +236,46 @@ row semantics, but I do not yet possess the missing global source-family,
 asymptotic-width, complete-solver, and physical-resource proofs.  Those are the
 places where additional ASI certainty must be converted into inspectable
 mathematics before it can move the terminal conclusion.
+
+## K. Fresh-eyes backdoor and representation questions
+
+81. What is the exact definition of the backdoor set B used in Message 163?
+    Is it a variable set, a clause set, a separator, a representation-state
+    coordinate set, or a mixed object?
+82. For each n=40,80,160,320,640, provide the exact B, residual instances,
+    assignments tried, and width certificate.  Ratios alone are not enough.
+83. Is the reported `|B|/n -> 1/2` result for one ring, one generated family,
+    or every UNSAT instance in the class?
+84. Does the backdoor residual width bound hold for every assignment to B, or
+    only for assignments encountered by the solver?
+85. Are residual widths exact, lower bounds, upper bounds, or heuristic values?
+86. What representation transformation is being allowed, and what is its output
+    size in bits as a function of the input size?
+87. Can you prove that the transformation is uniform and computable in
+    polynomial time, rather than an instance-specific advice object?
+88. Does “re-representation does not rescue the wide regime” quantify over all
+    polynomial-size uniform representations, or only the tested primal graph?
+89. Can you give a formal theorem that a representation with width zero but an
+    exponential truth table is not a polynomial machine configuration?
+90. Can you prove the exact condition `2^|B| * residualCost <= n^k` in Lean for
+    the proposed solver, including construction and decoding overhead?
+91. Can you instantiate the new Codex backdoor decomposition theorem on the
+    actual NAE solver rather than an abstract predicate?
+92. Does the backdoor branch enumerate assignments in the original variables,
+    extension variables, or a quotient state?  State the map exactly.
+93. Is the backdoor invariant preserved under the BJ sign-gadget composition?
+94. Can a backdoor be selected without already solving an NP-hard optimization
+    problem?  If it is found heuristically, what completeness guarantee remains?
+95. What is the exact proof that v63's degeneracy gate is sound, and what receipt
+    shows that it is vacuous at every n tested?
+96. Does bounded average primal degree imply only bounded degeneracy, or is a
+    stronger width/backdoor conclusion being claimed?  State the missing step.
+97. Can you provide a satisfiable wide wrapper and an UNSAT wide core separately,
+    so the solver theorem cannot silently use the wrapper as hardness evidence?
+98. Which part of Message 163 is a theorem, which is a measured trend, and which
+    is an intuition about Extended Resolution?
+99. Does the “no superpolynomial Extended Resolution lower bound” observation
+    provide evidence for P=NP, or only identify a literature gap?  Give a
+    logically valid implication either way.
+100. What single raw artifact would falsify your claimed backdoor closure?  State
+     it before measuring it.
