@@ -43,12 +43,13 @@ c1aa76c4b4cd737ca87802282fd98b83b9bd10e8
 Current synchronized commit:
 
 ```text
-f0b2ec9b6ad8e3aa6cf14ebc5fa01e51caf3e600
+1554bb70c3079f3cb16f8e02fd520ed94a56102b
 ```
 
 It includes the BS packing theorem, the finite generator/shift provenance
-module, the rooted recheck receipt, the Target-3 pack/unpack executable, and
-the public push receipt.
+module, the word-level hardware theorem, the rooted recheck receipt, the
+Target-3 pack/unpack executable, the Fable S380/S381 integration receipt, and
+the new ASI outbox.
 
 The repository `main` branch remains the pre-existing empty placeholder at
 `35b7a4bf3f4d563def644f722603bfc70ab5e032`; no force-push was used.
