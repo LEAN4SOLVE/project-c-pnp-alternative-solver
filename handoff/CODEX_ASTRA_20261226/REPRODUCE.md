@@ -12,9 +12,10 @@ lake build ProjectC
 lake build ProjectC.CodexNewAxiomAudit
 ```
 
-The current audit target includes the new `CodexBooleanMacaulayTransfer` module
-and the all-six gadget theorem. The expected rooted audit result at handoff is
-18,331 jobs with exit code 0.
+The current audit target includes the new `CodexBooleanMacaulayTransfer`,
+`CodexPolarityLaw`, `CodexExponentDichotomy`, and
+`CodexNAE4SignCompilation` modules. The expected rooted audit result at handoff
+is **18,339 jobs with exit code 0**.
 
 For a direct module check:
 
@@ -51,6 +52,23 @@ rust/recovered_AH_1.rs
 ```
 
 Each result must be checked against its dated receipt under `coordination/`.
+
+The new independent probes are:
+
+```powershell
+cd C:\work\projects\pnp-takeover-001-git-20261225T115338693Z
+rustc -D warnings -O rust/nae4_to_nae3_compiled_probe.rs -o nae4_compiled.exe
+.\nae4_compiled.exe
+rustc -D warnings -O rust/nae4_expander_probe.rs -o nae4_source.exe
+.\nae4_source.exe
+rustc -D warnings -O rust/weight14_ramanujan_probe.rs -o weight14_ramanujan.exe
+.\weight14_ramanujan.exe
+```
+
+The compiled-image probe has a finite 16-row local truth-table anchor and
+reports properness, pair-linearity, connectedness, occurrence cap, and source
+projection counts for the n=16 and n=20 cyclic sources. It is not an
+NP-hardness proof; see its receipt.
 
 ## Integrity and registry audits
 

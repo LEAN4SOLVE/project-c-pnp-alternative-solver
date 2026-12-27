@@ -60,3 +60,13 @@ bridges, measured experiments, failed routes, and remaining premises. The
 public GitHub repository is intentionally empty and is not the handoff
 location. The GitLab branch is the complete working branch and this directory
 is its index.
+
+## Latest validated bridge
+
+The newest formal bridge is `lean/ProjectC/CodexNAE4SignCompilation.lean`:
+the concrete split-Fano sign gadget has an exhaustive projection theorem, and
+the resulting unsigned NAE-4-to-NAE-3 local compilation is exact. The rooted
+audit now completes **18,339 jobs**. Companion Rust receipts are
+`NAE4_COMPILED_PROBE_RECEIPT_20261227T043800Z.md` and
+`NAE4_EXPANDER_STRUCTURAL_PROBE_20261227T042253Z.md`; both are deliberately
+scoped as finite structural evidence, not a universal P=NP claim.

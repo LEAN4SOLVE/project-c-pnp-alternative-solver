@@ -1,0 +1,4 @@
+=== real Macaulay Wiedemann drivers ===
+Fano: n=7 clauses=7 degree=5 rows=448 cols=120 nnz=1078 base_solved=false retry_verified=false retry_count=0 direct_refutes=true direct_pivots=109 certificate_verified=true one_bit_corruption_rejected=true certificate_row=Some(384) elapsed_ms=70
+AG2_3_d4: n=9 clauses=12 degree=4 rows=552 cols=256 nnz=2136 base_solved=false retry_verified=false retry_count=0 direct_refutes=true direct_pivots=223 certificate_verified=true one_bit_corruption_rejected=true certificate_row=Some(460) elapsed_ms=141
+AG2_3_d5: n=9 clauses=12 degree=5 rows=1560 cols=382 nnz=4584 base_solved=false retry_verified=false retry_count=0 direct_refutes=true direct_pivots=368 certificate_verified=true one_bit_corruption_rejected=true certificate_row=Some(1300) elapsed_ms=931

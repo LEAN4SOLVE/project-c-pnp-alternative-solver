@@ -63,3 +63,16 @@ receipt is genuinely likelihood-bearing rather than another local bridge.
 The low axes are not cosmetic: calibration, structured-hardness coverage,
 hard-instance accessibility, and exponent gap require global results rather
 than another easy finite instance.
+
+## Post-compaction update — 2026-12-27T04:50:00Z
+
+The new local NAE-4/sign bridge is now `[COMPILED]`: the split-Fano projection,
+unsigned NAE-4 compilation, concrete properness/linearity/occurrence bounds,
+and density accounting are in the rooted 18,339-job audit. Rust independently
+checks n=16 and n=20 compiled images and the corrected AG(2,3) certificate path.
+The cyclic NAE-4 structural family is SAT at its anchors and periodic; the
+weight-14 Ramanujan-candidate run is source-only. Therefore the official
+weighted total remains 8,985/105 = 85.5714% pending a ledger rerun, and the
+terminal alternative-target split remains 53% P=NP / 47% P≠NP. This restraint is
+intentional: local semantic closure is not global NP-hardness or a complete
+M_IQ solver.

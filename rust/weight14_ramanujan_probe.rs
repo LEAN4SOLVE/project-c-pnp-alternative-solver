@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::time::Instant;
 
 #[derive(Clone,Copy)] struct VC { e:[usize;4], two:bool }
-impl VC { fn polys(&self)->Vec<Vec<u128>> { let [a,b,c,d]=self.e; let m=[1u128<<a,1u128<<b,1u128<<c,1u128<<d]; let e2=vec![m[0]|m[1],m[0]|m[2],m[0]|m[3],m[1]|m[2],m[1]|m[3],m[2]|m[3]]; if self.two { let mut q=vec![m[0],m[1],m[2],m[3]]; let mut p=vec![0]; p.extend(e2); vec![q,p] } else { let mut p=vec![0]; p.extend(m); p.push(m[0]|m[1]|m[2]|m[3]); vec![e2,p] } } }
+impl VC { fn polys(&self)->Vec<Vec<u128>> { let [a,b,c,d]=self.e; let m=[1u128<<a,1u128<<b,1u128<<c,1u128<<d]; let e2=vec![m[0]|m[1],m[0]|m[2],m[0]|m[3],m[1]|m[2],m[1]|m[3],m[2]|m[3]]; if self.two { let q=vec![m[0],m[1],m[2],m[3]]; let mut p=vec![0]; p.extend(e2); vec![q,p] } else { let mut p=vec![0]; p.extend(m); p.push(m[0]|m[1]|m[2]|m[3]); vec![e2,p] } } }
 fn mons(n:usize,d:usize)->(Vec<u128>,HashMap<u128,usize>){ let mut out=Vec::new(); fn rec(n:usize,k:usize,s:usize,m:u128,o:&mut Vec<u128>){if k==0{o.push(m);return}for i in s..=n-k{rec(n,k-1,i+1,m|(1u128<<i),o)}} for k in 0..=d{rec(n,k,0,0,&mut out)} let ix=out.iter().enumerate().map(|(i,&m)|(m,i)).collect();(out,ix) }
 fn xor_rows(a:&[usize],b:&[usize])->Vec<usize>{let(mut i,mut j)=(0,0);let mut o=Vec::with_capacity(a.len()+b.len());while i<a.len()||j<b.len(){match(a.get(i),b.get(j)){(Some(&x),Some(&y))if x>y=>{o.push(x);i+=1},(Some(&x),Some(&y))if y>x=>{o.push(y);j+=1},(Some(_),Some(_))=>{i+=1;j+=1},(Some(&x),None)=>{o.push(x);i+=1},(None,Some(&y))=>{o.push(y);j+=1},_=>break}}o}
 fn eval(p:&[u128],a:u128)->bool{p.iter().fold(false,|z,&m|z^((a&m)==m))}

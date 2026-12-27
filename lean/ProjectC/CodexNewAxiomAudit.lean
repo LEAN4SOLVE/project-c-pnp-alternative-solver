@@ -27,6 +27,7 @@ import ProjectC.CodexBooleanMacaulayTransfer
 import ProjectC.CodexPairKernel
 import ProjectC.CodexPolarityLaw
 import ProjectC.CodexExponentDichotomy
+import ProjectC.CodexNAE4SignCompilation
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -181,3 +182,13 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms exponent_function_bounded_or_unbounded
 #print axioms bounded_exponent_gives_uniform_power_bound
 #print axioms bounded_exponent_gives_two_resource_bound
+#print axioms ProjectC.fanoSplit_projection
+#print axioms ProjectC.fanoSplitClauses_proper
+#print axioms ProjectC.fanoSplitClauses_linear
+#print axioms ProjectC.fanoSplitClauses_occurrence_le_three
+#print axioms ProjectC.fanoSplitClauses_nodup_and_count
+#print axioms ProjectC.nae4_fano_split_clause_and_auxiliary_counts
+#print axioms ProjectC.nae4_complement_closed
+#print axioms ProjectC.nae4_signed_auxiliary
+#print axioms ProjectC.nae4_unsigned_fano_split_compilation
+#print axioms ProjectC.nae4_fano_split_blowup
