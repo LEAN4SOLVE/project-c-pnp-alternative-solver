@@ -1,0 +1,8 @@
+ROOTED BJ GRAPH-THEOREM RECEIPT
+UTC-first: 2026-12-27T16:54:09Z (11:54:09 AM EST)
+Command: lake build ProjectC.CodexNewAxiomAudit
+Result: PASS, exit 0, 18,359 jobs
+New semantic graph declarations:
+  ProjectC.graph_bj_projection_iff_graph_sign_sat
+  ProjectC.graph_not_bipartite_implies_bj_composition_unsat
+No compile errors. This closes the abstract graph-projection theorem; global incidence and grid-minor claims remain Rust-audited/graph-theoretic premises.

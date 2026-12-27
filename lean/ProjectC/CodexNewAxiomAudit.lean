@@ -239,3 +239,5 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.sign_cycle_unsat_if_three_edge_projections
 #print axioms ProjectC.nae3_rejects_three_equal_bits
 #print axioms ProjectC.sign_network_same_side_nae_is_unsat
+#print axioms ProjectC.graph_bj_projection_iff_graph_sign_sat
+#print axioms ProjectC.graph_not_bipartite_implies_bj_composition_unsat

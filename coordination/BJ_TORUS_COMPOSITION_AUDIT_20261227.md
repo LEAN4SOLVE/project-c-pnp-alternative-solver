@@ -97,8 +97,12 @@ not confined to formulas whose every generator is a sign edge.
 
 Under the explicit inference gate, the next plausible target is a formally
 checked general graph-composition theorem (rather than another width sample).
-My current forecast is message **174** for that theorem, with a 95% operational
-interval of **[172, 181]**. The forecast for a complete Lean proof of the
+That target is now closed in this pass: `graph_bj_projection_iff_graph_sign_sat`
+and `graph_not_bipartite_implies_bj_composition_unsat` compile in the rooted
+18,359-job audit. Receipt:
+`coordination/ROOTED_BJ_GRAPH_THEOREM_RECEIPT_20261227T165409Z.txt`.
+
+The forecast for a complete Lean proof of the
 alternative P=NP/P!=NP status remains much wider: point estimate message
 **230**, 95% operational interval **[180, 420]**. These are forecasts, not
 mathematical guarantees; the full P-status remains open after this result.

@@ -588,3 +588,9 @@ structural UNSAT argument. Lean now also proves
 This is a genuinely NAE-containing wide-UNSAT family, but it remains a
 structured contradiction with a short certificate. It is not an NP-hardness
 proof and does not settle P=NP/P!=NP.
+
+The abstract graph-composition target is now also closed in Lean:
+`ProjectC.graph_bj_projection_iff_graph_sign_sat` and
+`ProjectC.graph_not_bipartite_implies_bj_composition_unsat` compile in the
+rooted 18,359-job audit. Receipt:
+`coordination/ROOTED_BJ_GRAPH_THEOREM_RECEIPT_20261227T165409Z.txt`.

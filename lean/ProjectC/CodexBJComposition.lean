@@ -54,4 +54,30 @@ theorem sign_network_same_side_nae_is_unsat
   subst z
   exact nae3_rejects_three_equal_bits x hnae
 
+def GraphSignSat {n : ℕ}
+    (edges : List (Fin n × Fin n)) (color : Fin n → Bool) : Prop :=
+  ∀ e, e ∈ edges → color e.1 ≠ color e.2
+
+def GraphBJRelSat {n : ℕ}
+    (edges : List (Fin n × Fin n)) (color : Fin n → Bool) : Prop :=
+  ∀ e, e ∈ edges → bjRel (color e.1) (color e.2)
+
+theorem graph_bj_projection_iff_graph_sign_sat
+    {n : ℕ} (edges : List (Fin n × Fin n)) (color : Fin n → Bool) :
+    GraphBJRelSat edges color ↔ GraphSignSat edges color := by
+  constructor
+  · intro h e he
+    exact (bjRel_iff_ne _ _).mp (h e he)
+  · intro h e he
+    exact (bjRel_iff_ne _ _).mpr (h e he)
+
+theorem graph_not_bipartite_implies_bj_composition_unsat
+    {n : ℕ} (edges : List (Fin n × Fin n))
+    (hNoColor : ¬ ∃ color : Fin n → Bool, GraphSignSat edges color) :
+    ¬ ∃ color : Fin n → Bool, GraphBJRelSat edges color := by
+  intro h
+  rcases h with ⟨color, hcolor⟩
+  apply hNoColor
+  exact ⟨color, (graph_bj_projection_iff_graph_sign_sat edges color).mp hcolor⟩
+
 end ProjectC
