@@ -107,3 +107,22 @@ alternative target, with the explicit warning that the NAE-4 source probe is
 SAT/periodic and the weight-14 probe is source-only.  Engineering and proof
 gauges remain separate; neither is silently transferred into the other.
 
+
+## F. Fresh 6-sol cross-check and compiled treewidth caution
+
+A direct fresh `gpt-6-sol` consultation was requested and did write
+`coordination/REPLY_6SOL_DIRECT_20261227T045600Z.md`. Its shell was blocked by
+read-only policy, so its probe status is `[NOT RUN]`; it nevertheless gave the
+correct independent warning that large primal treewidth does not imply large
+PC degree. The high-treewidth clique-plus-contradictory-units counterexample is
+now part of the project’s explicit devil's-advocate tests.
+
+The parent then ran the compiled NAE4 image probe with a degeneracy lower bound
+and min-fill upper bound. At n=16 and n=20 the compiled images measured
+`tw_lb=5`, `tw_ub=12` and `tw_lb=5`, `tw_ub=15`, respectively. These are finite
+periodic SAT anchors and are not an asymptotic theorem. The new receipt is
+`coordination/NAE4_COMPILED_TREEWIDTH_RECEIPT_20261227T051000Z.md`.
+
+The weight-14 GF(3) check independently confirmed degree-one charge mismatch
+for r=4,5,6,8; that remains evidence about the GF(2)-only leg, not a complete
+mixed-characteristic solver.
