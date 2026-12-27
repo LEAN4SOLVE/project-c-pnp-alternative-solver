@@ -1,0 +1,17 @@
+ROOTED PRIOR CLAIM CLOSURES RECEIPT
+UTC-first: 2026-12-27T17:50:26Z (12:50:26 PM EST)
+Command: lake build ProjectC.CodexNewAxiomAudit
+Result: PASS, exit 0, 18,363 jobs
+New module: ProjectC.CodexPriorClaimClosures
+Closed Lean declarations include:
+  concrete BJ terminal inequality and graph-composition semantics
+  torus/honeycomb density-cap arithmetic
+  width-limit-is-not-UNSAT safety
+  sparse-support premise as a conditional theorem
+  degeneracy-gate lower-bound implication
+  logarithmic-width polynomial table arithmetic
+  finite-measurements-do-not-imply-universal-claim witness
+  unsupported status distinct from SAT/UNSAT
+  same-side NAE contradiction
+  canonical score arithmetic
+No compile errors. These are finite facts or explicitly conditional implications; no global P=NP/P!=NP theorem is asserted.
