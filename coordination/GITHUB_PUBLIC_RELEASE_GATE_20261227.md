@@ -2,9 +2,14 @@
 
 **UTC-first:** 2026-12-27T18:29:46Z (1:29:46 PM EST)
 
-The candidate URL was tested with `git ls-remote https://github.com/bbarry88/001.git`.
-The result was **Repository not found**. No public GitHub push has been
-attempted. The configured and verified remote is GitLab:
+The former candidate URL `https://github.com/bbarry88/001.git` returned
+**Repository not found**. The corrected public repository supplied by Jay is:
+
+`https://github.com/LEAN4SOLVE/project-c-pnp-alternative-solver.git`
+
+Read access has now been verified with `git ls-remote`, returning `main` at
+commit `35b7a4bf3f4d563def644f722603bfc70ab5e032`. No public GitHub push has
+yet been attempted. The configured and verified write remote remains GitLab:
 
 `https://gitlab.com/bbarry88/001.git`
 

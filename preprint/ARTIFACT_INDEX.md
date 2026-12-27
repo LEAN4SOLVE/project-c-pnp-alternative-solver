@@ -23,6 +23,7 @@ rust/bj_torus_sign_family.rs
 rust/bj_cubic_bipartite_nae_family.rs
 rust/exact_base_treewidth_anchor.rs
 rust/bj_pc_projection_probe.rs
+rust/bj_export_deg5_cert.rs
 rust/weight14_posthoc_e0_audit.rs
 rust/weight14_extension_probe_independent_v2.rs
 rust/weight14_extension_probe_guarded_v2.rs
@@ -36,6 +37,7 @@ rust/weight14_extension_exhaustive_guard_v2.rs
 coordination/ROOTED_PRIOR_CLAIM_CLOSURES_RECEIPT_20261227T175026Z.txt
 coordination/ROOTED_SUPPORT_DEGREE_RECEIPT_20261227T182832Z.txt
 coordination/BJ_PC_PROJECTION_RECEIPT_20261227T173935Z.txt
+coordination/BJ_DEG5_CERTIFICATE_ROOTED_RECEIPT_20261227T185555Z.txt
 coordination/MECHANISM15_E0_DETECTOR_AUDIT_RECEIPT_20261227T171450Z.txt
 coordination/BJ_TORUS_WIDE_UNSAT_RECEIPT_20261227T164150Z.txt
 coordination/BJ_CUBIC_NAE_RECEIPT_20261227T164852Z.txt

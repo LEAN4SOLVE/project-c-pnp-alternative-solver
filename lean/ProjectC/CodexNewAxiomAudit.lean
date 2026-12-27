@@ -41,6 +41,8 @@ import ProjectC.CodexBJComposition
 import ProjectC.CodexBJFamilyCounts
 import ProjectC.CodexPriorClaimClosures
 import ProjectC.CodexSupportDegree
+import ProjectC.CodexBJCertificate
+import ProjectC.CodexBJCertificate
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -273,3 +275,7 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.max_composition_preserves_a_degree_ceiling
 #print axioms ProjectC.source_degree_le_compiled_degree_direction
 #print axioms ProjectC.bounded_block_degrees_give_bounded_maximum
+#print axioms ProjectC.bj_deg5_certificate_target_exact
+#print axioms ProjectC.bj_deg5_certificate_row_count
+#print axioms ProjectC.bj_deg5_certificate_target_exact
+#print axioms ProjectC.bj_deg5_certificate_row_count

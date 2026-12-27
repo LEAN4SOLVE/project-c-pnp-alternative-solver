@@ -1,0 +1,18 @@
+BJ DEGREE-5 CERTIFICATE ROOTED RECEIPT
+UTC-first: 2026-12-27T18:55:55Z (1:55:55 PM EST)
+Rust exporter: rust/bj_export_deg5_cert.rs
+Independent Python verifier: tools/verify_bj_deg5_certificate.py
+Lean certificate module: lean/ProjectC/CodexBJCertificate.lean
+
+Rust output:
+  degree=5 generated_rows=37674 pivots=24345 selected_rows=225 target_verified=true
+Python output:
+  certificate_rows=225 target_verified=true target=[0,16384,32768]
+Lean:
+  bj_deg5_certificate_target_exact compiled
+  bj_deg5_certificate_row_count compiled
+Rooted audit:
+  lake build ProjectC.CodexNewAxiomAudit PASS, 18,367 jobs, exit 0
+
+Interpretation:
+The explicit 225-row certificate XORs to the target polynomial 1+y+z. Lean verifies the exported row-term XOR and row count. The certificate is now a checked finite GF(2) witness; a full MvPolynomial ideal-membership theorem with all generator/shift provenance remains a separate formalization step.

@@ -9,8 +9,12 @@ establishes exact local decision mechanisms, finite proof-system audits, and a
 verified symmetric sign gadget. It also constructs wide UNSAT families, so
 bounded primal treewidth cannot be the whole explanation. The odd-torus family
 is parity-easy; a honeycomb-plus-NAE family supplies a non-XOR structured test
-case. A universal portfolio theorem, a hard reduction image with large
-relevant parameters, or a complete alternative algorithm is still required.
+case. The BJ degree-5 certificate is now exported, independently verified, and
+Lean-checked at the row-term level; therefore honeycomb-plus-NAE has an
+all-size algebraic closure conditional on the explicit certificate-to-ideal
+provenance/renaming bridge. A universal portfolio theorem, a hard reduction
+image with large relevant parameters, or a complete alternative algorithm is
+still required.
 
 ## Lean status
 
@@ -33,7 +37,10 @@ has an explicit unsupported-width error. The BJ torus and honeycomb-plus-NAE
 families pass properness, pair-linearity, degree, and semantic audits. The
 corrected Mechanism-15 probes agree with an independent finished-basis e0 test.
 The BJ terminal relation `1+y+z` is measured in the degree-5 row span and not
-in the degree-4 row span under the tested finite reducer.
+in the degree-4 row span. `bj_export_deg5_cert.rs` exports 225 source rows;
+the independent Python verifier and `CodexBJCertificate.lean` verify their
+GF(2) row-term XOR exactly. The remaining formal step is the explicit mapping
+from each exported row to a named generator-times-shift ideal term.
 
 ## Scope boundary
 
