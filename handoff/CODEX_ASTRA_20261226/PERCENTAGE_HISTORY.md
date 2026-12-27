@@ -122,3 +122,12 @@ compiled n=9000 with `(tw_deg_lb, tw_mmw_lb, tw_ub)=(5,8,14)`.
 
 The official weighted score remains 8,985/105 = 85.5714%; this correction
 improves calibration evidence but does not justify a terminal P=NP/P≠NP swing.
+
+## 2026-12-27T06:50:00Z — native AG(2,3) closure
+
+The native AG(2,3) core is now formally represented and independently audited:
+Lean root build 18,343 jobs; exact 12-line proper/linear/no-duplicate list;
+exact treewidth 8; all 512 Boolean assignments rejected. This is a stronger
+hard-core receipt than the prior compiled NAE-4 controls, but it is still a
+finite-core result. The headline P=NP/P!=NP split is not moved by this receipt
+alone.

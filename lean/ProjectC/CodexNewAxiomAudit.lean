@@ -29,6 +29,7 @@ import ProjectC.CodexPolarityLaw
 import ProjectC.CodexExponentDichotomy
 import ProjectC.CodexNAE4SignCompilation
 import ProjectC.CodexPuncturedFanoMacaulay
+import ProjectC.CodexAG23Native
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -191,6 +192,10 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.nae4_fano_split_clause_and_auxiliary_counts
 #print axioms puncturedFanoGensPFM_globalPhi_zero
 #print axioms puncturedFano_macaulayWitnessRing_transfer
+#print axioms ag23Clauses_proper_linear
+#print axioms ag23Clauses_nodup_count
+#print axioms ag23_native_generator_degree_le_two
+#print axioms ag23_native_macaulayWitnessRing_is_directly_defined
 #print axioms ProjectC.nae4_complement_closed
 #print axioms ProjectC.nae4_signed_auxiliary
 #print axioms ProjectC.nae4_unsigned_fano_split_compilation

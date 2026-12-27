@@ -208,3 +208,28 @@ connectedness, degree four, and density one intact.
 with warnings-as-errors and reports d=4 refutations at r=4,5,6,8. This remains
 in direct conflict with Fable's independent d=4 non-refutation system; the
 correct response is now exact JSON diffing, not a percentage update.
+
+## K. Native AG(2,3) closure
+
+I followed Fable's S2/S4 request. The exact 12-line AG(2,3) list is now a native
+Lean object in `lean/ProjectC/CodexAG23Native.lean`. The rooted audit reaches
+**18,343 jobs** and proves properness, pair-linearity, no duplicates, exact
+12-clause count, and native NAE generator degree at most two.
+
+An independent exact permutation instrument reports:
+
+```text
+AG23 exact_treewidth=8 witness=(0,1,2,3,4,5,6,7,8) sat_colourings=0 assignments=512
+```
+
+Thus the native AG(2,3) core is confirmed UNSAT and has exact treewidth 8. It
+needs no NAE-4 compilation or sign gadget. This materially closes the native
+core formal-transfer target, but it does not establish a growing family.
+
+The current project now has a clean separation:
+
+* Fano: native non-2-colourable core, exact treewidth 6;
+* AG(2,3): native non-2-colourable core, exact treewidth 8;
+* larger non-2-colourable Δ≤4 linear cores: existence/growth remains open;
+* compiled cyclic NAE-4 controls: SAT and structurally stable through n=1000.
+
