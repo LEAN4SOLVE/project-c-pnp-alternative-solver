@@ -1,0 +1,20 @@
+utc=2026-12-27T15:17:18Z
+GUARDED V2:
+=== row-guarded Mechanism-15 independent probe ===
+r=4 vars=32 rows=52 d=4 refutes=false pivots=27489 guards=299424 elapsed_ms=88
+r=5 vars=40 rows=68 d=4 refutes=false pivots=58897 guards=604704 elapsed_ms=108
+r=6 vars=48 rows=84 d=4 refutes=false pivots=108270 guards=1067680 elapsed_ms=148
+r=8 vars=64 rows=116 d=4 refutes=false pivots=277280 guards=2597792 elapsed_ms=315
+INDEPENDENT V2:
+independent r=4 vars=32 rows=52 d=4 refutes=false pivots=27434 guards=299424 ms=108
+independent r=5 vars=40 rows=68 d=4 refutes=false pivots=58815 guards=604704 ms=142
+independent r=6 vars=48 rows=84 d=4 refutes=false pivots=108159 guards=1067680 ms=195
+CERTIFICATE V2:
+=== extension certificate probe ===
+r=4 vars=32 rows=52 d=4 refutes=false pivots=27489 generated_rows=37428 certificate_terms=0 certificate_identity=false elapsed_ms=215
+EXHAUSTIVE V2:
+=== row-guarded Mechanism-15 independent probe ===
+r=4 vars=32 rows=52 d=4 refutes=false pivots=27489 guards=37428 elapsed_ms=122
+r=5 vars=40 rows=68 d=4 refutes=false pivots=58897 guards=75588 elapsed_ms=165
+r=6 vars=48 rows=84 d=4 refutes=false pivots=108270 guards=133460 elapsed_ms=247
+r=8 vars=64 rows=116 d=4 refutes=false pivots=277280 guards=324724 elapsed_ms=552

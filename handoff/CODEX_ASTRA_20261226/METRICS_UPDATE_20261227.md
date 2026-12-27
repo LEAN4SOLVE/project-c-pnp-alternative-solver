@@ -42,3 +42,22 @@ Fresh receipts after the prior update:
   computes to 8,870/105 = 84.4762%, while the historical headline says
   8,985/105 = 85.5714%. The headline is retained as historical, but no new
   headline movement is applied until the canonical axis ledger is repaired.
+
+## V2 discrepancy closure and BJ gadget audit — 2026-12-27T15:35:00Z (2026-12-27T10:35:00 EST)
+
+The Mechanism-15 discrepancy is now mechanically resolved. The v1 normal
+`e2_zero` rows wrongly contained mask 0, so they encoded `1+e2=0` rather than
+`e2=0`. The corrected v2 row multisets match Fable v48 exactly at r=4,5,6
+under the explicit compact/padded extension-variable bijection. The independent
+corrected reducer reproduces Fable's r=4 pivot count 27,434 and reports no d=4
+refutation. The old 479-term certificate is withdrawn as a certificate for the
+intended system; it was a certificate for the malformed v1 rows.
+
+The corrected BJ symmetric sign gadget is independently exhaustive-audited:
+22 variables, 21 clauses, proper, linear, connected, maximum degree 4, exact
+projection y != z. Its semantic and incidence facts are now in Lean.
+
+The auditable score is now `8,873/105 = 84.5048%`: the displayed deep vector
+was 8,870, and the exact row diff closes Instrument reliability 99 -> 100 (+3
+weighted points). The historical 8,985 headline remains archived but is not
+used as the canonical current score.

@@ -31,6 +31,8 @@ import ProjectC.CodexNAE4SignCompilation
 import ProjectC.CodexPuncturedFanoMacaulay
 import ProjectC.CodexAG23Native
 import ProjectC.CodexSymmetricTerminalGadget
+import ProjectC.CodexGroupBJ
+import ProjectC.CodexGroupBJConcrete
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -200,6 +202,8 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ag23_all_assignments_rejected
 #print axioms symmetricTerminalEquality_projection
 #print axioms symmetricTerminalEquality_is_not_sign
+#print axioms ProjectC.genuine_symmetric_sign_projection
+#print axioms ProjectC.bjClauses_concrete_incidence_audit
 #print axioms ProjectC.nae4_complement_closed
 #print axioms ProjectC.nae4_signed_auxiliary
 #print axioms ProjectC.nae4_unsigned_fano_split_compilation

@@ -1,0 +1,9 @@
+UTC-first start: 2026-12-27T15:18:31Z
+COMMAND=python tools/compare_weight14_fable_v2.py
+{"exact_corrected_multiset_match": true, "extra_corrected": 0, "missing_corrected": 0, "old_v1_extra": 6, "old_v1_missing": 6, "old_v1_multiset_match": false, "r": 4, "rows_corrected": 52, "rows_fable": 52}
+{"exact_corrected_multiset_match": true, "extra_corrected": 0, "missing_corrected": 0, "old_v1_extra": 8, "old_v1_missing": 8, "old_v1_multiset_match": false, "r": 5, "rows_corrected": 68, "rows_fable": 68}
+{"exact_corrected_multiset_match": true, "extra_corrected": 0, "missing_corrected": 0, "old_v1_extra": 10, "old_v1_missing": 10, "old_v1_multiset_match": false, "r": 6, "rows_corrected": 84, "rows_fable": 84}
+first_divergence=v1_normal_e2_rows_included_constant_mask_0
+v2_conclusion=Fable_and_Codex_row_multisets_match_after_variable_bijection
+UTC-first end: 2026-12-27T15:18:31Z
+EXIT_CODE=0

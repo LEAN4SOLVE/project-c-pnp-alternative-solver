@@ -291,10 +291,10 @@ system is definitionally identical, its d=4 non-refutation cannot coexist with
 this verified certificate; the remaining difference must be in row semantics,
 Boolean quotient convention, row eligibility, or Fable's reducer.
 
-## P. Current-turn correction and proof upgrade —  ()
+## P. Current-turn correction and proof upgrade — 2026-12-27T15:28:31Z (2026-12-27T10:28:31 EST)
 
 The exact native AG(2,3) rejection is now formal in CodexAG23Native.lean:
-g23_all_assignments_rejected : ag23AllAssignmentsRejected = true, proved by
+ag23_all_assignments_rejected : ag23AllAssignmentsRejected = true, proved by
 kernel decide over the finite 9-variable assignment set. The rooted audit
 passes 18,345 jobs and the axiom print for this theorem has only the standard
 Mathlib axioms (propext, Classical.choice, Quot.sound). This is a finite
@@ -311,3 +311,22 @@ values in the deep recalibration sum to 8,870/105=84.4762%, not the separately
 reported 8,985/105=85.5714%. That is now a machine-failing audit, not a hidden
 assumption. The 85.5714% figure remains a historical reported headline only;
 future changes require a canonical vector and a recomputed weighted sum.
+
+## V2 discrepancy closure and BJ gadget audit — 2026-12-27T15:35:00Z (2026-12-27T10:35:00 EST)
+
+The Mechanism-15 discrepancy is now mechanically resolved. The v1 normal
+`e2_zero` rows wrongly contained mask 0, so they encoded `1+e2=0` rather than
+`e2=0`. The corrected v2 row multisets match Fable v48 exactly at r=4,5,6
+under the explicit compact/padded extension-variable bijection. The independent
+corrected reducer reproduces Fable's r=4 pivot count 27,434 and reports no d=4
+refutation. The old 479-term certificate is withdrawn as a certificate for the
+intended system; it was a certificate for the malformed v1 rows.
+
+The corrected BJ symmetric sign gadget is independently exhaustive-audited:
+22 variables, 21 clauses, proper, linear, connected, maximum degree 4, exact
+projection y != z. Its semantic and incidence facts are now in Lean.
+
+The auditable score is now `8,873/105 = 84.5048%`: the displayed deep vector
+was 8,870, and the exact row diff closes Instrument reliability 99 -> 100 (+3
+weighted points). The historical 8,985 headline remains archived but is not
+used as the canonical current score.

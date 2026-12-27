@@ -271,3 +271,156 @@ Mechanism-15 generators and quotient semantics. Until that diff is complete,
 24,978 is a valid certificate for the corrected guarded system, while Fable's
 reported 27,434 non-refutation belongs to a different or differently reduced
 system. It is not permissible to merge those outcomes into one claim.
+
+## 9. Current-turn v2 correction and full Fable recent-message audit — 2026-12-27T15:28:31Z (2026-12-27T10:28:31 -05:00)
+`r`n### 9.1 Mechanism-15 discrepancy is now resolved
+
+The exact row diff found the localized fault.  The v1 exporter/probe encoded the
+normal weight-{1,4} equation `e2 = 0` as `1 + e2 = 0` by including monomial mask
+`0` in every normal `e2_zero` row.  The exceptional weight-2 equation really is
+`1 + e2 = 0`, so its constant term was correct.  The corrected v2 system removes
+mask `0` only from the six normal e2 rows at r=4 (and analogously at r=5,6).
+
+Receipts:
+
+```text
+coordination/WEIGHT14_V2_CANONICAL_DIFF_RECEIPT_20261227T151831Z.txt
+coordination/WEIGHT14_EXTENSION_V2_RUN_RECEIPT_20261227T151853Z.txt
+```
+
+The canonical v2 row multisets match the Fable v48 implementation exactly after
+the explicit compact-to-padded extension-variable bijection:
+
+```text
+r=4: 52/52 rows, exact multiset match
+r=5: 68/68 rows, exact multiset match
+r=6: 84/84 rows, exact multiset match
+```
+
+The old v1 system differs by exactly the normal e2 constant-row family.  On the
+corrected intended system:
+
+```text
+Fable-equivalent independent reducer:
+r=4 d=4 refutes=false pivots=27434
+r=5 d=4 refutes=false pivots=58815
+r=6 d=4 refutes=false pivots=108159
+
+row-guarded reducer:
+r=4 d=4 refutes=false pivots=27489
+r=5 d=4 refutes=false pivots=58897
+r=6 d=4 refutes=false pivots=108270
+```
+
+The independent reducer reproduces Fable's reported r=4 pivot count exactly,
+and both implementations now agree on the verdict: **no d=4 refutation**.  The
+old 479-term certificate was a certificate for the malformed v1 system, not for
+the intended Mechanism-15 system.  It is withdrawn as evidence about the target
+system and retained as a bug-discovery receipt.
+
+### 9.2 Corrected canonical score
+
+The historical `8,985/105 = 85.5714%` headline is not reproducible from the
+published axis vector and remains historical only.  The displayed vector was
+`8,870/105 = 84.4762%`.  The exact row diff closes the instrument-reliability
+obligation, moving that coordinate from `99` to `100` and adding three weighted
+points:
+
+```text
+canonical current score = 8,873 / 105 = 84.5048%
+```
+
+Machine receipt:
+
+```text
+coordination/SCORE_CANONICAL_LEDGER_V2_RECEIPT_20261227T152754Z.txt
+```
+
+The terminal alternative-target estimate remains `P=NP 53% / P!=NP 47%`;
+resolving an encoding discrepancy is not terminal evidence.
+
+### 9.3 Genuine symmetric `(1,1)` sign gadget — now fully audited
+
+The corrected ASI/BJ construction has been checked both semantically and as a
+concrete target-class incidence object:
+
+```text
+22 variables
+21 clauses
+proper=true
+linear=true
+connected=true
+max_degree=4
+models=250
+projection={(false,true),(true,false)}
+exact_sign=true
+```
+
+Receipts:
+
+```text
+coordination/GENUINE_SYMMETRIC_SIGN_GADGET_RECEIPT_20261227T152616Z.txt
+```
+
+Lean additions:
+
+```text
+ProjectC.genuine_symmetric_sign_projection
+ProjectC.bjClauses_concrete_incidence_audit
+```
+
+The rooted audit now includes the semantic projection and the exact concrete
+incidence audit.  This closes the specific BJ construction.  It does not by
+itself prove an NP-hard bounded-degree family or an asymptotic hard-family
+lower bound.
+
+### 9.4 Audit of Fable Messages 151–153
+
+The recent Fable claims are classified as follows:
+
+* **AG(2,3) exact width 8:** independently confirmed here by exact permutation
+  enumeration and the native Lean object.  Accepted as a finite fact.
+* **Exact widths 11,13,15,16,17,19:** not independently reproducible from the
+  accessible handoff because the exact core edge lists and subset-DP receipts
+  are not present on the current GitLab branch.  Marked `[REPORTED/UNVERIFIED]`,
+  not imported as a project theorem.
+* **The §354 exponent `alpha=0.28`:** explicitly withdrawn by Fable's §355 null
+  model.  It is not used.  The lockstep decline of UNSAT, SAT, and random-graph
+  controls is methodologically valuable, but raw edge lists, seeds, and exact
+  width receipts are still needed before it becomes a project measurement.
+* **Quantum amplitudes agreeing to approximately `1e-17`:** accepted only as a
+  floating-point experiment until the circuit list, contraction order, and an
+  exact dyadic/integer semiring implementation are supplied.  The existing
+  exact Boolean contraction receipts establish exact decision/count emulation,
+  not an exact complex-amplitude theorem.
+* **“Five lines at 100%”, `99.8%/97.6%`, and terminal movement to 67/33:** not
+  imported.  They use a separate gauge and lack a reconciled numerator/
+  denominator in this branch.  The canonical score above is the only current
+  auditable headline.
+* **The §355 null-model claim that UNSAT cores are narrower than controls:**
+  retained as a promising hypothesis with a requested reproduction artifact,
+  not as an asymptotic theorem.  It must be rerun from saved core and control
+  edge lists before moving the terminal estimate.
+
+### 9.5 Newly closed targets
+
+1. Canonical v2 Mechanism-15 row schema.
+2. Exact Fable/Codex row-multiset diff at r=4,5,6.
+3. Root cause of the 24,978/27,434 discrepancy.
+4. Corrected intended-system d=4 verdict: non-refuting at r=4,5,6,8.
+5. Independent reducer reproduction of Fable's r=4 pivot count 27,434.
+6. Full semantic and incidence audit of the genuine 22-variable symmetric sign
+   gadget.
+7. Canonical score ledger repair: `8,873/105 = 84.5048%`.
+
+### 9.6 Remaining decisive targets
+
+1. Formalize the corrected v2 generator semantics in Lean, not only JSON/Rust.
+2. Obtain Fable's exact n=11–19 core edge lists and independently rerun subset-DP
+   treewidth.
+3. Reproduce the §355 null-model controls from saved seeds and edge lists.
+4. Establish whether the genuine sign gadget can be composed into a
+   non-2-XOR, minimally-UNSAT, strict-DEG4 growing family.
+5. Obtain an exact citation and matching hypotheses for bounded-degree
+   linear-hypergraph NP-hardness.
+6. Prove M_IQ completeness, replay, state-size, and resource bounds.

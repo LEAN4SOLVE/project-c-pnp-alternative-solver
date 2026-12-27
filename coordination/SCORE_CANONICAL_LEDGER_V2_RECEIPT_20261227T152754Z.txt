@@ -1,0 +1,8 @@
+weight_sum=105
+canonical_weighted_points=8873
+canonical_percent=84.5048
+historical_headline_points=8985
+historical_minus_current=112
+STATUS=PASS_CANONICAL_LEDGER
+utc=2026-12-27T15:27:54Z
+exit_code=0

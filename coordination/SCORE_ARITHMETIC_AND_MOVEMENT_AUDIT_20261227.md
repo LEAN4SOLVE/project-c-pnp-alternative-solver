@@ -188,3 +188,23 @@ degree bound.
 * treating a certificate for one generated system as a certificate for a
   differently generated system;
 * replacing a missing universal proof with a larger engineering number.
+
+## 8. v2 canonical reconciliation — 2026-12-27T15:30:03Z (2026-12-27T10:30:03 -05:00)
+
+The row-level diff closed the prior reducer discrepancy.  The v1 normal
+e2_zero family incorrectly included constant mask 0, encoding 1+e2=0
+where the intended weight-{1,4} equation is e2=0.  The corrected v2 rows
+match Fable's implementation exactly at r=4,5,6 after the explicit extension-ID
+bijection.  The independent reducer reproduces Fable's r=4 27,434 pivot count
+and both systems report no degree-four refutation.
+
+This closes the instrument-reliability obligation.  The displayed axis vector
+therefore receives exactly one point on the weight-3 instrument line:
+
+```text
+canonical current score = 8,873 / 105 = 84.5048%
+```
+
+The separate historical 8,985/105 headline remains archived but is not the
+current canonical score.  The machine check is
+coordination/SCORE_CANONICAL_LEDGER_V2_RECEIPT_20261227T152754Z.txt.
