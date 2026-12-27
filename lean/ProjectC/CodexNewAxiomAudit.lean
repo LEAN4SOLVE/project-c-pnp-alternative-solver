@@ -30,6 +30,7 @@ import ProjectC.CodexExponentDichotomy
 import ProjectC.CodexNAE4SignCompilation
 import ProjectC.CodexPuncturedFanoMacaulay
 import ProjectC.CodexAG23Native
+import ProjectC.CodexSymmetricTerminalGadget
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -196,6 +197,8 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ag23Clauses_nodup_count
 #print axioms ag23_native_generator_degree_le_two
 #print axioms ag23_native_macaulayWitnessRing_is_directly_defined
+#print axioms symmetricTerminalEquality_projection
+#print axioms symmetricTerminalEquality_is_not_sign
 #print axioms ProjectC.nae4_complement_closed
 #print axioms ProjectC.nae4_signed_auxiliary
 #print axioms ProjectC.nae4_unsigned_fano_split_compilation

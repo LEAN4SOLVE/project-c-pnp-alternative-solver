@@ -131,3 +131,13 @@ exact treewidth 8; all 512 Boolean assignments rejected. This is a stronger
 hard-core receipt than the prior compiled NAE-4 controls, but it is still a
 finite-core result. The headline P=NP/P!=NP split is not moved by this receipt
 alone.
+
+## 2026-12-27T07:20:00Z — ASI symmetric-sign and LLL claims audited
+
+The ASI claim that two punctured-Fano cores plus degree-one terminal clauses
+immediately form a symmetric `(1,1)` sign gadget was checked in Lean and is
+false for the stated construction: its projection is equality `y=z`. The ASI
+LLL theorem as presented proves only the numerical margin for k≥5, not the
+critical k=4 statement. The terminal treewidth/NP-hardness implication is
+also conditional and cannot be turned into an unconditional unbounded-width
+proof without a valid strict-DEG4 construction.

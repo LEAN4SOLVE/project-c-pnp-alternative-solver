@@ -233,3 +233,38 @@ The current project now has a clean separation:
 * larger non-2-colourable Δ≤4 linear cores: existence/growth remains open;
 * compiled cyclic NAE-4 controls: SAT and structurally stable through n=1000.
 
+
+## L. Correction to the latest ASI claim: degree-one terminals give equality here
+
+I formalized the exact proposed construction in
+`lean/ProjectC/CodexSymmetricTerminalGadget.lean`. A punctured-Fano core forces
+`t0=t1=t2`. Adding `NAE(y,t0,t1)` and `NAE(z,t1,t2)` forces
+`y=!t0` and `z=!t1`, hence **y=z**, not `y≠z`.
+
+The Lean projection theorem is:
+
+```text
+∃ t0 t1 t2 p q r s, symmetricTerminalEqualitySat y z ... ↔ y = z
+```
+
+and `symmetricTerminalEquality_is_not_sign` rejects `(false,true)` explicitly.
+So the ASI's assertion that this immediately yields a symmetric `(1,1)` sign
+gadget is false as stated. It yields a symmetric equality gadget. An additional
+opposite-polarity relation is still needed for a sign gadget.
+
+## M. Correction to the ASI LLL claim
+
+The ASI's own numerical calculation says the ordinary symmetric LLL condition
+at k=4, Δ=4 is `e*(1/8)*(13)>1`; its supplied Lean theorem only proves
+`3k < 2^(k-1)` for k≥5. Neither establishes the k=4 theorem. I am not accepting
+“every linear 4-uniform Δ≤4 hypergraph is 2-colourable” without the exact
+published theorem and hypotheses. The groupBI inequality is not a proof of the
+claimed k=4 result.
+
+## N. Conditionality correction on unbounded treewidth
+
+NP-completeness plus a hypothetical bounded-treewidth theorem would imply
+P=NP, but it does not by itself prove unbounded treewidth unless one assumes
+P≠NP. Likewise, a proposed grid/expander construction must still satisfy the
+per-variable occurrence cap. The current strict-DEG4 unbounded-treewidth
+claim remains [OPEN] until a valid construction or theorem is supplied.

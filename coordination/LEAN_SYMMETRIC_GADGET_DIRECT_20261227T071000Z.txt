@@ -1,0 +1,1 @@
+ProjectC/CodexSymmetricTerminalGadget.lean:39:28: error(lean.unknownIdentifier): Unknown identifier `hne`
