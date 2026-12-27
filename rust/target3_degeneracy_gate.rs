@@ -50,6 +50,20 @@ fn degeneracy(n: usize, clauses: &[[usize; 3]]) -> usize {
     answer
 }
 
+fn degeneracy_naive(n: usize, clauses: &[[usize; 3]]) -> usize {
+    let mut graph = primal_adjacency(n, clauses);
+    let mut answer = 0usize;
+    for _ in 0..n {
+        let Some(v) = (0..n).filter(|v| !graph[*v].is_empty() || graph.iter().any(|g| g.contains(v)))
+            .min_by_key(|v| graph[*v].len()) else { break };
+        answer = answer.max(graph[v].len());
+        let neighbours: Vec<usize> = graph[v].iter().copied().collect();
+        graph[v].clear();
+        for u in neighbours { graph[u].remove(&v); }
+    }
+    answer
+}
+
 fn main() {
     let fano = [[0,1,2],[0,3,4],[0,5,6],[1,3,5],[1,4,6],[2,3,6],[2,4,5]];
     let fano_minus_one = [[0,1,2],[0,3,4],[0,5,6],[1,3,5],[1,4,6],[2,3,6]];
@@ -63,6 +77,24 @@ fn main() {
     assert_eq!(degeneracy(7, &fano_minus_one), 4);
     assert_eq!(degeneracy(9, &ag23), 8);
     assert_eq!(degeneracy(14, &wide), 13);
+    let mut seed = 0x5EED_1234_5678_9ABCu64;
+    for _trial in 0..64 {
+        seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+        let n = 5 + (seed % 6) as usize;
+        let m = 1 + ((seed >> 8) % 20) as usize;
+        let mut clauses = Vec::with_capacity(m);
+        for _ in 0..m {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+            let a = (seed % n as u64) as usize;
+            let mut b = ((seed >> 8) % n as u64) as usize;
+            while b == a { b = (b + 1) % n; }
+            let mut c = ((seed >> 16) % n as u64) as usize;
+            while c == a || c == b { c = (c + 1) % n; }
+            clauses.push([a, b, c]);
+        }
+        assert_eq!(degeneracy(n, &clauses), degeneracy_naive(n, &clauses));
+    }
     println!("degeneracy gate anchors: Fano=6 Fano-minus-one=4 AG23=8 wide-control=13");
+    println!("degeneracy heap cross-checks: 64 deterministic clause systems matched naive elimination");
     println!("gate semantics: d > budget is a lower-bound certificate, not an UNSAT verdict");
 }

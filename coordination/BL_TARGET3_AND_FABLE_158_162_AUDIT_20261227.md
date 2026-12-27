@@ -44,8 +44,10 @@ explicit width-22 guard test against the width-20 local budget.
 `rust/target3_degeneracy_gate.rs` now computes exact finite primal-graph
 degeneracy with a stale-entry heap and passes Fano=6, Fano-minus-one=4,
 AG(2,3)=8, and the width-13 control=13. Its honest complexity label is
-`O((n+m) log n)`, not the unproved linear-time claim. Receipt:
-`coordination/DEGENERACY_GATE_RECEIPT_20261227T162106Z.txt`.
+`O((n+m) log n)`, not the unproved linear-time claim. A second independent
+naive-elimination implementation matches on 64 deterministic clause systems.
+Receipt:
+`coordination/DEGENERACY_GATE_RECEIPT_20261227T162831Z.txt`.
 
 ## 2. What remains conditional or unverified in BL
 

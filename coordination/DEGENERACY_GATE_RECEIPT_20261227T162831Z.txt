@@ -1,0 +1,10 @@
+DEGENERACY GATE RECEIPT (heap/naive cross-check revision)
+UTC-first: 2026-12-27T16:28:31Z (11:28:31 AM EST)
+Source: rust/target3_degeneracy_gate.rs
+Command: rustc --edition=2021 -D warnings -O rust/target3_degeneracy_gate.rs -o .work-bin/target3_degeneracy_gate.exe
+Result: PASS, exit 0
+Finite anchors: Fano degeneracy=6; Fano-minus-one=4; AG(2,3)=8; width-13 control=13.
+Independent implementation check: 64 deterministic clause systems (n=5..10, m=1..20) matched a naive min-degree elimination implementation exactly.
+Interpretation: exact finite primal-graph degeneracy values. Stated complexity is O((n+m) log n) for the heap implementation.
+The gate is only a sound lower-bound test because degeneracy <= treewidth; it is not an upper-bound estimator and not an UNSAT verdict.
+Lean anchors: groupBL_thm5_degeneracy_gate_is_only_a_width_lower_bound and groupBL_thm6_width_limit_must_not_be_reported_as_unsat.

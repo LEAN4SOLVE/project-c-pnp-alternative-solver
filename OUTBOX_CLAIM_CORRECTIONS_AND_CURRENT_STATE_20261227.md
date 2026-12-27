@@ -513,7 +513,8 @@ conclusions:
   **18,355 jobs** and includes the BL module.
 * A separate exact finite degeneracy instrument now passes Fano=6,
   Fano-minus-one=4, AG(2,3)=8, and the width-13 control=13. Its stated bound
-  is `O((n+m) log n)`; it is a lower-bound gate only, never an UNSAT verdict.
+  is `O((n+m) log n)`; 64 deterministic systems match a naive implementation;
+  it is a lower-bound gate only, never an UNSAT verdict.
 
 Receipts:
 
@@ -521,7 +522,7 @@ Receipts:
 coordination/TARGET3_HYBRID_V2_RECEIPT_20261227T162333Z.txt
 coordination/ROOTED_BL_DEGENERACY_RECEIPT_20261227T162354Z.txt
 coordination/BL_TARGET3_AND_FABLE_158_162_AUDIT_20261227.md
-coordination/DEGENERACY_GATE_RECEIPT_20261227T162106Z.txt
+coordination/DEGENERACY_GATE_RECEIPT_20261227T162831Z.txt
 ```
 
 The following remain explicitly open: sparse support on arbitrary high-width
