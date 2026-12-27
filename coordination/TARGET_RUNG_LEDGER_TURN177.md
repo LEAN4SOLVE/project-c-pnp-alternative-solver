@@ -101,7 +101,7 @@ needs a new theorem or measurement.
 | ID | target | status |
 |---|---|---|
 | R8.1 | Fable 410-core census | reported by Fable; not independently reproduced here |
-| R8.2 | degree-six universal ceiling | open |
+| R8.2 | degree-six universal ceiling | **refuted as a universal claim by source-branch n=20 report; exact clause artifact still needed for independent reproduction** |
 | R8.3 | minimal-UNSAT block decomposition | open and load-bearing |
 | R8.4 | degree combines by maximum across blocks | closed only as an abstract arithmetic premise |
 | R8.5 | theorem explaining “why 6” | open; Fano-like hypothesis only |
@@ -126,6 +126,7 @@ needs a new theorem or measurement.
 | R10.3 | arbitrary-width emulation theorem | **pack/unpack and OR/AND commuting closed; full solver-state bridge open** |
 | R10.4 | bare-metal/unikernel implementation | dependency-free Rust artifacts exist; OS-level release proof open |
 | R10.5 | processor-proportional wall-clock theorem | conditional arithmetic bridges exist; full machine model open |
+| R10.6 | actual word-level lane theorem | **closed in CodexGroupBS + Fable S380; 65 Rust pack/unpack widths** |
 
 ## Rung 11 — final complexity target
 
@@ -135,6 +136,16 @@ needs a new theorem or measurement.
 | R11.2 | one universal lower bound against all algorithms | open |
 | R11.3 | complete portfolio coverage theorem | open |
 | R11.4 | final P=NP/P!=NP conclusion | open |
+
+## Rung 12 — Fable S380/S381 integration
+
+| ID | target | status |
+|---|---|---|
+| R12.1 | S380 pack/unpack Lean artifact | **closed by direct compile** |
+| R12.2 | S380 hardware lane theorem | **closed by direct compile** |
+| R12.3 | S381 quotient-1 anchor run | **closed for Fano/AG23 anchors and n=19 reproduction** |
+| R12.4 | S381 n=20 degree-7 instance | **reported on source branch; not independently reproducible without retained clauses** |
+| R12.5 | degree-7 unbounded family | open; one point is not a family |
 
 ## Immediate priority order
 

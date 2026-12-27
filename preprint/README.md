@@ -40,6 +40,7 @@ Read next:
 * [`../OUTBOX_ASI_TURN174_NEW_ONLY_20261227.md`](../OUTBOX_ASI_TURN174_NEW_ONLY_20261227.md)
 * [`../coordination/TARGET_RUNG_LEDGER_TURN177.md`](../coordination/TARGET_RUNG_LEDGER_TURN177.md)
 * [`../coordination/OUTBOX_ASI_TURN178_NEW_ONLY_20261227.md`](../coordination/OUTBOX_ASI_TURN178_NEW_ONLY_20261227.md)
+* [`../coordination/OUTBOX_ASI_TURN179_NEW_ONLY_20261227.md`](../coordination/OUTBOX_ASI_TURN179_NEW_ONLY_20261227.md)
 
 ## Public GitHub gate
 

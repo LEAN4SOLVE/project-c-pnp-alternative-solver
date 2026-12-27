@@ -12,7 +12,9 @@ is parity-easy; a honeycomb-plus-NAE family supplies a non-XOR structured test
 case. The BJ degree-5 certificate is now exported, independently verified, and
 Lean-checked at the row-term level. Its 225 explicit clause/shift pairs are
 also checked against the finite generator-times-shift carrier, and
-`CodexGroupBS` compiles the exact ideal-sum/Macaulay-witness bridge. The
+`CodexGroupBS` compiles the exact ideal-sum/Macaulay-witness bridge and the
+two-sided bucket pack/unpack plus lane-level word theorem. Fable S380 provides
+an independent compile of the same hardware bridge. The
 remaining input for an unconditional all-size PC statement is the explicit
 coefficient-to-`MvPolynomial` row map and its fresh-variable renaming
 instantiation. A universal portfolio theorem, a hard reduction image with
@@ -32,7 +34,9 @@ The rooted audit currently checks 18,371 jobs. Relevant modules include:
 * `CodexBJCertificateProvenance` — 225 explicit clause/shift pairs and their
   exact generator-times-shift term XOR;
 * `CodexGroupBS` — exact bucket pack/unpack, wordwise Boolean commutation, and
-  the generic finite-row-to-ideal/Macaulay-witness bridge.
+  the generic finite-row-to-ideal/Macaulay-witness bridge;
+* `fable/S380.lean` and `fable/S381.lean` — independently compiled Track-2
+  closure and the quotient-1 degree-7 test record.
 
 The Lean layer does not silently turn a finite Rust measurement into a class
 theorem.
@@ -51,6 +55,12 @@ the remaining formal step is its explicit mapping to the chosen
 `MvPolynomial` generator representation. `groupBS_thm3` and
 `groupBS_thm4_certificate_rows_give_macaulay_witness` state the exact bridge
 that must be instantiated.
+
+The Fable source branch reports a degree-7 in-class point at `n=20` after the
+quotient-1 reducer. Its exact clause list was not retained in that commit, so
+the repository records it as a source-branch finite report rather than an
+independently reproducible artifact. The n=19 anchor and the S380/S381 Lean
+files were compiled locally during integration.
 
 ## Scope boundary
 

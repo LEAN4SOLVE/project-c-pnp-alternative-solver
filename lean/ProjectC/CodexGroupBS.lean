@@ -45,6 +45,45 @@ theorem groupBS_thm2_track2_packed_word_or_and_commutes_exactly (W : ℕ)
       fun w b => packBucket W t₁ w b && packBucket W t₂ w b) := by
   exact ⟨rfl, rfl⟩
 
+theorem groupBS_thm4_word_or_and_xor_are_lanewise_exact
+    (x y k : ℕ) :
+    (x ||| y).testBit k = (x.testBit k || y.testBit k) ∧
+    (x &&& y).testBit k = (x.testBit k && y.testBit k) ∧
+    (x ^^^ y).testBit k = xor (x.testBit k) (y.testBit k) := by
+  exact ⟨Nat.testBit_or x y k, Nat.testBit_and x y k, Nat.testBit_xor x y k⟩
+
+def packedWordsBS (w : ℕ) : ℕ := (2 ^ w + 63) / 64
+
+theorem groupBS_thm5_packed_words_exact (w : ℕ) (hw : 6 ≤ w) :
+    packedWordsBS w = 2 ^ (w - 6) := by
+  unfold packedWordsBS
+  obtain ⟨k, rfl⟩ : ∃ k, w = 6 + k := ⟨w - 6, by omega⟩
+  have hp : (2 : ℕ) ^ (6 + k) = 64 * 2 ^ k := by
+    rw [pow_add]
+    norm_num
+  rw [hp]
+  have hr : 64 * 2 ^ k + 63 = 63 + 2 ^ k * 64 := by ring
+  rw [hr, Nat.add_mul_div_right _ _ (by norm_num : 0 < 64)]
+  simp
+
+theorem groupBS_thm6_track2_complete_at_word_level (W w : ℕ) (hw : 6 ≤ w)
+    (x y : ℕ) :
+    (∀ tbl : Fin (64 * W) → Bool, unpackBucket W (packBucket W tbl) = tbl) ∧
+    (∀ words : Fin W → Fin 64 → Bool, packBucket W (unpackBucket W words) = words) ∧
+    (∀ k < 64, (x ||| y).testBit k = (x.testBit k || y.testBit k)) ∧
+    (16 * 2 ^ w = 128 * (8 * packedWordsBS w)) := by
+  refine ⟨(groupBS_thm1_track2_pack_unpack_bucket_exact W).1,
+    (groupBS_thm1_track2_pack_unpack_bucket_exact W).2, ?_, ?_⟩
+  · intro k hk
+    exact Nat.testBit_or x y k
+  · rw [groupBS_thm5_packed_words_exact w hw]
+    obtain ⟨k, rfl⟩ : ∃ k, w = 6 + k := ⟨w - 6, by omega⟩
+    have hp : (2 : ℕ) ^ (6 + k) = 64 * 2 ^ k := by
+      rw [pow_add]
+      norm_num
+    simp only [hp, Nat.add_sub_cancel_left]
+    ring
+
 theorem groupBS_thm3_codex_bj_225_row_sum_in_ideal_span
     {R : Type*} [CommRing R] {m : ℕ}
     (GenSet : Set R) (row shift gen : Fin m → R)

@@ -15,6 +15,8 @@ lean/ProjectC/CodexGroupBL.lean
 lean/ProjectC/CodexBJCertificate.lean
 lean/ProjectC/CodexBJCertificateProvenance.lean
 lean/ProjectC/CodexGroupBS.lean
+lean/fable/S380.lean
+lean/fable/S381.lean
 ```
 
 ## Rust
@@ -48,6 +50,7 @@ coordination/BJ_CUBIC_NAE_RECEIPT_20261227T164852Z.txt
 coordination/EXACT_BASE_TREEWIDTH_ANCHOR_RECEIPT_20261227T171140Z.txt
 coordination/TURN177_ROOTED_RECHECK_RECEIPT_20261227T193900Z.txt
 coordination/TARGET3_PACK_BUCKET_RECEIPT_20261227T194147Z.txt
+coordination/FABLE_S380_S381_INTEGRATION_RECEIPT_20261227T195500Z.txt
 ```
 
 ## Public handoff

@@ -1,0 +1,23 @@
+Fable S380/S381 integration audit
+UTC-first: 2026-12-27T19:55:00Z (2:55:00 PM EST)
+
+Source branch: origin/fable/s350-s367-integration
+Source commit: 2b5e1d0946ce8bfeeafed23b2068615e77823793
+
+Direct Lean checks:
+  lake env lean fable/S380.lean   PASS (pack/unpack, hardware lane,
+    packed-word arithmetic, generic ideal bridge)
+  lake env lean fable/S381.lean   PASS (finite v78 record and residual logic)
+
+Independent Rust check:
+  algorithm/faldec/v78/deep.rs compiled with rustc --edition=2021 -D warnings -O.
+  Anchors printed and passed: Fano=Some(6), Fano-minus-line=None,
+  AG(2,3)=Some(5). The n=19 in-class run reproduced the printed record
+  6 with 28168/43796 columns before the n=20 search was stopped for cost.
+
+Scope of integration:
+  The remote S381 n=20 degree-7 row is recorded as a finite report from the
+  source branch, not as an independently reproduced artifact here: S381 does
+  not retain the exact clause list in its commit. The source theorem correctly
+  treats one step as refuting a degree-6 ceiling but not proving unbounded
+  growth. The new target ledger preserves that distinction.
