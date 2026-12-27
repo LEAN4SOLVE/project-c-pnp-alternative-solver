@@ -18,6 +18,10 @@ lean/ProjectC/CodexGroupBS.lean
 lean/ProjectC/CodexGroupBU.lean
 lean/ProjectC/CodexGroupBW.lean
 lean/ProjectC/CodexGroupBX.lean
+lean/fable/S384.lean
+lean/fable/S385.lean
+lean/fable/S386.lean
+lean/fable/S387.lean
 lean/fable/S380.lean
 lean/fable/S381.lean
 lean/fable/S382.lean
@@ -65,7 +69,9 @@ coordination/ROOTED_AUDIT_RECEIPT_20261227T203827Z.txt
 coordination/ROOTED_AUDIT_RECEIPT_20261227T212419Z.txt
 coordination/GOAL_MATRIX_TURN180.md
 coordination/OUTBOX_ASI_TURN181_NEW_ONLY_20261227.md
+coordination/OUTBOX_ASI_TURN182_NEW_ONLY_20261227.md
 coordination/TRUE_MOD3_SOURCE_RECHECK_RECEIPT_20261227T212419Z.txt
+coordination/S384_S387_RECHECK_RECEIPT_20261227T212419Z.txt
 ```
 
 ## Public handoff

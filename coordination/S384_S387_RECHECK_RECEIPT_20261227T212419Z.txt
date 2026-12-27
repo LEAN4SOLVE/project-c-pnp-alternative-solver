@@ -1,0 +1,27 @@
+S384-S387 integration recheck
+UTC-first: 2026-12-27T21:24:19Z (4:24:19 PM EST)
+
+Direct Lean checks:
+  fable/S384.lean PASS
+  fable/S385.lean PASS
+  fable/S386.lean PASS
+  fable/S387.lean PASS
+
+Rust checks:
+  v81 general GF(2) reducer compiled and anchored against Fano and
+    Fano-minus-line; it found the specialised/general encoding disagreement.
+  v82 crossover model compiled and reported the explicit n/log threshold and
+    moving refinement wall.
+  v83 npsuite compiled and reported 36/36 exact agreement across
+    3-colouring, vertex cover, and independent set on the retained finite
+    test suite.
+
+Scope corrections:
+  S385 proves quantifier-order separation and bounded-width implications.
+  S386 proves the blueprint-free/blueprint-paid distinction as a machine-family
+  model, but its “non-uniform P” label requires the usual polynomial-size,
+  finitely encoded circuit/advice representation to be an exact P/poly claim.
+  S387's averaging theorem is a finite counting lemma; a full BPP-to-P/poly
+  theorem still requires the standard length-indexed advice construction.
+  The v83 36/36 run is a finite cross-family anchor, not a universal solver
+  theorem.

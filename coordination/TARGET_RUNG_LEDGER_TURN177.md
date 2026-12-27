@@ -173,6 +173,20 @@ needs a new theorem or measurement.
 | R14.9 | superpolynomial growth excludes one uniform polynomial | **closed in Lean** |
 | R14.10 | universal NP=P/P≠NP conclusion | **still open; finite/practical results do not alter the asymptotic quantifier** |
 
+## Rung 15 — quantifier lattice and blueprint cost
+
+| ID | target | status |
+|---|---|---|
+| R15.1 | finite-horizon sense | **closed and labeled vacuous** |
+| R15.2 | uniform one-algorithm/all-sizes sense | **identified as the standard hard target** |
+| R15.3 | fixed-depth self-modification | **closed: collapses to one description** |
+| R15.4 | size-indexed family sense | **closed as strictly weaker quantifier order** |
+| R15.5 | crossover threshold for mild exponentials | **closed as an exact inequality model** |
+| R15.6 | bounded-structure subclass | **closed in arithmetic form** |
+| R15.7 | blueprint-free versus blueprint-paid cut | **closed as a modeling dichotomy; convention choice remains with Jay** |
+| R15.8 | bridge to standard TM statement | **negative direction free; positive direction needs uniformity and simulation** |
+| R15.9 | full P/poly formalization | **open: finite advice/design encoding conditions still need to be added** |
+
 ## Immediate priority order
 
 1. Instantiate the Boolean quotient map for the 225 rows in a named BJ

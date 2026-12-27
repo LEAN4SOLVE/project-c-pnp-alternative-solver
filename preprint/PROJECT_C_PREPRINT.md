@@ -81,6 +81,15 @@ useful polynomial algorithm. On a bounded-width constructible subclass,
 satisfying `∀ c, ∃ n, n^c < T(n)` has no single uniform polynomial bound.
 Finite practical success and asymptotic NP=P are different quantified claims.
 
+Fable S385--S387 adds the machine-family cut. A per-size design handed over
+for free has the logical shape `∀n ∃d`; one design or one procedure producing
+the design has the shape `∃d ∀n`. Counting design construction moves the model
+to the latter branch. The family theorem is a precise non-uniform-shaped
+statement, but calling it `P/poly` additionally requires the standard
+polynomial-size finite encoding and evaluation conditions. The retained v83
+cross-family run has 36/36 finite agreement for 3-colouring, vertex cover, and
+independent set; it is an anchor for generality, not a universal solver proof.
+
 ## Scope boundary
 
 This repository does **not** claim:

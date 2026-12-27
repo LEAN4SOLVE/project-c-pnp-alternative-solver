@@ -9,6 +9,8 @@
 | G3 | Machine and algorithm jointly optimal | **conditional dovetail/portfolio arithmetic closed; existence of a globally optimal solver state remains open** |
 | G4 | Our classical emulation is an optimal lossless encoding under the word model | **closed under the stated finite-word model: two-sided bijection and cardinality floor** |
 | G5 | Our contraction/PC/parity portfolio is an enabling algorithm for the full class | **open; all known families are covered, residual family not closed** |
+| G6 | Exact sense-discrimination | **closed at the quantifier-order level by S385; finite, uniform, non-uniform, crossover, and bounded-structure senses separated** |
+| G7 | Bridge from the machine framework to the standard TM statement | **negative bridge is unconditional; positive bridge requires uniformity and polynomial simulability** |
 
 ## New target chain
 
@@ -42,3 +44,12 @@ identified with this artifact.
 The finite and constructible results therefore establish
 `NP ∩ C_struct ⊆ P` for a named restricted class, not `NP ⊆ P` for unrestricted
 inputs.
+
+## Blueprint cut
+
+If the `n`-th design is handed over for free, the formal shape is `∀n ∃d`.
+If one fixed procedure computes the design from `n` within the resource budget,
+construction and execution compose and the uniform question returns. The phrase
+“physically constructible” therefore has to say whether blueprint production is
+counted. S386/S387 compile this distinction; they do not choose the convention
+for Jay.
