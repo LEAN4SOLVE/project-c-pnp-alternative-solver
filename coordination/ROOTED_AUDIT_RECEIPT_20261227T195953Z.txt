@@ -1,0 +1,17 @@
+Rooted audit receipt after S380/S381 and CodexGroupBS integration
+UTC-first: 2026-12-27T19:59:53Z (2:59:53 PM EST)
+
+Command:
+  lake build ProjectC.CodexNewAxiomAudit
+
+Result:
+  Build completed successfully (18,371 jobs).
+  The audit printed the new provenance, pack/unpack, lane-level word,
+  packed-word, and generic ideal/Macaulay bridge declarations.
+  No sorryAx or custom axioms were introduced by the new modules.
+
+Additional direct checks already recorded:
+  fable/S380.lean: PASS
+  fable/S381.lean: PASS
+  rust/target3_pack_bucket.rs: 65 exact width cases, OR/AND exact
+  BJ certificate Python verifier: 225 rows, target verified
