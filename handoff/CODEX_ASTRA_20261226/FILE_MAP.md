@@ -82,6 +82,7 @@ coordination/BL_TARGET3_AND_FABLE_158_162_AUDIT_20261227.md
 coordination/ASI_QUESTIONS_BL_TARGET3_ADDON_20261227T161744Z.md
 coordination/GITLAB_PUSH_RECEIPT_20261227T162727Z.txt
 coordination/GITLAB_PUSH_RECEIPT_20261227T162906Z.txt
+coordination/GITLAB_PUSH_RECEIPT_20261227T163000Z.txt
 ```
 
 The v2 solver has an explicit unsupported-width error path; it must not be
