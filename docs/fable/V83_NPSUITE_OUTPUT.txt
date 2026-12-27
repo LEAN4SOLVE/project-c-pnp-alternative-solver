@@ -1,0 +1,53 @@
+=== faldec v83 -- THE SAME MACHINE ON FOUR NP-COMPLETE PROBLEMS ===
+
+One bucket-contraction core, one bit per table entry, elimination by OR.
+Gate: agreement with brute force on EVERY instance, not on a sample.
+
+problem               n edges     k    brute     bits    match
+3-COLOURING           6     6     -     true     true     true
+VERTEX COVER          6     6     3     true     true     true
+INDEPENDENT SET       6     6     3     true     true     true
+3-COLOURING           6     9     -     true     true     true
+VERTEX COVER          6     9     3     true     true     true
+INDEPENDENT SET       6     9     3     true     true     true
+3-COLOURING           6    12     -    false    false     true
+VERTEX COVER          6    12     3    false    false     true
+INDEPENDENT SET       6    12     3    false    false     true
+3-COLOURING           7     7     -     true     true     true
+VERTEX COVER          7     7     3     true     true     true
+INDEPENDENT SET       7     7     4     true     true     true
+3-COLOURING           7    10     -     true     true     true
+VERTEX COVER          7    10     3     true     true     true
+INDEPENDENT SET       7    10     4     true     true     true
+3-COLOURING           7    14     -     true     true     true
+VERTEX COVER          7    14     3    false    false     true
+INDEPENDENT SET       7    14     4    false    false     true
+3-COLOURING           8     8     -     true     true     true
+VERTEX COVER          8     8     4     true     true     true
+INDEPENDENT SET       8     8     4     true     true     true
+3-COLOURING           8    12     -     true     true     true
+VERTEX COVER          8    12     4     true     true     true
+INDEPENDENT SET       8    12     4     true     true     true
+3-COLOURING           8    16     -    false    false     true
+VERTEX COVER          8    16     4    false    false     true
+INDEPENDENT SET       8    16     4    false    false     true
+3-COLOURING           9     9     -     true     true     true
+VERTEX COVER          9     9     4     true     true     true
+INDEPENDENT SET       9     9     5     true     true     true
+3-COLOURING           9    13     -     true     true     true
+VERTEX COVER          9    13     4    false    false     true
+INDEPENDENT SET       9    13     5    false    false     true
+3-COLOURING           9    18     -     true     true     true
+VERTEX COVER          9    18     4    false    false     true
+INDEPENDENT SET       9    18     5    false    false     true
+
+  decisions compared : 36
+  exact agreement    : 36 / 36
+
+  THE SAME CORE DECIDES ALL THREE PROBLEM FAMILIES EXACTLY, AT TWO DIFFERENT
+  DOMAIN SIZES (3 for colouring, 2 for the budget problems) AND WITH A
+  CARDINALITY CONSTRAINT CARRIED THROUGH THE SWEEP.  The machine is not
+  NAE-3SAT-specific; the semiring homomorphism n |-> (n>0) is what transfers,
+  and it transfers because it REFLECTS ZERO, independently of the constraint
+  language.  S382 `emulation_composes` then extends this to any program built
+  from these primitives, at any length.
