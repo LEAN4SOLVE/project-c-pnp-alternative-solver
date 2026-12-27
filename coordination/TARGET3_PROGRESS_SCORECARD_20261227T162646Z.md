@@ -1,7 +1,8 @@
 # Target-3 progress scorecard
 
 **UTC-first:** 2026-12-27T16:26:46Z (11:26:46 AM EST)
-**Commit:** d0051a9 (local; push status reported separately)
+**Implementation commit:** d0051a9
+**Final pushed handoff head:** 8849466
 
 ## Receipt-backed movement
 
