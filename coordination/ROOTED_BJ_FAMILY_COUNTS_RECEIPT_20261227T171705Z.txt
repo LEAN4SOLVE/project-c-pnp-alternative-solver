@@ -1,0 +1,16 @@
+ROOTED BJ FAMILY COUNTS RECEIPT
+UTC-first: 2026-12-27T17:17:05Z (12:17:05 PM EST)
+Command: lake build ProjectC.CodexNewAxiomAudit
+Result: PASS, exit 0, 18,361 jobs
+New module: ProjectC.CodexBJFamilyCounts
+Checked arithmetic/semantic declarations:
+  bj_edge_replacement_terminal_budget
+  bj_torus_variable_count
+  bj_torus_clause_count
+  bj_torus_density_cap
+  bj_honeycomb_variable_count
+  bj_honeycomb_clause_count
+  bj_honeycomb_density_cap
+  bj_honeycomb_nae_contradiction
+  bj_graph_nonbipartite_composition_is_unsat
+No compile errors. Count/density theorems are unconditional under their stated premises; graph-minor asymptotics remain separate graph-theoretic claims.

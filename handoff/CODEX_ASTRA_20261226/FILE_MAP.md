@@ -97,6 +97,7 @@ coordination/GITLAB_PUSH_RECEIPT_20261227T165120Z.txt
 coordination/ROOTED_BJ_GRAPH_THEOREM_RECEIPT_20261227T165409Z.txt
 coordination/GITLAB_PUSH_RECEIPT_20261227T165448Z.txt
 coordination/EXACT_BASE_TREEWIDTH_ANCHOR_RECEIPT_20261227T171140Z.txt
+coordination/ROOTED_BJ_FAMILY_COUNTS_RECEIPT_20261227T171705Z.txt
 ```
 
 The v2 solver has an explicit unsupported-width error path; it must not be

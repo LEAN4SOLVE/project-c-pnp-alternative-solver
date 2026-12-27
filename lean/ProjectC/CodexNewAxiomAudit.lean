@@ -38,6 +38,7 @@ import ProjectC.CodexGroupBK
 import ProjectC.CodexGroupBL
 import ProjectC.CodexTarget3Semantics
 import ProjectC.CodexBJComposition
+import ProjectC.CodexBJFamilyCounts
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -241,3 +242,12 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.sign_network_same_side_nae_is_unsat
 #print axioms ProjectC.graph_bj_projection_iff_graph_sign_sat
 #print axioms ProjectC.graph_not_bipartite_implies_bj_composition_unsat
+#print axioms ProjectC.bj_edge_replacement_terminal_budget
+#print axioms ProjectC.bj_torus_variable_count
+#print axioms ProjectC.bj_torus_clause_count
+#print axioms ProjectC.bj_torus_density_cap
+#print axioms ProjectC.bj_honeycomb_variable_count
+#print axioms ProjectC.bj_honeycomb_clause_count
+#print axioms ProjectC.bj_honeycomb_density_cap
+#print axioms ProjectC.bj_honeycomb_nae_contradiction
+#print axioms ProjectC.bj_graph_nonbipartite_composition_is_unsat

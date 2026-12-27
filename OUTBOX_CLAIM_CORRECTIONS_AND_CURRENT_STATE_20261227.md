@@ -600,3 +600,10 @@ An exact small-base treewidth anchor was also added:
 and the 3x3 torus base=5. This catches a boundary mistake in any unqualified
 `3L-6` law: it does not hold at L=3. Receipt:
 `coordination/EXACT_BASE_TREEWIDTH_ANCHOR_RECEIPT_20261227T171140Z.txt`.
+
+The new Lean arithmetic/semantic bridge module
+`ProjectC.CodexBJFamilyCounts` also compiles in a rooted **18,361-job** build.
+It proves the torus and honeycomb variable/clauses formulas, the degree-four
+terminal budget, both density-cap inequalities, the same-side NAE contradiction,
+and the abstract non-bipartite composition transfer. Receipt:
+`coordination/ROOTED_BJ_FAMILY_COUNTS_RECEIPT_20261227T171705Z.txt`.
