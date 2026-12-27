@@ -103,6 +103,8 @@ coordination/MECHANISM15_CORRECTED_RECHECK_RECEIPT_20261227T171909Z.txt
 coordination/BJ_FAMILY_PORTABILITY_RECHECK_20261227T172006Z.txt
 coordination/ASI_QUESTIONS_MECHANISM15_PORTFOLIO_20261227.md
 coordination/GITLAB_PUSH_RECEIPT_20261227T172125Z.txt
+rust/bj_pc_projection_probe.rs
+coordination/BJ_PC_PROJECTION_RECEIPT_20261227T173935Z.txt
 ```
 
 The v2 solver has an explicit unsupported-width error path; it must not be

@@ -32,6 +32,17 @@
     wide, high-PC-degree, and non-parity, or a theorem that the DD2024 images
     always admit one of the three easy structures?
 
+13. The corrected BJ PC probe finds the terminal relation `1+y+z` at degree 5
+    and not degree 4. Can that finite row-span membership be exported as an
+    explicit polynomial certificate and then proved in Lean?
+14. Does summing degree-5 relation certificates over any non-bipartite graph
+    give a formal degree-5 PC refutation of the entire BJ parity family?
+15. What degree is needed for the honeycomb-plus-NAE family after reusing the
+    degree-5 terminal relation? Is the NAE extension still bounded-degree, or
+    is it the first true portfolio residual?
+16. Can a two-gadget composition at 44 variables be measured directly as a
+    regression before trusting the general certificate-substitution inference?
+
 ## Forecast register
 
 * Corrected Mechanism-15 formal row-semantics bridge: point forecast message

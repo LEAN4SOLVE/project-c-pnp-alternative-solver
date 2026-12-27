@@ -658,3 +658,41 @@ The BJ family sources were also recompiled under explicit Rust 2021 with
 `-D warnings` after edition-safe iterator and assertion-format repairs; both
 executed successfully. Receipt:
 `coordination/BJ_FAMILY_PORTABILITY_RECHECK_20261227T172006Z.txt`.
+
+## 17. BJ terminal PC relation measurement — 2026-12-27T17:39:35Z
+
+The corrected GF(2) probe now tests the terminal polynomial directly, not only
+forced assignments. For the concrete 22-variable BJ gadget, the target
+
+```text
+q = 1 + y + z
+```
+
+is not in the generated row span at degree 4 and is in the row span at degree
+5:
+
+```text
+degree 4: derived=false, pivots=4221, generated_rows=5334
+degree 5: derived=true,  pivots=24345, generated_rows=37674
+degree 6: derived=true,  pivots=94752, generated_rows=191289
+```
+
+The anchored forced-pattern controls at degree 6 remain:
+
+```text
+(0,0) forbidden: refutes=true
+(0,1) allowed:   refutes=false
+```
+
+This is stronger local evidence than the forced-pattern result: it identifies a
+degree-5 sign relation directly. It is still a finite row-span measurement;
+the certificate coefficients have not yet been emitted, and the global
+composition theorem needs an explicit variable-renaming/substitution proof
+before it can be called a Lean theorem.
+
+Receipt:
+
+```text
+coordination/BJ_PC_PROJECTION_RECEIPT_20261227T173935Z.txt
+rust/bj_pc_projection_probe.rs
+```
