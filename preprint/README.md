@@ -41,6 +41,7 @@ Read next:
 * [`../coordination/TARGET_RUNG_LEDGER_TURN177.md`](../coordination/TARGET_RUNG_LEDGER_TURN177.md)
 * [`../coordination/OUTBOX_ASI_TURN178_NEW_ONLY_20261227.md`](../coordination/OUTBOX_ASI_TURN178_NEW_ONLY_20261227.md)
 * [`../coordination/OUTBOX_ASI_TURN179_NEW_ONLY_20261227.md`](../coordination/OUTBOX_ASI_TURN179_NEW_ONLY_20261227.md)
+* [`../coordination/OUTBOX_ASI_TURN180_NEW_ONLY_20261227.md`](../coordination/OUTBOX_ASI_TURN180_NEW_ONLY_20261227.md)
 
 ## Public GitHub gate
 
@@ -50,3 +51,10 @@ The reviewed branch is public at:
 
 The pre-existing `main` placeholder is intentionally untouched. GitLab remains
 the canonical writable handoff remote.
+
+The current retained degree-7 artifact is:
+
+`artifacts/N20_DEGREE7_ARTIFACT.json`
+
+Its exact class-membership and exhaustive-UNSAT recheck is recorded in
+`coordination/N20_DEGREE7_INDEPENDENT_RECHECK_RECEIPT_20261227T201000Z.txt`.

@@ -1,0 +1,29 @@
+S382/S383 integration and n=20 artifact recheck
+UTC-first: 2026-12-27T20:10:00Z (3:10:00 PM EST)
+
+Source branch commits:
+  S382 = 2c7e36f
+  S383 = 63501a7
+
+Direct Lean:
+  lake env lean fable/S382.lean  PASS
+  lake env lean fable/S383.lean  PASS
+
+Direct Rust:
+  algorithm/faldec/v79/optimal.rs compiled with -D warnings and ran;
+    156/156 finite emulation squares commuted, information-floor witnesses
+    passed.
+  rust/n20_artifact_integrity.rs compiled with -D warnings and ran:
+    proper=true, pair_linear=true, max_degree=4,
+    unsat_exhaustive=true, 3m=78, 4n=80, residual=2.
+
+S383 mathematical closures:
+  `maskProd_or` proves Nat.lor is polynomial multiplication under explicit
+  idempotence, resolving the carrier bridge at the correct abstraction level.
+  The GF(2) Gram-collapse mechanism is proved from idempotence; Gram rank is
+  not used as a non-refutation certificate.
+
+Correction:
+  The n=20 artifact is at the clause-count floor floor(4n/3)=26, but it is not
+  exact zero-slack incidence: two occurrence slots remain unused. The source
+  report's “zero slack” wording is corrected by the independent receipt.

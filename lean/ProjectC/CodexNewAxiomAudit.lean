@@ -287,5 +287,6 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.groupBS_thm4_word_or_and_xor_are_lanewise_exact
 #print axioms ProjectC.groupBS_thm5_packed_words_exact
 #print axioms ProjectC.groupBS_thm6_track2_complete_at_word_level
+#print axioms ProjectC.groupBS_thm7_mask_product_or_under_idempotence
 #print axioms ProjectC.bj_deg5_certificate_target_exact
 #print axioms ProjectC.bj_deg5_certificate_row_count

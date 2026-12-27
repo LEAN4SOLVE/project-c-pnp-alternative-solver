@@ -74,7 +74,7 @@ needs a new theorem or measurement.
 | R5.4 | provenance-tracked 225-row certificate | **closed: 225 explicit clause/shift pairs** |
 | R5.5 | Python independent certificate verifier | **closed** |
 | R5.6 | Lean row-term XOR verification | **closed** |
-| R5.7 | full MvPolynomial ideal-membership proof | **bridge theorem closed; concrete coefficient-to-MvPolynomial row map open** |
+| R5.7 | full MvPolynomial ideal-membership proof | **Boolean squarefree `maskProd_or` bridge closed; concrete named BJ quotient instantiation open** |
 | R5.8 | fresh-variable renaming theorem for certificate | **target-renaming identity closed; certificate ideal transport open** |
 
 ## Rung 6 — all-L honeycomb closure
@@ -101,7 +101,7 @@ needs a new theorem or measurement.
 | ID | target | status |
 |---|---|---|
 | R8.1 | Fable 410-core census | reported by Fable; not independently reproduced here |
-| R8.2 | degree-six universal ceiling | **refuted as a universal claim by source-branch n=20 report; exact clause artifact still needed for independent reproduction** |
+| R8.2 | degree-six universal ceiling | **refuted by retained n=20 artifact; independent class/UNSAT recheck passed** |
 | R8.3 | minimal-UNSAT block decomposition | open and load-bearing |
 | R8.4 | degree combines by maximum across blocks | closed only as an abstract arithmetic premise |
 | R8.5 | theorem explaining “why 6” | open; Fano-like hypothesis only |
@@ -144,18 +144,32 @@ needs a new theorem or measurement.
 | R12.1 | S380 pack/unpack Lean artifact | **closed by direct compile** |
 | R12.2 | S380 hardware lane theorem | **closed by direct compile** |
 | R12.3 | S381 quotient-1 anchor run | **closed for Fano/AG23 anchors and n=19 reproduction** |
-| R12.4 | S381 n=20 degree-7 instance | **reported on source branch; not independently reproducible without retained clauses** |
+| R12.4 | S381 n=20 degree-7 instance | **retained artifact; independent class/UNSAT recheck passed; degree-7 reducer result remains source receipt** |
 | R12.5 | degree-7 unbounded family | open; one point is not a family |
+
+## Rung 13 — S383 artifact and quotient correction
+
+| ID | target | status |
+|---|---|---|
+| R13.1 | retain exact n=20 clause list | **closed: `artifacts/N20_DEGREE7_ARTIFACT.json`** |
+| R13.2 | independently verify properness/pair-linearity/Δ≤4 | **closed in Rust** |
+| R13.3 | exhaustive 2^20 UNSAT check | **closed in Rust** |
+| R13.4 | verify exact incidence residual | **closed: `4n−3m=2`, not zero** |
+| R13.5 | prove GF(2) Gram collapse mechanism | **closed in `fable/S383.lean`** |
+| R13.6 | degree-7 family / Mod-3 encoding | open |
 
 ## Immediate priority order
 
-1. Complete R5.7: map all 225 exported rows to generator/shift provenance in
-   Lean, not only to their term XOR.
-2. Complete R5.8: prove fresh-variable renaming of that certificate.
-3. Use R6.1–R6.2 plus R5.8 to close all-L honeycomb-plus-NAE degree ≤5.
-4. Independently test a compact non-block-factored DDD24-style core at the first
-   reachable degree-7 size.
-5. Attack R8.3, the decomposition lemma, with explicit minimal-UNSAT structure.
+1. Instantiate the Boolean quotient map for the 225 rows in a named BJ
+   `MvPolynomial`/idempotent carrier.
+2. Prove fresh-variable renaming of that quotient certificate.
+3. Use R6.1–R6.2 plus the quotient certificate to close all-L
+   honeycomb-plus-NAE degree ≤5.
+4. Retain and independently replay the n=20 degree-7 reducer result, then run
+   n=22 and n=24 with exact clause artifacts.
+5. Resolve whether Mod-3 Tseitin can enter strict-DEG4 under the 4n/3 clause
+   budget without losing pair-linearity.
+6. Attack R8.3, the decomposition lemma, with explicit minimal-UNSAT structure.
 
 This ledger is the authoritative integrated rung list for the current public
 preprint branch.

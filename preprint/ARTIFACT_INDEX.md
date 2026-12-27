@@ -17,6 +17,8 @@ lean/ProjectC/CodexBJCertificateProvenance.lean
 lean/ProjectC/CodexGroupBS.lean
 lean/fable/S380.lean
 lean/fable/S381.lean
+lean/fable/S382.lean
+lean/fable/S383.lean
 ```
 
 ## Rust
@@ -35,6 +37,7 @@ rust/weight14_extension_probe_guarded_v2.rs
 rust/weight14_extension_certificate_v2.rs
 rust/weight14_extension_exhaustive_guard_v2.rs
 rust/target3_pack_bucket.rs
+rust/n20_artifact_integrity.rs
 ```
 
 ## Key receipts
@@ -53,6 +56,9 @@ coordination/TARGET3_PACK_BUCKET_RECEIPT_20261227T194147Z.txt
 coordination/FABLE_S380_S381_INTEGRATION_RECEIPT_20261227T195500Z.txt
 coordination/ROOTED_AUDIT_RECEIPT_20261227T195953Z.txt
 coordination/BJ_BOOLEAN_CARRIER_ALIGNMENT_NOTE_20261227.md
+coordination/N20_DEGREE7_INDEPENDENT_RECHECK_RECEIPT_20261227T201000Z.txt
+coordination/S382_S383_RECHECK_RECEIPT_20261227T201000Z.txt
+coordination/ROOTED_AUDIT_RECEIPT_20261227T203827Z.txt
 ```
 
 ## Public handoff

@@ -84,6 +84,24 @@ theorem groupBS_thm6_track2_complete_at_word_level (W w : ℕ) (hw : 6 ≤ w)
     simp only [hp, Nat.add_sub_cancel_left]
     ring
 
+def maskProdBS {n : ℕ} {R : Type*} [CommRing R]
+    (g : Fin n → R) (m : ℕ) : R :=
+  ∏ i : Fin n, if m.testBit i.val then g i else 1
+
+theorem groupBS_thm7_mask_product_or_under_idempotence
+    {n : ℕ} {R : Type*} [CommRing R] (g : Fin n → R)
+    (hidem : ∀ i, g i * g i = g i) (a b : ℕ) :
+    maskProdBS g (a ||| b) = maskProdBS g a * maskProdBS g b := by
+  unfold maskProdBS
+  rw [← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [Nat.testBit_or]
+  cases ha : a.testBit i.val <;> cases hb : b.testBit i.val
+  · simp
+  · simp
+  · simp
+  · simpa using (hidem i).symm
+
 theorem groupBS_thm3_codex_bj_225_row_sum_in_ideal_span
     {R : Type*} [CommRing R] {m : ℕ}
     (GenSet : Set R) (row shift gen : Fin m → R)

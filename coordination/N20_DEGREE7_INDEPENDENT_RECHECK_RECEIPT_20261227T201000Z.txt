@@ -1,0 +1,18 @@
+Retained S383 n=20 artifact independent recheck
+UTC-first: 2026-12-27T20:10:00Z (3:10:00 PM EST)
+
+Source artifact: artifacts/N20_DEGREE7_ARTIFACT.json
+Checker: rust/n20_artifact_integrity.rs
+Compile: rustc --edition=2021 -D warnings -O
+Run: exit 0
+
+Output:
+  n=20 m=26 proper=true pair_linear=true max_degree=4
+  unsat_exhaustive=true
+  3m=78 4n=80 residual=2 exact_zero_slack=false
+
+The retained clause list is therefore independently verified as a strict-DEG4
+proper linear UNSAT instance. It lies at floor(4n/3)=26 clauses, but it does
+NOT satisfy the stronger equality 3m=4n: two incidence slots remain unused.
+The source phrase “zero slack” is corrected to “clause-count floor with
+incidence residual 2”.

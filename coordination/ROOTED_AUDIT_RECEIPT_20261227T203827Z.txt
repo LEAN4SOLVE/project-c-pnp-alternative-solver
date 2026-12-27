@@ -1,0 +1,16 @@
+Rooted audit after S383 and Boolean carrier bridge
+UTC-first: 2026-12-27T20:38:27Z (3:38:27 PM EST)
+
+Command:
+  lake build ProjectC.CodexNewAxiomAudit
+
+Result:
+  Build completed successfully (18,371 jobs).
+  New declaration audited:
+    ProjectC.groupBS_thm7_mask_product_or_under_idempotence
+  The theorem proves Nat.lor multiplication in any commutative ring whose
+  generators satisfy explicit idempotence.
+
+Direct S383 artifact recheck:
+  n=20, m=26, proper=true, pair_linear=true, max_degree=4,
+  exhaustive UNSAT=true, 3m=78, 4n=80, residual=2.

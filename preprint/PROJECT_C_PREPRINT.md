@@ -12,7 +12,8 @@ is parity-easy; a honeycomb-plus-NAE family supplies a non-XOR structured test
 case. The BJ degree-5 certificate is now exported, independently verified, and
 Lean-checked at the row-term level. Its 225 explicit clause/shift pairs are
 also checked against the finite generator-times-shift carrier, and
-`CodexGroupBS` compiles the exact ideal-sum/Macaulay-witness bridge and the
+`CodexGroupBS` compiles the exact ideal-sum/Macaulay-witness bridge, the
+idempotent `maskProd_or` Boolean-quotient bridge, and the
 two-sided bucket pack/unpack plus lane-level word theorem. Fable S380 provides
 an independent compile of the same hardware bridge. The
 remaining input for an unconditional all-size PC statement is the explicit
@@ -33,8 +34,9 @@ The rooted audit currently checks 18,371 jobs. Relevant modules include:
 * `CodexTarget3Semantics` and `CodexGroupBL` — exact table/projection semantics.
 * `CodexBJCertificateProvenance` — 225 explicit clause/shift pairs and their
   exact generator-times-shift term XOR;
-* `CodexGroupBS` — exact bucket pack/unpack, wordwise Boolean commutation, and
-  the generic finite-row-to-ideal/Macaulay-witness bridge;
+* `CodexGroupBS` — exact bucket pack/unpack, wordwise Boolean commutation,
+  `maskProd_or` under explicit idempotence, and the generic finite-row-to-
+  ideal/Macaulay-witness bridge;
 * `fable/S380.lean` and `fable/S381.lean` — independently compiled Track-2
   closure and the quotient-1 degree-7 test record.
 
@@ -56,11 +58,15 @@ the remaining formal step is its explicit mapping to the chosen
 `groupBS_thm4_certificate_rows_give_macaulay_witness` state the exact bridge
 that must be instantiated.
 
-The Fable source branch reports a degree-7 in-class point at `n=20` after the
-quotient-1 reducer. Its exact clause list was not retained in that commit, so
-the repository records it as a source-branch finite report rather than an
-independently reproducible artifact. The n=19 anchor and the S380/S381 Lean
-files were compiled locally during integration.
+The Fable source branch now retains the exact `n=20` clause list in
+`artifacts/N20_DEGREE7_ARTIFACT.json`. An independent Rust checker confirms
+properness, pair-linearity, maximum occurrence degree four, and exhaustive
+UNSAT over all `2^20` assignments. The retained source reducer reports degree
+seven, while the unpruned degree-seven run remains outside the recorded memory
+budget. One arithmetic correction matters: `n=20,m=26` is the clause-count
+floor `floor(4n/3)`, but `3m=78` and `4n=80`, so the incidence residual is two;
+it is not exact zero slack. The source report's “zero slack” wording is
+corrected in `N20_DEGREE7_INDEPENDENT_RECHECK_RECEIPT_20261227T201000Z.txt`.
 
 ## Scope boundary
 
