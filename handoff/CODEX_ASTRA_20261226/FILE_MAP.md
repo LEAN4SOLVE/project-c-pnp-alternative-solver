@@ -118,6 +118,7 @@ preprint/README.md
 preprint/PROJECT_C_PREPRINT.md
 preprint/ARTIFACT_INDEX.md
 coordination/GITHUB_PUBLIC_RELEASE_GATE_20261227.md
+coordination/GITHUB_PUBLIC_PUSH_RECEIPT_20261227T191200Z.txt
 ```
 
 The v2 solver has an explicit unsupported-width error path; it must not be
