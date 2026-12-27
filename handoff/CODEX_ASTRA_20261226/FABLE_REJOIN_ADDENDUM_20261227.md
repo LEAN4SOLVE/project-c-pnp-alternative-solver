@@ -290,3 +290,24 @@ This sharpens, rather than closes, the cross-author discrepancy. If Fable's
 system is definitionally identical, its d=4 non-refutation cannot coexist with
 this verified certificate; the remaining difference must be in row semantics,
 Boolean quotient convention, row eligibility, or Fable's reducer.
+
+## P. Current-turn correction and proof upgrade —  ()
+
+The exact native AG(2,3) rejection is now formal in CodexAG23Native.lean:
+g23_all_assignments_rejected : ag23AllAssignmentsRejected = true, proved by
+kernel decide over the finite 9-variable assignment set. The rooted audit
+passes 18,345 jobs and the axiom print for this theorem has only the standard
+Mathlib axioms (propext, Classical.choice, Quot.sound). This is a finite
+unsatisfiability theorem, not an asymptotic family theorem.
+
+The corrected guarded Mechanism-15 system and an independent HashSet-parity
+implementation agree exactly on all reported r=4,5,6 triples, and both refute
+at r=8. The 479-term r=4 certificate is therefore reproducible for that exact
+system. Fable's reported 27,434-pivot non-refutation remains a different or
+differently reduced system until a row-by-row canonical diff is completed.
+
+A new score audit found an accounting inconsistency: the fifteen displayed axis
+values in the deep recalibration sum to 8,870/105=84.4762%, not the separately
+reported 8,985/105=85.5714%. That is now a machine-failing audit, not a hidden
+assumption. The 85.5714% figure remains a historical reported headline only;
+future changes require a canonical vector and a recomputed weighted sum.

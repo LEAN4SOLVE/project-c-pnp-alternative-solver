@@ -220,3 +220,52 @@ decisive open questions are still:
 Does the guarded d=4 certificate belong to the intended Mechanism-15 system?
 Does the class contain a growing native hard family rather than isolated cores?
 ```
+
+## 8. Current-turn addendum — 2026-12-27T06:51:25Z (2026-12-27T01:51:25 -05:00)
+
+### 8.1 Fresh direct receipts
+
+* lake build ProjectC.CodexNewAxiomAudit completed successfully with 18,345 jobs at 2026-12-27T06:51:25Z (receipt coordination/ROOTED_AG23_UNSAT_DECIDE_RECEIPT_20261227T064914Z.txt; the file's own measured end is 2026-12-27T06:49:14Z).
+* ag23_all_assignments_rejected is now a kernel-reduced Lean theorem, not a native_decide theorem. Its axiom print is only propext, Classical.choice, and Quot.sound; no generated native-decision axiom remains.
+* Exact AG(2,3) rerun remains treewidth=8, sat_colourings=0, assignments=512 (coordination/AG23_EXACT_TREEWIDTH_RERUN_20261227T064057Z.txt).
+* The corrected r=4 Mechanism-15 certificate reran with certificate_identity=true, 479 selected rows, 24,978 pivots, and 37,428 generated rows (coordination/WEIGHT14_EXTENSION_CERTIFICATE_RERUN_20261227T064048Z.txt).
+* The corrected guarded reducer and an independent HashSet-parity reducer agree exactly on (verdict,pivots,guards) for r=4,5,6; both also refute at r=8 (coordination/WEIGHT14_DUAL_REDUCER_MATCH_RECEIPT_20261227T064247Z.txt). This closes agreement between these two implementations, not the remaining Fable-vs-Codex system-definition discrepancy.
+* All three canonical JSON exports pass the independent validator, and the score arithmetic audit now fails closed rather than silently accepting the published mismatch (tools/audit_score_arithmetic.py, coordination/SCORE_ARITHMETIC_AUDIT_20261227T065054Z.txt).
+
+### 8.2 Score correction / movement rule
+
+The reported 8,985/105 = 85.5714% headline was first recorded at
+2026-12-25T20:41:26Z, not this turn. The displayed deep-recalibration axis
+vector computes to 8,870/105 = 84.4762%, a 115-point discrepancy. This is
+now a tracked accounting defect. No new headline score is applied until the
+canonical vector is reconciled.
+
+Every future score increase must cite (a) the axis weight, (b) the changed
+numerator/denominator or closed proof obligation, (c) a receipt, and (d) the
+recomputed weighted sum. A repeated finite rerun cannot raise a line already
+credited.
+
+### 8.3 New ASI/Fable corrections
+
+1. **BI's AG(2,3) finite unsat claim is strengthened:** the exact 512-assignment
+   rejection is now proved in Lean as a Bool computation. It still says nothing
+   about an unbounded hard family.
+2. **BI's proposed symmetric terminal construction remains false:** the exact
+   projection is equality, not sign. This refutes that construction only; it is
+   not an impossibility theorem for all (1,1) gadgets.
+3. **BI's k=4, Δ=4 LLL conclusion remains unsupported:** the supplied inequality
+   starts at k≥5, and its own numeric check fails for k=4. A correct theorem or
+   counterexample is still required.
+4. **NP-hard + bounded treewidth ⇒ P=NP remains conditional.** It cannot be
+   used as an unconditional proof that treewidth is unbounded.
+5. **Density inequalities remain insufficient for the occurrence cap.** Every
+   grid/expander construction must prove per-variable degree, properness, and
+   pair-linearity separately.
+
+### 8.4 Highest-leverage open bridge
+
+The next score-moving object is a canonical row-by-row diff of Fable and Codex
+Mechanism-15 generators and quotient semantics. Until that diff is complete,
+24,978 is a valid certificate for the corrected guarded system, while Fable's
+reported 27,434 non-refutation belongs to a different or differently reduced
+system. It is not permissible to merge those outcomes into one claim.

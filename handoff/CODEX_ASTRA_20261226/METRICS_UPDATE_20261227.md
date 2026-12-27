@@ -24,3 +24,21 @@ absence of a hard compiled image and the unresolved bounded-occurrence
 NP-hardness citation prevent a larger shift.  This is a project estimate, not
 a theorem about ordinary P versus NP.
 
+
+## Addendum measured  ()
+
+Fresh receipts after the prior update:
+
+* Rooted CodexNewAxiomAudit: 18,345 jobs, exit 0. The native AG(2,3)
+  all-assignment rejection theorem is kernel decide and prints only
+  propext, Classical.choice, and Quot.sound.
+* AG(2,3): exact treewidth 8 and 0/512 satisfying assignments, independently
+  rerun.
+* Corrected Mechanism-15 r=4 certificate: 479 terms, 24,978 pivots,
+  certificate identity true.
+* Corrected guarded and independent parity reducers agree exactly at r=4,5,6;
+  both refute at r=8. This does not yet reconcile Fable's different system.
+* The score arithmetic audit now fails closed: the displayed deep axis vector
+  computes to 8,870/105 = 84.4762%, while the historical headline says
+  8,985/105 = 85.5714%. The headline is retained as historical, but no new
+  headline movement is applied until the canonical axis ledger is repaired.

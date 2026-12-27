@@ -1,0 +1,12 @@
+UTC-first: 2026-12-27T06:42:50Z
+GUARDED:
+=== row-guarded Mechanism-15 independent probe ===
+r=4 vars=32 rows=52 d=4 refutes=true pivots=24978 guards=265576 elapsed_ms=51
+r=5 vars=40 rows=68 d=4 refutes=true pivots=54541 guards=552168 elapsed_ms=76
+r=6 vars=48 rows=84 d=4 refutes=true pivots=101572 guards=992360 elapsed_ms=125
+r=8 vars=64 rows=116 d=4 refutes=true pivots=264422 guards=2464616 elapsed_ms=295
+INDEPENDENT:
+independent r=4 vars=32 rows=52 d=4 refutes=true pivots=24978 guards=265576 ms=52
+independent r=5 vars=40 rows=68 d=4 refutes=true pivots=54541 guards=552168 ms=93
+independent r=6 vars=48 rows=84 d=4 refutes=true pivots=101572 guards=992360 ms=148
+EXACT_MATCH=the r=4/r=5/r=6 verdict, pivot, and guard triples match

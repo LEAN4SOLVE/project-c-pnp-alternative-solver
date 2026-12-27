@@ -1,0 +1,5 @@
+{"extensions": 6, "path": "coordination/weight14_extension_r4_generators.json", "r": 4, "rows": 52, "status": "PASS", "variables": 32}
+{"extensions": 8, "path": "coordination/weight14_extension_r5_generators.json", "r": 5, "rows": 68, "status": "PASS", "variables": 40}
+{"extensions": 10, "path": "coordination/weight14_extension_r6_generators.json", "r": 6, "rows": 84, "status": "PASS", "variables": 48}
+utc=2026-12-27T06:41:04Z
+exit_code=0

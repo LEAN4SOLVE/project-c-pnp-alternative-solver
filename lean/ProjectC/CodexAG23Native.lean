@@ -1,5 +1,6 @@
 import ProjectC.CodexBooleanMacaulayTransfer
 import ProjectC.CodexNAEPolynomialDegree
+import ProjectC.CodexDeciderEncoding
 import Mathlib.Tactic
 
 noncomputable section
@@ -43,6 +44,16 @@ def ag23ClauseMap : Fin 12 → Fin 3 → Fin 9
 def ag23Gens : Fin 12 → MvPolynomial (Fin 9) (ZMod 2) :=
   fun i => naePolynomial (ag23ClauseMap i)
 
+def ag23Satisfies (a : Fin 9 → Bool) : Prop :=
+  ∀ i : Fin 12, naeClauseCheck a (ag23ClauseMap i) = true
+
+def ag23SatisfiesBool (a : Fin 9 → Bool) : Bool :=
+  (List.ofFn (fun i : Fin 12 => naeClauseCheck a (ag23ClauseMap i))).all id
+
+def ag23AllAssignmentsRejected : Bool :=
+  ((Finset.filter (fun a => ag23SatisfiesBool a = true)
+      (Finset.univ : Finset (Fin 9 → Bool))).card == 0)
+
 theorem ag23Clauses_proper_linear :
     ag23Clauses.all proper9 = true ∧
     ag23Clauses.all (fun s =>
@@ -66,3 +77,10 @@ theorem ag23_native_macaulayWitnessRing_is_directly_defined
         ∀ t ∈ terms, t.2.totalDegree + (ag23Gens t.1).totalDegree ≤ d := by
   rfl
 
+/- The native core is not merely a structural object: its unsatisfiability is
+   independently checked by finite Boolean computation inside Lean.  This is
+   deliberately a finite theorem about this exact 9-point instance, not an
+   asymptotic hardness claim. -/
+set_option maxRecDepth 100000 in
+theorem ag23_all_assignments_rejected : ag23AllAssignmentsRejected = true := by
+  decide

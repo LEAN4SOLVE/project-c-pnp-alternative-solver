@@ -197,6 +197,7 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ag23Clauses_nodup_count
 #print axioms ag23_native_generator_degree_le_two
 #print axioms ag23_native_macaulayWitnessRing_is_directly_defined
+#print axioms ag23_all_assignments_rejected
 #print axioms symmetricTerminalEquality_projection
 #print axioms symmetricTerminalEquality_is_not_sign
 #print axioms ProjectC.nae4_complement_closed
