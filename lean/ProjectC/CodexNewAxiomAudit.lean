@@ -34,6 +34,7 @@ import ProjectC.CodexSymmetricTerminalGadget
 import ProjectC.CodexGroupBJ
 import ProjectC.CodexGroupBJConcrete
 import ProjectC.CodexBackdoorRepresentation
+import ProjectC.CodexGroupBK
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -209,6 +210,10 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms backdoor_branch_cost
 #print axioms backdoor_polynomial_cost
 #print axioms representation_change_preserves_only_semantics
+#print axioms groupBK_thm1_v2_constant_term_separation
+#print axioms groupBK_thm2_uniform_extension_allocation
+#print axioms groupBK_thm3_log_treewidth_contraction_polynomial
+#print axioms groupBK_thm4_canonical_score_arithmetic
 #print axioms ProjectC.nae4_complement_closed
 #print axioms ProjectC.nae4_signed_auxiliary
 #print axioms ProjectC.nae4_unsigned_fano_split_compilation
