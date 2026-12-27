@@ -225,7 +225,9 @@ Does the class contain a growing native hard family rather than isolated cores?
 
 ### 8.1 Fresh direct receipts
 
-* lake build ProjectC.CodexNewAxiomAudit completed successfully with 18,345 jobs at 2026-12-27T06:51:25Z (receipt coordination/ROOTED_AG23_UNSAT_DECIDE_RECEIPT_20261227T064914Z.txt; the file's own measured end is 2026-12-27T06:49:14Z).
+* The receipt `coordination/ROOTED_AG23_UNSAT_DECIDE_RECEIPT_20261227T064914Z.txt`
+  records `lake build ProjectC.CodexNewAxiomAudit` completing successfully
+  with 18,345 jobs at `2026-12-27T06:49:14Z`.
 * ag23_all_assignments_rejected is now a kernel-reduced Lean theorem, not a native_decide theorem. Its axiom print is only propext, Classical.choice, and Quot.sound; no generated native-decision axiom remains.
 * Exact AG(2,3) rerun remains treewidth=8, sat_colourings=0, assignments=512 (coordination/AG23_EXACT_TREEWIDTH_RERUN_20261227T064057Z.txt).
 * The corrected r=4 Mechanism-15 certificate reran with certificate_identity=true, 479 selected rows, 24,978 pivots, and 37,428 generated rows (coordination/WEIGHT14_EXTENSION_CERTIFICATE_RERUN_20261227T064048Z.txt).
