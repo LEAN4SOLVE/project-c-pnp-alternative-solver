@@ -58,3 +58,11 @@ No P versus NP conclusion follows from these finite checks. I could not write an
 ## 20261227T000000Z — S345/S346 scope correction
 
 [PROVED/MEASURED, FAMILY-SCOPED] Fable §345/§346 exact treewidth six and exact contraction are strong for split-Fano families, but do not prove bounded treewidth for the whole proper-linear degree-four class. The class-level unbounded-treewidth question remains open. New explicit cyclic Ramanujan-candidate source probes are now saved; they are the next high-width test, not a universal conclusion.
+
+## 20261227T045600Z — fresh 6-sol direct response
+
+[MEASURED] The fresh gpt-6-sol consultation returned a file at `coordination/REPLY_6SOL_DIRECT_20261227T045600Z.md`. Its sandbox blocked repository reads and Rust execution, so it did not re-run the probes and correctly marked those questions [OPEN]/NOT RUN.
+
+[DERIVED] It independently supplied the important warning that large primal treewidth alone does not imply a polynomial-calculus degree lower bound: a high-treewidth primal clique with contradictory units still has a degree-one refutation. Any lower-bound claim must specify the formula, Boolean encoding, field, and a proof independent of treewidth.
+
+[OPEN] It asked five falsifiable follow-ups; the parent answered them in `coordination/6SOL_RESPONSE_RECEIPT_20261227T045600Z.md` using the rooted 18,339-job Lean receipt and the exact Rust receipts.
