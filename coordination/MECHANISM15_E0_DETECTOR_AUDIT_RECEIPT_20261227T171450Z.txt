@@ -1,0 +1,66 @@
+Project C — Mechanism-15 e0/refutation-detector audit
+UTC: 2026-12-27T17:14:50Z (12:14:50 PM EST)
+
+Question audited
+-----------------
+Does the current v2 GF(2) reducer detect a refutation by a pivot-arrival
+shortcut, or does it independently reduce the target constant e0 against a
+finished basis?
+
+Source inspection
+-----------------
+The v2 probes perform incremental sparse Gaussian elimination.  A generated
+row is reduced against existing pivots until either it is zero, it becomes a
+new pivot, or its leading column is 0.  `lead == 0` is then reported as a
+refutation.  The v2 files did not independently perform a post-hoc e0
+membership test against a finished basis.
+
+Important semantic correction found
+------------------------------------
+`weight14_extension_probe_independent_v2.rs` encoded the two exceptional
+weight-2 rows as `[0, e2 terms]`, i.e. `1 + e2 = 0`.  The derived
+`probe_guarded_v2.rs`, `certificate_v2.rs`, and `exhaustive_guard_v2.rs`
+omitted mask 0 in those same rows.  That omission was a real inconsistency:
+it changed the system and changed the pivot count.  The three files were
+corrected to include mask 0, then recompiled with `rustc -D warnings -O`.
+
+Corrected runs
+--------------
+independent v2:
+  r=4 vars=32 rows=52 d=4 refutes=false pivots=27434 guards=299424
+  r=5 vars=40 rows=68 d=4 refutes=false pivots=58815 guards=604704
+  r=6 vars=48 rows=84 d=4 refutes=false pivots=108159 guards=1067680
+
+row-guarded v2:
+  r=4 vars=32 rows=52 d=4 refutes=false pivots=27434 guards=299424
+  r=5 vars=40 rows=68 d=4 refutes=false pivots=58815 guards=604704
+  r=6 vars=48 rows=84 d=4 refutes=false pivots=108159 guards=1067680
+  r=8 vars=64 rows=116 d=4 refutes=false pivots=277135 guards=2597792
+
+certificate v2:
+  r=4 vars=32 rows=52 d=4 refutes=false pivots=27434
+  generated_rows=37428 certificate_terms=0 certificate_identity=false
+
+post-hoc basis audit (`rust/weight14_posthoc_e0_audit.rs`):
+  r=4 vars=32 source_rows=52 generated_rows=37428 pivots=27434
+  incremental_constant_rows=0
+  final_constant_pivot=false
+  target_e0_reduces_to_zero=false
+
+Interpretation
+--------------
+The current corrected reducer's incremental `lead == 0` test and the
+independent finished-basis membership test agree on the r=4 v2 system.
+For a fully reduced echelon basis, pivot arrival is mathematically sufficient:
+if e0 lies in the generated row span, the basis has pivot 0.  Nevertheless,
+the post-hoc audit is now present and should be retained as a regression check.
+
+The old malformed derived v2 files must not be cited as independent evidence;
+their missing exceptional constant made them a different system.  The corrected
+files, this receipt, and the exact command outputs are the current evidence.
+
+Not established
+--------------
+This finite audit does not prove the global Mechanism-15 theorem, P=NP, or
+P!=NP.  It proves only the stated row semantics and detector agreement for the
+audited generated systems.

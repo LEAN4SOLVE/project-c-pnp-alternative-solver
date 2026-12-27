@@ -48,7 +48,7 @@ fn build(r:usize)->(usize,Vec<Vec<u64>>){
       rows.push(vec![u,c|d]);rows.push(vec![u,c|u]);rows.push(vec![u,d|u]);
     }
     for (v,e) in rr.iter().enumerate(){let(a,b,c,d)=(1u64<<e[0],1u64<<e[1],1u64<<e[2],1u64<<e[3]);
-      if v<2 { rows.push(vec![a,b,c,d]); let p=vec![a|b,a|c,a|d,b|c,b|d,c|d]; rows.push(p); }
+      if v<2 { rows.push(vec![a,b,c,d]); let p=vec![0,a|b,a|c,a|d,b|c,b|d,c|d]; rows.push(p); }
       else { let w=1u64<<(4*r+2*(r+v));let u=1u64<<(4*r+2*(r+v)+1);
         let p=vec![a|b,a|c,a|d,b|c,b|d,c|d]; rows.push(p);
         rows.push(vec![0,a,b,c,d,w|u]);rows.push(vec![w,a|b]);rows.push(vec![w,a|w]);rows.push(vec![w,b|w]);
