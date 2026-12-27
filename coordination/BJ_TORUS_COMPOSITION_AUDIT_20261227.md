@@ -1,0 +1,86 @@
+# BJ-torus composition audit
+
+**UTC-first:** 2026-12-27T16:41:50Z (11:41:50 AM EST)
+
+## New result
+
+The corrected symmetric BJ gadget has two terminals of occurrence cost one and
+exact projection `y != z`. Fresh copies can therefore be placed on all edges
+of a simple degree-four base graph without exceeding the target degree cap.
+Internal variables are private to each copy. Since no gadget contains a
+terminal-terminal pair, copies sharing one base vertex do not create a repeated
+primal pair; the Rust audit checks this globally rather than assuming it.
+
+I instantiated the base graph as the odd `L x L` torus, using positive
+horizontal and vertical edges only. It is 4-regular and non-bipartite for odd
+`L`. The exact local projection means the composed formula is satisfiable iff
+the torus is bipartite, hence it is UNSAT.
+
+## Receipt-backed values
+
+The local gadget was exhaustively rechecked: 250 models and terminal projection
+`{01,10}`. The composed audits passed for `L=3,5,7,9,11,15,21,25`:
+
+```text
+proper=true
+pair_linear=true
+max_degree=4
+nonbipartite=true
+connected gadget=true
+```
+
+For `L=25`:
+
+```text
+base vertices = 625
+base edges    = 1250
+variables     = 25625
+clauses       = 26250
+density       = 1.024390
+treewidth lower-bound route >= 25
+```
+
+The lower-bound route is the standard one: the base torus contains the literal
+non-wrapping `L x L` grid on its base vertices, and each gadget primal graph is
+connected, so contracting each gadget block yields the grid as a minor. This
+uses the standard grid treewidth/minor-monotonicity facts; the Rust receipt is
+an incidence and construction audit, not a Lean proof of the graph theorem.
+
+## Lean semantic closure
+
+`lean/ProjectC/CodexBJComposition.lean` compiles and proves:
+
+* `bjRel_iff_ne`: the full 22-variable BJ relation projects exactly to
+  inequality;
+* `three_bj_sign_copies_are_unsat`: three copies in an odd triangle cannot be
+  jointly satisfied;
+* `sign_cycle_unsat_if_three_edge_projections`: the abstract projection-level
+  triangle theorem.
+
+Rooted receipt:
+
+```text
+coordination/ROOTED_BJ_COMPOSITION_RECEIPT_20261227T164101Z.txt
+```
+
+## What this changes, and what it does not
+
+It **does** close the finite construction target “a strict-DEG4 proper-linear
+UNSAT family with width lower bounds growing through at least 25.” It directly
+refutes any blanket claim that all UNSAT instances in this class have width at
+most 8 or at most 10.
+
+It **does not** prove P!=NP. The family is a 2-XOR/parity obstruction and can be
+decided by bipartite graph search. It also does not provide a hard reduction
+whose images have growing width. The NP-completeness citation and the
+wide-UNSAT construction are different facts and must not be conflated.
+
+## Forecast update
+
+Under the explicit inference gate, the next plausible target is a formally
+checked general graph-composition theorem (rather than another width sample).
+My current forecast is message **174** for that theorem, with a 95% operational
+interval of **[172, 181]**. The forecast for a complete Lean proof of the
+alternative P=NP/P!=NP status remains much wider: point estimate message
+**230**, 95% operational interval **[180, 420]**. These are forecasts, not
+mathematical guarantees; the full P-status remains open after this result.

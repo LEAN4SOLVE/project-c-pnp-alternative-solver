@@ -1,0 +1,24 @@
+BJ TORUS SIGN-FAMILY RECEIPT (expanded family)
+UTC-first: 2026-12-27T16:41:50Z (11:41:50 AM EST)
+Source: rust/bj_torus_sign_family.rs
+Command: rustc --edition=2021 -D warnings -O rust/bj_torus_sign_family.rs -o .work-bin/bj_torus_sign_family.exe
+Result: PASS, exit 0
+
+Local gadget exhaustive audit:
+  models=250
+  terminal projection={(0,1),(1,0)}
+  connected=true
+  exact_sign=true
+
+Composed odd-torus audits (all proper, pair-linear, max degree 4, non-bipartite, connected-gadget grid-minor witness):
+  side=3:  vars=369,   clauses=378,   tw_lower_bound>=3,  density=1.024390
+  side=5:  vars=1025,  clauses=1050,  tw_lower_bound>=5,  density=1.024390
+  side=7:  vars=2009,  clauses=2058,  tw_lower_bound>=7,  density=1.024390
+  side=9:  vars=3321,  clauses=3402,  tw_lower_bound>=9,  density=1.024390
+  side=11: vars=4961,  clauses=5082,  tw_lower_bound>=11, density=1.024390
+  side=15: vars=9225,  clauses=9450,  tw_lower_bound>=15, density=1.024390
+  side=21: vars=18081,clauses=18522, tw_lower_bound>=21, density=1.024390
+  side=25: vars=25625,clauses=26250, tw_lower_bound>=25, density=1.024390
+
+Interpretation:
+The verified (1,1) sign gadget composes over non-bipartite 4-regular odd tori without violating properness, pair-linearity, or occurrence degree. Its exact local projection makes each composed formula UNSAT. The connected gadget plus literal LxL grid subgraph gives a standard grid-minor lower-bound route tw(formula) >= L. This is a wide UNSAT family for the target class and refutes any universal fixed width bound below 25 for the family tested. It is a parity/2-XOR obstruction, not an NP-hardness proof, not a P!=NP proof, and not by itself a polynomial algorithm for the full NP-complete class.

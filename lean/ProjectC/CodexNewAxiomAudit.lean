@@ -36,6 +36,8 @@ import ProjectC.CodexGroupBJConcrete
 import ProjectC.CodexBackdoorRepresentation
 import ProjectC.CodexGroupBK
 import ProjectC.CodexGroupBL
+import ProjectC.CodexTarget3Semantics
+import ProjectC.CodexBJComposition
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -225,3 +227,13 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms groupBL_thm4_one_bit_has_exact_128x_memory_saving
 #print axioms groupBL_thm5_degeneracy_gate_is_only_a_width_lower_bound
 #print axioms groupBL_thm6_width_limit_must_not_be_reported_as_unsat
+#print axioms table_mem_support_iff
+#print axioms sparse_support_semantics_exact
+#print axioms existential_projection_exact
+#print axioms unsupported_status_is_not_unsat
+#print axioms unsupported_status_is_not_sat
+#print axioms degeneracy_gate_sound_as_treewidth_lower_bound
+#print axioms logarithmic_width_implies_polynomial_table_budget
+#print axioms ProjectC.bjRel_iff_ne
+#print axioms ProjectC.three_bj_sign_copies_are_unsat
+#print axioms ProjectC.sign_cycle_unsat_if_three_edge_projections

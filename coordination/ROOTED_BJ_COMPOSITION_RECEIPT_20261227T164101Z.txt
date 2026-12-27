@@ -1,0 +1,12 @@
+ROOTED BJ COMPOSITION RECEIPT
+UTC-first: 2026-12-27T16:41:01Z (11:41:01 AM EST)
+Command: lake build ProjectC.CodexNewAxiomAudit
+Result: PASS, exit 0, 18,359 jobs
+New modules:
+  ProjectC.CodexBJComposition
+  ProjectC.CodexTarget3Semantics
+Checked composition declarations:
+  ProjectC.bjRel_iff_ne
+  ProjectC.three_bj_sign_copies_are_unsat
+  ProjectC.sign_cycle_unsat_if_three_edge_projections
+No compile errors. The composition theorem is semantic; Rust supplies the finite incidence audit for the torus family.

@@ -55,6 +55,7 @@ rust/weight14_gf3_check.rs
 rust/faithful_bit_emulation_core.rs
 rust/target3_hybrid_bit_sparse_contraction_v2.rs
 rust/target3_degeneracy_gate.rs
+rust/bj_torus_sign_family.rs
 ```
 
 ## Key coordination paths
@@ -83,6 +84,10 @@ coordination/ASI_QUESTIONS_BL_TARGET3_ADDON_20261227T161744Z.md
 coordination/GITLAB_PUSH_RECEIPT_20261227T162727Z.txt
 coordination/GITLAB_PUSH_RECEIPT_20261227T162906Z.txt
 coordination/GITLAB_PUSH_RECEIPT_20261227T163000Z.txt
+coordination/BJ_TORUS_COMPOSITION_AUDIT_20261227.md
+coordination/ASI_QUESTIONS_BJ_TORUS_MESSAGE164_167_20261227.md
+coordination/BJ_TORUS_WIDE_UNSAT_RECEIPT_20261227T164150Z.txt
+coordination/ROOTED_BJ_COMPOSITION_RECEIPT_20261227T164101Z.txt
 ```
 
 The v2 solver has an explicit unsupported-width error path; it must not be

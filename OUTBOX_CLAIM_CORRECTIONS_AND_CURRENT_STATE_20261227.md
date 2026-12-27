@@ -530,3 +530,36 @@ bags, a canonical ZDD/ROBDD implementation, a complete high-width
 Block-Wiedemann fallback, any SETH lower-bound citation, and a global
 polynomial decider. The BL packet therefore raises local implementation and
 formal-integration status, not the terminal P=NP/P!=NP estimate.
+
+## 13. BJ-torus wide-UNSAT composition — 2026-12-27T16:41:50Z
+
+The latest Fable messages identified the missing artifact: the verified
+22-variable `(1,1)` sign gadget clause list. I used the concrete list already
+audited in this repository rather than rebuilding the failed asymmetric relay.
+
+Added:
+
+```text
+rust/bj_torus_sign_family.rs
+lean/ProjectC/CodexBJComposition.lean
+coordination/BJ_TORUS_WIDE_UNSAT_RECEIPT_20261227T164150Z.txt
+coordination/ROOTED_BJ_COMPOSITION_RECEIPT_20261227T164101Z.txt
+```
+
+The Rust construction places a fresh copy of the exact sign gadget on every
+edge of an odd `L x L` torus. The direct audit found, for every tested
+`L = 3,5,7,9,11,15,21,25`, properness, pair-linearity, maximum occurrence
+degree four, non-bipartiteness, connected gadget blocks, and a grid-minor route
+to `tw >= L`.
+
+At `L=25` the resulting formula has `25,625` variables and `26,250` clauses.
+The local sign projection was exhaustively checked: 250 satisfying assignments
+and exactly terminal projection `{(0,1),(1,0)}`.
+
+The Lean composition module proves the semantic core: each BJ copy projects to
+inequality, and any triangle of such copies is UNSAT. This is a genuine new
+wide-UNSAT family in the target incidence class and refutes any universal fixed
+width bound below the tested lower bounds. It does **not** prove P!=NP: the
+family is a parity/2-XOR obstruction and is polynomial-time decidable by graph
+bipartiteness. It closes the claim that the contraction route can be complete
+merely because all previously known UNSAT examples were narrow.

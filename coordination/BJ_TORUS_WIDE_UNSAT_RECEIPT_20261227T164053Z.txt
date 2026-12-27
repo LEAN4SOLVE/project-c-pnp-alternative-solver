@@ -1,0 +1,19 @@
+BJ TORUS SIGN-FAMILY RECEIPT
+UTC-first: 2026-12-27T16:40:53Z (11:40:53 AM EST)
+Source: rust/bj_torus_sign_family.rs
+Command: rustc --edition=2021 -D warnings -O rust/bj_torus_sign_family.rs -o .work-bin/bj_torus_sign_family.exe
+Result: PASS, exit 0
+
+Local gadget exhaustive audit:
+  models=250
+  terminal projection={(0,1),(1,0)}
+  exact_sign=true
+
+Composed odd-torus audits:
+  side=3: base_vertices=9, base_edges=18, vars=369, clauses=378, max_degree=4, proper=true, pair_linear=true, nonbipartite=true, grid_minor=true, tw_lower_bound>=3
+  side=5: base_vertices=25, base_edges=50, vars=1025, clauses=1050, max_degree=4, proper=true, pair_linear=true, nonbipartite=true, grid_minor=true, tw_lower_bound>=5
+  side=7: base_vertices=49, base_edges=98, vars=2009, clauses=2058, max_degree=4, proper=true, pair_linear=true, nonbipartite=true, grid_minor=true, tw_lower_bound>=7
+  side=9: base_vertices=81, base_edges=162, vars=3321, clauses=3402, max_degree=4, proper=true, pair_linear=true, nonbipartite=true, grid_minor=true, tw_lower_bound>=9
+
+Interpretation:
+The verified (1,1) sign gadget composes over a non-bipartite 4-regular torus without violating properness, pair-linearity, or occurrence degree. The local projection makes the composed formula UNSAT. The grid-minor statement supplies a structural treewidth lower-bound certificate >= side, conditional only on the standard grid-treewidth/minor facts. This is a 2-XOR obstruction, not an NP-hardness proof and not P!=NP.
