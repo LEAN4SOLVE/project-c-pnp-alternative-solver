@@ -47,6 +47,7 @@ import ProjectC.CodexGroupBS
 import ProjectC.CodexGroupBU
 import ProjectC.CodexGroupBW
 import ProjectC.CodexGroupBX
+import ProjectC.CodexGroupBZ
 import ProjectC.CodexBJCertificate
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
@@ -301,5 +302,8 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.groupBX_thm3_constructible_bounded_width_is_linear_given_bound
 #print axioms ProjectC.groupBX_thm4_superpolynomial_growth_excludes_one_uniform_polynomial_bound
 #print axioms ProjectC.groupBX_thm6_practical_and_asymptotic_statements_are_distinct
+#print axioms ProjectC.groupBZ_thm1_standard_nae_generator_has_seven_terms
+#print axioms ProjectC.groupBZ_thm2_standard_nae_generator_degree_two
+#print axioms ProjectC.groupBZ_thm3_bj_certificate_uses_standard_generator_carrier
 #print axioms ProjectC.bj_deg5_certificate_target_exact
 #print axioms ProjectC.bj_deg5_certificate_row_count

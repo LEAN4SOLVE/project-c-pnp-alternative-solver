@@ -197,6 +197,16 @@ needs a new theorem or measurement.
 | R16.4 | unary alphabet subcase | **separately named; status remains open/unverified here** |
 | R16.5 | official PDF source audit | **source downloaded; exact textual claim retained in S388 documentation** |
 
+## Rung 17 — standard polynomial-calculus encoding audit
+
+| ID | target | status |
+|---|---|---|
+| R17.1 | standard NAE rejecting-set generator has seven terms | **closed in `CodexGroupBZ`** |
+| R17.2 | standard NAE generator degree is two | **closed in Lean** |
+| R17.3 | retained BJ exporter uses the standard seven-term carrier | **closed by source/Lean carrier audit** |
+| R17.4 | rerun every historical absolute degree table under that carrier | open |
+| R17.5 | retain corrected n=20 degree table under standard encoding | open |
+
 ## Immediate priority order
 
 1. Instantiate the Boolean quotient map for the 225 rows in a named BJ

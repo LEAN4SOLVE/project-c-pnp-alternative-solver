@@ -1,0 +1,19 @@
+Rooted audit after standard-encoding and S388 integration
+UTC-first: 2026-12-27T21:24:19Z (4:24:19 PM EST)
+
+Command:
+  lake build ProjectC.CodexNewAxiomAudit
+
+Result:
+  Build completed successfully (18,379 jobs).
+
+New audited theorem:
+  groupBZ_thm1_standard_nae_generator_has_seven_terms
+  groupBZ_thm2_standard_nae_generator_degree_two
+  groupBZ_thm3_bj_certificate_uses_standard_generator_carrier
+
+The BJ exporter source uses the seven-term rejecting-set carrier
+`1+x+y+z+xy+xz+yz`; the standard generator degree is two. This does not
+replace the requested full remeasurement of every historical degree table,
+but it localizes SC#46: the retained BJ certificate exporter itself is already
+using the standard seven-term carrier.
