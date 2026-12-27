@@ -156,7 +156,7 @@ needs a new theorem or measurement.
 | R13.3 | exhaustive 2^20 UNSAT check | **closed in Rust** |
 | R13.4 | verify exact incidence residual | **closed: `4n−3m=2`, not zero** |
 | R13.5 | prove GF(2) Gram collapse mechanism | **closed in `fable/S383.lean`** |
-| R13.6 | degree-7 family / Mod-3 encoding | open |
+| R13.6 | degree-7 family / Mod-3 encoding | **source 1-in-3/2-in-3 anchors rechecked; strict-DEG4 NAE compilation remains open** |
 
 ## Rung 14 — precise finite/practical/asymptotic distinction
 

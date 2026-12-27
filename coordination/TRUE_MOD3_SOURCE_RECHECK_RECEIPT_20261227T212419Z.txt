@@ -1,0 +1,23 @@
+True Mod-3 source-family recheck
+UTC-first: 2026-12-27T21:24:19Z (4:24:19 PM EST)
+
+Sources:
+  rust/true_mod3_tseitin.rs
+  rust/true_mod3_pc_probe.rs
+
+Compile: rustc --edition=2021 -D warnings -O
+
+Source UNSAT anchors:
+  K3,3: vertices=6, edges=9, satisfying_assignments=0
+  cube Q3: vertices=8, edges=12, satisfying_assignments=0
+  Heawood: vertices=14, edges=21, satisfying_assignments=0
+
+GF(2) source PC probe:
+  all three first refutation degree = 4 in the implemented source encoding
+
+Scope correction:
+  These files certify the source 1-in-3/2-in-3 systems. They do not provide a
+  strict-DEG4 unsigned proper-linear NAE-3 compilation. The claimed
+  `gen_mod3_tseitin_deg4.rs` artifact is not present in the current tracked
+  tree, so its ratio/pair-linearity claim remains an external lead until the
+  exact compiler and clause artifacts are supplied.
