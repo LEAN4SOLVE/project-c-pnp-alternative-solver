@@ -76,3 +76,21 @@ weighted total remains 8,985/105 = 85.5714% pending a ledger rerun, and the
 terminal alternative-target split remains 53% P=NP / 47% P≠NP. This restraint is
 intentional: local semantic closure is not global NP-hardness or a complete
 M_IQ solver.
+
+## 2026-12-27T05:20:00Z — compiled-image and teammate validation
+
+Additional receipts after the 04:50 update:
+
+* `CodexNAE4SignCompilation` still passes the rooted 18,339-job audit after
+  the concrete proper/linear/nodup/count theorems were added.
+* The unsigned compiled-image probe now reports `tw_lb=5`, `tw_ub=12` at
+  compiled n=144 and `tw_lb=5`, `tw_ub=15` at compiled n=180, while preserving
+  exact source-projection counts. These are periodic SAT anchors, not a hard
+  family or a class theorem.
+* The GF(3) weight-14 mismatch check passes for r=4,5,6,8 at degree one.
+* A fresh 6-sol consultation returned a useful treewidth-vs-PC-degree caveat
+  but could not read/rerun the checkout under its own sandbox; that limitation
+  is recorded rather than counted as a measurement.
+
+The official weighted score remains 8,985/105 = 85.5714%; no unsupported score
+transfer is made. The alternative-target split remains 53% P=NP / 47% P!=NP.
