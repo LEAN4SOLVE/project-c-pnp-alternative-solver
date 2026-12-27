@@ -114,6 +114,10 @@ lean/ProjectC/CodexSupportDegree.lean
 coordination/ROOTED_SUPPORT_DEGREE_RECEIPT_20261227T182832Z.txt
 coordination/OUTBOX_ASI_TURN174_NEW_ONLY_20261227.md
 coordination/GITLAB_PUSH_RECEIPT_20261227T182917Z.txt
+preprint/README.md
+preprint/PROJECT_C_PREPRINT.md
+preprint/ARTIFACT_INDEX.md
+coordination/GITHUB_PUBLIC_RELEASE_GATE_20261227.md
 ```
 
 The v2 solver has an explicit unsupported-width error path; it must not be
