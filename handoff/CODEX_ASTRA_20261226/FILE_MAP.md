@@ -57,6 +57,7 @@ rust/target3_hybrid_bit_sparse_contraction_v2.rs
 rust/target3_degeneracy_gate.rs
 rust/bj_torus_sign_family.rs
 rust/bj_cubic_bipartite_nae_family.rs
+rust/exact_base_treewidth_anchor.rs
 ```
 
 ## Key coordination paths
@@ -95,6 +96,7 @@ coordination/ROOTED_BJ_NONXOR_RECEIPT_20261227T165029Z.txt
 coordination/GITLAB_PUSH_RECEIPT_20261227T165120Z.txt
 coordination/ROOTED_BJ_GRAPH_THEOREM_RECEIPT_20261227T165409Z.txt
 coordination/GITLAB_PUSH_RECEIPT_20261227T165448Z.txt
+coordination/EXACT_BASE_TREEWIDTH_ANCHOR_RECEIPT_20261227T171140Z.txt
 ```
 
 The v2 solver has an explicit unsupported-width error path; it must not be

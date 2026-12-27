@@ -106,3 +106,19 @@ The forecast for a complete Lean proof of the
 alternative P=NP/P!=NP status remains much wider: point estimate message
 **230**, 95% operational interval **[180, 420]**. These are forecasts, not
 mathematical guarantees; the full P-status remains open after this result.
+
+## Exact small-base anchor
+
+`rust/exact_base_treewidth_anchor.rs` exhaustively enumerates all elimination
+orders for the small base graphs and independently reproduces:
+
+```text
+Fano tw = 6
+AG(2,3) tw = 8
+3x3 torus base tw = 5
+```
+
+This is an exact finite anchor, not an asymptotic claim. It also catches a
+boundary error in the reported formula `3L-6`: it cannot be applied at `L=3`,
+where the exact base width is 5. Receipt:
+`coordination/EXACT_BASE_TREEWIDTH_ANCHOR_RECEIPT_20261227T171140Z.txt`.

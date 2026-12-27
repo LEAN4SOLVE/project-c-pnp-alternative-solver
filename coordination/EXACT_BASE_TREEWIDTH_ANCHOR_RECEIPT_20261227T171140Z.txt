@@ -1,0 +1,10 @@
+EXACT BASE TREEWIDTH ANCHOR RECEIPT
+UTC-first: 2026-12-27T17:11:40Z (12:11:40 PM EST)
+Source: rust/exact_base_treewidth_anchor.rs
+Command: rustc --edition=2021 -D warnings -O rust/exact_base_treewidth_anchor.rs -o .work-bin/exact_base_treewidth_anchor.exe
+Result: PASS, exit 0
+Exact exhaustive elimination-order anchors:
+  Fano primal K7: tw=6
+  AG(2,3) primal: tw=8
+  3x3 torus base graph: tw=5, edges=18
+The torus result is exact for the base graph only. It does not infer an asymptotic formula for the composed gadget formula. It also catches a bookkeeping point: a claimed width law 3L-6 cannot be applied at L=3, where exact width is 5.

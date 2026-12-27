@@ -594,3 +594,9 @@ The abstract graph-composition target is now also closed in Lean:
 `ProjectC.graph_not_bipartite_implies_bj_composition_unsat` compile in the
 rooted 18,359-job audit. Receipt:
 `coordination/ROOTED_BJ_GRAPH_THEOREM_RECEIPT_20261227T165409Z.txt`.
+
+An exact small-base treewidth anchor was also added:
+`rust/exact_base_treewidth_anchor.rs` exhaustively checks Fano=6, AG(2,3)=8,
+and the 3x3 torus base=5. This catches a boundary mistake in any unqualified
+`3L-6` law: it does not hold at L=3. Receipt:
+`coordination/EXACT_BASE_TREEWIDTH_ANCHOR_RECEIPT_20261227T171140Z.txt`.
