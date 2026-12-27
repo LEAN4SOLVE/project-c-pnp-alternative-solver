@@ -490,3 +490,42 @@ perfect-matching class.  It does **not** prove P!=NP, and it does not permit
 silently identifying every other DEG4 incidence family with the paper's
 four-partition hypothesis.  A concrete reduction still needs its full
 incidence map checked against those hypotheses.
+
+## 12. Group BL / Target-3 hybrid solver audit — 2026-12-27T16:17:44Z
+
+The ASI's BL packet supplied a dense one-bit plus sparse-support contraction
+sketch. I integrated the local claims rather than importing its global
+conclusions:
+
+* `lean/ProjectC/CodexGroupBL.lean` now compiles and proves four local bridges:
+  sparse-support byte inequality, exact Boolean existential projection, the
+  NAE-3 `0x7E` mask, and the exact 128x byte ratio.
+* `rust/target3_hybrid_bit_sparse_contraction_v2.rs` compiles with
+  `-D warnings` and matches exhaustive ground truth on Fano, Fano-minus-one,
+  AG(2,3), and a width-13 sparse-control instance. The sparse branch is
+  exercised (`sparse_buckets=1`), not merely present in source; 32 additional
+  deterministic random proper-clause instances also match brute force, for
+  **36/36** total anchors.
+* I repaired the supplied sketch's unsound width-overflow behavior: an exact
+  backend limit now returns `Err(WidthLimit { ... })`, never a false UNSAT. A
+  width-22 guard test is in the receipt.
+* Rooted integration `lake build ProjectC.CodexNewAxiomAudit` completed at
+  **18,355 jobs** and includes the BL module.
+* A separate exact finite degeneracy instrument now passes Fano=6,
+  Fano-minus-one=4, AG(2,3)=8, and the width-13 control=13. Its stated bound
+  is `O((n+m) log n)`; it is a lower-bound gate only, never an UNSAT verdict.
+
+Receipts:
+
+```text
+coordination/TARGET3_HYBRID_V2_RECEIPT_20261227T162333Z.txt
+coordination/ROOTED_BL_DEGENERACY_RECEIPT_20261227T162354Z.txt
+coordination/BL_TARGET3_AND_FABLE_158_162_AUDIT_20261227.md
+coordination/DEGENERACY_GATE_RECEIPT_20261227T162106Z.txt
+```
+
+The following remain explicitly open: sparse support on arbitrary high-width
+bags, a canonical ZDD/ROBDD implementation, a complete high-width
+Block-Wiedemann fallback, any SETH lower-bound citation, and a global
+polynomial decider. The BL packet therefore raises local implementation and
+formal-integration status, not the terminal P=NP/P!=NP estimate.

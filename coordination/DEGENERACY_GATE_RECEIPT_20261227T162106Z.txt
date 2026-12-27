@@ -1,0 +1,9 @@
+DEGENERACY GATE RECEIPT
+UTC-first: 2026-12-27T16:21:06Z (11:21:06 AM EST)
+Source: rust/target3_degeneracy_gate.rs
+Command: rustc --edition=2021 -D warnings -O rust/target3_degeneracy_gate.rs -o .work-bin/target3_degeneracy_gate.exe
+Result: PASS, exit 0
+Anchors: Fano degeneracy=6; Fano-minus-one=4; AG(2,3)=8; width-13 control=13.
+Interpretation: exact primal-graph degeneracy values on these finite inputs.
+The gate is only a sound lower-bound test because degeneracy <= treewidth; it is not an upper-bound estimator and not an UNSAT verdict.
+Lean anchors are groupBL_thm5_degeneracy_gate_is_only_a_width_lower_bound and groupBL_thm6_width_limit_must_not_be_reported_as_unsat, included in rooted 18,355-job build.

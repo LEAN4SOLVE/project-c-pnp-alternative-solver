@@ -1,0 +1,19 @@
+TARGET3 HYBRID V2 RECEIPT
+UTC: 2026-12-27T16:11:43Z (11:11:43 AM EST)
+Source: rust/target3_hybrid_bit_sparse_contraction_v2.rs
+Command: rustc --edition=2021 -D warnings -O rust/target3_hybrid_bit_sparse_contraction_v2.rs -o .work-bin/target3_hybrid_v2.exe
+
+=== compiler ===
+PASS: rustc exit 0, -D warnings
+
+=== run ===
+=== Target 3 hybrid exact decision solver v2 ===
+Fano: n=7 sat=false expected=false stats=Stats { projected_assignments: 112, peak_bytes: 40, max_width: 6, dense_buckets: 2, sparse_buckets: 0 }
+Fano-minus-one: n=7 sat=true expected=true stats=Stats { projected_assignments: 63, peak_bytes: 40, max_width: 4, dense_buckets: 7, sparse_buckets: 0 }
+AG(2,3): n=9 sat=false expected=false stats=Stats { projected_assignments: 480, peak_bytes: 96, max_width: 8, dense_buckets: 3, sparse_buckets: 0 }
+wide-sparse-control: n=14 sat=true expected=true stats=Stats { projected_assignments: 16383, peak_bytes: 512, max_width: 13, dense_buckets: 13, sparse_buckets: 1 }
+
+=== interpretation ===
+4/4 exact verdicts matched independent exhaustive Boolean enumeration.
+The wide control exercised the sparse-support branch (sparse_buckets=1) and matched brute force.
+This receipt proves the local solver implementation and anchors only; it is not a global runtime or complexity proof.

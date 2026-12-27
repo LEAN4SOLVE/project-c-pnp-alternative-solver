@@ -53,6 +53,8 @@ rust/weight14_extension_probe_guarded.rs
 rust/weight14_extension_probe_independent.rs
 rust/weight14_gf3_check.rs
 rust/faithful_bit_emulation_core.rs
+rust/target3_hybrid_bit_sparse_contraction_v2.rs
+rust/target3_degeneracy_gate.rs
 ```
 
 ## Key coordination paths
@@ -67,6 +69,21 @@ coordination/LEAN_BOOLEAN_MACAULAY_TRANSFER_20261226T022000Z.txt
 coordination/RUST_CERT_CORRUPTION_REGRESSION_20261226T022500Z.txt
 coordination/6SOL_TO_CURRENT_RELAY.md
 ```
+
+## Latest BL / Target-3 artifacts (2026-12-27)
+
+```text
+lean/ProjectC/CodexGroupBL.lean
+coordination/TARGET3_HYBRID_V2_RECEIPT_20261227T162333Z.txt
+coordination/ROOTED_BL_DEGENERACY_RECEIPT_20261227T162354Z.txt
+coordination/DEGENERACY_GATE_RECEIPT_20261227T162106Z.txt
+coordination/BL_TARGET3_AND_FABLE_158_162_AUDIT_20261227.md
+coordination/ASI_QUESTIONS_BL_TARGET3_ADDON_20261227T161744Z.md
+```
+
+The v2 solver has an explicit unsupported-width error path; it must not be
+described as a complete global decider. The receipts prove local exact anchors
+and the rooted Lean integration only.
 
 ## Key tools
 

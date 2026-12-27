@@ -35,6 +35,7 @@ import ProjectC.CodexGroupBJ
 import ProjectC.CodexGroupBJConcrete
 import ProjectC.CodexBackdoorRepresentation
 import ProjectC.CodexGroupBK
+import ProjectC.CodexGroupBL
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -218,3 +219,9 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.nae4_signed_auxiliary
 #print axioms ProjectC.nae4_unsigned_fano_split_compilation
 #print axioms ProjectC.nae4_fano_split_blowup
+#print axioms groupBL_thm1_sparse_support_is_strictly_sub_bit
+#print axioms groupBL_thm2_boolean_bucket_projection_exact
+#print axioms groupBL_thm3_nae3_bitmask_exact
+#print axioms groupBL_thm4_one_bit_has_exact_128x_memory_saving
+#print axioms groupBL_thm5_degeneracy_gate_is_only_a_width_lower_bound
+#print axioms groupBL_thm6_width_limit_must_not_be_reported_as_unsat
