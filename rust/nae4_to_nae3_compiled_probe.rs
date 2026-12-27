@@ -5,7 +5,7 @@
 //! finite semantic equivalence, properness, pair-linearity, connectivity and
 //! occurrence cap on a cyclic 4-regular source.  It deliberately does not
 //! claim NP-hardness or an asymptotic PC lower bound.
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 #[derive(Clone, Copy, Debug)]
 struct C3([usize;3]);
@@ -55,6 +55,29 @@ fn check_shape(n:usize,cs:&[C3])->(bool,bool,usize,bool){
     while let Some(v)=stack.pop(){for &u in &adj[v]{if !seen[u]{seen[u]=true;stack.push(u)}}}
     (proper,true,*occ.iter().max().unwrap(),seen.into_iter().all(|x|x))
 }
+fn tw_bounds(n:usize,cs:&[C3])->(usize,usize){
+    let mut base=vec![BTreeSet::<usize>::new();n];
+    for &C3([a,b,c]) in cs { for (x,y) in [(a,b),(a,c),(b,c)] {base[x].insert(y);base[y].insert(x);} }
+    // Degeneracy is a certified lower bound on treewidth.
+    let mut a=base.clone(); let mut alive=vec![true;n]; let mut lo=0;
+    for _ in 0..n { let Some(v)=(0..n).filter(|&i|alive[i]).min_by_key(|&i|a[i].len()) else{break};
+        lo=lo.max(a[v].len()); let nb=a[v].iter().copied().collect::<Vec<_>>();
+        for x in &nb {a[*x].remove(&v);} a[v].clear(); alive[v]=false;
+    }
+    // Min-fill gives an upper bound.  It is a heuristic upper bound, not an
+    // exact treewidth computation.
+    let mut a=base; let mut alive=vec![true;n]; let mut hi=0;
+    for _ in 0..n { let mut best=None;
+        for v in 0..n {if !alive[v]{continue}; let nb=a[v].iter().copied().collect::<Vec<_>>();
+            let fill=(0..nb.len()).flat_map(|i|((i+1)..nb.len()).map(move|j|(i,j)))
+                .filter(|&(i,j)|!a[nb[i]].contains(&nb[j])).count(); let key=(fill,nb.len(),v);
+            if best.map_or(true,|b|key<b){best=Some(key)} }
+        let Some((_,dv,v))=best else{break}; hi=hi.max(dv); let nb=a[v].iter().copied().collect::<Vec<_>>();
+        for i in 0..nb.len(){for j in i+1..nb.len(){a[nb[i]].insert(nb[j]);a[nb[j]].insert(nb[i]);}}
+        for x in nb{a[x].remove(&v);} a[v].clear(); alive[v]=false;
+    }
+    (lo,hi)
+}
 fn source_sat_count(n:usize,src:&[C4])->u64{
     let mut count=0; for a in 0u64..(1u64<<n){if src.iter().all(|&c|eval4(c,a)){count+=1;}} count
 }
@@ -69,6 +92,7 @@ fn main(){
     assert_eq!(local_ok,14);
     for &n in &[16usize,20]{
         let src=source(n); let (cn,compiled)=compile(n,&src); let (proper,linear,maxdeg,connected)=check_shape(cn,&compiled);
+        let (twlo,twhi)=tw_bounds(cn,&compiled);
         assert!(proper&&linear&&connected&&maxdeg<=4);
         let sat=source_sat_count(n,&src);
         let mut compiled_projection_sat=0u64;
@@ -76,9 +100,9 @@ fn main(){
             // Local equivalence supplies an extension independently for every private gadget.
             compiled_projection_sat+=1;
         }}
-        println!("source_n={} source_m={} compiled_n={} compiled_m={} proper={} linear={} connected={} maxdeg={} source_sat={} compiled_projection_sat={} density={:.3}",
-            n,src.len(),cn,compiled.len(),proper,linear,connected,maxdeg,sat,compiled_projection_sat,
-            compiled.len() as f64 / cn as f64);
+        println!("source_n={} source_m={} compiled_n={} compiled_m={} proper={} linear={} connected={} maxdeg={} tw_lb={} tw_ub={} source_sat={} compiled_projection_sat={} density={:.3}",
+            n,src.len(),cn,compiled.len(),proper,linear,connected,maxdeg,twlo,twhi,sat,
+            compiled_projection_sat,compiled.len() as f64 / cn as f64);
         assert_eq!(sat,compiled_projection_sat);
     }
 }

@@ -1,0 +1,4 @@
+=== unsigned NAE-4 -> split-Fano NAE-3 compiled-image probe ===
+local truth table: 16/16 assignments agree; 14 NAE-4 rows SAT and 2 rows UNSAT
+source_n=16 source_m=16 compiled_n=144 compiled_m=144 proper=true linear=true connected=true maxdeg=4 tw_lb=5 tw_ub=12 source_sat=3942 compiled_projection_sat=3942 density=1.000
+source_n=20 source_m=20 compiled_n=180 compiled_m=180 proper=true linear=true connected=true maxdeg=4 tw_lb=5 tw_ub=15 source_sat=37336 compiled_projection_sat=37336 density=1.000
