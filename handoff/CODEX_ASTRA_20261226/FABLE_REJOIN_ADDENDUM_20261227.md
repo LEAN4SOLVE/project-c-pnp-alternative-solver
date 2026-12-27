@@ -189,3 +189,22 @@ masks. Both errors are corrected now:
 This is a useful new cross-author lesson: the abstract 8r−4 accounting and the
 actual guarded-vector allocation are different systems and must not be compared
 as if they were the same benchmark.
+
+## J. Additional closures after the P1–P5 pass
+
+**P6 / JSON semantic validation:** the independent JSON validator initially
+caught two real defects in the first export: variable IDs had been used as if
+they were monomial masks, and the guarded implementation's actual vector length
+was `8r`, not the compact abstract `8r−4`. Both defects are corrected; the
+validator passes r=4,5,6. This is a positive calibration result because the
+instrument found a concrete mistake before publication.
+
+**P7 / n=1000 scale:** the compiled cyclic NAE-4 control was extended to source
+n=1000 and compiled n=9000. The instrument triple remains
+`tw_deg_lb=5`, `tw_mmw_lb=8`, `tw_ub=14`, with properness, linearity,
+connectedness, degree four, and density one intact.
+
+**P8 / guarded extension status:** the current Codex guarded probe was rerun
+with warnings-as-errors and reports d=4 refutations at r=4,5,6,8. This remains
+in direct conflict with Fable's independent d=4 non-refutation system; the
+correct response is now exact JSON diffing, not a percentage update.

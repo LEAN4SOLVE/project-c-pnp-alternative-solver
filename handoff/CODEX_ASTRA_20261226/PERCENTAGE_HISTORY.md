@@ -110,3 +110,15 @@ These close several instrumentation and formal-carrier subtargets but not the
 bounded-occurrence hardness seam, the global M_IQ completeness theorem, or the
 ordinary P-versus-NP question. The official weighted total remains 8,985/105 =
 85.5714%; the alternative-target split remains 53% P=NP / 47% P!=NP.
+
+## 2026-12-27T06:25:00Z — calibration correction and n=1000 scale
+
+The JSON export target produced a useful calibration event: the independent
+validator caught a real mask/ID error and an allocation mismatch. The guarded
+implementation uses vector length 8r with two unused slots, while the compact
+abstract accounting is 8r−4; these are different systems. The corrected JSON
+passes r=4,5,6, and the compiled cyclic NAE4 control reaches source n=1000 /
+compiled n=9000 with `(tw_deg_lb, tw_mmw_lb, tw_ub)=(5,8,14)`.
+
+The official weighted score remains 8,985/105 = 85.5714%; this correction
+improves calibration evidence but does not justify a terminal P=NP/P≠NP swing.
