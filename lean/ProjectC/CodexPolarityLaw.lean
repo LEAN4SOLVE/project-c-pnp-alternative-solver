@@ -42,3 +42,15 @@ theorem not_closed_relation_is_not_a_closed_projection
   rw [hproj] at h_sat ⊢
   obtain ⟨y, hy⟩ := h_sat
   exact ⟨cy y, hR x₀ y hy⟩
+
+def codexNAE4 (a b c d : Bool) : Bool :=
+  (a != b) || (b != c) || (c != d)
+
+def codexNAE3 (a b c : Bool) : Bool :=
+  (a != b) || (b != c)
+
+theorem nae4_has_signed_auxiliary_compilation (a b c d : Bool) :
+    ((∃ y : Bool,
+      codexNAE3 a b y = true ∧ codexNAE3 c d (!y) = true) ↔
+      codexNAE4 a b c d = true) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
