@@ -40,6 +40,7 @@ import ProjectC.CodexTarget3Semantics
 import ProjectC.CodexBJComposition
 import ProjectC.CodexBJFamilyCounts
 import ProjectC.CodexPriorClaimClosures
+import ProjectC.CodexSupportDegree
 import ProjectC.CodexAYCounts
 import ProjectC.CodexPhaseBridge
 import ProjectC.CodexMacaulayWitness
@@ -265,3 +266,10 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.prior_claim_unsupported_status_is_distinct
 #print axioms ProjectC.prior_claim_honeycomb_same_side_nae_contradiction
 #print axioms ProjectC.prior_claim_exact_score_is_canonical
+#print axioms ProjectC.support_card_le_bag_card
+#print axioms ProjectC.union_support_card_le_sum
+#print axioms ProjectC.linear_combination_support_stays_in_union
+#print axioms ProjectC.support_degree_is_field_independent
+#print axioms ProjectC.max_composition_preserves_a_degree_ceiling
+#print axioms ProjectC.source_degree_le_compiled_degree_direction
+#print axioms ProjectC.bounded_block_degrees_give_bounded_maximum

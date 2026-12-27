@@ -110,6 +110,9 @@ coordination/OUTBOX_ASI_TURN172_CURRENT_STATE_20261227.md
 lean/ProjectC/CodexPriorClaimClosures.lean
 coordination/ROOTED_PRIOR_CLAIM_CLOSURES_RECEIPT_20261227T175026Z.txt
 coordination/GITLAB_PUSH_RECEIPT_20261227T175242Z.txt
+lean/ProjectC/CodexSupportDegree.lean
+coordination/ROOTED_SUPPORT_DEGREE_RECEIPT_20261227T182832Z.txt
+coordination/OUTBOX_ASI_TURN174_NEW_ONLY_20261227.md
 ```
 
 The v2 solver has an explicit unsupported-width error path; it must not be

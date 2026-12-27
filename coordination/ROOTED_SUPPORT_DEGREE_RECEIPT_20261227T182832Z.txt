@@ -1,0 +1,14 @@
+ROOTED SUPPORT-DEGREE RECEIPT
+UTC-first: 2026-12-27T18:28:32Z (1:28:32 PM EST)
+Command: lake build ProjectC.CodexNewAxiomAudit
+Result: PASS, exit 0, 18,365 jobs
+New module: ProjectC.CodexSupportDegree
+Checked:
+  support_card_le_bag_card
+  union_support_card_le_sum
+  linear_combination_support_stays_in_union
+  support_degree_is_field_independent
+  max_composition_preserves_a_degree_ceiling
+  source_degree_le_compiled_degree_direction
+  bounded_block_degrees_give_bounded_maximum
+Scope: these are combinatorial support/max/conditional bridges. They do not claim that every tree-decomposition dynamic program is a Polynomial Calculus derivation.
