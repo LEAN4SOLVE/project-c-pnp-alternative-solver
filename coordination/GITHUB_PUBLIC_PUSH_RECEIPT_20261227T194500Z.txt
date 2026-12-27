@@ -1,0 +1,20 @@
+Public/GitLab push receipt
+UTC-first: 2026-12-27T19:45:00Z (2:45:00 PM EST)
+
+Reviewed commit: ef51106ea6089127e495efb2efb7da921f2d8d59
+GitLab URL: https://gitlab.com/bbarry88/001.git
+GitLab branch: handoff/codex-astra-20261226
+GitHub URL: https://github.com/LEAN4SOLVE/project-c-pnp-alternative-solver.git
+GitHub branch: codex-turn177
+
+Verified refs:
+  origin/handoff/codex-astra-20261226 = ef51106ea6089127e495efb2efb7da921f2d8d59
+  github/codex-turn177 = ef51106ea6089127e495efb2efb7da921f2d8d59
+  github/main = 35b7a4bf3f4d563def644f722603bfc70ab5e032 (intentionally untouched)
+
+Included:
+  18,371-job rooted Lean audit imports;
+  CodexGroupBS exact pack/unpack and ideal-sum bridges;
+  225-row generator/shift provenance module;
+  Target-3 Rust pack/unpack executable and receipt;
+  updated preprint, artifact index, target rung ledger, and ASI outbox.
