@@ -94,6 +94,7 @@ coordination/BJ_CUBIC_NAE_RECEIPT_20261227T164852Z.txt
 coordination/ROOTED_BJ_NONXOR_RECEIPT_20261227T165029Z.txt
 coordination/GITLAB_PUSH_RECEIPT_20261227T165120Z.txt
 coordination/ROOTED_BJ_GRAPH_THEOREM_RECEIPT_20261227T165409Z.txt
+coordination/GITLAB_PUSH_RECEIPT_20261227T165448Z.txt
 ```
 
 The v2 solver has an explicit unsupported-width error path; it must not be
