@@ -1,0 +1,15 @@
+BJ GF(2) PC PROJECTION RECEIPT
+UTC-first: 2026-12-27T17:38:15Z (12:38:15 PM EST)
+Source: rust/bj_pc_projection_probe.rs
+Command: rustc --edition=2021 -D warnings -O rust/bj_pc_projection_probe.rs -o .work-bin/bj_pc_projection_probe.exe; .work-bin/bj_pc_projection_probe.exe
+Result: PASS, exit 0
+
+Anchored local relation:
+  concrete 22-variable BJ gadget has exact terminal projection {(0,1),(1,0)} from the independent 250-model exhaustive audit.
+
+Degree-6 GF(2) PC probe:
+  forced (y,z)=(0,0), forbidden: refutes=true, pivots=98200, generated_rows=209507, incremental_constants=1, elapsed_ms=2034
+  forced (y,z)=(0,1), allowed control: refutes=false, pivots=98123, generated_rows=209507, incremental_constants=0, elapsed_ms=2713
+
+Interpretation:
+The corrected sparse GF(2) Macaulay reducer finds a degree-6 refutation for the forbidden terminal pattern and no degree-6 refutation for the allowed control. This is a finite local PC measurement, not yet a Lean proof of the exact degree and not a universal composition theorem. The input relation is independently anchored by the 250-model projection audit.
