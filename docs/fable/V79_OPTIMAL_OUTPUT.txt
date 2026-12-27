@@ -1,0 +1,42 @@
+=== faldec v79 -- COMPOSITION AND THE INFORMATION FLOOR, WITNESSED ===
+
+--- WITNESS 1: the encoding identity AT EVERY STEP BOUNDARY, not just the end ---
+A final-answer match is consistent with two errors cancelling.  A per-boundary
+match is not.  S382 `emulation_composes` says primitives suffice; this checks it.
+
+   n    cls boundaries    all match   final ok
+   8      7          8         true       true
+   8      8          8         true       true
+  10     12         10         true       true
+  10     12         10         true       true
+  12     15         12         true       true
+  12     15         12         true       true
+  14     17         14         true       true
+  14     17         14         true       true
+  16     20         16         true       true
+  16     21         16         true       true
+  18     24         18         true       true
+  18     23         18         true       true
+
+  instances 12   step boundaries checked 156   squares that commuted 156
+  EVERY SQUARE COMMUTED AT EVERY BOUNDARY.  S382 `emulation_composes` then
+  extends this from the primitives to every program built from them, at every
+  program length, by induction -- which is why no subroutine needs enumerating.
+
+--- WITNESS 2: W-1 words cannot separate the tables (the information floor) ---
+Scaled to lane width 4 so the count is exact and exhaustive.  The theorem is
+S382 `lossless_needs_words`: injective encoding forces N <= lanes * W.
+
+  lanes        W tables 2^(L*W) images 2^(L*(W-1))    separable
+      4        2            256               16        false
+      4        3           4096              256        false
+      5        2           1024               32        false
+      5        3          32768             1024        false
+      6        2           4096               64        false
+      6        3         262144             4096        false
+
+  Dropping a single word collapses 2^lanes distinct tables onto each image, so
+  separability fails at EVERY scale tested, exactly as the cardinality argument
+  requires.  The packing of S379/S380 uses ceil(2^w / 64) words, which is the
+  floor itself -- so it is not one lossless emulation among many, it is a minimal
+  one, and no classical scheme beats it by more than a single partial word.
