@@ -43,7 +43,7 @@ c1aa76c4b4cd737ca87802282fd98b83b9bd10e8
 Current synchronized commit:
 
 ```text
-5be1efaf92146e93d8ed0be06fadcd4958baa5a2
+686b8cea34357cda02ea6ba8aaf27fd09c49f232
 ```
 
 It includes the BS packing theorem, the finite generator/shift provenance
