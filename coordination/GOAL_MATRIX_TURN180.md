@@ -13,6 +13,7 @@
 | G7 | Bridge from the machine framework to the standard TM statement | **negative bridge is unconditional; positive bridge requires uniformity and polynomial simulability** |
 | G8 | Official Cook/Clay uniform deterministic worst-case statement | **formal target named in S388; mathematical resolution open** |
 | G9 | Unary/single-letter alphabet subcase | **separately named in S388; status not resolved here** |
+| G19 | Critical Property-B merge family | **base cases and one iterated merge verified; general preservation lemma open** |
 
 ## New target chain
 

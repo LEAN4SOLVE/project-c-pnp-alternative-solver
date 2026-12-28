@@ -216,6 +216,20 @@ needs a new theorem or measurement.
 | R18.3 | search overhead bound | **closed: linear number of decision calls** |
 | R18.4 | universal search theorem for arbitrary decision procedure | **closed as a conditional self-reduction theorem** |
 
+## Rung 19 — Property-B obstruction construction
+
+| ID | target | status |
+|---|---|---|
+| R19.1 | Property-B frame for the target class | **closed as the correct classical interpretation** |
+| R19.2 | minimum obstruction m(3)=7 / Fano uniqueness | **closed in source theorem/audited Lean reconstruction** |
+| R19.3 | all-v Steiner UNSAT discriminant | **closed in source Lean/Rust artifacts** |
+| R19.4 | cyclic all-k classification | **source branch reports exhaustive/structural closure; local import pending** |
+| R19.5 | design-free critical obstruction at n=9 | **closed finite artifact** |
+| R19.6 | infinite disconnected design-free family | **closed structurally; non-critical by construction** |
+| R19.7 | critical merge preservation lemma | **open and highest leverage** |
+| R19.8 | infinite connected critical family | **not closed; two-step chain verified, induction absent** |
+| R19.9 | proof-system lower bound from critical family | **open; no automatic transfer to arbitrary algorithms** |
+
 ## Immediate priority order
 
 1. Instantiate the Boolean quotient map for the 225 rows in a named BJ

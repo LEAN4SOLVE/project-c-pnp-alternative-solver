@@ -45,6 +45,7 @@ Read next:
 * [`../coordination/GOAL_MATRIX_TURN180.md`](../coordination/GOAL_MATRIX_TURN180.md)
 * [`../coordination/OUTBOX_ASI_TURN181_NEW_ONLY_20261227.md`](../coordination/OUTBOX_ASI_TURN181_NEW_ONLY_20261227.md)
 * [`../coordination/OUTBOX_ASI_TURN182_NEW_ONLY_20261227.md`](../coordination/OUTBOX_ASI_TURN182_NEW_ONLY_20261227.md)
+* [`../coordination/OUTBOX_ASI_TURN228_NEW_ONLY_20261228.md`](../coordination/OUTBOX_ASI_TURN228_NEW_ONLY_20261228.md)
 
 ## Public GitHub gate
 
