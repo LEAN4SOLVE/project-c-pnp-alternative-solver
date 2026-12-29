@@ -64,6 +64,8 @@ import ProjectC.CodexMergeChainArithmeticV2
 import ProjectC.CodexFanoDonorProfilesV2
 import ProjectC.CodexFableS460Audit
 import ProjectC.CodexFableS461Audit
+import ProjectC.CodexClassBoundaryScope
+import ProjectC.CodexStrictTarget14
 import ProjectC.CodexHajosHostFreedom
 import ProjectC.CodexHajosCriticalityV2
 import ProjectC.CodexWLClassGate
@@ -319,6 +321,8 @@ import ProjectC.CodexWLStrictPair14
 #print axioms ProjectC.fano_donor_merge_preserves_edge_criticality
 #print axioms ProjectC.grover_square_root_queries_fail_s460_exponential
 #print axioms ProjectC.s461_conjunction_nonimplication_branch_impossible
+#print axioms ProjectC.every_fano_donor_chain_size_is_off_boundary
+#print axioms ProjectC.strict_target14_has_members_off_ddd24_boundary
 #print axioms ProjectC.wl_twin_is_not_pair_linear
 #print axioms ProjectC.two_fanos_are_pair_linear
 #print axioms ProjectC.cyclic14_is_pair_linear
