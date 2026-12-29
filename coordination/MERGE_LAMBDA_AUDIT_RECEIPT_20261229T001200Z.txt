@@ -1,0 +1,5 @@
+Fano lambda=3 witness_pair=(0, 1)
+witness lambda=4 witness_pair=(2, 3)
+UTC=2026-12-29T00:12:34Z (7:12:34 PM EST)
+compile=rustc --edition=2021 -D warnings -O
+source=Yue arXiv:2611.07856 definition of lambda

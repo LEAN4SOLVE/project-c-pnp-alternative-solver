@@ -254,6 +254,15 @@ needs a new theorem or measurement.
 | R21.4 | criterion rooted audit | **closed: 18,381-job `CodexNewAxiomAudit` PASS** |
 | R21.5 | clean-checkout replay with retained seed/artifact and failing canary | **open** |
 
+## Rung 22 — low-connectivity literature check
+
+| ID | target | status |
+|---|---|---|
+| R22.1 | verify Yue arXiv:2611.07856 scope | **closed from the abstract: recursive `λ≤2` 3-critical characterization via admissible Toft splits** |
+| R22.2 | test whether Fano is in `λ≤2` | **closed negatively: exact cut audit gives `λ=3`** |
+| R22.3 | test whether the n=9 witness is in `λ≤2` | **closed negatively: exact cut audit gives `λ=4`** |
+| R22.4 | use the λ≤2 theorem to close this merge chain | **not applicable to the two base obstructions; open for a separately identified subfamily** |
+
 ## Immediate priority order
 
 1. Instantiate the Boolean quotient map for the 225 rows in a named BJ

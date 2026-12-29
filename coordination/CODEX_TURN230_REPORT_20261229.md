@@ -92,8 +92,12 @@ open.
    matched this exact 3-uniform Property-B merge.  Names such as Hajós,
    Benzaken–Gravier–Škrekovski, and Kostochka–Stiebitz–Wirth require a theorem
    and hypothesis audit before being used here.
-3. **λ≤2 characterization:** not yet independently verified for recognition or
-   strict-DEG4 coverage; it remains a literature target, not a closed route.
+3. **λ≤2 characterization:** the paper's abstract is verified from arXiv
+   (Yue, 2611.07856): it is a recursive characterization with an admissible
+   Toft-split condition.  Our exact cut audit gives `lambda(Fano)=3` and
+   `lambda(witness)=4`, so the two key base obstructions are outside its
+   `λ≤2` class.  Recognition/coverage of any other strict-DEG4 subfamily is
+   still open; it is not a closure route for the present merge chain.
 4. **Conserved counts:** the affine-image obstruction is reusable: an affine
    subspace over GF(2) has cardinality a power of two; OR's seven satisfying
    assignments and NAE's six therefore cannot be universally affine under an
