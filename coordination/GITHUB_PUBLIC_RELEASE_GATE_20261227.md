@@ -43,7 +43,7 @@ c1aa76c4b4cd737ca87802282fd98b83b9bd10e8
 Current synchronized commit:
 
 ```text
-c84f759fdac196dba535d54ae611b5449cdc92c6
+1d63c3b30da3cad3159cc8933add4e231d99e0ea
 ```
 
 It includes the BS packing theorem, the finite generator/shift provenance
@@ -52,7 +52,7 @@ Target-3 pack/unpack executable, the Fable S380/S381 integration receipt, the
 Fable 228–229 obstruction digest, and the exact merge boundary criterion with
 its 6,084-case executable replay and negative canary.
 
-Last refresh: `2026-12-29T00:02:00Z (7:02:00 PM EST)`.
+Last refresh: `2026-12-29T00:07:00Z (7:07:00 PM EST)`.
 
 The repository `main` branch remains the pre-existing empty placeholder at
 `35b7a4bf3f4d563def644f722603bfc70ab5e032`; no force-push was used.
