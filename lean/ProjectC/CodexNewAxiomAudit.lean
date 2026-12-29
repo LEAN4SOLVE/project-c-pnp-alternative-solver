@@ -60,6 +60,12 @@ import ProjectC.CodexVerifiedCertificate
 import ProjectC.CodexPuncturedFanoIdealTransfer
 import ProjectC.CodexMergeCriterion
 import ProjectC.CodexMergeChainArithmetic
+import ProjectC.CodexMergeChainArithmeticV2
+import ProjectC.CodexFanoDonorProfilesV2
+import ProjectC.CodexHajosHostFreedom
+import ProjectC.CodexHajosCriticalityV2
+import ProjectC.CodexWLClassGate
+import ProjectC.CodexWLStrictPair14
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
 #print axioms punctured_fano_gadget_forces_equal_terminals
@@ -300,6 +306,20 @@ import ProjectC.CodexMergeChainArithmetic
 #print axioms ProjectC.chain_total_degree_count
 #print axioms ProjectC.chain_density_is_at_boundary
 #print axioms ProjectC.chain_density_slack
+#print axioms ProjectC.old_chain_degree_counts_fail_incidence
+#print axioms ProjectC.corrected_chain_vertex_count
+#print axioms ProjectC.corrected_chain_handshake
+#print axioms ProjectC.corrected_chain_profile_is_stable
+#print axioms ProjectC.donor_fano_full_is_unsatisfiable
+#print axioms ProjectC.donor_fano_two_deletions_separate_each_freed_terminal_oriented
+#print axioms ProjectC.donor_fano_is_edge_critical
+#print axioms ProjectC.critical_host_supplies_nonconstant_two_deletion_profile
+#print axioms ProjectC.fano_donor_merge_preserves_edge_criticality
+#print axioms ProjectC.wl_twin_is_not_pair_linear
+#print axioms ProjectC.two_fanos_are_pair_linear
+#print axioms ProjectC.cyclic14_is_pair_linear
+#print axioms ProjectC.two_fanos_have_no_proper_colouring
+#print axioms ProjectC.cyclic14_has_proper_colouring
 #print axioms ProjectC.bj_deg5_certificate_provenance_target_exact
 #print axioms ProjectC.bj_deg5_certificate_provenance_generator_bounds
 #print axioms ProjectC.groupBS_thm1_track2_pack_unpack_bucket_exact
