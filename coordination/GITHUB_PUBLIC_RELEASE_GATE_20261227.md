@@ -53,7 +53,7 @@ Target-3 pack/unpack executable, the Fable S380/S381 integration receipt, the
 Fable 228–229 obstruction digest, and the exact merge boundary criterion with
 its 6,084-case executable replay and negative canary.
 
-Last refresh: `2026-12-29T00:12:00Z (7:12:00 PM EST)`.  The live branch tip is
+Last refresh: `2026-12-29T00:07:09Z (7:07:09 PM EST)`.  The live branch tip is
 verified with `git ls-remote` and is recorded in the push receipt rather than
 recursively self-referencing this gate file.
 
