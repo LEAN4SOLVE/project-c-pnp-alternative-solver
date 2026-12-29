@@ -44,7 +44,7 @@ Current synchronized **content** commit (the release-gate metadata commit is
 subsequent and intentionally not folded into this content hash):
 
 ```text
-2e2940d8e016b26cd80ae355e53593c0f5dd6dfb
+7ac5c441a10e6962a3fe6219c9fd65336b97392d
 ```
 
 It includes the BS packing theorem, the finite generator/shift provenance
@@ -54,7 +54,7 @@ Fable 228–229 obstruction digest, and the exact merge boundary criterion with
 its 6,084-case executable replay and negative canary, plus the exact λ audit
 showing Fano λ=3 and the n=9 witness λ=4.
 
-Last refresh: `2026-12-29T00:13:23Z (7:13:23 PM EST)`.  The live branch tip is
+Last refresh: `2026-12-29T00:14:38Z (7:14:38 PM EST)`.  The live branch tip is
 verified with `git ls-remote` and is recorded in the push receipt rather than
 recursively self-referencing this gate file.
 
