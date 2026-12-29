@@ -40,7 +40,8 @@ Initial public branch commit:
 c1aa76c4b4cd737ca87802282fd98b83b9bd10e8
 ```
 
-Current synchronized commit:
+Current synchronized **content** commit (the release-gate metadata commit is
+subsequent and intentionally not folded into this content hash):
 
 ```text
 7aaadbf2a5d21f58edaeafd358a7a2bc49bc6c0e
@@ -52,7 +53,9 @@ Target-3 pack/unpack executable, the Fable S380/S381 integration receipt, the
 Fable 228–229 obstruction digest, and the exact merge boundary criterion with
 its 6,084-case executable replay and negative canary.
 
-Last refresh: `2026-12-29T00:09:00Z (7:09:00 PM EST)`.
+Last refresh: `2026-12-29T00:12:00Z (7:12:00 PM EST)`.  The live branch tip is
+verified with `git ls-remote` and is recorded in the push receipt rather than
+recursively self-referencing this gate file.
 
 The repository `main` branch remains the pre-existing empty placeholder at
 `35b7a4bf3f4d563def644f722603bfc70ab5e032`; no force-push was used.
