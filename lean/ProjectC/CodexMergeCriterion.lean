@@ -1,5 +1,7 @@
 import Mathlib.Tactic
 
+/-! Exact Boolean boundary relations for the criticality-preserving merge. -/
+
 namespace ProjectC
 
 /-!
@@ -161,5 +163,34 @@ theorem left_constant_join_skip_three_iff
     · simp only [profileNae, freedProfile, profileMono]
       intro h
       exact hneq h.2
+
+/-! A useful packaged invariant.  It is deliberately stated at the boundary
+relation level: proving that a concrete hypergraph supplies `hx` and `hy2` or
+`hy3` is a separate, finite or structural obligation.  Once those obligations
+are discharged, the exact join criterion closes both families of edge
+deletions for a donor-side omission. -/
+
+theorem rooted_safe_donor_join_criterion
+    {ι κ : Type*}
+    (rx : ι → MergeProfile → Prop)
+    (ry : κ → MergeProfile → Prop)
+    (skip : Fin 4)
+    (hskip : skip = ⟨2, by decide⟩ ∨ skip = ⟨3, by decide⟩)
+    (hx : ∀ i : ι, ∃ p, rx i p ∧ ¬ profileMono p)
+    (hy2 : ∀ j : κ, ∃ q, ry j q ∧ q.1 ≠ q.2.2)
+    (hy3 : ∀ j : κ, ∃ q, ry j q ∧ q.1 ≠ q.2.1) :
+    (∀ i : ι, sideJoin (rx i) constantRelation skip) ∧
+      (∀ j : κ, sideJoin constantRelation (ry j) skip) := by
+  rcases hskip with rfl | rfl
+  · constructor
+    · intro i
+      exact (side_join_skip_two_iff (rx i)).2 (hx i)
+    · intro j
+      exact (left_constant_join_skip_two_iff (ry j)).2 (hy2 j)
+  · constructor
+    · intro i
+      exact (side_join_skip_three_iff (rx i)).2 (hx i)
+    · intro j
+      exact (left_constant_join_skip_three_iff (ry j)).2 (hy3 j)
 
 end ProjectC

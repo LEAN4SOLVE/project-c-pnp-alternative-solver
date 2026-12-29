@@ -292,6 +292,7 @@ import ProjectC.CodexMergeChainArithmetic
 #print axioms ProjectC.side_join_skip_three_iff
 #print axioms ProjectC.left_constant_join_skip_two_iff
 #print axioms ProjectC.left_constant_join_skip_three_iff
+#print axioms ProjectC.rooted_safe_donor_join_criterion
 #print axioms ProjectC.chain_vertices_recurrence
 #print axioms ProjectC.chain_blocks_recurrence
 #print axioms ProjectC.chain_degree_four_recurrence

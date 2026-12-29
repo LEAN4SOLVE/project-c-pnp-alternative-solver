@@ -1,0 +1,7 @@
+UTC=2026-12-29T09:08:48Z (4:08:48 AM EST)
+command=lake build ProjectC.CodexNewAxiomAudit
+exit=0
+jobs=18383
+new_theorem=ProjectC.rooted_safe_donor_join_criterion
+status=PASS
+scope=abstract boundary invariant; concrete host discharge remains separate

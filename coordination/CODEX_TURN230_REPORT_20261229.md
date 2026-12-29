@@ -118,3 +118,15 @@ counterexample.  A positive result would give an infinite connected critical
 Property-B family and close the structural construction route.  It would not,
 without a separate lower-bound theorem, settle P versus NP or prove that every
 algorithm is superpolynomial.
+
+## Further closure after the report
+
+`rooted_safe_donor_join_criterion` has now been added to
+`CodexMergeCriterion.lean`. It packages the exact sufficient condition for a
+donor-side omission: if every host-side second deletion has a nonconstant
+boundary profile, and every donor-side second deletion has the selected donor
+terminal opposite the identified colour, then all second-deletion joins are
+nonempty for skip 2 or skip 3. This is the reusable rooted invariant in its
+minimal relation form. What remains is concrete discharge of those profile
+conditions for an inductively generated host; the theorem itself is compiled
+and audit-imported.

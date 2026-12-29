@@ -243,6 +243,7 @@ needs a new theorem or measurement.
 | R20.7 | safe rooted invariant for an infinite connected chain | **open** |
 | R20.8 | universal linearity/connectivity/design-free merge lemmas | **open; finite data have zero failures only** |
 | R20.9 | conditional chain size/degree arithmetic | **closed in `CodexMergeChainArithmetic`; existence/criticality remains separate** |
+| R20.10 | reusable rooted donor-side join invariant | **closed abstractly in `rooted_safe_donor_join_criterion`; concrete inductive discharge remains open** |
 
 ## Rung 21 — audit/reproducibility of the criterion
 
