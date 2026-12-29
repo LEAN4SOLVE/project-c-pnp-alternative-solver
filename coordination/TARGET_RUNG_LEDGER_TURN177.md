@@ -252,7 +252,7 @@ needs a new theorem or measurement.
 | R21.2 | direct Fable v121/v122/v123 Rust replay | **closed: `rustc --edition=2021 -D warnings -O` PASS** |
 | R21.3 | independent exact criterion executable | **closed: 6,084/6,084 comparisons, 0 mismatches** |
 | R21.4 | criterion rooted audit | **closed: 18,381-job `CodexNewAxiomAudit` PASS** |
-| R21.5 | clean-checkout replay with retained seed/artifact and failing canary | **open** |
+| R21.5 | clean-checkout replay with retained seed/artifact and failing canary | **closed for the exact Rust criterion: clean archive, normal exit 0, negative canary exit 101** |
 
 ## Rung 22 — low-connectivity literature check
 

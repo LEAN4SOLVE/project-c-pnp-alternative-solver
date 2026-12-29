@@ -15,7 +15,7 @@
 | G9 | Unary/single-letter alphabet subcase | **separately named in S388; status not resolved here** |
 | G19 | Critical Property-B merge family | **base cases and one iterated merge verified; general preservation lemma open** |
 | G20 | Exact criticality-preserving merge criterion | **abstract relational theorem closed; executable agreement on 6,084 both-degree-3 candidates; conditional chain arithmetic closed; universal safe-subrule theorem open** |
-| G21 | Independent S431/S432 integration audit | **closed for direct source replay and rooted Lean/Rust checks; clean-checkout canary replay remains** |
+| G21 | Independent S431/S432 integration audit | **closed for direct source replay, rooted Lean/Rust checks, clean-tree Rust replay, and a failing canary** |
 
 ## New target chain
 
