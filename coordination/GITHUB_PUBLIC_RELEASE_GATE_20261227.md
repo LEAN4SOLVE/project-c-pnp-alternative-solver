@@ -43,13 +43,16 @@ c1aa76c4b4cd737ca87802282fd98b83b9bd10e8
 Current synchronized commit:
 
 ```text
-1698a0339c8c29560cf755b9f82ffe0361c3186b
+1289f86 (GitLab/GitHub branch tip; verify full hash with `git rev-parse HEAD`)
 ```
 
 It includes the BS packing theorem, the finite generator/shift provenance
 module, the word-level hardware theorem, the rooted recheck receipt, the
-Target-3 pack/unpack executable, the Fable S380/S381 integration receipt, and
-the new ASI outbox.
+Target-3 pack/unpack executable, the Fable S380/S381 integration receipt, the
+Fable 228–229 obstruction digest, and the exact merge boundary criterion with
+its 6,084-case executable replay and negative canary.
+
+Last refresh: `2026-12-28T23:59:00Z (6:59:00 PM EST)`.
 
 The repository `main` branch remains the pre-existing empty placeholder at
 `35b7a4bf3f4d563def644f722603bfc70ab5e032`; no force-push was used.
