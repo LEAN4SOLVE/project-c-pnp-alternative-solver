@@ -1,0 +1,8 @@
+UTC=2026-12-29T00:29:56Z (7:29:56 PM EST)
+lean=lake build ProjectC.CodexNewAxiomAudit
+lean_exit=0
+lean_jobs=18383
+rust=merge_boundary_criterion.rs; merge_lambda_audit.rs; weight14_posthoc_e0_audit.rs
+rust_flags=--edition=2021 -D warnings -O
+rust_status=PASS
+status=PASS
