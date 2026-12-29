@@ -58,6 +58,7 @@ import ProjectC.CodexWiedemannCounterexample
 import ProjectC.CodexDeciderEncoding
 import ProjectC.CodexVerifiedCertificate
 import ProjectC.CodexPuncturedFanoIdealTransfer
+import ProjectC.CodexMergeCriterion
 #print axioms concrete_physical_target_projects_to_real_inclassp
 #print axioms toy_packed_iterate_is_exact
 #print axioms punctured_fano_gadget_forces_equal_terminals
@@ -283,6 +284,13 @@ import ProjectC.CodexPuncturedFanoIdealTransfer
 #print axioms ProjectC.bounded_block_degrees_give_bounded_maximum
 #print axioms ProjectC.bj_deg5_certificate_target_exact
 #print axioms ProjectC.bj_deg5_certificate_row_count
+#print axioms ProjectC.forced_constant_join_is_empty
+#print axioms ProjectC.side_join_skip_zero_iff
+#print axioms ProjectC.side_join_skip_one_iff
+#print axioms ProjectC.side_join_skip_two_iff
+#print axioms ProjectC.side_join_skip_three_iff
+#print axioms ProjectC.left_constant_join_skip_two_iff
+#print axioms ProjectC.left_constant_join_skip_three_iff
 #print axioms ProjectC.bj_deg5_certificate_provenance_target_exact
 #print axioms ProjectC.bj_deg5_certificate_provenance_generator_bounds
 #print axioms ProjectC.groupBS_thm1_track2_pack_unpack_bucket_exact

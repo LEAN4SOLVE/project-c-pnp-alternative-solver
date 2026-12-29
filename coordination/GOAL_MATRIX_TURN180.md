@@ -14,6 +14,8 @@
 | G8 | Official Cook/Clay uniform deterministic worst-case statement | **formal target named in S388; mathematical resolution open** |
 | G9 | Unary/single-letter alphabet subcase | **separately named in S388; status not resolved here** |
 | G19 | Critical Property-B merge family | **base cases and one iterated merge verified; general preservation lemma open** |
+| G20 | Exact criticality-preserving merge criterion | **abstract relational theorem closed; executable agreement on 6,084 both-degree-3 candidates; universal safe-subrule theorem open** |
+| G21 | Independent S431/S432 integration audit | **closed for direct source replay and rooted Lean/Rust checks; clean-checkout canary replay remains** |
 
 ## New target chain
 

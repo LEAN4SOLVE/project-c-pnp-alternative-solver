@@ -230,6 +230,29 @@ needs a new theorem or measurement.
 | R19.8 | infinite connected critical family | **not closed; two-step chain verified, induction absent** |
 | R19.9 | proof-system lower bound from critical family | **open; no automatic transfer to arbitrary algorithms** |
 
+## Rung 20 — exact merge boundary calculus (Messages 228–230)
+
+| ID | target | status |
+|---|---|---|
+| R20.1 | Hajós merge UNSAT half | **closed mathematically for the stated construction** |
+| R20.2 | merged degree formula/cap | **closed; cap iff both identified degrees are 3 in the `{3,4}` range** |
+| R20.3 | one-sided `Ext(H,e)` test | **closed as necessary but insufficient** |
+| R20.4 | full second-deletion relational join | **closed abstractly in `CodexMergeCriterion` and matched 6,084 exhaustive candidates** |
+| R20.5 | skip-position simplification | **closed in Lean for all four positions and both orientations** |
+| R20.6 | criticality under 3-regular-side omission | **open universal theorem; 1,638 finite zero-failure cases** |
+| R20.7 | safe rooted invariant for an infinite connected chain | **open** |
+| R20.8 | universal linearity/connectivity/design-free merge lemmas | **open; finite data have zero failures only** |
+
+## Rung 21 — audit/reproducibility of the criterion
+
+| ID | target | status |
+|---|---|---|
+| R21.1 | direct Fable S431/S432 Lean replay | **closed: S431/S432 direct `lake env lean` PASS** |
+| R21.2 | direct Fable v121/v122/v123 Rust replay | **closed: `rustc --edition=2021 -D warnings -O` PASS** |
+| R21.3 | independent exact criterion executable | **closed: 6,084/6,084 comparisons, 0 mismatches** |
+| R21.4 | criterion rooted audit | **closed: 18,381-job `CodexNewAxiomAudit` PASS** |
+| R21.5 | clean-checkout replay with retained seed/artifact and failing canary | **open** |
+
 ## Immediate priority order
 
 1. Instantiate the Boolean quotient map for the 225 rows in a named BJ

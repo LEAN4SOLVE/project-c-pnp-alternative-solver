@@ -1,0 +1,9 @@
+Fano+Fano: tested=1764 exact_criterion_mismatches=0
+Fano+witness: tested=1512 exact_criterion_mismatches=0
+witness+Fano: tested=1512 exact_criterion_mismatches=0
+witness+witness: tested=1296 exact_criterion_mismatches=0
+total_tested=6084 total_mismatches=0 exact=true
+compile=rustc --edition=2021 -D warnings -O rust/merge_boundary_criterion.rs
+rustfmt=PASS
+status=PASS
+negative_canary=PASS (intentional false assertion exit 101; see separate artifact)

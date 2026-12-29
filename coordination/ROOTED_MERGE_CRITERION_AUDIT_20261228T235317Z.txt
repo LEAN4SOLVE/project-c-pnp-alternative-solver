@@ -1,0 +1,6 @@
+UTC=2026-12-28T23:53:17Z
+command=lake build ProjectC.CodexNewAxiomAudit
+exit=0
+module=ProjectC.CodexMergeCriterion
+theorems=forced_constant_join_is_empty; side_join_skip_zero_iff; side_join_skip_one_iff; side_join_skip_two_iff; side_join_skip_three_iff
+status=PASS

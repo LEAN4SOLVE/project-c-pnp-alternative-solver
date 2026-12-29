@@ -1,0 +1,5 @@
+UTC=2026-12-28T23:50:00Z (6:50:00 PM EST)
+source=origin/fable/s350-s367-integration@1658f04
+lean=S431,S432 direct lake env lean PASS
+rust=v121/hajos.rs; v122/whyfail.rs; v123/ext.rs; v123/skip.rs compile -D warnings PASS
+note=ext/skip exhaustive criterion run is recorded separately

@@ -1,0 +1,8 @@
+UTC=2026-12-28T23:35:00Z (6:35:00 PM EST)
+command=lake build ProjectC.CodexNewAxiomAudit
+exit=0
+jobs=18381
+module=ProjectC.CodexMergeCriterion
+theorems=forced_constant_join_is_empty; side_join_skip_zero_iff; side_join_skip_one_iff; side_join_skip_two_iff; side_join_skip_three_iff
+status=PASS
+note=theorem is exact finite relation calculus; no concrete hypergraph preservation claim

@@ -1,0 +1,14 @@
+Fano+Fano: tested=1764 exact_criterion_mismatches=0
+Fano+witness: tested=1512 exact_criterion_mismatches=0
+witness+Fano: tested=1512 exact_criterion_mismatches=0
+witness+witness: tested=1296 exact_criterion_mismatches=0
+total_tested=6084 total_mismatches=0 exact=true
+
+thread 'main' (14300) panicked at rust/merge_boundary_criterion.rs:324:9:
+assertion `left == right` failed: intentional negative canary
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+expected_nonzero_exit=YES
+observed_exit=101
+meaning=deliberately false assertion fired; checker did not silently pass
