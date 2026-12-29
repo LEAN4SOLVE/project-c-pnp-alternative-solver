@@ -44,7 +44,7 @@ Current synchronized **content** commit (the release-gate metadata commit is
 subsequent and intentionally not folded into this content hash):
 
 ```text
-7ac5c441a10e6962a3fe6219c9fd65336b97392d
+527fba3400d8ced87c7b145e785192150327fd96
 ```
 
 It includes the BS packing theorem, the finite generator/shift provenance
@@ -52,9 +52,10 @@ module, the word-level hardware theorem, the rooted recheck receipt, the
 Target-3 pack/unpack executable, the Fable S380/S381 integration receipt, the
 Fable 228–229 obstruction digest, and the exact merge boundary criterion with
 its 6,084-case executable replay and negative canary, plus the exact λ audit
-showing Fano λ=3 and the n=9 witness λ=4.
+showing Fano λ=3 and the n=9 witness λ=4, and the rooted donor-side join
+invariant theorem.
 
-Last refresh: `2026-12-29T00:14:38Z (7:14:38 PM EST)`.  The live branch tip is
+Last refresh: `2026-12-29T09:09:16Z (4:09:16 AM EST)`.  The live branch tip is
 verified with `git ls-remote` and is recorded in the push receipt rather than
 recursively self-referencing this gate file.
 
