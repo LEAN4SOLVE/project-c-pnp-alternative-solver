@@ -242,6 +242,7 @@ needs a new theorem or measurement.
 | R20.6 | criticality under 3-regular-side omission | **open universal theorem; 1,638 finite zero-failure cases** |
 | R20.7 | safe rooted invariant for an infinite connected chain | **open** |
 | R20.8 | universal linearity/connectivity/design-free merge lemmas | **open; finite data have zero failures only** |
+| R20.9 | conditional chain size/degree arithmetic | **closed in `CodexMergeChainArithmetic`; existence/criticality remains separate** |
 
 ## Rung 21 — audit/reproducibility of the criterion
 

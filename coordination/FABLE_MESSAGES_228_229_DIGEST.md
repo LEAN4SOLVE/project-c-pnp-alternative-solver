@@ -104,3 +104,12 @@ Direct checks from the Fable branch:
   universal claim.
 * infinite connected critical family: still open; the 7→13→19 chain is finite
   verification, not induction.
+
+## Additional arithmetic closure
+
+`lean/ProjectC/CodexMergeChainArithmetic.lean` proves the conditional size
+and degree-count recurrences for a Fano-donor chain: if each proposed merge is
+valid, `n_k=m_k=7+6k`, exactly `k` degree-4 vertices and `7+5k` degree-3
+vertices, and the density slack is `4n_k-3m_k=7+6k`.  This explains why
+irregularity accumulates by one degree-4 vertex per merge; it does not prove
+that the criticality predicate survives every merge.
